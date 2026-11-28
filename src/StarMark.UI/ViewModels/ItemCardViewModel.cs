@@ -126,6 +126,12 @@ public partial class ItemCardViewModel : ObservableObject
     public string Source => _item.Source;
     public long UpdatedAt => _item.UpdatedAt;
 
+    /// <summary>
+    /// 「加入研究队列」的判据（片303·P-312）：只有<b>真入库</b>的 GitHub star 行给这个入口——
+    /// 虚拟行（热榜候选 Id=0）与启动器模式不写主库，入队会把没落库的候选当 star 研究一遍。
+    /// </summary>
+    public bool CanEnqueueResearch => Id > 0 && Type == ItemType.GitHubStar && !IsLauncherMode;
+
     public string HideMenuText => IsHidden ? Locale.T("card.hide.show") : Locale.T("card.hide.hide");
     public string PinMenuText => IsPinned ? Locale.T("card.pin.unpin") : Locale.T("card.pin.pin");
 

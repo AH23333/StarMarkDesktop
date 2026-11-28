@@ -168,6 +168,12 @@ public sealed partial class ItemCard : UserControl
     private void Menu_Star_Click(object sender, RoutedEventArgs e) => Star_Click(sender, e);
     private void Menu_Collect_Click(object sender, RoutedEventArgs e) => Collect_Click(sender, e);
 
+    /// <summary>「加入研究队列」（片303·P-312）：repo 一键变研究待办，业务与回执全在 ItemResearchActions。</summary>
+    private async void Menu_EnqueueResearch(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await Helpers.ItemResearchActions.EnqueueAsync(vm);
+    }
+
     private void Menu_OpenLocation(object sender, RoutedEventArgs e)
     {
         if (ViewModel != null) OpenLocationRequested?.Invoke(this, ViewModel);

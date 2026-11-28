@@ -69,6 +69,10 @@
                                 Visibility="{x:Bind ViewModel.ShowsLibraryActions, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                 <MenuFlyoutItem local:LocText.Key="card.tags.title" Click="EditTags_Click"
                                 Visibility="{x:Bind ViewModel.ShowsLibraryActions, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                <!-- 「加入研究队列」（片303·P-312）：repo 一键变「研究 {repo}」待办；判据只认真入库的 star 行
+                     （ViewModel.CanEnqueueResearch），回执走主窗全局通知栏（star 卡跨页面复用，回执必须全局可见）。 -->
+                <MenuFlyoutItem local:LocText.Key="card.menu.toResearch" Click="Menu_EnqueueResearch"
+                                Visibility="{x:Bind ViewModel.CanEnqueueResearch, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                 <MenuFlyoutSeparator Visibility="{x:Bind ViewModel.ShowsLibraryActions, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                 <MenuFlyoutItem Click="Hide_Click"
                                 Text="{x:Bind ViewModel.HideMenuText, Mode=OneWay}"

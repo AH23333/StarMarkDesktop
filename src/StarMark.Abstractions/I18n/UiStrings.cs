@@ -1235,6 +1235,11 @@ public static class UiStrings
         new Entry("card.menu.toBoard", "放到画板上", "Send to a board", "キャンバスに載せる"),
         new Entry("card.menu.preview", "预览", "Preview", "プレビュー"),
         new Entry("card.menu.record", "记录到本地", "Save to library", "ローカルに記録"),
+        // 研究队列（片303·P-312）：star 卡右键「一键变研究待办」的入口与三种回执（成了/已在队列/失败）。
+        new Entry("card.menu.toResearch", "加入研究队列", "Add to research queue", "研究キューに追加"),
+        new Entry("card.research.queued", "已加入研究队列：{0}", "Added to research queue: {0}", "研究キューに追加しました：{0}"),
+        new Entry("card.research.alreadyQueued", "已在研究队列中：{0}", "Already in the research queue: {0}", "すでに研究キューにあります：{0}"),
+        new Entry("card.research.failed", "加入研究队列失败", "Couldn't add to the research queue", "研究キューに追加できませんでした"),
         new Entry("card.menu.sendTo", "发送到桌面 · 快捷启动", "Send to desktop · Quick launch", "デスクトップへ送る · クイック起動"),
         new Entry("card.menu.focus", "开始专注这一项", "Focus on this item", "この項目に集中する"),
         new Entry("card.tip.pinned", "已置顶", "Pinned", "ピン留め済み"),
