@@ -166,7 +166,9 @@ public sealed class SyncWriteTxnGateTests : IDisposable
         // 计数（坑表 #1174），射域网第一次跑到这里才把红捞出来。
         // 片297·P-309 起＝22：巡检分型批写（SetStarHealthBatchAsync，ItemRepository.Health.cs）
         // 也是写事务——一批一轮的产出要么整体可见要么整体不见。
-        Assert.Equal(22, immediate);                   // 22 处写事务全部走 IMMEDIATE
+        // 片298·P-309 起＝23：已探明失联 Star 的一键清（DeleteProbedStaleStarsAsync）也是写事务——
+        // 与书签族的一键清（DeleteStaleAsync）同一把 IMMEDIATE 锁语义。
+        Assert.Equal(23, immediate);                   // 23 处写事务全部走 IMMEDIATE
         Assert.Equal(1, literal);                      // 裸 BEGIN 只有一个出处
         Assert.Equal(0, providerTxn);                  // provider 事务类型不再出现
         Assert.Equal(0, enlisted);                     // 连接级事务：命令自动入伍，逐条挂 Transaction 的旧簿记全删

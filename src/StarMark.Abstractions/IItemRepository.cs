@@ -209,6 +209,21 @@ public interface IItemRepository
     Task<int> SetStarHealthBatchAsync(IReadOnlyList<StarHealthUpdate> updates, CancellationToken ct = default);
 
     /// <summary>
+    /// 数一遍巡检分型（片298·P-309 第二刀）：归档/已取消星/已删除/失联待探明四桶计数，
+    /// 设置页「GitHub Star 巡检」卡的那句读数与按钮可见性都从这份来。
+    /// 作用域（source='github' AND type='githubstar'）写进实现 SQL。
+    /// </summary>
+    Task<StarHealthCounts> GetStarHealthCountsAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// 一键清掉「已探明的失联 Star 行」（片298·P-309 第二刀）：只删失联且探针确证
+    /// （<see cref="StarHealth.Unstarred"/>／<see cref="StarHealth.Dead"/>）的行，返回真正删掉的行数；
+    /// 待探明的失联行<b>不动</b>（成因没探清就删＝把「说不清」当「没问题」）。
+    /// 作用域（source='github' AND type='githubstar'）写进实现 SQL——口径同 <see cref="DeleteStaleAsync"/> 的自卫。
+    /// </summary>
+    Task<int> DeleteProbedStaleStarsAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// 列出<b>所有</b>图片行的文件名与缺失标记，供启动对账（§3-Q6 三分类）使用。
     /// <para>实现必须无行数窗口：借一个带 limit 的查询来对账，窗口外的行会被当成"没人认领的文件"，
     /// 于是本来完好的目录被报成一堆孤儿。也只需文件名——把正文捞进来是白付的内存。</para>

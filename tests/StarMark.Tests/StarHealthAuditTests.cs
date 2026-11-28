@@ -387,4 +387,85 @@ public sealed class StarHealthAuditTests : System.IDisposable
             System.Array.Empty<StarHealthUpdate>(), CancellationToken.None));
         Assert.Empty(await _repo.GetGitHubStarHealthRowsAsync(CancellationToken.None));
     }
+
+    // ============================================================
+    // 片298·P-309 第二刀：读数/一键清/读出面
+    // ============================================================
+
+    /// <summary>四桶读数的种子：star1 在册归档、star2 失联已取消星、star3 失联已删除、
+    /// star4 失联待探明，外加一颗失联书签（作用域外，哪桶都不进）。</summary>
+    private async Task SeedCountsFixtureAsync()
+    {
+        await _repo.UpsertAsync(new[]
+        {
+            StarRow(1), StarRow(2), StarRow(3), StarRow(4),
+            new Item
+            {
+                Type = ItemType.Bookmark, Source = ItemSources.Chrome,
+                SourceId = "https://example.com", Title = "书签", Uri = "https://example.com",
+                CreatedAt = 100, UpdatedAt = 100, SyncedAt = 100,
+            },
+        }, CancellationToken.None);
+        // star1 留在册；2/3/4 失联；书签族单独对账全部置失联
+        await _repo.ReconcileStaleAsync(ItemSources.GitHub, ItemType.GitHubStar,
+            new[] { "repo-1" }, CancellationToken.None);
+        await _repo.ReconcileStaleAsync(ItemSources.Chrome, ItemType.Bookmark,
+            System.Array.Empty<string>(), CancellationToken.None);
+        await _repo.SetStarHealthBatchAsync(new[]
+        {
+            new StarHealthUpdate(await ItemIdOf("repo-1"), StarHealth.Archived),
+            new StarHealthUpdate(await ItemIdOf("repo-2"), StarHealth.Unstarred),
+            new StarHealthUpdate(await ItemIdOf("repo-3"), StarHealth.Dead),
+        }, CancellationToken.None);
+    }
+
+    private async Task<long> ItemIdOf(string sourceId)
+        => (await _repo.GetGitHubStarHealthRowsAsync(CancellationToken.None))
+            .Single(r => r.SourceId == sourceId).ItemId;
+
+    [Fact]
+    public async Task Counts_FourBuckets_ScopedToGitHubStars()
+    {
+        await SeedCountsFixtureAsync();
+
+        var counts = await _repo.GetStarHealthCountsAsync(CancellationToken.None);
+
+        Assert.Equal(new StarHealthCounts(Archived: 1, Unstarred: 1, Dead: 1, StaleUnprobed: 1), counts);
+    }
+
+    [Fact]
+    public async Task DeleteProbedStaleStars_TakesOnlyProbedStaleStarRows()
+    {
+        await SeedCountsFixtureAsync();
+
+        var removed = await _repo.DeleteProbedStaleStarsAsync(CancellationToken.None);
+
+        Assert.Equal(2, removed);   // 只带走已取消星（repo-2）与已删除（repo-3）那两颗
+        var left = await _repo.GetGitHubStarHealthRowsAsync(CancellationToken.None);
+        Assert.Equal(new[] { "repo-1", "repo-4" },
+            left.Select(r => r.SourceId).OrderBy(x => x, StringComparer.Ordinal).ToArray());
+        // 在册归档与失联待探明的 Star 留下；作用域外的失联书签也一根毫毛不动
+        var bookmarks = await _repo.GetAllAsync(new BrowseFilter { Limit = 10 }, CancellationToken.None);
+        Assert.Contains(bookmarks, i => i.Type == ItemType.Bookmark && i.Stale);
+    }
+
+    [Fact]
+    public async Task ReadPaths_CarryHealthIntoItems()
+    {
+        await SeedCountsFixtureAsync();
+
+        // 渲染 SELECT 的 19 号位（GetAll）：卡片徽标读的就是这一腿
+        var all = await _repo.GetAllAsync(new BrowseFilter { Limit = 20 }, CancellationToken.None);
+        Assert.Equal(StarHealth.Archived, all.Single(i => i.SourceId == "repo-1").Health);
+        Assert.Equal(StarHealth.Unstarred, all.Single(i => i.SourceId == "repo-2").Health);
+        Assert.Equal(StarHealth.Dead, all.Single(i => i.SourceId == "repo-3").Health);
+        Assert.Equal(StarHealth.Unknown, all.Single(i => i.SourceId == "repo-4").Health);
+        // 书签行不在巡检作用域：health 永远 Unknown（防御式读的缺列臂不触发——它带列，值就是 0）
+        Assert.Equal(StarHealth.Unknown, all.Single(i => i.Type == ItemType.Bookmark).Health);
+
+        // 搜索腿（SearchAsync 的 SELECT 同样带列）
+        var searched = await _repo.SearchAsync("owner", new SearchFilter(), CancellationToken.None);
+        Assert.Equal(StarHealth.Archived, searched.Items.Single(i => i.SourceId == "repo-1").Health);
+        Assert.Equal(StarHealth.Dead, searched.Items.Single(i => i.SourceId == "repo-3").Health);
+    }
 }

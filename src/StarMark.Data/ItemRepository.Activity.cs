@@ -173,6 +173,11 @@ public sealed partial class ItemRepository
             // 18 = stale（片215·P-5B）：只有渲染用的 SELECT（GetAll/Search/GetById/…）把它带在
             // tag_names 后面；没带的读路径自动落 false——防御式读，加列不漂移。
             Stale = reader.FieldCount > 18 && !reader.IsDBNull(18) && reader.GetInt64(18) != 0,
+            // 19 = health（片298·P-309 第二刀）：巡检分型，跟在 stale 后面。没带的读路径自动落
+            // Unknown；库里的值只可能出自巡检器（0-4），未知值经枚举原样带过、不在这里抛。
+            Health = reader.FieldCount > 19 && !reader.IsDBNull(19)
+                ? (StarHealth)reader.GetInt64(19)
+                : StarHealth.Unknown,
         };
 
         // 标签：char(31)（单元分隔符，正常标签名不含）分隔的字符串 → List<string>

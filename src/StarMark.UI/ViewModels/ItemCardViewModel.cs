@@ -83,6 +83,7 @@ public partial class ItemCardViewModel : ObservableObject
            && _item.Hidden == other.Hidden
            && _item.Pinned == other.Pinned
            && _item.Stale == other.Stale
+           && _item.Health == other.Health
            && TagsMatch(_item.Tags, other.Tags);
 
     /// <summary>标签逐颗序敏感比较（<see cref="SameDisplayContent"/> 的那一格）。</summary>
@@ -299,8 +300,43 @@ public partial class ItemCardViewModel : ObservableObject
     public bool IsStale => _item.Stale;
 
     /// <summary>失联卡的 tooltip：<b>只有失联时才有话</b>（null＝不给 tooltip，别让每张正常卡
-    /// 都背一句与它无关的解释）。句子住在表里（<c>card.tip.stale</c>），这一格被念到才取词。</summary>
-    public string? StaleTip => IsStale ? Locale.T("card.tip.stale") : null;
+    /// 都背一句与它无关的解释）。句子住在表里，这一格被念到才取词。</summary>
+    public string? StaleTip => IsStale
+        ? Locale.T(Health switch
+        {
+            // 探针确证的失联（片298·P-309 第二刀）：说成因，不再拿「可能已被删除」含糊——
+            // 已知是取消星/已删除，还念「可能」就是在浪费用户的一次悬停。
+            StarHealth.Unstarred => "card.tip.staleUnstarred",
+            StarHealth.Dead => "card.tip.staleDead",
+            _ => "card.tip.stale",
+        })
+        : null;
+
+    // ────────── 巡检分型徽标（片298·P-309 第二刀：界面出面）──────────
+
+    /// <summary>当前落库分型（<see cref="StarHealth.Unknown"/>＝未分型）。读自 <c>items.health</c>——
+    /// 巡检器随同步/启动自跑落库，卡片这里只读不判（判据在 <see cref="StarHealthPolicy"/>，写入在巡检器）。</summary>
+    public StarHealth Health => _item.Health;
+
+    /// <summary>徽标只给「说得出事」的三档：已归档/已取消星/已删除。Alive/Unknown 不出——
+    /// 正常卡一枚徽标都不背，几百张的列表里那才是常态。</summary>
+    public bool HasHealthBadge
+        => Health is StarHealth.Archived or StarHealth.Unstarred or StarHealth.Dead;
+
+    /// <summary>徽标字（键随分型现取——卡片住在绑定行里，念的是当下语言，口径同 <see cref="StaleTip"/>）。</summary>
+    public string HealthBadgeText => Health switch
+    {
+        StarHealth.Archived => Locale.T("card.health.archived"),
+        StarHealth.Unstarred => Locale.T("card.health.unstarred"),
+        StarHealth.Dead => Locale.T("card.health.dead"),
+        _ => string.Empty,
+    };
+
+    /// <summary>徽标 tooltip：<b>只有归档档给</b>——归档卡不失联、整卡没有 tooltip，这一句是它唯一的解释；
+    /// 失联两档（已取消星/已删除）的整卡 tooltip（<see cref="StaleTip"/>）已把成因说清，
+    /// 徽标上再来一份就是同一句话的两个出处。null＝不给，悬停自然落到整卡那颗上。</summary>
+    public string? HealthBadgeTip
+        => Health == StarHealth.Archived ? Locale.T("card.tip.healthArchived") : null;
 
     /// <summary>更新时间（热榜候选不显示：它们没有"本机更新时间"，缺省 0 会印成 1970-01-01）。</summary>
     public string RelativeTime => ItemCardPolicy.ShowsTimeAndStarsLines(IsTrendingRepo, IsRssCandidate)

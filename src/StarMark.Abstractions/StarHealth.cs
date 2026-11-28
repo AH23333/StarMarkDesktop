@@ -88,3 +88,11 @@ public sealed class StarHealthRow
 
 /// <summary>一次分型落库（片297·P-309）：<see cref="IItemRepository.SetStarHealthBatchAsync"/> 的写模型。</summary>
 public sealed record StarHealthUpdate(long ItemId, StarHealth Health);
+
+/// <summary>
+/// 巡检读数（片298·P-309 第二刀：界面出面）：<see cref="IItemRepository.GetStarHealthCountsAsync"/> 的读模型，
+/// 设置页「GitHub Star 巡检」卡的那一句与按钮可见性都从这份读数来。
+/// <para><see cref="StaleUnprobed"/>＝失联但还没探出终态的行（探针没轮到/不认领）——它们<b>不进</b>
+/// 一键清的口径：处置只动探针确证过的行（<see cref="Unstarred"/>＋<see cref="Dead"/>），保守半步。</para>
+/// </summary>
+public sealed record StarHealthCounts(int Archived, int Unstarred, int Dead, int StaleUnprobed);

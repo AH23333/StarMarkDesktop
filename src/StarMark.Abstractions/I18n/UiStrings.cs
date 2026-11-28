@@ -669,6 +669,17 @@ public static class UiStrings
             "ソースに存在しないブックマーク行を {0} 件、ライブラリから削除します。それらに付いたタグとメモも一緒に消えます。"),
         new Entry("settings.extend.staleClearedBody", "删掉了 {0} 条失联书签行。", "Removed {0} orphaned bookmark rows.", "行方不明のブックマーク行を {0} 件削除しました。"),
         new Entry("settings.extend.staleCountFailed", "统计失败：{0}", "Count failed: {0}", "集計に失敗：{0}"),
+        // GitHub Star 巡检那一卡（片298·P-309 第二刀：界面出面）：读数四桶＋已探明失联的一键。
+        // 布局与文案纪律同失联书签卡：说明行不给（该说的各有出处），删行代价在确认框里说清。
+        new Entry("settings.extend.starHealthTitle", "GitHub Star 巡检", "GitHub Star health audit", "GitHub Star 巡検"),
+        new Entry("settings.extend.starHealthCount", "已归档 {0} · 已取消星 {1} · 已删除 {2} · 失联待探明 {3}。",
+            "Archived {0} · unstarred {1} · gone {2} · lost and unprobed {3}.",
+            "アーカイブ済み {0} · スター解除 {1} · 消失済み {2} · 未点検の行方不明 {3}。"),
+        new Entry("settings.extend.starHealthCleanBody", "将从库中删掉 {0} 条已探明的失联 Star（已取消星或仓库已删除）；这些行上挂的标签与笔记会一并删掉，待探明的失联行不动。",
+            "This removes {0} lost stars whose fate the audit confirmed (unstarred, or the repo is gone). Tags and notes attached to them go too; lost stars still unprobed stay.",
+            "点検で消失が確認済みの Star を {0} 件、ライブラリから削除します（スター解除またはリポジトリ消失）。それらに付いたタグとメモも一緒に消えます。未点検の行方不明の行は残ります。"),
+        new Entry("settings.extend.starHealthClearedBody", "删掉了 {0} 条已探明的失联 Star。",
+            "Removed {0} audited lost stars.", "点検済みの行方不明の Star を {0} 件削除しました。"),
         // RSS 那一栏的<b>动作回执</b>（同一颗状态行：开关讲的是"这一栏开没开"，添加/移除讲的是"刚刚那一下成了没"）
         new Entry("settings.extend.rssAddBad", "没能添加：{0}", "Not added: {0}", "追加できませんでした：{0}"),
         new Entry("settings.extend.rssDuplicated", "这个地址已经在列表里了，不必重复添加", "That address is already in the list — no need to add it twice", "そのアドレスはもう一覧にあります。同じものを二度追加する必要はありません"),
@@ -1221,6 +1232,21 @@ public static class UiStrings
         new Entry("card.tip.stale", "这条在来源清单里已经不在（可能已被删除），清理入口在「设置 → 拓展功能」",
             "No longer in its source (it may have been deleted); clean them up in Settings → Extensions",
             "ソースに存在しません（削除された可能性があります）。「設定 → 拡張機能」から一括削除できます"),
+        // 巡检分型的两颗确证 tooltip（片298·P-309 第二刀）：成因已知就不再念「可能已被删除」——
+        // 已知是取消星/已删除，还含糊就是在浪费用户的一次悬停。
+        new Entry("card.tip.staleUnstarred", "你已在 GitHub 取消了这颗 Star；清理入口在「设置 → 拓展功能」",
+            "You unstarred this on GitHub; clean them up in Settings → Extensions",
+            "GitHub でこの Star を解除しました。「設定 → 拡張機能」から一括削除できます"),
+        new Entry("card.tip.staleDead", "仓库已被删除或转为私有；清理入口在「设置 → 拓展功能」",
+            "The repository was deleted or made private; clean them up in Settings → Extensions",
+            "リポジトリは削除されたか非公開になりました。「設定 → 拡張機能」から一括削除できます"),
+        // 巡检分型徽标（片298·P-309 第二刀）：标题行那一枚小签。只有「说得出事」的三档才出现。
+        new Entry("card.health.archived", "已归档", "Archived", "アーカイブ済み"),
+        new Entry("card.health.unstarred", "已取消星", "Unstarred", "スター解除"),
+        new Entry("card.health.dead", "已删除", "Gone", "消失済み"),
+        new Entry("card.tip.healthArchived", "仓库已归档：原作者不再维护，仅供浏览。",
+            "This repository is archived: no longer maintained by its author, read-only.",
+            "このリポジトリはアーカイブ済みです。作者はもうメンテナンスしておらず、閲覧のみ可能です。"),
         new Entry("card.tip.size", "文件大小", "File size", "ファイルサイズ"),
         new Entry("card.tip.tagOpen", "查看该标签的全部条目", "Show items with this tag", "このタグの項目を表示"),
         new Entry("card.tip.tagRemove", "移除标签", "Remove tag", "タグを削除"),

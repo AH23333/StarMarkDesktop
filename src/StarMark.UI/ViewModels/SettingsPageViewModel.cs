@@ -391,6 +391,10 @@ public partial class SettingsPageViewModel : ObservableObject
         // 计数本身住在 StaleBookmarks 那个分部里，这里只挂进页时机（每次进设置页都现数）。
         _ = RefreshStaleBookmarksAsync();
 
+        // GitHub Star 巡检读数（片298·P-309 第二刀）：同一拍 fire-and-forget，同一颗进页时机——
+        // 巡检分型随同步/启动自跑落库，这里只现读四桶计数。
+        _ = RefreshStarHealthAsync();
+
         // 剪贴板历史：进页面只回灌状态，<b>不因为"显示"而去建监听窗口</b>；
         // 但"开关开着却没在记录"必须一眼看得见，否则用户会一直以为历史在长。
         _suppressClipboardApply = true;

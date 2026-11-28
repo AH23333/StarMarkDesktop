@@ -96,8 +96,9 @@ public sealed partial class ItemRepository
                    (SELECT GROUP_CONCAT(t.name, char(31)) FROM item_tags it
                     JOIN tags t ON t.id = it.tag_id
                     WHERE it.item_id = i.id) AS tag_names,
-                   i.stale
-            FROM fts_hits f
+                   i.stale,
+                   i.health
+             FROM fts_hits f
             JOIN items i ON i.id = f.rowid
             GROUP BY i.id
             ORDER BY " + orderBy + outerTail + ";";

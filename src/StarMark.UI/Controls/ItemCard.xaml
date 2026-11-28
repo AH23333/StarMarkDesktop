@@ -83,6 +83,15 @@
                 <TextBlock Text="📌" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center"
                            local:LocText.ToolTipKey="card.tip.pinned"
                            Visibility="{x:Bind ViewModel.IsPinned, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                <!-- 巡检分型徽标（片298·P-309）：已归档/已取消星/已删除——只有「说得出事」的三档才出现，
+                     正常卡零负担。字随分型现取（ViewModel 那颗 switch），tooltip 只有归档档给
+                     （失联两档的成因由整卡 tooltip 说，这里不重复一份）。 -->
+                <Border CornerRadius="10" Padding="7,1" Margin="6,0,0,0" VerticalAlignment="Center"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.HealthBadgeTip, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.HasHealthBadge, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{x:Bind ViewModel.HealthBadgeText, Mode=OneWay}" FontSize="10"/>
+                </Border>
                 <!-- 标题走 Inlines 以支持搜索命中高亮（Segments 为空时退化为单段普通文本） -->
                 <TextBlock Margin="7,0,0,0"
                            FontSize="13" FontWeight="SemiBold"

@@ -974,6 +974,28 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- GitHub Star 巡检（片298·P-309 第二刀：界面出面）：巡检引擎随同步/启动自跑
+                             （分型落库），这一卡只报四桶读数、给「已探明失联」的那一键——
+                             「已取消星/已删除」是探针确证过的失联，一键只动它们；「待探明」的失联行
+                             不掺（成因没探清就删＝把「说不清」当「没问题」）。成因徽标在条目卡上
+                             （card.health.*），这里不重复。说明行刻意没有：该说的两件事各有出处——
+                             分型口径在巡检引擎，删行代价在确认框（与失联书签卡同一布局纪律）。 -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="8">
+                                <TextBlock i18n:LocText.Key="settings.extend.starHealthTitle" Style="{StaticResource SettingTitle}"/>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <!-- 这句话的可见性只管"有没有话要说"（含数失败那句），不跟"有没有可删的行"绑 -->
+                                    <TextBlock Grid.Column="0" x:Name="StarHealthStatusText"
+                                               Style="{StaticResource SettingRowText}" TextWrapping="Wrap" VerticalAlignment="Center"
+                                               Visibility="{x:Bind ViewModel.HasStarHealthNotice, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Grid.Column="1" i18n:LocText.Key="settings.extend.cleanMissing" VerticalAlignment="Center"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Command="{x:Bind ViewModel.CleanStarHealthCommand}"
+                                            Visibility="{x:Bind ViewModel.HasProbedStaleStars, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
                         <!--
                             截屏总开关（批次 RP）：发起人点名"需要将截屏功能总开关放入拓展功能设置页"。
                             这条只管"<b>能不能再发起一次框选</b>"：那三条入口的热键与托盘项一起收，

@@ -68,6 +68,8 @@ public sealed class SearchResultsMinimalDiffGateTests
                  {
                      "Title", "Subtitle", "Uri", "Description", "Notes", "ExtraJson",
                      "StarsCount", "FileSize", "UpdatedAt", "Hidden", "Pinned", "Tags",
+                     // 片298·P-309：巡检分型上屏了（徽标）——分型变了不换卡＝「已探明却还挂着旧徽标」的陈旧档
+                     "Health",
                  })
             Assert.Contains(field, same, StringComparison.Ordinal);
 

@@ -94,6 +94,12 @@ public sealed class StaleBookmarkGateTests
         // 18 号位防御式读：没带这列的 SELECT（备份/快照/其余）自动落 false，加列不漂移
         Assert.Contains("Stale = reader.FieldCount > 18 && !reader.IsDBNull(18) && reader.GetInt64(18) != 0",
             Code(ReadRepoFile(RepoActivity)));
+        // 片298·P-309 第二刀：巡检分型 health 跟在 stale 后面同一批 SELECT（19 号位），同一副防御式读；
+        // 徽标读它、复用判据比它（SameDisplayContent），列不在 SELECT 里＝徽标永远 Unknown。
+        Assert.Equal(6, Count(Code(ReadRepoFile(RepoItems)), "i.health"));
+        Assert.Equal(1, Count(Code(ReadRepoFile(RepoSearch)), "i.health"));
+        Assert.Contains("Health = reader.FieldCount > 19 && !reader.IsDBNull(19)",
+            Code(ReadRepoFile(RepoActivity)));
     }
 
     // ────────── ④ 协调器：两道门，且对账排在检查点提交之后 ──────────
@@ -138,7 +144,10 @@ public sealed class StaleBookmarkGateTests
 
         var vm = Code(ReadRepoFile(CardVm));
         Assert.Contains("public bool IsStale => _item.Stale", vm);
-        Assert.Contains("Locale.T(\"card.tip.stale\")", vm);
+        // 片298·P-309 第二刀起 StaleTip 分型化：键住在 switch 的默认臂（Locale.T 包住整个 switch），
+        // 成因确证的两档（取消星/已删除）另有各臂——书签那族永远落默认臂，句子一字未变。
+        Assert.Contains("_ => \"card.tip.stale\"", vm);
+        Assert.Contains("Locale.T(Health switch", vm);
         // 换灰度＝换展示：SameDisplayContent 的判等清单必须带 Stale，否则位变了卡片不重渲染
         Assert.Contains("_item.Stale == other.Stale", vm);
     }

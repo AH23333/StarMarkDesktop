@@ -1533,3 +1533,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 两颗形状门随 v8 推进：StaleBookmarkGateTests 的 CurrentVersion 钉子 7→8、SyncWriteTxnGateTests 的 BeginImmediate 计数 21→22（巡检批写也是写事务）。
 - 验证：build 0 警告 0 错误・全量 7405/7405（新基线＝7379＋26）・full_297.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗・计数器 310/310/2 VERDICT OK（P-309 新立・unmarked 2＝P-308+P-309 均开放）。⛔ push（一事一授权）。
 - 下一刀候选：片298＝①的界面出面（health 徽标/过滤卡/统计・改名侦测浮界面・Dead/Unstarred 批量处置入口）／五笔未推提交（e4d4193＋bb34431＋cfb68d2＋36d2a3b＋本片）待 push 授权。
+
+## 一百八十一、片298：P-309 第二刀——巡检界面出面（徽标/tooltip/设置页读数卡/探针确证一键清）
+- 读链贯通：ItemRepository 六处读面＋Search 一处补列（`i.stale` 后补 `i.health`）・MapItem 末位防御式读（没带 health 的 SELECT〔快照/本机/备份〕自动落 Unknown）・Item.Health 模型位（Stale 后）・SearchResultsMinimalDiffGateTests 字段名单＋Health。
+- 巡检徽标（ItemCard 标题行 📌 后那枚 chip・x:Bind 三属性）：三档分型签 card.health.archived/unstarred/dead（说得出事的三档才出面・Alive/Unknown 零负担）＋归档档 tooltip card.tip.healthArchived；失联两档 tooltip 由 StaleTip 分型化承担（card.tip.staleUnstarred/staleDead・默认臂仍 card.tip.stale・书签族永远落默认臂）；SameDisplayContent 判等清单带 Health（位变＝换卡重渲染）。
+- 设置页「GitHub Star 巡检」卡（SettingsPageViewModel.StarHealth 新分部档）：四桶读数（GetStarHealthCountsAsync・SUM CASE・枚举值全经参数⛔ SQL 字面量）＋探针确证一键清（DeleteProbedStaleStarsAsync・BeginImmediate・DELETE 卫 source+type+stale+health IN (Unstarred,Dead)・removed>0 才 Notify・「待探明」不掺＝成因没探清就删是把「说不清」当「没问题」）；说明行可见性（HasStarHealthNotice）与按钮可见性（HasProbedStaleStars）刻意分离（StaleBookmarks 同一教训）；数失败复用 settings.extend.staleCountFailed（同一句话同一语义⛔ 分家）；构造里 fire-and-forget RefreshStarHealthAsync 挂进页（读数失败不挡页面出来）。
+- 新测试 9 例：StarHealthUiGateTests 6（词门・范式＝ClipboardDropWordGateTests・含「CountFailed ⛔ 另立」反向钉）＋StarHealthAuditTests 追加 3（计数四桶/一键清只动探针确证行/读链带 health）；门随刀推进：BeginImmediate 计数 22→23（一键清也是写事务）・StaleBookmarkGateTests 补 health 列钉（六处读面＋Search＋MapItem 末位）・该门 card.tip.stale 钉子改钉 switch 默认臂（分型化后 Locale.T 包住整个 switch）。
+- 验证：build 0 警告 0 错误・全量 7414/7414（新基线＝7405＋9）・full_298b.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗・计数器 310/310/2 VERDICT OK；账本那颗 UiStrings 行号指针换逐字锚（本刀加 10 键把它顶成空行・census 回 19）。⛔ push（一事一授权）。
+- 下一刀候选：改名侦测浮界面／health 过滤卡（全局工具栏五源按钮只对 star 有意义・挂哪待议）／Dead/Unstarred 批量处置软删除挂接（㉞）／（横切）限额治理错峰与缓存；六笔未推提交（e4d4193＋bb34431＋cfb68d2＋36d2a3b＋7f9a255＋本片）待 push 授权。

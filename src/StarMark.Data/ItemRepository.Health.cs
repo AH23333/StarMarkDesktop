@@ -76,7 +76,62 @@ public sealed partial class ItemRepository
         }
         await tx.CommitAsync(ct);
         if (changed > 0)
-            DataChangeHub.Notify(DataChangeKind.Items);   // 未来的徽标/过滤卡靠这一声刷新（片298 出面）
+            DataChangeHub.Notify(DataChangeKind.Items);   // 徽标/过滤卡/巡检读数靠这一声刷新（片298 出面）
         return changed;
+    }
+
+    /// <summary>
+    /// 数一遍巡检分型（片298·P-309 第二刀）：四桶计数一条 SELECT 拿全。分型值<b>不写死在 SQL 里</b>
+    /// ——枚举经参数进去（<see cref="StarHealth"/> 是唯一出处），SQL 里写 2/3/4 就是第二份会各自改坏的口径。
+    /// </summary>
+    public async Task<StarHealthCounts> GetStarHealthCountsAsync(CancellationToken ct = default)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            SELECT
+                COALESCE(SUM(CASE WHEN health = @archived THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN health = @unstarred THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN health = @dead THEN 1 ELSE 0 END), 0),
+                COALESCE(SUM(CASE WHEN stale = 1 AND health NOT IN (@unstarred, @dead) THEN 1 ELSE 0 END), 0)
+            FROM items
+            WHERE source = 'github' AND type = 'githubstar';";
+        cmd.Parameters.AddWithValue("@archived", (int)StarHealth.Archived);
+        cmd.Parameters.AddWithValue("@unstarred", (int)StarHealth.Unstarred);
+        cmd.Parameters.AddWithValue("@dead", (int)StarHealth.Dead);
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        await reader.ReadAsync(ct);
+        return new StarHealthCounts(
+            Archived: Convert.ToInt32(reader.GetInt64(0)),
+            Unstarred: Convert.ToInt32(reader.GetInt64(1)),
+            Dead: Convert.ToInt32(reader.GetInt64(2)),
+            StaleUnprobed: Convert.ToInt32(reader.GetInt64(3)));
+    }
+
+    /// <summary>
+    /// 一键清掉「已探明的失联 Star 行」（片298·P-309 第二刀）：只删失联且探针确证（已取消星/已删除）
+    /// 的行，待探明的失联行不动——成因没探清就删＝把「说不清」当「没问题」。
+    /// 作用域自卫同 <see cref="SetStarHealthBatchAsync"/>：SQL 同时限定
+    /// (source='github', type='githubstar') 与 stale=1，分型值经参数进去（枚举唯一出处）。
+    /// </summary>
+    public async Task<int> DeleteProbedStaleStarsAsync(CancellationToken ct = default)
+    {
+        using var conn = _factory.Open();
+        using var tx = conn.BeginImmediate();
+        int removed;
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = @"
+                DELETE FROM items
+                WHERE source = 'github' AND type = 'githubstar'
+                  AND stale = 1 AND health IN (@unstarred, @dead);";
+            cmd.Parameters.AddWithValue("@unstarred", (int)StarHealth.Unstarred);
+            cmd.Parameters.AddWithValue("@dead", (int)StarHealth.Dead);
+            removed = await cmd.ExecuteNonQueryAsync(ct);
+        }
+        await tx.CommitAsync(ct);
+        if (removed > 0)
+            DataChangeHub.Notify(DataChangeKind.Items);   // 列表里那些灰卡与巡检读数这一声之后刷新
+        return removed;
     }
 }

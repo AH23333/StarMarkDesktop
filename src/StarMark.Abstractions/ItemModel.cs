@@ -127,6 +127,15 @@ public sealed class Item
     /// </summary>
     public bool Stale { get; set; }
 
+    /// <summary>
+    /// GitHub Star 巡检分型（片297 落库・片298 读出面）：归档/取消星/死链的成因档案。
+    /// 默认 <see cref="StarHealth.Unknown"/>＝未分型；<b>唯一写入者</b>＝巡检器
+    /// （<c>StarHealthAuditor</c> 经 <c>SetStarHealthBatchAsync</c>，SQL 卫 github+githubstar），
+    /// 其余任何路径（含同步 upsert）不碰这列。渲染用的七处 SELECT 把它带在 stale 后面（19 号位），
+    /// 没带的读路径自动落 Unknown——防御式读，口径同 <see cref="Stale"/>。
+    /// </summary>
+    public StarHealth Health { get; set; }
+
     public string? Notes { get; set; }
 
     /// <summary>标签集合。UI 展示时由 JOIN 聚合得到。</summary>
