@@ -294,6 +294,37 @@ public sealed class GitHubClient : IDisposable
         if (!resp.IsSuccessStatusCode) throw Classify(resp);
     }
 
+    /// <summary>
+    /// 探针：<c>GET /repositories/{repoId}</c>（片297·P-309 巡检引擎用）。三态回执、<b>任何 HTTP
+    /// 状态都不抛</b>——探针是巡检不是用户动作，「说不清」与「问失败」对调用方是同一件事
+    /// （<see cref="RepoProbeStatus.Unavailable"/>＝不认领，<c>items.health</c> 保留旧值）。
+    /// 网络层异常（含 HttpClient 超时）照常上抛，由巡检器按行收编成 Unavailable
+    /// （口径同 <c>SyncCoordinator</c> 对单源超时的 <c>when (!ct.IsCancellationRequested)</c> 那条）。
+    /// <para>
+    /// <b>为什么按 repo id 而不是按 owner/repo 探</b>：失联行的 extra_json 停在它最后一次同步时刻的
+    /// 全名上——仓库若在那之后改了名，按旧名探是 404，会把「改了名」误判成「死了」；而
+    /// <c>/repositories/{id}</c> 永远解析到当前实体（200 且带回<b>当前</b>全名），改名也能探活，
+    /// 顺带把改名侦测的真值腿（<see cref="RepoProbeResult.FullName"/>）带回来。
+    /// </para>
+    /// </summary>
+    public async Task<RepoProbeResult> ProbeRepoAsync(long repoId, CancellationToken ct)
+    {
+        // id 非正数＝SourceId 形状不对（不是 repo- 前缀那族），不值得发请求；未配 Token 同样不认领
+        // （巡检器在入口已拦过一道，这里是给未来别的调用方的自卫）。
+        if (repoId <= 0 || !IsConfigured)
+            return new RepoProbeResult(RepoProbeStatus.Unavailable, null);
+
+        using var resp = await _http.GetAsync($"{ApiBase}/repositories/{repoId}", ct);
+        if (resp.IsSuccessStatusCode)
+        {
+            var repo = await resp.Content.ReadFromJsonAsync<GitHubRepoProbeApiModel>(JsonOpts, ct);
+            return new RepoProbeResult(RepoProbeStatus.Ok, repo?.FullName);
+        }
+        return resp.StatusCode == HttpStatusCode.NotFound
+            ? new RepoProbeResult(RepoProbeStatus.NotFound, null)
+            : new RepoProbeResult(RepoProbeStatus.Unavailable, null);
+    }
+
     /// <summary>P1-4 把非成功响应分类为可操作的错误类型。</summary>
     private static GitHubApiException Classify(HttpResponseMessage resp)
     {
@@ -402,4 +433,13 @@ public sealed class GitHubUserApiModel
 {
     public string Login { get; set; } = string.Empty;
     public string? Name { get; set; }
+}
+
+/// <summary>
+/// <c>GET /repositories/{id}</c> 的探针回模型（片297·P-309）：只留全名一根腿——探针要答的是
+/// 「活没活」「现在叫什么」，star 数那类字段探针读了也是白读。
+/// </summary>
+public sealed class GitHubRepoProbeApiModel
+{
+    public string FullName { get; set; } = string.Empty;
 }

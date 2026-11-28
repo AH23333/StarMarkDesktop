@@ -1526,3 +1526,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 裁决口径：横切注记（API 限额治理）随①首刀起步逐片长；每个方向动工时另立 P 项（照 P-305/306/307 先例）——①的立项刀即 P-309。
 - 验证：docgates 26/26（落账后）・census 只 A 0 颗・只 B 0 颗・计数器 309/309/0 VERDICT OK（无新 P・P-308 内 append）。⛔ push（一事一授权）。
 - 下一刀候选：P-309 立项（①死链/改名/归档巡检第一刀——元数据落库＋repo id 匹配改名跟随＋缺列分型＋archived 标记＋活动流入账）／四笔未推提交（e4d4193＋bb34431＋cfb68d2＋本片）待 push 授权。
+
+## 一百八十、片297：P-309 立项第一刀——GitHub Star 死链/改名/归档巡检引擎（分型落库・不出界面）
+- 引擎全链（P-308 十强之首①动工・正本＝账本 P-309）：StarHealth 五档枚举（Unknown/Alive/Archived/Unstarred/Dead・数值即落库值）＋items.health v8 迁移列（双轨：Schema.sql 出生＋MigrateV8 补旧库・ColumnExists 守卫・CurrentVersion=8）；探针按 repo id（GET /repositories/{id}・改名免疫——旧名探 404 会把改名误判死；200 带回当前全名＝改名侦测真值腿・第一刀只记日志）；在册行零探针本地分型（归档位每轮 sync 被 upsert 刷进 extra_json・现读现判 Alive/Archived）；失联行探针分型 200=Unstarred・404=Dead・Unavailable（403/429/5xx/断网/超时）不认领保留旧值下轮再探；探针预算 50/轮（API 限额治理第一颗闸）・Unstarred/Dead 终态不重探；items.health 唯一写入者＝StarHealthAuditor（SetStarHealthBatchAsync・id+(source,type) SQL 自卫・一批一事务）；挂线＝SyncCompleted＋启动延迟 30 秒一发・未配 Token 一颗不探・重入=跳过；#51 收束不变（巡检走 health 列不走活动流）。
+- 新测试 26 例：StarHealthAuditTests 15（判据矩阵・在册零探针分型・探针三态・预算封顶跨轮补・重入跳过・读写面作用域自卫）＋GitHubClientTests 探针段 9（200 带全名/404/403・429・5xx 归 Unavailable・未配 Token 与非法 id 不发请求・网络层异常上抛归巡检收编）＋MigrationRunnerTests v8 段 2（旧库补列・新库双轨）。
+- 两颗形状门随 v8 推进：StaleBookmarkGateTests 的 CurrentVersion 钉子 7→8、SyncWriteTxnGateTests 的 BeginImmediate 计数 21→22（巡检批写也是写事务）。
+- 验证：build 0 警告 0 错误・全量 7405/7405（新基线＝7379＋26）・full_297.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗・计数器 310/310/2 VERDICT OK（P-309 新立・unmarked 2＝P-308+P-309 均开放）。⛔ push（一事一授权）。
+- 下一刀候选：片298＝①的界面出面（health 徽标/过滤卡/统计・改名侦测浮界面・Dead/Unstarred 批量处置入口）／五笔未推提交（e4d4193＋bb34431＋cfb68d2＋36d2a3b＋本片）待 push 授权。

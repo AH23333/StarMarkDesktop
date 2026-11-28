@@ -164,7 +164,9 @@ public sealed class SyncWriteTxnGateTests : IDisposable
         // （对账的置/清位与一键清都是写事务，同一把 IMMEDIATE 锁语义）；
         // 片240 起＝21：AI 整批撤销的差集留档（ItemRepository.Tags.cs）也是写事务——它落刀时没回写这颗
         // 计数（坑表 #1174），射域网第一次跑到这里才把红捞出来。
-        Assert.Equal(21, immediate);                   // 21 处写事务全部走 IMMEDIATE
+        // 片297·P-309 起＝22：巡检分型批写（SetStarHealthBatchAsync，ItemRepository.Health.cs）
+        // 也是写事务——一批一轮的产出要么整体可见要么整体不见。
+        Assert.Equal(22, immediate);                   // 22 处写事务全部走 IMMEDIATE
         Assert.Equal(1, literal);                      // 裸 BEGIN 只有一个出处
         Assert.Equal(0, providerTxn);                  // provider 事务类型不再出现
         Assert.Equal(0, enlisted);                     // 连接级事务：命令自动入伍，逐条挂 Transaction 的旧簿记全删

@@ -28,9 +28,13 @@ CREATE TABLE IF NOT EXISTS items (
     hidden          INTEGER NOT NULL DEFAULT 0,        -- 0/1 用户状态，同步不覆盖
     pinned          INTEGER NOT NULL DEFAULT 0,        -- 0/1 用户置顶，同步不覆盖（v2 迁移列）
     notes           TEXT,                              -- 用户状态，同步不覆盖
-    stale           INTEGER NOT NULL DEFAULT 0         -- 0/1 源侧对账「失联」标记（v7 迁移列，片215·P-5B）：
+    stale           INTEGER NOT NULL DEFAULT 0,         -- 0/1 源侧对账「失联」标记（v7 迁移列，片215·P-5B）：
                                                       -- 书签/Star 的来源清单里已没有它，但行还留着（标灰展示）；
                                                       -- 唯一写入者＝同步对账（ReconcileStaleAsync）与一键清理
+    health          INTEGER NOT NULL DEFAULT 0         -- StarHealth 枚举值（v8 迁移列，片297·P-309）：0=未分型，
+                                                      -- 1=Alive 2=Archived 3=Unstarred 4=Dead；GitHub Star 巡检
+                                                      -- （StarHealthAuditor）唯一写入者。stale 只说「失联」这件
+                                                      -- 事实，health 把成因探出来分型（归档/取消星/已死）
 );
 
 CREATE INDEX IF NOT EXISTS idx_items_type_source ON items(type, source);

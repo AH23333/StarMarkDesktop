@@ -287,4 +287,43 @@ public sealed class MigrationRunnerTests : IDisposable
         Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
         Assert.Equal(0, Scalar<long>("SELECT stale FROM items WHERE id=1;"));
     }
+
+    /// <summary>
+    /// 片297·P-309 的 v8：给<b>旧二进制建的库</b>补 <c>items.health</c> 列。
+    /// 造法同 v7 那条：新形状建库再 <c>DROP COLUMN</c> 人为退回 v7 形状。存量行补列后必须是 0
+    /// （一个不分型——分型要等巡检亲口说），用户状态原样，幂等重跑不炸（ColumnExists 守卫）。
+    /// </summary>
+    [Fact]
+    public void EnsureSchema_MigrateV8_AddsHealthColumnToPreV8Databases()
+    {
+        new MigrationRunner(_factory).EnsureSchema();                      // 新形状建库
+        Exec("ALTER TABLE items DROP COLUMN health;");                     // 退回 v7：只剩 health 没补
+        Exec(@"INSERT INTO items(id,type,source,source_id,title,search_text,created_at,updated_at,hidden,pinned,notes)
+               VALUES(1,'github_star','github','repo-123','A','A',100,100,1,1,'存量笔记');");
+
+        WriteVersion(7);
+        new MigrationRunner(_factory).EnsureSchema();                      // v7 → v8：只有 MigrateV8 该跑
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(0, Scalar<long>("SELECT health FROM items WHERE id=1;"));           // 存量行一个不分型
+        Assert.Equal(1, Scalar<long>("SELECT hidden FROM items WHERE id=1;"));           // 用户状态原样
+        Assert.Equal("存量笔记", Scalar<string>("SELECT notes FROM items WHERE id=1;"));
+
+        // 幂等：再跑一遍不许动（ColumnExists 守卫；没有守卫的第二次 ALTER 会直接炸库）
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(0, Scalar<long>("SELECT health FROM items WHERE id=1;"));
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+    }
+
+    /// <summary>v8 的另一半：新库的 health 列随 <c>Schema.sql</c> 出生（双轨），不写这列的新行默认 0。</summary>
+    [Fact]
+    public void EnsureSchema_FreshDb_HealthColumnShipsWithSchemaSql()
+    {
+        new MigrationRunner(_factory).EnsureSchema();
+        Exec(@"INSERT INTO items(id,type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES(1,'github_star','github','repo-123','A','A',1,1);");
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(0, Scalar<long>("SELECT health FROM items WHERE id=1;"));
+    }
 }

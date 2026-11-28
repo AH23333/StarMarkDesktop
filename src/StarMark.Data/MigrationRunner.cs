@@ -36,6 +36,7 @@ public sealed class MigrationRunner
         if (version < 5) MigrateV5(conn);
         if (version < 6) MigrateV6(conn);
         if (version < 7) MigrateV7(conn);
+        if (version < 8) MigrateV8(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -43,7 +44,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 7;
+    public const int CurrentVersion = 8;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -193,6 +194,22 @@ public sealed class MigrationRunner
         if (ColumnExists(conn, "items", "stale")) return;
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "ALTER TABLE items ADD COLUMN stale INTEGER NOT NULL DEFAULT 0;";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v8：items.health（片297·P-309）。GitHub Star 的「存活健康度」分型列——stale 只说「来源清单里
+    /// 已没有它」这件未分型的事实（用户取消星与仓库已死是两种命运，标灰是同一张脸），health 把成因
+    /// 探出来分型（0=Unknown / 1=Alive / 2=Archived / 3=Unstarred / 4=Dead），唯一写入者＝
+    /// <c>StarHealthAuditor</c>（探针预算内逐行落）。ALTER 仅在列缺失时执行，幂等（口径同
+    /// <see cref="MigrateV2"/> 的 pinned）。存量行补列后必须是 0：升级那一刻谁也没被分过型，
+    /// 分型要等巡检亲口说。
+    /// </summary>
+    private static void MigrateV8(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        if (ColumnExists(conn, "items", "health")) return;
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "ALTER TABLE items ADD COLUMN health INTEGER NOT NULL DEFAULT 0;";
         cmd.ExecuteNonQuery();
     }
 

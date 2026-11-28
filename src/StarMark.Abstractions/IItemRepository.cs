@@ -194,6 +194,21 @@ public interface IItemRepository
     Task<int> DeleteStaleAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// 列出巡检要看的<b>全部 GitHub Star 行</b>（片297·P-309）：id、source_id、title、stale、health、
+    /// extra_json 原文，一行不少、<b>无行数窗口</b>——理由同 <see cref="GetClipboardImageAssetsAsync"/>：
+    /// 借一个带 limit 的查询来巡检，窗口外的行会被当成「不用看」，该分型的永远轮不到。
+    /// 作用域（source='github' AND type='githubstar'）写进实现 SQL。
+    /// </summary>
+    Task<IReadOnlyList<StarHealthRow>> GetGitHubStarHealthRowsAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// 批量落巡检分型（片297·P-309）：<paramref name="updates"/> 逐行写 <c>items.health</c>，返回真正
+    /// 落到的行数。实现必须在 SQL 里同时限定 Id 与 (source='github', type='githubstar')——口径同
+    /// <see cref="DeleteClipboardEntryAsync"/> 的自卫先例，误传的 Id 不许连书签/待办的行一起改。
+    /// </summary>
+    Task<int> SetStarHealthBatchAsync(IReadOnlyList<StarHealthUpdate> updates, CancellationToken ct = default);
+
+    /// <summary>
     /// 列出<b>所有</b>图片行的文件名与缺失标记，供启动对账（§3-Q6 三分类）使用。
     /// <para>实现必须无行数窗口：借一个带 limit 的查询来对账，窗口外的行会被当成"没人认领的文件"，
     /// 于是本来完好的目录被报成一堆孤儿。也只需文件名——把正文捞进来是白付的内存。</para>

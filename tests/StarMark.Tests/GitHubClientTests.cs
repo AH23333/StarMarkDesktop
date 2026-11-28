@@ -4,6 +4,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using Xunit;
+using StarMark.Abstractions;
 using StarMark.Integrations.GitHub;
 
 namespace StarMark.Tests;
@@ -442,5 +443,92 @@ public sealed class GitHubClientTests
 
         Assert.Single(http.DefaultRequestHeaders.UserAgent);
         Assert.Single(http.DefaultRequestHeaders.Accept, h => h.MediaType == "application/vnd.github+json");
+    }
+
+    // ============================================================
+    // 探针（片297·P-309）：GET /repositories/{id}，三态回执、HTTP 状态不抛
+    // ============================================================
+
+    private static HttpResponseMessage ProbeOk(long id, string fullName)
+        => new(HttpStatusCode.OK)
+        {
+            Content = new StringContent(
+                $"{{\"id\":{id},\"full_name\":\"{fullName}\"}}", Encoding.UTF8, "application/json"),
+        };
+
+    [Fact]
+    public async Task ProbeRepoAsync_200_ReturnsOkWithCurrentFullName()
+    {
+        var handler = new ScriptedHandler(_ => ProbeOk(123, "owner/renamed"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var probe = await client.ProbeRepoAsync(123, CancellationToken.None);
+
+        Assert.Equal(RepoProbeStatus.Ok, probe.Status);
+        Assert.Equal("owner/renamed", probe.FullName);   // 改名侦测的真值腿：200 带回当前全名
+    }
+
+    [Fact]
+    public async Task ProbeRepoAsync_404_ReturnsNotFound()
+    {
+        var handler = new ScriptedHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var probe = await client.ProbeRepoAsync(123, CancellationToken.None);
+
+        Assert.Equal(RepoProbeStatus.NotFound, probe.Status);
+        Assert.Null(probe.FullName);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.Forbidden)]
+    [InlineData(HttpStatusCode.TooManyRequests)]
+    [InlineData(HttpStatusCode.InternalServerError)]
+    public async Task ProbeRepoAsync_NonSuccessNon404_ReturnsUnavailable(HttpStatusCode status)
+    {
+        // 403/429/5xx 都不抛、都归 Unavailable：探针不认领，巡检保留旧值下一轮再探。
+        var handler = new ScriptedHandler(_ => new HttpResponseMessage(status));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var probe = await client.ProbeRepoAsync(123, CancellationToken.None);
+
+        Assert.Equal(RepoProbeStatus.Unavailable, probe.Status);
+    }
+
+    [Fact]
+    public async Task ProbeRepoAsync_NoToken_ReturnsUnavailableWithoutSendingAnything()
+    {
+        var handler = new ScriptedHandler(_ => throw new Xunit.Sdk.XunitException("未配 Token 不该发请求"));
+        using var client = new GitHubClient(new GitHubOptions { Token = "", PageSize = 100 },
+            new HttpClient(handler));
+
+        var probe = await client.ProbeRepoAsync(123, CancellationToken.None);
+
+        Assert.Equal(RepoProbeStatus.Unavailable, probe.Status);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public async Task ProbeRepoAsync_NonPositiveRepoId_ReturnsUnavailableWithoutSendingAnything(long repoId)
+    {
+        var handler = new ScriptedHandler(_ => throw new Xunit.Sdk.XunitException("非法 id 不该发请求"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var probe = await client.ProbeRepoAsync(repoId, CancellationToken.None);
+
+        Assert.Equal(RepoProbeStatus.Unavailable, probe.Status);
+    }
+
+    [Fact]
+    public async Task ProbeRepoAsync_NetworkLayerException_PropagatesForCallerToContain()
+    {
+        // 网络层异常（DNS/断网那族）照常上抛：收编成 Unavailable 是巡检器（按行）的职责，
+        // 探针这里吞掉的话，调用方就再也分不清「GitHub 说的 403」与「根本没连上网」。
+        var handler = new ScriptedHandler(_ => throw new HttpRequestException("模拟断网"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        await Assert.ThrowsAsync<HttpRequestException>(
+            () => client.ProbeRepoAsync(123, CancellationToken.None));
     }
 }

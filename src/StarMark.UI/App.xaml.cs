@@ -238,6 +238,11 @@ public partial class App : Application
         // 应用服务层
         services.AddSingleton<StarMark.Core.Search.SearchService>();
         services.AddSingleton<StarMark.Core.Sync.SyncCoordinator>();
+        // GitHub Star 存活巡检器（片297·P-309）：客户端经工厂取容器里那唯一一颗（口径同 GitHubSource
+        // 的 P-140 先例——设置页保存 Token 后推凭据推的是容器那颗，巡检探针必须共享同一颗才吃得到）。
+        services.AddSingleton(sp => new StarMark.Core.Sync.StarHealthAuditor(
+            sp.GetRequiredService<IItemRepository>(),
+            () => sp.GetRequiredService<StarMark.Integrations.GitHub.GitHubClient>()));
         services.AddSingleton<StarMark.Core.Diagnostics.DiagnosticsService>();
 
         // 桌面组件（DeskBox 式独立小组件）
@@ -411,6 +416,23 @@ public partial class App : Application
                 {
                     StarLog.Warn("boards.index.backfill.failed " + bex.GetType().Name + " " + bex.Message);
                 }
+            });
+
+            // 3.2d GitHub Star 存活巡检（片297·P-309 第一刀：死链/改名/归档巡检引擎）。
+            // 触发两处，同一颗单例、内部跳过闸：①同步完成后——stale 行本来就是那轮对账（ReconcileStaleAsync）
+            // 刚标出来的，对账说完「这几条失联了」，下一拍就探它们；②启动延迟一发——覆盖上一版二进制
+            // 留下的、还没被本引擎分过型的存量失联行（每次启动只此一发，不设周期表：失联行只在同步时产生，
+            // 同步后那一发已经追上了）。探针预算 50/轮在巡检器里封顶（API 限额治理的第一颗闸），
+            // 未配 Token 时一颗不探、只做在册行的本地分型。
+            var starHealthAuditor = Services.GetRequiredService<StarMark.Core.Sync.StarHealthAuditor>();
+            // async void 形的事件订阅在这处是安全的：RunAsync 除入口取消外不抛（内部收编一切），
+            // 而 lambda 参数 `_` 会遮蔽体内的 discard `_ =`——之前那种写法把 Task<bool> 赋给了参数。
+            Services.GetRequiredService<StarMark.Core.Sync.SyncCoordinator>().SyncCompleted
+                += async _ => { await starHealthAuditor.RunAsync(CancellationToken.None); };
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+                await starHealthAuditor.RunAsync(CancellationToken.None).ConfigureAwait(false);
             });
 
             // 3.3 护眼 / 休息提醒（默认关）：开着才挂那张 15 秒的节拍表。表挂在主窗的 DispatcherQueue 上，
