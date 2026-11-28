@@ -357,4 +357,34 @@ public sealed class MigrationRunnerTests : IDisposable
         Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
         Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM auto_tag_tombstones;"));
     }
+
+    /// <summary>
+    /// 片304·P-313 第一刀的 v10：给<b>旧二进制建的库</b>补 <c>star_release_baselines</c> 表。
+    /// 造法＝DROP TABLE 人为退回 v9 形状（建表迁移的退法，同 v9 例）。幂等重跑不炸。
+    /// </summary>
+    [Fact]
+    public void EnsureSchema_MigrateV10_AddsReleaseBaselineTableToPreV10Databases()
+    {
+        new MigrationRunner(_factory).EnsureSchema();                      // 新形状建库
+        Exec("DROP TABLE star_release_baselines;");                        // 退回 v9：基线表没建
+        WriteVersion(9);
+        new MigrationRunner(_factory).EnsureSchema();                      // v9 → v10：只有 MigrateV10 该跑
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(1, Scalar<long>("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='star_release_baselines';"));
+
+        // 幂等：再跑一遍不许炸（IF NOT EXISTS；没有守卫的第二次 CREATE 才会报 already exists）
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+    }
+
+    /// <summary>v10 的另一半：新库的基线表随 <c>Schema.sql</c> 出生（双轨）——出生即空，
+    /// 观察器第一轮把每颗问到答案的 star 各记一行。</summary>
+    [Fact]
+    public void EnsureSchema_FreshDb_ReleaseBaselineTableShipsWithSchemaSql()
+    {
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM star_release_baselines;"));
+    }
 }

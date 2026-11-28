@@ -38,6 +38,7 @@ public sealed class MigrationRunner
         if (version < 7) MigrateV7(conn);
         if (version < 8) MigrateV8(conn);
         if (version < 9) MigrateV9(conn);
+        if (version < 10) MigrateV10(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -45,7 +46,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 9;
+    public const int CurrentVersion = 10;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -229,6 +230,27 @@ public sealed class MigrationRunner
             CREATE TABLE IF NOT EXISTS auto_tag_tombstones (
                 item_id     INTEGER PRIMARY KEY,
                 tagged_at   INTEGER NOT NULL
+            );";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v10：star_release_baselines（片304·P-313 第一刀：③变化提醒引擎）。release 观察的基线表
+    /// ——「上次见到的最新 release」的持久事实（tag 变化判据锚＋checked_at 轮转锚）。基线住
+    /// 独立表而非 extra_json（每轮同步被 upsert 整体重写，基线放那儿活不过一轮同步——巡检侧
+    /// 数据归巡检，同 v9 墓碑先例）。新建表（非加列）：同步 upsert 不碰、残留行无害、
+    /// <c>CREATE TABLE IF NOT EXISTS</c> 自带幂等（口径同 <see cref="MigrateV9"/>）。
+    /// </summary>
+    private static void MigrateV10(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS star_release_baselines (
+                item_id      INTEGER PRIMARY KEY,
+                tag          TEXT NOT NULL,
+                name         TEXT,
+                published_at TEXT,
+                checked_at   INTEGER NOT NULL
             );";
         cmd.ExecuteNonQuery();
     }

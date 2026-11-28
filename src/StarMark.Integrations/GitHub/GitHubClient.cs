@@ -325,6 +325,36 @@ public sealed class GitHubClient : IDisposable
             : new RepoProbeResult(RepoProbeStatus.Unavailable, null);
     }
 
+    /// <summary>
+    /// 最新 release 查询：<c>GET /repositories/{repoId}/releases/latest</c>（片304·P-313 ③变化提醒引擎用）。
+    /// 三态回执、<b>任何 HTTP 状态都不抛</b>（口径同 <see cref="ProbeRepoAsync"/>——巡检不是用户动作）；
+    /// 网络层异常照常上抛，由调用方按行收编成 <see cref="RepoLatestReleaseStatus.Unavailable"/>。
+    /// <para>
+    /// 与探针同用 <c>/repositories/{id}</c> 前缀：仓库改名后按旧 owner/repo 查会 404（把「改了名」
+    /// 误判成「没有 release」），按 id 永远解析到当前实体。<b>404 是合法答案</b>（仓库存在但没发过
+    /// release），与「问失败」（Unavailable）分开——前者值得记基线刷轮转，后者不认领。
+    /// </para>
+    /// </summary>
+    public async Task<RepoLatestReleaseResult> GetLatestReleaseAsync(long repoId, CancellationToken ct)
+    {
+        if (repoId <= 0 || !IsConfigured)
+            return new RepoLatestReleaseResult(RepoLatestReleaseStatus.Unavailable, null, null, null);
+
+        using var resp = await _http.GetAsync($"{ApiBase}/repositories/{repoId}/releases/latest", ct);
+        if (resp.IsSuccessStatusCode)
+        {
+            var release = await resp.Content.ReadFromJsonAsync<GitHubRepoReleaseApiModel>(JsonOpts, ct);
+            // tag 缺失的 200（GitHub 正常必带 tag_name；缺＝回执形状不合）按「说不清」收——
+            // 拿半截回执当「有新版本」发提醒比不发更糟。
+            return release is null || string.IsNullOrEmpty(release.TagName)
+                ? new RepoLatestReleaseResult(RepoLatestReleaseStatus.Unavailable, null, null, null)
+                : new RepoLatestReleaseResult(RepoLatestReleaseStatus.Ok, release.TagName, release.Name, release.PublishedAt);
+        }
+        return resp.StatusCode == HttpStatusCode.NotFound
+            ? new RepoLatestReleaseResult(RepoLatestReleaseStatus.NoReleases, null, null, null)
+            : new RepoLatestReleaseResult(RepoLatestReleaseStatus.Unavailable, null, null, null);
+    }
+
     /// <summary>P1-4 把非成功响应分类为可操作的错误类型。</summary>
     private static GitHubApiException Classify(HttpResponseMessage resp)
     {
@@ -442,4 +472,15 @@ public sealed class GitHubUserApiModel
 public sealed class GitHubRepoProbeApiModel
 {
     public string FullName { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// <c>GET /repositories/{id}/releases/latest</c> 的回模型（片304·P-313）：tag 是变化判据的唯一锚
+/// （<c>tag_name</c>），名称与发布时刻只喂日志（<c>published_at</c> 是 GitHub 的 ISO 8601 原文）。
+/// </summary>
+public sealed class GitHubRepoReleaseApiModel
+{
+    public string TagName { get; set; } = string.Empty;
+    public string? Name { get; set; }
+    public string? PublishedAt { get; set; }
 }

@@ -192,3 +192,22 @@ CREATE TABLE IF NOT EXISTS auto_tag_tombstones (
     item_id     INTEGER PRIMARY KEY,                 -- items.id（一颗条目最多一行＝幂等锚）
     tagged_at   INTEGER NOT NULL                     -- Unix 秒（引擎替它做主那一刻）
 );
+
+-- ============================================================
+-- star release 基线（片304·P-313 第一刀：③变化提醒引擎）
+-- 「上次见到的最新 release」的持久基线：一行＝查过一次有答案的仓库。
+-- 基线住独立表而非 extra_json——extra_json 每轮同步被 upsert 整体重写，
+-- 基线放那儿活不过一轮同步（巡检侧数据归巡检，同墓碑表先例）。
+-- tag 是变化判据的唯一锚：tag 变了＝发了新 release。tag 空串＝查过但
+-- 当时没有 release（与「没查过」的无行区分——之后查到有 tag 就是新事件）。
+-- checked_at 是轮转公平的锚：观察按「最久没查的先查」轮转，几千颗 star
+-- 每轮只查预算内的一小撮，全部轮到只是时间问题。同步 upsert 不碰这张表；
+-- 条目删除后残留行无害（读侧只对活条目 JOIN，id 不复用）。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS star_release_baselines (
+    item_id      INTEGER PRIMARY KEY,                 -- items.id（一颗条目最多一行＝幂等锚）
+    tag          TEXT NOT NULL,                       -- 已知最新 tag（''＝查过、当时没有 release）
+    name         TEXT,                                -- release 名称（仅日志念得出人话）
+    published_at TEXT,                                -- 发布时刻（GitHub ISO 8601 原文，仅日志用）
+    checked_at   INTEGER NOT NULL                     -- Unix 秒（最近一次问到答案那一刻＝轮转锚）
+);

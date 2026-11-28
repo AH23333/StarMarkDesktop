@@ -1,0 +1,177 @@
+#nullable enable
+using StarMark.Abstractions;
+using StarMark.Integrations.GitHub;
+
+namespace StarMark.Core.Sync;
+
+/// <summary>
+/// GitHub Star 的 release 观察器（片304·P-313 第一刀：③变化提醒·引擎刀）。
+/// P-308 十强开发序第五位③的引擎半刀：<b>变化落日志，不出界面</b>（活动流呈现/通知/组件提醒＝下一刀）。
+/// <para>
+/// 一轮三件事：取一批在册 star 候选（「最久没查的先查」轮转）→ 逐颗问
+/// <c>GET /repositories/{id}/releases/latest</c>（按 repo id，改名不失联——与 ① 巡检探针同前缀）
+/// → 与基线比 tag：<b>首见不发</b>（刚认识不是它变了，只记基线）；tag 变了＝发了新 release，
+/// 本刀记进日志与汇总，活动流入账归下一刀；<b>404 是合法答案</b>（仓库没发过 release，
+/// 基线记空串刷轮转），Unavailable（403/429/5xx/断网）不认领、不写基线。
+/// </para>
+/// <para>
+/// <b>基线住独立表</b> star_release_baselines（v10）：extra_json 每轮同步被 upsert 整体重写，
+/// 基线放那儿活不过一轮同步（同 v9 墓碑先例——巡检侧数据归巡检）。
+/// </para>
+/// <para>
+/// <b>触发时机</b>＝同步完成后与启动延迟一发（同 <see cref="StarHealthAuditor"/> 的双触发挂线）；
+/// <b>重入＝跳过</b>（TryWait(0)——观察幂等可重放，排队白付）。未配 Token 一颗不问。
+/// </para>
+/// </summary>
+public sealed class ReleaseAuditor
+{
+    /// <summary>
+    /// 一轮最多问这么多颗（<b>唯一出处</b>：预算封顶、读候选的 limit、日志里「预算外」都读它）。
+    /// 几千颗 star 每轮 50 颗，60 分钟窗限额（5000 认证）烧不完——与 ① 巡检的探针预算
+    /// <see cref="StarHealthAuditor.MaxProbesPerRun"/> 同量级，横切注记（GitHub API 限额治理）的第二颗闸；
+    /// 轮转公平在 SQL（checked_at 最久优先），预算固定时全部轮到只是时间问题。
+    /// </summary>
+    public const int MaxChecksPerRun = 50;
+
+    private readonly IItemRepository _repository;
+    private readonly Func<GitHubClient> _clientFactory;
+    /// <summary>重入闸：TryWait(0) 抢不到＝上一轮还在跑，本轮跳过（幂等重放语义，见类注）。</summary>
+    private readonly SemaphoreSlim _gate = new(1, 1);
+
+    public ReleaseAuditor(IItemRepository repository, Func<GitHubClient> clientFactory)
+    {
+        _repository = repository ?? throw new ArgumentNullException(nameof(repository));
+        _clientFactory = clientFactory ?? throw new ArgumentNullException(nameof(clientFactory));
+    }
+
+    /// <summary>
+    /// 跑一轮观察。返回 <c>false</c>＝上一轮没收尾、这一轮被跳过（不是失败——观察幂等，
+    /// 下一轮同步/下一次启动都会再触发）。<b>除入口取消外不抛</b>：触发点都是 fire-and-forget，
+    /// 异常在这里收编成日志，绝不许把进程里别的活带走。
+    /// </summary>
+    public async Task<bool> RunAsync(CancellationToken ct)
+    {
+        if (!await _gate.WaitAsync(0, ct))
+        {
+            StarLog.Info("release.watch：上一轮观察尚未收尾，本轮跳过（下一轮同步会再触发）");
+            return false;
+        }
+        try
+        {
+            await RunCoreAsync(ct);
+            return true;
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    private async Task RunCoreAsync(CancellationToken ct)
+    {
+        try
+        {
+            // 预算裁进读面（limit）：候选按「最久没查的先查」排好，取满即止——
+            // 这轮没轮到的下一轮自然排前面（checked_at 没动过），不需要在观察器里再数「预算外」。
+            var rows = await _repository.GetReleaseWatchRowsAsync(MaxChecksPerRun, ct);
+            if (rows.Count == 0) return;
+
+            var client = _clientFactory();
+            if (!client.IsConfigured)
+            {
+                StarLog.Info("release.watch：未配置 GitHub Token，本轮跳过（候选留待，不刷基线）");
+                return;
+            }
+
+            int firstSeen = 0, unchanged = 0, released = 0, noReleases = 0, unavailable = 0, badShape = 0;
+            foreach (var row in rows)
+            {
+                ct.ThrowIfCancellationRequested();
+                var repoId = StarHealthAuditor.ParseRepoId(row.SourceId);
+                if (repoId is null)
+                {
+                    // 形状不对的 SourceId：不问不写，日志留个案底（口径同 ① 巡检对坏 SourceId 的处理）。
+                    badShape++;
+                    StarLog.Warn($"release.watch：SourceId 形状不合（期望 repo-{{id}}）：「{row.SourceId}」（item {row.ItemId}），本轮跳过");
+                    continue;
+                }
+
+                RepoLatestReleaseResult result;
+                try
+                {
+                    result = await client.GetLatestReleaseAsync(repoId.Value, ct);
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    // 单颗查询超时＝这颗说不清，不认领、不连坐其余行——口径同 ① 巡检对单颗探针超时的那条。
+                    result = new RepoLatestReleaseResult(RepoLatestReleaseStatus.Unavailable, null, null, null);
+                }
+                catch (OperationCanceledException)
+                {
+                    throw;   // 调用方真的取消了整轮观察 → 上抛（外层收编成日志，闸在 finally 放）
+                }
+                catch (Exception ex)
+                {
+                    // 网络层异常（DNS、连接拒绝那族）：这颗不认领，其余行照问。
+                    StarLog.Warn($"release.watch：查询 item {row.ItemId}（repo {repoId}）网络异常，本轮不认领：{ex.GetType().Name} {ex.Message}");
+                    result = new RepoLatestReleaseResult(RepoLatestReleaseStatus.Unavailable, null, null, null);
+                }
+
+                switch (result.Status)
+                {
+                    case RepoLatestReleaseStatus.Ok:
+                        if (row.KnownTag is null)
+                        {
+                            // 首见：只记基线不发「新 release」——引擎刚认识它，它此刻的最新版
+                            // 是「一直如此」不是「刚刚变了」（否则上线第一天几千颗全是「新版本」）。
+                            firstSeen++;
+                        }
+                        else if (string.Equals(row.KnownTag, result.Tag, StringComparison.OrdinalIgnoreCase))
+                        {
+                            unchanged++;
+                        }
+                        else
+                        {
+                            // tag 变了（含基线空串「从没发过」→「发了第一个」）＝真正的新事件。
+                            // 本刀只记日志，活动流入账/通知＝下一刀。
+                            released++;
+                            StarLog.Info($"release.watch：发布了新版本（item {row.ItemId}）：「{row.Title}」→ {result.Tag}"
+                                         + (string.IsNullOrEmpty(result.Name) ? "" : $"（{result.Name}）"));
+                        }
+                        await _repository.SetReleaseBaselineAsync(
+                            row.ItemId, result.Tag!, result.Name, result.PublishedAt,
+                            DateTimeOffset.UtcNow.ToUnixTimeSeconds(), ct);
+                        break;
+
+                    case RepoLatestReleaseStatus.NoReleases:
+                        // 404＝合法答案（仓库没发过 release）：基线记空串刷轮转。
+                        // 「没发过」与「问失败」是两回事——后者不写基线（写了＝白吃下轮预算头部）。
+                        noReleases++;
+                        await _repository.SetReleaseBaselineAsync(
+                            row.ItemId, string.Empty, null, null,
+                            DateTimeOffset.UtcNow.ToUnixTimeSeconds(), ct);
+                        break;
+
+                    default:
+                        // Unavailable：不认领不写基线，下一轮它自然还排在前面。
+                        unavailable++;
+                        break;
+                }
+            }
+
+            StarLog.Info($"release.watch：候选 {rows.Count}（首见 {firstSeen}·无变化 {unchanged}·"
+                         + $"新版本 {released}·没发过 {noReleases}·不认领 {unavailable}·形状不合 {badShape}）");
+        }
+        catch (OperationCanceledException)
+        {
+            StarLog.Info("release.watch：本轮观察被取消（没问成的下轮重查，无损）");
+        }
+        catch (Exception ex)
+        {
+            // 触发点都是 fire-and-forget：这里收编一切，绝不许把进程里别的活带走。
+            // 半轮的基线已经一颗一颗落过（SetReleaseBaselineAsync 单行即落），收编≠回滚——
+            // 已落的基线是真问到的答案，保留。
+            StarLog.Error("release.watch.failed（观察中断，不影响同步；下一轮同步/启动会再试）", ex);
+        }
+    }
+}

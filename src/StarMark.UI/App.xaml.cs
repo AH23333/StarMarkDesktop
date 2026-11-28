@@ -246,6 +246,12 @@ public partial class App : Application
         // GitHub Star 自动打标器（片300·P-311）：零标签 star 的本地启发式收纳（语言＋官方 topics），
         // 纯本地零 API；写半边走 ApplyAutoTagsAsync（无活动流水的批量变体，#51 口径）。
         services.AddSingleton<StarMark.Core.Sync.StarAutoTagger>();
+        // GitHub Star release 观察器（片304·P-313 第一刀：③变化提醒引擎）：已 star 项目的
+        // 「发新 release」观察（基线表 v10＋按 repo id 查 /releases/latest＋tag 比对）。
+        // 客户端经工厂取容器里那唯一一颗（口径同上面巡检器那条）。
+        services.AddSingleton(sp => new StarMark.Core.Sync.ReleaseAuditor(
+            sp.GetRequiredService<IItemRepository>(),
+            () => sp.GetRequiredService<StarMark.Integrations.GitHub.GitHubClient>()));
         // 研究队列（片302·P-312）：star 一键变「研究 {repo}」待办的入队服务（统一条目模型＋extra_json 研究链，
         // 队列不是新表）；界面刀出按钮时从这里取。
         services.AddSingleton<StarMark.Core.Widgets.ResearchQueueService>();
@@ -458,6 +464,21 @@ public partial class App : Application
                 await Task.Delay(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
                 if (autoTagSettings.LoadAutoTagEnabled())
                     await starAutoTagger.RunAsync(CancellationToken.None).ConfigureAwait(false);
+            });
+
+            // 3.2f GitHub Star release 观察（片304·P-313 第一刀：③变化提醒·引擎刀）。触发口径与
+            // 巡检器/打标器完全同构：①同步完成后——同步面最鲜（新 star 当轮就进观察候选）；
+            // ②启动延迟一发——覆盖上一版二进制留下的从没查过的存量。观察预算 50/轮在观察器里
+            // 封顶（API 限额治理的第二颗闸），候选按「最久没查的先查」轮转（checked_at 锚，
+            // 全部轮到只是时间问题）；首见只记基线不发「新版本」，tag 变＝新事件（本刀记日志，
+            // 活动流/通知＝下一刀）。async void 形订阅同上：RunAsync 除入口取消外不抛（内部收编一切）。
+            var releaseAuditor = Services.GetRequiredService<StarMark.Core.Sync.ReleaseAuditor>();
+            Services.GetRequiredService<StarMark.Core.Sync.SyncCoordinator>().SyncCompleted
+                += async _ => { await releaseAuditor.RunAsync(CancellationToken.None); };
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+                await releaseAuditor.RunAsync(CancellationToken.None).ConfigureAwait(false);
             });
 
             // 3.3 护眼 / 休息提醒（默认关）：开着才挂那张 15 秒的节拍表。表挂在主窗的 DispatcherQueue 上，

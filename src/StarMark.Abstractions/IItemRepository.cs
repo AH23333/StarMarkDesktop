@@ -231,6 +231,22 @@ public interface IItemRepository
     Task<int> DeleteProbedStaleStarsAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// 取一批 release 观察候选（片304·P-313 第一刀：③变化提醒引擎）：<b>在册</b>（stale=0）的
+    /// GitHub star 行，按「没查过的先（id 序稳定）、查过的按 checked_at 最久优先」轮转，只取
+    /// <paramref name="limit"/> 颗——观察预算封顶在调用方，轮转公平在 SQL 里（几千颗 star 每轮
+    /// 只查一小撮，全部轮到只是时间问题）。失联行不进候选（它们由 ① 巡检管生死，release
+    /// 提醒对已取消星的行没有收件人）。作用域写进实现 SQL。
+    /// </summary>
+    Task<IReadOnlyList<ReleaseWatchRow>> GetReleaseWatchRowsAsync(int limit, CancellationToken ct = default);
+
+    /// <summary>
+    /// 落/刷一颗 release 基线（片304·P-313）：upsert <c>star_release_baselines</c> 一行——
+    /// 「问到答案的那一刻」就该写（首见/没发过 release/tag 没变都写：checked_at 是轮转公平的锚，
+    /// 不写＝这颗永远排最前面白吃预算）；「没问成」（Unavailable）由调用方不调这条来守住。
+    /// </summary>
+    Task SetReleaseBaselineAsync(long itemId, string tag, string? name, string? publishedAt, long checkedAt, CancellationToken ct = default);
+
+    /// <summary>
     /// 列出<b>所有</b>图片行的文件名与缺失标记，供启动对账（§3-Q6 三分类）使用。
     /// <para>实现必须无行数窗口：借一个带 limit 的查询来对账，窗口外的行会被当成"没人认领的文件"，
     /// 于是本来完好的目录被报成一堆孤儿。也只需文件名——把正文捞进来是白付的内存。</para>
