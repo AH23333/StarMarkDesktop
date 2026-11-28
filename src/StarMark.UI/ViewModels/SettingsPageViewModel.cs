@@ -395,6 +395,11 @@ public partial class SettingsPageViewModel : ObservableObject
         // 巡检分型随同步/启动自跑落库，这里只现读四桶计数。
         _ = RefreshStarHealthAsync();
 
+        // 自动标签开关（片301·P-311 第二刀）：只回灌，副作用（写盘＋打开补跑）在回灌期间抑制。
+        _suppressAutoTagApply = true;
+        AutoTagEnabled = Safe(_settings.LoadAutoTagEnabled, true, "自动标签");
+        _suppressAutoTagApply = false;
+
         // 剪贴板历史：进页面只回灌状态，<b>不因为"显示"而去建监听窗口</b>；
         // 但"开关开着却没在记录"必须一眼看得见，否则用户会一直以为历史在长。
         _suppressClipboardApply = true;

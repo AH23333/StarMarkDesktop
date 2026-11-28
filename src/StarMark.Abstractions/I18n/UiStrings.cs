@@ -684,6 +684,11 @@ public static class UiStrings
             "点検で消失が確認済みの Star を {0} 件、ライブラリから削除します（スター解除またはリポジトリ消失）。それらに付いたタグとメモも一緒に消えます。未点検の行方不明の行は残ります。"),
         new Entry("settings.extend.starHealthClearedBody", "删掉了 {0} 条已探明的失联 Star。",
             "Removed {0} audited lost stars.", "点検済みの行方不明の Star を {0} 件削除しました。"),
+        // GitHub Star 自动标签那一卡（片301·P-311 第二刀）：④自动标签的本地启发式总开关。
+        // 说明行按片298 巡检卡先例<b>刻意没有</b>（P-311 第二刀裁决）：标题＋开关已表意，
+        // 整族 700 字预算不为新增留余量；「手动不碰／删过不回」两问各有出处——
+        // 前者是引擎只动零标签条目的既定口径，后者在墓碑表（StarAutoTagUiGateTests 钉着不许长回说明行）。
+        new Entry("settings.extend.autoTagTitle", "GitHub Star 自动标签", "GitHub Star auto tags", "GitHub Star 自動タグ"),
         // RSS 那一栏的<b>动作回执</b>（同一颗状态行：开关讲的是"这一栏开没开"，添加/移除讲的是"刚刚那一下成了没"）
         new Entry("settings.extend.rssAddBad", "没能添加：{0}", "Not added: {0}", "追加できませんでした：{0}"),
         new Entry("settings.extend.rssDuplicated", "这个地址已经在列表里了，不必重复添加", "That address is already in the list — no need to add it twice", "そのアドレスはもう一覧にあります。同じものを二度追加する必要はありません"),

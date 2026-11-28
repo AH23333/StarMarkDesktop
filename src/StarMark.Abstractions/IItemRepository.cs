@@ -295,6 +295,14 @@ public interface IItemRepository
     Task<int> ApplyAutoTagsAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct = default);
 
     /// <summary>
+    /// 自动打标引擎的墓碑读面（片301·P-311 第二刀）：所有「引擎替它做过主」的条目 id 集合
+    /// （auto_tag_tombstones 全表，v9）。引擎候选（零标签 star）拿它做减法——被自动打过、
+    /// 标签又被清空的条目不再自动打回（用户删过就是表过态）。<b>只在引擎那一侧用</b>：
+    /// 浏览页的「待整理」视图照常显示这些条目（手动整理入口不关）。
+    /// </summary>
+    Task<IReadOnlyCollection<long>> GetAutoTagTombstonesAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// <b>一次事务里</b>摘掉一批条目身上列名的标签挂接，返回真正发生变化的条目数（P-90 撤销路径的写半边，
     /// 形状镜像 <see cref="TagItemsAsync"/>：连接 1 次、每条目最多重建一次索引、整批通知一次）。
     /// <para>

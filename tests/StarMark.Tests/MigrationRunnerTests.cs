@@ -326,4 +326,35 @@ public sealed class MigrationRunnerTests : IDisposable
         Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
         Assert.Equal(0, Scalar<long>("SELECT health FROM items WHERE id=1;"));
     }
+
+    /// <summary>
+    /// 片301·P-311 第二刀的 v9：给<b>旧二进制建的库</b>补 <c>auto_tag_tombstones</c> 表。
+    /// 造法＝DROP TABLE 人为退回 v8 形状（新表不像新列能 DROP COLUMN——建表迁移的退法）。
+    /// 幂等重跑不炸（CREATE TABLE IF NOT EXISTS）。
+    /// </summary>
+    [Fact]
+    public void EnsureSchema_MigrateV9_AddsTombstoneTableToPreV9Databases()
+    {
+        new MigrationRunner(_factory).EnsureSchema();                      // 新形状建库
+        Exec("DROP TABLE auto_tag_tombstones;");                           // 退回 v8：墓碑表没建
+        WriteVersion(8);
+        new MigrationRunner(_factory).EnsureSchema();                      // v8 → v9：只有 MigrateV9 该跑
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(1, Scalar<long>("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='auto_tag_tombstones';"));
+
+        // 幂等：再跑一遍不许炸（IF NOT EXISTS；没有守卫的第二次 CREATE 才会报 already exists）
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+    }
+
+    /// <summary>v9 的另一半：新库的墓碑表随 <c>Schema.sql</c> 出生（双轨）——出生即空，
+    /// 引擎第一轮把每个真打上的条目各记一行。</summary>
+    [Fact]
+    public void EnsureSchema_FreshDb_TombstoneTableShipsWithSchemaSql()
+    {
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM auto_tag_tombstones;"));
+    }
 }

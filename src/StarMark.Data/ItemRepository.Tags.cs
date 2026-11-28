@@ -137,21 +137,37 @@ public sealed partial class ItemRepository
     /// </para>
     /// </summary>
     public async Task<int> TagItemsAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct)
-        => (await TagItemsCoreAsync(assignments, ct, logActivity: true)).ChangedItems;
+        => (await TagItemsCoreAsync(assignments, ct, logActivity: true, markAutoTagged: false)).ChangedItems;
 
     /// <summary>P-90「整批撤销」的读半边：同一核心，把<b>真的新挂上的差集</b>一并交回来。</summary>
     public async Task<TagItemsOutcome> TagItemsRecordedAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct)
-        => await TagItemsCoreAsync(assignments, ct, logActivity: true);
+        => await TagItemsCoreAsync(assignments, ct, logActivity: true, markAutoTagged: false);
 
     /// <summary>
     /// 自动打标引擎（片300·P-311）的写半边：<see cref="TagItemsAsync"/> 的无活动变体——
-    /// 同一核心、同一幂等差集、同一整批一次通知，唯一差别是<b>不写活动流水</b>。
-    /// <para>为什么单独开门而不给 <see cref="TagItemsAsync"/> 加参数：活动口径是调用方的<b>身份</b>而非
-    /// 选项——「用户在界面上的批量整理」与「后台引擎的自动收纳」一个要留痕一个不要，让接口签名把
-    /// 这件事说死，调用方就不可能选错（#51：后台 sync/upsert 不记活动事件）。</para>
+    /// 同一核心、同一幂等差集、同一整批一次通知，两处差别：①<b>不写活动流水</b>；②<b>真挂上的
+    /// 条目各记一行墓碑</b>（auto_tag_tombstones，v9）——「引擎替这条做过主」落进同一事务，
+    /// 标签挂了墓碑没记的窗口不存在；墓碑是下一刀「用户删过就别再打回」的判据。
+    /// <para>为什么单独开门而不给 <see cref="TagItemsAsync"/> 加参数：活动与墓碑的口径都是
+    /// 调用方的<b>身份</b>而非选项——「用户在界面上的批量整理」要留痕不要墓碑、「后台引擎的
+    /// 自动收纳」反过来，让接口签名把这件事说死，调用方就不可能选错（#51：后台 sync/upsert
+    /// 不记活动事件）。</para>
     /// </summary>
     public async Task<int> ApplyAutoTagsAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct)
-        => (await TagItemsCoreAsync(assignments, ct, logActivity: false)).ChangedItems;
+        => (await TagItemsCoreAsync(assignments, ct, logActivity: false, markAutoTagged: true)).ChangedItems;
+
+    /// <summary>墓碑读面（片301·P-311 第二刀）：auto_tag_tombstones 全表 id 集合。
+    /// 一连接一次读（引擎一轮只问一遍）；空表也照走——「没有墓碑」与「读失败」对引擎是两种局面。</summary>
+    public async Task<IReadOnlyCollection<long>> GetAutoTagTombstonesAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT item_id FROM auto_tag_tombstones;";
+        var ids = new HashSet<long>();
+        await using var r = await cmd.ExecuteReaderAsync(ct);
+        while (await r.ReadAsync(ct)) ids.Add(r.GetInt64(0));
+        return ids;
+    }
 
     /// <summary>
     /// 批量追加的核心（<see cref="TagItemsAsync"/>、<see cref="TagItemsRecordedAsync"/> 与
@@ -168,7 +184,7 @@ public sealed partial class ItemRepository
     /// <para>差集（返回值）＝<b>已关联的不算</b>：应用前就挂着的同名标签不在里面——
     /// 撤销记录只信这份差集，才摘得掉 AI 加的而保得住用户手打的。</para>
     /// </summary>
-    private async Task<TagItemsOutcome> TagItemsCoreAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct, bool logActivity)
+    private async Task<TagItemsOutcome> TagItemsCoreAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct, bool logActivity, bool markAutoTagged)
     {
         if (assignments is null || assignments.Count == 0)
             return new TagItemsOutcome(0, Array.Empty<ItemTagAssignment>());
@@ -287,6 +303,22 @@ public sealed partial class ItemRepository
             finalTags.AddRange(names);
             var row = rows[id];
             await WriteSearchTextAsync(conn, id, row.Title, row.Description, row.Notes, finalTags, ct);
+        }
+
+        // ⑤½ 自动打标的墓碑（markAutoTagged=true 路径）：真挂上了的条目各记一行
+        //    「引擎替它做过主」（auto_tag_tombstones，v9）。**必须在同一事务里**——
+        //    拆到事务外就有一扇窗口：标签已挂、墓碑没记，进程死在窗里＝用户下次清空标签后
+        //    引擎不认账又打回去。INSERT OR IGNORE 靠 item_id 主键幂等（重放不重记）。
+        if (markAutoTagged)
+        {
+            foreach (var id in live.Keys)
+            {
+                using var mark = conn.CreateCommand();
+                mark.CommandText = "INSERT OR IGNORE INTO auto_tag_tombstones(item_id, tagged_at) VALUES(@item, @now);";
+                mark.Parameters.AddWithValue("@item", id);
+                mark.Parameters.AddWithValue("@now", now);
+                await mark.ExecuteNonQueryAsync(ct);
+            }
         }
 
         // ⑦ 活动流水：整批一次多行 INSERT + 一次裁剪（逐条写的话光活动就两倍语句数）。

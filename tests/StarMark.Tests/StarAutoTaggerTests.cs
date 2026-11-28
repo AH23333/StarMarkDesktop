@@ -222,4 +222,57 @@ public sealed class StarAutoTaggerTests : System.IDisposable
         Assert.True(await _tagger.RunAsync(CancellationToken.None));
         Assert.Equal(0, ActivityCount());
     }
+
+    // ============================================================
+    // 墓碑（片301·P-311 第二刀：auto_tag_tombstones，v9）
+    // ============================================================
+
+    [Fact]
+    public async Task Tombstone_AutoTaggedThenCleared_NotRetagged()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(701, "Rust", new() { "cli" }) }, CancellationToken.None);
+        var id = await ItemIdOfAsync("repo-701");
+
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));            // 第一轮：打上
+        Assert.Equal(2, (await _repo.GetTagsForItemAsync(id, CancellationToken.None)).Count);
+
+        await _repo.SetItemTagsAsync(id, Array.Empty<string>(), CancellationToken.None);   // 用户删光
+        Assert.Empty(await _repo.GetTagsForItemAsync(id, CancellationToken.None));
+        var activityAfterClear = ActivityCount();                             // 删光那一下记一笔「修改」是 TagEdit 出口的本分
+
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));            // 第二轮：墓碑拦住，不打回
+        Assert.Empty(await _repo.GetTagsForItemAsync(id, CancellationToken.None));
+        Assert.Equal(activityAfterClear, ActivityCount());                     // 引擎那一轮零新增（#51）
+    }
+
+    [Fact]
+    public async Task Tombstone_DoesNotBlockManualTagging()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(801, "Go") }, CancellationToken.None);
+        var id = await ItemIdOfAsync("repo-801");
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));            // 自动打过（墓碑记上）
+        await _repo.SetItemTagsAsync(id, Array.Empty<string>(), CancellationToken.None);   // 删光（墓碑生效中）
+
+        // 墓碑只拦引擎：手动整理入口照常——用户仍可给这条打任何标签
+        Assert.True(await _repo.AddTagAsync(id, "mine", CancellationToken.None));
+        Assert.Equal(new[] { "mine" }, await _repo.GetTagsForItemAsync(id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task ApplyAutoTags_RecordsTombstone_IdempotentOnRerun()
+    {
+        await _repo.UpsertAsync(new[]
+        {
+            StarRow(901, "Python"),
+            StarRow(902),                                     // 无元数据：不进 assignments，也就不记墓碑
+        }, CancellationToken.None);
+
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));
+        var tombstones = await _repo.GetAutoTagTombstonesAsync(CancellationToken.None);
+        Assert.Contains(await ItemIdOfAsync("repo-901"), tombstones);
+        Assert.DoesNotContain(await ItemIdOfAsync("repo-902"), tombstones);    // 没打过的条目不记墓碑
+
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));            // 幂等重放（这次墓碑筛掉 901）
+        Assert.Single(await _repo.GetAutoTagTombstonesAsync(CancellationToken.None));   // INSERT OR IGNORE：仍一行
+    }
 }

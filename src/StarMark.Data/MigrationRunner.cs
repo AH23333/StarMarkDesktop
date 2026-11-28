@@ -37,6 +37,7 @@ public sealed class MigrationRunner
         if (version < 6) MigrateV6(conn);
         if (version < 7) MigrateV7(conn);
         if (version < 8) MigrateV8(conn);
+        if (version < 9) MigrateV9(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -44,7 +45,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 8;
+    public const int CurrentVersion = 9;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -210,6 +211,25 @@ public sealed class MigrationRunner
         if (ColumnExists(conn, "items", "health")) return;
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "ALTER TABLE items ADD COLUMN health INTEGER NOT NULL DEFAULT 0;";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v9：auto_tag_tombstones（片301·P-311 第二刀）。自动打标引擎的墓碑表——「引擎替这条
+    /// 做过一次主」的持久事实（item_id 一行），读侧＝引擎候选（零标签 star）做减法：被自动
+    /// 打过、标签又被清空的条目不再自动打回（用户删过就是表过态）。新建表（非加列）：
+    /// 同步 upsert 完全不碰它（items 的保留列清单一张不动），条目删除后的残留行无害。
+    /// <c>CREATE TABLE IF NOT EXISTS</c> 自带幂等（口径同 <see cref="MigrateV8"/> 的列缺失守卫：
+    /// 缺了才建，建过就是空操作）。
+    /// </summary>
+    private static void MigrateV9(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS auto_tag_tombstones (
+                item_id     INTEGER PRIMARY KEY,
+                tagged_at   INTEGER NOT NULL
+            );";
         cmd.ExecuteNonQuery();
     }
 

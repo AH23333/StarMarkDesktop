@@ -996,6 +996,18 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- GitHub Star 自动标签（片301·P-311 第二刀）：④自动标签的总开关。
+                             引擎纯本地启发式（主语言＋官方 topics，零 API）随同步/启动自跑（片300 第一刀），
+                             只动「一个标签都没有」的 star；墓碑（v9）拦「删过自动标又被清空」的打回。
+                             打开当场补跑一发（ViewModel）；关掉只停触发——已打上的标签是数据不是开关状态。 -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="8">
+                                <TextBlock i18n:LocText.Key="settings.extend.autoTagTitle" Style="{StaticResource SettingTitle}"/>
+                                <ToggleSwitch i18n:LocText.OnContentKey="toggle.on" i18n:LocText.OffContentKey="toggle.off" MinWidth="0"
+                                              IsOn="{x:Bind ViewModel.AutoTagEnabled, Mode=TwoWay}"/>
+                            </StackPanel>
+                        </Border>
+
                         <!--
                             截屏总开关（批次 RP）：发起人点名"需要将截屏功能总开关放入拓展功能设置页"。
                             这条只管"<b>能不能再发起一次框选</b>"：那三条入口的热键与托盘项一起收，

@@ -9,9 +9,10 @@ using StarMark.Abstractions;
 namespace StarMark.Core.Sync;
 
 /// <summary>
-/// GitHub Star 自动打标器（片300·P-311 第一刀：④自动标签的本地启发式半刀）。
-/// P-308 十强开发序④的引擎半刀：<b>只动零标签条目，不出界面</b>（设置开关/打标来源说明＝下一刀；
-/// description 关键词启发式与 GLM 语义分类＝额度恢复后的升级刀，见 P-257）。
+/// GitHub Star 自动打标器（片300·P-311 第一刀：④自动标签的本地启发式半刀；
+/// 片301·P-311 第二刀：墓碑＋设置开关）。
+/// P-308 十强开发序④的引擎刀：<b>只动零标签条目</b>（设置开关在 UI 层挂线处读，
+/// 引擎自身不掺设置）。description 关键词启发式与 GLM 语义分类＝额度恢复后的升级刀，见 P-257。
 /// <para>
 /// 打什么：<see cref="TagsOf"/> 纯函数从 <see cref="GitHubStarExtra.TryRead"/> 解出的元信息里
 /// 现读现判——主语言一颗（小写归一）＋官方 topics 前 <see cref="MaxTopicTags"/> 颗。
@@ -21,8 +22,13 @@ namespace StarMark.Core.Sync;
 /// <para>
 /// 打谁：<b>只有"一个标签都没有"的条目</b>（<see cref="IItemRepository.GetUntaggedAsync"/> 的
 /// SQL 下推）。零标签＝「还没整理过」，动它没有越界；一旦用户或 AI 整理过（哪怕只剩一颗），
-/// 引理就再也碰它——不与用户品味比大小，也天然幂等（打过的下一轮不再出现在候选里）。
-/// 用户删掉自动标签后想"别再打回来"的诉求，等界面刀配 tombstone，不在本刀。
+/// 引擎就再也碰它——不与用户品味比大小，也天然幂等（打过的下一轮不再出现在候选里）。
+/// </para>
+/// <para>
+/// <b>墓碑</b>（片301）：<see cref="IItemRepository.ApplyAutoTagsAsync"/> 真挂上就同事务记一行
+/// auto_tag_tombstones（「引擎替这条做过主」）。候选再拿 <see cref="IItemRepository.GetAutoTagTombstonesAsync"/>
+/// 做减法：被自动打过、标签又被清空的条目<b>不再自动打回</b>——用户删过就是表过态。
+/// 手动整理不受墓碑影响（浏览页「待整理」照常显示，用户仍可手打任何标签）。
 /// </para>
 /// <para>
 /// 怎么写：<see cref="IItemRepository.ApplyAutoTagsAsync"/>——同一批量核心的无活动变体
@@ -84,10 +90,16 @@ public sealed class StarAutoTagger
         {
             var candidates = await _repository.GetUntaggedAsync(
                 new[] { ItemType.GitHubStar }, MaxCandidatesPerRun, ct);
-            if (candidates.Count == 0) return;         // 一条候选都没有：零语句零日志，安静收工
+            // 墓碑减法（片301·P-311 第二刀）：被自动打过、标签又被清空的条目不再打回——
+            // 用户删过就是表过态。只减引擎候选：浏览页的「待整理」照常显示它们（手动整理入口不关）。
+            var tombstones = await _repository.GetAutoTagTombstonesAsync(ct);
+            var fresh = tombstones.Count == 0 ? candidates : candidates.Where(c => !tombstones.Contains(c.Id)).ToList();
+            if (fresh.Count == 0) return;            // 候选都在墓碑上（或本来就没有）：零语句收工
+            if (fresh.Count != candidates.Count)
+                StarLog.Info($"star.autotag：本轮候选 {candidates.Count} 条，墓碑筛掉 {candidates.Count - fresh.Count} 条（用户删过自动标）");
 
-            var assignments = new List<ItemTagAssignment>(candidates.Count);
-            foreach (var item in candidates)
+            var assignments = new List<ItemTagAssignment>(fresh.Count);
+            foreach (var item in fresh)
             {
                 var tags = TagsOf(GitHubStarExtra.TryRead(item));
                 if (tags.Count > 0)
@@ -96,7 +108,7 @@ public sealed class StarAutoTagger
             if (assignments.Count == 0) return;        // 候选都在（元数据缺语言与 topics）：同样安静收工
 
             var applied = await _repository.ApplyAutoTagsAsync(assignments, ct);
-            StarLog.Info($"star.autotag：本轮候选 {candidates.Count} 条，打上 {applied} 条（零标签·官方元数据·无活动流水）");
+            StarLog.Info($"star.autotag：本轮候选 {fresh.Count} 条，打上 {applied} 条（零标签·官方元数据·无活动流水）");
         }
         catch (OperationCanceledException) { throw; }  // 入口取消照原样上抛（闸在 finally 里放行）
         catch (Exception ex)

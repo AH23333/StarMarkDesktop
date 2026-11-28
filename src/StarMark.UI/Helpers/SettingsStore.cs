@@ -245,6 +245,15 @@ public sealed partial class SettingsStore : IPerformanceSettingsSource
         public bool? AiInstantClassify { get; set; }
 
         /// <summary>
+        /// GitHub Star 自动标签总开关（片301·P-311 第二刀）。<b>缺省＝开</b>：引擎在设置页出现之前
+        /// （片300 第一刀）就是"随同步自跑"，加开关是为了让用户能关掉，不是为了顺手改掉既有行为
+        /// （默认值就是改之前的行为，口径同 <see cref="AutoBackupEnabled"/>）。纯本地启发式
+        /// （语言＋官方 topics），不走 AI 后端、零 API 消耗——与 <see cref="AiInstantClassify"/>
+        /// 不同族：那颗是"没按键就发请求"默认关，这颗是"零成本的后台收纳"默认开。
+        /// </summary>
+        public bool? AutoTagEnabled { get; set; }
+
+        /// <summary>
         /// 护眼 / 休息提醒总开关（<b>默认关</b>）：默认开等于在谁都没要求的时候往屏幕上盖一层遮罩，
         /// 那是"程序替用户决定什么时候该休息"。关时连节拍定时器都不建（不占表、不探前台窗口）。
         /// </summary>

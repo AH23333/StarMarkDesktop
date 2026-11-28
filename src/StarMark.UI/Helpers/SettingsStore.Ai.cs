@@ -241,6 +241,21 @@ public sealed partial class SettingsStore
         Save(d);
     }
 
+    /// <summary>
+    /// GitHub Star 自动标签总开关（片301·P-311 第二刀）。<b>缺省＝开</b>（<c>null</c> 表没表过态＝引擎
+    /// 照跑，第一刀起它就是随同步自跑的）：加开关是为了让用户能关掉，不是顺手改掉既有行为。
+    /// 读法刻意与 <see cref="LoadAiInstantEnabled"/> 相反（那颗 <c>== true</c> 默认关）——两颗的
+    /// 默认值各随各的"开关出现之前"的行为，不共用一种读法。
+    /// </summary>
+    public bool LoadAutoTagEnabled() => Load()?.AutoTagEnabled != false;
+
+    public void SaveAutoTagEnabled(bool enabled)
+    {
+        var d = Load() ?? new SettingsData();
+        d.AutoTagEnabled = enabled;
+        Save(d);
+    }
+
     /// <summary>方案的落盘形状。<b>不直接序列化 <see cref="ClassifyPlan"/> 本身</b>：那会让记录类型的
     /// 内部结构变成存档格式，将来给方案加一个字段就会读到旧档里的 null 集合。</summary>
     private sealed class AiPlanRow

@@ -180,3 +180,15 @@ CREATE TABLE IF NOT EXISTS ai_usage (
 );
 
 CREATE INDEX IF NOT EXISTS idx_ai_usage_at ON ai_usage(at DESC);
+
+-- ============================================================
+-- 自动打标墓碑（片301·P-311 第二刀）
+-- 「引擎自动替这条打过标签」的持久事实：一行＝引擎做过一次主。引擎候选
+-- （零标签 star）读它做减法——被自动打过、后来标签又被清空的条目不再自动
+-- 打回（用户删过就是表过态）。同步 upsert 不碰这张表（引擎与同步各管各的
+-- 面）；条目删除后残留行无害（id 不复用，读侧只对活条目生效）。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS auto_tag_tombstones (
+    item_id     INTEGER PRIMARY KEY,                 -- items.id（一颗条目最多一行＝幂等锚）
+    tagged_at   INTEGER NOT NULL                     -- Unix 秒（引擎替它做主那一刻）
+);
