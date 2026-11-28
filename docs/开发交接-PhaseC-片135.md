@@ -1501,3 +1501,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 测面（+49）：新 ClipboardDropReconcileTests 15＋新 ClipboardDropOrphanCleanupTests 12＋新 ClipboardDropBackupAttachmentTests 11＋新 ClipboardDropWordGateTests 11（两节词门）；既有门改针八处——BoardBackupChainGateTests・BackupWordGateTests・SettingsDataWordGateTests・ClipboardCleanupBodyWordGateTests・I18nContractTests・ClipboardBackupAttachmentGateTests・ClipboardImageSettingsGateTests・行为档 drops 档＝Arm 第 4 槽。
 - 验证：build 0 错误 0 警告（bin/WI37C）・全量 **7379/7379 全绿新基线**（基线 7330＋新测试 49・bin/WI37C/full_292.trx）・账本 P-307 段片292 块（零 `.cs:行号` 指针＝LIVING 档口径）・docgates 26/26（bin/WI37C/docgates_292.trx）・census 只 A 0 颗・只 B 0 颗・计数器 308/308/0 VERDICT OK。⛔ push（一事一授权）。
 - 下一刀候选：无点名候选／v1.0.8 发版（用户暂缓中）。
+
+## 一百七十六、片293：发版 v1.0.8——抬号＋发布说明＋打包四颗＋GitHub Release 公开・三账「暂不发版」口径补记刷新
+- 发版链（先例＝片272・v1.0.7）：①抬号＝Directory.Build.props（版本唯一出处）1.0.7→1.0.8＋发布说明 docs/发布说明/v1.0.8.md（照 v1.0.7 模板・v1.0.7..HEAD 22 提交主角清单：三拖放＋组件治理＋更新说明卡＋GPL 换轨＋已知边界段）＝commit 9788738（消息照 34a23a2 先例「版本号 1.0.8 ＋ 发布说明…」）；②验证全套＝build 0/0・全量 7379/7379（bin/WI37C/full_293.trx）・docgates 26/26・census 只 A/只 B 0 颗・计数器 308/308/0 OK；③tag v1.0.8→push main（4780a1b..9788738）＋tag 同上远端；④打包＝release-package.ps1 产四颗（zip 82,641,274＋update-manifest.json 102,960〔552 颗文件〕＋sig 71〔ECDSA-P256-SHA256〕＋setup 59,006,099）——踩坑一处：PATH 裸 dotnet＝SDK 9.0.317 不认 net10（NETSDK1045）・前置 %LOCALAPPDATA%\Microsoft\dotnet（SDK 10）重跑即通；⑤发布＝publish-release.ps1 -Tag v1.0.8（草稿→四颗上传→API 读回对账 sha256→才公开・正文远端逐字一致不发 PATCH）＝https://github.com/AH23333/StarMarkDesktop/releases/tag/v1.0.8——装机的下一发检查即可见・更新装完自动弹更新说明卡（片280 能力首实战）。
+- 补记（本片主职）：账本 P-307 状态行「暂不发版」刷新为已发口径＋P-307 段加片293 补记 bullet；P-30x 各片日志块里六处「暂不发版（用户裁决・v1.0.8 压后）」是各片当时快照・按 append-only 家法不逐条改史（以状态行为准）；本档片292「下一刀候选」由本片接管。
+- 验证：docgates 26/26（落账后）・census 只 A 0 颗・只 B 0 颗・计数器 308/308/0 VERDICT OK（无新 P・无翻牌）。⛔ push（一事一授权）。
+- 下一刀候选：无点名候选（GitHub star 项目管理新方向发散中・待用户圈选）／DeskBox 余项两颗（更新自动下载待议・选择器进程外化触发式）。
