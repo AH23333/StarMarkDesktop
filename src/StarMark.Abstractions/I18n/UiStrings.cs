@@ -3610,6 +3610,8 @@ public static class UiStrings
         new Entry("widget.todo.filterCompleted", "已完成 {0}", "Done {0}", "完了 {0}"),
         new Entry("widget.todo.allDone", "全部完成", "All done", "すべて完了"),
         new Entry("widget.todo.remaining", "剩余 {0} 项", "{0} left", "残り {0} 件"),
+        // 研究队列的入队标题（P-312）：「一键变待办」生成的待办标题——{0}＝star 的 owner/repo。
+        new Entry("widget.todo.researchTitleFmt", "研究 {0}", "Research {0}", "{0} を研究"),
         new Entry("widget.todo.deleted", "已删除「{0}」", "Deleted “{0}”", "「{0}」を削除しました"),
         new Entry("widget.todo.colorNone", "无", "None", "なし"),
         new Entry("widget.todo.colorRed", "红（紧急）", "Red (urgent)", "赤（緊急）"),

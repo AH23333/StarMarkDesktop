@@ -142,6 +142,13 @@ public interface IItemRepository
     Task UpsertLocalItemAsync(Item item, CancellationToken ct = default, ActivityKind? activity = null);
 
     /// <summary>
+    /// 研究队列读面（P-312）：全部研究待办——带 <c>extra_json.research</c> 链的本地待办条目
+    /// （<b>含已完成</b>：队列进度要数「研究过了」的，要不要看未完成归调用方过滤）。
+    /// 判据在 SQL 里下推（json_extract），普通待办一条都不进结果；新入的在前（created_at 倒排）。
+    /// </summary>
+    Task<IReadOnlyList<Item>> GetResearchTodosAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// 记录一条剪贴板历史（source=<see cref="ItemSources.Clipboard"/>）：按 (source, source_id) 幂等，
     /// 同一段文本再次复制 = 移回最近 + 复制次数累加，并<b>保留</b>用户在该条上的置顶/隐藏/笔记/标签。
     /// 不写活动流；落库后按上限轮转，置顶条目豁免删除。返回带真实 Id 与合并后 extra_json 的条目。

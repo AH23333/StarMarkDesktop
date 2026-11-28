@@ -185,6 +185,40 @@ public static class LocalItemState
         item.ExtraJson = node.ToJsonString();
     }
 
+    // ── 研究队列链（P-312）：extra_json 的 research 键，值为被研究 star 的条目 id ──
+
+    /// <summary>研究链在 extra_json 的键。待办带着它＝由「一键变待办」从某颗 star 生成的研究项。</summary>
+    private const string ResearchKey = "research";
+
+    /// <summary>
+    /// 读研究链指向的 star 条目 id；不是研究待办（或坏数据）返回 null。
+    /// corrupt 容错与 done/color/due 同一口径：坏 extra_json 不崩「打开队列」这条路。
+    /// </summary>
+    public static long? GetResearchStarId(Item item)
+    {
+        if (string.IsNullOrEmpty(item.ExtraJson)) return null;
+        try
+        {
+            var raw = JsonNode.Parse(item.ExtraJson)?[ResearchKey]?.GetValue<long>();
+            return raw is > 0 ? raw : null;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 写研究链（null 或非正数＝删键清除，与 <see cref="SetDue"/> 同一口径——键整个拿掉，不留 JSON null 壳）。
+    /// </summary>
+    public static void SetResearchStarId(Item item, long? starId)
+    {
+        var node = ParseObject(item);
+        if (starId is > 0) node[ResearchKey] = starId.Value;
+        else node.Remove(ResearchKey);
+        item.ExtraJson = node.ToJsonString();
+    }
+
     /// <summary>取某时刻所在「当日 0 点」的 Unix 秒（本地时区）——截止日期按天比较，必须抹掉时分秒。</summary>
     public static long DayStartUnix(DateTimeOffset t)
     {

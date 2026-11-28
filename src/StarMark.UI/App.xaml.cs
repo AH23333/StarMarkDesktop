@@ -246,6 +246,9 @@ public partial class App : Application
         // GitHub Star 自动打标器（片300·P-311）：零标签 star 的本地启发式收纳（语言＋官方 topics），
         // 纯本地零 API；写半边走 ApplyAutoTagsAsync（无活动流水的批量变体，#51 口径）。
         services.AddSingleton<StarMark.Core.Sync.StarAutoTagger>();
+        // 研究队列（片302·P-312）：star 一键变「研究 {repo}」待办的入队服务（统一条目模型＋extra_json 研究链，
+        // 队列不是新表）；界面刀出按钮时从这里取。
+        services.AddSingleton<StarMark.Core.Widgets.ResearchQueueService>();
         services.AddSingleton<StarMark.Core.Diagnostics.DiagnosticsService>();
 
         // 桌面组件（DeskBox 式独立小组件）
