@@ -286,6 +286,15 @@ public interface IItemRepository
     Task<TagItemsOutcome> TagItemsRecordedAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct = default);
 
     /// <summary>
+    /// 自动打标引擎（片300·P-311）的写半边：<see cref="TagItemsAsync"/> 的<b>无活动</b>变体——
+    /// 同一核心、同一幂等差集（只追加不替换、已关联跳过、NOCASE 复用标签行）、同一整批一次通知，
+    /// 唯一差别是<b>不写活动流水</b>：几千条后台自动打标若各记一笔「修改」，500 条环形缓冲一口就被
+    /// 刷穿（#51「后台 sync/upsert 不记活动事件」口径）。调用方只有 <c>StarAutoTagger</c>——
+    /// 活动口径是调用方的<b>身份</b>而非选项，单独开门让签名把这件事说死，调用方就不可能选错。
+    /// </summary>
+    Task<int> ApplyAutoTagsAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct = default);
+
+    /// <summary>
     /// <b>一次事务里</b>摘掉一批条目身上列名的标签挂接，返回真正发生变化的条目数（P-90 撤销路径的写半边，
     /// 形状镜像 <see cref="TagItemsAsync"/>：连接 1 次、每条目最多重建一次索引、整批通知一次）。
     /// <para>

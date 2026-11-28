@@ -1547,3 +1547,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 新档三件：CommandPaletteCommands.cs（命令清单・UI 根目录）＋MainWindow.CommandPalette.cs（开关/过滤/执行分部）＋tests 侧 CommandPaletteGateTests.cs；改 MainWindow.xaml（加速键＋浮层）・MainWindow.Theme.cs（CycleTheme 抽取）・UiStrings.cs（3 新键）・I18nWiringGateTests（主窗键数门 26→28 正文・2→3 占位・带批注）。
 - 验证：build 0 警告 0 错误・全量 7421/7421（新基线＝7414＋7）・full_299b.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗・计数器 311/311/3 VERDICT OK（P-310 新立）；账本那颗 MainWindow.xaml 行号指针换逐字锚（浮层顶漂・census 回 19）。⛔ push（一事一授权）。
 - 下一刀候选：命令可配置化（设置热键栏那族）／命令集扩充（快照/备份/画板/组件入口）／最近使用排序／模糊匹配；七笔未推提交（e4d4193＋bb34431＋cfb68d2＋36d2a3b＋7f9a255＋a94cd59＋本片）待 push 授权。
+
+## 一百八十三、片300：P-311 立项第一刀——④自动标签：GitHub star 本地启发式打标引擎（十强第三位・零标签作用域・无活动批量写）
+- 设计裁决（正本＝账本 P-311）：判据纯函数 TagsOf（主语言一颗 Trim 小写・官方 topics 前 5 颗・撞名去重・判不出回空表——数据全来自 extra_json 官方元信息经 GitHubStarExtra.TryRead 唯一入口，零 API 零猜测不等 P-257 额度・✅P-210 标签词英文小写）；只动零标签条目（GetUntaggedAsync SQL 下推——零标签＝未整理动不越界・整理过永不再碰不与用户品味比大小・天然幂等；tombstone 等界面刀）；写半边单独开门 ApplyAutoTagsAsync（TagItemsAsync 无活动变体・核心参数化 logActivity・活动口径是调用方身份非选项签名说死・#51 几千笔修改会刷穿 500 条活动环形缓冲）；触发同巡检器（SyncCompleted＋启动延迟 30 秒一发・重入＝跳过闸 SemaphoreSlim Wait(0)）；本刀不出界面不出开关（同 P-309 第一刀先例・MaxCandidatesPerRun 5000 渐进）。
+- 新档两件：StarAutoTagger.cs（Core.Sync・判据纯函数直测）＋tests 侧 StarAutoTaggerTests.cs；改 IItemRepository.cs（ApplyAutoTagsAsync 声明）・ItemRepository.Tags.cs（核心 logActivity 参数化・两既有包装传 true 语义不变・新面传 false）・App.xaml.cs（DI＋3.2e 双触发挂线）。
+- 验证：build 0 警告 0 错误・新测 12/12・全量 **7433/7433（新基线＝7421＋12）**・full_300.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 312/312/4 VERDICT OK（P-311 新立）。⛔ push（一事一授权）。
+- 下一刀候选：设置开关＋tombstone（删自动标不再打回）＋打标来源说明卡／ItemCard 自动标徽标／description 关键词启发式／GLM 语义分类接升级（P-257 额度恢复后走 AiClassifyService 预览确认闸门）；八笔未推提交（前七笔＋本片）待 push 授权。

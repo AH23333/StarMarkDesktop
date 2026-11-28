@@ -243,6 +243,9 @@ public partial class App : Application
         services.AddSingleton(sp => new StarMark.Core.Sync.StarHealthAuditor(
             sp.GetRequiredService<IItemRepository>(),
             () => sp.GetRequiredService<StarMark.Integrations.GitHub.GitHubClient>()));
+        // GitHub Star 自动打标器（片300·P-311）：零标签 star 的本地启发式收纳（语言＋官方 topics），
+        // 纯本地零 API；写半边走 ApplyAutoTagsAsync（无活动流水的批量变体，#51 口径）。
+        services.AddSingleton<StarMark.Core.Sync.StarAutoTagger>();
         services.AddSingleton<StarMark.Core.Diagnostics.DiagnosticsService>();
 
         // 桌面组件（DeskBox 式独立小组件）
@@ -433,6 +436,20 @@ public partial class App : Application
             {
                 await Task.Delay(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
                 await starHealthAuditor.RunAsync(CancellationToken.None).ConfigureAwait(false);
+            });
+
+            // 3.2e GitHub Star 自动打标（片300·P-311 第一刀：④自动标签的本地启发式半刀）。
+            // 触发口径与巡检器完全同构：①同步完成后——extra_json 刚被那轮 UpsertOne 刷过，语言/topics
+            // 最鲜；②启动延迟一发——覆盖上一版二进制留下的零标签存量。只动「一个标签都没有」的条目
+            // （GetUntaggedAsync 的 SQL 下推），打过的/用户整理过的永远不碰；内部重入＝跳过闸，
+            // 幂等可重放。async void 形订阅同上：RunAsync 除入口取消外不抛（内部收编一切）。
+            var starAutoTagger = Services.GetRequiredService<StarMark.Core.Sync.StarAutoTagger>();
+            Services.GetRequiredService<StarMark.Core.Sync.SyncCoordinator>().SyncCompleted
+                += async _ => { await starAutoTagger.RunAsync(CancellationToken.None); };
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+                await starAutoTagger.RunAsync(CancellationToken.None).ConfigureAwait(false);
             });
 
             // 3.3 护眼 / 休息提醒（默认关）：开着才挂那张 15 秒的节拍表。表挂在主窗的 DispatcherQueue 上，

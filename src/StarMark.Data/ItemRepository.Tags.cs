@@ -137,27 +137,38 @@ public sealed partial class ItemRepository
     /// </para>
     /// </summary>
     public async Task<int> TagItemsAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct)
-        => (await TagItemsCoreAsync(assignments, ct)).ChangedItems;
+        => (await TagItemsCoreAsync(assignments, ct, logActivity: true)).ChangedItems;
 
     /// <summary>P-90「整批撤销」的读半边：同一核心，把<b>真的新挂上的差集</b>一并交回来。</summary>
     public async Task<TagItemsOutcome> TagItemsRecordedAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct)
-        => await TagItemsCoreAsync(assignments, ct);
+        => await TagItemsCoreAsync(assignments, ct, logActivity: true);
 
     /// <summary>
-    /// 批量追加的核心（<see cref="TagItemsAsync"/> 与 <see cref="TagItemsRecordedAsync"/> 共用，判据单源）。
+    /// 自动打标引擎（片300·P-311）的写半边：<see cref="TagItemsAsync"/> 的无活动变体——
+    /// 同一核心、同一幂等差集、同一整批一次通知，唯一差别是<b>不写活动流水</b>。
+    /// <para>为什么单独开门而不给 <see cref="TagItemsAsync"/> 加参数：活动口径是调用方的<b>身份</b>而非
+    /// 选项——「用户在界面上的批量整理」与「后台引擎的自动收纳」一个要留痕一个不要，让接口签名把
+    /// 这件事说死，调用方就不可能选错（#51：后台 sync/upsert 不记活动事件）。</para>
+    /// </summary>
+    public async Task<int> ApplyAutoTagsAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct)
+        => (await TagItemsCoreAsync(assignments, ct, logActivity: false)).ChangedItems;
+
+    /// <summary>
+    /// 批量追加的核心（<see cref="TagItemsAsync"/>、<see cref="TagItemsRecordedAsync"/> 与
+    /// <see cref="ApplyAutoTagsAsync"/> 共用，判据单源）。
     /// <b>存在的理由是把往返压下来</b>：逐条 <see cref="AddTagAsync"/>
     /// 时"500 条各加 2 个标签"要开 1000 次连接、起 1000 个事务、把同一条目的 search_text 重建 2 遍、
     /// 通知 1000 次；这里压成 1 次连接、每条目最多重建 1 次、整批通知 1 次。
     /// <para>
     /// <b>语义与逐条调用严格一致</b>：只追加不替换、已关联的跳过、标签名按 NOCASE 复用同一行、
-    /// 发生变化的条目各写一条「修改」活动。两点是有意的差别：
+    /// <paramref name="logActivity"/> 为真时发生变化的条目各写一条「修改」活动。两点是有意的差别：
     /// ① 全批都没有可加的东西时<b>一条语句都不多发</b>（幂等重放不该在活动流里留下足迹）；
     /// ② 条目在读取后已被删除，则整条跳过——不给一个不存在的条目建关联（外键会拒，但那时已经花了语句）。
     /// </para>
-    /// <para>差集（<paramref name="captureAdditions"/> 路径的返回值）＝<b>已关联的不算</b>：应用前就挂着的
-    /// 同名标签不在里面——撤销记录只信这份差集，才摘得掉 AI 加的而保得住用户手打的。</para>
+    /// <para>差集（返回值）＝<b>已关联的不算</b>：应用前就挂着的同名标签不在里面——
+    /// 撤销记录只信这份差集，才摘得掉 AI 加的而保得住用户手打的。</para>
     /// </summary>
-    private async Task<TagItemsOutcome> TagItemsCoreAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct)
+    private async Task<TagItemsOutcome> TagItemsCoreAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct, bool logActivity)
     {
         if (assignments is null || assignments.Count == 0)
             return new TagItemsOutcome(0, Array.Empty<ItemTagAssignment>());
@@ -278,14 +289,19 @@ public sealed partial class ItemRepository
             await WriteSearchTextAsync(conn, id, row.Title, row.Description, row.Notes, finalTags, ct);
         }
 
-        // ⑦ 活动流水：整批一次多行 INSERT + 一次裁剪（逐条写的话光活动就两倍语句数）
-        var activityRows = new List<(ActivityKind Kind, string? Key, string Title, string? Uri)>();
-        foreach (var id in live.Keys.OrderBy(id => id))
+        // ⑦ 活动流水：整批一次多行 INSERT + 一次裁剪（逐条写的话光活动就两倍语句数）。
+        //    后台引擎路径（logActivity=false，见 ApplyAutoTagsAsync）跳过：几千条自动打标若各记一笔，
+        //    500 条环形缓冲一口就被刷穿，活动流从此只见打标不见别的（#51「后台 sync/upsert 不记活动事件」口径）。
+        if (logActivity)
         {
-            var row = rows[id];
-            activityRows.Add((ActivityKind.ItemModify, row.Source + ":" + row.SourceId, row.Title, row.Uri));
+            var activityRows = new List<(ActivityKind Kind, string? Key, string Title, string? Uri)>();
+            foreach (var id in live.Keys.OrderBy(id => id))
+            {
+                var row = rows[id];
+                activityRows.Add((ActivityKind.ItemModify, row.Source + ":" + row.SourceId, row.Title, row.Uri));
+            }
+            await LogActivitiesOnConnection(conn, tx, activityRows, ct);
         }
-        await LogActivitiesOnConnection(conn, tx, activityRows, ct);
 
         await tx.CommitAsync(ct);
         DataChangeHub.Notify(DataChangeKind.Items);       // 整批只通知一次：每条都通知会让所有常驻组件各重读一遍库
