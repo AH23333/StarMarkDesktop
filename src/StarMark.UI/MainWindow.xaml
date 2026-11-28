@@ -9,6 +9,12 @@
     Title="StarMark">
 
     <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
+        <!-- Ctrl+K 命令面板：窗口内快捷键（主窗激活时生效）而⛔ 全局热键——全局会抢走系统里
+             其余应用的 Ctrl+K（HotkeyService/RegisterHotKey 那族留给「托盘最小化时也能唤起」的
+             全局动作）； accelerators 挂 RootGrid（Window 不是 UIElement，挂不上）。 -->
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Modifiers="Control" Key="K" Invoked="PaletteAccelerator_Invoked"/>
+        </Grid.KeyboardAccelerators>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -254,5 +260,56 @@
         </NavigationView>
 
         <Frame x:Name="ContentFrame" Grid.Row="5"/>
+
+        <!-- 命令面板浮层（Ctrl+K）：最后一颗 child＝最上层；整片遮罩点击即关。
+             面板本身⛔ 任何屏幕字面量：占位/空结果/提示行全挂键（palette.*），
+             行标题是数据（打开那一刻按当前语言现取），不是字面量。 -->
+        <Grid x:Name="PaletteOverlay" Grid.RowSpan="6" Visibility="Collapsed">
+            <!-- 透明遮罩＝「点外面关闭」；Button 而不是空 Grid+PointerPressed：
+                 命中测试走同一套焦点语义，不会从列表/输入框抢点击 -->
+            <Button x:Name="PaletteBackdrop" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                    Background="Transparent" BorderThickness="0" Opacity="0"
+                    Click="PaletteBackdrop_Click"/>
+            <Border x:Name="PalettePanel"
+                    VerticalAlignment="Top" HorizontalAlignment="Center"
+                    Margin="0,72,0,0" Width="480" Padding="0"
+                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                    BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
+                    CornerRadius="8">
+                <StackPanel>
+                    <TextBox x:Name="PaletteInput"
+                             i18n:LocText.PlaceholderKey="palette.placeholder"
+                             CornerRadius="8,8,0,0" BorderThickness="0"
+                             Background="Transparent" Padding="14,10"
+                             FontSize="14"
+                             TextChanged="PaletteInput_TextChanged"
+                             KeyDown="PaletteInput_KeyDown"/>
+                    <Border BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0"/>
+                    <ListView x:Name="PaletteList"
+                              ItemsSource="{x:Bind _paletteRows, Mode=OneWay}"
+                              IsItemClickEnabled="True"
+                              ItemClick="PaletteList_ItemClick"
+                              MaxHeight="336"
+                              SelectionMode="Single">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="local:PaletteRow">
+                                <StackPanel Orientation="Horizontal" Spacing="10" Padding="14,8">
+                                    <FontIcon Glyph="{x:Bind Cmd.Glyph}" FontSize="14"/>
+                                    <TextBlock Text="{x:Bind Title}" FontSize="13"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                    <TextBlock x:Name="PaletteEmpty"
+                               i18n:LocText.Key="palette.empty"
+                               Style="{StaticResource MutedText}" FontSize="12"
+                               Padding="14,10" Visibility="Collapsed"/>
+                    <Border BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0"/>
+                    <TextBlock i18n:LocText.Key="palette.hint"
+                               Style="{StaticResource CaptionTextBlockStyle}" Opacity="0.6"
+                               FontSize="11" Padding="14,7"/>
+                </StackPanel>
+            </Border>
+        </Grid>
     </Grid>
 </Window>

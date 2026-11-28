@@ -807,9 +807,10 @@ public sealed class I18nWiringGateTests
     public void FirstMilestoneCoversTheMainWindowAndDeliberatelyLeavesOneDynamicString()
     {
         var xaml = ReadRepoFile(MainWindowXaml);
-        Assert.Equal(26, Count(xaml, "i18n:LocText.Key=\""));
+        // 片299·P-310（命令面板）：+2 正文键（palette.empty/hint）＝26 → 28；+1 占位键（palette.placeholder）＝2 → 3
+        Assert.Equal(28, Count(xaml, "i18n:LocText.Key=\""));
         Assert.Equal(9, Count(xaml, "i18n:LocText.ToolTipKey=\""));
-        Assert.Equal(2, Count(xaml, "i18n:LocText.PlaceholderKey=\""));
+        Assert.Equal(3, Count(xaml, "i18n:LocText.PlaceholderKey=\""));
         Assert.Equal(1, Count(xaml, "xmlns:i18n="));
 
         // 排序档那五颗的配对账：标记里少了 5 颗正文键／1 颗提示键，代码里就必须正好多出这些。

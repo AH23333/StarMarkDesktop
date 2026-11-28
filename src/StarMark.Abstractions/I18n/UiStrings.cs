@@ -139,6 +139,10 @@ public static class UiStrings
             "搜索本地文件 / Star / 书签… 支持 ext: size: dm: folder:  (↑↓ 选择 · Enter 打开 · Ctrl+Enter 位置)",
             "Search local files / Stars / bookmarks… supports ext: size: dm: folder:  (↑↓ select · Enter open · Ctrl+Enter location)", "ローカルファイル / Star / ブックマークを検索… ext: size: dm: folder: に対応（↑↓ 選択 · Enter 開く · Ctrl+Enter 場所）"),
         new Entry("sort.recent", "最近", "Recent", "最近"),
+        // 命令面板（Ctrl+K）自身那三句：面板的命令名全部复用现有键（nav.*/tray.settings/top.sync/top.themeLabel）
+        new Entry("palette.placeholder", "输入命令…", "Type a command…", "コマンドを入力…"),
+        new Entry("palette.empty", "没有匹配的命令", "No matching commands", "一致するコマンドがありません"),
+        new Entry("palette.hint", "↑↓ 选择 · Enter 执行 · Esc 关闭", "↑↓ Select · Enter Run · Esc Close", "↑↓ 選択 · Enter 実行 · Esc 閉じる"),
         new Entry("sort.starred", "最近 Star", "Recently starred", "最近の Star 順"),
         // 「档名说的排序键」与「数据里真正的排序键」必须一起走（P-6A 收口）：starred_at 真值
         // 已由 star+json 信封取回（客户端请求级 Accept 讲价），这一格说回「最近 Star」——

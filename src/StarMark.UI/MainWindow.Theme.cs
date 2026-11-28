@@ -101,7 +101,14 @@ public sealed partial class MainWindow
         _ => ThemeManager.IsSystemDark() ? ElementTheme.Dark : ElementTheme.Light,
     };
 
-    private void ThemeButton_Click(object sender, RoutedEventArgs e)
+    private void ThemeButton_Click(object sender, RoutedEventArgs e) => CycleTheme();
+
+    /// <summary>
+    /// 主题三态循环（跟随系统 → 浅色 → 深色）。<b>顶栏按钮与命令面板共用同一出处</b>
+    /// （Ctrl+K 的「切换主题」）——命令面板起这条循环有两个入口，各写一份就是
+    /// 「同一颗动作两套循环，改一个漏一个」。
+    /// </summary>
+    private void CycleTheme()
     {
         _themePref = _themePref switch
         {

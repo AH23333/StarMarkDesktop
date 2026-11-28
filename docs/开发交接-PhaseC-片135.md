@@ -1541,3 +1541,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 新测试 9 例：StarHealthUiGateTests 6（词门・范式＝ClipboardDropWordGateTests・含「CountFailed ⛔ 另立」反向钉）＋StarHealthAuditTests 追加 3（计数四桶/一键清只动探针确证行/读链带 health）；门随刀推进：BeginImmediate 计数 22→23（一键清也是写事务）・StaleBookmarkGateTests 补 health 列钉（六处读面＋Search＋MapItem 末位）・该门 card.tip.stale 钉子改钉 switch 默认臂（分型化后 Locale.T 包住整个 switch）。
 - 验证：build 0 警告 0 错误・全量 7414/7414（新基线＝7405＋9）・full_298b.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗・计数器 310/310/2 VERDICT OK；账本那颗 UiStrings 行号指针换逐字锚（本刀加 10 键把它顶成空行・census 回 19）。⛔ push（一事一授权）。
 - 下一刀候选：改名侦测浮界面／health 过滤卡（全局工具栏五源按钮只对 star 有意义・挂哪待议）／Dead/Unstarred 批量处置软删除挂接（㉞）／（横切）限额治理错峰与缓存；六笔未推提交（e4d4193＋bb34431＋cfb68d2＋36d2a3b＋7f9a255＋本片）待 push 授权。
+
+## 一百八十二、片299：P-310 立项第一刀——㉕ Ctrl+K 命令面板（十强第二位・用户裁「依次」转场・11 命令直达）
+- 设计裁决六件（正本＝账本 P-310）：纯命令面板（⛔ 掺条目搜索——搜索框常驻一格之遥）；窗口内 Ctrl+K（KeyboardAccelerator 挂 RootGrid・⛔ 全局热键抢系统组合）；主窗内浮层（RowSpan 6・透明遮罩点击关・⛔ 独立窗口）；命令名全复用现有键（nav.* 八颗＋tray.settings＋top.sync＋top.themeLabel・面板自身只添 palette.placeholder/empty/hint 三键）；注册表纯数据（CommandPaletteCommands 唯一出处）＋执行器唯一 switch（RunPaletteCommand 住 MainWindow.CommandPalette 分部・全部交回已有路由 NavigateTo/OpenSettingsPage/DoSyncAsync/CycleTheme）；热榜/RSS 命令可见性跟 NavItem 同进退（P-54 口径）；主题循环抽 CycleTheme() 单一出处（ThemeButton_Click 转发）。
+- 新档三件：CommandPaletteCommands.cs（命令清单・UI 根目录）＋MainWindow.CommandPalette.cs（开关/过滤/执行分部）＋tests 侧 CommandPaletteGateTests.cs；改 MainWindow.xaml（加速键＋浮层）・MainWindow.Theme.cs（CycleTheme 抽取）・UiStrings.cs（3 新键）・I18nWiringGateTests（主窗键数门 26→28 正文・2→3 占位・带批注）。
+- 验证：build 0 警告 0 错误・全量 7421/7421（新基线＝7414＋7）・full_299b.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗・计数器 311/311/3 VERDICT OK（P-310 新立）；账本那颗 MainWindow.xaml 行号指针换逐字锚（浮层顶漂・census 回 19）。⛔ push（一事一授权）。
+- 下一刀候选：命令可配置化（设置热键栏那族）／命令集扩充（快照/备份/画板/组件入口）／最近使用排序／模糊匹配；七笔未推提交（e4d4193＋bb34431＋cfb68d2＋36d2a3b＋7f9a255＋a94cd59＋本片）待 push 授权。

@@ -1,0 +1,142 @@
+#nullable enable
+using System;
+using System.Collections.ObjectModel;
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Input;
+using StarMark.Abstractions.I18n;
+
+namespace StarMark.UI;
+
+/// <summary>
+/// MainWindow 的这一段——命令面板（Ctrl+K）：开关、过滤与执行。
+/// <para>按访问面拆出来的 partial：<b>不持有跨段状态</b>——命令清单住在
+/// <see cref="CommandPaletteCommands"/>（纯数据・唯一出处），这里的 <c>RunPaletteCommand</c>
+/// 是执行的唯一 switch（导航 → <see cref="NavigateTo"/>・设置 → <see cref="OpenSettingsPage"/>・
+/// 同步 → <c>DoSyncAsync</c>・主题 → <c>CycleTheme</c>——全部交回已有路由，零第二条路）。</para>
+/// <para>面板是主窗内浮层而⛔ 独立窗口：主题自动继承、开关即焦点切换，命令面板的价值在
+/// 「快进快出」，建窗就是把它做重。条目搜索⛔ 进面板：搜索框常驻主窗第二行，一格之遥；
+/// 面板的差异化价值在<b>命令</b>（跳页/动作），掺条目搜索反而稀释。</para>
+/// </summary>
+public sealed partial class MainWindow
+{
+    // 面板打开那一刻按可见命令现取的行集（命令本体＋当前语言显示名）；
+    // 过滤只收窄不重排——注册表顺序即默认顺序。
+    private readonly ObservableCollection<PaletteRow> _paletteRows = new();
+    private bool _paletteOpen;
+
+    /// <summary>Ctrl+K 的开关：开着就关（再按一次回主界面），关着就开。</summary>
+    private void TogglePalette()
+    {
+        if (_paletteOpen) ClosePalette();
+        else OpenPalette();
+    }
+
+    private void OpenPalette()
+    {
+        _paletteOpen = true;
+        PaletteInput.Text = string.Empty;
+        FilterPalette(string.Empty);   // 空查询＝全部可见命令，选中第一行
+        PaletteOverlay.Visibility = Visibility.Visible;
+        PaletteInput.Focus(FocusState.Programmatic);
+    }
+
+    private void ClosePalette()
+    {
+        if (!_paletteOpen) return;
+        _paletteOpen = false;
+        PaletteOverlay.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// 面板打开/输入变化时重建行集：先过「入口可见性」再过「文字匹配」。
+    /// 「热榜/RSS」是可选浏览面——导航项整个藏起来时命令也藏（入口没了还出现在命令面板里，
+    /// 点进去只会说「未开启」，是 P-54 口径的反面：入口与内容必须同进退）。
+    /// </summary>
+    private void FilterPalette(string text)
+    {
+        var needle = (text ?? string.Empty).Trim();
+        _paletteRows.Clear();
+        foreach (var cmd in CommandPaletteCommands.All)
+        {
+            if (!IsPaletteCommandVisible(cmd)) continue;
+            var title = Locale.T(cmd.Key);
+            if (needle.Length > 0 && !title.Contains(needle, StringComparison.OrdinalIgnoreCase)) continue;
+            _paletteRows.Add(new PaletteRow(cmd, title));
+        }
+        PaletteEmpty.Visibility = _paletteRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        // 收窄后回到第一行：上一轮选中第 5 行、这一轮只剩 2 行时，留着旧号＝Enter 扑空
+        PaletteList.SelectedIndex = _paletteRows.Count > 0 ? 0 : -1;
+    }
+
+    private bool IsPaletteCommandVisible(PaletteCommand cmd) => cmd.Key switch
+    {
+        "nav.trending" => NavTrendingItem.Visibility == Visibility.Visible,
+        "nav.rss" => NavRssItem.Visibility == Visibility.Visible,
+        _ => true,
+    };
+
+    /// <summary>面板执行的唯一 switch：按命令身份（＝词表键）分派到已有路由。执行后必关面板（快进快出）。</summary>
+    private void RunPaletteCommand(string key)
+    {
+        ClosePalette();
+        switch (key)
+        {
+            case "nav.tree": NavigateTo("tree"); break;
+            case "nav.tags": NavigateTo("tags"); break;
+            case "nav.activity": NavigateTo("activity"); break;
+            case "nav.hidden": NavigateTo("hidden"); break;
+            case "nav.snapshot": NavigateTo("snapshot"); break;
+            case "nav.clipboard": NavigateTo("clipboard"); break;
+            case "nav.trending": NavigateTo("trending"); break;
+            case "nav.rss": NavigateTo("rss"); break;
+            case "tray.settings": OpenSettingsPage(); break;
+            case "top.sync": _ = DoSyncAsync(); break;
+            case "top.themeLabel": CycleTheme(); break;
+        }
+    }
+
+    // ── 面板 UI 事件 ──
+
+    private void PaletteInput_TextChanged(object sender, TextChangedEventArgs e)
+        => FilterPalette(PaletteInput.Text);
+
+    private void PaletteInput_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Windows.System.VirtualKey.Up:
+                e.Handled = true;
+                if (PaletteList.SelectedIndex > 0) PaletteList.SelectedIndex--;
+                break;
+            case Windows.System.VirtualKey.Down:
+                e.Handled = true;
+                if (PaletteList.SelectedIndex < _paletteRows.Count - 1) PaletteList.SelectedIndex++;
+                break;
+            case Windows.System.VirtualKey.Enter:
+                e.Handled = true;
+                if (PaletteList.SelectedItem is PaletteRow row) RunPaletteCommand(row.Cmd.Key);
+                break;
+            case Windows.System.VirtualKey.Escape:
+                e.Handled = true;
+                ClosePalette();
+                break;
+        }
+    }
+
+    private void PaletteList_ItemClick(object sender, ItemClickEventArgs e)
+    {
+        // 鼠标用户的直觉：点那行就是执行那行（键盘用户走 Enter）
+        if (e.ClickedItem is PaletteRow row) RunPaletteCommand(row.Cmd.Key);
+    }
+
+    private void PaletteBackdrop_Click(object sender, RoutedEventArgs e)
+        => ClosePalette();
+
+    /// <summary>RootGrid 上那颗 Ctrl+K 加速键的入口：整个面板只有这一个键盘入口（开/关同一条路）。</summary>
+    private void PaletteAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        args.Handled = true;
+        TogglePalette();
+    }
+}
