@@ -690,6 +690,15 @@ public static class UiStrings
         new Entry("settings.extend.starHygieneCount", "fork 归并候选：{0} 对——star 了 fork 又 star 上游，两颗都在册。",
             "Fork merge candidates: {0} pair(s) — you starred both a fork and its upstream.",
             "fork 統合候補：{0} 組——fork とその上流を両方 star しています。"),
+        // 重叠簇每行一句（片326·P-319 第四刀：界面出面）：topic 与语言两 kind 各一颗键——
+        // 语序各自摆对（「同挂标签」与「同用」不是同一句话），⛔ 一颗键打天下。
+        // 多行的折法住 VM（common.rawValue＋LocLines，照拖放回执先例）：换行是布局不是语言（规则 #100）。
+        new Entry("settings.extend.starOverlapTopic", "同标签堆积：{0} 颗 star 都挂着「{1}」。",
+            "Topic pile-up: {0} star(s) all tagged \"{1}\".",
+            "トピック偏り：{0} 件のスターすべてに「{1}」が付いています。"),
+        new Entry("settings.extend.starOverlapLanguage", "同语言堆积：{0} 颗 star 都是 {1}。",
+            "Language pile-up: {0} star(s) all written in {1}.",
+            "言語偏り：{0} 件のスターはいずれも {1} 製です。"),
         // GitHub Star 自动标签那一卡（片301·P-311 第二刀）：④自动标签的本地启发式总开关。
         // 说明行按片298 巡检卡先例<b>刻意没有</b>（P-311 第二刀裁决）：标题＋开关已表意，
         // 整族 700 字预算不为新增留余量；「手动不碰／删过不回」两问各有出处——

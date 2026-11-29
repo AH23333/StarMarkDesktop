@@ -208,6 +208,9 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
             LocText.SetMessage(StarHealthStatusText, ViewModel.StarHealthStatus);
         if (e.PropertyName is nameof(SettingsPageViewModel.StarHygieneStatus))
             LocText.SetMessage(StarHygieneStatusText, ViewModel.StarHygieneStatus);
+        // 重叠那几行（片326·P-319 第四刀）同一颗门、同一拍：多行折在 LocLines 里，取词仍在贴上去那一刻。
+        if (e.PropertyName is nameof(SettingsPageViewModel.StarOverlapStatus))
+            LocText.SetMessage(StarOverlapStatusText, ViewModel.StarOverlapStatus);
         // 「主题色」那一格：VM 那颗颜色被写回（装载／换档）时同步取色器面板的高亮与指示（片144）
         if (e.PropertyName is nameof(SettingsPageViewModel.ThemeAccentColor))
             _accentPane?.SyncTo(ViewModel.ThemeAccentColor);
