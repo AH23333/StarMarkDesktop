@@ -180,4 +180,78 @@ public sealed class RepoActivityProfileTests
             ExtraJson = """{"PushedAt":1793516800,"StarredAt":1600000000}""",
         }, 1_700_000_000));
     }
+
+    // ────────── 第四刀（片311）：release 信号＝僵尸臂例外，窗格档不托底 ──────────
+
+    [Fact]
+    public void Zombie_ReleaseAfterStar_DisprovesZombie_FallsToWindow()
+    {
+        var starred = 1_600_000_000L;
+        var now = starred + 400 * Day;
+        long pushed = starred - 30 * Day;   // star 前最后 push＝僵尸候选
+        // star 之后 300 天主人挂牌发了个 v1.0（代码没动）——发版是「动静」，僵尸判据被证伪
+        long released = starred + 300 * Day;
+        Assert.Equal(RepoActivity.Zombie,
+            RepoActivityProfile.Classify(false, pushed, starred, now));                        // 无信号照判
+        Assert.Equal(RepoActivity.Dormant,                                                    // 救回＝窗格档
+            RepoActivityProfile.Classify(false, pushed, starred, now, released));
+        // 窗格档仍按 pushedAt、release 龄不托底：released 就在 30 天前，档也不说「活跃」——
+        // 档的句子说的是 push（「最近 90 天内 push 过」为假），拿 release 抬档会让档文字撒谎
+        Assert.Equal(RepoActivity.Dormant,
+            RepoActivityProfile.Classify(false, pushed, starred, now, now - 30 * Day));
+        // 例外救不回归档：release 昨天刚发、仓库今天归档了——归档盖一切
+        Assert.Equal(RepoActivity.Archived,
+            RepoActivityProfile.Classify(true, pushed, starred, now, now - Day));
+    }
+
+    [Fact]
+    public void Zombie_ReleaseBeforeStarOrAtStarSecond_DoesNotDisprove()
+    {
+        var starred = 1_600_000_000L;
+        var now = starred + 400 * Day;
+        long pushed = starred - 30 * Day;
+        // release 在 star 之前＝star 那一刻它就已经是这个样子，照判僵尸
+        Assert.Equal(RepoActivity.Zombie,
+            RepoActivityProfile.Classify(false, pushed, starred, now, starred - Day));
+        // release 与 star 同秒＝时序撞车（同僵尸宽限的左边界口径），不构成「star 后的动静」
+        Assert.Equal(RepoActivity.Zombie,
+            RepoActivityProfile.Classify(false, pushed, starred, now, starred));
+        // 一秒之后才算「star 后发过」——例外的左边界是严格大于
+        Assert.Equal(RepoActivity.Dormant,
+            RepoActivityProfile.Classify(false, pushed, starred, now, starred + 1));
+    }
+
+    [Fact]
+    public void Zombie_FutureOrMissingReleaseSignal_IsNotTrusted()
+    {
+        var starred = 1_600_000_000L;
+        var now = starred + 400 * Day;
+        long pushed = starred - 30 * Day;
+        // published 在「未来」＝坏数据：把僵尸改成非僵尸也是重结论，坏锚不驱动（未来锚护栏同一铁律）
+        Assert.Equal(RepoActivity.Zombie,
+            RepoActivityProfile.Classify(false, pushed, starred, now, now + 30 * Day));
+        // 缺信号（没查过/没发过/坏行都归 null）＝没有证据＝不救：不知道≠发生过
+        Assert.Equal(RepoActivity.Zombie,
+            RepoActivityProfile.Classify(false, pushed, starred, now, null));
+    }
+
+    [Fact]
+    public void Classify_ItemFace_CarriesLatestReleaseAt()
+    {
+        var starred = 1_600_000_000L;
+        var now = starred + 400 * Day;
+        long pushed = starred - 30 * Day;
+        long released = starred + 300 * Day;
+        // Item 直读面带上第 20 列联读的 release 信号：卡小签与直方图都走这一条
+        var item = new Item
+        {
+            Type = ItemType.GitHubStar,
+            ExtraJson = $$"""{"PushedAt":{{pushed}},"StarredAt":{{starred}}}""",
+            LatestReleaseAt = released,
+        };
+        Assert.Equal(RepoActivity.Dormant, RepoActivityProfile.Classify(item, now));
+        // 信号缺省（Item 上没有）＝照旧僵尸——防御式读落 null 的那条路
+        item.LatestReleaseAt = null;
+        Assert.Equal(RepoActivity.Zombie, RepoActivityProfile.Classify(item, now));
+    }
 }

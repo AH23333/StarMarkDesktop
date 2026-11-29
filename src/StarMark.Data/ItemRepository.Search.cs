@@ -97,7 +97,10 @@ public sealed partial class ItemRepository
                     JOIN tags t ON t.id = it.tag_id
                     WHERE it.item_id = i.id) AS tag_names,
                    i.stale,
-                   i.health
+                   i.health,
+                   -- 第 20 号位（片311·P-314 第四刀）：release 信号联读，同 ItemRepository.Items.cs 那六处的口径。
+                   (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
+                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at
              FROM fts_hits f
             JOIN items i ON i.id = f.rowid
             GROUP BY i.id

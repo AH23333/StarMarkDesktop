@@ -119,6 +119,14 @@ public sealed class Item
     public bool Pinned { get; set; }
 
     /// <summary>
+    /// 最近一次 release 的发布时刻（Unix 秒・片311·P-314 第四刀）。<b>不是落库列</b>——渲染 SELECT
+    /// 第 20 号位联读 <c>star_release_baselines.published_at</c>（ISO 8601 文本，SQL 侧 strftime 现转），
+    /// 基线表仍是唯一出处（巡检侧数据不搬家）；没查过/没发过/坏行＝<c>null</c>＝无信号
+    /// （分型器拿它做僵尸臂例外，缺证据不救——不知道≠发生过）。
+    /// </summary>
+    public long? LatestReleaseAt { get; set; }
+
+    /// <summary>
     /// 源侧失联标记（片215·P-5B）：来源清单里已经没有它、但行还留着——书签在浏览器里被删了、
     /// Star 取消了，下一轮同步对账（<see cref="IItemRepository.ReconcileStaleAsync"/>）置位；
     /// 回归时同一轮对账清位。界面读它把卡片标灰（「这条在源头已经不在」），⛔ 参与任何删除决策。

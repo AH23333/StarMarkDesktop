@@ -26,8 +26,9 @@ public enum RepoActivity
 /// <summary>
 /// 活跃度画像的分型器（片307·P-314 第一刀）：纯函数、零 IO 零 API——输入全是同步/巡检已经落下的
 /// 元数据（<see cref="GitHubStarMeta.PushedAt"/>・<see cref="GitHubStarMeta.Archived"/>・
-/// <see cref="GitHubStarMeta.StarredAt"/>），画像<b>现算不落库</b>（每次同步 upsert 都会刷新这些信号，
-/// 存一档派生值反而会 stale——与基线表不同：那是「变化判据」要锚，这是「读数」要鲜）。
+/// <see cref="GitHubStarMeta.StarredAt"/>・最近一次 release 的发布时刻〔第四刀：读路径联读
+/// star_release_baselines，见 <see cref="Item.LatestReleaseAt"/>〕），画像<b>现算不落库</b>
+/// （每次同步 upsert 都会刷新这些信号，存一档派生值反而会 stale——与基线表不同：那是「变化判据」要锚，这是「读数」要鲜）。
 /// <para>窗格阈值与僵尸宽限都是这里的<b>唯一出处</b>（常量公开：界面文案/过滤卡将来直接引用）。</para>
 /// </summary>
 public static class RepoActivityProfile
@@ -50,8 +51,12 @@ public static class RepoActivityProfile
     /// 分一档。<c>now</c> 是「现在」的 Unix 秒（调用方传，测试好钉边界）；
     /// <c>archived</c> 盖一切（归档仓库哪怕上周还 push 过也是 <see cref="RepoActivity.Archived"/>——
     /// push 可能是删库前的清尾）；<c>pushedAt</c> 缺＝<see cref="RepoActivity.Unknown"/>（⛔ 假装新鲜）。
+    /// <para><c>latestReleaseAt</c>（第四刀）：最近一次 release 的发布时刻（Unix 秒，缺＝没查过/没发过）。
+    /// 唯一语义是<b>僵尸臂例外</b>——star 之后发过 release＝仓主人回来动过（发版是「动静」），
+    /// 「star 后零动静」被证伪，跳过僵尸档走窗格档。窗格档仍按 <c>pushedAt</c>：档的句子说的是 push
+    /// （「最近 90 天内 push 过」），拿 release 龄托底会让档文字撒谎。</para>
     /// </summary>
-    public static RepoActivity Classify(bool archived, long? pushedAt, long? starredAt, long now)
+    public static RepoActivity Classify(bool archived, long? pushedAt, long? starredAt, long now, long? latestReleaseAt = null)
     {
         if (archived) return RepoActivity.Archived;
         if (pushedAt is null) return RepoActivity.Unknown;
@@ -61,8 +66,13 @@ public static class RepoActivityProfile
         // starredAt 在「未来」（坏数据——真 star 不可能晚于现在）同样跳过：未来锚几乎把任意
         // pushed_at 都盖进宽限窗，会把「还在动」的仓整批误判成僵尸——坏锚点不许下重结论
         // （深度测试探针：未来锚 30 天・pushed 200 天前的那例，修前误判 Zombie・修后走窗格档）。
+        // 例外（第四刀）：star 之后发过 release（starred &lt; published ≤ now）→ 不是僵尸——发版是
+        // 仓主人回来看过的动静，「star 后零动静」这句被证伪。published 在「未来」不信（坏数据不
+        // 驱动重结论——把僵尸改成非僵尸也是重结论，与未来锚护栏同一铁律）；缺/没查过（null）＝
+        // 没有证据＝不救（不知道≠发生过——「查过且没有」与「还没查」都归 null，后者下轮巡检自补）。
         if (starredAt is long starred && starred <= now
-            && pushedAt.Value <= starred + ZombieGraceDays * SecondsPerDay)
+            && pushedAt.Value <= starred + ZombieGraceDays * SecondsPerDay
+            && !(latestReleaseAt is long released && starred < released && released <= now))
             return RepoActivity.Zombie;
 
         var age = now - pushedAt.Value;
@@ -71,11 +81,12 @@ public static class RepoActivityProfile
         return RepoActivity.Dormant;
     }
 
-    /// <summary>从一条条目的 star 元信息分档（<see cref="GitHubStarExtra.TryRead"/> 的直读面）——坏/缺 JSON 回 <see cref="RepoActivity.Unknown"/>。</summary>
+    /// <summary>从一条条目的 star 元信息分档（<see cref="GitHubStarExtra.TryRead"/> 的直读面）——坏/缺 JSON 回 <see cref="RepoActivity.Unknown"/>。
+    /// release 信号取 <see cref="Item.LatestReleaseAt"/>（渲染 SELECT 第 20 列联读 star_release_baselines，缺＝无信号）。</summary>
     public static RepoActivity Classify(Item? item, long now)
     {
         var meta = GitHubStarExtra.TryRead(item);
         if (meta is null) return RepoActivity.Unknown;
-        return Classify(meta.Archived, meta.PushedAt, meta.StarredAt, now);
+        return Classify(meta.Archived, meta.PushedAt, meta.StarredAt, now, item?.LatestReleaseAt);
     }
 }

@@ -178,6 +178,11 @@ public sealed partial class ItemRepository
             Health = reader.FieldCount > 19 && !reader.IsDBNull(19)
                 ? (StarHealth)reader.GetInt64(19)
                 : StarHealth.Unknown,
+            // 20 = latest_release_at（片311·P-314 第四刀）：最近一次 release 的 Unix 秒——渲染 SELECT
+            // 把 star_release_baselines.published_at（ISO 8601 文本）经 strftime 现转现读；没查过/没发过/
+            // 坏行自动落 null＝无信号（分型器拿它做僵尸臂例外，缺证据不救）。没带的读路径同样落
+            // null——防御式读，加列不漂移（口径同 18/19 两列）。
+            LatestReleaseAt = reader.FieldCount > 20 && !reader.IsDBNull(20) ? reader.GetInt64(20) : (long?)null,
         };
 
         // 标签：char(31)（单元分隔符，正常标签名不含）分隔的字符串 → List<string>

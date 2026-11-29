@@ -395,4 +395,24 @@ public sealed class InsightsServiceTests
         var r = InsightsService.BuildHealthReport(items, now: FixedNow);
         Assert.Empty(r.ActivityHistogram);   // 零档不出现——健康那一行由 VM 落「（无）」
     }
+
+    [Fact]
+    public void ActivityHistogram_ReleaseSignalRescuesZombie_CardAndHistogramSameInput()
+    {
+        // 第四刀（片311）：star 后主人回来发过版＝僵尸判据被证伪——直方图把它数进窗格档
+        // （沉寂），与卡小签走同一分型器同一输入（Item.LatestReleaseAt），卡与直方图不分家。
+        var rescued = Star("rescued", StarMeta(pushedAt: DaysAgo(430), starredAt: DaysAgo(400)));
+        rescued.LatestReleaseAt = DaysAgo(30);   // star 后 370 天主人发了 v1.0（代码没动）
+        var items = new List<Item>
+        {
+            rescued,
+            // 无信号的同一颗：照判僵尸（没查过/没发过/坏行都归 null＝缺证据不救）
+            Star("zombie", StarMeta(pushedAt: DaysAgo(430), starredAt: DaysAgo(400))),
+            Star("active", StarMeta(pushedAt: DaysAgo(10), starredAt: DaysAgo(100))),
+        };
+        var r = InsightsService.BuildHealthReport(items, now: FixedNow);
+        Assert.Equal(new[] { RepoActivity.Active, RepoActivity.Dormant, RepoActivity.Zombie },
+            r.ActivityHistogram.Select(s => s.Activity).ToArray());
+        Assert.All(r.ActivityHistogram, s => Assert.Equal(1, s.Count));
+    }
 }

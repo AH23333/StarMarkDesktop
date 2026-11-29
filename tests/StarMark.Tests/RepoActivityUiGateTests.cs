@@ -8,12 +8,14 @@ using static StarMark.Tests.SourceGate;
 namespace StarMark.Tests;
 
 /// <summary>
-/// 片309·P-314 第二刀（小签）＋片310·P-314 第三刀（活跃度直方图入健康度报告）的词门。
-/// 照 <c>StarHealthUiGateTests</c> 的骨架：屏幕字只许住在<b>文案表</b>里。
+/// 片309·P-314 第二刀（小签）＋片310·P-314 第三刀（活跃度直方图入健康度报告）＋片311·第四刀
+/// （release 信号联读）的词门。照 <c>StarHealthUiGateTests</c> 的骨架：屏幕字只许住在<b>文案表</b>里。
 /// <para>节 A＝条目卡小签那一族：档名词两颗（经 <c>ActivityNames</c>——六键共用，见节 B）＋
 /// 成因 tooltip 两颗（归卡片族）；语料 [ItemCardViewModel, ItemCard.xaml]。</para>
 /// <para>节 B＝档名词一族与健康报告那一行：<c>activity.name.*</c> 六键（唯一主人 <c>ActivityNames</c>——
 /// 小签与健康度直方图念同一批词）＋健康行两颗（外壳＋「档名 数量」格）＋接线。</para>
+/// <para>节 C（片311）＝release 信号的数据通路：渲染 SELECT 第 20 号位七处齐带＋MapItem 防御式水合＋
+/// 直方图与卡同一输入（<c>Item.LatestReleaseAt</c> 交分型器第 5 参——两处不分家）。</para>
 /// <para>⚠ 分档的<b>身份级</b>断言（哪一档是僵尸/沉寂、未来锚护栏、直方图排布）由
 /// <c>RepoActivityProfileTests</c> 与 <c>InsightsServiceTests</c> 在真路径上钉；本档钉词表与接线这一侧。</para>
 /// </summary>
@@ -157,5 +159,24 @@ public sealed class RepoActivityUiGateTests
         Assert.DoesNotContain("ZombieGraceDays", insights);
         // 只数 GitHubStar 行（书签的「活跃度」不是这颗读数要回答的问题）
         Assert.Contains("item.Type != ItemType.GitHubStar", insights);
+    }
+
+    // ────────── 节 C（片311）：release 信号的数据通路 ──────────
+
+    [Fact]
+    public void RenderingReads_CarryTheReleaseSignalColumn_DefensiveHydration()
+    {
+        // 渲染用的七处 SELECT（Items 六处＋Search 一处）都把第 20 号位带上：少一处，
+        // 那一页的僵尸小签就退回「无信号」口径——同一颗仓两页念出两句话（分家）。
+        var itemsSql = ReadRepoFile("src/StarMark.Data/ItemRepository.Items.cs");
+        Assert.Equal(6, itemsSql.Split('\n').Count(l => l.Contains("AS latest_release_at")));
+        var searchSql = ReadRepoFile("src/StarMark.Data/ItemRepository.Search.cs");
+        Assert.Equal(1, searchSql.Split('\n').Count(l => l.Contains("AS latest_release_at")));
+        // MapItem 防御式水合：没带第 20 列的读路径落 null 不炸（口径同 18/19 两列）
+        var map = Code(ReadRepoFile("src/StarMark.Data/ItemRepository.Activity.cs"));
+        Assert.Contains("reader.FieldCount > 20", map);
+        // 直方图把信号交给分型器（第 5 参）——卡与直方图同一输入，不分家
+        var insights = CodeOf(InsightsSource);
+        Assert.Contains("item.LatestReleaseAt", insights);
     }
 }

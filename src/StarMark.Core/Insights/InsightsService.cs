@@ -115,7 +115,8 @@ public static class InsightsService
         {
             if (item.Type != ItemType.GitHubStar) continue;
             var activity = RepoActivityProfile.Classify(
-                meta?.Archived ?? false, meta?.PushedAt, meta?.StarredAt, activityNowSec);
+                meta?.Archived ?? false, meta?.PushedAt, meta?.StarredAt, activityNowSec,
+                item.LatestReleaseAt);   // 僵尸臂例外信号（第四刀）：与卡小签同一分型器同一输入，卡与直方图不分家
             activityCounts[activity] = activityCounts.TryGetValue(activity, out var c) ? c + 1 : 1;
         }
         var activityHistogram = new List<ActivityStat>();

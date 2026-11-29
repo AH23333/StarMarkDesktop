@@ -952,4 +952,64 @@ public sealed class ItemRepositoryTests : IDisposable
         Assert.Equal("保留项", only.Subtitle);
         Assert.Contains("工具", only.Tags);
     }
+
+    // ────────── 片311·P-314 第四刀：渲染 SELECT 第 20 号位联读 release 信号 ──────────
+    // 基线表住巡检侧（star_release_baselines），渲染读路径现联不搬家：published_at（ISO 8601 文本）
+    // 在 SQL 侧经 strftime 转成 Unix 秒交给 MapItem 第 20 列。行为断言钉转换与三态（有版/无版/没查）。
+
+    [Fact]
+    public async Task RenderingReads_CarryLatestReleaseAt_FromBaselineTable()
+    {
+        var repo = new ItemRepository(_factory);
+        var star = new Item
+        {
+            Type = ItemType.GitHubStar, Source = ItemSources.GitHub, SourceId = "repo-4242",
+            Title = "octocat/Hello-World", Uri = "https://github.com/octocat/Hello-World",
+        };
+        await repo.UpsertAsync(new[] { star }, CancellationToken.None);
+
+        const string published = "2026-10-01T12:34:56Z";
+        await repo.SetReleaseBaselineAsync(
+            star.Id, "v1.0", "First", published, 1_700_000_000, CancellationToken.None);
+
+        // 期望值不手算：同一串 ISO 经同一把解析路（转换本身就是被测契约的一部分）
+        var expected = DateTimeOffset.Parse(published).ToUnixTimeSeconds();
+        var byId = await repo.GetByIdAsync(star.Id, CancellationToken.None);
+        Assert.NotNull(byId);
+        Assert.Equal(expected, byId!.LatestReleaseAt);
+
+        var all = await repo.GetAllAsync(
+            new BrowseFilter { IncludeHidden = false, Limit = 100 }, CancellationToken.None);
+        Assert.Equal(expected, all.Single(i => i.Id == star.Id).LatestReleaseAt);
+
+        var search = await repo.SearchAsync("Hello-World",
+            new SearchFilter { MaxResults = 10 }, CancellationToken.None);
+        Assert.Equal(expected, search.Items.Single(i => i.Id == star.Id).LatestReleaseAt);
+    }
+
+    [Fact]
+    public async Task LatestReleaseAt_NoReleaseUncheckedOrBadText_IsNull()
+    {
+        var repo = new ItemRepository(_factory);
+        Item Star(string sid) => new()
+        {
+            Type = ItemType.GitHubStar, Source = ItemSources.GitHub, SourceId = sid,
+            Title = "o/" + sid, Uri = "https://github.com/o/" + sid,
+        };
+        var noRelease = Star("repo-1");       // 查过但没发过（404 合法答案）：published_at 落 NULL
+        var badText = Star("repo-2");         // 巡检侧落了认不出的文本：strftime 回 NULL
+        var uncheckedRow = Star("repo-3");    // 还没轮到查：基线无行
+        await repo.UpsertAsync(new[] { noRelease, badText, uncheckedRow }, CancellationToken.None);
+
+        await repo.SetReleaseBaselineAsync(
+            noRelease.Id, string.Empty, null, null, 1_700_000_000, CancellationToken.None);
+        await repo.SetReleaseBaselineAsync(
+            badText.Id, "v9", null, "not-a-timestamp", 1_700_000_000, CancellationToken.None);
+
+        var all = await repo.GetAllAsync(
+            new BrowseFilter { IncludeHidden = false, Limit = 100 }, CancellationToken.None);
+        // 三态全落 null＝无信号：分型器缺证据不救（「查过且没有」与「还没查」都归无信号，后者下轮巡检自补）
+        Assert.All(all, i => Assert.Null(i.LatestReleaseAt));
+        Assert.Equal(3, all.Count);
+    }
 }
