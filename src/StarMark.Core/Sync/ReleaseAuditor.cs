@@ -1,4 +1,5 @@
 #nullable enable
+using System.Collections.Generic;
 using StarMark.Abstractions;
 using StarMark.Integrations.GitHub;
 
@@ -38,6 +39,14 @@ public sealed class ReleaseAuditor
     private readonly Func<GitHubClient> _clientFactory;
     /// <summary>重入闸：TryWait(0) 抢不到＝上一轮还在跑，本轮跳过（幂等重放语义，见类注）。</summary>
     private readonly SemaphoreSlim _gate = new(1, 1);
+
+    /// <summary>
+    /// 一轮观察收尾时「这轮看见了哪些 repo 发了新 release」的标题清单（片306·P-313 第三刀：通知半刀）。
+    /// <para>观察器住 Core 零 UI 依赖——通知的「念出来／挂在哪」归订阅方（App 挂线转主窗全局通知栏）；
+    /// 一轮聚合成一发（⛔ 逐颗轰炸通知栏），整轮跑完才发（中途收编不发：活动流是正账，通知是易失提醒）。
+    /// 事件在后台线程触发，订阅方自己负责回主线程。</para>
+    /// </summary>
+    public event System.Action<IReadOnlyList<string>>? NewReleasesSeen;
 
     public ReleaseAuditor(IItemRepository repository, Func<GitHubClient> clientFactory)
     {
@@ -85,6 +94,8 @@ public sealed class ReleaseAuditor
             }
 
             int firstSeen = 0, unchanged = 0, released = 0, noReleases = 0, unavailable = 0, badShape = 0;
+            // 这轮「看见了新 release」的标题清单：整轮聚合成一发通知（片306·P-313 第三刀）。
+            var releasedTitles = new List<string>();
             foreach (var row in rows)
             {
                 ct.ThrowIfCancellationRequested();
@@ -138,6 +149,7 @@ public sealed class ReleaseAuditor
                             // 一行——itemKey 用 ActivityRecord 的「source:source_id」口径（github:repo-{id}），
                             // 标题/URI 是快照（行还在不在都念得出、点得开）；三色由显示侧归中性，这里不掺和。
                             released++;
+                            releasedTitles.Add(row.Title);
                             await _repository.LogActivityAsync(
                                 ActivityKind.ReleaseSeen, $"github:{row.SourceId}",
                                 row.Title, row.Uri, ct);
@@ -167,6 +179,11 @@ public sealed class ReleaseAuditor
 
             StarLog.Info($"release.watch：候选 {rows.Count}（首见 {firstSeen}·无变化 {unchanged}·"
                          + $"新版本 {released}·没发过 {noReleases}·不认领 {unavailable}·形状不合 {badShape}）");
+
+            // 整轮收尾、账已落，才把「看见了哪些新 release」交出去（订阅方念通知）；
+            // 半轮收编路径不发（catch 里没有这行）：活动流那一行已落库是正账，通知是易失的锦上添花。
+            if (releasedTitles.Count > 0)
+                NewReleasesSeen?.Invoke(releasedTitles);
         }
         catch (OperationCanceledException)
         {

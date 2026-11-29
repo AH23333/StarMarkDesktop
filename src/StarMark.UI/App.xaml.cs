@@ -466,12 +466,14 @@ public partial class App : Application
                     await starAutoTagger.RunAsync(CancellationToken.None).ConfigureAwait(false);
             });
 
-            // 3.2f GitHub Star release 观察（片304·P-313 第一刀：③变化提醒·引擎刀）。触发口径与
-            // 巡检器/打标器完全同构：①同步完成后——同步面最鲜（新 star 当轮就进观察候选）；
+            // 3.2f GitHub Star release 观察（片304·P-313 第一刀：③变化提醒·引擎刀；片305 第二刀：
+            // 活动流入账；片306 第三刀：全局通知栏通知）。触发口径与巡检器/打标器完全同构：
+            // ①同步完成后——同步面最鲜（新 star 当轮就进观察候选）；
             // ②启动延迟一发——覆盖上一版二进制留下的从没查过的存量。观察预算 50/轮在观察器里
             // 封顶（API 限额治理的第二颗闸），候选按「最久没查的先查」轮转（checked_at 锚，
-            // 全部轮到只是时间问题）；首见只记基线不发「新版本」，tag 变＝新事件（本刀记日志，
-            // 活动流/通知＝下一刀）。async void 形订阅同上：RunAsync 除入口取消外不抛（内部收编一切）。
+            // 全部轮到只是时间问题）；首见只记基线不发「新版本」，tag 变＝新事件（活动流入账＝
+            // ActivityKind.ReleaseSeen・通知＝NewReleasesSeen 聚合事件）。async void 形订阅同上：
+            // RunAsync 除入口取消外不抛（内部收编一切）。
             var releaseAuditor = Services.GetRequiredService<StarMark.Core.Sync.ReleaseAuditor>();
             Services.GetRequiredService<StarMark.Core.Sync.SyncCoordinator>().SyncCompleted
                 += async _ => { await releaseAuditor.RunAsync(CancellationToken.None); };
@@ -480,6 +482,23 @@ public partial class App : Application
                 await Task.Delay(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
                 await releaseAuditor.RunAsync(CancellationToken.None).ConfigureAwait(false);
             });
+
+            // 片306·P-313 第三刀：release 新事件通知。观察器（Core 零 UI）整轮聚合发「看见了哪些
+            // 新 release」的标题清单，「挂在哪」在这里落：主窗全局通知栏（SyncInfoBar——跨页面
+            // 永远可见的那一行）。事件在后台线程触发（同步收尾/启动延迟都在线程池上），UI 那一行
+            // 必须回主线程再碰；单发念得出是哪颗 repo，多发只报颗数（⛔ 逐颗轰炸通知栏）。
+            // 通知是易失的锦上添花——活动流那一行才是正账（片305 已入账），通知只负责「现在就看见」。
+            releaseAuditor.NewReleasesSeen += titles =>
+            {
+                MainWindow?.DispatcherQueue.TryEnqueue(() =>
+                {
+                    var notice = titles.Count == 1 && !string.IsNullOrWhiteSpace(titles[0])
+                        ? LocMessage.Of("release.notice.single", titles[0])
+                        : LocMessage.Of("release.notice.multi", titles.Count.ToString());
+                    MainWindow?.ShowReleaseNotice(
+                        Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational, notice, 8000);
+                });
+            };
 
             // 3.3 护眼 / 休息提醒（默认关）：开着才挂那张 15 秒的节拍表。表挂在主窗的 DispatcherQueue 上，
             // 所以必须在主窗建好之后起（与剪贴板监听同一条顺序理由）。

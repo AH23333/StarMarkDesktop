@@ -268,4 +268,13 @@ public sealed partial class MainWindow
     /// </summary>
     public void ShowResearchNotice(InfoBarSeverity severity, LocMessage title, int autoCloseMs)
         => ShowInfoBar(severity, title, null, autoCloseMs);
+
+    /// <summary>
+    /// release 新事件通知的落点（片306·P-313 第三刀）：全局通知栏那一行的<b>公开入口</b>，
+    /// 与 <see cref="ShowResearchNotice"/> 同一颗薄包装纪律——观察器（Core）只交「看见了什么」，
+    /// 「挂在哪」由订阅方落：全局这行跨页面永远可见，比挂在任何一页都稳。
+    /// 只做薄包装（severity/标题/自动关闭），内容照旧走「键＋实参进注册项」那一条路（ShowInfoBar 的纪律）。
+    /// </summary>
+    public void ShowReleaseNotice(InfoBarSeverity severity, LocMessage title, int autoCloseMs)
+        => ShowInfoBar(severity, title, null, autoCloseMs);
 }

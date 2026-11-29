@@ -358,4 +358,48 @@ public sealed class ReleaseWatchTests : System.IDisposable
         Assert.Equal("releaseseen", ActivityKind.ReleaseSeen.ToString().ToLowerInvariant());
         Assert.Equal(ActivityKind.ItemModify, (ActivityKind)10);   // 前一档钉在 10：不许往中间插
     }
+
+    // ============================================================
+    // 片306·P-313 第三刀：通知事件（NewReleasesSeen·整轮聚合一发）
+    // ============================================================
+
+    [Fact]
+    public async Task NewReleasesSeen_RaisedOncePerRun_ChangedTitlesOnly()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(201), StarRow(202) }, CancellationToken.None);
+        int raises = 0;
+        System.Collections.Generic.IReadOnlyList<string>? seen = null;
+
+        // 首见轮：只记基线，不发通知。
+        using var handler1 = new ReleaseScriptHandler(_ => Release("v1.0.0"));
+        using var client1 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler1));
+        var auditor1 = new ReleaseAuditor(_repo, () => client1);
+        auditor1.NewReleasesSeen += t => { raises++; seen = t; };
+        await auditor1.RunAsync(CancellationToken.None);
+        Assert.Equal(0, raises);
+
+        // 第二轮：201 发了 v2.0.0（变化）、202 还是 v1.0.0（没变）——聚合一发，清单只带变了的那颗。
+        using var handler2 = new ReleaseScriptHandler(id => id == 201 ? Release("v2.0.0") : Release("v1.0.0"));
+        using var client2 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler2));
+        var auditor2 = new ReleaseAuditor(_repo, () => client2);
+        auditor2.NewReleasesSeen += t => { raises++; seen = t; };
+        Assert.True(await auditor2.RunAsync(CancellationToken.None));
+        Assert.Equal(1, raises);
+        Assert.NotNull(seen);
+        Assert.Equal(new[] { "owner/repo-201" }, seen);
+    }
+
+    [Fact]
+    public async Task NewReleasesSeen_NotRaised_ForNoReleases_OrUnavailable()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(301), StarRow(501) }, CancellationToken.None);
+        int raises = 0;
+        // 301 是 404（没发过＝合法答案不是事件）、501 是 5xx（不认领）——整轮零通知。
+        using var handler = new ReleaseScriptHandler(id => id == 301 ? NoReleases() : ServerError());
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        var auditor = new ReleaseAuditor(_repo, () => client);
+        auditor.NewReleasesSeen += _ => raises++;
+        await auditor.RunAsync(CancellationToken.None);
+        Assert.Equal(0, raises);
+    }
 }

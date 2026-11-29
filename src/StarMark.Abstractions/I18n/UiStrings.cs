@@ -3601,6 +3601,10 @@ public static class UiStrings
         // 引擎发现事件（片305·P-313 第二刀）：release 观察器发现已 star 的项目发了新版本——
         // 三色归中性灰（不是增删改，⛔ 冒充），条目标题由活动行模板自带念出。
         new Entry("activity.kind.releaseSeen", "发布了新版本", "New release published", "新しいバージョンを公開"),
+        // release 新事件通知（片306·P-313 第三刀）：整轮聚合一发进全局通知栏——单发念得出是哪颗
+        // repo，多发只报颗数（⛔ 逐颗轰炸通知栏）；两键都带 {0}。
+        new Entry("release.notice.single", "{0} 发布了新版本", "{0} published a new release", "{0} が新しいバージョンを公開"),
+        new Entry("release.notice.multi", "{0} 颗 star 发布了新版本", "{0} starred repos published new releases", "スターした {0} 件が新しいバージョンを公開"),
         // ── WI-67 片9c 第四刀：音乐／待办／快捷启动／截图框选／RSS／快照详情那六扇的上屏字 ──
         // 措辞照搬原写死那几句（交表⛔ 顺手改口），⛔ 再回代码里住。
         new Entry("widget.music.emptyTitle", "未在播放", "Nothing playing", "再生していません"),
