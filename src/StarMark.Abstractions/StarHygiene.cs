@@ -10,6 +10,13 @@ namespace StarMark.Abstractions;
 public sealed record StarHygieneRow(long ItemId, string FullName, bool Fork, string? ParentFullName);
 
 /// <summary>
+/// 仓库读出的体检行（⑮卫生体检·P-319 第二刀：读出面）：<see cref="IItemRepository.GetStarHygieneRowsAsync"/>
+/// 的读模型——id 与 extra_json <b>原文</b>。只交原文不解析：解析（meta 三腿）归
+/// <see cref="StarHygienePolicy.FindForkMergesFromJson"/>，SQL 不解析 JSON（口径同巡检读）。
+/// </summary>
+public sealed record StarHygieneJsonRow(long ItemId, string? ExtraJson);
+
+/// <summary>
 /// fork 链归并候选（⑮卫生体检·P-319 第一刀）：fork 与其上游<b>都在收藏清单里</b>——
 /// 「star 了 fork 又 star 上游」正是⑮立项句点名的那颗卫生问题。
 /// 只报候选：处置（留哪颗/怎么归并）是界面刀的事，引擎⛔ 替用户扔东西。
@@ -52,5 +59,24 @@ public static class StarHygienePolicy
             findings.Add(new ForkMergeFinding(fork.ItemId, fork.FullName, upstream.ItemId, upstream.FullName));
         }
         return findings;
+    }
+
+    /// <summary>
+    /// 仓库读出的 extra_json 原文现算归并候选（⑮卫生体检·P-319 第二刀：读出面）：
+    /// meta 解析走 <see cref="GitHubStarExtra"/> 唯一入口的字符串版（<see cref="GitHubStarExtra.TryReadJson"/>），
+    /// 坏 JSON/缺 meta 的行<b>跳过不带走报告</b>（数据不足不假装，也不许一条坏行崩掉整份体检），
+    /// 其余委托 <see cref="FindForkMerges"/>——解析只此一处，判据只有一份。
+    /// </summary>
+    public static IReadOnlyList<ForkMergeFinding> FindForkMergesFromJson(IEnumerable<StarHygieneJsonRow> rows)
+    {
+        var list = rows as IReadOnlyList<StarHygieneJsonRow> ?? rows.ToList();
+        var parsed = new List<StarHygieneRow>(list.Count);
+        foreach (var row in list)
+        {
+            var meta = GitHubStarExtra.TryReadJson(row.ExtraJson);
+            if (meta is null) continue;
+            parsed.Add(new StarHygieneRow(row.ItemId, meta.FullName, meta.Fork, meta.ParentFullName));
+        }
+        return FindForkMerges(parsed);
     }
 }

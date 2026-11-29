@@ -1006,6 +1006,20 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- Star 卫生体检（片324·P-319 第二刀：读出面）：fork/上游两腿随同步落库
+                             （片323 第一刀），这一卡现算「fork 归并候选」的对数——
+                             「star 了 fork 又 star 上游」都在册才算。只报数不处置：
+                             归并（留哪颗/怎么并）是后续刀与用户的裁决，这一卡没有按钮。
+                             数失败复用巡检卡那句（同一语义）。 -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="8">
+                                <TextBlock i18n:LocText.Key="settings.extend.starHygieneTitle" Style="{StaticResource SettingTitle}"/>
+                                <TextBlock x:Name="StarHygieneStatusText"
+                                           Style="{StaticResource SettingRowText}" TextWrapping="Wrap"
+                                           Visibility="{x:Bind ViewModel.HasStarHygieneNotice, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                        </Border>
+
                         <!-- GitHub Star 自动标签（片301·P-311 第二刀）：④自动标签的总开关。
                              引擎纯本地启发式（主语言＋官方 topics，零 API）随同步/启动自跑（片300 第一刀），
                              只动「一个标签都没有」的 star；墓碑（v9）拦「删过自动标又被清空」的打回。

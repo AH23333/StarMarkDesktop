@@ -231,6 +231,15 @@ public interface IItemRepository
     Task<int> DeleteProbedStaleStarsAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// 列出体检要看的<b>在册</b> GitHub Star 行（片324·P-319 第二刀：读出面）：id 与 extra_json 原文，
+    /// 只交原文不解析——FullName/Fork/ParentFullName 全在 meta 里，解析与判据归
+    /// <see cref="StarHygienePolicy"/> 那一侧（SQL 不解析 JSON，口径同巡检读）。
+    /// <b>只取在册行</b>（stale=0）：体检管「在着的这些颗之间」的关系，失联行归巡检。
+    /// 作用域（source='github' AND type='githubstar'）写进实现 SQL。
+    /// </summary>
+    Task<IReadOnlyList<StarHygieneJsonRow>> GetStarHygieneRowsAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// 取一批 release 观察候选（片304·P-313 第一刀：③变化提醒引擎）：<b>在册</b>（stale=0）的
     /// GitHub star 行，按「没查过的先（id 序稳定）、查过的按 checked_at 最久优先」轮转，只取
     /// <paramref name="limit"/> 颗——观察预算封顶在调用方，轮转公平在 SQL 里（几千颗 star 每轮

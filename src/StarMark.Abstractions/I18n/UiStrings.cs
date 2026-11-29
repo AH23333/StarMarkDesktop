@@ -684,6 +684,12 @@ public static class UiStrings
             "点検で消失が確認済みの Star を {0} 件、ライブラリから削除します（スター解除またはリポジトリ消失）。それらに付いたタグとメモも一緒に消えます。未点検の行方不明の行は残ります。"),
         new Entry("settings.extend.starHealthClearedBody", "删掉了 {0} 条已探明的失联 Star。",
             "Removed {0} audited lost stars.", "点検済みの行方不明の Star を {0} 件削除しました。"),
+        // Star 卫生体检那一卡（片324·P-319 第二刀：读出面）：只报 fork 归并候选的对数。
+        // 数失败那句刻意复用巡检卡的 staleCountFailed（同一句语义，分家就是两颗各自会改坏的口径）。
+        new Entry("settings.extend.starHygieneTitle", "Star 卫生体检", "Star hygiene check", "Star 衛生点検"),
+        new Entry("settings.extend.starHygieneCount", "fork 归并候选：{0} 对——star 了 fork 又 star 上游，两颗都在册。",
+            "Fork merge candidates: {0} pair(s) — you starred both a fork and its upstream.",
+            "fork 統合候補：{0} 組——fork とその上流を両方 star しています。"),
         // GitHub Star 自动标签那一卡（片301·P-311 第二刀）：④自动标签的本地启发式总开关。
         // 说明行按片298 巡检卡先例<b>刻意没有</b>（P-311 第二刀裁决）：标题＋开关已表意，
         // 整族 700 字预算不为新增留余量；「手动不碰／删过不回」两问各有出处——

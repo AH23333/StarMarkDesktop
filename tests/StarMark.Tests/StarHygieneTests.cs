@@ -1,18 +1,34 @@
 #nullable enable
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using Xunit;
 using StarMark.Abstractions;
+using StarMark.Data;
 using StarMark.Integrations.GitHub;
 
 namespace StarMark.Tests;
 
 /// <summary>
-/// ⑮卫生体检（P-319 第一刀）契约钉测：fork/parent 两腿的 meta 往返（<see cref="GitHubStarExtra"/>
-/// 唯一入口）＋fork 链归并判据（<see cref="StarHygienePolicy.FindForkMerges"/> 纯函数）。
+/// ⑮卫生体检（P-319）契约钉测：fork/parent 两腿的 meta 往返（<see cref="GitHubStarExtra"/>
+/// 唯一入口）＋fork 链归并判据（<see cref="StarHygienePolicy.FindForkMerges"/> 纯函数）
+/// ＋仓库读面与端到端现算（<see cref="StarHygienePolicy.FindForkMergesFromJson"/>，真库）。
 /// </summary>
-public sealed class StarHygieneTests
+public sealed class StarHygieneTests : System.IDisposable
 {
+    private readonly string _dbPath;
+    private readonly DbConnectionFactory _factory;
+    private readonly ItemRepository _repo;
+
+    public StarHygieneTests()
+    {
+        _dbPath = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"starmark_starhygiene_{System.Guid.NewGuid():N}.db");
+        _factory = new DbConnectionFactory(_dbPath);
+        new MigrationRunner(_factory).EnsureSchema();
+        _repo = new ItemRepository(_factory);
+    }
+
+    public void Dispose() { try { System.IO.File.Delete(_dbPath); } catch { } }
     // ==================== 节 A：fork/parent 两腿过 GitHubStarExtra 唯一入口的往返 ====================
 
     [Fact]
@@ -160,5 +176,138 @@ public sealed class StarHygieneTests
     {
         // 空清单（刚装机/没配 Token）不抛——体检报告不许被「没数据」驱动崩掉。
         Assert.Empty(StarHygienePolicy.FindForkMerges(Enumerable.Empty<StarHygieneRow>()));
+    }
+
+    // ==================== 节 C：字符串版入口（TryReadJson）与 FromJson 现算 ====================
+
+    /// <summary>同源口径的 meta 序列化原文（GitHubSource.MapToItem 用默认选项写）——fork/上游两腿直填。</summary>
+    private static string MetaJson(string fullName, bool fork = false, string? parent = null)
+        => System.Text.Json.JsonSerializer.Serialize(new GitHubStarMeta
+        {
+            FullName = fullName,
+            Owner = fullName.Contains('/') ? fullName.Split('/', 2)[0] : fullName,
+            Repo = fullName.Contains('/') ? fullName.Split('/', 2)[1] : fullName,
+            Fork = fork,
+            ParentFullName = parent,
+            Url = $"https://github.com/{fullName}",
+        });
+
+    [Fact]
+    public void TryReadJson_GoodMeta_ParsesAllLegs()
+    {
+        var meta = GitHubStarExtra.TryReadJson(MetaJson("some/forked", fork: true, parent: "orig/up"));
+        Assert.NotNull(meta);
+        Assert.Equal("some/forked", meta!.FullName);
+        Assert.True(meta.Fork);
+        Assert.Equal("orig/up", meta.ParentFullName);
+    }
+
+    [Theory]
+    [InlineData("{ not json")]   // 坏 JSON：安静回 null，不抛——调用点在统计循环里
+    [InlineData("")]             // 空串
+    [InlineData(null)]           // 库里 extra_json 为 NULL 的行
+    public void TryReadJson_BadOrEmpty_ReturnsNull(string? extraJson)
+    {
+        Assert.Null(GitHubStarExtra.TryReadJson(extraJson));
+    }
+
+    [Fact]
+    public void FindForkMergesFromJson_CandidatesComputedFromRawRows()
+    {
+        // 仓库只交原文（id＋extra_json），解析与判据都在 policy 那一侧——这条链就是设置页读数走的路。
+        var findings = StarHygienePolicy.FindForkMergesFromJson(new[]
+        {
+            new StarHygieneJsonRow(1, MetaJson("some/forked", fork: true, parent: "orig/up")),
+            new StarHygieneJsonRow(2, MetaJson("orig/up")),
+        });
+        var finding = Assert.Single(findings);
+        Assert.Equal(1, finding.ForkItemId);
+        Assert.Equal(2, finding.UpstreamItemId);
+    }
+
+    [Fact]
+    public void FindForkMergesFromJson_BadJsonRowSkipped_NotKillingReport()
+    {
+        // 一条坏行不许带走整份体检（口径同巡检：坏数据不许驱动崩报告）；
+        // 同批里真候选照常出（跳过＝跳那一条，不是吞掉整批）。
+        var findings = StarHygienePolicy.FindForkMergesFromJson(new[]
+        {
+            new StarHygieneJsonRow(1, "{ 手改坏的 extra_json"),
+            new StarHygieneJsonRow(2, MetaJson("some/forked", fork: true, parent: "orig/up")),
+            new StarHygieneJsonRow(3, MetaJson("orig/up")),
+        });
+        var finding = Assert.Single(findings);
+        Assert.Equal(2, finding.ForkItemId);
+        Assert.Equal(3, finding.UpstreamItemId);
+    }
+
+    [Fact]
+    public void FindForkMergesFromJson_EmptyRows_NoCrash()
+    {
+        Assert.Empty(StarHygienePolicy.FindForkMergesFromJson(Enumerable.Empty<StarHygieneJsonRow>()));
+    }
+
+    // ==================== 节 D：仓库读面（真库）——作用域自卫与端到端 ====================
+
+    private static Item StarRow(long repoId, string fullName, bool fork = false, string? parent = null) => new()
+    {
+        Type = ItemType.GitHubStar,
+        Source = ItemSources.GitHub,
+        SourceId = $"repo-{repoId}",
+        Title = fullName,
+        Subtitle = fullName,
+        Uri = $"https://github.com/{fullName}",
+        ExtraJson = MetaJson(fullName, fork, parent),
+        CreatedAt = 100,
+        UpdatedAt = 100,
+        SyncedAt = 100,
+    };
+
+    /// <summary>种子：在册 fork（repo-10）＋在册上游（repo-11）＋失联 fork（repo-12）＋作用域外的书签行。</summary>
+    private async Task SeedHygieneFixtureAsync()
+    {
+        await _repo.UpsertAsync(new[]
+        {
+            StarRow(10, "some/forked", fork: true, parent: "orig/up"),
+            StarRow(11, "orig/up"),
+            StarRow(12, "other/forked", fork: true, parent: "orig/up"),
+            new Item
+            {
+                Type = ItemType.Bookmark, Source = ItemSources.Chrome,
+                SourceId = "https://example.com", Title = "书签", Uri = "https://example.com",
+                CreatedAt = 100, UpdatedAt = 100, SyncedAt = 100,
+            },
+        }, CancellationToken.None);
+        // repo-10/11 在册留下；repo-12 失联（源清单里没了）——失联行是巡检的事，不进体检清单。
+        await _repo.ReconcileStaleAsync(ItemSources.GitHub, ItemType.GitHubStar,
+            new[] { "repo-10", "repo-11" }, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Repo_Scope_OnlyRegisteredGitHubStars_NoStaleNoOtherTypes()
+    {
+        await SeedHygieneFixtureAsync();
+
+        var rows = await _repo.GetStarHygieneRowsAsync(CancellationToken.None);
+
+        // 只回在册的 GitHub Star 行（repo-10/11）；失联 fork（repo-12）与作用域外的书签不进体检清单。
+        Assert.Equal(2, rows.Count);
+        Assert.Contains(rows, r => r.ExtraJson is { } json && json.Contains("\"Fork\":true"));
+        Assert.Contains(rows, r => r.ExtraJson is { } json && json.Contains("\"orig/up\"") && !json.Contains("\"Fork\":true"));
+    }
+
+    [Fact]
+    public async Task Repo_EndToEnd_FindingThroughRealDb()
+    {
+        await SeedHygieneFixtureAsync();
+
+        var rows = await _repo.GetStarHygieneRowsAsync(CancellationToken.None);
+        var findings = StarHygienePolicy.FindForkMergesFromJson(rows);
+
+        // 端到端＝设置页读数走的整条链：真库原文 → meta 解析 → 归并判据 → 一颗候选（fork 对上游）。
+        // 失联 fork（repo-12）不进清单，所以只有 repo-10 → repo-11 这一对。
+        var finding = Assert.Single(findings);
+        Assert.Contains("\"some/forked\"", rows.Single(r => r.ItemId == finding.ForkItemId).ExtraJson);
+        Assert.Contains("\"orig/up\"", rows.Single(r => r.ItemId == finding.UpstreamItemId).ExtraJson);
     }
 }

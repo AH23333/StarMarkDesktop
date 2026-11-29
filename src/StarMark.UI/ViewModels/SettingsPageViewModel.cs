@@ -395,6 +395,10 @@ public partial class SettingsPageViewModel : ObservableObject
         // 巡检分型随同步/启动自跑落库，这里只现读四桶计数。
         _ = RefreshStarHealthAsync();
 
+        // Star 卫生体检读数（片324·P-319 第二刀）：同一拍 fire-and-forget，同一颗进页时机——
+        // fork/上游两腿随同步落库，这里现算 fork 归并候选的对数（体检是现算，没有落库那一说）。
+        _ = RefreshStarHygieneAsync();
+
         // 自动标签开关（片301·P-311 第二刀）：只回灌，副作用（写盘＋打开补跑）在回灌期间抑制。
         _suppressAutoTagApply = true;
         AutoTagEnabled = Safe(_settings.LoadAutoTagEnabled, true, "自动标签");

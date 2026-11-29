@@ -1694,8 +1694,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 ## 二百零六、片323：⑮ star 卫生体检·第一刀——fork/上游两腿落库＋fork 链归并判据（P-319 立项动工·引擎半刀不出界面）
 - 转场：㉘ issue 收藏五刀收口（片322）＋P-318 gist 宿主拍板「先挂着」→按十强序转场第九位⑮卫生体检（排序裁决定位＝「巡检数据上长出来的清理工具」）。⑮承诺三件：fork 链归并／功能重叠提示／重复清理一键报告；本刀只做第一件的引擎半刀。
-- 落地六件（正本＝账本 P-319 块）：payload 两腿（GitHubStarApiModel.Fork/Parent＋新模型 GitHubRepoParentApiModel）・meta 两腿（GitHubStarMeta.Fork/ParentFullName——extra_json 吸收零 schema 改动〔CurrentVersion 仍 12〕・FirstSeen 冲突臂原样带过）・映射层携带（**fork 位是门**：非 fork 而带 parent 以 fork 位为准丢弃；fork 而 parent 缺＝数据不足 null ⛔ 假装无上游）・判据新档 StarHygiene.cs（StarHygieneRow/ForkMergeFinding＋StarHygienePolicy.FindForkMerges 纯函数：OrdinalIgnoreCase 同名匹配・孤 fork 不算卫生问题・自指守卫・三层链两候选・**只报候选**——引擎 ⛔ 替用户扔东西）・GitHubSourceTests 四例・StarHygieneTests 新档十例（节 A 往返两〔过 GitHubStarExtra 唯一入口〕＋节 B 判据八〔三层链例走集合判据——次序不是承诺面〕）。
+- 落地六件（正本＝账本 P-319 块）：payload 两腿（GitHubStarApiModel.Fork/Parent＋新模型 GitHubRepoParentApiModel）・meta 两腿（GitHubStarMeta.Fork/ParentFullName——extra_json 吸
 - 未实测口径：starred 列表对 fork 是否内嵌 parent 对象——按文档在、未实测；缺了走「数据不足」优雅降级，动界面刀前照片321 前置探测先例真机补一轮。
-- 验证：build 0/0 一次过；定向 33/33（新 14 首轮全绿）；全量 **7638/7638 一次过（新基线＝7624＋14）**・full_323a.trx；docgates 26/26；census 只 A 0 只 B 0（fallen 19 持平）；计数器 318/318/7 VERDICT OK。✅ push 授权（「我全部授权」）。
+- 验证：build 0/0 一次过；定向 33/33（新 14 首轮全绿）；全量 **7638/7638 一次过（新基线＝7624＋14）**・full_323a.trx；docgates 26/26；census 只 A 0 只 B 0（fallen 19 持平）；计数器 318/318/7 V
 - 下一刀候选：P-319 第二刀（归并候选读出出面——读模型接仓库查询＋界面/处置入口）或重叠提示引擎（topic/language 聚簇）；㉔规则引擎排后；P-318 等用户拍宿主。
+
+## 二百零七、片324：⑮ star 卫生体检·第二刀——归并候选读出面（仓库瘦查询＋TryReadJson＋FromJson 现算＋设置页体检卡只报数）＋顺手修片298 巡检卡漏贴字缺陷
+- 范围裁定（正本＝账本 P-319 落地段）：读出面＝仓库瘦查询＋字符串版解析入口＋FromJson 现算＋设置页体检卡（只报候选对数）；**不带处置**——归并动作语义＝产品裁决留后续刀，卡连按钮都没有（词门钉死）；体检只取在册行（stale=0——失联行归巡检）；SQL ⛔ 解析 JSON，仓库只交 extra_json 原文、解析只在 FromJson 一处。
+- 顺手修（前置探查实锤）：片298 巡检卡状态行 StarHealthStatusText 从落卡起只有 x:Name 没人贴字——巡检四桶读数从未上过屏；本刀补贴字路由并双门钉死（StarHealthUiGateTests 加贴字例＋StarHygieneUiGateTests 同款例）。
+- 关键坑（差点犯）：SetMessage 路由必须在 `_suppressSave` 早退**之前**——首贴那拍正在装载抑制窗口内，放后面就永远首拍空白（与 EyeRest/Extension/Data/Update 组同拍）。
+- 落地九件：IItemRepository 签名＋NEW ItemRepository.Hygiene.cs（仓库读）・StarHygiene.cs（JsonRow＋FindForkMergesFromJson・坏行跳过）・GitHubStarExtra.TryReadJson 字符串版（TryRead(Item) 收口为委托）・NEW SettingsPageViewModel.StarHygiene.cs（数失败复用 staleCountFailed ⛔ 另立）・SettingsPageViewModel.cs 挂 fire-and-forget・UiStrings.cs 两键三语・SettingsPage.xaml 体检卡（无按钮）・SettingsPage.xaml.cs 双路由（体检新贴＋巡检补贴）・测试三件（体检节 C/D 十一例〔含真库 fixture 两例〕＋NEW StarHygieneUiGateTests 四例＋StarHealthUiGateTests 贴字例＋贴字门计数 20→22）。
+- 验证：build 0/0 一次过；定向首轮 26/26→全量首轮 1 红（贴字门计数 20→22＝合法推进）→留史改期望→全量 **7652/7652 一次过（新基线＝7638＋14）**・full_324b.trx；docgates 26/26；census 只 A 0 只 B 0（fallen 19 持平）；计数器 319/319/8 VERDICT OK。
+- 下一刀候选：P-319 第三刀——归并处置面（须用户裁决归并语义：留哪颗/unstar 还是本地删）或功能重叠提示引擎（topic/language 聚簇）；㉔规则引擎排后；P-318 等用户拍宿主。
 

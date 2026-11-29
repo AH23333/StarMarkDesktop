@@ -20,10 +20,23 @@ public static class GitHubStarExtra
     /// </summary>
     public static GitHubStarMeta? TryRead(Item? item)
     {
-        if (item is null || item.Type != ItemType.GitHubStar || string.IsNullOrEmpty(item.ExtraJson)) return null;
+        if (item is null || item.Type != ItemType.GitHubStar) return null;
+        return TryReadJson(item.ExtraJson);
+    }
+
+    /// <summary>
+    /// 字符串版解析入口（⑮卫生体检·P-319 第二刀）：仓库读出的 extra_json 原文直接进。
+    /// 空串/坏 JSON/内容是 <c>null</c> ⇒ 一律回 <c>null</c>，<b>不抛</b>——口径同
+    /// <see cref="TryRead"/>（调用点在体检的统计循环里，一条坏记录不该带走整份报告）。
+    /// Item 版的类型门（<c>Type != GitHubStar</c>）不在这里重复：走这条路的调用方
+    /// 作用域已在仓库查询的 SQL 里（source＋type 写死）。
+    /// </summary>
+    public static GitHubStarMeta? TryReadJson(string? extraJson)
+    {
+        if (string.IsNullOrEmpty(extraJson)) return null;
         try
         {
-            return JsonSerializer.Deserialize<GitHubStarMeta>(item.ExtraJson);
+            return JsonSerializer.Deserialize<GitHubStarMeta>(extraJson);
         }
         catch (JsonException)
         {

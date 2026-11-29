@@ -129,5 +129,16 @@ public sealed class StarHealthUiGateTests
         Assert.Contains("_ = RefreshStarHealthAsync();", CodeOf("src/StarMark.UI/ViewModels/SettingsPageViewModel.cs"));
     }
 
+    [Fact]
+    public void SettingsCard_StatusLine_IsAppliedThroughTheSetMessageDoor()
+    {
+        // 片298 落卡时漏的半截（片324 修）：XAML 里那行 x:Name 有了、可见性绑了，
+        // 却没有任何人把 VM 那句「键＋读数」贴上去——状态行从片298 起就没上过屏。
+        // 这里钉死那条门：VM 交键＋读数，必须过 LocText.SetMessage（换语言重贴也在那条门里），
+        // ⛔ 绑成品串，也⛔ 只有 x:Name 没人贴。
+        var codeBehind = Code(ReadRepoFile("src/StarMark.UI/Views/SettingsPage.xaml.cs"));
+        Assert.Contains("LocText.SetMessage(StarHealthStatusText, ViewModel.StarHealthStatus)", codeBehind);
+    }
+
     private static string Quoted(string text) => "\"" + text + "\"";
 }

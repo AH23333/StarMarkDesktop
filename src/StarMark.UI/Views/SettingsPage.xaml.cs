@@ -199,6 +199,15 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
         // 全由 VM 交「键＋实参」过来，取词发生在贴上去这一刻。
         if (e.PropertyName is nameof(SettingsPageViewModel.UpdateStatus))
             ApplyUpdateStatus();
+        // 巡检卡状态行（片324 补片298 漏的半截）：VM 交「键＋读数」，必须过 LocText.SetMessage
+        // 那颗门才会跟语言走（换语言重贴也在那条门里）——片298 落卡时 x:Name 与可见性绑了、
+        // 贴字这半截漏了，状态行上不了屏；这里钉死。与上面几组同刻放在装载抑制早退之前：
+        // 首贴那拍正发生在 _suppressSave 抑制窗口里，放后面就永远首拍空白（本批差点犯的同一颗错）。
+        // 体检卡状态行（片324·P-319 第二刀）同一颗门、同一拍。
+        if (e.PropertyName is nameof(SettingsPageViewModel.StarHealthStatus))
+            LocText.SetMessage(StarHealthStatusText, ViewModel.StarHealthStatus);
+        if (e.PropertyName is nameof(SettingsPageViewModel.StarHygieneStatus))
+            LocText.SetMessage(StarHygieneStatusText, ViewModel.StarHygieneStatus);
         // 「主题色」那一格：VM 那颗颜色被写回（装载／换档）时同步取色器面板的高亮与指示（片144）
         if (e.PropertyName is nameof(SettingsPageViewModel.ThemeAccentColor))
             _accentPane?.SyncTo(ViewModel.ThemeAccentColor);
