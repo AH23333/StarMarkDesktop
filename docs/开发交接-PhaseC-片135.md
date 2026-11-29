@@ -1707,3 +1707,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0/0 一次过；定向首轮 26/26→全量首轮 1 红（贴字门计数 20→22＝合法推进）→留史改期望→全量 **7652/7652 一次过（新基线＝7638＋14）**・full_324b.trx；docgates 26/26；census 只 A 0 只 B 0（fallen 19 持平）；计数器 319/319/8 VERDICT OK。
 - 下一刀候选：P-319 第三刀——归并处置面（须用户裁决归并语义：留哪颗/unstar 还是本地删）或功能重叠提示引擎（topic/language 聚簇）；㉔规则引擎排后；P-318 等用户拍宿主。
 
+## 二百零八、片325：⑮ star 卫生体检·第三刀——功能重叠提示引擎（topic/language 聚簇・「已 star 五个终端模拟器」的判据核・照片323 引擎半刀先例不出界面）
+- 设计裁决（正本＝账本 P-319 落地段）：topic 是「功能」信号、language 是辅助信号，两 kind 各自聚簇互不掺和；只报簇（Kind＋Key＋ItemIds）⛔ 排序 ⛔ 处置；阈值参数默认 3——立项句「五个」是修辞不是阈值（2 颗同 topic 泛撞太常见）；阈值归调用方，引擎不设下限不裁「哪些 key 值得报」（hacktoberfest 泛滥 topic 的取舍是界面刀的事）。
+- 落地两件（全在 StarHygiene.cs＋StarHygieneTests.cs，读出面零改动——复用第二刀 GetStarHygieneRowsAsync 那条）：引擎（StarHygieneOverlapKind/StarOverlapRow/OverlapFinding/FindOverlaps/FindOverlapsFromJson＋私有 ParseHygieneRows 共用解析段——两 FromJson 同走 TryReadJson 唯一入口，FindForkMergesFromJson 签名语义不变）＋测试十二例（节 E 内核九：大小写不敏感・同 topic 混写同簇・重复 topic 计一次・默认阈值三两臂・空清单不抛等；节 F FromJson 三：原文现算・坏行跳过・空集不抛；ItemIds 全集合判据——次序不是承诺面）。
+- 判据细节：OrdinalIgnoreCase（GitHub 名大小写不敏感，同 fork 归并先例）；同一行重复 topic 只计一次（坏数据不许虚增簇数）；白空 topic/null 语言跳过（数据不足不假装）。
+- 验证：build 0/0 一次过；定向 31/31；全量 **7664/7664 一次过（新基线＝7652＋12）**・full_325a.trx；docgates 26/26；census 只 A 0 只 B 0（fallen 19 持平）；计数器 319/319/8 VERDICT OK。
+- 下一刀候选：P-319 两判据的界面出面（重叠提示卡：宿主/词形/泛 topic 取舍待议）或归并处置面（须用户裁决归并语义）；重复清理报告＝第三件承诺未动工；㉔规则引擎排后；P-318 等用户拍宿主。
+

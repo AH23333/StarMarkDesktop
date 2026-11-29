@@ -180,8 +180,9 @@ public sealed class StarHygieneTests : System.IDisposable
 
     // ==================== 节 C：字符串版入口（TryReadJson）与 FromJson 现算 ====================
 
-    /// <summary>同源口径的 meta 序列化原文（GitHubSource.MapToItem 用默认选项写）——fork/上游两腿直填。</summary>
-    private static string MetaJson(string fullName, bool fork = false, string? parent = null)
+    /// <summary>同源口径的 meta 序列化原文（GitHubSource.MapToItem 用默认选项写）——fork/上游两腿直填；第三刀起 topics/language 两腿可选。</summary>
+    private static string MetaJson(string fullName, bool fork = false, string? parent = null,
+        string? language = null, string[]? topics = null)
         => System.Text.Json.JsonSerializer.Serialize(new GitHubStarMeta
         {
             FullName = fullName,
@@ -189,6 +190,8 @@ public sealed class StarHygieneTests : System.IDisposable
             Repo = fullName.Contains('/') ? fullName.Split('/', 2)[1] : fullName,
             Fork = fork,
             ParentFullName = parent,
+            Language = language,
+            Topics = topics?.ToList() ?? new List<string>(),
             Url = $"https://github.com/{fullName}",
         });
 
@@ -309,5 +312,174 @@ public sealed class StarHygieneTests : System.IDisposable
         var finding = Assert.Single(findings);
         Assert.Contains("\"some/forked\"", rows.Single(r => r.ItemId == finding.ForkItemId).ExtraJson);
         Assert.Contains("\"orig/up\"", rows.Single(r => r.ItemId == finding.UpstreamItemId).ExtraJson);
+    }
+
+    // ==================== 节 E：功能重叠聚簇（⑮第三刀·内核）——「已 star 五个终端模拟器」 ====================
+
+    /// <summary>重叠判据输入行助手：id＋topics＋language 直填。</summary>
+    private static StarOverlapRow OverlapRow(long itemId, string[]? topics = null, string? language = null)
+        => new(itemId, topics, language);
+
+    [Fact]
+    public void FindOverlaps_TopicClusterReachingThreshold_Reported()
+    {
+        // 三颗同挂 "terminal-emulator"（阈值 3）＝一簇——⑮立项句「已 star 五个终端模拟器」的判据核。
+        var findings = StarHygienePolicy.FindOverlaps(new[]
+        {
+            OverlapRow(1, topics: new[] { "terminal-emulator" }),
+            OverlapRow(2, topics: new[] { "terminal-emulator" }),
+            OverlapRow(3, topics: new[] { "terminal-emulator" }),
+        });
+        var finding = Assert.Single(findings);
+        Assert.Equal(StarHygieneOverlapKind.Topic, finding.Kind);
+        Assert.Equal("terminal-emulator", finding.Key);
+        Assert.Equal(new[] { 1L, 2L, 3L }, finding.ItemIds.Order().ToArray());   // 集合判据：次序不是承诺面
+    }
+
+    [Fact]
+    public void FindOverlaps_TopicClusterBelowThreshold_Silent()
+    {
+        // 两颗同 topic（阈值 3）差一颗不算堆积——泛 topic 撞车太常见，提示会变成噪音。
+        Assert.Empty(StarHygienePolicy.FindOverlaps(new[]
+        {
+            OverlapRow(1, topics: new[] { "cli" }),
+            OverlapRow(2, topics: new[] { "cli" }),
+        }));
+    }
+
+    [Fact]
+    public void FindOverlaps_OneStarTwoTopics_ClustersIndependent()
+    {
+        // 一颗 star 挂两个 topic，各自独立聚簇——topic 是「功能」信号，互不掺和。
+        var findings = StarHygienePolicy.FindOverlaps(new[]
+        {
+            OverlapRow(1, topics: new[] { "cli", "rust" }),
+            OverlapRow(2, topics: new[] { "cli", "rust" }),
+            OverlapRow(3, topics: new[] { "cli", "rust" }),
+        });
+        Assert.Equal(2, findings.Count);
+        Assert.Contains(findings, f => f.Kind == StarHygieneOverlapKind.Topic && f.Key == "cli" && f.ItemIds.Count == 3);
+        Assert.Contains(findings, f => f.Kind == StarHygieneOverlapKind.Topic && f.Key == "rust" && f.ItemIds.Count == 3);
+    }
+
+    [Fact]
+    public void FindOverlaps_LanguageCluster_Reported()
+    {
+        // 语言堆积是辅助信号：三颗同语言（阈值 3）也报——界面刀再裁怎么亮。
+        var findings = StarHygienePolicy.FindOverlaps(new[]
+        {
+            OverlapRow(1, language: "C#"),
+            OverlapRow(2, language: "C#"),
+            OverlapRow(3, language: "C#"),
+        });
+        var finding = Assert.Single(findings);
+        Assert.Equal(StarHygieneOverlapKind.Language, finding.Kind);
+        Assert.Equal("C#", finding.Key);
+    }
+
+    [Fact]
+    public void FindOverlaps_MatchingIsCaseInsensitive()
+    {
+        // GitHub 名大小写不敏感（同 fork 归并先例）：大小写混写同属一簇，不各起炉灶。
+        var findings = StarHygienePolicy.FindOverlaps(new[]
+        {
+            OverlapRow(1, topics: new[] { "Terminal" }, language: "c#"),
+            OverlapRow(2, topics: new[] { "terminal" }, language: "C#"),
+            OverlapRow(3, topics: new[] { "TERMINAL" }, language: "C#"),
+        });
+        Assert.Equal(2, findings.Count);
+        Assert.Contains(findings, f => f.Kind == StarHygieneOverlapKind.Topic && f.ItemIds.Count == 3);
+        Assert.Contains(findings, f => f.Kind == StarHygieneOverlapKind.Language && f.ItemIds.Count == 3);
+    }
+
+    [Fact]
+    public void FindOverlaps_EmptyOrBlankLegs_SkippedNotCrashing()
+    {
+        // 数据不足不假装：白空 topic、null topics、null 语言全跳过——不崩、不产出空键簇。
+        Assert.Empty(StarHygienePolicy.FindOverlaps(new[]
+        {
+            OverlapRow(1, topics: new[] { "  ", "" }, language: null),
+            OverlapRow(2, topics: null, language: "  "),
+            OverlapRow(3, topics: new[] { "real-thing" }, language: "Rust"),
+        }));
+    }
+
+    [Fact]
+    public void FindOverlaps_DuplicatedTopicOnOneRow_CountedOnce()
+    {
+        // 坏数据臂：同一行把 "cli" 挂两次（重复 topic）只计一次——簇数不许被脏行虚增。
+        var findings = StarHygienePolicy.FindOverlaps(new[]
+        {
+            OverlapRow(1, topics: new[] { "cli", "cli" }),
+            OverlapRow(2, topics: new[] { "cli" }),
+            OverlapRow(3, topics: new[] { "cli" }),
+        });
+        var finding = Assert.Single(findings);
+        Assert.Equal(3, finding.ItemIds.Count);   // 3 颗行，不是 4 次挂载
+    }
+
+    [Fact]
+    public void FindOverlaps_DefaultThresholdIsThree()
+    {
+        // 不传阈值＝DefaultOverlapThreshold（3）：三颗成簇、两颗沉默。
+        var three = StarHygienePolicy.FindOverlaps(new[]
+        {
+            OverlapRow(1, topics: new[] { "t" }),
+            OverlapRow(2, topics: new[] { "t" }),
+            OverlapRow(3, topics: new[] { "t" }),
+        });
+        Assert.Single(three);
+        var two = StarHygienePolicy.FindOverlaps(new[]
+        {
+            OverlapRow(1, topics: new[] { "t" }),
+            OverlapRow(2, topics: new[] { "t" }),
+        });
+        Assert.Empty(two);
+    }
+
+    [Fact]
+    public void FindOverlaps_EmptyRows_NoCrash()
+    {
+        // 空清单（刚装机/没配 Token）不抛——口径同 fork 归并。
+        Assert.Empty(StarHygienePolicy.FindOverlaps(Enumerable.Empty<StarOverlapRow>()));
+    }
+
+    // ==================== 节 F：重叠聚簇的 FromJson 现算（⑮第三刀·读出面复用第二刀那条） ====================
+
+    [Fact]
+    public void FindOverlapsFromJson_ClustersComputedFromRawRows()
+    {
+        // 仓库只交原文（id＋extra_json），topics/language 两腿随 meta 落库——解析与聚簇都在 policy 那一侧。
+        var findings = StarHygienePolicy.FindOverlapsFromJson(new[]
+        {
+            new StarHygieneJsonRow(1, MetaJson("a/one", language: "Rust", topics: new[] { "terminal" })),
+            new StarHygieneJsonRow(2, MetaJson("b/two", language: "Rust", topics: new[] { "terminal" })),
+            new StarHygieneJsonRow(3, MetaJson("c/three", language: "Rust", topics: new[] { "terminal" })),
+        });
+        Assert.Equal(2, findings.Count);
+        Assert.Contains(findings, f => f.Kind == StarHygieneOverlapKind.Topic && f.Key == "terminal" && f.ItemIds.Count == 3);
+        Assert.Contains(findings, f => f.Kind == StarHygieneOverlapKind.Language && f.Key == "Rust" && f.ItemIds.Count == 3);
+    }
+
+    [Fact]
+    public void FindOverlapsFromJson_BadJsonRowSkipped_NotKillingReport()
+    {
+        // 一条坏行不许带走整份体检（口径同 fork 归并的 FromJson）。
+        var findings = StarHygienePolicy.FindOverlapsFromJson(new[]
+        {
+            new StarHygieneJsonRow(1, "{ 手改坏的 extra_json"),
+            new StarHygieneJsonRow(2, MetaJson("a/one", topics: new[] { "terminal" })),
+            new StarHygieneJsonRow(3, MetaJson("b/two", topics: new[] { "terminal" })),
+            new StarHygieneJsonRow(4, MetaJson("c/three", topics: new[] { "terminal" })),
+        });
+        var finding = Assert.Single(findings);
+        Assert.Equal("terminal", finding.Key);
+        Assert.Equal(new[] { 2L, 3L, 4L }, finding.ItemIds.Order().ToArray());
+    }
+
+    [Fact]
+    public void FindOverlapsFromJson_EmptyRows_NoCrash()
+    {
+        Assert.Empty(StarHygienePolicy.FindOverlapsFromJson(Enumerable.Empty<StarHygieneJsonRow>()));
     }
 }
