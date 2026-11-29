@@ -417,4 +417,126 @@ public sealed class MigrationRunnerTests : IDisposable
         Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
         Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM issue_bookmarks;"));
     }
+
+    /// <summary>
+    /// 片320·P-317 第四刀的 v12（旧库轨）：把 items 换成 <c>AUTOINCREMENT</c> 形——
+    /// 裸 rowid 删掉最大 id 后下一条 INSERT 复用该 id，卫星表的「残留行无害（id 不复用）」
+    /// 全押在这颗保证上（发现＝同刀 SyncCoordinator 那颗同步收尾清扫的原始红灯）。
+    /// 造法：新形状建库后把 items 换回裸 rowid 版（退形 SQL 与 MigrateV12 的重建互为镜像——
+    /// 拷行走 FK 关着的旧口径：退形时行还没插，DROP 不级联）。验证钉四样：行与用户状态原样、
+    /// 卫星引用抬水位、删最大后新行不复用、FTS 与触发器活着。
+    /// </summary>
+    [Fact]
+    public void EnsureSchema_MigrateV12_RebuildsItems_NoIdReuse_SatellitesRaiseTheBar()
+    {
+        new MigrationRunner(_factory).EnsureSchema();                      // 新形状建库
+        Exec(@"CREATE TABLE items_v11 (
+                id              INTEGER PRIMARY KEY,
+                type            TEXT    NOT NULL,
+                source          TEXT    NOT NULL,
+                source_id       TEXT,
+                title           TEXT    NOT NULL DEFAULT '',
+                subtitle        TEXT    NOT NULL DEFAULT '',
+                uri             TEXT    NOT NULL DEFAULT '',
+                search_text     TEXT    NOT NULL DEFAULT '',
+                description     TEXT,
+                stars_count     INTEGER,
+                file_size       INTEGER,
+                created_at      INTEGER NOT NULL,
+                updated_at      INTEGER NOT NULL,
+                synced_at       INTEGER,
+                extra_json      TEXT,
+                hidden          INTEGER NOT NULL DEFAULT 0,
+                pinned          INTEGER NOT NULL DEFAULT 0,
+                notes           TEXT,
+                stale           INTEGER NOT NULL DEFAULT 0,
+                health          INTEGER NOT NULL DEFAULT 0
+            );
+            INSERT INTO items_v11 (id, type, source, source_id, title, subtitle, uri, search_text, description,
+                                   stars_count, file_size, created_at, updated_at, synced_at, extra_json, hidden,
+                                   pinned, notes, stale, health)
+            SELECT id, type, source, source_id, title, subtitle, uri, search_text, description,
+                   stars_count, file_size, created_at, updated_at, synced_at, extra_json, hidden,
+                   pinned, notes, stale, health
+            FROM items;
+            DROP TABLE items;
+            ALTER TABLE items_v11 RENAME TO items;
+            CREATE INDEX IF NOT EXISTS idx_items_type_source ON items(type, source);
+            CREATE INDEX IF NOT EXISTS idx_items_stars       ON items(stars_count) WHERE stars_count IS NOT NULL;
+            CREATE INDEX IF NOT EXISTS idx_items_updated     ON items(updated_at);
+            CREATE INDEX IF NOT EXISTS idx_items_hidden      ON items(hidden);
+            CREATE UNIQUE INDEX IF NOT EXISTS idx_items_source ON items(source, source_id);
+            CREATE TRIGGER items_ai_fts AFTER INSERT ON items BEGIN
+                INSERT INTO items_fts(rowid, title, search_text) VALUES (new.id, new.title, new.search_text);
+            END;
+            CREATE TRIGGER items_ad_fts AFTER DELETE ON items BEGIN
+                INSERT INTO items_fts(items_fts, rowid, title, search_text) VALUES('delete', old.id, old.title, old.search_text);
+            END;
+            CREATE TRIGGER items_au_fts AFTER UPDATE ON items BEGIN
+                INSERT INTO items_fts(items_fts, rowid, title, search_text) VALUES('delete', old.id, old.title, old.search_text);
+                INSERT INTO items_fts(rowid, title, search_text) VALUES (new.id, new.title, new.search_text);
+            END;");                                                        // 退回 v11：items 还是裸 rowid
+
+        // 存量：三颗活条目（id 1–3，带笔记与标签）＋一颗挂空卫星引用（item_id=5，比活行最大 id 还高——
+        // 水位必须被它抬高，否则迁移后新行拿到 4/5 时孤儿挂错头）。
+        Exec(@"INSERT INTO items(id,type,source,source_id,title,search_text,created_at,updated_at,hidden,pinned,notes)
+               VALUES(1,'github_star','github','r1','A','A',100,100,1,0,'存量笔记一');");
+        Exec(@"INSERT INTO items(id,type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES(2,'bookmark','chrome','k2','B','B',100,100);");
+        Exec(@"INSERT INTO items(id,type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES(3,'github_star','github','r3','C','C',100,100);");
+        Exec("INSERT INTO tags(id,name,created_at) VALUES(1,'work',1);");
+        Exec("INSERT INTO item_tags(item_id,tag_id,created_at) VALUES(1,1,1);");
+        Exec("INSERT INTO issue_bookmarks(item_id,kind,number,url,title,state,author,collected_at) VALUES(3,'issue',7,'https://github.com/o/r/issues/7','Seven','open','alice',100);");
+        Exec("INSERT INTO issue_bookmarks(item_id,kind,number,url,title,state,author,collected_at) VALUES(5,'issue',9,'https://github.com/o/r/issues/9','挂空行','open','bob',100);");
+
+        WriteVersion(11);
+        new MigrationRunner(_factory).EnsureSchema();                      // v11 → v12：只有 MigrateV12 该跑
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        // 行与用户状态原样（FK 关着的重建没把标签/笔记级联删光）。
+        Assert.Equal(3, Scalar<long>("SELECT COUNT(*) FROM items;"));
+        Assert.Equal("存量笔记一", Scalar<string>("SELECT notes FROM items WHERE id=1;"));
+        Assert.Equal(1, Scalar<long>("SELECT COUNT(*) FROM item_tags WHERE item_id=1 AND tag_id=1;"));
+        Assert.Equal(2, Scalar<long>("SELECT COUNT(*) FROM issue_bookmarks;"));
+        // 水位：活行最大 3 被挂空卫星引用抬到 5——新行从 6 起发号，孤儿（item_id=5）不会再被挂错头。
+        Assert.Equal(5, Scalar<long>("SELECT seq FROM sqlite_sequence WHERE name='items';"));
+        // 删最大后不复用：这是 AUTOINCREMENT 的本体（裸 rowid 会把删掉的号再发一遍）。
+        Exec(@"INSERT INTO items(type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES('bookmark','chrome','k4','D','D',1,1);");
+        Assert.Equal(6, Scalar<long>("SELECT MAX(id) FROM items;"));
+        Exec("DELETE FROM items WHERE id = 6;");
+        Exec(@"INSERT INTO items(type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES('bookmark','chrome','k5','E','E',1,1);");
+        Assert.Equal(7, Scalar<long>("SELECT MAX(id) FROM items;"));       // 不是 6：删过的号不重发
+        // FTS 与触发器活着：迁移后新插的行要能搜到（触发器在重建后的 items 上照常喂索引）。
+        Assert.Equal(1, Scalar<long>("SELECT COUNT(*) FROM items_fts WHERE items_fts MATCH 'E';"));
+
+        // 幂等：再跑一遍不许炸（AUTOINCREMENT 守卫；没有守卫的第二次重建会把索引/触发器重造一遍）
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(4, Scalar<long>("SELECT COUNT(*) FROM items;"));
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+    }
+
+    /// <summary>v12 的另一半：新库的 items 出生即 <c>AUTOINCREMENT</c>（Schema.sql 双轨），
+    /// 且从出生起删最大就不复用。</summary>
+    [Fact]
+    public void EnsureSchema_FreshDb_ItemsIdShipsAutoincrement_NoReuseFromBirth()
+    {
+        new MigrationRunner(_factory).EnsureSchema();
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        // 出生轨：建表语句带着 AUTOINCREMENT（Schema.sql 与旧库重建写同一句 DDL）。
+        var ddl = Scalar<string>("SELECT sql FROM sqlite_master WHERE type='table' AND name='items';");
+        Assert.Contains("AUTOINCREMENT", ddl, StringComparison.OrdinalIgnoreCase);
+        // 行为钉：显式插 1、2，删 2，自增插进来的是 3——不是把删掉的 2 再发一遍。
+        Exec(@"INSERT INTO items(id,type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES(1,'bookmark','chrome','k1','A','A',1,1);");
+        Exec(@"INSERT INTO items(id,type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES(2,'bookmark','chrome','k2','B','B',1,1);");
+        Exec("DELETE FROM items WHERE id = 2;");
+        Exec(@"INSERT INTO items(type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES('bookmark','chrome','k3','C','C',1,1);");
+        Assert.Equal(3, Scalar<long>("SELECT MAX(id) FROM items;"));
+    }
 }

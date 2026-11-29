@@ -266,6 +266,15 @@ public interface IItemRepository
     Task<bool> RemoveIssueBookmarkAsync(long itemId, IssueBookmarkKind kind, long number, CancellationToken ct = default);
 
     /// <summary>
+    /// 孤儿清扫（片320·P-317 第四刀）：删掉 issue 收藏表里挂靠条目已不在 items 的行，返回清掉的行数。
+    /// <para>判据只有一条：<c>item_id</c> 在 items 查无此行（条目硬删后的残留）。stale 条目仍在 items
+    /// （标灰＝失联，⛔ 删除）——清扫不碰它们的收藏；id 不复用（自增），清掉的行不会误伤未来挂上来的新条目。</para>
+    /// <para>为什么现在要扫：第一刀钉的「残留行无害」（id 不复用、读侧按活条目查）说的是<b>读不出错</b>，
+    /// 无害 ⛔ 等于该永久占着——行数只增不减是另一笔账，趁同步这个既有节律顺带扫。</para>
+    /// </summary>
+    Task<int> SweepOrphanIssueBookmarksAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// 列出<b>所有</b>图片行的文件名与缺失标记，供启动对账（§3-Q6 三分类）使用。
     /// <para>实现必须无行数窗口：借一个带 limit 的查询来对账，窗口外的行会被当成"没人认领的文件"，
     /// 于是本来完好的目录被报成一堆孤儿。也只需文件名——把正文捞进来是白付的内存。</para>

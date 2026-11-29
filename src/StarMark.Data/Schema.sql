@@ -10,7 +10,10 @@ PRAGMA synchronous = NORMAL;
 -- 统一条目主表（§4.1）
 -- ============================================================
 CREATE TABLE IF NOT EXISTS items (
-    id              INTEGER PRIMARY KEY,
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,  -- v12 起（片320·P-317 第四刀）：rowid 只发不复用——
+                                                       -- 裸 INTEGER PRIMARY KEY 删掉最大 id 后下一条 INSERT
+                                                       -- 会复用该 id，卫星表（墓碑/基线/issue 收藏）的
+                                                       -- 「残留行无害（id 不复用）」全押在这颗保证上
     type            TEXT    NOT NULL,                 -- 枚举名小写：'file' | 'bookmark' | 'githubstar' | 'clipboard' | 'todo' | 'note'（写入方是 Type.ToString().ToLowerInvariant()，见 ItemRepository）
     source          TEXT    NOT NULL,                 -- 'filesystem' | 'chrome' | 'github' | 'ditto' ...
     source_id       TEXT,                             -- 源内唯一标识

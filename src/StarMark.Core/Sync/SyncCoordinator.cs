@@ -11,6 +11,7 @@ namespace StarMark.Core.Sync;
 /// 职责：
 ///   - 遍历所有 IItemSource，串行 FetchAsync（避免 GitHub API 限流叠加）
 ///   - 全量结果批量 UpsertAsync 到 DB
+///   - 同步收尾顺带扫孤儿收藏行（片320·P-317 第四刀：issue_bookmarks 挂空行清扫）
 ///   - 返回汇总结果，供 UI 显示
 /// </summary>
 public sealed class SyncCoordinator
@@ -194,6 +195,23 @@ public sealed class SyncCoordinator
                     ErrorKind = SourceSyncErrorKind.Unknown,
                 });
             }
+        }
+
+        // 孤儿清扫（片320·P-317 第四刀）：issue 收藏表是无外键的挂靠表——条目硬删后行残留（读不出错但只增不减）。
+        // 挂在同步收尾顺带扫一遍：删条目发生在任意时刻、清点是全库动作，跟同步这个既有周期节律走（⛔ 另起 timer）；
+        // 源全跳过/失败也照扫——打扫与源产出无关。只清「挂靠条目已不在 items」的行；stale 条目仍在 items
+        // （标灰≠删除）不陪绑。失败不连坐：同步的既定产出（载荷/检查点/失联对账）已全部落库，打扫崩了
+        // 把整轮染红不值；真取消（顶层令牌）照旧上抛——取消的那一轮不是一次结果。
+        try
+        {
+            var swept = await _repository.SweepOrphanIssueBookmarksAsync(ct);
+            if (swept > 0)
+                StarLog.Info($"同步收尾：清扫 {swept} 行挂空 issue 收藏");
+        }
+        catch (OperationCanceledException) { throw; }
+        catch (Exception ex)
+        {
+            StarLog.Error($"孤儿清扫失败（不连坐本轮同步）: {ex.Message}");
         }
 
         sw.Stop();

@@ -478,4 +478,74 @@ public sealed class IssueBookmarkTests : System.IDisposable
         Assert.Single(rows);
         Assert.Null(rows[0].Author);
     }
+
+    // ============================================================
+    // 节 C2·孤儿清扫（片320·P-317 第四刀）：挂靠条目已不在 items 的行
+    // 顺带扫掉（temp 库・真删真扫）
+    // ============================================================
+
+    private async Task<long> UpsertRealItemAsync(string sourceId)
+    {
+        // 真造一颗条目行拿真 id（节 C 上面那些例子的 itemId 是编的——清扫的判据要对着真 items 表说话）。
+        await _repo.UpsertAsync(new[]
+        {
+            new Item { Type = ItemType.Bookmark, Source = "fake", SourceId = sourceId, Title = sourceId },
+        }, CancellationToken.None);
+        var all = await _repo.GetAllAsync(new BrowseFilter { Limit = 100 }, CancellationToken.None);
+        return System.Linq.Enumerable.Single(all, i => i.SourceId == sourceId).Id;
+    }
+
+    private async Task ExecItemSqlAsync(string sql, long id)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        cmd.Parameters.AddWithValue("@id", id);
+        await cmd.ExecuteNonQueryAsync(CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task Sweep_OrphanRowDeleted_IdempotentSecondPass()
+    {
+        // 条目硬删后残留的收藏行要被扫掉：先读得出（残留不是错误）→ 扫掉 → 再扫 0（行真没了，不是查不见）。
+        var itemId = await UpsertRealItemAsync("orphaned");
+        await _repo.AddIssueBookmarkAsync(Row(itemId, IssueBookmarkKind.Issue, 5));
+        await ExecItemSqlAsync("DELETE FROM items WHERE id = @id;", itemId);
+
+        Assert.Single(await _repo.GetIssueBookmarksAsync(itemId));   // 残留行读得出（无害≠不存在）
+        Assert.Equal(1, await _repo.SweepOrphanIssueBookmarksAsync());
+        Assert.Empty(await _repo.GetIssueBookmarksAsync(itemId));
+        Assert.Equal(0, await _repo.SweepOrphanIssueBookmarksAsync());   // 幂等：第二遍没有孤儿可扫
+    }
+
+    [Fact]
+    public async Task Sweep_KeepsBookmarksOfLiveItems()
+    {
+        // 活条目的收藏不陪绑：扫的是「挂靠条目没了」的行，不是清场。
+        var live = await UpsertRealItemAsync("live");
+        var dead = await UpsertRealItemAsync("dead");
+        await _repo.AddIssueBookmarkAsync(Row(live, IssueBookmarkKind.Issue, 5, title: "On live"));
+        await _repo.AddIssueBookmarkAsync(Row(dead, IssueBookmarkKind.Issue, 5, title: "On dead"));
+        await ExecItemSqlAsync("DELETE FROM items WHERE id = @id;", dead);
+
+        Assert.Equal(1, await _repo.SweepOrphanIssueBookmarksAsync());
+
+        var onLive = await _repo.GetIssueBookmarksAsync(live);
+        Assert.Single(onLive);
+        Assert.Equal("On live", onLive[0].Title);
+        Assert.Empty(await _repo.GetIssueBookmarksAsync(dead));
+    }
+
+    [Fact]
+    public async Task Sweep_KeepsBookmarksOfStaleItems()
+    {
+        // stale 条目仍在 items（标灰＝失联 ⛔ 删除）——它的收藏一行都不许动。
+        var stale = await UpsertRealItemAsync("stale-item");
+        await _repo.AddIssueBookmarkAsync(Row(stale, IssueBookmarkKind.Issue, 5));
+        await ExecItemSqlAsync("UPDATE items SET stale = 1 WHERE id = @id;", stale);
+
+        Assert.Equal(0, await _repo.SweepOrphanIssueBookmarksAsync());
+
+        Assert.Single(await _repo.GetIssueBookmarksAsync(stale));
+    }
 }

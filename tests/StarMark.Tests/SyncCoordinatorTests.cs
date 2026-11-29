@@ -385,6 +385,84 @@ public sealed class SyncCoordinatorTests : IDisposable
         Assert.Equal(0, await repo.CountStaleAsync(CancellationToken.None));
     }
 
+    // ─────────────── 片320·P-317 第四刀：同步收尾顺带扫孤儿收藏行 ───────────────
+
+    private async Task<long> UpsertItemForBookmarkAsync(ItemRepository repo, string sourceId)
+    {
+        await repo.UpsertAsync(new[]
+        {
+            new Item { Type = ItemType.Bookmark, Source = "fake", SourceId = sourceId, Title = sourceId },
+        }, CancellationToken.None);
+        var all = await repo.GetAllAsync(new BrowseFilter { Limit = 100 }, CancellationToken.None);
+        return all.Single(i => i.SourceId == sourceId).Id;
+    }
+
+    private async Task HardDeleteItemAsync(long id)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "DELETE FROM items WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@id", id);
+        await cmd.ExecuteNonQueryAsync(CancellationToken.None);
+    }
+
+    private static IssueBookmark IssueBookmarkRow(long itemId, long number, string title)
+        => new()
+        {
+            ItemId = itemId,
+            Kind = IssueBookmarkKind.Issue,
+            Number = number,
+            Url = $"https://github.com/o/r/issues/{number}",
+            Title = title,
+            State = "open",
+            CollectedAt = 100,
+        };
+
+    [Fact]
+    public async Task SyncAll_SweepsOrphanedIssueBookmarksAtTheEnd()
+    {
+        // 条目硬删后残留的收藏行，同步收尾顺带扫掉；活条目的收藏不陪绑。
+        var repo = new ItemRepository(_factory);
+        var live = await UpsertItemForBookmarkAsync(repo, "live");
+        var dead = await UpsertItemForBookmarkAsync(repo, "dead");
+        await repo.AddIssueBookmarkAsync(IssueBookmarkRow(live, 5, "Live"));
+        await repo.AddIssueBookmarkAsync(IssueBookmarkRow(dead, 6, "Dead"));
+        await HardDeleteItemAsync(dead);
+        var source = new FakeSource
+        {
+            SourceId = "fake", DisplayName = "Fake",
+            Result = new[] { new Item { Type = ItemType.Bookmark, Source = "fake", SourceId = "x", Title = "X" } },
+        };
+        var coordinator = new SyncCoordinator(repo, new[] { source });
+
+        var summary = await coordinator.SyncAllAsync(CancellationToken.None);
+
+        Assert.Equal(0, summary.FailedCount);
+        // 孤儿被扫（挂靠条目没了），活条目的收藏原样在。
+        Assert.Empty(await repo.GetIssueBookmarksAsync(dead));
+        var onLive = await repo.GetIssueBookmarksAsync(live);
+        Assert.Single(onLive);
+        Assert.Equal("Live", onLive[0].Title);
+    }
+
+    [Fact]
+    public async Task SyncAll_SweepsOrphans_EvenWhenEverySourceIsSkipped()
+    {
+        // 打扫与源产出无关：一颗源都没有可拉的（全部不可用），收尾的孤儿清扫照走。
+        var repo = new ItemRepository(_factory);
+        var dead = await UpsertItemForBookmarkAsync(repo, "dead");
+        await repo.AddIssueBookmarkAsync(IssueBookmarkRow(dead, 6, "Dead"));
+        await HardDeleteItemAsync(dead);
+        var off = new FakeSource { SourceId = "off", DisplayName = "Off", Available = false };
+        var coordinator = new SyncCoordinator(repo, new[] { off });
+
+        var summary = await coordinator.SyncAllAsync(CancellationToken.None);
+
+        Assert.Equal(0, summary.FailedCount);
+        Assert.Equal(1, summary.SkippedCount);
+        Assert.Empty(await repo.GetIssueBookmarksAsync(dead));
+    }
+
     private static Item ItemFile(string source)
         => new() { Type = ItemType.File, Source = source, SourceId = "a", Title = "T" };
 

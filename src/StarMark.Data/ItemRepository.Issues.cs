@@ -8,8 +8,8 @@ namespace StarMark.Data;
 /// <b>与同目录其余 ItemRepository.*.cs 是同一个类</b>（partial）——按 SQLite 访问面分文件，不是一个新抽象层。
 /// <para>
 /// <c>issue_bookmarks</c> 的<b>唯一写入者</b>在这里（<see cref="AddIssueBookmarkAsync"/>/
-/// <see cref="RemoveIssueBookmarkAsync"/>）。收藏住独立表而非 extra_json——extra_json 每轮同步被
-/// upsert 整体重写，收藏放那儿活不过一轮同步（用户状态归收藏侧，同 v9 墓碑先例）。
+/// <see cref="RemoveIssueBookmarkAsync"/>/<see cref="SweepOrphanIssueBookmarksAsync"/>）。收藏住独立表而非
+/// extra_json——extra_json 每轮同步被 upsert 整体重写，收藏放那儿活不过一轮同步（用户状态归收藏侧，同 v9 墓碑先例）。
 /// </para>
 /// </summary>
 public sealed partial class ItemRepository
@@ -94,5 +94,22 @@ public sealed partial class ItemRepository
         cmd.Parameters.AddWithValue("@kind", IssueBookmarkKinds.ToStorage(kind));
         cmd.Parameters.AddWithValue("@number", number);
         return await cmd.ExecuteNonQueryAsync(ct) > 0;
+    }
+
+    /// <summary>
+    /// 孤儿清扫（片320·P-317 第四刀）：删掉挂靠条目已不在 items 的收藏行，返回清掉的行数。
+    /// 判据＝item_id 查无此行（条目硬删后的残留）；stale 条目仍在 items（标灰≠删除）不陪绑。
+    /// 一条 DELETE 整批原子完成；0 行＝没有孤儿（幂等答案，⛔ 当错误）。
+    /// </summary>
+    public async Task<int> SweepOrphanIssueBookmarksAsync(CancellationToken ct = default)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // NOT IN (SELECT id FROM items)：items.id 是主键永不为 NULL——NOT IN 的 NULL 陷阱
+        // （子查询出 NULL 时 NOT IN 恒 false、一行都删不掉）在这张表上不存在。
+        cmd.CommandText = @"
+            DELETE FROM issue_bookmarks
+            WHERE item_id NOT IN (SELECT id FROM items);";
+        return await cmd.ExecuteNonQueryAsync(ct);
     }
 }

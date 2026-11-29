@@ -1,4 +1,5 @@
 #nullable enable
+using System;
 using System.IO;
 using System.Reflection;
 using System.Threading;
@@ -40,6 +41,7 @@ public sealed class MigrationRunner
         if (version < 9) MigrateV9(conn);
         if (version < 10) MigrateV10(conn);
         if (version < 11) MigrateV11(conn);
+        if (version < 12) MigrateV12(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -47,7 +49,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 11;
+    public const int CurrentVersion = 12;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -267,7 +269,7 @@ public sealed class MigrationRunner
     private static void MigrateV11(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = @"
+            cmd.CommandText = @"
             CREATE TABLE IF NOT EXISTS issue_bookmarks (
                 item_id      INTEGER NOT NULL,
                 kind         TEXT NOT NULL,
@@ -281,6 +283,149 @@ public sealed class MigrationRunner
             );";
         cmd.ExecuteNonQuery();
     }
+
+    /// <summary>
+    /// v12：items.id 补 <c>AUTOINCREMENT</c>（片320·P-317 第四刀·随刀发现的根修）。
+    /// <para>
+    /// 发现：items.id 原是裸 <c>INTEGER PRIMARY KEY</c>（rowid 别名）——删掉最大 id 行后，下一条
+    /// INSERT <b>复用</b>该 id（SQLite 按现存最大 rowid+1 发号）。第一刀给 issue_bookmarks 钉的
+    /// 「残留行无害（id 不复用）」前提实测不成立：孤儿收藏行会在 id 被复用那一刻挂到无关的新条目头上，
+    /// v9 墓碑与 v10 基线的「残留行无害」踩的是同一颗前提。
+    /// </para>
+    /// <para>
+    /// 修法：<c>AUTOINCREMENT</c> 是 SQLite 对「rowid 只发不复用」的官方机制（sqlite_sequence 记住
+    /// 发过的最大号，删行也不回退）。SQLite 不能 ALTER 加它，走标准重建：建新表→原样拷行（id 逐行
+    /// 照搬，卫星行不用动）→删旧表→改名→重建 items 的 5 颗索引与 3 颗 FTS 触发器→FTS 'rebuild' 自愈。
+    /// </para>
+    /// <para>
+    /// 防级联：连接工厂每连接 <c>foreign_keys=ON</c>，而 <c>DROP TABLE</c> 父表在外键开着时会先做
+    /// 隐式 <c>DELETE</c>——item_tags/notes 的 <c>ON DELETE CASCADE</c> 会把标签与笔记全删光。
+    /// 重建期间先关外键（事务外设——pragma 在事务内是空操作），收尾无条件恢复 ON。
+    /// </para>
+    /// <para>
+    /// 发号水位：AUTOINCREMENT 只保「迁移之后」不复用；迁移前用过又删掉的号无据可查。拷行把水位
+    /// 顶到现存活行最大 id，再把所有还留着证据的卫星引用（item_tags/notes/rule_runs/墓碑/基线/收藏
+    /// 的 <c>MAX(item_id)</c>）一并抬高——残行指向的每个 id 都不会再发给新行，「孤儿挂错头」的窗口
+    /// 从迁移起关死（连卫星行都已删干净的号无据可查，但那样的号也没有行能被挂错）。
+    /// </para>
+    /// <para>
+    /// 幂等：新库的 items 出生即 AUTOINCREMENT（Schema.sql 同刀更新），守卫看建表语句已含
+    /// AUTOINCREMENT 就跳过（口径同 v2 的列缺失守卫——新库不走重建）。
+    /// </para>
+    /// </summary>
+    private static void MigrateV12(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        // 守卫：建表语句已含 AUTOINCREMENT（新库出生即带）就跳过——重建只为裸 rowid 的旧库而设。
+        using (var guard = conn.CreateCommand())
+        {
+            guard.CommandText = "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'items';";
+            var ddl = guard.ExecuteScalar() as string;
+            if (ddl is not null && ddl.IndexOf("AUTOINCREMENT", StringComparison.OrdinalIgnoreCase) >= 0)
+                return;
+        }
+
+        // 防级联第一步：事务外关外键（pragma 在事务内是空操作）。
+        using (var fkOff = conn.CreateCommand())
+        {
+            fkOff.CommandText = "PRAGMA foreign_keys=OFF;";
+            fkOff.ExecuteNonQuery();
+        }
+        try
+        {
+            using var tx = conn.BeginImmediate();
+            using (var work = conn.CreateCommand())
+            {
+                work.CommandText = @"
+                CREATE TABLE items_v12 (
+                    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+                    type            TEXT    NOT NULL,
+                    source          TEXT    NOT NULL,
+                    source_id       TEXT,
+                    title           TEXT    NOT NULL DEFAULT '',
+                    subtitle        TEXT    NOT NULL DEFAULT '',
+                    uri             TEXT    NOT NULL DEFAULT '',
+                    search_text     TEXT    NOT NULL DEFAULT '',
+                    description     TEXT,
+                    stars_count     INTEGER,
+                    file_size       INTEGER,
+                    created_at      INTEGER NOT NULL,
+                    updated_at      INTEGER NOT NULL,
+                    synced_at       INTEGER,
+                    extra_json      TEXT,
+                    hidden          INTEGER NOT NULL DEFAULT 0,
+                    pinned          INTEGER NOT NULL DEFAULT 0,
+                    notes           TEXT,
+                    stale           INTEGER NOT NULL DEFAULT 0,
+                    health          INTEGER NOT NULL DEFAULT 0
+                );
+                INSERT INTO items_v12 (id, type, source, source_id, title, subtitle, uri, search_text, description,
+                                       stars_count, file_size, created_at, updated_at, synced_at, extra_json, hidden,
+                                       pinned, notes, stale, health)
+                SELECT id, type, source, source_id, title, subtitle, uri, search_text, description,
+                       stars_count, file_size, created_at, updated_at, synced_at, extra_json, hidden,
+                       pinned, notes, stale, health
+                FROM items;
+                DROP TABLE items;
+                ALTER TABLE items_v12 RENAME TO items;"
+                    + ItemsIndexesAndFtsTriggersDdl + @"
+                INSERT INTO items_fts(items_fts) VALUES('rebuild');";
+                work.ExecuteNonQuery();
+            }
+
+            // 发号水位：现存活行最大 id 之外，把所有还留着证据的卫星引用一并抬高——
+            // 残行指向的每个 id 都不能再发给新行（各表可能空＝NULL，COALESCE 归 0）。
+            // DELETE 再 INSERT 是为了让「rename 没跟着改名」的旧水位行也不留：水位只有一颗主人。
+            using (var seed = conn.CreateCommand())
+            {
+                seed.CommandText = @"
+                DELETE FROM sqlite_sequence WHERE name IN ('items', 'items_v12');
+                INSERT INTO sqlite_sequence(name, seq) VALUES ('items',
+                    MAX(
+                        (SELECT COALESCE(MAX(id), 0) FROM items),
+                        (SELECT COALESCE(MAX(item_id), 0) FROM item_tags),
+                        (SELECT COALESCE(MAX(item_id), 0) FROM notes),
+                        (SELECT COALESCE(MAX(item_id), 0) FROM rule_runs),
+                        (SELECT COALESCE(MAX(item_id), 0) FROM auto_tag_tombstones),
+                        (SELECT COALESCE(MAX(item_id), 0) FROM star_release_baselines),
+                        (SELECT COALESCE(MAX(item_id), 0) FROM issue_bookmarks)
+                    ));";
+                seed.ExecuteNonQuery();
+            }
+            tx.Commit();
+        }
+        finally
+        {
+            // 无条件恢复：连接工厂的口径是每连接 foreign_keys=ON，这一连接后面还要跑别的话。
+            using (var fkOn = conn.CreateCommand())
+            {
+                fkOn.CommandText = "PRAGMA foreign_keys=ON;";
+                fkOn.ExecuteNonQuery();
+            }
+        }
+    }
+
+    /// <summary>items 的 5 颗索引与 3 颗 FTS 触发器（Schema.sql 同款原文）：新库随 Schema.sql 出生，
+    /// v12 重建旧库后由 <see cref="MigrateV12"/> 补挂——两处的正文必须是同一句 DDL。</summary>
+    private const string ItemsIndexesAndFtsTriggersDdl = @"
+                CREATE INDEX IF NOT EXISTS idx_items_type_source ON items(type, source);
+                CREATE INDEX IF NOT EXISTS idx_items_stars       ON items(stars_count) WHERE stars_count IS NOT NULL;
+                CREATE INDEX IF NOT EXISTS idx_items_updated     ON items(updated_at);
+                CREATE INDEX IF NOT EXISTS idx_items_hidden      ON items(hidden);
+                CREATE UNIQUE INDEX IF NOT EXISTS idx_items_source ON items(source, source_id);
+                CREATE TRIGGER IF NOT EXISTS items_ai_fts AFTER INSERT ON items BEGIN
+                    INSERT INTO items_fts(rowid, title, search_text)
+                    VALUES (new.id, new.title, new.search_text);
+                END;
+                CREATE TRIGGER IF NOT EXISTS items_ad_fts AFTER DELETE ON items BEGIN
+                    INSERT INTO items_fts(items_fts, rowid, title, search_text)
+                    VALUES('delete', old.id, old.title, old.search_text);
+                END;
+                CREATE TRIGGER IF NOT EXISTS items_au_fts AFTER UPDATE ON items BEGIN
+                    INSERT INTO items_fts(items_fts, rowid, title, search_text)
+                    VALUES('delete', old.id, old.title, old.search_text);
+                    INSERT INTO items_fts(rowid, title, search_text)
+                    VALUES (new.id, new.title, new.search_text);
+                END;";
 
     /// <summary>
     /// 按 <c>(source, Normalize(source_id))</c> 分组合并，并把每组的 keeper 落到规范键上。
