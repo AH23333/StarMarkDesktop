@@ -1261,6 +1261,17 @@ public static class UiStrings
         new Entry("card.tip.healthArchived", "仓库已归档：原作者不再维护，仅供浏览。",
             "This repository is archived: no longer maintained by its author, read-only.",
             "このリポジトリはアーカイブ済みです。作者はもうメンテナンスしておらず、閲覧のみ可能です。"),
+        // 活跃度画像小签（片309·P-314 第二刀）：同一行第二枚、口径同巡检徽标——只有「值得说」的
+        // 两档才出现（僵尸＝star 后零提交・沉寂＝一年没提交），活跃/放缓是常态不出、归档由巡检
+        // 徽标那枚说（同一句话不出两个出处）。
+        new Entry("card.activity.zombie", "僵尸", "Zombie", "ゾンビ"),
+        new Entry("card.activity.dormant", "沉寂", "Dormant", "休眠中"),
+        new Entry("card.tip.activityZombie", "star 之后一直没有新提交：它在你收藏前可能就已停更。",
+            "No commits since you starred it: it likely stopped moving before you saved it.",
+            "スターしてから新規コミットがありません。保存した時点で既に休止していた可能性があります。"),
+        new Entry("card.tip.activityDormant", "超过一年没有新提交。",
+            "No commits for over a year.",
+            "1 年以上新規コミットがありません。"),
         new Entry("card.tip.size", "文件大小", "File size", "ファイルサイズ"),
         new Entry("card.tip.tagOpen", "查看该标签的全部条目", "Show items with this tag", "このタグの項目を表示"),
         new Entry("card.tip.tagRemove", "移除标签", "Remove tag", "タグを削除"),

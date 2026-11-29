@@ -1604,3 +1604,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 新测 7 例（分型器 4＋观察器 3）：偏斜极值安全（未来 pushed 负 age＝活跃・pre-epoch 沉寂・MaxValue 不溢出）／宽限左边界同秒仍僵尸／未来锚护栏／非 star 带 extra_json 回 Unknown；取消耐久／空标题入账／重入与事件交织。
 - 验证：build 0 错误・新测 7/7・全量 **7502/7502（新基线＝7495＋7）**・deep_full.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 315/315/7 VERDICT OK（P-314 仍开放）。⛔ push（一事一授权）。
 - 下一刀候选：画像界面（star 卡徽标/过滤卡/画像卡）／「最近 release」信号入画像／star 时刻快照对比；十强第七位⑯习惯统计（P-315 立项）排后。十六笔未推提交（前十五笔＋本片）待 push 授权。
+
+## 一百九十二、片309：P-314 第二刀——②活跃度画像界面出面：star 卡标题行第二枚小签（僵尸/沉寂两档才出现·口径同巡检徽标）
+- 设计裁决（正本＝账本 P-314 第二刀块）：哪几档出面＝只有「值得说」的两档——Zombie（star 后零提交）与 Dormant（一年没提交）；Active/Slowing 不出（常态全员挂签＝噪音・正常卡零徽标口径同 P-309 巡检徽标）・Unknown 闭嘴・Archived 不出画像签（归档由巡检徽标说——同一句话不出两个出处）；分型时机＝卡片构造时算一次（每张卡一次 extra_json 解析・口径同 IsClipboardImageRow〔P-199：判据不许写在绑定路径上〕）・分型与阈值唯一出处仍是 RepoActivityProfile（VM 只调一次 Classify・⛔ 抄阈值）；tooltip 两档都给（这一枚是成因的唯一解释，与巡检徽标不同——失联两档有整卡 tooltip 承接）。
+- 落地：改 ItemCardViewModel（Activity 构造时算＋HasActivityBadge 门＋ActivityBadgeText/Tip 两出口）・ItemCard.xaml（巡检徽标那枚后同款 Border・三颗绑定）・UiStrings（card.activity.zombie/dormant＋card.tip.activityZombie/activityDormant 四键三语〔中/英/日〕）；NEW tests 侧 RepoActivityUiGateTests.cs（4 例：键三语在表／VM 只经 switch 取词＋小签门 `Activity is RepoActivity.Zombie or RepoActivity.Dormant`＋XAML 零屏幕字／绑定接线／分型器唯一出处〔VM 构造时一次 Classify・阈值 ⛔ 抄・分型器 ⛔ 碰库〕）——照 StarHealthUiGateTests 骨架。
+- 验证：build 0 错误（一次过）・定向 22/22（新门 4＋巡检门 6＋分型器 12）・全量 **7506/7506（新基线＝7502＋4）**・slice309_full.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 315/315/7 VERDICT OK（P-314 仍开放）。⛔ push（一事一授权）。
+- 下一刀候选：画像过滤卡（只看僵尸/沉寂）／「最近 release」信号入画像／star 时刻快照对比；十强第七位⑯习惯统计（P-315 立项）排后。十七笔未推提交（前十六笔＋本片）待 push 授权。

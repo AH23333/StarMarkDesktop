@@ -344,6 +344,37 @@ public partial class ItemCardViewModel : ObservableObject
     public string? HealthBadgeTip
         => Health == StarHealth.Archived ? Locale.T("card.tip.healthArchived") : null;
 
+    // ────────── 活跃度画像小签（片309·P-314 第二刀：界面出面）──────────
+
+    /// <summary>这一行的活跃度分档。构造时算一次（口径同 <see cref="IsClipboardImageRow"/>：画像判据要解
+    /// <c>extra_json</c>，写成表达式属性就是让每张卡在绑定路径上反复付反序列化的钱）；分型与阈值
+    /// ⛔ 在这里第二份——唯一出处是 <see cref="RepoActivityProfile"/>（画像现算不落库・读数要鲜）。</summary>
+    public RepoActivity Activity { get; }
+
+    /// <summary>小签只给「值得说」的两档：<see cref="RepoActivity.Zombie"/>（star 后零提交——收藏那一刻
+    /// 它就已经是这个样子）与 <see cref="RepoActivity.Dormant"/>（一年没提交）。活跃/放缓是几百张列表里
+    /// 的常态，全员挂签＝噪音（正常卡零徽标，口径同巡检徽标）；<see cref="RepoActivity.Archived"/> 不出——
+    /// 归档那句话由巡检徽标（<see cref="HealthBadgeText"/>）说，同一句话不出两个出处。</summary>
+    public bool HasActivityBadge
+        => Activity is RepoActivity.Zombie or RepoActivity.Dormant;
+
+    /// <summary>小签字（键随分档现取——卡片住在绑定行里，念的是当下语言，口径同 <see cref="HealthBadgeText"/>）。</summary>
+    public string ActivityBadgeText => Activity switch
+    {
+        RepoActivity.Zombie => Locale.T("card.activity.zombie"),
+        RepoActivity.Dormant => Locale.T("card.activity.dormant"),
+        _ => string.Empty,
+    };
+
+    /// <summary>小签 tooltip：<b>两档都给</b>（与巡检徽标不同——那两档失联签有整卡 tooltip 承接成因，
+    /// 这里没有：这一枚就是它唯一的解释）。null＝不给。</summary>
+    public string? ActivityBadgeTip => Activity switch
+    {
+        RepoActivity.Zombie => Locale.T("card.tip.activityZombie"),
+        RepoActivity.Dormant => Locale.T("card.tip.activityDormant"),
+        _ => null,
+    };
+
     /// <summary>更新时间（热榜候选不显示：它们没有"本机更新时间"，缺省 0 会印成 1970-01-01）。</summary>
     public string RelativeTime => ItemCardPolicy.ShowsTimeAndStarsLines(IsTrendingRepo, IsRssCandidate)
         ? RelativeTimeHelper.Format(UpdatedAt) : string.Empty;
@@ -448,6 +479,8 @@ public partial class ItemCardViewModel : ObservableObject
         ClipboardThumb = built.Thumb;
         ClipboardImageMissing = flaggedMissing || built.FileAbsent;
         _subtitleMessage = ClipboardEntry.SubtitleMessageOf(item);
+        // 活跃度画像：构造时现算一档（TryRead 对非 star 行回 null→Unknown，别的卡型零负担）。
+        Activity = RepoActivityProfile.Classify(item, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
     }
 
     public void SetHidden(bool value) => IsHidden = value;
