@@ -1240,6 +1240,22 @@ public static class UiStrings
         new Entry("card.research.queued", "已加入研究队列：{0}", "Added to research queue: {0}", "研究キューに追加しました：{0}"),
         new Entry("card.research.alreadyQueued", "已在研究队列中：{0}", "Already in the research queue: {0}", "すでに研究キューにあります：{0}"),
         new Entry("card.research.failed", "加入研究队列失败", "Couldn't add to the research queue", "研究キューに追加できませんでした"),
+        // issue 收藏（片317·P-317 第二刀）：star 卡右键「issue 收藏」的入口、管理面（清单/贴 URL/收藏钮）
+        // 与六臂回执、状态两签。键名 issue.*（不挂 card.*）——收藏是 repo 的资料纵深，将来
+        // 详情页/命令面板复用同一面时不必连键名一起搬。
+        new Entry("card.menu.issueBookmarks", "issue 收藏", "Issue bookmarks", "issue ブックマーク"),
+        new Entry("issue.list.title", "{0} 的 issue 收藏", "Issue bookmarks for {0}", "{0} の issue ブックマーク"),
+        new Entry("issue.list.empty", "还没有收藏的 issue", "No bookmarked issues yet", "ブックマークした issue はまだありません"),
+        new Entry("issue.list.hint", "贴 GitHub issue / PR 网址", "Paste a GitHub issue / PR URL", "GitHub issue / PR の URL を貼り付け"),
+        new Entry("issue.list.add", "收藏", "Bookmark", "ブックマーク"),
+        new Entry("issue.list.added", "已收藏 #{0}", "Bookmarked #{0}", "#{0} をブックマークしました"),
+        new Entry("issue.list.refreshed", "已在收藏里，现况已刷新", "Already bookmarked; refreshed its state", "ブックマーク済みのため現況を更新しました"),
+        new Entry("issue.list.badUrl", "这不是 GitHub issue / PR 网址", "Not a GitHub issue / PR URL", "GitHub issue / PR の URL ではありません"),
+        new Entry("issue.list.notFound", "GitHub 上没有这颗（编号贴错或已删除？）", "Not found on GitHub (wrong number, or deleted?)", "GitHub に見つかりません（番号違いか削除済み？）"),
+        new Entry("issue.list.unavailable", "这次没问成 GitHub，稍后再试", "Couldn't reach GitHub this time; try again later", "GitHub に問い合わせできませんでした。後ほどもう一度"),
+        new Entry("issue.list.foreign", "这颗 issue 不属于这个仓库", "This issue doesn't belong to this repository", "この issue はこのリポジトリのものではありません"),
+        new Entry("issue.state.open", "开放", "open", "オープン"),
+        new Entry("issue.state.closed", "已关闭", "closed", "クローズ"),
         new Entry("card.menu.sendTo", "发送到桌面 · 快捷启动", "Send to desktop · Quick launch", "デスクトップへ送る · クイック起動"),
         new Entry("card.menu.focus", "开始专注这一项", "Focus on this item", "この項目に集中する"),
         new Entry("card.tip.pinned", "已置顶", "Pinned", "ピン留め済み"),

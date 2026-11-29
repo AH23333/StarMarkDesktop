@@ -73,6 +73,12 @@
                      （ViewModel.CanEnqueueResearch），回执走主窗全局通知栏（star 卡跨页面复用，回执必须全局可见）。 -->
                 <MenuFlyoutItem local:LocText.Key="card.menu.toResearch" Click="Menu_EnqueueResearch"
                                 Visibility="{x:Bind ViewModel.CanEnqueueResearch, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                <!-- 「issue 收藏」（片318·P-317 第二刀）：研究某项目时值得长期追的 issue/PR——GitHub 自身
+                     repo 级 star 有、issue 级收藏无＝真缺口。判据只认真入库的 star 行（CanBookmarkIssues，
+                     研究队列镜像——收藏挂主库行，虚拟行没有行可挂）；管理面与回执全在 IssueBookmarkActions
+                     （自包含规矩：卡片十余处复用，走页面事件必有某处「菜单里有、点了没反应」）。 -->
+                <MenuFlyoutItem local:LocText.Key="card.menu.issueBookmarks" Click="Menu_IssueBookmarks"
+                                Visibility="{x:Bind ViewModel.CanBookmarkIssues, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                 <MenuFlyoutSeparator Visibility="{x:Bind ViewModel.ShowsLibraryActions, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                 <MenuFlyoutItem Click="Hide_Click"
                                 Text="{x:Bind ViewModel.HideMenuText, Mode=OneWay}"

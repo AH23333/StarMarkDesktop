@@ -174,6 +174,12 @@ public sealed partial class ItemCard : UserControl
         if (ViewModel is { } vm) await Helpers.ItemResearchActions.EnqueueAsync(vm);
     }
 
+    /// <summary>「issue 收藏」（片318·P-317 第二刀）：打开这颗 repo 的收藏管理面，业务与回执全在 IssueBookmarkActions。</summary>
+    private async void Menu_IssueBookmarks(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await Helpers.IssueBookmarkActions.ManageAsync(XamlRoot, vm);
+    }
+
     private void Menu_OpenLocation(object sender, RoutedEventArgs e)
     {
         if (ViewModel != null) OpenLocationRequested?.Invoke(this, ViewModel);

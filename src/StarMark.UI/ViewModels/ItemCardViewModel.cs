@@ -137,6 +137,13 @@ public partial class ItemCardViewModel : ObservableObject
     /// </summary>
     public bool CanEnqueueResearch => Id > 0 && Type == ItemType.GitHubStar && !IsLauncherMode;
 
+    /// <summary>
+    /// 「issue 收藏」的判据（片318·P-317 第二刀）：只有<b>真入库</b>的 GitHub star 行给这个入口——
+    /// 收藏挂在主库行上（issue_bookmarks.item_id），虚拟行（热榜候选 Id=0）与启动器模式没有行可挂
+    /// （同 <see cref="CanEnqueueResearch"/> 族的镜像判据）。
+    /// </summary>
+    public bool CanBookmarkIssues => Id > 0 && Type == ItemType.GitHubStar && !IsLauncherMode;
+
     public string HideMenuText => IsHidden ? Locale.T("card.hide.show") : Locale.T("card.hide.hide");
     public string PinMenuText => IsPinned ? Locale.T("card.pin.unpin") : Locale.T("card.pin.pin");
 
