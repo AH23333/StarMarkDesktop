@@ -129,4 +129,55 @@ public sealed class RepoActivityProfileTests
         Assert.NotNull(meta);
         Assert.Null(meta!.PushedAt);
     }
+
+    // ────────── 深度测试（片308 前夜）：时钟偏斜与极端值不炸、坏锚点不信 ──────────
+
+    [Fact]
+    public void ClockSkew_AndExtremeValues_AreSafeAndPinned()
+    {
+        var now = 1_700_000_000L;
+        // 本地钟慢/GitHub 钟快：pushed_at 在「现在」之后——age 为负，落活跃档（刚 push 过的极端形态），不炸
+        Assert.Equal(RepoActivity.Active,
+            RepoActivityProfile.Classify(false, now + 10 * Day, null, now));
+        // 史前垃圾值（pre-epoch 负数）：age 天文数字——沉寂档收编，不炸不溢出
+        Assert.Equal(RepoActivity.Dormant,
+            RepoActivityProfile.Classify(false, -100, null, now));
+        // long 上限量级的垃圾值一样安静（负 age＝活跃档收编）
+        Assert.Equal(RepoActivity.Active,
+            RepoActivityProfile.Classify(false, long.MaxValue / 2, null, now));
+    }
+
+    [Fact]
+    public void Zombie_AtExactStarSecond_StillZombie()
+    {
+        var starred = 1_600_000_000L;
+        var now = starred + 400 * Day;
+        // push 与 star 同秒：宽限的左边界（≤ 含等号）——star 那一刻它就是这个样子
+        Assert.Equal(RepoActivity.Zombie,
+            RepoActivityProfile.Classify(false, starred, starred, now));
+    }
+
+    [Fact]
+    public void Zombie_WithFutureStarAnchor_IsNotTrusted()
+    {
+        var now = 1_700_000_000L;
+        var starred = now + 30 * Day;   // star 时刻在「未来」＝坏数据（真 star 不可能未来）
+        long pushed = now - 200 * Day;
+        // 坏锚点不许驱动僵尸判据：pushed ≤ starred+宽限 对未来锚几乎恒真，会把它误判成僵尸——
+        // 锚不可信时走窗格档（pushed 距今 200 天＝放缓），⛔ 拿坏数据下「僵尸」这种重结论
+        Assert.Equal(RepoActivity.Slowing,
+            RepoActivityProfile.Classify(false, pushed, starred, now));
+    }
+
+    [Fact]
+    public void Classify_NonStarItem_IsUnknown_EvenWithExtraJson()
+    {
+        // 非星条目（哪怕带 extra_json）：TryRead 只认 GitHubStar——画像口径只对星
+        Assert.Equal(RepoActivity.Unknown, RepoActivityProfile.Classify(new Item
+        {
+            Type = ItemType.Todo,
+            Source = ItemSources.Local,
+            ExtraJson = """{"PushedAt":1793516800,"StarredAt":1600000000}""",
+        }, 1_700_000_000));
+    }
 }

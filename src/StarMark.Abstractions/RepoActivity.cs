@@ -57,8 +57,12 @@ public static class RepoActivityProfile
         if (pushedAt is null) return RepoActivity.Unknown;
 
         // 僵尸候选：star 之后零 push（宽限之内不算——同日 push 是时序撞车不是僵尸）。
-        // starredAt 缺（老行没存上）时跳过这档、走窗格档：零 push 判据没有锚点，不猜。
-        if (starredAt is long starred && pushedAt.Value <= starred + ZombieGraceDays * SecondsPerDay)
+        // starredAt 缺（老行没存上）时跳过这档、走窗格档：零 push 判据没有锚点，不猜；
+        // starredAt 在「未来」（坏数据——真 star 不可能晚于现在）同样跳过：未来锚几乎把任意
+        // pushed_at 都盖进宽限窗，会把「还在动」的仓整批误判成僵尸——坏锚点不许下重结论
+        // （深度测试探针：未来锚 30 天・pushed 200 天前的那例，修前误判 Zombie・修后走窗格档）。
+        if (starredAt is long starred && starred <= now
+            && pushedAt.Value <= starred + ZombieGraceDays * SecondsPerDay)
             return RepoActivity.Zombie;
 
         var age = now - pushedAt.Value;

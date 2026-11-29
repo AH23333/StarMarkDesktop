@@ -242,6 +242,23 @@ public sealed class ReleaseWatchTests : System.IDisposable
         }
     }
 
+    /// <summary>只对指定 id 扣门、其余 id 立刻应答的脚本 handler（中途取消测试专用：前一颗落完账，后一颗扣住收编）。</summary>
+    private sealed class GatedForIdHandler : HttpMessageHandler
+    {
+        private readonly SemaphoreSlim _gate;
+        private readonly long _gatedId;
+        private readonly Func<long, HttpResponseMessage> _respondById;
+        public GatedForIdHandler(SemaphoreSlim gate, long gatedId, Func<long, HttpResponseMessage> respondById)
+        { _gate = gate; _gatedId = gatedId; _respondById = respondById; }
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            var tail = request.RequestUri!.AbsolutePath;
+            var id = long.Parse(tail.Substring("/repositories/".Length).Split('/')[0]);
+            if (id == _gatedId) await _gate.WaitAsync(ct);
+            return _respondById(id);
+        }
+    }
+
     [Fact]
     public async Task UnconfiguredClient_AsksNothing()
     {
@@ -401,5 +418,94 @@ public sealed class ReleaseWatchTests : System.IDisposable
         auditor.NewReleasesSeen += _ => raises++;
         await auditor.RunAsync(CancellationToken.None);
         Assert.Equal(0, raises);
+    }
+
+    // ============================================================
+    // 深度测试（片308 前夜）：中途取消半轮耐久、空标题入账、重入与事件交织
+    // ============================================================
+
+    [Fact]
+    public async Task CancelledMidRun_BookedRowsDurable_NoEventRaised()
+    {
+        // 201 先应答（变化・入账），202 扣在门上等取消：半轮收编≠回滚——
+        // 已落的基线与活动行是真问到的答案，保留；通知事件整轮没收尾不发。
+        await _repo.UpsertAsync(new[] { StarRow(201), StarRow(202) }, CancellationToken.None);
+        using var handler1 = new ReleaseScriptHandler(_ => Release("v1.0.0"));
+        using var client1 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler1));
+        await new ReleaseAuditor(_repo, () => client1).RunAsync(CancellationToken.None);   // 双基线 v1.0.0
+
+        using var gate = new SemaphoreSlim(0, 1);
+        int raises = 0;
+        // 只对 202 扣门：201 的那一问（变化・入账）必须先落完，半轮耐久才有得验
+        using var handler2 = new GatedForIdHandler(gate, 202,
+            id => id == 201 ? Release("v2.0.0") : Release("v1.0.0"));
+        using var client2 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler2));
+        var auditor = new ReleaseAuditor(_repo, () => client2);
+        auditor.NewReleasesSeen += _ => raises++;
+
+        using var cts = new CancellationTokenSource();
+        var running = auditor.RunAsync(cts.Token);
+        await Task.Delay(150, CancellationToken.None);   // 让 201 那一问落完（SQLite 写入是同步可等的）
+        cts.Cancel();                                     // 202 还扣在门上：整轮就此收编
+        Assert.True(await running);                       // 收编≠失败：RunAsync 吞掉取消回 true
+
+        // 半轮耐久：201 的活动行（ReleaseSeen）与基线 v2.0.0 已落、保留；202 基线没刷还是 v1.0.0
+        var activity = await _repo.GetActivityAsync(10, CancellationToken.None);
+        Assert.Equal(ActivityKind.ReleaseSeen, Assert.Single(activity).Kind);
+        var rows = await _repo.GetReleaseWatchRowsAsync(10, CancellationToken.None);
+        Assert.Equal("v2.0.0", rows.Single(r => r.SourceId == "repo-201").KnownTag);
+        Assert.Equal("v1.0.0", rows.Single(r => r.SourceId == "repo-202").KnownTag);
+        // 整轮没收尾：聚合一发的事件不发（活动流是正账已落，通知这轮欠着——下轮 201 不再算「变」）
+        Assert.Equal(0, raises);
+        gate.Release();   // 放行残局（handler 的等待者退出，不出 unobserved 异常）
+    }
+
+    [Fact]
+    public async Task EmptyTitleRepo_StillBooksActivity_EventCarriesBlank()
+    {
+        // 坏行（标题空串——同步映射层缺 title 的垃圾行）：入账照落（快照列允许空）、
+        // 事件清单带空串——通知侧「单发念 repo 名」那路对空标题落回报颗数（App 挂线的
+        // IsNullOrWhiteSpace 分流），这里钉住清单形状：count=1・title=""。
+        var blank = StarRow(203);
+        blank.Title = string.Empty;
+        await _repo.UpsertAsync(new[] { blank }, CancellationToken.None);
+        using var handler1 = new ReleaseScriptHandler(_ => Release("v1.0.0"));
+        using var client1 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler1));
+        await new ReleaseAuditor(_repo, () => client1).RunAsync(CancellationToken.None);
+
+        System.Collections.Generic.IReadOnlyList<string>? seen = null;
+        using var handler2 = new ReleaseScriptHandler(_ => Release("v2.0.0"));
+        using var client2 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler2));
+        var auditor = new ReleaseAuditor(_repo, () => client2);
+        auditor.NewReleasesSeen += t => seen = t;
+        Assert.True(await auditor.RunAsync(CancellationToken.None));
+
+        var activity = await _repo.GetActivityAsync(10, CancellationToken.None);
+        Assert.Equal(ActivityKind.ReleaseSeen, Assert.Single(activity).Kind);
+        Assert.Equal(string.Empty, activity[0].Title);
+        Assert.NotNull(seen);
+        Assert.Equal(new[] { string.Empty }, seen);
+    }
+
+    [Fact]
+    public async Task ReentrySkip_RaisesNoEvent_CompletingRunRaisesExactlyOnce()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(204) }, CancellationToken.None);
+        using var handler1 = new ReleaseScriptHandler(_ => Release("v1.0.0"));
+        using var client1 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler1));
+        await new ReleaseAuditor(_repo, () => client1).RunAsync(CancellationToken.None);
+
+        using var gate = new SemaphoreSlim(0, 1);
+        int raises = 0;
+        using var handler2 = new GatedReleaseHandler(gate, _ => Release("v2.0.0"));
+        using var client2 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler2));
+        var auditor = new ReleaseAuditor(_repo, () => client2);
+        auditor.NewReleasesSeen += _ => raises++;
+
+        var first = auditor.RunAsync(CancellationToken.None);
+        Assert.False(await auditor.RunAsync(CancellationToken.None));   // 重入＝跳过（不会多发一份通知）
+        gate.Release();
+        Assert.True(await first);
+        Assert.Equal(1, raises);   // 只有真正跑完的那一轮发：恰好一次
     }
 }

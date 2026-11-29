@@ -1595,3 +1595,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 新档两件：RepoActivity.cs（Abstractions・六档枚举＋RepoActivityProfile 分型纯函数〔四参 Classify＋Item 直读面走 GitHubStarExtra.TryRead〕）＋tests 侧 RepoActivityProfileTests.cs（8 例）；改 ItemModel.cs（GitHubStarMeta.PushedAt）・GitHubSource.cs（MapToItem 带上 PushedAt＝ParseUnixTime〔缺/坏 null〕）。
 - 验证：build 0 错误（首轮两发修复：DateTimeOffset 命名空间笔误＋僵尸宽限外一秒那例注释算错档〔393 天＞365＝沉寂非放缓〕）・新测 8/8・全量 **7495/7495（新基线＝7487＋8）**・slice307_full.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 315/315/7 VERDICT OK（P-314 新立）。⛔ push（一事一授权）。
 - 下一刀候选：画像界面（star 卡徽标/过滤卡/画像卡）；「最近 release」信号入画像（baselines 的 published_at 现成）；star 时刻快照对比（star 时 stars 快照未存・要加 meta 字段）；十强第七位⑯习惯统计（P-315 立项）排后。十五笔未推提交（前十四笔＋本片）待 push 授权。
+
+## 一百九十一、片308：深度测试（用户点名）——三刀新码对抗性深探：未来锚缺陷坐实并修复＋取消/空标题/重入三面耐久
+- 深探范围（片305/306/307 三刀新码）：基线全量复跑 7495/7495 绿（deep_base.trx・HEAD 态稳定无 flaky）后才下探针；方法论＝断言按**期望行为**写（非现状）——红了＝暴露问题→修→绿＝回归钉。
+- **真缺陷坐实并修复（分型器）**：探针「starredAt 在未来（坏数据）＋pushed 200 天前」修前被判 **Zombie**（Expected: Slowing / Actual: Zombie）——未来锚几乎把任意 pushed_at 都盖进僵尸宽限窗，会把还在动的仓整批误判僵尸；修＝Classify 僵尸臂加护栏「starred ≤ now 才信锚」（未来锚走窗格档）——「僵尸」是重结论，坏锚点不许下重结论（与「缺锚不猜」同一铁律）。修后探针转绿＋分型器 12/12。
+- 观察器深探 3 例：中途取消半轮耐久（前颗变化入账・后颗扣门收编——活动行/基线保留不回滚・事件整轮没收尾不发・RunAsync 返 true）・空标题坏行照入账且事件清单带空串（通知侧空标题自然落 multi 分流）・重入跳过不发且放闸后恰一发；ReleaseWatch 19/19。
+- 台架缺陷顺手修：取消测试首轮把两问全扣门（前颗根本没落账・断言空集合抓个正着）——GatedForIdHandler（只对目标 id 扣门・其余立刻应答）。
+- 新测 7 例（分型器 4＋观察器 3）：偏斜极值安全（未来 pushed 负 age＝活跃・pre-epoch 沉寂・MaxValue 不溢出）／宽限左边界同秒仍僵尸／未来锚护栏／非 star 带 extra_json 回 Unknown；取消耐久／空标题入账／重入与事件交织。
+- 验证：build 0 错误・新测 7/7・全量 **7502/7502（新基线＝7495＋7）**・deep_full.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 315/315/7 VERDICT OK（P-314 仍开放）。⛔ push（一事一授权）。
+- 下一刀候选：画像界面（star 卡徽标/过滤卡/画像卡）／「最近 release」信号入画像／star 时刻快照对比；十强第七位⑯习惯统计（P-315 立项）排后。十六笔未推提交（前十五笔＋本片）待 push 授权。
