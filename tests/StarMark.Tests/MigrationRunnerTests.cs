@@ -387,4 +387,34 @@ public sealed class MigrationRunnerTests : IDisposable
         Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
         Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM star_release_baselines;"));
     }
+
+    /// <summary>
+    /// 片317·P-317 第一刀的 v11：给<b>旧二进制建的库</b>补 <c>issue_bookmarks</c> 表。
+    /// 造法＝DROP TABLE 人为退回 v10 形状（建表迁移的退法，同 v9/v10 例）。幂等重跑不炸。
+    /// </summary>
+    [Fact]
+    public void EnsureSchema_MigrateV11_AddsIssueBookmarkTableToPreV11Databases()
+    {
+        new MigrationRunner(_factory).EnsureSchema();                      // 新形状建库
+        Exec("DROP TABLE issue_bookmarks;");                               // 退回 v10：收藏表没建
+        WriteVersion(10);
+        new MigrationRunner(_factory).EnsureSchema();                      // v10 → v11：只有 MigrateV11 该跑
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(1, Scalar<long>("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='issue_bookmarks';"));
+
+        // 幂等：再跑一遍不许炸（IF NOT EXISTS；没有守卫的第二次 CREATE 才会报 already exists）
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+    }
+
+    /// <summary>v11 的另一半：新库的收藏表随 <c>Schema.sql</c> 出生（双轨）——出生即空，
+    /// 收藏动作第一轮把每颗收进来的 issue 各记一行。</summary>
+    [Fact]
+    public void EnsureSchema_FreshDb_IssueBookmarkTableShipsWithSchemaSql()
+    {
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM issue_bookmarks;"));
+    }
 }

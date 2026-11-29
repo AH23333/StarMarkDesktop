@@ -355,6 +355,57 @@ public sealed class GitHubClient : IDisposable
             : new RepoLatestReleaseResult(RepoLatestReleaseStatus.Unavailable, null, null, null);
     }
 
+    /// <summary>
+    /// 单颗 issue/PR 的元数据查询：<c>GET /repos/{owner}/{repo}/issues/{number}</c>（片317·P-317
+    /// 第一刀：㉘ issue 收藏·引擎刀）。三态回执、<b>任何 HTTP 状态都不抛</b>（口径同
+    /// <see cref="ProbeRepoAsync"/>）；网络层异常照常上抛，由调用方收编成
+    /// <see cref="IssueApiStatus.Unavailable"/>。
+    /// <para>
+    /// PR 与 issue 同端点应答（GitHub 文档明说 issues API 是 PR 的超集视图）——kind <b>不从回执猜</b>，
+    /// 以 <see cref="IssueRef.Kind"/>（用户贴的 URL 入口）为准；从哪个门进来就是哪种收藏。
+    /// </para>
+    /// <para>
+    /// 404 是合法答案（编号贴错、issue 已删、仓库不可见）——与「问失败」（Unavailable：403/429/5xx/
+    /// 未配 Token/半截回执）分开，前者值得对用户说「没有这颗」，后者只是「这次说不清」。
+    /// 200 但缺 title/state 的半截回执、坏 JSON 一律按 Unavailable 收（口径同
+    /// <see cref="GetLatestReleaseAsync"/> 的 tag 缺失守卫）——拿半截回执当「问到了」收藏进去，
+    /// 用户拿到的是一条打不开的假收藏。
+    /// </para>
+    /// <para>
+    /// owner/repo 过 <see cref="Trending.GitHubRepoId.Normalize"/>：外部粘贴串被拼进 REST 路径的
+    /// 安全边界（同 <see cref="SetStarredAsync"/> 先例）。
+    /// </para>
+    /// </summary>
+    public async Task<IssueApiResult> GetIssueAsync(IssueRef issue, CancellationToken ct)
+    {
+        var fullName = GitHubRepoId.Normalize($"{issue.Owner}/{issue.Repo}");
+        // 未配 Token／形状不对（owner/repo/number 是外部粘贴串）不认领、不发请求；
+        // number 过 long 再判一次负零——解析侧已挡，这里是给未来别的调用方的自卫。
+        if (!IsConfigured || fullName is null || issue.Number <= 0)
+            return new IssueApiResult(IssueApiStatus.Unavailable, null, null, null);
+
+        using var resp = await _http.GetAsync($"{ApiBase}/repos/{fullName}/issues/{issue.Number}", ct);
+        if (resp.IsSuccessStatusCode)
+        {
+            GitHubIssueApiModel? model;
+            try
+            {
+                model = await resp.Content.ReadFromJsonAsync<GitHubIssueApiModel>(JsonOpts, ct);
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                // 坏 JSON 是半截回执的一种：不认领（⛔ 崩——收藏路上的一颗坏回执不该掀翻调用方）。
+                return new IssueApiResult(IssueApiStatus.Unavailable, null, null, null);
+            }
+            return model is null || string.IsNullOrEmpty(model.Title) || string.IsNullOrEmpty(model.State)
+                ? new IssueApiResult(IssueApiStatus.Unavailable, null, null, null)
+                : new IssueApiResult(IssueApiStatus.Ok, model.Title, model.State, model.User?.Login);
+        }
+        return resp.StatusCode == HttpStatusCode.NotFound
+            ? new IssueApiResult(IssueApiStatus.NotFound, null, null, null)
+            : new IssueApiResult(IssueApiStatus.Unavailable, null, null, null);
+    }
+
     /// <summary>P1-4 把非成功响应分类为可操作的错误类型。</summary>
     private static GitHubApiException Classify(HttpResponseMessage resp)
     {
@@ -413,6 +464,18 @@ public sealed class GitHubApiException : Exception
         Kind = kind;
         StatusCode = status;
     }
+}
+
+/// <summary>
+/// <c>GET /repos/{owner}/{repo}/issues/{number}</c> 的回模型（片317·P-317）：只留收藏卡要念的
+/// 三根腿——标题、状态原文、作者 login（PR 在此端点同样应答，回执里两种长得几乎一样；
+/// kind 不从回执猜，以 IssueRef.Kind〔URL 入口〕为准）。
+/// </summary>
+public sealed class GitHubIssueApiModel
+{
+    public string Title { get; set; } = string.Empty;
+    public string State { get; set; } = string.Empty;
+    public GitHubUserApiModel? User { get; set; }
 }
 
 /// <summary>

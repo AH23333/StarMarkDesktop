@@ -247,6 +247,25 @@ public interface IItemRepository
     Task SetReleaseBaselineAsync(long itemId, string tag, string? name, string? publishedAt, long checkedAt, CancellationToken ct = default);
 
     /// <summary>
+    /// 落/刷一条 issue 收藏（片317·P-317 第一刀：㉘ issue 收藏）：upsert <c>issue_bookmarks</c> 一行
+    /// ——业务键 (item_id, kind, number)，同一颗条目同一 issue 收一次；重复收藏＝幂等刷新
+    /// （url/title/state/author 刷新、collected_at 首收那拍不刷——首见语义同 StarFirstSeen「写一次永不改」）。
+    /// </summary>
+    Task AddIssueBookmarkAsync(IssueBookmark bookmark, CancellationToken ct = default);
+
+    /// <summary>
+    /// 一颗条目的 issue 收藏清单（片317·P-317），按编号升序——收藏是「这个 repo 里我在追哪几颗」
+    /// 的清单，编号序是 GitHub 上的自然叙事序。挂空的 item_id 返回空清单（残留行按活条目查不见＝无害）。
+    /// </summary>
+    Task<IReadOnlyList<IssueBookmark>> GetIssueBookmarksAsync(long itemId, CancellationToken ct = default);
+
+    /// <summary>
+    /// 删一条 issue 收藏（片317·P-317）。返回是否真删掉一行——没收藏过就删＝false（幂等答案，
+    /// 调用方拿它对用户说「已删」还是「本来就没有」）。
+    /// </summary>
+    Task<bool> RemoveIssueBookmarkAsync(long itemId, IssueBookmarkKind kind, long number, CancellationToken ct = default);
+
+    /// <summary>
     /// 列出<b>所有</b>图片行的文件名与缺失标记，供启动对账（§3-Q6 三分类）使用。
     /// <para>实现必须无行数窗口：借一个带 limit 的查询来对账，窗口外的行会被当成"没人认领的文件"，
     /// 于是本来完好的目录被报成一堆孤儿。也只需文件名——把正文捞进来是白付的内存。</para>

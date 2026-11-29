@@ -52,9 +52,10 @@ public sealed class StaleBookmarkGateTests
     public void MigrationV7ShipsOnBothTracksBehindAColumnExistsGuard()
     {
         var runner = Code(ReadRepoFile(Runner));
-        // 片304·P-313 第一刀起 CurrentVersion＝10（star_release_baselines）；这颗钉子钉的是「发版的
-        // CurrentVersion 必须真的带着 v7 这列」——v7 双轨断言不动，货币值随发版走。
-        Assert.Contains("public const int CurrentVersion = 10", runner);
+        // 片317·P-317 第一刀起 CurrentVersion＝11（issue_bookmarks；上一版 10＝star_release_baselines・
+        // 片304·P-313）；这颗钉子钉的是「发版的 CurrentVersion 必须真的带着 v7 这列」——
+        // v7 双轨断言不动，货币值随发版走。
+        Assert.Contains("public const int CurrentVersion = 11", runner);
         Assert.Contains("if (version < 7) MigrateV7(conn)", runner);
         var body = MethodBody(runner,
             "private static void MigrateV7(Microsoft.Data.Sqlite.SqliteConnection conn)");

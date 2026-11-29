@@ -1654,3 +1654,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 错误（一次过）・定向 169/169（一轮修：语言分布那例剥 /// 漏 // 整行注释——LanguageTop 在行注释里被数着）→全量首轮 2 红（LocaleSubscriptionPair 分母＋ThemeAccentWord 证人——新订阅对/新画笔引用的合法推进）→两门改期望留史→定向 32/32→全量 **7566/7566（新基线＝7560＋6）**・full_316b.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 316/316/7 VERDICT OK（P-315 收口✅）。✅ push 授权（「我全部授权」）。
 - 下一刀候选：十强下一位㉘issue 收藏（P-317 立项候选，合流与否待议）；⑮体检・㉔规则引擎排后。
 
+## 二百、片317：P-317 第一刀——㉘ issue 收藏引擎落地：URL 解析＋三态查询＋issue_bookmarks 存储（GitHub 真缺口·不出界面）
+- 设计裁决（正本＝账本 P-317 块）：收藏模型＝挂 repo 条目的子实体（条目纵深族㉖㉗㉘同族）——**不进 items 表**（⛔ 新 ItemType：主网格是「条目」宇宙，issue 是 repo 的资料纵深）；独立表 `issue_bookmarks`（v11・墓碑/基线同族：无外键、残留行无害、同步 upsert 不碰）。业务键 (item_id, kind, number)：同一 issue 收一次、重复收藏＝幂等刷新（现况读数刷新・collected_at 首收不刷——首见语义）。kind 以 URL 入口为准（/issues/{n}→issue・/pull/{n}→pr・/pull/{n}/files 也认・⛔ 回执猜改判）；查询＝探针族三态（Ok/NotFound/Unavailable・404 是合法答案・半截/坏回执不认领・owner/repo 过 GitHubRepoId.Normalize 安全边界）；url 存规范形。
+- 落地：NEW `src/StarMark.Abstractions/IssueBookmark.cs`（IssueBookmarkKind＋IssueBookmarkKinds 存库短名〔issue/pr〕＋IssueRef＋IssueUrlParser 纯函数＋IssueBookmark 模型＋IssueApiStatus/Result）・NEW `src/StarMark.Data/ItemRepository.Issues.cs`（Add 幂等刷新／Get 按编号序／Remove 两态）；GitHubClient.GetIssueAsync（GET /repos/{owner}/{repo}/issues/{number}・PR 同端点应答）＋GitHubIssueApiModel；Schema.sql＋MigrateV11 双落（CurrentVersion 10→11）；IItemRepository 三方法；NEW `tests/StarMark.Tests/IssueBookmarkTests.cs`（19 例：解析六＋三态七＋真库六）；MigrationRunnerTests v11 双轨两例；StaleBookmarkGate 证人串 CurrentVersion 10→11 留史。
+- 验证：build 0 错 0 警（一次过）・定向 36/36→全量首轮 1 红（StaleBookmarkGate 证人串——版本推进的合法改动）→改期望留史→全量 **7587/7587（新基线＝7566＋21）**・full_317b.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 317/317/7 VERDICT OK（P-317 新立）。✅ push 授权（「我全部授权」）。
+- 下一刀候选：P-317 第二刀界面（收藏入口・贴 URL・收藏清单展示・宿主与词形待议）；⑮体检・㉔规则引擎排后。
+

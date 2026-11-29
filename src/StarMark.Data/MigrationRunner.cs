@@ -39,6 +39,7 @@ public sealed class MigrationRunner
         if (version < 8) MigrateV8(conn);
         if (version < 9) MigrateV9(conn);
         if (version < 10) MigrateV10(conn);
+        if (version < 11) MigrateV11(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -46,7 +47,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 10;
+    public const int CurrentVersion = 11;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -251,6 +252,32 @@ public sealed class MigrationRunner
                 name         TEXT,
                 published_at TEXT,
                 checked_at   INTEGER NOT NULL
+            );";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v11：issue_bookmarks（片317·P-317 第一刀：㉘ issue 收藏）。挂在 repo 条目上的 issue/PR 收藏行
+    /// ——GitHub 自身 repo 级 star 有、issue 级收藏无＝真缺口。业务键 (item_id, kind, number)：
+    /// 同一颗条目同一 issue 收一次，重复收藏＝幂等刷新（现况读数刷新、collected_at 首收不刷——首见语义）。
+    /// kind 以用户贴的 URL 入口为准（'issue'/'pr'），不从回执猜改判。无外键（墓碑/基线同族：同步 upsert
+    /// 不碰、条目删除后残留行无害）。<c>CREATE TABLE IF NOT EXISTS</c> 自带幂等（口径同
+    /// <see cref="MigrateV9"/>）。
+    /// </summary>
+    private static void MigrateV11(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS issue_bookmarks (
+                item_id      INTEGER NOT NULL,
+                kind         TEXT NOT NULL,
+                number       INTEGER NOT NULL,
+                url          TEXT NOT NULL,
+                title        TEXT NOT NULL,
+                state        TEXT NOT NULL,
+                author       TEXT,
+                collected_at INTEGER NOT NULL,
+                UNIQUE(item_id, kind, number)
             );";
         cmd.ExecuteNonQuery();
     }

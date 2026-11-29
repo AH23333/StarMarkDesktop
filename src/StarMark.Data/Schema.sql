@@ -211,3 +211,27 @@ CREATE TABLE IF NOT EXISTS star_release_baselines (
     published_at TEXT,                                -- 发布时刻（GitHub ISO 8601 原文，仅日志用）
     checked_at   INTEGER NOT NULL                     -- Unix 秒（最近一次问到答案那一刻＝轮转锚）
 );
+
+-- ============================================================
+-- issue 收藏（片317·P-317 第一刀：㉘ issue 收藏·引擎刀）
+-- 挂在 repo 条目上的 issue/PR 收藏行：研究某项目时遇到的那些值得
+-- 长期追的 issue/PR，GitHub 自身 repo 级 star 有、issue 级收藏无
+-- （真缺口）。一行＝一条收藏。业务键 (item_id, kind, number)：同一
+-- 颗条目同一 issue 收一次，重复收藏＝幂等刷新（url/title/state/
+-- author 刷新，collected_at 首收那拍不刷——首见语义）。kind 以用户
+-- 贴的 URL 入口为准（'issue'＝/issues/{n}・'pr'＝/pull/{n}），不从
+-- 回执猜改判。url 存规范形（原始粘贴串带查询串锚点，存它＝同一颗
+-- issue 十种长相）。无外键、同步 upsert 不碰这张表（墓碑/基线同族
+-- 口径）；条目删除后残留行无害（id 不复用，读侧按活条目查）。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS issue_bookmarks (
+    item_id      INTEGER NOT NULL,                   -- items.id（挂哪颗 repo 条目）
+    kind         TEXT NOT NULL,                      -- 'issue' | 'pr'（URL 入口为准）
+    number       INTEGER NOT NULL,                   -- issue/PR 编号（repo 内唯一）
+    url          TEXT NOT NULL,                      -- 规范形 https://github.com/{owner}/{repo}/{issues|pull}/{number}
+    title        TEXT NOT NULL,                      -- 收藏那拍 GitHub 应答的标题
+    state        TEXT NOT NULL,                      -- 状态原文（'open' | 'closed'；PR merged 不追问）
+    author       TEXT,                               -- 作者 login（缺＝NULL，诚实空）
+    collected_at INTEGER NOT NULL,                   -- Unix 秒（首收那拍，重复收藏不刷）
+    UNIQUE(item_id, kind, number)
+);
