@@ -51,6 +51,7 @@ public partial class SettingsPageViewModel
     [ObservableProperty] private string _domainsLine = string.Empty;
     [ObservableProperty] private string _duplicateLine = string.Empty;
     [ObservableProperty] private string _tagLine = string.Empty;
+    [ObservableProperty] private string _activityLine = string.Empty;
 
     // ⛔ 上面那九处显示属性存成品字：换语言那一刻没人回来重念，屏幕上就停在上一门的话（P-184 点名的就是这一族里
     // 那颗连接号——它当时有三处念法，每处都在"算出来那一瞬间"把语言定死）。存的换成「键＋实参」，
@@ -68,6 +69,7 @@ public partial class SettingsPageViewModel
     private LocMessage? _domainsLineFact;
     private LocMessage? _duplicateLineFact;
     private LocMessage? _tagLineFact;
+    private LocMessage? _activityLineFact;
 
     /// <summary>拉取全部条目并构建健康度报告（P2-6）。本地聚合，零网络。</summary>
     public async Task LoadHealthAsync()
@@ -137,6 +139,15 @@ public partial class SettingsPageViewModel
         _domainsLineFact = LocMessage.Of("health.stat.domains", r.DistinctDomains);
         _duplicateLineFact = LocMessage.Of("health.stat.dup", _duplicateSummaryFact);
         _tagLineFact = LocMessage.Of("health.stat.tag", _tagSummaryFact);
+        // Star 活跃度那一行（片310·P-314 第三刀）：整行交「键＋实参」——档名从 ActivityNames（六键共用），
+        // 「档名 数量」那格用 health.activity.item 外壳，连接号归 health.join.list（⛔ 这里 string.Join——
+        // 会把「、」钉在算报告那一刻，换语言那一拍只重贴外壳，屏幕剩半中半英）。
+        _activityLineFact = LocMessage.Of("health.stat.activity",
+            r.ActivityHistogram.Count == 0
+                ? LocMessage.Of("health.stat.none")
+                : new LocJoin(r.ActivityHistogram
+                    .Select(s => (object?)LocMessage.Of("health.activity.item",
+                        ActivityNames.NameOf(s.Activity), s.Count)).ToList(), "health.join.list"));
 
         var max = r.NewTrend.Count == 0 ? 0 : r.NewTrend.Max(t => t.Count);
         TrendBars = r.NewTrend
@@ -172,6 +183,7 @@ public partial class SettingsPageViewModel
         DomainsLine = _domainsLineFact?.Render() ?? string.Empty;
         DuplicateLine = _duplicateLineFact?.Render() ?? string.Empty;
         TagLine = _tagLineFact?.Render() ?? string.Empty;
+        ActivityLine = _activityLineFact?.Render() ?? string.Empty;
     }
 
     // ===== 诊断（P2-8）=====

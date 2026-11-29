@@ -358,13 +358,11 @@ public partial class ItemCardViewModel : ObservableObject
     public bool HasActivityBadge
         => Activity is RepoActivity.Zombie or RepoActivity.Dormant;
 
-    /// <summary>小签字（键随分档现取——卡片住在绑定行里，念的是当下语言，口径同 <see cref="HealthBadgeText"/>）。</summary>
-    public string ActivityBadgeText => Activity switch
-    {
-        RepoActivity.Zombie => Locale.T("card.activity.zombie"),
-        RepoActivity.Dormant => Locale.T("card.activity.dormant"),
-        _ => string.Empty,
-    };
+    /// <summary>小签字（片310 起走 <see cref="ActivityNames.NameOf"/>：档名词的唯一主人——健康度报告的
+    /// 活跃度直方图念的是同一批词，两处各立一颗键就会各改各的）。口径同 <see cref="HealthBadgeText"/>：
+    /// 卡片住在绑定行里，念的是当下语言。</summary>
+    public string ActivityBadgeText
+        => HasActivityBadge ? ActivityNames.NameOf(Activity).Render() : string.Empty;
 
     /// <summary>小签 tooltip：<b>两档都给</b>（与巡检徽标不同——那两档失联签有整卡 tooltip 承接成因，
     /// 这里没有：这一枚就是它唯一的解释）。null＝不给。</summary>

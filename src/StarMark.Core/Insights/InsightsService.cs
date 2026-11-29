@@ -105,6 +105,24 @@ public static class InsightsService
         // 而这里是整表——等于每条都反序列化两遍。解析口径收在 GitHubStarExtra（坏 JSON 与"没有"同义）。
         var parsed = items.Select(item => (item, Meta: GitHubStarExtra.TryRead(item))).ToList();
 
+        // Star 活跃度直方图（片310·P-314 第三刀）：只数 GitHubStar 行、分型走 RepoActivityProfile
+        // （现算不落库・阈值唯一出处），复用上面那份 parsed——⛔ 再解一遍 extra_json。
+        // 非 star 行不进直方图（书签的「活跃度」不是这颗读数要回答的问题）；star 行坏/缺 JSON
+        // 归 Unknown（分型器自己的裁决：不知道≠新鲜）。排布按质量序（活跃→…→未知），零档不出现。
+        var activityCounts = new Dictionary<RepoActivity, int>();
+        var activityNowSec = clock().ToUnixTimeSeconds();
+        foreach (var (item, meta) in parsed)
+        {
+            if (item.Type != ItemType.GitHubStar) continue;
+            var activity = RepoActivityProfile.Classify(
+                meta?.Archived ?? false, meta?.PushedAt, meta?.StarredAt, activityNowSec);
+            activityCounts[activity] = activityCounts.TryGetValue(activity, out var c) ? c + 1 : 1;
+        }
+        var activityHistogram = new List<ActivityStat>();
+        foreach (var activity in ActivityDisplayOrder)
+            if (activityCounts.TryGetValue(activity, out var count) && count > 0)
+                activityHistogram.Add(new ActivityStat { Activity = activity, Count = count });
+
         // 语言分布 Top8
         var languageTop = parsed
             .Select(p => string.IsNullOrEmpty(p.Meta?.Language) ? null : p.Meta!.Language)
@@ -172,8 +190,20 @@ public static class InsightsService
             DistinctDomains = domains.Count,
             TagHistogram = tagHistogram,
             DuplicateTop = duplicateTop,
+            ActivityHistogram = activityHistogram,
         };
     }
+
+    /// <summary>
+    /// 活跃度直方图的<b>质量序</b>（片310·P-314 第三刀）：活跃→放缓→沉寂→僵尸→归档→未知——
+    /// 「僵尸几颗」接在「活跃几颗」后面读起来才是一句从好到坏的话；枚举声明序（Unknown 打头）
+    /// 念出来是倒的。直方图只含非零档，这颗数组是那张表的唯一排布出处。
+    /// </summary>
+    private static readonly RepoActivity[] ActivityDisplayOrder =
+    [
+        RepoActivity.Active, RepoActivity.Slowing, RepoActivity.Dormant,
+        RepoActivity.Zombie, RepoActivity.Archived, RepoActivity.Unknown,
+    ];
 
     /// <summary>标题归一化：小写、去标点、折叠空白。用于重复检测分组键。</summary>
     private static string NormalizeTitle(string title)

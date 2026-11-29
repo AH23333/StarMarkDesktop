@@ -4,8 +4,7 @@ using StarMark.Abstractions.I18n;
 
 namespace StarMark.Abstractions.Insights;
 
-/// <summary>
-/// 单个扣分因子（P2-6 健康度报告）。起点 100，按因子扣分得到总分。
+/// <summary>单个扣分因子（P2-6 健康度报告）。起点 100，按因子扣分得到总分。
 /// </summary>
 public sealed class HealthFactor
 {
@@ -45,6 +44,16 @@ public sealed class DuplicateGroup
 }
 
 /// <summary>
+/// 活跃度直方图的一格（片310·P-314 第三刀）：一档＋这一档的 star 颗数。
+/// 分型由 <see cref="RepoActivityProfile"/> 现算（画像不落库），只统计 GitHubStar 行。
+/// </summary>
+public sealed class ActivityStat
+{
+    public RepoActivity Activity { get; init; }
+    public int Count { get; init; }
+}
+
+/// <summary>
 /// 收藏健康度报告（P2-6）。由 <see cref="StarMark.Core.Insights.InsightsService.BuildHealthReport"/> 纯函数产出，
 /// 输入 <see cref="Item"/> 列表，零外部依赖、零网络。
 /// </summary>
@@ -73,4 +82,11 @@ public sealed class HealthReport
 
     /// <summary>疑似重复 Top10。</summary>
     public List<DuplicateGroup> DuplicateTop { get; init; } = new();
+
+    /// <summary>
+    /// Star 活跃度直方图（片310·P-314 第三刀）：只统计 GitHubStar 行・只含非零档、
+    /// 按档的<b>质量序</b>排（活跃→放缓→沉寂→僵尸→归档→未知）——「僵尸几颗」排在「活跃几颗」
+    /// 后面读起来才是一句从好到坏的话，枚举声明序（Unknown 打头）念出来是倒的。
+    /// </summary>
+    public List<ActivityStat> ActivityHistogram { get; init; } = new();
 }

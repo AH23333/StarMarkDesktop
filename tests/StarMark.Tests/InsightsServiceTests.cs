@@ -336,4 +336,63 @@ public sealed class InsightsServiceTests
         Assert.DoesNotContain(r.Factors, f => f.Key == "stale");
         Assert.Equal(100, r.Score);                                                      // 全打标签、标题互异、非超阈
     }
+
+    // ── 片310·P-314 第三刀：Star 活跃度直方图 ──
+    // 分型的身份级断言（哪一档是僵尸/边界逐秒）在 RepoActivityProfileTests；这里钉
+    // 直方图这一层：只数 star 行、坏 JSON 归 Unknown、质量序排布、零档不出现。
+
+    /// <summary>star 元信息 JSON（GitHubStarMeta 序列化口径，与同步面同款）。</summary>
+    private static string StarMeta(bool archived = false, long? pushedAt = null, long? starredAt = null)
+        => JsonSerializer.Serialize(new GitHubStarMeta
+        {
+            FullName = "o/r", Owner = "o", Repo = "r", Url = "https://github.com/o/r",
+            Archived = archived, PushedAt = pushedAt, StarredAt = starredAt,
+        });
+
+    private static Item Star(string title, string extraJson)
+        => MakeItem(title, type: ItemType.GitHubStar, tags: new() { "t" }, extraJson: extraJson,
+            uri: "https://github.com/o/r");
+
+    [Fact]
+    public void ActivityHistogram_ClassifiesStars_QualityOrder_NonStarExcluded()
+    {
+        var items = new List<Item>
+        {
+            Star("active", StarMeta(pushedAt: DaysAgo(10), starredAt: DaysAgo(100))),
+            Star("zombie", StarMeta(pushedAt: DaysAgo(100), starredAt: DaysAgo(100))),
+            Star("dormant", StarMeta(pushedAt: DaysAgo(400), starredAt: DaysAgo(500))),
+            // 书签不进直方图：书签的「活跃度」不是这颗读数要回答的问题（哪怕 extra_json 里有货）。
+            MakeItem("bookmark", tags: new() { "t" }, extraJson: StarMeta(pushedAt: DaysAgo(10))),
+        };
+        var r = InsightsService.BuildHealthReport(items, now: FixedNow);
+        // 质量序：活跃→僵尸→沉寂按从好到坏排（枚举声明序 Unknown 打头，念出来是倒的）
+        Assert.Equal(new[] { RepoActivity.Active, RepoActivity.Dormant, RepoActivity.Zombie },
+            r.ActivityHistogram.Select(s => s.Activity).ToArray());
+        Assert.All(r.ActivityHistogram, s => Assert.Equal(1, s.Count));
+        Assert.Equal(3, r.ActivityHistogram.Sum(s => s.Count));   // 书签没数进去
+    }
+
+    [Fact]
+    public void ActivityHistogram_BadJsonStarIsUnknown_ArchivedBeatsAllWindows()
+    {
+        var items = new List<Item>
+        {
+            Star("bad json", "{not json"),
+            Star("slowing", StarMeta(pushedAt: DaysAgo(200), starredAt: DaysAgo(300))),
+            // 归档盖一切：昨天还 push 也是归档档（分型器第一刀的裁决，直方图这边照单全收）
+            Star("archived", StarMeta(archived: true, pushedAt: DaysAgo(1), starredAt: DaysAgo(2))),
+        };
+        var r = InsightsService.BuildHealthReport(items, now: FixedNow);
+        Assert.Equal(new[] { RepoActivity.Slowing, RepoActivity.Archived, RepoActivity.Unknown },
+            r.ActivityHistogram.Select(s => s.Activity).ToArray());
+        Assert.All(r.ActivityHistogram, s => Assert.Equal(1, s.Count));
+    }
+
+    [Fact]
+    public void ActivityHistogram_NoStars_Empty()
+    {
+        var items = new List<Item> { MakeItem("plain bookmark", tags: new() { "t" }) };
+        var r = InsightsService.BuildHealthReport(items, now: FixedNow);
+        Assert.Empty(r.ActivityHistogram);   // 零档不出现——健康那一行由 VM 落「（无）」
+    }
 }

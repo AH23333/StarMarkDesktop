@@ -1261,11 +1261,15 @@ public static class UiStrings
         new Entry("card.tip.healthArchived", "仓库已归档：原作者不再维护，仅供浏览。",
             "This repository is archived: no longer maintained by its author, read-only.",
             "このリポジトリはアーカイブ済みです。作者はもうメンテナンスしておらず、閲覧のみ可能です。"),
-        // 活跃度画像小签（片309·P-314 第二刀）：同一行第二枚、口径同巡检徽标——只有「值得说」的
-        // 两档才出现（僵尸＝star 后零提交・沉寂＝一年没提交），活跃/放缓是常态不出、归档由巡检
-        // 徽标那枚说（同一句话不出两个出处）。
-        new Entry("card.activity.zombie", "僵尸", "Zombie", "ゾンビ"),
-        new Entry("card.activity.dormant", "沉寂", "Dormant", "休眠中"),
+        // 活跃度画像（片309/310·P-314）：档名词六键（小签与直方图共用——唯一主人 ActivityNames）；
+        // 小签只有「值得说」的两档才出现（僵尸＝star 后零提交・沉寂＝一年没提交），活跃/放缓是常态
+        // 不出、归档由巡检徽标那枚说（同一句话不出两个出处）。tooltip 两句归卡片族。
+        new Entry("activity.name.active", "活跃", "Active", "アクティブ"),
+        new Entry("activity.name.slowing", "放缓", "Slowing", "鈍化"),
+        new Entry("activity.name.dormant", "沉寂", "Dormant", "休眠中"),
+        new Entry("activity.name.zombie", "僵尸", "Zombie", "ゾンビ"),
+        new Entry("activity.name.archived", "已归档", "Archived", "アーカイブ済み"),
+        new Entry("activity.name.unknown", "未知", "Unknown", "不明"),
         new Entry("card.tip.activityZombie", "star 之后一直没有新提交：它在你收藏前可能就已停更。",
             "No commits since you starred it: it likely stopped moving before you saved it.",
             "スターしてから新規コミットがありません。保存した時点で既に休止していた可能性があります。"),
@@ -1492,6 +1496,10 @@ public static class UiStrings
         // 「标题（3 次）」那一格：括号的**宽度**是语言内容（拉丁界面给半角），⛔ 把「（）」写回代码里。
         new Entry("health.dup.item", "{0}（{1}）", "{0} ({1})", "{0}（{1}）"),
         new Entry("health.stat.tag", "标签 Top：{0}", "Top tags: {0}", "タグ Top：{0}"),
+        // Star 活跃度那一行（片310·P-314 第三刀）：外壳照四行统计同款；格子里是「档名 数量」——
+        // 档名从 ActivityNames（六键共用），数量是语言中性的数字。
+        new Entry("health.stat.activity", "Star 活跃度：{0}", "Star activity: {0}", "Star 活動度：{0}"),
+        new Entry("health.activity.item", "{0} {1}", "{0} {1}", "{0} {1}"),
         new Entry("health.stat.none", "（无）", "(none)", "（なし）"),
         // 健康页扣分文字整链（批次 WI-33，组合句一族的下半）：因子名/明细/外壳/档位/摘要全进表——
         // Core 从此交 LocMessage（键＋实参），界面在重算那一刻渲染；"英文骨架夹中文肉"在这页没有落脚处。

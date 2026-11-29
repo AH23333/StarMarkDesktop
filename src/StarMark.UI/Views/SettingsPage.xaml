@@ -1495,6 +1495,11 @@
                                         <TextBlock Style="{StaticResource SettingRowText}">
                                             <Run Text="{x:Bind ViewModel.LanguageLine, Mode=OneWay}"/>
                                         </TextBlock>
+                                        <!-- Star 活跃度（片310·P-314 第三刀）：直方图一行（活跃几颗、僵尸几颗……）——
+                                             整行由 VM 按键组装（外壳/档名/连接号全在表里），XAML 零屏幕字。 -->
+                                        <TextBlock Style="{StaticResource SettingRowText}">
+                                            <Run Text="{x:Bind ViewModel.ActivityLine, Mode=OneWay}"/>
+                                        </TextBlock>
                                         <TextBlock Style="{StaticResource SettingRowText}">
                                             <Run Text="{x:Bind ViewModel.DomainsLine, Mode=OneWay}"/>
                                         </TextBlock>

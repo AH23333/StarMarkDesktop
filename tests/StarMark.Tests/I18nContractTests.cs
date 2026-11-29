@@ -324,6 +324,10 @@ public sealed class I18nContractTests : IDisposable
                 + "语序由那一行自己决定而⛔ 在 C# 里拼 +（✅片292·P-307 乙遗留四件，与 clip.usage.full／autoBackupSentence 同形）",
             ["drop.usage.line"] = "纯胶水行「{0}{1}{2}」三列同形：拖入文件占用／存放路径／孤儿计数三段的拼接位"
                 + "（✅片292·P-307 乙遗留四件，与 clip.usage.line 同形——图片那一行同一颗骨架的拖入文件版）",
+            ["health.activity.item"] = "纯骨架「{0} {1}」三列同形：健康页 Star 活跃度那一行里「档名 数量」的拼接位"
+                + "（✅片310·P-314 第三刀：档名交 ActivityNames 那颗键、数量是语言中性的数字，这一行没有词可翻，"
+                + "与 health.dup.item 那副「标题（次数）」同族——括号宽度才是那一行的语言内容，这里连空格都不是）。"
+                + "⚠ 交的是 <c>LocJoin</c> 而⛔ string.Join 念完＝规则 #100",
         };
 
         var actual = UiStrings.All
