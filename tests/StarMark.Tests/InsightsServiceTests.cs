@@ -415,4 +415,78 @@ public sealed class InsightsServiceTests
             r.ActivityHistogram.Select(s => s.Activity).ToArray());
         Assert.All(r.ActivityHistogram, s => Assert.Equal(1, s.Count));
     }
+
+    // ── 片314·P-314 第七刀：活跃度清单（画像过滤入口——签点进那一档的名单） ──
+    // 身份级断言的分界同上：这里钉清单这一层——单遍分型（读数与名单构造上相等）、
+    // 行带原条目与 push 时间、档内排布确定性、坏数据不驱动崩清单。
+
+    [Fact]
+    public void ActivityGroups_SamePassAsHistogram_CountsMatch_RowsCarryItemAndPush()
+    {
+        var items = new List<Item>
+        {
+            Star("active", StarMeta(pushedAt: DaysAgo(10), starredAt: DaysAgo(100))),
+            Star("zombie", StarMeta(pushedAt: DaysAgo(100), starredAt: DaysAgo(100))),
+            Star("dormant", StarMeta(pushedAt: DaysAgo(400), starredAt: DaysAgo(500))),
+            // 书签不进清单（同一趟循环的 if 门）：书签的「活跃度」不是这颗读数要回答的问题。
+            MakeItem("bookmark", tags: new() { "t" }, extraJson: StarMeta(pushedAt: DaysAgo(10))),
+        };
+        var r = InsightsService.BuildHealthReport(items, now: FixedNow);
+        // 质量序照直方图那张表；清单长度与直方图读数逐档相等——两处各算一遍（或两只钟）
+        // 就会出现「签上写 3 颗、点进去 4 颗」的跨秒分家，这里把它钉成构造上的相等。
+        Assert.Equal(new[] { RepoActivity.Active, RepoActivity.Dormant, RepoActivity.Zombie },
+            r.ActivityGroups.Select(g => g.Activity).ToArray());
+        Assert.All(r.ActivityGroups, g =>
+            Assert.Equal(r.ActivityHistogram.Single(s => s.Activity == g.Activity).Count, g.Repos.Count));
+        // 行带着原条目与 push 时间：清单行那发「最后提交」直接读，⛔ 再解一遍 extra_json。
+        var zombieRepo = Assert.Single(r.ActivityGroups.Single(g => g.Activity == RepoActivity.Zombie).Repos);
+        Assert.Same(items[1], zombieRepo.Item);
+        Assert.Equal(DaysAgo(100), zombieRepo.PushedAt);
+    }
+
+    [Fact]
+    public void ActivityGroups_SortedByStarsDesc_StarsTieBreaksByTitleOrdinal()
+    {
+        Item ZombieStar(string title, long? stars)
+        {
+            var item = Star(title, StarMeta(pushedAt: DaysAgo(100), starredAt: DaysAgo(100)));
+            item.StarsCount = stars;
+            return item;
+        }
+        // 夹具刻意让「星多」的那颗标题排最末（zzz）、「星少」那颗排最前（aaa）：
+        // 纯按标题序 aaa 会第一——只有「星数降序压过标题、同星才按标题」这一条排序能给出下面的序。
+        var items = new List<Item>
+        {
+            ZombieStar("aaa low", 10),
+            ZombieStar("zzz high", 500),
+            ZombieStar("mike tie", 10),
+            ZombieStar("nina tie", 10),
+        };
+        var r = InsightsService.BuildHealthReport(items, now: FixedNow);
+        // 档内 star 多的排前、同星按标题字典序——排布确定性交给报告
+        // （同一份名单两次点开顺序不一样＝「它在动」的假象），界面照单念。
+        var repos = Assert.Single(r.ActivityGroups).Repos;
+        Assert.Equal(new[] { "zzz high", "aaa low", "mike tie", "nina tie" },
+            repos.Select(x => x.Item.Title).ToArray());
+    }
+
+    [Fact]
+    public void ActivityGroups_CorruptPushedAtSanitizedToNull_BadJsonRowCarriesNullDate()
+    {
+        // 越界 pushed_at（毫秒错位/手改脏数据——FromUnixTimeSeconds 会抛的那种）在产出侧一次体检当没有；
+        // 坏 JSON 的行本来就整条没有 meta。消费侧（清单行那发「最后提交」）从此只判 null，
+        // ⛔ 各自再包一层 FromUnixTimeSeconds（AnchorDate 同一条铁律：坏数据不许驱动崩报告）。
+        var future = Star("future pushed", JsonSerializer.Serialize(new GitHubStarMeta
+        {
+            FullName = "o/f", Owner = "o", Repo = "f", Url = "https://github.com/o/f",
+            PushedAt = long.MaxValue, StarredAt = DaysAgo(100),
+        }));
+        var items = new List<Item> { future, Star("bad json", "{not json") };
+        var r = InsightsService.BuildHealthReport(items, now: FixedNow);
+        // 未来 pushed_at 的窗格判据把 age 算成负数 → Active 档（分型器既有裁决）；坏 JSON → Unknown 档。
+        Assert.Equal(new[] { RepoActivity.Active, RepoActivity.Unknown },
+            r.ActivityGroups.Select(g => g.Activity).ToArray());
+        Assert.Null(r.ActivityGroups[0].Repos.Single().PushedAt);   // 越界已消毒
+        Assert.Null(r.ActivityGroups[1].Repos.Single().PushedAt);   // 坏 JSON 整条没有
+    }
 }

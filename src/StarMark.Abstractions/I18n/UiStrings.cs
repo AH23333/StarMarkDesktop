@@ -1499,10 +1499,15 @@ public static class UiStrings
         // 「标题（3 次）」那一格：括号的**宽度**是语言内容（拉丁界面给半角），⛔ 把「（）」写回代码里。
         new Entry("health.dup.item", "{0}（{1}）", "{0} ({1})", "{0}（{1}）"),
         new Entry("health.stat.tag", "标签 Top：{0}", "Top tags: {0}", "タグ Top：{0}"),
-        // Star 活跃度那一行（片310·P-314 第三刀）：外壳照四行统计同款；格子里是「档名 数量」——
-        // 档名从 ActivityNames（六键共用），数量是语言中性的数字。
-        new Entry("health.stat.activity", "Star 活跃度：{0}", "Star activity: {0}", "Star 活動度：{0}"),
+        // Star 活跃度那一行（片310·P-314 第三刀→片314 第七刀升级）：那一行从一整句升级成
+        // 「外壳＋每档一枚可点的小签」——外壳只剩标签半（槽退役），格子里仍是「档名 数量」——
+        // 档名从 ActivityNames（六键共用），数量是语言中性的数字；签与签之间的间距是版式不是语言。
+        new Entry("health.stat.activity", "Star 活跃度：", "Star activity:", "Star 活動度："),
         new Entry("health.activity.item", "{0} {1}", "{0} {1}", "{0} {1}"),
+        // 点进清单的两颗（片314 第七刀）：标题＝「哪一档的仓库（几颗）」，行尾＝「星数·最后提交」。
+        // zh 念「提交」照卡小签同款（card.tip.activity* 的用词）；「最后提交」的日期是 yyyy-MM-dd（DateTimeText.Day）。
+        new Entry("health.activity.listTitle", "{0}的仓库（{1}）", "Repositories: {0} ({1})", "{0}のリポジトリ（{1}）"),
+        new Entry("health.activity.rowMeta", "★ {0} · 最后提交 {1}", "★ {0} · last push {1}", "★ {0} · 最終 push {1}"),
         new Entry("health.stat.none", "（无）", "(none)", "（なし）"),
         // 健康页扣分文字整链（批次 WI-33，组合句一族的下半）：因子名/明细/外壳/档位/摘要全进表——
         // Core 从此交 LocMessage（键＋实参），界面在重算那一刻渲染；"英文骨架夹中文肉"在这页没有落脚处。

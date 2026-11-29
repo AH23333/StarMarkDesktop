@@ -737,13 +737,14 @@ public sealed class I18nWiringGateTests
     }
 
     /// <summary>
-    /// <b>那颗连接号只许在"贴上去那一刻"才念，而四处⛔ 分开交</b>（✅批次 WI-68／P-184 那一格的证人）。
-    /// <para><c>health.join.list</c> 全仓四处念它：Core 的重复项明细、设置页 VM 的"待优化"与"疑似重复 Top"
-    /// 与"Star 活跃度"（✅片310·P-314 第三刀新加的第四处——直方图「档名 数量」清单照同一条纪律交）。
-    /// 四处原先都写成 <c>string.Join(Locale.T(连接键), …)</c>＝把分隔符钉在<b>算出它的那一瞬间</b>：外层句子
-    /// 后来改成换语言重贴，里面那半句停在旧语言，屏幕上就是「A、B, C」——<see cref="LocJoin"/> 自己的
+    /// <b>那颗连接号只许在"贴上去那一刻"才念，而三处⛔ 分开交</b>（✅批次 WI-68／P-184 那一格的证人）。
+    /// <para><c>health.join.list</c> 全仓三处念它：Core 的重复项明细、设置页 VM 的"待优化"与"疑似重复 Top"。
+    /// 第四处曾是"Star 活跃度"那一整句（✅片310），片314 第七刀那一行升级成「标签＋每档一枚可点的签」后
+    /// <b>退役</b>——签是各自独立的控件，那一行不再有连接号可念（证人计数 4→3 是接线变简，不是漏交）。</para>
+    /// <para>三处原先都写成 <c>string.Join(Locale.T(连接键), …)</c>＝把分隔符钉在<b>算出它的那一瞬间</b>：外层句子
+    /// 后来改成换语言重贴，里面这半句停在旧语言，屏幕上就是「A、B, C」——<see cref="LocJoin"/> 自己的
     /// doc-comment 逐字写过的那句。所以这一格守的⛔"这句进没进表"（那颗早就在表里），守的是<b>取词时机</b>。</para>
-    /// <para><b>四处一起交＝计数按档点名</b>（Core 一颗、VM 三颗，加总四颗）：只搬其中一处就红在这三行里的
+    /// <para><b>三处一起交＝计数按档点名</b>（Core 一颗、VM 两颗，加总三颗）：只搬其中一处就红在这三行里的
     /// 某一行——✅WI-63 结案 P-195 时同一条判据（半搬比不搬更坏，因为它把"已经修好"这句话变成了假话）。
     /// 时机这一族另一头的证人＝<see cref="TheHealthRowsArePaintedInTheHostsBeat"/>。</para>
     /// </summary>
@@ -756,8 +757,8 @@ public sealed class I18nWiringGateTests
         Assert.Equal(0, Count(core + vm, "Locale.T(\"health.join.list\""));
         Assert.Equal(0, Count(core + vm, "string.Join(Locale.T("));
         Assert.Equal(1, Count(core, "new LocJoin("));                       // 重复项明细
-        Assert.Equal(3, Count(vm, "new LocJoin("));                         // 「待优化」＋「疑似重复 Top」＋「Star 活跃度」
-        Assert.Equal(4, Count(core + vm, "\"health.join.list\""));          // 四处一起交，⛔ 只搬一处
+        Assert.Equal(2, Count(vm, "new LocJoin("));                         // 「待优化」＋「疑似重复 Top」（活跃度那一处随片314 签化退役）
+        Assert.Equal(3, Count(core + vm, "\"health.join.list\""));          // 三处一起交，⛔ 只搬一处
     }
 
     /// <summary>

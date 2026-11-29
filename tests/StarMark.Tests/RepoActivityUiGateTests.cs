@@ -13,11 +13,15 @@ namespace StarMark.Tests;
 /// <para>节 A＝条目卡小签那一族：档名词两颗（经 <c>ActivityNames</c>——六键共用，见节 B）＋
 /// 成因 tooltip 两颗（归卡片族）；语料 [ItemCardViewModel, ItemCard.xaml]。</para>
 /// <para>节 B＝档名词一族与健康报告那一行：<c>activity.name.*</c> 六键（唯一主人 <c>ActivityNames</c>——
-/// 小签与健康度直方图念同一批词）＋健康行两颗（外壳＋「档名 数量」格）＋接线。</para>
+/// 小签与健康度直方图念同一批词）＋健康行两颗（标签＋「档名 数量」格）＋接线。
+/// 片314 第七刀起那一行升级成「标签＋每档一枚可点的签」（一整句 ActivityLine 退役）。</para>
 /// <para>节 C（片311）＝release 信号的数据通路：渲染 SELECT 第 20 号位七处齐带＋MapItem 防御式水合＋
 /// 直方图与卡同一输入（<c>Item.LatestReleaseAt</c> 交分型器第 5 参——两处不分家）。</para>
 /// <para>节 D（片313）＝快照对比读出面：星数行 tooltip 的句键在表＋判据与句子住快照主人
 /// （<c>StarFirstSeen.DescribeDelta</c>）＋卡面接线（构造时解一次 extra_json）。</para>
+/// <para>节 E（片314）＝画像过滤入口：健康报告那排签点进那一档的清单——名单住报告快照
+/// （<c>ActivityGroups</c>，单遍分型・签上读数与名单长度构造上相等）、设置侧 ⛔ 再算分型/查库、
+/// 对话框字全走表。</para>
 /// <para>⚠ 分档的<b>身份级</b>断言（哪一档是僵尸/沉寂、未来锚护栏、直方图排布）由
 /// <c>RepoActivityProfileTests</c> 与 <c>InsightsServiceTests</c> 在真路径上钉；本档钉词表与接线这一侧。</para>
 /// </summary>
@@ -136,24 +140,28 @@ public sealed class RepoActivityUiGateTests
     }
 
     [Fact]
-    public void HealthLine_KeysInTable_ViewModelAssemblesFromFacts()
+    public void HealthLine_KeysInTable_LabelInXaml_ChipsAssembledInThePaintBeat()
     {
         AssertThreeLanguages(HealthLineKeys);
+        // 外壳只剩标签半句（{0} 槽随片314 第七刀退役——签是各自独立的控件，不再有连接号）：
+        // 走 LocText，换语言那一拍由 LocText 那份名单重贴。
+        var xaml = ReadRepoFile(SettingsXaml);
+        Assert.Contains("LocText.Key=\"health.stat.activity\"", xaml);
         var vm = CodeOf(HealthVm);
-        foreach (var key in HealthLineKeys)
-            Assert.Contains(Quoted(key), vm);
-        // 档名经 ActivityNames、连接号经 health.join.list（⛔ string.Join 把「、」钉在算报告那一刻）
-        Assert.Contains("ActivityNames.NameOf(s.Activity)", vm);
-        Assert.Contains("health.join.list", vm);
-        // 取词推迟到 Paint 那一拍：屏幕行 ⛔ 存成品字
-        Assert.Contains("ActivityLine = _activityLineFact?.Render()", vm);
+        // 签上的字（「档名 数量」）：档名经 ActivityNames、格子用 health.activity.item——
+        // Paint 那一拍从报告的分组现念（换语言整排重建，P-184 那一族）。
+        Assert.Contains(Quoted("health.activity.item"), vm);
+        Assert.Contains("ActivityNames.NameOf(g.Activity)", vm);
+        // 一整句 ActivityLine 已退役：存成品字的那颗事实槽连同属性一并拆掉（数签与念签都归 Paint）。
+        Assert.DoesNotContain("_activityLineFact", vm);
+        Assert.DoesNotContain("ActivityLine", vm);
     }
 
     [Fact]
-    public void HealthLine_XamlWired_InsightsClassifyThroughTheProfile()
+    public void HealthLine_ChipsWiredInXaml_InsightsClassifyThroughTheProfile()
     {
         var xaml = ReadRepoFile(SettingsXaml);
-        Assert.Contains("ViewModel.ActivityLine", xaml);
+        Assert.Contains("ViewModel.ActivityChips", xaml);
         var insights = CodeOf(InsightsSource);
         // 直方图的分型也走分型器（唯一出处）：InsightsService ⛔ 自写阈值・⛔ 第二份解析 extra_json
         Assert.Contains("RepoActivityProfile.Classify(", insights);
@@ -221,5 +229,58 @@ public sealed class RepoActivityUiGateTests
         // 本刀只添 tooltip：星数行既有的字与可见性两颗绑定还在
         Assert.Contains("ViewModel.StarsText", xaml);
         Assert.Contains("ViewModel.HasStars", xaml);
+    }
+
+    // ────────── 节 E（片314）：画像过滤入口（签 → 点进那一档的清单） ──────────
+
+    private const string HealthPageCs = "src/StarMark.UI/Views/SettingsPage.Health.cs";
+
+    /// <summary>节 E：点进清单的两颗键（逐颗点名——计数型判据抓不到「换名」＝台架规则 #164）。</summary>
+    private static readonly string[] DrillDownKeys =
+    [
+        "health.activity.listTitle", "health.activity.rowMeta",
+    ];
+
+    [Fact]
+    public void DrillDown_KeysInTheTableInThreeLanguages()
+        => AssertThreeLanguages(DrillDownKeys);
+
+    [Fact]
+    public void DrillDown_RowsComeFromTheReportSnapshot_SettingsSideNeverReclassifies()
+    {
+        var vm = CodeOf(HealthVm);
+        // 名单住报告快照（ActivityGroups：报告产出侧单遍分型・同一只钟——签上的读数与名单长度
+        // 构造上相等）。设置这一侧 ⛔ 再碰分型器/阈值/查库：再算一遍＝跨秒分家（「签上 3 颗、
+        // 点进去 4 颗」），复刻阈值＝第二份会各自改坏的口径（分型现算不落库＝SQL 过滤被禁的另一半）。
+        var buildRows = MethodBody(vm, "public List<ActivityRepoRow> BuildActivityRows");
+        Assert.Contains("HealthReport.ActivityGroups", buildRows);
+        Assert.DoesNotContain("RepoActivityProfile.Classify", vm);
+        Assert.DoesNotContain("GetAllAsync", buildRows);
+        Assert.DoesNotContain("ActiveWindowDays", vm);
+        Assert.DoesNotContain("ZombieGraceDays", vm);
+        // 行尾句在 VM 念（开对话框那一刻的成品字）：星数分组＋日期那颗主人——★/「最后提交」全在表里
+        Assert.Contains(Quoted("health.activity.rowMeta"), buildRows);
+        Assert.Contains("NumberText.Grouped", buildRows);
+        Assert.Contains("DateTimeText.Day", buildRows);
+    }
+
+    [Fact]
+    public void DrillDown_DialogStringsAllKeyed_ChipsAndTemplateWiredInXaml()
+    {
+        var page = Code(ReadRepoFile(HealthPageCs));
+        // 对话框标题与关闭钮全走表（键现取念当下语言）；名单照 VM 念好的行模型念
+        Assert.Contains(Quoted("health.activity.listTitle"), page);
+        Assert.Contains(Quoted("dialog.close"), page);
+        Assert.Contains("ViewModel.BuildActivityRows", page);
+        var xaml = ReadRepoFile(SettingsXaml);
+        // 签排接线：签数据（ActivityChips）、点击入口、清单行模板、空态那句（x:Bind 没有取反算子，
+        // 空态与有签是互斥置位的两颗——见 VM 注释）
+        Assert.Contains("ViewModel.ActivityChips", xaml);
+        Assert.Contains("OnActivityChipClick", xaml);
+        Assert.Contains("ActivityRepoRowTemplate", xaml);
+        Assert.Contains("ViewModel.HasNoActivityChips", xaml);
+        // 键 ⛔ 散进 XAML（字全从绑定/LocText 来）
+        foreach (var key in DrillDownKeys)
+            Assert.DoesNotContain(key, xaml);
     }
 }

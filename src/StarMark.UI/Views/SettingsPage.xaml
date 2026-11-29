@@ -72,6 +72,16 @@
                            Visibility="{x:Bind HasRegisterError, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
             </Grid>
         </DataTemplate>
+
+        <!-- 点进活跃度那一档的清单行（片314·P-314 第七刀）：名字＋行尾「★ 星数 · 最后提交」。
+             行是开对话框那一刻念的成品字（一次性界面，OneTime 即可——关掉重开就是新语言的一句）。 -->
+        <DataTemplate x:Key="ActivityRepoRowTemplate" x:DataType="viewModels:ActivityRepoRow">
+            <StackPanel Margin="0,4" Spacing="2">
+                <TextBlock Text="{x:Bind Name}" Style="{StaticResource SettingRowText}"/>
+                <TextBlock Text="{x:Bind Meta}" Style="{StaticResource MutedText}" FontSize="11"
+                           Visibility="{x:Bind HasMeta, Converter={StaticResource BoolToVis}}"/>
+            </StackPanel>
+        </DataTemplate>
     </Page.Resources>
 
     <!-- 背景透明：让主窗口的半透明毛玻璃背衬透出，否则不透明的设置页会盖住主窗口材质，
@@ -1495,11 +1505,30 @@
                                         <TextBlock Style="{StaticResource SettingRowText}">
                                             <Run Text="{x:Bind ViewModel.LanguageLine, Mode=OneWay}"/>
                                         </TextBlock>
-                                        <!-- Star 活跃度（片310·P-314 第三刀）：直方图一行（活跃几颗、僵尸几颗……）——
-                                             整行由 VM 按键组装（外壳/档名/连接号全在表里），XAML 零屏幕字。 -->
-                                        <TextBlock Style="{StaticResource SettingRowText}">
-                                            <Run Text="{x:Bind ViewModel.ActivityLine, Mode=OneWay}"/>
-                                        </TextBlock>
+                                        <!-- Star 活跃度（片310·P-314 第三刀→片314 第七刀升级）：一整句换成
+                                             「标签＋每档一枚可点的签」（「活跃 12」「僵尸 3」……）——点进那一档的
+                                             清单（SettingsPage.Health 的对话框；单遍分型・直方图读数与名单构造上相等）。
+                                             签上的字在 VM 的 Paint 那一拍现念（换语言跟着改）；一颗签都没有时只念「（无）」。
+                                             XAML 零屏幕字。 -->
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <TextBlock i18n:LocText.Key="health.stat.activity"
+                                                       Style="{StaticResource SettingRowText}" VerticalAlignment="Center"/>
+                                            <TextBlock i18n:LocText.Key="health.stat.none"
+                                                       Style="{StaticResource SettingRowText}" VerticalAlignment="Center"
+                                                       Visibility="{x:Bind ViewModel.HasNoActivityChips, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.ActivityChips, Mode=OneWay}"
+                                                           Visibility="{x:Bind ViewModel.HasActivityChips, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                                <ItemsRepeater.Layout>
+                                                    <StackLayout Orientation="Horizontal" Spacing="10"/>
+                                                </ItemsRepeater.Layout>
+                                                <ItemsRepeater.ItemTemplate>
+                                                    <DataTemplate x:DataType="viewModels:ActivityChip">
+                                                        <HyperlinkButton Content="{x:Bind Label}" Click="OnActivityChipClick"
+                                                                         Padding="0" Margin="0" FontSize="12" VerticalAlignment="Center"/>
+                                                    </DataTemplate>
+                                                </ItemsRepeater.ItemTemplate>
+                                            </ItemsRepeater>
+                                        </StackPanel>
                                         <TextBlock Style="{StaticResource SettingRowText}">
                                             <Run Text="{x:Bind ViewModel.DomainsLine, Mode=OneWay}"/>
                                         </TextBlock>

@@ -56,9 +56,12 @@ public sealed class BuildConfigGateTests
     [Fact]
     public void ThePackageTargetWeOverrideStillOnlyComputesThatOneProperty()
     {
-        var cache = Path.Combine(
-            Environment.GetEnvironmentVariable("USERPROFILE") ?? ".", ".nuget", "packages",
-            "microsoft.windowsappsdk.base");
+        // 片314 把全局包缓存迁去 D 盘（C 盘只剩 2.1GB，.nuget\packages 占 1.9GB）并设了 NUGET_PACKAGES——
+        // 这条按 NuGet 自己的解析次序认那颗变量（变量先于默认位），两种部署都读得到包，⛔ 是放宽：
+        // 哪一边都找不到＝还是要红，逼着回来核对覆盖。
+        var globalPackages = Environment.GetEnvironmentVariable("NUGET_PACKAGES")
+            ?? Path.Combine(Environment.GetEnvironmentVariable("USERPROFILE") ?? ".", ".nuget", "packages");
+        var cache = Path.Combine(globalPackages, "microsoft.windowsappsdk.base");
         var file = Directory.Exists(cache)
             ? Directory.GetFiles(cache, "Microsoft.WindowsAppSDK.SelfContained.targets", SearchOption.AllDirectories)
                   .OrderByDescending(File.GetLastWriteTimeUtc)

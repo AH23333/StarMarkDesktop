@@ -51,7 +51,16 @@ public partial class SettingsPageViewModel
     [ObservableProperty] private string _domainsLine = string.Empty;
     [ObservableProperty] private string _duplicateLine = string.Empty;
     [ObservableProperty] private string _tagLine = string.Empty;
-    [ObservableProperty] private string _activityLine = string.Empty;
+
+    // Star 活跃度那一行（片310 第三刀→片314 第七刀升级）：一整句 ActivityLine 退役，换成
+    // 「标签＋每档一枚可点的小签」——签上仍是「档名 数量」（health.activity.item＋ActivityNames 同一批词），
+    // 点进那一档的清单（SettingsPage.Health 的对话框）。签在 Paint 那一拍重念（换语言跟着改）。
+    [ObservableProperty] private List<ActivityChip> _activityChips = new();
+    /// <summary>有没有签可点——点进清单的入口只在这颗为真时出现。</summary>
+    [ObservableProperty] private bool _hasActivityChips;
+    /// <summary>一颗签都没有＝这一行只念「（无）」（health.stat.none）——空态与四行统计同一句；
+    /// x:Bind 没有取反算子，与上颗在 Paint 同一拍互斥置位（两颗一颗真，⛔ 各自漂）。</summary>
+    [ObservableProperty] private bool _hasNoActivityChips = true;
 
     // ⛔ 上面那九处显示属性存成品字：换语言那一刻没人回来重念，屏幕上就停在上一门的话（P-184 点名的就是这一族里
     // 那颗连接号——它当时有三处念法，每处都在"算出来那一瞬间"把语言定死）。存的换成「键＋实参」，
@@ -69,7 +78,6 @@ public partial class SettingsPageViewModel
     private LocMessage? _domainsLineFact;
     private LocMessage? _duplicateLineFact;
     private LocMessage? _tagLineFact;
-    private LocMessage? _activityLineFact;
 
     /// <summary>拉取全部条目并构建健康度报告（P2-6）。本地聚合，零网络。</summary>
     public async Task LoadHealthAsync()
@@ -139,15 +147,8 @@ public partial class SettingsPageViewModel
         _domainsLineFact = LocMessage.Of("health.stat.domains", r.DistinctDomains);
         _duplicateLineFact = LocMessage.Of("health.stat.dup", _duplicateSummaryFact);
         _tagLineFact = LocMessage.Of("health.stat.tag", _tagSummaryFact);
-        // Star 活跃度那一行（片310·P-314 第三刀）：整行交「键＋实参」——档名从 ActivityNames（六键共用），
-        // 「档名 数量」那格用 health.activity.item 外壳，连接号归 health.join.list（⛔ 这里 string.Join——
-        // 会把「、」钉在算报告那一刻，换语言那一拍只重贴外壳，屏幕剩半中半英）。
-        _activityLineFact = LocMessage.Of("health.stat.activity",
-            r.ActivityHistogram.Count == 0
-                ? LocMessage.Of("health.stat.none")
-                : new LocJoin(r.ActivityHistogram
-                    .Select(s => (object?)LocMessage.Of("health.activity.item",
-                        ActivityNames.NameOf(s.Activity), s.Count)).ToList(), "health.join.list"));
+        // Star 活跃度那一行不再在这里装配：签清单在 Paint 那一拍从报告的 ActivityGroups 现念
+        // （片314 第七刀）——那份数据不随语言变，语言只变签上的字，重念就够。
 
         var max = r.NewTrend.Count == 0 ? 0 : r.NewTrend.Max(t => t.Count);
         TrendBars = r.NewTrend
@@ -183,7 +184,37 @@ public partial class SettingsPageViewModel
         DomainsLine = _domainsLineFact?.Render() ?? string.Empty;
         DuplicateLine = _duplicateLineFact?.Render() ?? string.Empty;
         TagLine = _tagLineFact?.Render() ?? string.Empty;
-        ActivityLine = _activityLineFact?.Render() ?? string.Empty;
+        // 活跃度那一排签在这一拍现念（片314 第七刀）：档名经 ActivityNames、格子用 health.activity.item——
+        // 与片310 那一整句同一批词；数量读 ActivityGroups（与清单同一次快照，计数与名单构造上相等）。
+        ActivityChips = HealthReport.ActivityGroups
+            .Select(g => new ActivityChip(g.Activity,
+                LocMessage.Of("health.activity.item",
+                    ActivityNames.NameOf(g.Activity), g.Repos.Count).Render()))
+            .ToList();
+        HasActivityChips = ActivityChips.Count > 0;
+        HasNoActivityChips = !HasActivityChips;
+    }
+
+    /// <summary>
+    /// 点进那一档的清单行（片314·P-314 第七刀）：名字＝owner/repo（<see cref="Item.Subtitle"/>，空则退标题——
+    /// 标题那串「仓库 · 语言」是给卡片脸用的，清单里认仓靠全名），行尾＝「★ 星数 · 最后提交 日期」
+    /// （两颗都齐才念；pushed_at 在报告产出侧已体检过可表示性，这里只判 null——坏/缺日期的行只念名字，
+    /// 未知档那一批本来就没故事可讲）。分型阈值 ⛔ 在这里出现：名单住报告的
+    /// <see cref="HealthReport.ActivityGroups"/>（单遍分型・同一只钟），这一侧只做念法。
+    /// </summary>
+    public List<ActivityRepoRow> BuildActivityRows(RepoActivity activity)
+    {
+        var group = HealthReport.ActivityGroups.FirstOrDefault(g => g.Activity == activity);
+        if (group is null) return new List<ActivityRepoRow>();
+        return group.Repos.Select(r =>
+        {
+            var name = string.IsNullOrWhiteSpace(r.Item.Subtitle) ? r.Item.Title : r.Item.Subtitle;
+            if (r.PushedAt is not { } pushed) return new ActivityRepoRow(name, string.Empty, false);
+            var meta = LocMessage.Of("health.activity.rowMeta",
+                NumberText.Grouped(r.Item.StarsCount ?? 0),
+                DateTimeText.Day(DateTimeOffset.FromUnixTimeSeconds(pushed).ToLocalTime())).Render();
+            return new ActivityRepoRow(name, meta, true);
+        }).ToList();
     }
 
     // ===== 诊断（P2-8）=====
@@ -265,3 +296,16 @@ public partial class SettingsPageViewModel
 /// （被问的键没变，变的是它什么时候被念出来；坑表 #361／#372 同一族）。</para>
 /// </summary>
 public sealed record DiagnosticRow(string Label, string Value);
+
+/// <summary>
+/// 健康报告活跃度那一排里的一枚签（片314·P-314 第七刀）：哪一档＋签上的字（「档名 数量」——
+/// Paint 那一拍按当前语言现念，换语言那一拍重建整排）。
+/// </summary>
+public sealed record ActivityChip(RepoActivity Activity, string Label);
+
+/// <summary>
+/// 点进那一档的清单里的一行（片314·P-314 第七刀）：名字＋行尾（「★ 星数 · 最后提交 日期」）。
+/// 行是<b>开对话框那一刻</b>念的成品字——对话框是一次性界面，⛔ 挂 Locale.Changed 重念
+/// （关掉重开就是新语言的一句，同 <see cref="DiagnosticRow"/> 那一族）；HasMeta=false 时行尾不占位。
+/// </summary>
+public sealed record ActivityRepoRow(string Name, string Meta, bool HasMeta);

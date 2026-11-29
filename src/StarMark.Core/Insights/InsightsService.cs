@@ -110,6 +110,9 @@ public static class InsightsService
         // 非 star 行不进直方图（书签的「活跃度」不是这颗读数要回答的问题）；star 行坏/缺 JSON
         // 归 Unknown（分型器自己的裁决：不知道≠新鲜）。排布按质量序（活跃→…→未知），零档不出现。
         var activityCounts = new Dictionary<RepoActivity, int>();
+        // 第七刀（片314·画像过滤入口）：同一趟循环把「哪几颗」也收下——直方图管计数、清单管名单，
+        // 单遍・同一只钟（activityNowSec）：两处各算一遍就会出现「行里 3 颗、点进去 4 颗」的跨秒分家。
+        var activityRepos = new Dictionary<RepoActivity, List<ActivityRepo>>();
         var activityNowSec = clock().ToUnixTimeSeconds();
         foreach (var (item, meta) in parsed)
         {
@@ -118,11 +121,33 @@ public static class InsightsService
                 meta?.Archived ?? false, meta?.PushedAt, meta?.StarredAt, activityNowSec,
                 item.LatestReleaseAt);   // 僵尸臂例外信号（第四刀）：与卡小签同一分型器同一输入，卡与直方图不分家
             activityCounts[activity] = activityCounts.TryGetValue(activity, out var c) ? c + 1 : 1;
+            if (!activityRepos.TryGetValue(activity, out var bucket))
+                activityRepos[activity] = bucket = new List<ActivityRepo>();
+            // PushedAt 的可表示性在这里一次体检（毫秒错位/手改脏数据当没有）：
+            // 消费侧（清单行那发「最后提交」）从此只判 null，⛔ 各自再包一层 FromUnixTimeSeconds。
+            bucket.Add(new ActivityRepo
+            {
+                Item = item,
+                PushedAt = meta?.PushedAt is { } pushed && IsRepresentableUnixSec(pushed) ? pushed : null,
+            });
         }
         var activityHistogram = new List<ActivityStat>();
         foreach (var activity in ActivityDisplayOrder)
             if (activityCounts.TryGetValue(activity, out var count) && count > 0)
                 activityHistogram.Add(new ActivityStat { Activity = activity, Count = count });
+        // 清单分组照同一张质量序表排；档内 star 多的排前、同星按标题字典序——排布确定性交给报告，
+        // 界面照单念（同一份名单两次点开顺序不一样＝「它在动」的假象）。
+        var activityGroups = new List<ActivityGroup>();
+        foreach (var activity in ActivityDisplayOrder)
+            if (activityRepos.TryGetValue(activity, out var repos) && repos.Count > 0)
+                activityGroups.Add(new ActivityGroup
+                {
+                    Activity = activity,
+                    Repos = repos
+                        .OrderByDescending(r => r.Item.StarsCount ?? 0)
+                        .ThenBy(r => r.Item.Title, StringComparer.Ordinal)
+                        .ToList(),
+                });
 
         // 语言分布 Top8
         var languageTop = parsed
@@ -192,6 +217,7 @@ public static class InsightsService
             TagHistogram = tagHistogram,
             DuplicateTop = duplicateTop,
             ActivityHistogram = activityHistogram,
+            ActivityGroups = activityGroups,
         };
     }
 
