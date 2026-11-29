@@ -5,14 +5,15 @@ using StarMark.Integrations.GitHub;
 namespace StarMark.Core.Sync;
 
 /// <summary>
-/// GitHub Star 的 release 观察器（片304·P-313 第一刀：③变化提醒·引擎刀）。
-/// P-308 十强开发序第五位③的引擎半刀：<b>变化落日志，不出界面</b>（活动流呈现/通知/组件提醒＝下一刀）。
+/// GitHub Star 的 release 观察器（片304·P-313 第一刀立骨；片305·第二刀接入活动流）。
+/// P-308 十强开发序第五位③的引擎刀：<b>变化落日志＋活动流入账</b>（通知/组件提醒＝再下一刀）。
 /// <para>
 /// 一轮三件事：取一批在册 star 候选（「最久没查的先查」轮转）→ 逐颗问
 /// <c>GET /repositories/{id}/releases/latest</c>（按 repo id，改名不失联——与 ① 巡检探针同前缀）
 /// → 与基线比 tag：<b>首见不发</b>（刚认识不是它变了，只记基线）；tag 变了＝发了新 release，
-/// 本刀记进日志与汇总，活动流入账归下一刀；<b>404 是合法答案</b>（仓库没发过 release，
-/// 基线记空串刷轮转），Unavailable（403/429/5xx/断网）不认领、不写基线。
+/// 记进日志与汇总，并立 <see cref="ActivityKind.ReleaseSeen"/> 活动一行（最近活动格即时跟上）；
+/// <b>404 是合法答案</b>（仓库没发过 release，基线记空串刷轮转），
+/// Unavailable（403/429/5xx/断网）不认领、不写基线。
 /// </para>
 /// <para>
 /// <b>基线住独立表</b> star_release_baselines（v10）：extra_json 每轮同步被 upsert 整体重写，
@@ -133,8 +134,13 @@ public sealed class ReleaseAuditor
                         else
                         {
                             // tag 变了（含基线空串「从没发过」→「发了第一个」）＝真正的新事件。
-                            // 本刀只记日志，活动流入账/通知＝下一刀。
+                            // 活动流入账（片305·P-313 第二刀）：引擎发现事件立 <see cref="ActivityKind.ReleaseSeen"/>
+                            // 一行——itemKey 用 ActivityRecord 的「source:source_id」口径（github:repo-{id}），
+                            // 标题/URI 是快照（行还在不在都念得出、点得开）；三色由显示侧归中性，这里不掺和。
                             released++;
+                            await _repository.LogActivityAsync(
+                                ActivityKind.ReleaseSeen, $"github:{row.SourceId}",
+                                row.Title, row.Uri, ct);
                             StarLog.Info($"release.watch：发布了新版本（item {row.ItemId}）：「{row.Title}」→ {result.Tag}"
                                          + (string.IsNullOrEmpty(result.Name) ? "" : $"（{result.Name}）"));
                         }

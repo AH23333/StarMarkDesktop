@@ -17,6 +17,8 @@ namespace StarMark.Tests;
 /// <see cref="ReleaseAuditor"/> 的首见不发/tag 变＝新事件/404 合法答案/Unavailable 不认领/
 /// 预算轮转（checked_at 锚）/重入跳过，与 <see cref="ItemRepository"/> 观察读写面（轮转序/作用域）。
 /// release 查询走脚本化 <see cref="HttpMessageHandler"/>（按 repo id 应答），不触网。
+/// <para>片305·第二刀：tag 变＝活动流一行（<see cref="ActivityKind.ReleaseSeen"/>·快照列），
+/// 首见/没变/没发过＝零活动；枚举末位钉死（只许追加）。</para>
 /// </summary>
 public sealed class ReleaseWatchTests : System.IDisposable
 {
@@ -299,5 +301,61 @@ public sealed class ReleaseWatchTests : System.IDisposable
 
         var rows = await _repo.GetReleaseWatchRowsAsync(10, CancellationToken.None);
         Assert.Equal("repo-1001", Assert.Single(rows).SourceId);
+    }
+
+    // ============================================================
+    // 片305·P-313 第二刀：tag 变＝活动流一行（ActivityKind.ReleaseSeen）
+    // ============================================================
+
+    [Fact]
+    public async Task ChangedTag_BooksReleaseSeenActivity_WithSnapshotColumns()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(201), StarRow(202) }, CancellationToken.None);
+        using var handler1 = new ReleaseScriptHandler(_ => Release("v1.0.0"));
+        using var client1 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler1));
+        await new ReleaseAuditor(_repo, () => client1).RunAsync(CancellationToken.None);   // 首见：基线 v1.0.0
+        Assert.Empty(await _repo.GetActivityAsync(10, CancellationToken.None));            // 首见不发
+
+        // 第二轮：201 发了 v2.0.0（变化），202 还是 v1.0.0（没变）。
+        using var handler2 = new ReleaseScriptHandler(id => id == 201 ? Release("v2.0.0", "二号版本") : Release("v1.0.0"));
+        using var client2 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler2));
+        Assert.True(await new ReleaseAuditor(_repo, () => client2).RunAsync(CancellationToken.None));
+
+        // 一行、只有一行：身份/来源键/标题快照/URI 快照都要对——
+        // 标题与 URI 是「事件那一刻」的快照（主体将来消失仍念得出、点得开，ActivityRecord 口径）。
+        var activity = Assert.Single(await _repo.GetActivityAsync(10, CancellationToken.None));
+        Assert.Equal(ActivityKind.ReleaseSeen, activity.Kind);
+        Assert.Equal("github:repo-201", activity.ItemKey);
+        Assert.Equal("owner/repo-201", activity.Title);
+        Assert.Equal("https://github.com/owner/repo-201", activity.Uri);
+    }
+
+    [Fact]
+    public async Task FirstSeen_NoReleases_Unchanged_BookNoActivity()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(401), StarRow(301) }, CancellationToken.None);
+        // 第一轮：401 首见（200 有 release）、301 是 404（没发过）——都不是「它变了」。
+        using var handler1 = new ReleaseScriptHandler(id => id == 401 ? Release("v1.0.0") : NoReleases());
+        using var client1 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler1));
+        await new ReleaseAuditor(_repo, () => client1).RunAsync(CancellationToken.None);
+        Assert.Empty(await _repo.GetActivityAsync(10, CancellationToken.None));
+
+        // 第二轮：401 还是 v1.0.0（没变）、301 还是 404（还是没发过）——依旧零活动。
+        using var handler2 = new ReleaseScriptHandler(id => id == 401 ? Release("v1.0.0") : NoReleases());
+        using var client2 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler2));
+        Assert.True(await new ReleaseAuditor(_repo, () => client2).RunAsync(CancellationToken.None));
+        Assert.Empty(await _repo.GetActivityAsync(10, CancellationToken.None));
+    }
+
+    /// <summary>
+    /// 枚举只许追加、⛔ 重排（口径同 ItemType/StarHealth）：ReleaseSeen 钉死末位＝11。
+    /// 活动表存的是 ToString().ToLowerInvariant()，重排/改号会让历史行换身份（绿变红那类静默误读）。
+    /// </summary>
+    [Fact]
+    public void ReleaseSeen_IsPinnedAtEnumTailPosition()
+    {
+        Assert.Equal(11, (int)ActivityKind.ReleaseSeen);
+        Assert.Equal("releaseseen", ActivityKind.ReleaseSeen.ToString().ToLowerInvariant());
+        Assert.Equal(ActivityKind.ItemModify, (ActivityKind)10);   // 前一档钉在 10：不许往中间插
     }
 }

@@ -43,7 +43,7 @@ public sealed class TemplateRowWordGateTests : IDisposable
         "activity.kind.starAdd", "activity.kind.starRemove", "activity.kind.bookmarkAdd",
         "activity.kind.bookmarkRemove", "activity.kind.fileAdd", "activity.kind.fileRemove",
         "activity.kind.clipAdd", "activity.kind.clipRemove", "activity.kind.itemAdd",
-        "activity.kind.itemModify", "activity.kind.itemDelete",
+        "activity.kind.itemModify", "activity.kind.itemDelete", "activity.kind.releaseSeen",
     ];
 
     private readonly AppLanguage _before = Locale.Current;
@@ -100,10 +100,10 @@ public sealed class TemplateRowWordGateTests : IDisposable
     public void EveryActivityKindHasOneKeyAndNoSecondVoice()
     {
         var act = CodeOf(ActVm);
-        // 10 档点名＋那颗 `_ =>` 兜底＝11 处；两处计数<b>相等</b>才算"每一档都交键"（⛔ 一处交字面量、一处交键）。
-        Assert.Equal(11, Count(act, "=> LocMessage.Of(\"activity.kind."));
-        Assert.Equal(11, Count(act, "LocMessage.Of(\"activity.kind."));
-        Assert.Equal(11, KindKeys.Length);
+        // 11 档点名＋那颗 `_ =>` 兜底＝12 处；两处计数<b>相等</b>才算"每一档都交键"（⛔ 一处交字面量、一处交键）。
+        Assert.Equal(12, Count(act, "=> LocMessage.Of(\"activity.kind."));
+        Assert.Equal(12, Count(act, "LocMessage.Of(\"activity.kind."));
+        Assert.Equal(12, KindKeys.Length);
         foreach (var key in KindKeys)
             Assert.Equal(1, Count(AskedCorpus(), @"""" + key + @""""));
         // 汉字⛔ 再出现在行模型这一侧（"收藏 Star"从前就住在这里）
@@ -255,6 +255,7 @@ public sealed class TemplateRowWordGateTests : IDisposable
     [InlineData("activity.kind.itemAdd")]
     [InlineData("activity.kind.itemModify")]
     [InlineData("activity.kind.itemDelete")]
+    [InlineData("activity.kind.releaseSeen")]
     public void EachRowSaysItDifferentlyInEachLanguage(string key)
     {
         Assert.True(UiStrings.TryGet(key, out var row), "表里没有这颗键：" + key);

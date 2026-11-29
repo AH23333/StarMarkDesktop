@@ -3598,6 +3598,9 @@ public static class UiStrings
         new Entry("activity.kind.itemAdd", "新增内容", "Item added", "項目を追加"),
         new Entry("activity.kind.itemModify", "修改内容", "Item modified", "項目を変更"),
         new Entry("activity.kind.itemDelete", "删除条目", "Item deleted", "項目を削除"),
+        // 引擎发现事件（片305·P-313 第二刀）：release 观察器发现已 star 的项目发了新版本——
+        // 三色归中性灰（不是增删改，⛔ 冒充），条目标题由活动行模板自带念出。
+        new Entry("activity.kind.releaseSeen", "发布了新版本", "New release published", "新しいバージョンを公開"),
         // ── WI-67 片9c 第四刀：音乐／待办／快捷启动／截图框选／RSS／快照详情那六扇的上屏字 ──
         // 措辞照搬原写死那几句（交表⛔ 顺手改口），⛔ 再回代码里住。
         new Entry("widget.music.emptyTitle", "未在播放", "Nothing playing", "再生していません"),

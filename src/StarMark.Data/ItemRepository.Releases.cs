@@ -27,7 +27,7 @@ public sealed partial class ItemRepository
         using var conn = _factory.Open();
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
-            SELECT i.id, i.source_id, i.title, b.tag
+            SELECT i.id, i.source_id, i.title, i.uri, b.tag
             FROM items i
             LEFT JOIN star_release_baselines b ON b.item_id = i.id
             WHERE i.source = 'github' AND i.type = 'githubstar' AND i.stale = 0
@@ -43,9 +43,11 @@ public sealed partial class ItemRepository
                 ItemId = reader.GetInt64(0),
                 SourceId = reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
                 Title = reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
+                // 条目自身的 URI：活动入账的「可打开的 URI 快照」那一栏（片305·P-313 第二刀）。
+                Uri = reader.IsDBNull(3) ? null : reader.GetString(3),
                 // tag 列 NOT NULL：有基线行必有值（''＝查过但当时没有 release）；
                 // 无基线行（没查过）LEFT JOIN 出 NULL——KnownTag 的 null/空串两义就在这条边上。
-                KnownTag = reader.IsDBNull(3) ? null : reader.GetString(3),
+                KnownTag = reader.IsDBNull(4) ? null : reader.GetString(4),
             });
         }
         return rows;

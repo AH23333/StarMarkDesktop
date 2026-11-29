@@ -80,6 +80,9 @@ public sealed partial class ActivityItemViewModel : ObservableObject
         ActivityKind.ClipRemove => LocMessage.Of("activity.kind.clipRemove"),
         ActivityKind.ItemAdd => LocMessage.Of("activity.kind.itemAdd"),
         ActivityKind.ItemModify => LocMessage.Of("activity.kind.itemModify"),
+        // 引擎发现事件（片305·P-313 第二刀）：release 观察器入账的「发布了新版本」——
+        // 显式交键（⛔ 落进 `_ =>` 兜底：那颗念的是「删除条目」，这一档不是删除）。
+        ActivityKind.ReleaseSeen => LocMessage.Of("activity.kind.releaseSeen"),
         _ => LocMessage.Of("activity.kind.itemDelete"),
     };
 
@@ -98,6 +101,10 @@ public sealed partial class ActivityItemViewModel : ObservableObject
             or ActivityKind.ClipRemove or ActivityKind.ItemDelete => ActivityChange.Removed,
         ActivityKind.StarAdd or ActivityKind.BookmarkAdd or ActivityKind.FileAdd
             or ActivityKind.ClipAdd or ActivityKind.ItemAdd => ActivityChange.Added,
+        // 引擎发现事件（片305·P-313 第二刀）：release 观察＝「看见了」不是增删改，显式归中性灰
+        // （⛔ 冒充——P-3 口径；这臂是刻意的：枚举每加一档都必须在这里点名，掉进 `_ =>` 的
+        // 只许是「枚举里还没有的」，ActivityNeutralFallbackGateTests 那颗门盯的就是它）。
+        ActivityKind.ReleaseSeen => ActivityChange.Neutral,
         // P-3（(B) 口径，不新增 ActivityKind 成员）：未映射/将来新增的 kind 兜中性，不再冒充「增」。
         _ => ActivityChange.Neutral,
     };

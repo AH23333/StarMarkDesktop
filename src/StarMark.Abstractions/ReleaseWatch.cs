@@ -40,6 +40,8 @@ public sealed class ReleaseWatchRow
     public string SourceId { get; init; } = string.Empty;
     /// <summary>仅日志用（汇总里念得出是哪个仓库）。</summary>
     public string Title { get; init; } = string.Empty;
+    /// <summary>条目自身的 URI（片305·P-313 第二刀）：活动入账「可打开的 URI 快照」那一栏从这里带。</summary>
+    public string? Uri { get; init; }
     /// <summary>基线里的已知最新 tag：<c>null</c>＝没查过；空串＝查过、当时没有 release；非空＝比对锚。</summary>
     public string? KnownTag { get; init; }
 }

@@ -25,6 +25,13 @@ public enum ActivityKind
     ItemAdd,
     /// <summary>用户编辑内容（改笔记 / 增删标签）→ 黄。</summary>
     ItemModify,
+
+    // 引擎发现的事件（片305·P-313 第二刀）：与上面两族都不同——不是用户点的，也不是同步
+    // upsert 的增删，而是后台观察器「看见了一件值得记的事」。只由 ReleaseAuditor 写入
+    // （发现已 star 的项目发了新 release），三色归类落中性灰（Neutral 兜底：不是增删改，
+    // ⛔ 冒充——P-3 口径）。枚举只许追加、⛔ 改名重排（口径同 ItemType/StarHealth）。
+    /// <summary>已 star 的项目发布了新 release（release 观察器发现，非用户操作）→ 中性。</summary>
+    ReleaseSeen,
 }
 
 /// <summary>
