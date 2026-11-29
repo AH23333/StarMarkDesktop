@@ -267,6 +267,101 @@ public sealed class IssueBookmarkTests : System.IDisposable
     }
 
     // ============================================================
+    // 节 B2・GitHubClient.GetPullMergeAsync（片319·P-317 第三刀）：
+    // closed PR 的 merged 补问（pulls 端点・追问不换门・三态同主查询）
+    // ============================================================
+
+    [Fact]
+    public async Task GetPullMerge_Ok_TrueAndFalse_BothLegible()
+    {
+        // merged 两格真值各自要能读出——「合并关」与「被拒关」是两句话的事，读不出 true 就全成了被拒。
+        foreach (var (json, expected) in new (string, bool)[]
+                 {
+                     ("{\"merged\":true,\"state\":\"closed\"}", true),
+                     ("{\"merged\":false,\"state\":\"closed\"}", false),
+                 })
+        {
+            var handler = new ScriptedHandler(_ => Json(HttpStatusCode.OK, json));
+            using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+            var result = await client.GetPullMergeAsync(
+                new IssueRef("dotnet", "runtime", IssueBookmarkKind.PullRequest, 456), CancellationToken.None);
+
+            Assert.Equal(IssueApiStatus.Ok, result.Status);
+            Assert.Equal(expected, result.Merged);
+            // 追问走 pulls 端点——issues 端点不给 merged，这正是这颗方法存在的理由。
+            Assert.Equal("/repos/dotnet/runtime/pulls/456", handler.LastPath);
+        }
+    }
+
+    [Fact]
+    public async Task GetPullMerge_HalfReceipt_MissingMerged_Unavailable()
+    {
+        // merged 缺失＝半截回执：模型用 nullable bool 区分「没给」与「显式 false」——
+        // 不区分就会把半截回执读成「没合并」，被拒的假话比不说更糟。
+        var handler = new ScriptedHandler(_ => Json(HttpStatusCode.OK, "{\"state\":\"closed\"}"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetPullMergeAsync(
+            new IssueRef("dotnet", "runtime", IssueBookmarkKind.PullRequest, 456), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.Unavailable, result.Status);
+        Assert.False(result.Merged);
+    }
+
+    [Fact]
+    public async Task GetPullMerge_404_IsNotFound()
+    {
+        // 404 是合法答案（编号贴错/PR 已删/仓库不可见）——调用方 fail-open，但三态仍要分清。
+        var handler = new ScriptedHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetPullMergeAsync(
+            new IssueRef("dotnet", "runtime", IssueBookmarkKind.PullRequest, 456), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.NotFound, result.Status);
+    }
+
+    [Fact]
+    public async Task GetPullMerge_5xx_IsUnavailable()
+    {
+        var handler = new ScriptedHandler(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetPullMergeAsync(
+            new IssueRef("dotnet", "runtime", IssueBookmarkKind.PullRequest, 456), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.Unavailable, result.Status);
+    }
+
+    [Fact]
+    public async Task GetPullMerge_NotConfigured_Unavailable_NoRequestSent()
+    {
+        // 未配 Token＝「这次说不清」：不认领、也 ⛔ 白白发请求——追问是锦上添花，更不该白付。
+        var handler = new ScriptedHandler(_ => Json(HttpStatusCode.OK, "{\"merged\":true}"));
+        using var client = new GitHubClient(new GitHubOptions { Token = "", PageSize = 100 }, new HttpClient(handler));
+
+        var result = await client.GetPullMergeAsync(
+            new IssueRef("dotnet", "runtime", IssueBookmarkKind.PullRequest, 456), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.Unavailable, result.Status);
+        Assert.Equal(0, handler.Requests);
+    }
+
+    [Fact]
+    public async Task GetPullMerge_BadJson_Unavailable_NoThrow()
+    {
+        // 坏 JSON 不崩：追问路上的坏回执不该掀翻收藏（调用方 fail-open 收编成 State 原值）。
+        var handler = new ScriptedHandler(_ => Json(HttpStatusCode.OK, "not json"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetPullMergeAsync(
+            new IssueRef("dotnet", "runtime", IssueBookmarkKind.PullRequest, 456), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.Unavailable, result.Status);
+    }
+
+    // ============================================================
     // 节 C・仓储真库：业务键幂等・首收身世不刷・作用域（temp 库）
     // ============================================================
 

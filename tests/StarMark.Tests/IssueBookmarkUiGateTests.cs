@@ -7,12 +7,14 @@ using static StarMark.Tests.SourceGate;
 namespace StarMark.Tests;
 
 /// <summary>
-/// 片318·P-317 第二刀（㉘ issue 收藏・界面刀）的词门。照 <c>RepoActivityUiGateTests</c> 的骨架：
+/// 片318·P-317 第二刀（㉘ issue 收藏・界面刀）＋片319·第三刀（PR merged 追问）的词门。照
+/// <c>RepoActivityUiGateTests</c> 的骨架：
 /// 屏幕字只许住在<b>文案表</b>里。语料 [ItemCardViewModel, ItemCard.xaml, ItemCard.xaml.cs,
 /// IssueBookmarkActions]＋<c>UiStrings</c> 表。
-/// <para>节 A＝十三颗键三语在表（入口一颗＋管理面十一颗＋状态签两颗）；节 B＝卡片接线（菜单项・
-/// 判据镜像・handler 直呼 Helper）；节 C＝Helper 念法（CenteredDialog 宿主・dedupeKey・归属检查・
-/// 三态分句・开链走 LauncherEx）；节 D＝一次性界面（⛔ Locale.Changed）与状态签映射。</para>
+/// <para>节 A＝十四颗键三语在表（入口一颗＋管理面十颗＋状态签三颗〔片319 起 merged 入列〕）；节 B＝卡片接线
+/// （菜单项・判据镜像・handler 直呼 Helper）；节 C＝Helper 念法（CenteredDialog 宿主・dedupeKey・归属检查・
+/// 三态分句・开链走 LauncherEx）；节 D＝一次性界面（⛔ Locale.Changed）与状态签三臂映射；
+/// 节 E（片319）＝PR merged 追问接线（只问 closed 的 PR・fail-open・先问后落）。</para>
 /// <para>⚠ 解析/三态/幂等/真库 CRUD 的<b>身份级</b>断言由 <c>IssueBookmarkTests</c> 在引擎真路径上钉
 /// （片317・19 例）；本档钉词表与接线这一侧。</para>
 /// </summary>
@@ -29,13 +31,14 @@ public sealed class IssueBookmarkUiGateTests
         "card.menu.issueBookmarks",
     ];
 
-    /// <summary>节 A：管理面与六臂回执＋状态签（逐颗点名——计数型判据抓不到「换名」＝台架规则 #164）。</summary>
+    /// <summary>节 A：管理面与六臂回执＋状态签三颗（逐颗点名——计数型判据抓不到「换名」＝台架规则 #164）。
+    /// 片319 起 merged 签入列（closed 的 PR「合并关的还是被拒关的」两句话——只念 closed 是半句真话）。</summary>
     private static readonly string[] ManagerKeys =
     [
         "issue.list.title", "issue.list.empty", "issue.list.hint", "issue.list.add",
         "issue.list.added", "issue.list.refreshed", "issue.list.badUrl",
         "issue.list.notFound", "issue.list.unavailable", "issue.list.foreign",
-        "issue.state.open", "issue.state.closed",
+        "issue.state.open", "issue.state.closed", "issue.state.merged",
     ];
 
     private static string CodeOf(string rel) => Code(ReadRepoFile(rel));
@@ -56,7 +59,7 @@ public sealed class IssueBookmarkUiGateTests
     // ────────── 节 A：十三颗键三语在表 ──────────
 
     [Fact]
-    public void Keys_AllThirteenInTheTableInThreeLanguages()
+    public void Keys_AllFourteenInTheTableInThreeLanguages()
         => AssertThreeLanguages(MenuKeys.Concat(ManagerKeys).ToArray());
 
     [Fact]
@@ -191,14 +194,37 @@ public sealed class IssueBookmarkUiGateTests
     }
 
     [Fact]
-    public void Manager_StateSignMapsClosedExactly_OtherwiseOpen_EmptyNeverLies()
+    public void Manager_StateSignMapsThreeArms_ClosedMergedOpen_EmptyNeverLies()
     {
         var row = MethodBody(CodeOf(ActionsSource), "private static FrameworkElement BuildRow");
-        // 状态签：GitHub 原文 closed→closed 签、其余非空→open 签（GitHub 状态只有这两个值——
-        // 防御式近亲收）；空状态不占这格（诚实空：没读到就不虚报「开放」）
-        Assert.Contains("bookmark.State == \"closed\"", row);
-        Assert.Contains(Quoted("issue.state.closed"), row);
-        Assert.Contains(Quoted("issue.state.open"), row);
+        // 状态签三臂（片319 起）：closed→已关闭・merged→已合并・其余→开放——switch 三臂逐臂点名，
+        // 少一臂那一档就退回「开放」（merged 的 PR 被念成开放＝真话倒着说）。
+        Assert.Contains("\"closed\" => \"issue.state.closed\"", row);
+        Assert.Contains("\"merged\" => \"issue.state.merged\"", row);
+        // open 是弃元臂：closed/merged 之外的非空值按开放念（GitHub 状态值域只有这三个——防御式近亲收）
+        Assert.Contains("_ => \"issue.state.open\"", row);
+        // 空状态不占这格（诚实空：没读到就不虚报「开放」）
         Assert.Contains("string.IsNullOrEmpty(bookmark.State)", row);
+    }
+
+    // ────────── 节 E（片319）：PR merged 追问接线 ──────────
+
+    [Fact]
+    public void Manager_MergedFollowUp_OnlyClosedPrs_AskedBeforeLanding_FailOpen()
+    {
+        var add = MethodBody(CodeOf(ActionsSource), "async Task AddFromBoxAsync");
+        // 追问只对 closed 的 PR：open 必未合并（问也是白付配额），issue 不问（issues 端点的
+        // closed 就是终局）——两道闸门逐道点名，少一道就把配额花在白问上。
+        Assert.Contains("issue.Kind == IssueBookmarkKind.PullRequest", add);
+        Assert.Contains("state == \"closed\"", add);
+        // 追问走 pulls 端点那颗方法（GitHubClient.GetPullMergeAsync）——⛔ 自己拼第二条 HTTP
+        Assert.Contains("GetPullMergeAsync", add);
+        // fail-open 形：只有 Ok 且 merged 才改写 state——追问失败（NotFound/Unavailable）
+        // 没有第二分支、没有 return：收藏照落、State 存 issues 端点原值（主体信息已到手）。
+        Assert.Contains("merge.Status == IssueApiStatus.Ok && merge.Merged", add);
+        // 追问在落库之前：改写过的 state 递进 AddIssueBookmarkAsync（先问后落——
+        // 顺序反过来落的是没问过 merged 的旧值）。
+        Assert.True(add.IndexOf("GetPullMergeAsync") < add.IndexOf("AddIssueBookmarkAsync"),
+            "追问要在落库前——merged 改写进的是这拍的收藏行");
     }
 }

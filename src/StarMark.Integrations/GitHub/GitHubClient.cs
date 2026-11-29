@@ -406,6 +406,43 @@ public sealed class GitHubClient : IDisposable
             : new IssueApiResult(IssueApiStatus.Unavailable, null, null, null);
     }
 
+    /// <summary>
+    /// closed PR 的 merged 补问：<c>GET /repos/{owner}/{repo}/pulls/{number}</c>（片319·P-317
+    /// 第三刀）。<b>追问不换门</b>——主查询仍是 <see cref="GetIssueAsync"/>（issues 端点・kind 以
+    /// URL 入口为准，第一刀钉子不动）；这一颗只回答「这颗 closed 的 PR 是合并关的还是被拒关的」
+    /// （issues 端点只答 closed）。三态口径同主查询：404 合法答案・403/429/5xx/未配 Token/
+    /// 坏 JSON＝Unavailable；200 但缺 <c>merged</c> 的半截回执不认领（模型用 nullable bool——
+    /// 缺失与显式 false 不可分）。网络层异常照常上抛，由调用方收编；调用方对追问失败
+    /// fail-open（主体信息已到手，收藏照落）。
+    /// </summary>
+    public async Task<PullMergeApiResult> GetPullMergeAsync(IssueRef issue, CancellationToken ct)
+    {
+        var fullName = GitHubRepoId.Normalize($"{issue.Owner}/{issue.Repo}");
+        if (!IsConfigured || fullName is null || issue.Number <= 0)
+            return new PullMergeApiResult(IssueApiStatus.Unavailable, false);
+
+        using var resp = await _http.GetAsync($"{ApiBase}/repos/{fullName}/pulls/{issue.Number}", ct);
+        if (resp.IsSuccessStatusCode)
+        {
+            GitHubPullApiModel? model;
+            try
+            {
+                model = await resp.Content.ReadFromJsonAsync<GitHubPullApiModel>(JsonOpts, ct);
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                // 坏 JSON 是半截回执的一种：不认领、不崩（追问路上的坏回执不掀翻收藏）。
+                return new PullMergeApiResult(IssueApiStatus.Unavailable, false);
+            }
+            return model is null || model.Merged is null
+                ? new PullMergeApiResult(IssueApiStatus.Unavailable, false)
+                : new PullMergeApiResult(IssueApiStatus.Ok, model.Merged.Value);
+        }
+        return resp.StatusCode == HttpStatusCode.NotFound
+            ? new PullMergeApiResult(IssueApiStatus.NotFound, false)
+            : new PullMergeApiResult(IssueApiStatus.Unavailable, false);
+    }
+
     /// <summary>P1-4 把非成功响应分类为可操作的错误类型。</summary>
     private static GitHubApiException Classify(HttpResponseMessage resp)
     {
@@ -476,6 +513,16 @@ public sealed class GitHubIssueApiModel
     public string Title { get; set; } = string.Empty;
     public string State { get; set; } = string.Empty;
     public GitHubUserApiModel? User { get; set; }
+}
+
+/// <summary>
+/// <c>GET /repos/{owner}/{repo}/pulls/{number}</c> 的回模型（片319·P-317 第三刀）：本刀只念
+/// <c>merged</c> 一颗。<b>nullable bool</b>——缺失＝null＝半截回执不认领（不区分缺失与显式
+/// false，会把半截回执读成「没合并」，被拒的假话比不说更糟）。
+/// </summary>
+public sealed class GitHubPullApiModel
+{
+    public bool? Merged { get; set; }
 }
 
 /// <summary>

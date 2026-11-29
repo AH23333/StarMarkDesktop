@@ -133,7 +133,8 @@ public sealed class IssueBookmark
     /// <summary>收藏那拍 GitHub 应答的标题。</summary>
     public string Title { get; set; } = string.Empty;
 
-    /// <summary>状态原文（GitHub 给什么存什么：<c>open</c>/<c>closed</c>；PR 的 merged 不追问——账本 P-317 余下）。</summary>
+    /// <summary>状态（值域 open/closed；PR 追问合并成功后存规范形 <c>merged</c>——片319·pulls 端点
+    /// <c>merged:true</c> 的规范形，不是 issues 端点原文；追问没成那拍＝存 issues 端点原值）。</summary>
     public string State { get; set; } = string.Empty;
 
     /// <summary>作者 login；GitHub 没给（或给了空的）＝<c>null</c>＝诚实空。</summary>
@@ -170,3 +171,12 @@ public readonly record struct IssueApiResult(
     string? Title,
     string? State,
     string? Author);
+
+/// <summary>
+/// 一次 PR merged 追问的回执（片319·P-317 第三刀）：closed 的 PR「合并关的还是被拒关的」
+/// issues 端点不说（只答 closed），pulls 端点补问。复用 <see cref="IssueApiStatus"/> 三态
+/// （404 合法答案・半截/坏回执不认领）；<see cref="Merged"/> 只在 Ok 时有意义。
+/// </summary>
+public readonly record struct PullMergeApiResult(
+    IssueApiStatus Status,
+    bool Merged);

@@ -1256,6 +1256,9 @@ public static class UiStrings
         new Entry("issue.list.foreign", "这颗 issue 不属于这个仓库", "This issue doesn't belong to this repository", "この issue はこのリポジトリのものではありません"),
         new Entry("issue.state.open", "开放", "open", "オープン"),
         new Entry("issue.state.closed", "已关闭", "closed", "クローズ"),
+        // PR 合并签（片319·P-317 第三刀）：pulls 端点 merged:true 的规范形——closed 的 PR
+        // 「合并关的还是被拒关的」两种结局两句话，只念 closed 是半句真话。
+        new Entry("issue.state.merged", "已合并", "merged", "マージ済み"),
         new Entry("card.menu.sendTo", "发送到桌面 · 快捷启动", "Send to desktop · Quick launch", "デスクトップへ送る · クイック起動"),
         new Entry("card.menu.focus", "开始专注这一项", "Focus on this item", "この項目に集中する"),
         new Entry("card.tip.pinned", "已置顶", "Pinned", "ピン留め済み"),

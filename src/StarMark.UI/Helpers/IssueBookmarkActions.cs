@@ -132,6 +132,17 @@ public static class IssueBookmarkActions
                 return;
             }
 
+            // PR merged 追问（片319·P-317 第三刀）：closed 的 PR「合并了还是被拒了」issues 端点不说——
+            // pulls 端点补问；open 的 PR 不问（open 必未合并，问也是白付配额）。
+            // fail-open：追问失败不拦收藏（主体信息已到手，State 存 issues 端点原值）——
+            // 只有 Ok 且 merged 才改写为规范形 "merged"。
+            var state = result.State ?? string.Empty;
+            if (issue.Kind == IssueBookmarkKind.PullRequest && state == "closed")
+            {
+                var merge = await client.GetPullMergeAsync(issue, CancellationToken.None);
+                if (merge.Status == IssueApiStatus.Ok && merge.Merged) state = "merged";
+            }
+
             await repository.AddIssueBookmarkAsync(new IssueBookmark
             {
                 ItemId = vm.Id,
@@ -139,7 +150,7 @@ public static class IssueBookmarkActions
                 Number = issue.Number,
                 Url = issue.CanonicalUrl,
                 Title = result.Title ?? string.Empty,
-                State = result.State ?? string.Empty,
+                State = state,
                 Author = result.Author,
                 CollectedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
             }, CancellationToken.None);
@@ -188,7 +199,8 @@ public static class IssueBookmarkActions
 
     /// <summary>
     /// 清单一行：#编号＋标题（点击开规范形网址——<see cref="LauncherEx.TryOpenAsync"/>，带协议闸门与
-    /// 失败话）＋状态签（GitHub 原文映射 open/closed 两签；没给状态就不占这格——诚实空）＋✕ 移除。
+    /// 失败话）＋状态签（三臂：closed／merged／open——片319 起 merged 是规范值；没给状态就不占这格——
+    /// 诚实空）＋✕ 移除。
     /// </summary>
     private static FrameworkElement BuildRow(
         IssueBookmark bookmark, Action<string> showText, Func<Task> removeAsync)
@@ -203,14 +215,20 @@ public static class IssueBookmarkActions
             },
         };
 
-        // 状态签：原文 closed→closed 签、其余非空→open 签、空→不出现（不猜近亲也不虚报）。
+        // 状态签三臂（片319 起）：closed→已关闭・merged→已合并（pulls 端点 merged:true 的规范形）・
+        // 其余非空→开放（防御式近亲收）；空→不出现（不猜近亲也不虚报）。
         TextBlock? stateSign = null;
         if (!string.IsNullOrEmpty(bookmark.State))
         {
             stateSign = new TextBlock
             {
                 FontSize = 11, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center,
-                Text = Locale.T(bookmark.State == "closed" ? "issue.state.closed" : "issue.state.open"),
+                Text = Locale.T(bookmark.State switch
+                {
+                    "closed" => "issue.state.closed",
+                    "merged" => "issue.state.merged",
+                    _ => "issue.state.open",
+                }),
             };
         }
 
