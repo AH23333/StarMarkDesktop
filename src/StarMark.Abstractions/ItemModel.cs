@@ -157,6 +157,13 @@ public sealed class GitHubStarMeta
     public string? Homepage { get; set; }
     public string Url { get; set; } = string.Empty;
     public long? StarredAt { get; set; }
+
+    /// <summary>
+    /// 最近一次 push（默认分支提交）的 Unix 秒——②活跃度画像的「last commit」信号（片307·P-314 第一刀落库）。
+    /// 同步 payload 里本来就有、此前在映射层被丢掉；缺/坏回 <c>null</c>（⛔ 借 now 填充——「不知道」
+    /// 与「刚刚还活着」是两回事，画像按数据不足走 Unknown 档，不假装新鲜）。
+    /// </summary>
+    public long? PushedAt { get; set; }
 }
 
 /// <summary>书签来源元信息。对应原扩展 <c>BookmarkMeta</c>。</summary>

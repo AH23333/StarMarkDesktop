@@ -1,0 +1,132 @@
+#nullable enable
+using Xunit;
+using StarMark.Abstractions;
+using StarMark.Integrations.GitHub;
+
+namespace StarMark.Tests;
+
+/// <summary>
+/// 片307·P-314 第一刀（②活跃度画像·分型纯函数）的行为钉测：
+/// 窗格阈值边界（90/365 天）、归档盖一切、僵尸候选（star 后零 push・7 天宽限）、
+/// 数据不足＝Unknown（⛔ 假装新鲜），与映射层「pushed_at 落进 meta」的契约。
+/// 纯函数不触网：now 由调用方传，边界好钉。
+/// </summary>
+public sealed class RepoActivityProfileTests
+{
+    private const long Day = 86_400;
+
+    // ────────── 窗格档：阈值边界逐秒钉 ──────────
+
+    [Fact]
+    public void ActiveWindow_BoundaryIsInclusive()
+    {
+        var now = 1_700_000_000L;
+        long pushed = now - RepoActivityProfile.ActiveWindowDays * Day;
+        Assert.Equal(RepoActivity.Active, RepoActivityProfile.Classify(false, pushed, null, now));
+        // 出窗一秒＝放缓
+        Assert.Equal(RepoActivity.Slowing,
+            RepoActivityProfile.Classify(false, pushed - 1, null, now));
+    }
+
+    [Fact]
+    public void SlowingWindow_BoundaryIsInclusive()
+    {
+        var now = 1_700_000_000L;
+        long pushed = now - RepoActivityProfile.SlowingWindowDays * Day;
+        Assert.Equal(RepoActivity.Slowing, RepoActivityProfile.Classify(false, pushed, null, now));
+        // 一年之外一秒＝沉寂
+        Assert.Equal(RepoActivity.Dormant,
+            RepoActivityProfile.Classify(false, pushed - 1, null, now));
+    }
+
+    // ────────── 特殊档：归档盖一切、僵尸要锚点 ──────────
+
+    [Fact]
+    public void Archived_OverridesEverything_EvenFreshPush()
+    {
+        var now = 1_700_000_000L;
+        // 归档仓库哪怕昨天还 push 过（删库前清尾）也是归档档——仓库主人给的最后答案。
+        Assert.Equal(RepoActivity.Archived,
+            RepoActivityProfile.Classify(true, now - Day, null, now));
+    }
+
+    [Fact]
+    public void Zombie_IsNoPushSinceStar_WithGrace()
+    {
+        var starred = 1_600_000_000L;
+        var now = starred + 400 * Day;   // star 了 400 天，仓库从没再动
+        // 最后一次 push 落在 star 后宽限内（同日/同周 push 是时序撞车不是僵尸）
+        long pushedInGrace = starred + RepoActivityProfile.ZombieGraceDays * Day;
+        Assert.Equal(RepoActivity.Zombie,
+            RepoActivityProfile.Classify(false, pushedInGrace, starred, now));
+        // 宽限之外一秒：star 之后它真的动过——走窗格档（pushed 距今 400−7＝393 天＞一年＝沉寂）
+        Assert.Equal(RepoActivity.Dormant,
+            RepoActivityProfile.Classify(false, pushedInGrace + 1, starred, now));
+        // star 之前 push 的也算僵尸：star 那一刻它就已经是这个样子
+        Assert.Equal(RepoActivity.Zombie,
+            RepoActivityProfile.Classify(false, starred - 30 * Day, starred, now));
+    }
+
+    [Fact]
+    public void Zombie_NeedsStarAnchor_WithoutItFallsToWindow()
+    {
+        var now = 1_700_000_000L;
+        long pushed = now - 200 * Day;
+        // starredAt 缺（老行没存上）：零 push 判据没有锚点，不猜——走窗格档（放缓）。
+        Assert.Equal(RepoActivity.Slowing,
+            RepoActivityProfile.Classify(false, pushed, null, now));
+    }
+
+    // ────────── 数据不足＝Unknown，⛔ 假装新鲜 ──────────
+
+    [Fact]
+    public void MissingPushedAt_IsUnknown_NotFakedFresh()
+    {
+        var now = 1_700_000_000L;
+        Assert.Equal(RepoActivity.Unknown, RepoActivityProfile.Classify(false, null, null, now));
+        // 老行（本刀之前落的 extra_json 没有 PushedAt 字段）反序列化出来是 null——同样 Unknown。
+        Assert.Equal(RepoActivity.Unknown, RepoActivityProfile.Classify(null, now));
+        // 坏 JSON 一样安静地回 Unknown（GitHubStarExtra.TryRead 不抛）。
+        Assert.Equal(RepoActivity.Unknown, RepoActivityProfile.Classify(new Item
+        {
+            Type = ItemType.GitHubStar,
+            ExtraJson = "{ 坏的",
+        }, now));
+    }
+
+    // ────────── 映射契约：pushed_at 落进 meta，缺/坏回 null ──────────
+
+    [Fact]
+    public void MapToItem_CarriesPushedAtIntoMeta()
+    {
+        var item = GitHubSource.MapToItem(new GitHubStarApiModel
+        {
+            Id = 4242,
+            FullName = "octocat/Hello-World",
+            PushedAt = "2026-11-01T00:00:00Z",
+            CreatedAt = "2011-01-26T19:01:12Z",
+            HtmlUrl = "https://github.com/octocat/Hello-World",
+        }, 1_700_000_000);
+        var meta = GitHubStarExtra.TryRead(item);
+        Assert.NotNull(meta);
+        // 同一串 ISO 经同一把解析路——期望值不手算（解析路径本身就是被测契约的一部分）
+        Assert.Equal(System.DateTimeOffset.Parse("2026-11-01T00:00:00Z").ToUnixTimeSeconds(), meta!.PushedAt);
+    }
+
+    [Fact]
+    public void MapToItem_MissingPushedAt_LeavesMetaNull_NotNow()
+    {
+        // 缺 pushed_at 的行：meta.PushedAt 留 null（画像走 Unknown）——⛔ 借 now 填充假装新鲜
+        var item = GitHubSource.MapToItem(new GitHubStarApiModel
+        {
+            Id = 4242,
+            FullName = "octocat/Hello-World",
+            PushedAt = "",
+            CreatedAt = "2011-01-26T19:01:12Z",
+            HtmlUrl = "https://github.com/octocat/Hello-World",
+        }, 1_700_000_000);
+        var meta = GitHubStarExtra.TryRead(item);
+        Assert.NotNull(meta);
+        Assert.Null(meta!.PushedAt);
+    }
+}

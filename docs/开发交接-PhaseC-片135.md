@@ -1589,3 +1589,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 改档四件：ReleaseAuditor.cs（事件＋releasedTitles 清单＋收尾一发）・App.xaml.cs（3.2f 区订阅＋转主线程＋两键分流）・MainWindow.Status.cs（ShowReleaseNotice 薄包装）・UiStrings.cs（两键三语）；NEW tests 侧 ReleaseNoticeUiGateTests.cs（5 例：词面三语含占位/观察器只交清单整轮一发/App 挂线转主线程＋两键有人问/主窗薄包装逐字/语料键恰问一次〔表自己不算〕）＋ReleaseWatchTests +2（tag 变＝事件一发清单只带变了那颗〔首见轮零通知〕/404・5xx 零通知）。
 - 验证：build 0 错误（首轮测试工程漏闭括号一发修复）・定向 61/61（首轮 1 例红——自造「观察器零汉字」断言把 StarLog 日志行误当屏幕字・删越界断言回平：既有门从没要求观察器零汉字・语料门已钉两键唯一出处）・全量 **7487/7487（新基线＝7480＋7）**・slice306_full.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 314/314/6 VERDICT OK（P-313 仍开放・不新立）。⛔ push（一事一授权）。
 - 下一刀候选：Release 提醒组件（⑰桌面组件化星流族・远期）／新事件查询读面（组件/界面用）／「首见基线预热」开关待议；③核心承诺（活动流＋提醒）已全落——按「依次」可转场十强第六位②活跃度画像（P-314 立项）。十四笔未推提交（前十三笔＋本片）待 push 授权。
+
+## 一百九十、片307：P-314 立项第一刀——②活跃度画像：PushedAt 落库＋活跃度分型纯函数（十强第六位·画像现算不落库）
+- 设计裁决（正本＝账本 P-314）：last commit 信号＝PushedAt 落库（同步面・零 API 成本——payload 里本来就有此前在映射层被丢；GitHubStarMeta 追加 PushedAt〔Unix 秒〕随 extra_json 每轮同步整写自动保鲜；缺/坏回 null・⛔ 借 now 填充——「不知道」≠「刚刚还活着」）；画像现算不落库（分型是「读数」不是「变化判据」——基线表要锚〔片304 先例〕画像要鲜，存派生值反而 stale）；六档分型 Unknown/Active（90 天）/Slowing（一年）/Dormant（一年外）/Zombie（star 后零 push・7 天宽限——同日 push 是时序撞车不是僵尸）/Archived（归档盖一切——push 可能是删库前清尾），阈值与宽限常量公开唯一出处；僵尸判据要锚点（starredAt 缺的老行走窗格档不猜）；本刀不出界面（徽标/过滤/画像卡＝下一刀）。
+- 新档两件：RepoActivity.cs（Abstractions・六档枚举＋RepoActivityProfile 分型纯函数〔四参 Classify＋Item 直读面走 GitHubStarExtra.TryRead〕）＋tests 侧 RepoActivityProfileTests.cs（8 例）；改 ItemModel.cs（GitHubStarMeta.PushedAt）・GitHubSource.cs（MapToItem 带上 PushedAt＝ParseUnixTime〔缺/坏 null〕）。
+- 验证：build 0 错误（首轮两发修复：DateTimeOffset 命名空间笔误＋僵尸宽限外一秒那例注释算错档〔393 天＞365＝沉寂非放缓〕）・新测 8/8・全量 **7495/7495（新基线＝7487＋8）**・slice307_full.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 315/315/7 VERDICT OK（P-314 新立）。⛔ push（一事一授权）。
+- 下一刀候选：画像界面（star 卡徽标/过滤卡/画像卡）；「最近 release」信号入画像（baselines 的 published_at 现成）；star 时刻快照对比（star 时 stars 快照未存・要加 meta 字段）；十强第七位⑯习惯统计（P-315 立项）排后。十五笔未推提交（前十四笔＋本片）待 push 授权。

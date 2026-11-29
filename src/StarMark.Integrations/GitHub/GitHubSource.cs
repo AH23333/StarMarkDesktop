@@ -180,6 +180,9 @@ public sealed class GitHubSource : IItemSource, IAsyncDisposable
             Homepage = repo.Homepage,
             Url = repo.HtmlUrl,
             StarredAt = starredAt,
+            // ②活跃度画像的「last commit」信号（片307·P-314）：payload 自带、此前被丢；缺/坏回 null——
+            // 画像按「数据不足」走 Unknown，⛔ 借 now 假装新鲜（star 后零 push 的僵尸识别全靠它）。
+            PushedAt = ParseUnixTime(repo.PushedAt),
         };
 
         var ownerLogin = meta.Owner;
