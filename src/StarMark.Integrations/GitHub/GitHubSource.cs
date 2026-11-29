@@ -167,6 +167,7 @@ public sealed class GitHubSource : IItemSource, IAsyncDisposable
         var starredAt = ParseUnixTime(repo.StarredAtRaw) ?? now;
         var updatedAt = ParseUnixTime(repo.UpdatedAt) ?? ParseUnixTime(repo.PushedAt) ?? now;
         var createdAt = ParseUnixTime(repo.CreatedAt) ?? now;
+        var parentName = repo.Parent?.FullName;
 
         var meta = new GitHubStarMeta
         {
@@ -183,6 +184,11 @@ public sealed class GitHubSource : IItemSource, IAsyncDisposable
             // ②活跃度画像的「last commit」信号（片307·P-314）：payload 自带、此前被丢；缺/坏回 null——
             // 画像按「数据不足」走 Unknown，⛔ 借 now 假装新鲜（star 后零 push 的僵尸识别全靠它）。
             PushedAt = ParseUnixTime(repo.PushedAt),
+            // ⑮卫生体检（P-319 第一刀）：fork 位与上游全名——payload 自带、此前被丢。fork 位是门：
+            // 非 fork 而带 parent（payload 矛盾）以 fork 位为准丢弃；fork=true 而 parent 缺＝数据不足
+            // （null——⛔ 假装无上游），归并判据按「不知道」跳过，下轮同步再带。
+            Fork = repo.Fork,
+            ParentFullName = repo.Fork && !string.IsNullOrEmpty(parentName) ? parentName : null,
         };
 
         var ownerLogin = meta.Owner;

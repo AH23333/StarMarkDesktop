@@ -25,7 +25,9 @@ public sealed class GitHubSourceTests
         string? starredAtRaw = null,
         string? description = "A description",
         List<string>? topics = null,
-        string? ownerLogin = "octocat") => new()
+        string? ownerLogin = "octocat",
+        bool fork = false,
+        string? parentFullName = null) => new()
     {
         Id = id,
         FullName = fullName,
@@ -39,6 +41,9 @@ public sealed class GitHubSourceTests
         Topics = topics ?? new(),
         HtmlUrl = "https://github.com/" + fullName,
         Owner = ownerLogin is null ? null : new GitHubOwnerApiModel { Login = ownerLogin },
+        // ⑮卫生体检（P-319 第一刀）：fork 位与上游引用的映射腿。
+        Fork = fork,
+        Parent = parentFullName is null ? null : new GitHubRepoParentApiModel { FullName = parentFullName },
     };
 
     private const long Now = 1_700_000_000;
@@ -169,5 +174,45 @@ public sealed class GitHubSourceTests
         // Owner 为空不抛；Subtitle 仍是 fullName，ExtraJson 内 Owner 为 ""
         Assert.Equal("octocat/Hello-World", meta.Subtitle);
         Assert.Contains("\"Owner\":\"\"", meta.ExtraJson);
+    }
+
+    // ==================== ⑮卫生体检（P-319 第一刀）：fork/parent 映射腿 ====================
+
+    [Fact]
+    public void MapToItem_ForkAndParentCarriedIntoMeta()
+    {
+        // fork 位与上游全名都要过映射层进 extra_json——此前在映射层被丢，⑮的归并判据没料可读。
+        var item = GitHubSource.MapToItem(Repo(fork: true, parentFullName: "upstream/Hello"), Now);
+        Assert.Contains("\"Fork\":true", item.ExtraJson);
+        Assert.Contains("\"ParentFullName\":\"upstream/Hello\"", item.ExtraJson);
+    }
+
+    [Fact]
+    public void MapToItem_ForkWithoutParent_UnknownKeptAsNull()
+    {
+        // fork=true 而 payload 没给 parent（未实测那颗口径）＝数据不足：null 落库，
+        // ⛔ 假装无上游——归并判据按「不知道」跳过，下轮同步再带。
+        var item = GitHubSource.MapToItem(Repo(fork: true, parentFullName: null), Now);
+        Assert.Contains("\"Fork\":true", item.ExtraJson);
+        Assert.Contains("\"ParentFullName\":null", item.ExtraJson);
+    }
+
+    [Fact]
+    public void MapToItem_NotFork_ParentDroppedByForkGate()
+    {
+        // fork 位是门：非 fork 而 payload 矛盾地带 parent，以 fork 位为准丢弃——
+        // 「上游在别处」这句话只有 fork 位说了才算。
+        var item = GitHubSource.MapToItem(Repo(fork: false, parentFullName: "upstream/Hello"), Now);
+        Assert.Contains("\"Fork\":false", item.ExtraJson);
+        Assert.Contains("\"ParentFullName\":null", item.ExtraJson);
+    }
+
+    [Fact]
+    public void MapToItem_PlainRepo_ForkFalseParentNull()
+    {
+        // 普通 repo（绝大多数行）：两腿都走缺省，不抛。
+        var item = GitHubSource.MapToItem(Repo(), Now);
+        Assert.Contains("\"Fork\":false", item.ExtraJson);
+        Assert.Contains("\"ParentFullName\":null", item.ExtraJson);
     }
 }

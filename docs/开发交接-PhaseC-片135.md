@@ -1692,3 +1692,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：纯记账刀（零代码零测试改动）——census 只 A 0 只 B 0（fallen 19 持平）・计数器 **318/318/7 VERDICT OK**（P-317 翻牌 ✅＋P-318 新立）・docgates 26/26・全量 **7624/7624**（full_322a.trx，基线不动）。✅ push 授权（「我全部授权」）。
 - 下一刀候选：十强第九位⑮卫生体检（P-318 宿主拍板前 ⛔ 动工）・㉔规则引擎排后；P-318 等用户拍宿主。
 
+## 二百零六、片323：⑮ star 卫生体检·第一刀——fork/上游两腿落库＋fork 链归并判据（P-319 立项动工·引擎半刀不出界面）
+- 转场：㉘ issue 收藏五刀收口（片322）＋P-318 gist 宿主拍板「先挂着」→按十强序转场第九位⑮卫生体检（排序裁决定位＝「巡检数据上长出来的清理工具」）。⑮承诺三件：fork 链归并／功能重叠提示／重复清理一键报告；本刀只做第一件的引擎半刀。
+- 落地六件（正本＝账本 P-319 块）：payload 两腿（GitHubStarApiModel.Fork/Parent＋新模型 GitHubRepoParentApiModel）・meta 两腿（GitHubStarMeta.Fork/ParentFullName——extra_json 吸收零 schema 改动〔CurrentVersion 仍 12〕・FirstSeen 冲突臂原样带过）・映射层携带（**fork 位是门**：非 fork 而带 parent 以 fork 位为准丢弃；fork 而 parent 缺＝数据不足 null ⛔ 假装无上游）・判据新档 StarHygiene.cs（StarHygieneRow/ForkMergeFinding＋StarHygienePolicy.FindForkMerges 纯函数：OrdinalIgnoreCase 同名匹配・孤 fork 不算卫生问题・自指守卫・三层链两候选・**只报候选**——引擎 ⛔ 替用户扔东西）・GitHubSourceTests 四例・StarHygieneTests 新档十例（节 A 往返两〔过 GitHubStarExtra 唯一入口〕＋节 B 判据八〔三层链例走集合判据——次序不是承诺面〕）。
+- 未实测口径：starred 列表对 fork 是否内嵌 parent 对象——按文档在、未实测；缺了走「数据不足」优雅降级，动界面刀前照片321 前置探测先例真机补一轮。
+- 验证：build 0/0 一次过；定向 33/33（新 14 首轮全绿）；全量 **7638/7638 一次过（新基线＝7624＋14）**・full_323a.trx；docgates 26/26；census 只 A 0 只 B 0（fallen 19 持平）；计数器 318/318/7 VERDICT OK。✅ push 授权（「我全部授权」）。
+- 下一刀候选：P-319 第二刀（归并候选读出出面——读模型接仓库查询＋界面/处置入口）或重叠提示引擎（topic/language 聚簇）；㉔规则引擎排后；P-318 等用户拍宿主。
+

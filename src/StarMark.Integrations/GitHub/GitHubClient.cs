@@ -680,6 +680,24 @@ public sealed class GitHubStarApiModel
 
     /// <summary>Owner login，仅在 topics 子对象里有用。</summary>
     public GitHubOwnerApiModel? Owner { get; set; }
+
+    /// <summary>是否 fork（⑮卫生体检·P-319）：starred 列表 repo 对象自带的 fork 位，映射层透传进 meta。</summary>
+    public bool Fork { get; set; }
+
+    /// <summary>
+    /// fork 的上游 repo 对象（⑮卫生体检·P-319）。按文档 starred 列表对 fork 会内嵌 parent（<b>未实测</b>——
+    /// 缺了走「数据不足」：映射层 null 兜住，归并判据跳过，下轮同步再带）。
+    /// </summary>
+    public GitHubRepoParentApiModel? Parent { get; set; }
+}
+
+/// <summary>
+/// starred 列表 repo 对象里内嵌的上游引用（⑮卫生体检·P-319）：只留全名一根腿——
+/// fork 链归并判据只需要「上游叫什么」，star 数那类字段读了也是白读。
+/// </summary>
+public sealed class GitHubRepoParentApiModel
+{
+    public string FullName { get; set; } = string.Empty;
 }
 
 /// <summary>

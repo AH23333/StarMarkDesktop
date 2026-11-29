@@ -187,6 +187,20 @@ public sealed class GitHubStarMeta
 
     /// <summary>首见快照的锚拍（Unix 秒）。与 <see cref="FirstSeenStars"/> 同拍成对写入；区分「快照取自入库拍」与「取自老行回填拍」。</summary>
     public long? FirstSeenAt { get; set; }
+
+    /// <summary>
+    /// 是否 fork（⑮卫生体检·P-319 第一刀落库）：starred 列表 payload 自带、此前在映射层被丢。
+    /// 供 fork 链归并与将来重复清理读（P-308 十强⑮——「star 了 fork 又 star 上游」的第一根腿）。
+    /// payload 没给＝false：bool 无三态，「不知道」由 <see cref="ParentFullName"/> 兜（fork 而上游缺＝数据不足）。
+    /// </summary>
+    public bool Fork { get; set; }
+
+    /// <summary>
+    /// fork 的上游全名（⑮卫生体检·P-319 第一刀）：payload 的 <c>parent.full_name</c>。非 fork 恒 null；
+    /// fork=true 而 null＝<b>数据不足</b>（starred 列表对 fork 是否带 parent 对象未实测——动工界面刀前
+    /// 照片321 前置探测先例真机补一轮）——归并判据按「不知道」跳过，⛔ 假装无上游。
+    /// </summary>
+    public string? ParentFullName { get; set; }
 }
 
 /// <summary>书签来源元信息。对应原扩展 <c>BookmarkMeta</c>。</summary>
