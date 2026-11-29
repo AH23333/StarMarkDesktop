@@ -17,6 +17,8 @@ public enum IssueBookmarkKind
     Issue,
     /// <summary>从 <c>/pull/{n}</c> 进来的收藏（含 <c>/pull/{n}/files</c> diff 子视图）。</summary>
     PullRequest,
+    /// <summary>从 <c>/discussions/{n}</c> 进来的收藏（片321·P-317 第五刀）。</summary>
+    Discussion,
 }
 
 /// <summary>
@@ -29,15 +31,21 @@ public static class IssueBookmarkKinds
     public const string Issue = "issue";
     /// <summary><see cref="IssueBookmarkKind.PullRequest"/> 的存库短名。</summary>
     public const string PullRequest = "pr";
+    /// <summary><see cref="IssueBookmarkKind.Discussion"/> 的存库短名（片321 起）。</summary>
+    public const string Discussion = "discussion";
 
     /// <summary>枚举 → 存库短名（唯一出处：写库与删库的参数绑定都走它，两边各写一遍就会分岔）。</summary>
     public static string ToStorage(IssueBookmarkKind kind)
-        => kind == IssueBookmarkKind.PullRequest ? PullRequest : Issue;
+        => kind == IssueBookmarkKind.PullRequest ? PullRequest
+        : kind == IssueBookmarkKind.Discussion ? Discussion
+        : Issue;
 
     /// <summary>存库短名 → 枚举（防御式读：库里冒出别的文本按 <see cref="IssueBookmarkKind.Issue"/> 收——
     /// 读写两侧的唯一出处是 <see cref="ToStorage"/>，别的文本只可能来自手改库，按近亲收好过崩）。</summary>
     public static IssueBookmarkKind FromStorage(string? text)
-        => text == PullRequest ? IssueBookmarkKind.PullRequest : IssueBookmarkKind.Issue;
+        => text == PullRequest ? IssueBookmarkKind.PullRequest
+        : text == Discussion ? IssueBookmarkKind.Discussion
+        : IssueBookmarkKind.Issue;
 }
 
 /// <summary>
@@ -51,18 +59,19 @@ public readonly record struct IssueRef(
     IssueBookmarkKind Kind,
     long Number)
 {
-    /// <summary>规范形：<c>https://github.com/{owner}/{repo}/{issues|pull}/{number}</c>。</summary>
+    /// <summary>规范形：<c>https://github.com/{owner}/{repo}/{issues|pull|discussions}/{number}</c>。</summary>
     public string CanonicalUrl
-        => $"https://github.com/{Owner}/{Repo}/{(Kind == IssueBookmarkKind.PullRequest ? "pull" : "issues")}/{Number}";
+        => $"https://github.com/{Owner}/{Repo}/{(Kind == IssueBookmarkKind.PullRequest ? "pull" : Kind == IssueBookmarkKind.Discussion ? "discussions" : "issues")}/{Number}";
 }
 
 /// <summary>
 /// GitHub issue/PR 网址的解析器（片317·P-317 第一刀・纯函数）。
 /// <para>
-/// 收 <c>github.com</c>（含 <c>www.</c>）上形如 <c>/{owner}/{repo}/{issues|pull}/{number}</c> 的
+/// 收 <c>github.com</c>（含 <c>www.</c>）上形如 <c>/{owner}/{repo}/{issues|pull|discussions}/{number}</c> 的
 /// 网页地址：查询串与锚点照收（<c>?tab=comments#issuecomment-…</c> 是用户真实会复制的长相）、
-/// <c>/pull/{n}/files</c> diff 子视图也认；<c>discussions</c>（GraphQL 端点・另一族）与
-/// <c>gist.github.com</c>（顶层实体不挂 repo）第一刀不收（账本 P-317 余下）。
+/// <c>/pull/{n}/files</c> diff 子视图也认；<c>discussions</c> 片321（第五刀）起收（GraphQL 端点——
+/// 与 REST 不同族，客户端那侧 <c>GetDiscussionAsync</c> 单管）；<c>gist.github.com</c>（顶层实体
+/// 不挂 repo）仍不收（账本 P-317 余下）。
 /// </para>
 /// <para>
 /// owner/repo 两段过 <see cref="Trending.GitHubRepoId.Normalize"/>——既是安全边界
@@ -94,10 +103,12 @@ public static class IssueUrlParser
         }
         if (parts.Count < 4) return null;                       // /owner/repo/issues/{n} 至少四段
 
-        // 第三段定门：issues → Issue、pull → PullRequest；其余（discussions/commits/releases/…）不收。
+        // 第三段定门：issues → Issue、pull → PullRequest、discussions → Discussion（片321 起收）；
+        // 其余（commits/releases/…）不收。
         IssueBookmarkKind kind;
         if (parts[2] == "issues") kind = IssueBookmarkKind.Issue;
         else if (parts[2] == "pull") kind = IssueBookmarkKind.PullRequest;
+        else if (parts[2] == "discussions") kind = IssueBookmarkKind.Discussion;
         else return null;
 
         // 第四段必须是正整数编号（/pull/{n}/files 子视图的第 5 段不拦——diff 页是真实会复制的地址）。
@@ -133,8 +144,11 @@ public sealed class IssueBookmark
     /// <summary>收藏那拍 GitHub 应答的标题。</summary>
     public string Title { get; set; } = string.Empty;
 
-    /// <summary>状态（值域 open/closed；PR 追问合并成功后存规范形 <c>merged</c>——片319·pulls 端点
-    /// <c>merged:true</c> 的规范形，不是 issues 端点原文；追问没成那拍＝存 issues 端点原值）。</summary>
+    /// <summary>状态（值域 open/closed/merged/answered）。issue/PR 存 issues 端点原文（open/closed），
+    /// PR 追问合并成功后存规范形 <c>merged</c>——片319·pulls 端点 <c>merged:true</c> 的规范形，不是
+    /// issues 端点原文；追问没成那拍＝存 issues 端点原值。discussion 存 GraphQL 事实的规范形
+    /// （片321 第五刀：<c>closed</c> 布尔→open/closed、<c>isAnswered:true</c>→<c>answered</c>——
+    /// 已选定答案比 closed 更具体的结局，同 merged 优先先例）。</summary>
     public string State { get; set; } = string.Empty;
 
     /// <summary>作者 login；GitHub 没给（或给了空的）＝<c>null</c>＝诚实空。</summary>

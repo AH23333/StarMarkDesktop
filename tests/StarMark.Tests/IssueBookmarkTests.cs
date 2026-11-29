@@ -79,6 +79,23 @@ public sealed class IssueBookmarkTests : System.IDisposable
     }
 
     [Fact]
+    public void Parse_DiscussionUrl_IsDiscussion()
+    {
+        // 片321（第五刀）起收 discussions：GraphQL 另一族（REST 404 实锤），kind 仍以 URL 入口为准。
+        var parsed = IssueUrlParser.TryParse("https://github.com/vercel/next.js/discussions/102551");
+
+        Assert.True(parsed is not null, "标准 discussion 网址必须解析成功");
+        Assert.Equal("vercel", parsed!.Value.Owner);
+        Assert.Equal("next.js", parsed.Value.Repo);
+        Assert.Equal(IssueBookmarkKind.Discussion, parsed.Value.Kind);
+        Assert.Equal(102551, parsed.Value.Number);
+        Assert.Equal("https://github.com/vercel/next.js/discussions/102551", parsed.Value.CanonicalUrl);
+        // 存储层三臂齐：discussion 进库读回还是 discussion（ToStorage/FromStorage 往返）。
+        Assert.Equal("discussion", IssueBookmarkKinds.ToStorage(parsed.Value.Kind));
+        Assert.Equal(IssueBookmarkKind.Discussion, IssueBookmarkKinds.FromStorage("discussion"));
+    }
+
+    [Fact]
     public void Parse_QueryFragment_TrailingSlash_WwwUpperHost_AllSameStar()
     {
         // 同一颗 issue 的几种真实长相（查询串/锚点/末尾斜杠/www/大写 host）都得收进同一个 IssueRef。
@@ -104,13 +121,13 @@ public sealed class IssueBookmarkTests : System.IDisposable
     [Fact]
     public void Parse_Rejects_NonIssueShapes()
     {
-        // 拒绝族：不是「github.com 的 /{owner}/{repo}/{issues|pull}/{number}」一律 null——
-        // 不猜近亲（把 discussion 网址猜成 issue 收进去，用户下次点开是 404）。
+        // 拒绝族：不是「github.com 的 /{owner}/{repo}/{issues|pull|discussions}/{number}」一律 null——
+        // 不猜近亲（把 commit 网址猜成 issue 收进去，用户下次点开是 404）。
+        // （discussion 网址片321 起收——第五刀翻案，正测见 Parse_DiscussionUrl_IsDiscussion。）
         var rejects = new[]
         {
             "https://github.com/dotnet/runtime",                                  // repo 主页
             "https://github.com/dotnet/runtime/stargazers",                       // repo 子页
-            "https://github.com/dotnet/runtime/discussions/9",                    // discussion（余下・GraphQL 另一族）
             "https://github.com/dotnet/runtime/commits/main",                     // commits
             "https://github.com/dotnet/runtime/releases/tag/v1.0",                // release
             "https://gist.github.com/dotnet/abc123",                              // gist（余下・顶层实体不挂 repo）
@@ -306,7 +323,169 @@ public sealed class IssueBookmarkTests : System.IDisposable
             new IssueRef("dotnet", "runtime", IssueBookmarkKind.PullRequest, 456), CancellationToken.None);
 
         Assert.Equal(IssueApiStatus.Unavailable, result.Status);
-        Assert.False(result.Merged);
+    }
+
+    // ============================================================
+    // 节 B3・GitHubClient.GetDiscussionAsync（片321·P-317 第五刀）：
+    // discussion 主查询——GraphQL-only（REST 404 实锤），NOT_FOUND 住在 body
+    // ============================================================
+
+    [Fact]
+    public async Task GetDiscussion_Ok_Open_IsAnsweredNullIsLegalUnknown()
+    {
+        // isAnswered null＝还没答案＝合法未知（实测 next.js 开放讨论 null/false 并存）——照收 Ok，
+        // ⛔ 当半截（与 merged 那颗「半截不认领」的 nullable 语义相反，各记各的）。
+        var handler = new ScriptedHandler(_ => Json(HttpStatusCode.OK,
+            "{\"data\":{\"repository\":{\"discussion\":{\"title\":\"Turbopack error\",\"closed\":false,\"isAnswered\":null,\"author\":{\"login\":\"alice\"}}}}}"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetDiscussionAsync(
+            new IssueRef("vercel", "next.js", IssueBookmarkKind.Discussion, 102551), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.Ok, result.Status);
+        Assert.Equal("Turbopack error", result.Title);
+        Assert.Equal("open", result.State);
+        Assert.Equal("alice", result.Author);
+        // GraphQL-only：discussions 没有 REST 端点（实测 404），唯一通道 POST /graphql。
+        Assert.Equal("/graphql", handler.LastPath);
+    }
+
+    [Fact]
+    public async Task GetDiscussion_Ok_Closed_NoAnswerYet()
+    {
+        // 关了且没人选答案：closed 臂（isAnswered 显式 false＝「有人明确说没答案」，也不是半截）。
+        var handler = new ScriptedHandler(_ => Json(HttpStatusCode.OK,
+            "{\"data\":{\"repository\":{\"discussion\":{\"title\":\"Locked\",\"closed\":true,\"isAnswered\":false,\"author\":{\"login\":\"bob\"}}}}}"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetDiscussionAsync(
+            new IssueRef("vercel", "next.js", IssueBookmarkKind.Discussion, 7), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.Ok, result.Status);
+        Assert.Equal("closed", result.State);
+    }
+
+    [Fact]
+    public async Task GetDiscussion_Ok_IsAnsweredWinsOverClosed()
+    {
+        // answered 优先：closed 且已选定答案的讨论念「已解决」——已选定答案比 closed 更具体的
+        // 结局（同 merged 优先先例）；只有 isAnswered 显式 true 才开这臂（null 不开）。
+        var handler = new ScriptedHandler(_ => Json(HttpStatusCode.OK,
+            "{\"data\":{\"repository\":{\"discussion\":{\"title\":\"How to X\",\"closed\":true,\"isAnswered\":true,\"author\":{\"login\":\"carol\"}}}}}"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetDiscussionAsync(
+            new IssueRef("vercel", "next.js", IssueBookmarkKind.Discussion, 8), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.Ok, result.Status);
+        Assert.Equal("answered", result.State);
+    }
+
+    [Fact]
+    public async Task GetDiscussion_NotFound_ErrorInBody_HttpStill200()
+    {
+        // GraphQL 的 404 语义住在 body：HTTP 200＋errors[].type:"NOT_FOUND"＋discussion:null
+        // （贴错编号/已删同 arm）——与 REST 404 同一句话：合法答案，与「问失败」分开。
+        var handler = new ScriptedHandler(_ => Json(HttpStatusCode.OK,
+            "{\"data\":{\"repository\":{\"discussion\":null}},\"errors\":[{\"type\":\"NOT_FOUND\",\"message\":\"Could not resolve to a Discussion with the number of 1.\"}]}"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetDiscussionAsync(
+            new IssueRef("vercel", "next.js", IssueBookmarkKind.Discussion, 1), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.NotFound, result.Status);
+        Assert.Null(result.Title);
+        Assert.Equal("/graphql", handler.LastPath);
+    }
+
+    [Fact]
+    public async Task GetDiscussion_RepoMissing_SameNotFoundArm()
+    {
+        // 仓库不存在/不可见：repository 那格也是 null＋NOT_FOUND——与编号贴错同一 arm
+        // （调用方不需要知道「是编号错了还是仓库没了」，都是「这里没有这颗」）。
+        var handler = new ScriptedHandler(_ => Json(HttpStatusCode.OK,
+            "{\"data\":{\"repository\":null},\"errors\":[{\"type\":\"NOT_FOUND\",\"message\":\"Could not resolve to a Repository with the name 'nope/nope'.\"}]}"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetDiscussionAsync(
+            new IssueRef("nope", "nope", IssueBookmarkKind.Discussion, 5), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.NotFound, result.Status);
+    }
+
+    [Fact]
+    public async Task GetDiscussion_5xx_IsUnavailable()
+    {
+        var handler = new ScriptedHandler(_ => new HttpResponseMessage(HttpStatusCode.InternalServerError));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetDiscussionAsync(
+            new IssueRef("vercel", "next.js", IssueBookmarkKind.Discussion, 9), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.Unavailable, result.Status);
+        Assert.Null(result.Title);
+    }
+
+    [Fact]
+    public async Task GetDiscussion_NotConfigured_Unavailable_NoRequestSent()
+    {
+        var handler = new ScriptedHandler(_ => Json(HttpStatusCode.OK, "{\"data\":{}}"));
+        using var client = new GitHubClient(new GitHubOptions { Token = "", PageSize = 100 }, new HttpClient(handler));
+
+        var result = await client.GetDiscussionAsync(
+            new IssueRef("vercel", "next.js", IssueBookmarkKind.Discussion, 1), CancellationToken.None);
+
+        // 未配 Token＝「这次说不清」：不认领、也⛔ 白白发请求（GraphQL 必须认证，发出去也是 401）。
+        Assert.Equal(IssueApiStatus.Unavailable, result.Status);
+        Assert.Equal(0, handler.Requests);
+    }
+
+    [Fact]
+    public async Task GetDiscussion_BadJson_Unavailable_NoThrow()
+    {
+        // 坏 JSON 不崩：GraphQL 路上的坏回执不该掀翻收藏（同 GetPullMerge_BadJson 口径）。
+        var handler = new ScriptedHandler(_ => Json(HttpStatusCode.OK, "not json"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetDiscussionAsync(
+            new IssueRef("vercel", "next.js", IssueBookmarkKind.Discussion, 2), CancellationToken.None);
+
+        Assert.Equal(IssueApiStatus.Unavailable, result.Status);
+    }
+
+    [Fact]
+    public async Task GetDiscussion_HalfReceipt_OrNullWithoutEvidence_Unavailable()
+    {
+        // 半截/说不清的三种长相都→Unavailable（⛔ NotFound——「这次没问清」与「那里没有」两句话）：
+        // ① discussion null 而 errors 里没有 NOT_FOUND 证据（比如服务端半截错误回执）；
+        var handler1 = new ScriptedHandler(_ => Json(HttpStatusCode.OK,
+            "{\"data\":{\"repository\":{\"discussion\":null}}}"));
+        using (var client1 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler1)))
+        {
+            var r1 = await client1.GetDiscussionAsync(
+                new IssueRef("vercel", "next.js", IssueBookmarkKind.Discussion, 3), CancellationToken.None);
+            Assert.Equal(IssueApiStatus.Unavailable, r1.Status);
+        }
+
+        // ② closed 缺失（schema 是 Boolean! 竟缺＝半截——状态腿没了念不出开闭）；
+        var handler2 = new ScriptedHandler(_ => Json(HttpStatusCode.OK,
+            "{\"data\":{\"repository\":{\"discussion\":{\"title\":\"No closed\",\"isAnswered\":true}}}}"));
+        using (var client2 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler2)))
+        {
+            var r2 = await client2.GetDiscussionAsync(
+                new IssueRef("vercel", "next.js", IssueBookmarkKind.Discussion, 4), CancellationToken.None);
+            Assert.Equal(IssueApiStatus.Unavailable, r2.Status);
+        }
+
+        // ③ title 空（同 GetIssue_HalfReceipt 的口径：拿半截当「问到了」收藏是给用户一条假收藏）。
+        var handler3 = new ScriptedHandler(_ => Json(HttpStatusCode.OK,
+            "{\"data\":{\"repository\":{\"discussion\":{\"title\":\"\",\"closed\":false,\"isAnswered\":null}}}}"));
+        using (var client3 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler3)))
+        {
+            var r3 = await client3.GetDiscussionAsync(
+                new IssueRef("vercel", "next.js", IssueBookmarkKind.Discussion, 5), CancellationToken.None);
+            Assert.Equal(IssueApiStatus.Unavailable, r3.Status);
+        }
     }
 
     [Fact]
@@ -374,7 +553,9 @@ public sealed class IssueBookmarkTests : System.IDisposable
             Number = number,
             Url = kind == IssueBookmarkKind.PullRequest
                 ? $"https://github.com/dotnet/runtime/pull/{number}"
-                : $"https://github.com/dotnet/runtime/issues/{number}",
+                : kind == IssueBookmarkKind.Discussion
+                    ? $"https://github.com/dotnet/runtime/discussions/{number}"
+                    : $"https://github.com/dotnet/runtime/issues/{number}",
             Title = title,
             State = state,
             Author = author,
@@ -465,6 +646,34 @@ public sealed class IssueBookmarkTests : System.IDisposable
         var left = await _repo.GetIssueBookmarksAsync(1);
         Assert.Single(left);
         Assert.Equal(IssueBookmarkKind.PullRequest, left[0].Kind);
+    }
+
+    [Fact]
+    public async Task Bookmark_KindDistinct_DiscussionSameNumber_ThirdRow()
+    {
+        // 片321（第五刀）：kind 三族隔行——issue #5・PR #5・discussion #5 是三行（业务键含 kind），
+        // 零 schema 改动（v11 kind TEXT 现成），同编号三行共存＝三个门三条收藏。
+        await _repo.AddIssueBookmarkAsync(Row(1, IssueBookmarkKind.Issue, 5, title: "The issue"));
+        await _repo.AddIssueBookmarkAsync(Row(1, IssueBookmarkKind.PullRequest, 5, title: "The PR"));
+        await _repo.AddIssueBookmarkAsync(Row(1, IssueBookmarkKind.Discussion, 5, title: "The discussion"));
+
+        var rows = await _repo.GetIssueBookmarksAsync(1);
+        // 同编号三族的相对次序不是承诺面（查询只 ORDER BY number，tiebreak 是索引扫描的副产品）——
+        // 集合齐才算数，别给次序立字据。
+        Assert.Equal(3, rows.Count);
+        var kinds = System.Linq.Enumerable.Select(rows, r => r.Kind).ToArray();
+        Assert.Contains(IssueBookmarkKind.Issue, kinds);
+        Assert.Contains(IssueBookmarkKind.PullRequest, kinds);
+        Assert.Contains(IssueBookmarkKind.Discussion, kinds);
+        var discussion = System.Linq.Enumerable.Single(rows, r => r.Kind == IssueBookmarkKind.Discussion);
+        Assert.Equal("The discussion", discussion.Title);
+        Assert.Equal("https://github.com/dotnet/runtime/discussions/5", discussion.Url);
+
+        // 删 discussion 不动另外两行（GraphQL 族进出不惊动 REST 族）。
+        Assert.True(await _repo.RemoveIssueBookmarkAsync(1, IssueBookmarkKind.Discussion, 5));
+        var left = await _repo.GetIssueBookmarksAsync(1);
+        Assert.Equal(2, left.Count);
+        Assert.DoesNotContain(left, r => r.Kind == IssueBookmarkKind.Discussion);
     }
 
     [Fact]

@@ -120,7 +120,12 @@ public static class IssueBookmarkActions
             var existing = await repository.GetIssueBookmarksAsync(vm.Id, CancellationToken.None);
             var wasThere = existing.Any(b => b.Kind == issue.Kind && b.Number == issue.Number);
 
-            var result = await client.GetIssueAsync(issue, CancellationToken.None);
+            // 主查询按门分发（片321 起）：issue/PR 走 issues 端点（PR 同端点应答），
+            // discussion 走 GraphQL（discussions 没有 REST 端点——GetDiscussionAsync 单管）；
+            // kind 以 URL 入口为准的钉子不动，回执形状两边一致（三态＋title/state/author）。
+            var result = issue.Kind == IssueBookmarkKind.Discussion
+                ? await client.GetDiscussionAsync(issue, CancellationToken.None)
+                : await client.GetIssueAsync(issue, CancellationToken.None);
             if (result.Status == IssueApiStatus.NotFound)
             {
                 Show(LocMessage.Of("issue.list.notFound"));   // 404 是合法答案：编号贴错/已删/仓库不可见
@@ -199,8 +204,9 @@ public static class IssueBookmarkActions
 
     /// <summary>
     /// 清单一行：#编号＋标题（点击开规范形网址——<see cref="LauncherEx.TryOpenAsync"/>，带协议闸门与
-    /// 失败话）＋状态签（三臂：closed／merged／open——片319 起 merged 是规范值；没给状态就不占这格——
-    /// 诚实空）＋✕ 移除。
+    /// 失败话）＋kind 徽标（片321 起：非主族标出身——PR/讨论，issue 主族不标＝主族默认）＋状态签
+    /// （四臂：closed／merged／answered／open——片319 起 merged、片321 起 answered 是规范值；
+    /// 没给状态就不占这格——诚实空）＋✕ 移除。
     /// </summary>
     private static FrameworkElement BuildRow(
         IssueBookmark bookmark, Action<string> showText, Func<Task> removeAsync)
@@ -215,7 +221,22 @@ public static class IssueBookmarkActions
             },
         };
 
-        // 状态签三臂（片319 起）：closed→已关闭・merged→已合并（pulls 端点 merged:true 的规范形）・
+        // kind 徽标（片321 起）：清单三族（issue/PR/讨论）视觉不可分是既有缺口，非主族加徽标
+        // ——PR→「PR」・讨论→「讨论」，issue 主族不标（主族默认，同 GitHub 自家 UI 的简化形）。
+        TextBlock? kindSign = null;
+        if (bookmark.Kind == IssueBookmarkKind.PullRequest || bookmark.Kind == IssueBookmarkKind.Discussion)
+        {
+            kindSign = new TextBlock
+            {
+                FontSize = 11, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center,
+                Text = bookmark.Kind == IssueBookmarkKind.PullRequest
+                    ? Locale.T("issue.kind.pr")
+                    : Locale.T("issue.kind.discussion"),
+            };
+        }
+
+        // 状态签四臂（片321 起）：closed→已关闭・merged→已合并（pulls 端点 merged:true 的规范形）・
+        // answered→已解决（GraphQL isAnswered:true 的规范形——已选定答案比 closed 更具体的结局）・
         // 其余非空→开放（防御式近亲收）；空→不出现（不猜近亲也不虚报）。
         TextBlock? stateSign = null;
         if (!string.IsNullOrEmpty(bookmark.State))
@@ -227,6 +248,7 @@ public static class IssueBookmarkActions
                 {
                     "closed" => "issue.state.closed",
                     "merged" => "issue.state.merged",
+                    "answered" => "issue.state.answered",
                     _ => "issue.state.open",
                 }),
             };
@@ -242,6 +264,7 @@ public static class IssueBookmarkActions
 
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 6 };
         row.Children.Add(link);
+        if (kindSign is not null) row.Children.Add(kindSign);
         if (stateSign is not null) row.Children.Add(stateSign);
         row.Children.Add(removeButton);
 

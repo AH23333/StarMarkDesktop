@@ -328,6 +328,10 @@ public sealed class I18nContractTests : IDisposable
                 + "（✅片310·P-314 第三刀：档名交 ActivityNames 那颗键、数量是语言中性的数字，这一行没有词可翻，"
                 + "与 health.dup.item 那副「标题（次数）」同族——括号宽度才是那一行的语言内容，这里连空格都不是）。"
                 + "⚠ 交的是 <c>LocJoin</c> 而⛔ string.Join 念完＝规则 #100",
+            ["issue.kind.pr"] = "kind 徽标「PR」三语同形：PR 是 GitHub 术语的全球通用缩写，日文界面也照写 PR"
+                + "（⛔ 为不同形改成「プルリクエスト」——徽标是出身标记不是句子，全称在那一格里放不下＝不像徽标了），"
+                + "与 folder.group.githubStars 同族＝专有名词照写（✅片321·P-317 第五刀 kind 徽标；"
+                + "同排 discussion 那颗有词所以三列各异）",
         };
 
         var actual = UiStrings.All

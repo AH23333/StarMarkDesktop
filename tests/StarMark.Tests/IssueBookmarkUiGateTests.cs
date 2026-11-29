@@ -7,14 +7,16 @@ using static StarMark.Tests.SourceGate;
 namespace StarMark.Tests;
 
 /// <summary>
-/// 片318·P-317 第二刀（㉘ issue 收藏・界面刀）＋片319·第三刀（PR merged 追问）的词门。照
-/// <c>RepoActivityUiGateTests</c> 的骨架：
+/// 片318·P-317 第二刀（㉘ issue 收藏・界面刀）＋片319·第三刀（PR merged 追问）＋片321·第五刀
+/// （discussion 收藏・GraphQL 单管）的词门。照 <c>RepoActivityUiGateTests</c> 的骨架：
 /// 屏幕字只许住在<b>文案表</b>里。语料 [ItemCardViewModel, ItemCard.xaml, ItemCard.xaml.cs,
 /// IssueBookmarkActions]＋<c>UiStrings</c> 表。
-/// <para>节 A＝十四颗键三语在表（入口一颗＋管理面十颗＋状态签三颗〔片319 起 merged 入列〕）；节 B＝卡片接线
+/// <para>节 A＝十七颗键三语在表（入口一颗＋管理面十颗＋状态签四颗〔片319 起 merged・片321 起
+/// answered 入列〕＋kind 徽标两颗〔片321 起：PR/讨论〕）；节 B＝卡片接线
 /// （菜单项・判据镜像・handler 直呼 Helper）；节 C＝Helper 念法（CenteredDialog 宿主・dedupeKey・归属检查・
-/// 三态分句・开链走 LauncherEx）；节 D＝一次性界面（⛔ Locale.Changed）与状态签三臂映射；
-/// 节 E（片319）＝PR merged 追问接线（只问 closed 的 PR・fail-open・先问后落）。</para>
+/// 三态分句・开链走 LauncherEx）；节 D＝一次性界面（⛔ Locale.Changed）与状态签四臂映射；
+/// 节 E（片319）＝PR merged 追问接线（只问 closed 的 PR・fail-open・先问后落）；
+/// 节 F（片321）＝discussion 接线（GraphQL 单管分发・kind 徽标・issue 主族不标）。</para>
 /// <para>⚠ 解析/三态/幂等/真库 CRUD 的<b>身份级</b>断言由 <c>IssueBookmarkTests</c> 在引擎真路径上钉
 /// （片317・19 例）；本档钉词表与接线这一侧。</para>
 /// </summary>
@@ -31,14 +33,17 @@ public sealed class IssueBookmarkUiGateTests
         "card.menu.issueBookmarks",
     ];
 
-    /// <summary>节 A：管理面与六臂回执＋状态签三颗（逐颗点名——计数型判据抓不到「换名」＝台架规则 #164）。
-    /// 片319 起 merged 签入列（closed 的 PR「合并关的还是被拒关的」两句话——只念 closed 是半句真话）。</summary>
+    /// <summary>节 A：管理面与六臂回执＋状态签四颗＋kind 徽标两颗（逐颗点名——计数型判据抓不到
+    /// 「换名」＝台架规则 #164）。片319 起 merged 签入列（closed 的 PR「合并关的还是被拒关的」
+    /// 两句话——只念 closed 是半句真话）；片321 起 answered 签入列（GraphQL isAnswered:true 的规范形
+    /// ——已选定答案比 closed 更具体的结局）＋kind 徽标两颗（清单三族视觉不可分的诚实修）。</summary>
     private static readonly string[] ManagerKeys =
     [
         "issue.list.title", "issue.list.empty", "issue.list.hint", "issue.list.add",
         "issue.list.added", "issue.list.refreshed", "issue.list.badUrl",
         "issue.list.notFound", "issue.list.unavailable", "issue.list.foreign",
         "issue.state.open", "issue.state.closed", "issue.state.merged",
+        "issue.state.answered", "issue.kind.pr", "issue.kind.discussion",
     ];
 
     private static string CodeOf(string rel) => Code(ReadRepoFile(rel));
@@ -56,10 +61,10 @@ public sealed class IssueBookmarkUiGateTests
         }
     }
 
-    // ────────── 节 A：十三颗键三语在表 ──────────
+    // ────────── 节 A：十七颗键三语在表 ──────────
 
     [Fact]
-    public void Keys_AllFourteenInTheTableInThreeLanguages()
+    public void Keys_AllSeventeenInTheTableInThreeLanguages()
         => AssertThreeLanguages(MenuKeys.Concat(ManagerKeys).ToArray());
 
     [Fact]
@@ -194,14 +199,15 @@ public sealed class IssueBookmarkUiGateTests
     }
 
     [Fact]
-    public void Manager_StateSignMapsThreeArms_ClosedMergedOpen_EmptyNeverLies()
+    public void Manager_StateSignMapsFourArms_ClosedMergedAnsweredOpen_EmptyNeverLies()
     {
         var row = MethodBody(CodeOf(ActionsSource), "private static FrameworkElement BuildRow");
-        // 状态签三臂（片319 起）：closed→已关闭・merged→已合并・其余→开放——switch 三臂逐臂点名，
-        // 少一臂那一档就退回「开放」（merged 的 PR 被念成开放＝真话倒着说）。
+        // 状态签四臂（片321 起）：closed→已关闭・merged→已合并・answered→已解决・其余→开放——
+        // switch 四臂逐臂点名，少一臂那一档就退回「开放」（answered 的讨论被念成开放＝真话倒着说）。
         Assert.Contains("\"closed\" => \"issue.state.closed\"", row);
         Assert.Contains("\"merged\" => \"issue.state.merged\"", row);
-        // open 是弃元臂：closed/merged 之外的非空值按开放念（GitHub 状态值域只有这三个——防御式近亲收）
+        Assert.Contains("\"answered\" => \"issue.state.answered\"", row);
+        // open 是弃元臂：closed/merged/answered 之外的非空值按开放念（GitHub 状态值域——防御式近亲收）
         Assert.Contains("_ => \"issue.state.open\"", row);
         // 空状态不占这格（诚实空：没读到就不虚报「开放」）
         Assert.Contains("string.IsNullOrEmpty(bookmark.State)", row);
@@ -226,5 +232,35 @@ public sealed class IssueBookmarkUiGateTests
         // 顺序反过来落的是没问过 merged 的旧值）。
         Assert.True(add.IndexOf("GetPullMergeAsync") < add.IndexOf("AddIssueBookmarkAsync"),
             "追问要在落库前——merged 改写进的是这拍的收藏行");
+    }
+
+    // ────────── 节 F（片321）：discussion 接线（GraphQL 单管・kind 徽标） ──────────
+
+    [Fact]
+    public void Manager_DiscussionDispatch_GraphQlSinglePipe_KindDecidesTheDoor()
+    {
+        var add = MethodBody(CodeOf(ActionsSource), "async Task AddFromBoxAsync");
+        // 主查询按门分发：discussion 走 GraphQL 单管（discussions 没有 REST 端点——实测 404），
+        // 其余（issue/PR）照旧 issues 端点——kind 以 URL 入口为准的钉子不动。
+        Assert.Contains("issue.Kind == IssueBookmarkKind.Discussion", add);
+        Assert.Contains("GetDiscussionAsync", add);
+        Assert.Contains("GetIssueAsync", add);
+        // 分发在落库之前：GraphQL 的答案也递进 AddIssueBookmarkAsync（先问后落——GraphQL 不是免检通道；
+        // 六臂回执复用：NotFound/Ok/Unavailable 三态句子不因换门而换话）。
+        Assert.True(add.IndexOf("GetDiscussionAsync") < add.IndexOf("AddIssueBookmarkAsync"),
+            "discussion 也要先问 GitHub 再落库——先问后落的钉子不因 GraphQL 而松");
+    }
+
+    [Fact]
+    public void Manager_KindBadge_NonPrimaryFamiliesMarked_IssueStaysUnmarked()
+    {
+        var row = MethodBody(CodeOf(ActionsSource), "private static FrameworkElement BuildRow");
+        // kind 徽标（片321 起）：清单三族（issue/PR/讨论）视觉不可分的既有缺口诚实修——
+        // 非主族标出身，两颗徽标键逐颗点名（计数型判据抓不到「换名」＝台架规则 #164）。
+        Assert.Contains(Quoted("issue.kind.pr"), row);
+        Assert.Contains(Quoted("issue.kind.discussion"), row);
+        // 徽标只挂非主族：PR 与 Discussion 在判据里并列点名——issue 主族不标（主族默认，
+        // 同 GitHub 自家 UI 的简化形），⛔ 倒过来给 issue 也造一颗键。
+        Assert.Contains("IssueBookmarkKind.PullRequest || bookmark.Kind == IssueBookmarkKind.Discussion", row);
     }
 }

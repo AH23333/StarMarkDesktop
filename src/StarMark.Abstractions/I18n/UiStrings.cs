@@ -1259,6 +1259,12 @@ public static class UiStrings
         // PR 合并签（片319·P-317 第三刀）：pulls 端点 merged:true 的规范形——closed 的 PR
         // 「合并关的还是被拒关的」两种结局两句话，只念 closed 是半句真话。
         new Entry("issue.state.merged", "已合并", "merged", "マージ済み"),
+        // discussion 已解决签（片321·P-317 第五刀）：GraphQL isAnswered:true 的规范形——
+        // 已选定答案比 closed 更具体的结局（同 merged 优先先例）。
+        new Entry("issue.state.answered", "已解决", "answered", "回答済み"),
+        // kind 徽标（片321 起）：清单三族视觉不可分的诚实修——非主族标出身，issue 主族不标（主族默认）。
+        new Entry("issue.kind.pr", "PR", "PR", "PR"),
+        new Entry("issue.kind.discussion", "讨论", "Discussion", "ディスカッション"),
         new Entry("card.menu.sendTo", "发送到桌面 · 快捷启动", "Send to desktop · Quick launch", "デスクトップへ送る · クイック起動"),
         new Entry("card.menu.focus", "开始专注这一项", "Focus on this item", "この項目に集中する"),
         new Entry("card.tip.pinned", "已置顶", "Pinned", "ピン留め済み"),

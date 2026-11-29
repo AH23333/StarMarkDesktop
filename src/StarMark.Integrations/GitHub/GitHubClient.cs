@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -24,6 +25,15 @@ public sealed class GitHubClient : IDisposable
     private static readonly JsonSerializerOptions JsonOpts = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    };
+
+    /// <summary>GraphQL 回执的 JSON 口径（片321）：GraphQL 的字段是 camelCase（data/errors/repository/
+    /// discussion/title/isAnswered…）——REST 那套 snake_case 的 <see cref="JsonOpts"/> ⛔ 复用，
+    /// 请求体（query/variables）与回执共用这一套。</summary>
+    private static readonly JsonSerializerOptions GraphQlJsonOpts = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
     };
 
@@ -443,6 +453,80 @@ public sealed class GitHubClient : IDisposable
             : new PullMergeApiResult(IssueApiStatus.Unavailable, false);
     }
 
+    /// <summary>discussion 查询（片321·P-317 第五刀）：只取收藏卡要念的四根腿（title/closed/
+    /// isAnswered/author）——discussions 没有 REST 端点（实测 404・docs 无页），GraphQL-only。</summary>
+    private const string DiscussionQuery = @"query($owner: String!, $repo: String!, $number: Int!) {
+  repository(owner: $owner, name: $repo) {
+    discussion(number: $number) { title closed isAnswered author { login } }
+  }
+}";
+
+    /// <summary>
+    /// 单颗 discussion 的元数据查询：<c>POST /graphql</c>（片321·P-317 第五刀）——本客户端第一条
+    /// GraphQL 通道，只这一条查询。三态口径同 <see cref="GetIssueAsync"/>，但 GraphQL 的 404 语义
+    /// 住在 body 里：<b>HTTP 200</b>＋<c>errors[].type:"NOT_FOUND"</c>＋
+    /// <c>data.repository.discussion:null</c>（贴错编号/已删/仓库不可见/仓库不存在同 arm——
+    /// 与 REST 404 同一句话）。
+    /// <para>
+    /// <see cref="IssueApiResult.State"/> 存 GraphQL 事实的规范形：<c>isAnswered:true</c>→
+    /// <c>"answered"</c>（已选定答案比 closed 更具体的结局，同 merged 优先先例）・
+    /// <c>closed:true</c>→<c>"closed"</c>・<c>closed:false</c>→<c>"open"</c>。<c>isAnswered</c>
+    /// 可空——null＝还没答案＝<b>合法未知</b>（⛔ 当半截——它不是回执坏了，是这颗讨论还没人答上），
+    /// 照收 Ok；<c>closed</c> 在 schema 是 <c>Boolean!</c>，缺失＝半截回执→Unavailable。
+    /// </para>
+    /// <para>GraphQL 必须认证：未配 Token 不发请求（发出去也是 401）。owner/repo 过
+    /// <see cref="Trending.GitHubRepoId.Normalize"/>（安全边界同 <see cref="GetIssueAsync"/>）。
+    /// 坏 JSON/缺腿的半截一律 Unavailable，任何 HTTP 状态都不抛（网络层异常照常上抛，由调用方收编）。</para>
+    /// </summary>
+    public async Task<IssueApiResult> GetDiscussionAsync(IssueRef issue, CancellationToken ct)
+    {
+        var fullName = GitHubRepoId.Normalize($"{issue.Owner}/{issue.Repo}");
+        // 未配 Token／形状不对（owner/repo/number 是外部粘贴串）不认领、不发请求（自卫同 GetIssueAsync）。
+        if (!IsConfigured || fullName is null || issue.Number <= 0)
+            return new IssueApiResult(IssueApiStatus.Unavailable, null, null, null);
+        var slash = fullName.IndexOf('/');
+
+        var payload = JsonSerializer.Serialize(new
+        {
+            query = DiscussionQuery,
+            variables = new
+            {
+                owner = fullName[..slash],
+                repo = fullName[(slash + 1)..],
+                number = issue.Number,
+            },
+        }, GraphQlJsonOpts);
+        using var requestContent = new StringContent(payload, Encoding.UTF8, "application/json");
+        using var resp = await _http.PostAsync($"{ApiBase}/graphql", requestContent, ct);
+        if (!resp.IsSuccessStatusCode)
+            return new IssueApiResult(IssueApiStatus.Unavailable, null, null, null);
+
+        GitHubGraphQlEnvelopeApiModel? envelope;
+        try
+        {
+            envelope = await resp.Content.ReadFromJsonAsync<GitHubGraphQlEnvelopeApiModel>(GraphQlJsonOpts, ct);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // 坏 JSON 是半截回执的一种：不认领（⛔ 崩——收藏路上一颗坏回执不该掀翻调用方）。
+            return new IssueApiResult(IssueApiStatus.Unavailable, null, null, null);
+        }
+        var discussion = envelope?.Data?.Repository?.Discussion;
+        if (discussion is not null && !string.IsNullOrEmpty(discussion.Title) && discussion.Closed.HasValue)
+        {
+            // State 规范形：answered 优先，且只有 isAnswered 显式 true 才开（null＝还没答案＝合法未知）。
+            var state = discussion.IsAnswered == true ? "answered"
+                : discussion.Closed.Value ? "closed" : "open";
+            return new IssueApiResult(IssueApiStatus.Ok, discussion.Title, state, discussion.Author?.Login);
+        }
+        // discussion null：NOT_FOUND 证据在 errors 里（GraphQL 的 404 住在 body）＝合法答案；
+        // 没有证据的 null、或缺腿的半截（title/closed）＝这次说不清，不收藏。
+        var notFound = envelope?.Errors?.Any(e => e.Type == "NOT_FOUND") == true;
+        return notFound
+            ? new IssueApiResult(IssueApiStatus.NotFound, null, null, null)
+            : new IssueApiResult(IssueApiStatus.Unavailable, null, null, null);
+    }
+
     /// <summary>P1-4 把非成功响应分类为可操作的错误类型。</summary>
     private static GitHubApiException Classify(HttpResponseMessage resp)
     {
@@ -523,6 +607,51 @@ public sealed class GitHubIssueApiModel
 public sealed class GitHubPullApiModel
 {
     public bool? Merged { get; set; }
+}
+
+/// <summary>
+/// <c>POST /graphql</c> 的回执信封（片321·P-317 第五刀）：GraphQL 的 404 语义住在 body——
+/// <c>errors[].type:"NOT_FOUND"</c>＋<c>data.repository.discussion:null</c>（HTTP 仍是 200）。
+/// 字段 camelCase，走 <c>GitHubClient</c> 的 GraphQL 专用 JsonOpts（REST 那套 snake_case ⛔ 复用）。
+/// </summary>
+public sealed class GitHubGraphQlEnvelopeApiModel
+{
+    public GitHubGraphQlDataApiModel? Data { get; set; }
+    public List<GitHubGraphQlErrorApiModel>? Errors { get; set; }
+}
+
+/// <summary>GraphQL 回执 <c>data</c> 那格（片321）：只住 repository 一颗。</summary>
+public sealed class GitHubGraphQlDataApiModel
+{
+    public GitHubGraphQlRepoApiModel? Repository { get; set; }
+}
+
+/// <summary>GraphQL 回执 <c>data.repository</c> 那格（片321）：仓库不存在/不可见时是 null。</summary>
+public sealed class GitHubGraphQlRepoApiModel
+{
+    public GitHubGraphQlDiscussionApiModel? Discussion { get; set; }
+}
+
+/// <summary>GraphQL <c>errors</c> 数组的一行（片321）：只念 <c>type</c>（NOT_FOUND 证据）——
+/// message 是人话，程序判据不用它（文案出路在回执三态，不在这一层）。</summary>
+public sealed class GitHubGraphQlErrorApiModel
+{
+    public string? Type { get; set; }
+    public string? Message { get; set; }
+}
+
+/// <summary>
+/// GraphQL Discussion 的一行（片321·P-317 第五刀）：title/closed/isAnswered/author 四根腿。
+/// <c>IsAnswered</c> 可空——null＝还没答案＝<b>合法未知</b>（⛔ 当半截——与 GitHubPullApiModel.Merged
+/// 那颗「半截不认领」的 nullable 语义相反，各记各的）；<c>Closed</c> 在 schema 是 <c>Boolean!</c>，
+/// 模型仍按可空接——缺失＝半截回执→Unavailable。
+/// </summary>
+public sealed class GitHubGraphQlDiscussionApiModel
+{
+    public string Title { get; set; } = string.Empty;
+    public bool? Closed { get; set; }
+    public bool? IsAnswered { get; set; }
+    public GitHubUserApiModel? Author { get; set; }
 }
 
 /// <summary>
