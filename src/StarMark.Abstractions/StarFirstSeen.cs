@@ -1,5 +1,6 @@
 #nullable enable
 using System.Text.Json.Nodes;
+using StarMark.Abstractions.I18n;
 
 namespace StarMark.Abstractions;
 
@@ -64,5 +65,23 @@ public static class StarFirstSeen
         obj["FirstSeenStars"] = seenStars;
         obj["FirstSeenAt"] = seenAt;
         return obj.ToJsonString();
+    }
+
+    /// <summary>
+    /// 快照对比读数（片313·P-314 第六刀）：首见 vs 现值的涨跌一句话——④「star 时刻快照对比」信号的读出面。
+    /// <b>只有 Δ≠0 才有话</b>：Δ=0 时星数行本身就是全部事实（首见以来没动过），多一句反而是噪音
+    /// （「值得说」口径同活跃度小签只出僵尸/沉寂两档）。缺快照／缺现值＝没故事，回 null。
+    /// <para>句键 <c>card.tip.starsFirstSeen</c>（三语三槽：首见数／现数／带符号涨跌）。
+    /// ⚠ 念这句话 ⛔ 说「自收藏起」——锚的是 StarMark 首见，真话是「自首见起」（见
+    /// <see cref="Ensure"/> 的锚拍语义）。带符号涨跌在这里拼（<c>+/−</c>＋<see cref="NumberText.Grouped"/>）：
+    /// 符号不是语言，读数分组全应用只有一个口径。</para>
+    /// </summary>
+    public static LocMessage? DescribeDelta(long? firstSeenStars, long? currentStars)
+    {
+        if (firstSeenStars is not long first || currentStars is not long now || first == now) return null;
+        var delta = now - first;
+        var signed = (delta > 0 ? "+" : "-") + NumberText.Grouped(Math.Abs(delta));
+        return LocMessage.Of("card.tip.starsFirstSeen",
+            NumberText.Grouped(first), NumberText.Grouped(now), signed);
     }
 }

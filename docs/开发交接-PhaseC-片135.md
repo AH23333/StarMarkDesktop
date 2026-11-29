@@ -1628,3 +1628,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 落地：NEW src\StarMark.Abstractions\StarFirstSeen.cs（外科手术 JSON 范式同 EnsureLanguage）・ItemModel.cs（meta 两字段）・ItemRepository.cs（UpsertOne 预读 SELECT 加 extra_json 第 4 号位＋GitHubStar 卫条件注入）；测试 +12（StarFirstSeenTests NEW：纯函数 7＋接线源门 2〔全库 Ensure 调用点唯一＝ItemRepository.cs・GitHubSource.cs 禁现快照字段名〕；ItemRepositoryTests +3：真库首见锚一轮落二轮现值涨锚不动／缺 stars 缓落下轮补／非星行不碰）。
 - 验证：build 0 错误（两轮修：UpsertOne 编辑残留双闭括号＋测试缺 using Abstractions）・定向 56/56 一次过・docgates 26/26→全量 **7533/7533（新基线＝7521＋12）**・full_312.trx・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 315/315/7 VERDICT OK（P-314 仍开放）。⛔ push（一事一授权）。
 - 下一刀候选：快照对比读出面（锚已落库，剩首见 vs 现值的涨跌念法＝UI/文案刀，三语键＋I18nContract 豁免表照片310 路数）；画像过滤入口（直方图行点进清单；分型现算不落库＝SQL 过滤要么复刻阈值要么内存后滤，待议）；十强第七位⑯习惯统计（P-315 立项）排后。二十笔未推提交（前十九笔＋本片）待 push 授权。
+
+## 一百九十六、片313：P-314 第六刀——④「star 时刻快照对比」上屏：星数行 tooltip（DescribeDelta 判据与句子住快照主人・Δ≠0 才有话・活档指针复称 ItemCard.xaml 215→248）
+- 设计裁决（正本＝账本 P-314 第六刀块）：宿主＝星数行 tooltip（零视觉噪音，卡面不添行不添签）；Δ≠0 才有话（Δ=0 时星数行本身就是全部事实——「值得说」口径同小签只出僵尸/沉寂两档）；句子进表 card.tip.starsFirstSeen 三语三槽（zh「首见」≠ja「初見」→豁免表零改；念这句 ⛔ 说「自收藏起」，真话是「自首见起」）；判据与句子唯一出处＝StarFirstSeen.DescribeDelta（快照的主人自己说对比句，缺端回 null 不硬造半句，带符号涨跌主人侧拼）；VM 构造时解一次 extra_json（P-199 口径），表达式属性现取念当下语言。
+- 落地：StarFirstSeen.cs（DescribeDelta）・UiStrings.cs（新键）・ItemCardViewModel.cs（_firstSeenStars＋StarsFirstSeenTip）・ItemCard.xaml（星数行挂 tooltip）；StarFirstSeenTests +5（涨/跌/Δ=0 无话/缺端无话/大数分组）・RepoActivityUiGateTests 节 D NEW +3。
+- 验证：build 0 错误一次过・定向 152/152 一次过→全量首轮 1 红（LivingSourcePointer fallen 19→23＝ItemCard.xaml 加一行把账本四颗 215 指针顶上空行；身份正文实读在 248，号停在旧位早漂——门只抓空行的盲区）→按片10 追记口径四处复称 215→248→docgates 26/26→全量 **7541/7541（新基线＝7533＋8）**・full_313b.trx・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 315/315/7 VERDICT OK（P-314 仍开放）。✅ push 授权（「我全部授权」）。
+- 下一刀候选：画像过滤入口（直方图行点进清单；分型现算不落库＝SQL 过滤要么复刻阈值要么内存后滤，待议）；十强第七位⑯习惯统计（P-315 立项）排后；甲组四信号至此全落且④已上屏（last commit✓/最近 release✓/僵尸识别✓/快照对比✓）。

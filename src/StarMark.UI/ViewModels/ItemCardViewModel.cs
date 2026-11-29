@@ -21,6 +21,11 @@ public partial class ItemCardViewModel : ObservableObject
     // 就是每格都重解一遍 extra_json，历史页一次摆几百张（同 IsClipboardImageRow 的 remarks）。
     private readonly LocMessage? _subtitleMessage;
 
+    /// <summary>首见快照的星数（片313·P-314 第六刀）：构造时解一次 extra_json（TryRead 对非星行
+    /// 回 null→没有 tooltip，别的卡型零负担，口径同 Activity 那行）；<see cref="StarsFirstSeenTip"/>
+    /// 的判据与句子在 <see cref="StarFirstSeen.DescribeDelta"/>——⛔ 在这里第二份。</summary>
+    private readonly long? _firstSeenStars;
+
     public long Id => _item.Id;
 
     /// <summary>标题格。✅P-199（他裁 (A)）：新写的行不再把「图片」兜底冻进 <c>items.title</c>；
@@ -460,6 +465,12 @@ public partial class ItemCardViewModel : ObservableObject
     public bool HasStars => ItemCardPolicy.ShowsTimeAndStarsLines(IsTrendingRepo, IsRssCandidate) && StarsCount is long s && s > 0;
     public string StarsText => HasStars && StarsCount is long s ? $"★ {NumberText.Grouped(s)}" : string.Empty;
 
+    /// <summary>星数行的首见对比 tooltip（片313·P-314 第六刀）：<see cref="StarFirstSeen.DescribeDelta"/>
+    /// 判据的唯一消费者——Δ≠0 才有话（Δ=0 时星数行本身就是全部事实），缺快照/缺现值回 null＝不给。
+    /// 口径同 <see cref="ActivityBadgeText"/>：卡片住在绑定行里，念的是当下语言。</summary>
+    public string? StarsFirstSeenTip
+        => StarFirstSeen.DescribeDelta(_firstSeenStars, _item.StarsCount)?.Render();
+
     public Windows.UI.Color TagColor(string tag) => TagColorHelper.GetTagColor(tag);
 
     public ItemCardViewModel(Item item)
@@ -479,6 +490,8 @@ public partial class ItemCardViewModel : ObservableObject
         _subtitleMessage = ClipboardEntry.SubtitleMessageOf(item);
         // 活跃度画像：构造时现算一档（TryRead 对非 star 行回 null→Unknown，别的卡型零负担）。
         Activity = RepoActivityProfile.Classify(item, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        // 首见快照（片313·P-314 第六刀）：同一次构造里把锚读出来，绑定路径上不再解 extra_json。
+        _firstSeenStars = GitHubStarExtra.TryRead(item)?.FirstSeenStars;
     }
 
     public void SetHidden(bool value) => IsHidden = value;

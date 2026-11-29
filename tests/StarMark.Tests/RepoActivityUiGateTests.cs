@@ -16,6 +16,8 @@ namespace StarMark.Tests;
 /// 小签与健康度直方图念同一批词）＋健康行两颗（外壳＋「档名 数量」格）＋接线。</para>
 /// <para>节 C（片311）＝release 信号的数据通路：渲染 SELECT 第 20 号位七处齐带＋MapItem 防御式水合＋
 /// 直方图与卡同一输入（<c>Item.LatestReleaseAt</c> 交分型器第 5 参——两处不分家）。</para>
+/// <para>节 D（片313）＝快照对比读出面：星数行 tooltip 的句键在表＋判据与句子住快照主人
+/// （<c>StarFirstSeen.DescribeDelta</c>）＋卡面接线（构造时解一次 extra_json）。</para>
 /// <para>⚠ 分档的<b>身份级</b>断言（哪一档是僵尸/沉寂、未来锚护栏、直方图排布）由
 /// <c>RepoActivityProfileTests</c> 与 <c>InsightsServiceTests</c> 在真路径上钉；本档钉词表与接线这一侧。</para>
 /// </summary>
@@ -178,5 +180,46 @@ public sealed class RepoActivityUiGateTests
         // 直方图把信号交给分型器（第 5 参）——卡与直方图同一输入，不分家
         var insights = CodeOf(InsightsSource);
         Assert.Contains("item.LatestReleaseAt", insights);
+    }
+
+    // ────────── 节 D（片313）：快照对比读出面（星数行 tooltip） ──────────
+
+    /// <summary>节 D：快照对比那一句（逐颗点名——计数型判据抓不到「换名」＝台架规则 #164）。</summary>
+    private static readonly string[] StarsFirstSeenTipKeys =
+    [
+        "card.tip.starsFirstSeen",
+    ];
+
+    [Fact]
+    public void StarsFirstSeenTip_KeyInTheTableInThreeLanguages()
+        => AssertThreeLanguages(StarsFirstSeenTipKeys);
+
+    [Fact]
+    public void StarsFirstSeenTip_SentenceAndVerdictLiveInTheSnapshotOwner()
+    {
+        // 判据与句子的唯一出处＝StarFirstSeen.DescribeDelta（快照的主人自己说对比句）：
+        // 卡里抄一份「Δ 算不算值得说」或「涨跌怎么拼」就是两个会各自改坏的口径。
+        var owner = Code(ReadRepoFile("src/StarMark.Abstractions/StarFirstSeen.cs"));
+        foreach (var key in StarsFirstSeenTipKeys)
+            Assert.Contains(Quoted(key), owner);
+        // 带符号涨跌在这里拼：符号不是语言，读数分组全应用只有一个口径
+        Assert.Contains("NumberText.Grouped", owner);
+    }
+
+    [Fact]
+    public void StarsFirstSeenTip_WiredThroughTheCard_ExtraJsonParsedOnce()
+    {
+        var vm = CodeOf(CardVm);
+        // VM 只消费：构造时解一次 extra_json（绑定路径上反复反序列化是 P-199 那颗病），句子经 DescribeDelta
+        Assert.Contains("StarFirstSeen.DescribeDelta(", vm);
+        Assert.Contains("_firstSeenStars", vm);
+        var xaml = ReadRepoFile(CardXaml);
+        // 星数行那颗 tooltip 绑上；键与屏幕字 ⛔ 散进 XAML（全从绑定来）
+        Assert.Contains("ViewModel.StarsFirstSeenTip", xaml);
+        foreach (var key in StarsFirstSeenTipKeys)
+            Assert.DoesNotContain(key, xaml);
+        // 本刀只添 tooltip：星数行既有的字与可见性两颗绑定还在
+        Assert.Contains("ViewModel.StarsText", xaml);
+        Assert.Contains("ViewModel.HasStars", xaml);
     }
 }

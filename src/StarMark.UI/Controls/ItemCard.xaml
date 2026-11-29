@@ -204,6 +204,7 @@
             <!-- Stars 数 -->
             <TextBlock Text="{x:Bind ViewModel.StarsText, Mode=OneWay}" FontSize="11"
                        Style="{StaticResource MutedText}" Margin="0,4,0,0"
+                       ToolTipService.ToolTip="{x:Bind ViewModel.StarsFirstSeenTip, Mode=OneWay}"
                        Visibility="{x:Bind ViewModel.HasStars, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
 
             <!-- 笔记行 -->

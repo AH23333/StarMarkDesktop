@@ -113,4 +113,52 @@ public sealed class StarFirstSeenTests
         Assert.DoesNotContain("FirstSeenStars", mapper);
         Assert.DoesNotContain("FirstSeenAt", mapper);
     }
+
+    // ────────── 片313·P-314 第六刀：快照对比读数（DescribeDelta＝判据与句子的唯一出处） ──────────
+
+    [Fact]
+    public void DescribeDelta_Risen_SaysPlusAndBothEnds()
+    {
+        // 涨了才有故事：首见 100 → 现在 234，念「+134」并两端都给（tooltip 要自含）
+        var msg = StarFirstSeen.DescribeDelta(100, 234);
+        Assert.NotNull(msg);
+        var text = msg!.Render();
+        Assert.Contains("100", text);
+        Assert.Contains("234", text);
+        Assert.Contains("+134", text);
+    }
+
+    [Fact]
+    public void DescribeDelta_Fallen_SaysMinus()
+    {
+        var text = StarFirstSeen.DescribeDelta(100, 90)!.Render();
+        Assert.Contains("-10", text);
+        Assert.DoesNotContain("+", text);
+    }
+
+    [Fact]
+    public void DescribeDelta_Unchanged_HasNothingToSay()
+    {
+        // Δ=0＝星数行本身就是全部事实（首见以来没动过），多一句反而是噪音
+        Assert.Null(StarFirstSeen.DescribeDelta(100, 100));
+    }
+
+    [Fact]
+    public void DescribeDelta_MissingEitherEnd_Silent()
+    {
+        // 缺快照（没锚/回填前）或缺现值（payload 没给）＝没故事，⛔ 硬造半句
+        Assert.Null(StarFirstSeen.DescribeDelta(null, 5));
+        Assert.Null(StarFirstSeen.DescribeDelta(5, null));
+        Assert.Null(StarFirstSeen.DescribeDelta(null, null));
+    }
+
+    [Fact]
+    public void DescribeDelta_LargeNumbers_Grouped()
+    {
+        // 读数分组全应用只有一个口径（NumberText.Grouped）：tooltip 与星数行同一把尺
+        var text = StarFirstSeen.DescribeDelta(1_000_000, 2_001_234)!.Render();
+        Assert.Contains("1,000,000", text);
+        Assert.Contains("2,001,234", text);
+        Assert.Contains("+1,001,234", text);
+    }
 }
