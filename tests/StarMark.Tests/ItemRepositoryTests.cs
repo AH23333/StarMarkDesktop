@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Xunit;
@@ -1011,5 +1012,84 @@ public sealed class ItemRepositoryTests : IDisposable
         // 三态全落 null＝无信号：分型器缺证据不救（「查过且没有」与「还没查」都归无信号，后者下轮巡检自补）
         Assert.All(all, i => Assert.Null(i.LatestReleaseAt));
         Assert.Equal(3, all.Count);
+    }
+
+    // ────────── 片312·P-314 第五刀：star 首见快照落库（④「star 时刻快照对比」信号的存储刀） ──────────
+    // 锚＝StarMark 首见那拍的 stargazers 数（真实 star 时刻的历史 GitHub 不给）；写一次永不改
+    // （冲突臂整写 extra_json 时由 StarFirstSeen.Ensure 带过，语义同 synced_at 不刷 P-34B）。
+    // 纯函数台架与接线源门在 StarFirstSeenTests；这里钉真库 upsert 的三轮形状（首见/重拉/回填）。
+
+    [Fact]
+    public async Task FirstSeenSnapshot_AnchorsOnceAndCarriesThroughResync()
+    {
+        var repo = new ItemRepository(_factory);
+        var star = new Item
+        {
+            Type = ItemType.GitHubStar, Source = ItemSources.GitHub, SourceId = "repo-777",
+            Title = "octocat/Spoon-Knife", Uri = "https://github.com/octocat/Spoon-Knife",
+            StarsCount = 100,
+        };
+        await repo.UpsertAsync(new[] { star }, CancellationToken.None);
+
+        // 首见：锚＝入库那拍的 stars，数与拍成对落下
+        var first = GitHubStarExtra.TryRead(await repo.GetByIdAsync(star.Id, CancellationToken.None));
+        Assert.NotNull(first);
+        Assert.Equal(100, first!.FirstSeenStars);
+        Assert.NotNull(first.FirstSeenAt);
+
+        // 第二轮全量重拉：现值涨到 150，锚不动——冲突臂整写 extra_json 也带过，快照永不改
+        star.StarsCount = 150;
+        await repo.UpsertAsync(new[] { star }, CancellationToken.None);
+        var second = await repo.GetByIdAsync(star.Id, CancellationToken.None);
+        Assert.NotNull(second);
+        Assert.Equal(150, second!.StarsCount);
+        var secondMeta = GitHubStarExtra.TryRead(second);
+        Assert.NotNull(secondMeta);
+        Assert.Equal(100, secondMeta!.FirstSeenStars);
+        Assert.Equal(first.FirstSeenAt, secondMeta.FirstSeenAt);
+    }
+
+    [Fact]
+    public async Task FirstSeenSnapshot_MissingStarsDefersThenBackfillsOnLaterRound()
+    {
+        var repo = new ItemRepository(_factory);
+        var star = new Item
+        {
+            Type = ItemType.GitHubStar, Source = ItemSources.GitHub, SourceId = "repo-888",
+            Title = "octocat/Hello-World", Uri = "https://github.com/octocat/Hello-World",
+            ExtraJson = JsonSerializer.Serialize(new GitHubStarMeta
+            {
+                FullName = "octocat/Hello-World",
+                Url = "https://github.com/octocat/Hello-World",
+            }),
+            StarsCount = null,   // payload 这轮没给 stars：本轮不落锚，下轮再试
+        };
+        await repo.UpsertAsync(new[] { star }, CancellationToken.None);
+        var first = GitHubStarExtra.TryRead(await repo.GetByIdAsync(star.Id, CancellationToken.None));
+        Assert.NotNull(first);
+        Assert.Null(first!.FirstSeenStars);
+
+        star.StarsCount = 120;   // 下轮拿到了：这时才补锚（锚拍＝补锚那拍）
+        await repo.UpsertAsync(new[] { star }, CancellationToken.None);
+        var second = GitHubStarExtra.TryRead(await repo.GetByIdAsync(star.Id, CancellationToken.None));
+        Assert.NotNull(second);
+        Assert.Equal(120, second!.FirstSeenStars);
+        Assert.NotNull(second.FirstSeenAt);
+    }
+
+    [Fact]
+    public async Task FirstSeenSnapshot_NonStarRowsUntouched()
+    {
+        var repo = new ItemRepository(_factory);
+        var bookmark = new Item
+        {
+            Type = ItemType.Bookmark, Source = "test", SourceId = "b-firstseen",
+            Title = "plain bookmark", Uri = "https://example.com/fs",
+            StarsCount = 42,   // 非 star 行哪怕带 stars 列值：快照只归 GitHubStar 行
+        };
+        await repo.UpsertAsync(new[] { bookmark }, CancellationToken.None);
+        var back = await repo.GetByIdAsync(bookmark.Id, CancellationToken.None);
+        Assert.NotNull(back);
+        Assert.DoesNotContain("FirstSeenStars", back!.ExtraJson ?? string.Empty);
     }
 }

@@ -75,13 +75,15 @@ public sealed partial class ItemRepository : IItemRepository
 
         // 用户状态（hidden / pinned / notes）是本地编辑，源侧同步不应覆盖。
         // 先读旧值合并进 item：既保住状态，又让 search_text 计算包含用户笔记。
+        string? oldExtraJson = null;
         using (var existing = conn.CreateCommand())
         {
             existing.CommandText = @"
                 SELECT hidden, notes, pinned,
                        COALESCE((SELECT GROUP_CONCAT(t.name, char(31))
                                  FROM item_tags it JOIN tags t ON t.id = it.tag_id
-                                 WHERE it.item_id = items.id), '')
+                                 WHERE it.item_id = items.id), ''),
+                       extra_json
                 FROM items
                 WHERE source = @src AND source_id = @sid LIMIT 1;";
             existing.Parameters.AddWithValue("@src", item.Source);
@@ -92,6 +94,7 @@ public sealed partial class ItemRepository : IItemRepository
                 item.Hidden = reader.GetInt64(0) != 0;
                 item.Notes = reader.IsDBNull(1) ? null : reader.GetString(1);
                 item.Pinned = !reader.IsDBNull(2) && reader.GetInt64(2) != 0;
+                oldExtraJson = reader.IsDBNull(4) ? null : reader.GetString(4);
                 // D4：同步不应把用户已加的标签从索引里冲掉——内存未带标签时用库中既有标签兜底，
                 // 否则 AddTagAsync 刚重建好的 search_text 会在下一次 re-sync 被空 Tags 覆盖。
                 if (item.Tags.Count == 0 && !reader.IsDBNull(3))
@@ -116,6 +119,15 @@ public sealed partial class ItemRepository : IItemRepository
         // 语言识别（受 DeskBox 启发）：GitHub 主语言已标注直接归一；书签/网页按 TLD/CJK 推断，
         // 统一以 extra_json.Language 落盘，供主界面语言下拉过滤。
         item.ExtraJson = LanguageDetector.EnsureLanguage(item.ExtraJson, item.Uri, item.Title, item.Description);
+
+        // 首见快照（片312·P-314 第五刀）：GitHubStar 行把首见那拍的 stars 数锚进 extra_json，之后每轮
+        // 冲突臂整写都由 StarFirstSeen.Ensure 原样带过——写一次永不改，语义同 synced_at 不刷（P-34B）。
+        // 映射层 ⛔ 落快照（它不知道旧行里有没有锚）；老行回填＝本功能上线后首轮拿到 stars 的那拍。
+        if (item.Type == ItemType.GitHubStar)
+        {
+            item.ExtraJson = StarFirstSeen.Ensure(item.ExtraJson, oldExtraJson, item.StarsCount,
+                DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+        }
 
         // UPSERT（基于 source+source_id 唯一索引）；UPDATE 集不包含 hidden/pinned/notes，
         // 也不含 synced_at（P-34B）：synced_at＝入库时刻（首见），conflict 臂若照旧刷 excluded.synced_at，

@@ -172,6 +172,21 @@ public sealed class GitHubStarMeta
     /// 与「刚刚还活着」是两回事，画像按数据不足走 Unknown 档，不假装新鲜）。
     /// </summary>
     public long? PushedAt { get; set; }
+
+    /// <summary>
+    /// StarMark 首见那拍的 stargazers 数（片312·P-314 第五刀落库）——④「star 时刻快照对比」信号的锚点。
+    /// <para>
+    /// 真实 star 时刻的历史 GitHub 不给（列表 API 只有当前值），锚的是<b>本工具的首见</b>：
+    /// 新行＝入库那拍；存量老行＝本功能上线后首轮拿到 stars 的那拍（回填）。念这颗读数时
+    /// ⛔ 说「自收藏起」——真话是「自首见起」。<b>写一次永不改</b>：唯一写入者＝同步 upsert
+    /// （<see cref="StarFirstSeen.Ensure"/>，冲突臂整写 extra_json 时原样带过），语义同
+    /// synced_at conflict 臂不刷（P-34B）。payload 没给 stars 的那一轮不落，下轮再试。
+    /// </para>
+    /// </summary>
+    public long? FirstSeenStars { get; set; }
+
+    /// <summary>首见快照的锚拍（Unix 秒）。与 <see cref="FirstSeenStars"/> 同拍成对写入；区分「快照取自入库拍」与「取自老行回填拍」。</summary>
+    public long? FirstSeenAt { get; set; }
 }
 
 /// <summary>书签来源元信息。对应原扩展 <c>BookmarkMeta</c>。</summary>
