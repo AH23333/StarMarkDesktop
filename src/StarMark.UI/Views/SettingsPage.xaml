@@ -1549,6 +1549,48 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- ⑯ Star 习惯（片316·P-315 第二刀）：什么时候 star 的（GitHub 真 star 时间的
+                             月度曲线——与上面「近 14 天新增」的入库锚两回事）＋高频话题＋缺口诚实句。
+                             数据＝LoadHealthAsync 那一次拉取顺带聚合（HabitService 纯函数，与健康报告
+                             同一份 items）；XAML 零屏幕字，句子全从表/绑定来；语言分布不在这卡
+                             （唯一出处仍是统计列那行「语言 Top」）。 -->
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel Spacing="10">
+                                <TextBlock i18n:LocText.Key="settings.habit.title" Style="{StaticResource SettingTitle}"/>
+                                <TextBlock i18n:LocText.Key="settings.habit.note" Style="{StaticResource SettingRowText}" TextWrapping="Wrap"/>
+
+                                <!-- 月度曲线：引擎已零值补齐（哪个月没 star 本身就是读数），行全部照录；
+                                     条宽按最大值归一（进 UI 前定型），零宽也是一行。 -->
+                                <TextBlock i18n:LocText.Key="habit.monthly" Style="{StaticResource MutedText}" FontSize="12"/>
+                                <TextBlock i18n:LocText.Key="health.stat.none" Style="{StaticResource MutedText}" FontSize="12"
+                                           Visibility="{x:Bind ViewModel.HasNoHabitMonthBars, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                                <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                              Visibility="{x:Bind ViewModel.HasHabitMonthBars, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                    <ItemsControl ItemsSource="{x:Bind ViewModel.HabitMonthBars, Mode=OneWay}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="viewModels:HabitMonthBar">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <TextBlock Text="{x:Bind MonthLabel}" Width="52" FontSize="11"
+                                                               Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                                                    <Rectangle Width="{x:Bind Width}" Height="8"
+                                                               Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                                                               RadiusX="2" RadiusY="2" VerticalAlignment="Center"/>
+                                                    <TextBlock Text="{x:Bind CountLabel}" FontSize="11"
+                                                               Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+
+                                <!-- 话题线（Top 10：全量在引擎，这一层念前 10）＋缺口诚实句（有缺口才占位）。 -->
+                                <TextBlock Text="{x:Bind ViewModel.HabitTopicLine, Mode=OneWay}" Style="{StaticResource SettingRowText}" TextWrapping="Wrap"/>
+                                <TextBlock Text="{x:Bind ViewModel.HabitNoTimeLine, Mode=OneWay}" Style="{StaticResource MutedText}"
+                                           FontSize="12" TextWrapping="Wrap"
+                                           Visibility="{x:Bind ViewModel.HasHabitNoTime, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                        </Border>
+
                         <Border Style="{StaticResource Card}">
                             <StackPanel Spacing="8">
                                 <TextBlock i18n:LocText.Key="settings.health.diagnosticsTitle" Style="{StaticResource SettingTitle}"/>

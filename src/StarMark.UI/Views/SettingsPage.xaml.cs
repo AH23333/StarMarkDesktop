@@ -363,6 +363,10 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
         // 换语言只重念那几行，⛔ 在这里重新采集（那一趟含整表读），也⛔ 顺手把分数与趋势柱重建一遍（P-184）。
         Locale.Changed -= ViewModel.PaintHealthReadouts;
         Locale.Changed += ViewModel.PaintHealthReadouts;
+        // 「Star 习惯」卡那两条（话题线＋缺口句）同样念的是"进页时算回来的事实"（键＋实参）：
+        // 同一颗成对块（⛔ 为它再开新主人），重念⛔ 重建曲线行（行不随语言变，坑表 #386 同口径）。
+        Locale.Changed -= ViewModel.PaintHabitReadouts;
+        Locale.Changed += ViewModel.PaintHabitReadouts;
         // 「上一次同步」那一行（GitHub 卡）：换语言回同一颗汇总重贴，另外还挂"每一发跑完"那颗事件（机制 (C)·第五位宿主，P-212 走 B 的后半）。
         Locale.Changed -= RepasteSyncStatus;
         Locale.Changed += RepasteSyncStatus;
@@ -393,6 +397,7 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
         Locale.Changed -= RepasteAiDashboardRows;       // 同上：仪表盘那卡的趋势条与明细行一起摘（P-294）
         Locale.Changed -= RepasteBackupRows;            // 同上：备份那一列的三颗显示属性也一起摘
         Locale.Changed -= ViewModel.PaintHealthReadouts; // 同上：健康那一栏那几行的重贴手臂一起摘
+        Locale.Changed -= ViewModel.PaintHabitReadouts;  // 同上：Star 习惯卡那两条的重贴手臂一起摘
         Locale.Changed -= RepasteSyncStatus;            // 同上：GitHub 卡那行「上一次同步」的重贴手臂一起摘
         Locale.Changed -= BuildLayoutRows;              // 同上：布局那一列的行名重算手臂一起摘（这颗页会被反复导航）
         UnsubscribeSyncStatus();                        // 同上：那颗 SyncCompleted 事件也成对摘（这颗服务是单例，挂着就是每进一次页多一份）

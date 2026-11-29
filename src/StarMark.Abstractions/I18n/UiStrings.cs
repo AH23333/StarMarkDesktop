@@ -1508,6 +1508,15 @@ public static class UiStrings
         // zh 念「提交」照卡小签同款（card.tip.activity* 的用词）；「最后提交」的日期是 yyyy-MM-dd（DateTimeText.Day）。
         new Entry("health.activity.listTitle", "{0}的仓库（{1}）", "Repositories: {0} ({1})", "{0}のリポジトリ（{1}）"),
         new Entry("health.activity.rowMeta", "★ {0} · 最后提交 {1}", "★ {0} · last push {1}", "★ {0} · 最終 push {1}"),
+        // ⑯ Star 习惯卡（片316·P-315 第二刀）：月度曲线按 GitHub 真 star 时间（StarredAt——与
+        // 「近 14 天新增」的入库锚两回事）；话题线念前 10（全量频次表在引擎，不截断是第一刀的裁决）；
+        // 缺口句有缺口才念（0 缺口＝没有值得说的事，同「Δ≠0 才有话」的口径）。
+        // 英文列 label 形避开 RssPlural 的 Tight 禁形（数量 ⛔ 紧跟复数名词，P-217）。
+        new Entry("settings.habit.title", "Star 习惯", "Star habits", "Star の習慣"),
+        new Entry("settings.habit.note", "按 GitHub 上的真实 star 时间统计（与入库时间两回事）。", "Based on the real star times on GitHub — not when items entered this library.", "GitHub 上の実際の star 時刻に基づく（ライブラリに入った時刻とは別物）。"),
+        new Entry("habit.monthly", "月度 star 曲线", "Monthly star curve", "月別 star 曲線"),
+        new Entry("habit.topics", "高频话题：{0}", "Top topics: {0}", "頻出トピック：{0}"),
+        new Entry("habit.noTime", "{0} 颗没有 star 时间，未计入曲线", "Stars without a star time: {0} (not in the curve)", "star 時刻なし：{0} 件（曲線には入れない）"),
         new Entry("health.stat.none", "（无）", "(none)", "（なし）"),
         // 健康页扣分文字整链（批次 WI-33，组合句一族的下半）：因子名/明细/外壳/档位/摘要全进表——
         // Core 从此交 LocMessage（键＋实参），界面在重算那一刻渲染；"英文骨架夹中文肉"在这页没有落脚处。

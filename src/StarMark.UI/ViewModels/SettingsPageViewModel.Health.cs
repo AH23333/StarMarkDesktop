@@ -91,14 +91,18 @@ public partial class SettingsPageViewModel
             // 整表读 + 全量健康度聚合都是同步跑完的（Microsoft.Data.Sqlite 无真异步 I/O），
             // 而这里是"进设置页"的直接 await 目标 ⇒ 不 offload 就是一次点设置页冻结整窗。
             // await 不加 ConfigureAwait(false)：Task.Run 之后仍回到 UI 线程刷 HealthReport/视图。
-            var report = await Task.Run(async () =>
+            // ⑯ 习惯报告（片316·P-315 第二刀）与健康报告同一段里同一份 items 聚合
+            // （HabitService 纯函数——零多付一遍整表读），两份报告同一只钟（都在这一段拍「现在」）。
+            var (report, habit) = await Task.Run(async () =>
             {
                 var items = await _repository.GetAllAsync(
                     new BrowseFilter { IncludeHidden = false, Limit = int.MaxValue }, CancellationToken.None);
-                return InsightsService.BuildHealthReport(items);
+                return (InsightsService.BuildHealthReport(items),
+                    HabitService.BuildHabitReport(items));
             });
             HealthReport = report;
             RefreshHealthView();
+            RefreshHabitView(habit);
         }
         catch (Exception ex)
         {

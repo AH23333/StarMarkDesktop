@@ -1648,3 +1648,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 错误（一轮修：is 常量模式不认 ToUnixTimeSeconds 计算形〔CS9135〕改普通比较）・定向 13/13（两轮修测试期望：钟差例任何时区与 normal 例同落一桶 Count=2 非 1・源门数 TryRead 须先剥整行注释——注释里提设计、代码里落实现）→全量 **7560/7560（新基线＝7547＋13）**・full_315.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 316/316/7 VERDICT OK（P-315 新立）。✅ push 授权（「我全部授权」）。
 - 下一刀候选：⑯ 界面刀——语言分布（直接读健康报告那份）＋topic 词云＋月度曲线面板（宿主与词形待议）；㉘issue 收藏・⑮体检・㉔规则引擎排后。
 
+## 一百九十九、片316：P-315 第二刀——⑯ 习惯统计界面出面：健康页「Star 习惯」卡（月度曲线按真 star 时间·话题前 10·缺口诚实句·一次拉取两份报告·P-315 收口）
+- 设计裁决（正本＝账本 P-315 第二刀块）：宿主＝健康页新卡（评分卡与诊断卡之间）——与「近 14 天新增」的入库趋势同页不同卡（曲线按 GitHub 真 star 时间，与入库锚〔P-34B〕两回事，混一张卡两种「时间线」互相冒充）；语言分布 ⛔ 不在这卡（唯一界面出处仍是统计列那行——LanguageTop 的家在健康报告）。一次拉取两份报告：LoadHealthAsync 那一段聚合里同一份 items 顺带跑 HabitService（零多付一遍整表读），两份报告同一只钟。月度曲线：引擎零值补齐过的月格全部照录（零格也是读数，⛔ 界面再筛——筛了谎报密度），行式「yyyy-MM ▬ 计数」（条宽按最大值归一、与趋势柱同款进 UI 前定型，ScrollViewer 兜长跨度）。话题线念前 10（全量在引擎，Top N 这一层切；「 · 」语言中性分隔同 LanguageTop 口径 ⛔ 第三颗分隔符键）。缺口诚实句：StarsWithoutTime＞0 才占位（0 缺口＝没有值得说的事，同「Δ≠0 才有话」口径）。换语言节拍：行与条宽不随语言变（一次成型）；话题线＋缺口句存「键＋实参」推迟到 Paint 那一拍；订阅与摘掉成对挂设置页那颗成对块。
+- 落地：NEW `SettingsPageViewModel.Habit.cs`（习惯一族显示属性＋事实槽＋RefreshHabitView／PaintHabitReadouts＋HabitMonthBar）・`SettingsPageViewModel.Health.cs`（LoadHealthAsync 一段聚合两份报告）・`UiStrings.cs`（五键三语，noTime 英文列 label 形避 RssPlural Tight 禁形）・`SettingsPage.xaml`（新卡：LocText 三静态键＋六颗绑定，XAML 零屏幕字，空态复用 health.stat.none）・`SettingsPage.xaml.cs`（订阅成对）；LocaleSubscriptionPairGate 分母 58|25|33|17→61|26|35|17（挂 +1／摘 +2 ⛔ 新开一档）・ThemeAccentWordGate 证人 4→5（曲线条与趋势柱同族）；NEW `HabitUiGateTests.cs`（7 例）。
+- 验证：build 0 错误（一次过）・定向 169/169（一轮修：语言分布那例剥 /// 漏 // 整行注释——LanguageTop 在行注释里被数着）→全量首轮 2 红（LocaleSubscriptionPair 分母＋ThemeAccentWord 证人——新订阅对/新画笔引用的合法推进）→两门改期望留史→定向 32/32→全量 **7566/7566（新基线＝7560＋6）**・full_316b.trx・docgates 26/26・census 只 A 0 颗・只 B 0 颗（fallen 19 持平）・计数器 316/316/7 VERDICT OK（P-315 收口✅）。✅ push 授权（「我全部授权」）。
+- 下一刀候选：十强下一位㉘issue 收藏（P-317 立项候选，合流与否待议）；⑮体检・㉔规则引擎排后。
+
