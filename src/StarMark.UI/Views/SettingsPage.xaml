@@ -1008,18 +1008,26 @@
 
                         <!-- Star 卫生体检（片324·P-319 第二刀：读出面）：fork/上游两腿随同步落库
                              （片323 第一刀），这一卡现算「fork 归并候选」的对数——
-                             「star 了 fork 又 star 上游」都在册才算。只报数不处置：
-                             归并（留哪颗/怎么并）是后续刀与用户的裁决，这一卡没有按钮。
-                             数失败复用巡检卡那句（同一语义）。
+                             「star 了 fork 又 star 上游」都在册才算。
+                             片327·第五刀起接处置入口（用户拍板「报告＋一键清理・每对人工选」）：
+                             那颗按钮弹 CenteredDialog 把候选对一次全呈上，每对勾留哪颗、一次提交，
+                             没选中的那颗从 GitHub 取消 star；⛔ 一键全清。本地行不动（巡检闭环收尾），
+                             会话内过滤垫窗口期（VM 那一侧）。数失败复用巡检卡那句（同一语义）。
                              重叠提示那几行（片326·第四刀：界面出面）：同批行顺手聚的功能重叠簇，
                              每簇一行（多行折在一颗状态位里，换行是布局不是语言）；
                              滤噪/定序住 VM 那一侧，没有簇就不显示。 -->
                         <Border Style="{StaticResource Card}">
                             <StackPanel Spacing="8">
                                 <TextBlock i18n:LocText.Key="settings.extend.starHygieneTitle" Style="{StaticResource SettingTitle}"/>
-                                <TextBlock x:Name="StarHygieneStatusText"
-                                           Style="{StaticResource SettingRowText}" TextWrapping="Wrap"
-                                           Visibility="{x:Bind ViewModel.HasStarHygieneNotice, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBlock Grid.Column="0" x:Name="StarHygieneStatusText"
+                                               Style="{StaticResource SettingRowText}" TextWrapping="Wrap"
+                                               Visibility="{x:Bind ViewModel.HasStarHygieneNotice, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Grid.Column="1" i18n:LocText.Key="settings.extend.mergeCleanOpen" VerticalAlignment="Center"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Command="{x:Bind ViewModel.CleanStarMergesCommand}"
+                                            Visibility="{x:Bind ViewModel.HasMergePairs, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                                </Grid>
                                 <TextBlock x:Name="StarOverlapStatusText"
                                            Style="{StaticResource SettingRowText}" TextWrapping="Wrap"
                                            Visibility="{x:Bind ViewModel.HasStarOverlapNotice, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>

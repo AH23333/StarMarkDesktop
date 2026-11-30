@@ -699,6 +699,20 @@ public static class UiStrings
         new Entry("settings.extend.starOverlapLanguage", "同语言堆积：{0} 颗 star 都是 {1}。",
             "Language pile-up: {0} star(s) all written in {1}.",
             "言語偏り：{0} 件のスターはいずれも {1} 製です。"),
+        // 重复清理那一弹（片327·P-319 第五刀：报告＋一键清理・每对人工选——用户拍板「一次列表全呈上」）：
+        // 候选对一屏呈上、每对勾留哪颗、一次提交；⛔ 一键全清。执行＝把没选中的那颗从 GitHub 取消 star。
+        new Entry("settings.extend.mergeCleanOpen", "查看并清理重复…", "Review & clean duplicates…", "重複を確認して整理…"),
+        new Entry("settings.extend.mergeCleanTitle", "清理重复 star", "Clean up duplicate stars", "重複 star の整理"),
+        new Entry("settings.extend.mergeCleanBody", "每对勾选要留下的那颗；没选中的那颗会从你的 GitHub 取消 star。保持「跳过」的对不动。",
+            "For each pair, tick the one to keep; the other gets unstarred on your GitHub. Pairs left on skip stay untouched.",
+            "各組で残す方を選んでください。選ばれなかった方は GitHub でスター解除されます。スキップのままの組は何も動きません。"),
+        new Entry("settings.extend.mergeKeepFork", "留 fork：{0}", "Keep fork: {0}", "fork を残す：{0}"),
+        new Entry("settings.extend.mergeKeepUpstream", "留上游：{0}", "Keep upstream: {0}", "上流を残す：{0}"),
+        new Entry("settings.extend.mergeSkip", "跳过这对", "Skip this pair", "この組はスキップ"),
+        new Entry("settings.extend.mergeCleanGo", "清理选中的", "Clean the picked ones", "選んだ組を整理"),
+        new Entry("settings.extend.mergeCleanDone", "已从 GitHub 取消 star {0} 颗；{1} 颗失败；{2} 对保持不动。已取消的 star 要等下次同步才从本地清单消失——若在那之前重启，它们可能重新出现在报告里，再点一次即可。",
+            "Unstarred {0} star(s) on GitHub; {1} failed; {2} pair(s) left untouched. Unstarred items leave the local list at the next sync — if you restart before that, they may reappear in the report; just run this again.",
+            "GitHub で {0} 件のスターを解除しました。{1} 件失敗。{2} 組はそのままです。解除された star は次回の同期でローカル一覧から消えます。同期前に再起動すると報告に再び現れることがありますが、もう一度実行するだけです。"),
         // GitHub Star 自动标签那一卡（片301·P-311 第二刀）：④自动标签的本地启发式总开关。
         // 说明行按片298 巡检卡先例<b>刻意没有</b>（P-311 第二刀裁决）：标题＋开关已表意，
         // 整族 700 字预算不为新增留余量；「手动不碰／删过不回」两问各有出处——

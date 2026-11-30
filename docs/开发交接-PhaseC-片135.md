@@ -1721,3 +1721,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0/0；定向 52/52→全量首轮 2 红（各有来历）→改口后全量 **7665/7665 一次过（新基线＝7664＋1）**・full_326b.trx；docgates 26/26；census 只 A 0 只 B 0（fallen 19 复原）；计数器 319/319/8 VERDICT OK。
 - 下一刀候选：P-319 归并处置面（须用户裁决归并语义：留哪颗/unstar 还是本地删）或重复清理一键报告（先澄清范围：纯报告还是带一键动作）；㉔规则引擎排后；P-318 等用户拍宿主。
 
+## 二百一十、片327：⑮ star 卫生体检·第五刀——重复清理报告＋一键清理（用户拍板三裁：报告＋一键清理・一次列表全呈上・每对人工选）
+- 设计裁决（正本＝账本 P-319 落地段）：**报告＋一键清理**（带动作）＋归并语义＝**每对人工选**（App 只提供入口与工具，⛔ 替用户扔东西——与「引擎中立」裁决同构）＋弹窗形状＝**一次列表全呈上**（用户三问三选，弃「三键逐对串行」备选）；真清理必然动 GitHub 账号——「清理只本地删不 unstar＝下轮同步原样拉回」，执行唯一腿＝GitHubClient 的 SetStarredAsync（热榜 Star 同 API・已有测试七例）；unstar 后**本地行不动**（巡检闭环收尾：下轮同步→已取消星桶→巡检卡一键清，全现成）＋会话内过滤名单垫窗口期（不落库・同步前重启会重现＝回执交代「再点一次即可」）；单对失败不带走整批（try 在循环内）；全跳过也回执（零也是数）。
+- 落地五件：NEW StarMergeCleanDialog（Helpers——每对三颗 RadioButton：跳过〔默认〕/留 fork/留上游・ShowContentAsync 承载〔去重键 clean-star-merges〕・Esc/关闭＝null 一项不动・弹窗只收选择不执行・高度按对数 clamp）＋VM 分部扩（_lastMergeFindings 滤后候选＋_mergeUnstarredNames 会话过滤名单＋HasMergePairs 按钮可见性＋CleanStarMergesCommand——执行/回执三数/重数全在 VM・⛔ 本地删行三反钉）＋SettingsPage.xaml 清理入口按钮（Grid 两列照巡检卡 cleanMissing 先例・i18n:LocText.Key 贴词＋x:Bind Command＋HasMergePairs 可见性・零 code-behind＝贴字段数 23 不动）＋UiStrings 八键三语（mergeCleanOpen/Title/Body/KeepFork/KeepUpstream/Skip/Go/Done——英文 star(s)/pair(s) 括号形绕 Tight 门）＋词门重钉（片324「只报数不处置」两颗反钉〔卡块⛔ Button・VM ⛔ RelayCommand〕改口：⭕ 恰一颗入口按钮三条绑线点名＋恰一条命令；新例 MergeClean_ListAllPairs_EachPairHandPicked_LocalRowsUntouched：RadioButton 在场・默认全跳过・⛔ mergeCleanAll 一键全清键・执行唯一腿 SetStarredAsync 点名・failed++ 单对记账・本地行不动三反钉〔DeleteBySourceId/DeleteProbedStaleStars/DeleteLocalItem〕・取消 null 一项不动）。
+- 前置探测（真库只读）：196 颗在册 githubstar・0 fork 键（meta 全是第一刀前旧腿）⇒ 零候选＝合法空态不阻塞；unstar API 腿现成（GitHubClient 的 SetStarredAsync・热榜先例）；**词门界标自误一颗**——新例首轮把截取界标改成「starOverlapLanguage 键」，但重叠行键本就不在 XAML（VM 现算），改回原「第一颗闭合 Border」界标即绿（界标只认 XAML 里真有的字符串）。
+- 验证：build 0/0；定向首轮 77 例 1 红（上述自误）→77/77→全量 **7666/7666 一次过（新基线＝7665＋1）**・full_327a.trx；docgates 26/26；census 只 A 0 只 B 0（fallen 19 持平）；计数器 319/319/8 VERDICT OK。
+- 下一刀候选：⑮三件承诺齐（P-319 仅余真机实测挂账：parent 臂真值＋清理面真候选，等下次真机同步）→十强收官位㉔规则引擎（或按需插队）；P-318 等用户拍宿主。
+
+
