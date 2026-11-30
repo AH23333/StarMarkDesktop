@@ -14,6 +14,8 @@ namespace StarMark.Tests;
 /// <b>回执行</b>（RuleEngineStatus）由 VM 交「键＋实参」、宿主 <c>LocText.SetMessage</c> 贴
 /// ——引擎在后台跑，回执那句必须是换语言那刻重念的，⛔ 绑成品串（✅WI-61b 那道门）；
 /// <b>挂线</b>（App.xaml.cs 3.2g）照巡检/打标器/观察器三先例钉。</para>
+/// <para>⑭·片330（P-320 第二刀）起这一卡多一颗「管理规则…」按钮（rulesManage→
+/// OpenRuleEditorCommand）——编辑器窗本体的门在 <see cref="RuleEditorViewGateTests"/>。</para>
 /// </summary>
 public sealed class RulesUiGateTests
 {
@@ -22,12 +24,14 @@ public sealed class RulesUiGateTests
     private const string CodeBehind = "src/StarMark.UI/Views/SettingsPage.xaml.cs";
     private const string AppXamlCs = "src/StarMark.UI/App.xaml.cs";
 
-    /// <summary>这一卡的 7 颗键（XAML 静态 2＋VM 回执 5），逐颗点名（计数型判据抓不到「换名」＝台架规则 #164）。
+    /// <summary>这一卡的 8 颗键（XAML 静态 3＋VM 回执 5），逐颗点名（计数型判据抓不到「换名」＝台架规则 #164）。
     /// <para>说明行按片301 自动标签卡先例<b>刻意没有</b>：整族 700 字预算不为新增留余量
-    /// （<c>SettingsNoteTrimGateTests</c> 钉着）——这一族⛔ 长出 rulesNote 这颗键。</para></summary>
+    /// （<c>SettingsNoteTrimGateTests</c> 钉着）——这一族⛔ 长出 rulesNote 这颗键。</para>
+    /// <para>⑭·片330 起 rulesManage 进前三位：编辑器入口的门把手（窗内的字在
+    /// <see cref="RuleEditorViewGateTests"/> 那一门，⛔ 混进这一卡的账）。</para></summary>
     private static readonly string[] Keys =
     [
-        "settings.extend.rulesTitle", "settings.extend.rulesRunNow",
+        "settings.extend.rulesTitle", "settings.extend.rulesRunNow", "settings.extend.rulesManage",
         "settings.extend.rulesRunDone", "settings.extend.rulesSkipped", "settings.extend.rulesNone",
         "settings.extend.rulesUnavailable", "settings.extend.rulesFailed",
     ];
@@ -87,10 +91,13 @@ public sealed class RulesUiGateTests
         // 说明行⛔ 长回来（片301 自动标签卡同款裁决：700 字预算不为新增留余量）
         Assert.DoesNotContain("settings.extend.rulesNote", card);
         Assert.False(UiStrings.All.Any(e => e.Key == "settings.extend.rulesNote"), "rulesNote 是被预算裁决挤掉的，不许长回表里");
-        // 手动全量入口恰一颗按钮（多了就是「另一条没走 RunAsync 的腿」——绕过台账防重的直跑口）
-        Assert.Equal(1, card.Split(new[] { "<Button" }, System.StringSplitOptions.None).Length - 1);
+        // 两条腿恰两颗按钮：手动全量（RunRulesCommand）＋编辑器入口（OpenRuleEditorCommand，⑭·片330）；
+        // 「多了第三颗」就是「另一条没走 RunAsync 的腿」——绕过台账防重的直跑口
+        Assert.Equal(2, card.Split(new[] { "<Button" }, System.StringSplitOptions.None).Length - 1);
         Assert.Contains("i18n:LocText.Key=\"settings.extend.rulesRunNow\"", card);
         Assert.Contains("ViewModel.RunRulesCommand", card);
+        Assert.Contains("i18n:LocText.Key=\"settings.extend.rulesManage\"", card);
+        Assert.Contains("ViewModel.OpenRuleEditorCommand", card);
         // 回执行：x:Name 路由＋可见性只绑「有没有话要说」（⛔ 拿句子做字符串判空）
         Assert.Contains("x:Name=\"RuleEngineStatusText\"", card);
         Assert.Contains("ViewModel.HasRuleEngineNotice", card);
@@ -98,13 +105,16 @@ public sealed class RulesUiGateTests
     }
 
     [Fact]
-    public void ViewModelAsksTheKeys_ExactlyOneCommand_StatusIsLocMessageNotString()
+    public void ViewModelAsksTheKeys_ExactlyTwoCommands_StatusIsLocMessageNotString()
     {
         var vm = CodeOf(RulesVm);
-        foreach (var key in Keys.Skip(2))                                 // 后 5 颗由 VM 递
+        foreach (var key in Keys.Skip(3))                                 // 后 5 颗由 VM 递
             Assert.Contains(Quoted(key), vm);
-        // 恰一条命令（手动全量只此一条腿）；回执属性是 LocMessage?——收 string 就退回了停在旧语言那一族
-        Assert.Equal(1, vm.Split(new[] { "[RelayCommand" }, System.StringSplitOptions.None).Length - 1);
+        // 恰两条命令：手动全量（RunRules）＋编辑器入口（OpenRuleEditor，⑭·片330）；
+        // 回执属性是 LocMessage?——收 string 就退回了停在旧语言那一族
+        Assert.Equal(2, vm.Split(new[] { "[RelayCommand" }, System.StringSplitOptions.None).Length - 1);
+        Assert.Contains("private async Task RunRulesAsync()", vm);
+        Assert.Contains("private void OpenRuleEditor()", vm);
         Assert.Contains("[ObservableProperty] private LocMessage? _ruleEngineStatus;", vm);
         Assert.Contains("HasRuleEngineNotice => RuleEngineStatus is not null;", vm);
     }

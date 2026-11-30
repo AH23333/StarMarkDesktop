@@ -332,6 +332,11 @@ public sealed class I18nContractTests : IDisposable
                 + "（⛔ 为不同形改成「プルリクエスト」——徽标是出身标记不是句子，全称在那一格里放不下＝不像徽标了），"
                 + "与 folder.group.githubStars 同族＝专有名词照写（✅片321·P-317 第五刀 kind 徽标；"
                 + "同排 discussion 那颗有词所以三列各异）",
+            ["rules.editor.conditions"] = "「条件（JSON）」中日同形：「条件」在日文里就是同一串汉字（じょうけん），"
+                + "JSON 是记号——这一行没有词可翻（✅片330·P-320 规则编辑器；与 clip.sub.lines 那类「日文照汉字写」同族，"
+                + "en 列 Condition (JSON) 有词所以三列各异）",
+            ["rules.editor.save"] = "「保存」中日同形：日文里保存（ほぞん）与中文同一串字，"
+                + "这一行没有词可翻（✅片330·P-320 规则编辑器；同卡的 add/delete/saved 各有各的词所以三列各异）",
         };
 
         var actual = UiStrings.All

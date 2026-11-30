@@ -18,8 +18,9 @@ namespace StarMark.UI.ViewModels;
 /// 跑过的不重复触发），所以按钮不需要任何「增量参数」，回执也只需要交代这一轮的结果。
 /// <para>按访问面拆出来的 partial：<b>不持有构造</b>——字段上下文住在主文件里，
 /// 与 <see cref="SettingsPageViewModel.StarHygiene"/> 同一拆法。</para>
-/// <para>片330 会来规则编辑器（RuleEditorView）：规则的增删改不在本刀——现在规则只能手改库，
-/// 这一行先把手动的腿通上（引擎半刀照 P-309/P-313/P-319 先例：内核与管线先钉死）。</para>
+/// <para>⑭·片330（P-320 第二刀）补上了第二颗命令：<see cref="OpenRuleEditor"/>——
+/// 规则的增删改从此住 <see cref="StarMark.UI.Views.RuleEditorView"/> 那扇独立窗
+/// （列表＋JSON・台账跟着规则走），本文件仍只管「立即运行」那条腿。</para>
 /// </summary>
 public partial class SettingsPageViewModel
 {
@@ -67,4 +68,14 @@ public partial class SettingsPageViewModel
             RuleEngineStatus = LocMessage.Of("settings.extend.rulesFailed", ex.Message);
         }
     }
+
+    /// <summary>
+    /// 打开规则编辑器（⑭·片330·P-320 第二刀落地）：规则的增删改住那扇独立窗——
+    /// <see cref="StarMark.UI.Views.RuleEditorView"/>（列表＋JSON・完整增删改・台账跟着规则走）。
+    /// 这里只开门，⛔ 复制编辑逻辑：编辑器自己拿 DI 里与引擎同一颗
+    /// <see cref="StarMark.Data.RuleRepository"/> 单例（同库同表，⛔ 第二份仓储口径）。
+    /// </summary>
+    [RelayCommand]
+    private void OpenRuleEditor()
+        => StarMark.UI.Views.RuleEditorView.Show(App.MainWindow);
 }

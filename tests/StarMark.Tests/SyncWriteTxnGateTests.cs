@@ -172,7 +172,10 @@ public sealed class SyncWriteTxnGateTests : IDisposable
         // 裸 rowid 换 AUTOINCREMENT 的换表拷行要么整体可见要么整体不见。
         // 片329·P-320 起＝25：规则触发台账批写（RuleRepository.AddRunsAsync）也是写事务——
         // 一轮几百条命中逐条开连接就成了台账连接池杀手，一轮一连接一事务要么整体可见要么整体不见。
-        Assert.Equal(25, immediate);                   // 25 处写事务全部走 IMMEDIATE
+        // 片330·P-320 起＝27：规则编辑器的两笔写事务（RuleRepository.UpdateRuleAsync 与
+        // DeleteRuleAsync）——改条件/动作时同事务读旧值、落 UPDATE、清台账（中途态不许被
+        // 另一连接的评估看见）；删规则先清台账再删本体（外键开着不清必撞），同一把 IMMEDIATE 锁语义。
+        Assert.Equal(27, immediate);                   // 27 处写事务全部走 IMMEDIATE
         Assert.Equal(1, literal);                      // 裸 BEGIN 只有一个出处
         Assert.Equal(0, providerTxn);                  // provider 事务类型不再出现
         Assert.Equal(0, enlisted);                     // 连接级事务：命令自动入伍，逐条挂 Transaction 的旧簿记全删

@@ -1746,4 +1746,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0/0；定向 137/137（五颗被踩门全修：I18nWiring rulesNote「下一版」承诺删・SettingsNoteTrim 预算・StaleBookmark・SyncWriteTxn・RepoActivity）；全量 **7721/7721 一次过（新基线＝7684＋37）**；docgates 34/34；census 只 A 0 只 B 0；计数器 320/320/9 VERDICT OK。
 - 下一刀候选：RuleEditorView（⑭第二刀——开刀前 question 问方向/宿主/词形）；P-318 等用户拍宿主。
 
+## 二百一十三、片330：⑭ 跨源规则引擎·第二刀——规则编辑器（P-320 RuleEditorView 落地·列表＋JSON・完整增删改）
+- 转场：⑭第一刀（片329）余下项进场；用户三裁（question 拍板）：宿主＝独立窗口（不碰设置页 700 字预算与贴字段数 24 门）／形状＝列表＋JSON（嵌套 AND/OR 表单罩不住・JSON 是诚实形状）／范围＝完整增删改（RuleRepository 补 CRUD 腿）。
+- 落地（正本＝账本 P-320 落地段）：RuleRepository 补四腿（`RuleRowRecord` 原文往返——编辑器要修的恰是那段 JSON 本身＋`ListRulesAsync` 含停用与坏 JSON 行照列〔与引擎读面相反口径：坏行恰是要修的那行〕＋`AddRuleAsync` 单 INSERT・priority=0・last_insert_rowid 同连接＋`UpdateRuleAsync` IMMEDIATE：改条件/动作同事务清该规则 rule_runs〔**台账跟着规则走**：防重拦同一份规则的重复触发・⛔ 拦用户改规则；只改名/启停不清〕＋`DeleteRuleAsync` IMMEDIATE：先删 runs 再删 rules〔FK 每连接 ON 不清必撞〕）＋NEW `RuleEditorView`（代码构建窗照 WidgetAppearanceEditor 骨架但**保留原生窗框**——JSON 编辑要缩放；static `Window? _open` 名册去重；窗口标题复用 rulesTitle〔同一件东西一个名字〕；保存前解析门与仓储同一套 JsonSerializerOptions——坏 JSON ⛔ 落库；坏关窗确认〔AppWindow.Closing 先拦 e.Cancel→ConfirmAsync 确认丢弃→真关・Esc 同路〕；删行确认；`Locale.Changed` 成对挂摘〔回执「键＋实参」按信箱重贴・⛔ 回库〕；ThemeManager.Apply＋TrackForThemeSync）＋VM +`OpenRuleEditorCommand`（只开门 ⛔ 复制编辑逻辑・编辑器自拿同一颗 DI 单例）＋SettingsPage.xaml 规则卡水平两按钮（立即运行＋管理规则…・零 code-behind）＋词表三语 19 键（rulesManage＋rules.editor.* 18——机器事实键 badJson/saveFailed/deleteFailed/loadFailed 各一槽）。
+- 测试（＋17）：NEW `RuleRepositoryCrudTests` 8（真库：原文往返/排序/停用坏 JSON 照列/新 id 不重/改 JSON 只清该规则台账/改名启停不清/删连台账/缺 id 不抛）＋NEW `RuleEditorViewGateTests` 9（18 键三语逐颗・槽位・标题复用反钉〔⛔ rules.editor.windowTitle 二份措辞〕・仓储四腿点名・清台账判据源码形状・解析门同配・订阅成对与重贴禁项〔⛔ ListRulesAsync 回库〕・名册去重/脏确认/Esc・新卡安全空组模板）＋四门 dated 推进（RulesUiGate 键 7→8・按钮 1→2・命令 1→2；SyncWriteTxnGate BeginImmediate 25→**27**〔UpdateRuleAsync＋DeleteRuleAsync〕；LocaleSubscriptionPairGate 61|26|35|17→**63|27|36|18**〔新档 RuleEditorView.cs 一整档〕；I18nWiringGate 名册 16→17 档＋per-owner 块）＋I18nContract 中日同形豁免名单 +2（rules.editor.conditions「条件（JSON）」・rules.editor.save「保存」——日文照汉字写同族）。
+- 顺手账：`待决策事项.md` 两颗指向健康趋势柱的 `SettingsPage.xaml` 行号指针（原 1368）被规则卡加行顶漂（census 19→21）→按口径换锚 1547（`Rectangle … AccentFillColorDefaultBrush`）回 19。
+- 验证：build 0/0；定向 130/130＋词门连坐批 81/81（LivingSourcePointer 换锚后 13/13）；全量 **7738/7738 一次过（新基线＝7721＋17）**；docgates 34/34；census 只 A 0 只 B 0（fallen 19 保平）；计数器 320/320/9 VERDICT OK。
+- 下一刀候选：真机走查规则卡＋编辑器（⑭ 收口前的维护期观察）；P-318 gist 宿主等用户拍板。
+
 

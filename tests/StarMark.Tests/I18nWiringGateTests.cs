@@ -1410,6 +1410,7 @@ public sealed class I18nWiringGateTests
             "src/StarMark.UI/Views/FolderTreePage.xaml.cs",
             "src/StarMark.UI/Views/GlanceWidget.xaml.cs",
             "src/StarMark.UI/Views/ItemGridWidget.xaml.cs",
+            "src/StarMark.UI/Views/RuleEditorView.cs",
             "src/StarMark.UI/Views/SearchWidget.xaml.cs",
             "src/StarMark.UI/Views/SettingsPage.xaml.cs",
             "src/StarMark.UI/Views/SystemMonitorWidget.xaml.cs",
@@ -1521,9 +1522,19 @@ public sealed class I18nWiringGateTests
         Assert.DoesNotContain("LoadAsync", todoRebuild, StringComparison.Ordinal);            // ⛔ 借重贴之名回库里再捞一遍
         Assert.DoesNotContain("InitializeComponent", todoRebuild, StringComparison.Ordinal);  // ⛔ 顺手重建整棵可视树
         var todoVm = MethodBody(Code(ReadRepoFile("src/StarMark.UI/ViewModels/TodoWidgetViewModel.cs")),
-                                "public void ReresolveDueTexts");
+                                 "public void ReresolveDueTexts");
         Assert.DoesNotContain("UpsertLocalItemAsync", todoVm, StringComparison.Ordinal);      // ⛔ 换语言写用户的档
         Assert.DoesNotContain("ReorderLocalItemsAsync", todoVm, StringComparison.Ordinal);
+        // 规则编辑器那扇独立窗（✅P-320·片330，第十七位主人）：每张卡的回执与窗口级坏消息是
+        // 「键＋实参」的 LocMessage，换语言那一刻 LocText 那份名单管不到它们（它们不是常驻键行，
+        // 是运行期攒出来的话）⇒ 自己订阅。挂在 Show、摘在 Closed，成对；
+        // RebuildWords 只按信箱重贴回执——⛔ 回库重读（语言变了，数据没变）、⛔ 重建可视树。
+        var ruleEditor = Code(ReadRepoFile("src/StarMark.UI/Views/RuleEditorView.cs"));
+        Assert.Contains("Locale.Changed += RebuildWords;", ruleEditor, StringComparison.Ordinal);
+        Assert.Contains("Locale.Changed -= RebuildWords;", ruleEditor, StringComparison.Ordinal);
+        var ruleEditorRebuild = MethodBody(ruleEditor, "void RebuildWords");
+        Assert.DoesNotContain("ListRulesAsync", ruleEditorRebuild, StringComparison.Ordinal);   // 重贴⛔ 重新查库
+        Assert.DoesNotContain("InitializeComponent", ruleEditorRebuild, StringComparison.Ordinal);  // ⛔ 顺手重建整棵可视树
     }
 
     /// <summary>

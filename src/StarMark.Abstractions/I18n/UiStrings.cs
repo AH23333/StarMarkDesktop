@@ -726,6 +726,9 @@ public static class UiStrings
         // 这件事由回执行自己交代。回执四种：跑完/跳过/零规则/取不到服务。
         new Entry("settings.extend.rulesTitle", "跨源规则引擎", "Cross-source rules", "クロスソース・ルールエンジン"),
         new Entry("settings.extend.rulesRunNow", "立即运行", "Run now", "今すぐ実行"),
+        // 编辑器入口（⑭·片330·P-320 第二刀落地）：规则的增删改住 RuleEditorView 那扇独立窗——
+        // 这颗只是「打开那扇窗」的门把手，窗里的字全在下面 rules.editor.* 那一族。
+        new Entry("settings.extend.rulesManage", "管理规则…", "Manage rules…", "ルールを管理…"),
         new Entry("settings.extend.rulesRunDone", "已跑完一轮（{0} 条启用规则）。命中过的条目不会重复触发。",
             "Finished a run over {0} enabled rule(s). Already-fired items won't fire again.",
             "実行が完了しました（有効なルール {0} 件）。一度発火した条目は再度発火しません。"),
@@ -733,6 +736,29 @@ public static class UiStrings
         new Entry("settings.extend.rulesNone", "还没有启用规则。", "No enabled rules yet.", "有効なルールはまだありません。"),
         new Entry("settings.extend.rulesUnavailable", "规则引擎还没就绪，稍后再试。", "The rules engine isn't ready yet — try again shortly.", "ルールエンジンはまだ準備中です。少し待ってからもう一度。"),
         new Entry("settings.extend.rulesFailed", "运行失败：{0}", "Run failed: {0}", "実行に失敗しました：{0}"),
+        // 规则编辑器（⑭·片330·P-320 第二刀）：独立窗 RuleEditorView 的屏幕字。形状＝列表＋JSON
+        // （每条规则一张卡：名称/启停/条件 JSON/动作 JSON/保存/删除）——条件支持嵌套 AND/OR，
+        // 表单罩不住嵌套组，JSON 是它的诚实形状；保存前编辑器先过解析门，坏 JSON ⛔ 落库。
+        // 窗口标题复用 settings.extend.rulesTitle（同一件东西一个名字，⛔ 第二份措辞）。
+        // 带 {0} 的四颗（badJson/saveFailed/deleteFailed/loadFailed）＝「机器事实」族：槽数＝实参数。
+        new Entry("rules.editor.add", "新增规则", "Add rule", "ルールを追加"),
+        new Entry("rules.editor.name", "名称", "Name", "名前"),
+        new Entry("rules.editor.enabled", "启用", "Enabled", "有効"),
+        new Entry("rules.editor.conditions", "条件（JSON）", "Condition (JSON)", "条件（JSON）"),
+        new Entry("rules.editor.actions", "动作（JSON）", "Actions (JSON)", "アクション（JSON）"),
+        new Entry("rules.editor.save", "保存", "Save", "保存"),
+        new Entry("rules.editor.delete", "删除", "Delete", "削除"),
+        new Entry("rules.editor.saved", "已保存。", "Saved.", "保存しました。"),
+        new Entry("rules.editor.nameMissing", "先起个名字。", "Give it a name first.", "先に名前を入力してください。"),
+        new Entry("rules.editor.badJson", "条件或动作不是合法 JSON：{0}", "Condition or actions isn't valid JSON: {0}", "条件またはアクションが正しい JSON ではありません：{0}"),
+        new Entry("rules.editor.saveFailed", "保存失败：{0}", "Save failed: {0}", "保存に失敗しました：{0}"),
+        new Entry("rules.editor.deleteFailed", "删除失败：{0}", "Delete failed: {0}", "削除に失敗しました：{0}"),
+        new Entry("rules.editor.deleteConfirmTitle", "删除这条规则？", "Delete this rule?", "このルールを削除しますか？"),
+        new Entry("rules.editor.deleteConfirmBody", "这条规则的触发记录会一起删掉，删了就回不来。", "Its trigger history goes with it; this can't be undone.", "トリガー記録も一緒に消え、元に戻せません。"),
+        new Entry("rules.editor.loadFailed", "没能读出规则：{0}", "Couldn't load the rules: {0}", "ルールを読み込めませんでした：{0}"),
+        new Entry("rules.editor.empty", "还没有规则。点上面的「新增规则」建第一条。", "No rules yet. Press \"Add rule\" above to create the first one.", "ルールはまだありません。上の「ルールを追加」で最初の 1 件を作成してください。"),
+        new Entry("rules.editor.dirtyTitle", "有没保存的改动", "Unsaved changes", "未保存の変更"),
+        new Entry("rules.editor.dirtyBody", "还有没保存的改动，丢掉就回不来了。丢掉吗？", "There are unsaved changes; once discarded they're gone. Discard them?", "未保存の変更があります。破棄すると元に戻りません。破棄しますか？"),
         // RSS 那一栏的<b>动作回执</b>（同一颗状态行：开关讲的是"这一栏开没开"，添加/移除讲的是"刚刚那一下成了没"）
         new Entry("settings.extend.rssAddBad", "没能添加：{0}", "Not added: {0}", "追加できませんでした：{0}"),
         new Entry("settings.extend.rssDuplicated", "这个地址已经在列表里了，不必重复添加", "That address is already in the list — no need to add it twice", "そのアドレスはもう一覧にあります。同じものを二度追加する必要はありません"),

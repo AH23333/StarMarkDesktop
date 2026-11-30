@@ -1047,18 +1047,24 @@
                         </Border>
 
                         <!-- 跨源规则引擎（⑭·片329·P-320 第一刀：引擎半刀——P-308 十强收官位）：
-                             引擎本体随同步/启动自跑（App.xaml.cs 3.2g），这一卡只有用户拍板的
-                             「手动全量」那条腿——同一发 RunAsync（每轮全量评估・rule_runs 台账防重，
-                             跑过的不重复触发）。首版动作集两枚：add_tag / add_todo（研究待办）。
-                             规则编辑器（RuleEditorView）＝下一刀——本刀规则只能手改库，
-                             这一行先把手动的腿通上（引擎半刀照 P-309/P-313/P-319 先例）；
-                             零 code-behind 贴词（状态行走 x:Name 路由・LocText 静态行零路由）。 -->
+                              引擎本体随同步/启动自跑（App.xaml.cs 3.2g），这一卡只有用户拍板的
+                              「手动全量」那条腿——同一发 RunAsync（每轮全量评估・rule_runs 台账防重，
+                              跑过的不重复触发）。首版动作集两枚：add_tag / add_todo（研究待办）。
+                              ⑭·片330（P-320 第二刀）补上「管理规则…」：打开 RuleEditorView 那扇
+                              独立窗（列表＋JSON・完整增删改・改条件/动作时台账跟着清——窗口的字
+                              与逻辑全在那扇窗里，这一卡零新增 code-behind）；零 code-behind 贴词
+                              （状态行走 x:Name 路由・LocText 静态行零路由）。 -->
                         <Border Style="{StaticResource Card}">
                                 <StackPanel Spacing="8">
                                     <TextBlock i18n:LocText.Key="settings.extend.rulesTitle" Style="{StaticResource SettingTitle}"/>
-                                    <Button i18n:LocText.Key="settings.extend.rulesRunNow" HorizontalAlignment="Left"
-                                            Style="{StaticResource SecondaryButton}"
-                                            Command="{x:Bind ViewModel.RunRulesCommand}"/>
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button i18n:LocText.Key="settings.extend.rulesRunNow"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Command="{x:Bind ViewModel.RunRulesCommand}"/>
+                                        <Button i18n:LocText.Key="settings.extend.rulesManage"
+                                                Style="{StaticResource SecondaryButton}"
+                                                Command="{x:Bind ViewModel.OpenRuleEditorCommand}"/>
+                                    </StackPanel>
                                     <TextBlock x:Name="RuleEngineStatusText"
                                                Style="{StaticResource SettingRowText}" TextWrapping="Wrap"
                                                Visibility="{x:Bind ViewModel.HasRuleEngineNotice, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
