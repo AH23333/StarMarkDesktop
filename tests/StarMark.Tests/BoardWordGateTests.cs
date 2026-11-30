@@ -231,17 +231,18 @@ public sealed class BoardWordGateTests : IDisposable
             Locale.Fmt("boards.exportBackgroundAction",
                 Locale.T(background ? "boards.exportOn" : "boards.exportOff")));
 
-    /// <summary>⑤整族总数现读：这一族<b>三十三</b>颗（面板那廿八颗＋片21 那两颗开窗失败的旧话＋片148 那一句「装不下」
-    /// ＋片151 那两颗「贴到桌面」——那两颗在片150 被当孤儿摘过，摘与回的经过写在下面那颗方法上）。
+    /// <summary>⑤整族总数现读：这一族<b>三十四</b>颗（面板那廿八颗＋片21 那两颗开窗失败的旧话＋片148 那一句「装不下」
+    /// ＋片151 那两颗「贴到桌面」——那两颗在片150 被当孤儿摘过，摘与回的经过写在下面那颗方法上——
+    /// ＋片333 那一颗窗题）。
     /// <para>钉总数而⛔ 钉"至少"：下一批往这一族加一句而不带证人，这一格就会红——而那一颗新句子的换语言，
     /// 是这一族最容易漏的那一半（P-175 那一族在三扇宿主上各漏过一次）。</para></summary>
     [Fact]
-    public void TheBoardFamilyHasExactlyThirtyThreeRowsAndTheyAreNamed()
+    public void TheBoardFamilyHasExactlyThirtyFourRowsAndTheyAreNamed()
     {
         var keys = UiStrings.All.Select(e => e.Key)
             .Where(k => k.StartsWith("boards.", StringComparison.Ordinal)).ToArray();
-        Assert.Equal(33, keys.Length);
-        Assert.Equal(Panel.Length + 5, keys.Length);   // 廿八颗面板＋两颗旧话＋「装不下」＋片151 那两颗「贴到桌面」
+        Assert.Equal(34, keys.Length);
+        Assert.Equal(Panel.Length + 6, keys.Length);   // 廿八颗面板＋两颗旧话＋「装不下」＋片151 那两颗「贴到桌面」＋片333 窗题
         foreach (var key in Panel) Assert.Contains(key, keys);
         Assert.Contains("boards.openFailedTitle", keys);
         Assert.Contains("boards.openFailedBody", keys);
@@ -251,6 +252,9 @@ public sealed class BoardWordGateTests : IDisposable
         // 这一批带着读者一起回来——这一格就是"读者在不在"那颗证人：摘时掉两颗，回来时得涨两颗，中间那档⛔ 许留在表里。
         Assert.Contains("boards.pinAction", keys);
         Assert.Contains("boards.pinnedBody", keys);
+        // 片333＝P-320 F-3：窗题进族——它是 Alt+Tab 与任务栏读的那颗上屏句，跟着界面语言走（BoardWindow 那一拍
+        // 走 LocText.SetWindowTitle 那张窗口标题重贴名单）。它⛔ 是面板句（不在这扇窗的引擎面板上），⛔ 进 Panel 那张名单。
+        Assert.Contains("boards.windowTitle", keys);
     }
 
     /// <summary>⑥那一屏上<b>可点</b>的控件⛔ 只钉面板的字色——三样一起钉，且禁项与正件在同一次比较里。
@@ -314,13 +318,18 @@ public sealed class BoardWordGateTests : IDisposable
 
     /// <summary>⑦那颗<b>目录名</b>⛔ 进表（片39）。它是身份而⛔ 是措辞：一句上屏话换三种语言就变出三颗目录，
     /// 用户反而一颗都找不到；而名字一旦同时住在表里与 Core 里，改一处就分岔。
-    /// <para>同一条口径仓里已有先例：<c>图片\StarMark 截图</c> 那两颗字也⛔ 跟着语言走。</para></summary>
+    /// <para>同一条口径仓里已有先例：<c>图片\StarMark 截图</c> 那两颗字也⛔ 跟着语言走。
+    /// 片333（P-320 F-3）起表里<b>恰有一处</b>「StarMark 画板」——那是 <c>boards.windowTitle</c> 的 zh 列：
+    /// 窗题是<b>上屏句</b>（Alt+Tab 读它），换语言跟着走（Boards／ボード），与目录名是两颗概念在 zh 撞了形。
+    /// 判据跟着收紧成"钉死那一行"：除窗题 zh 列外，表里⛔ 再有第二处——目录名那条身份口径一颗没松。</para></summary>
     [Fact]
     public void TheProductFolderNameIsAnIdentityNotASentence()
     {
         var table = ReadRepoFile(Table);
-        Assert.Equal(0, Count(table, "StarMark 画板"));
-        // 名字只许住在 Core 那一处（UI 与表都⛔ 再抄一遍）
+        // 表里唯一合法的一处＝窗题那一行的 zh 列；这一格收紧后，任何第二处（目录路径、第二份措辞）都当场红。
+        Assert.Equal(1, Count(table, "boards.windowTitle\", \"StarMark 画板"));
+        Assert.Equal(1, Count(table, "StarMark 画板"));
+        // 名字（目录名＝身份）只许住在 Core 那一处（UI 与表都⛔ 再抄一遍）
         Assert.Equal(1, Count(SourceGate.Code(ReadRepoFile(Core)), "StarMark 画板"));
     }
 }

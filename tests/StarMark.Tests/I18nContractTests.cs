@@ -337,6 +337,10 @@ public sealed class I18nContractTests : IDisposable
                 + "en 列 Condition (JSON) 有词所以三列各异）",
             ["rules.editor.save"] = "「保存」中日同形：日文里保存（ほぞん）与中文同一串字，"
                 + "这一行没有词可翻（✅片330·P-320 规则编辑器；同卡的 add/delete/saved 各有各的词所以三列各异）",
+            ["preview.unsupported.ext"] = "纯括号骨架「（{0}）」：中日都用全角括号，en 列半角带前空格"
+                + "（✅片333·P-320 预览回执；与 ocr.how.paren 同形）",
+            ["preview.text.empty"] = "「（空）」中日同形：全角括号＋「空」一字"
+                + "（✅片333·P-320 预览回执；与 upd.verdict.emptyTag「空」三语同字同族）",
         };
 
         var actual = UiStrings.All

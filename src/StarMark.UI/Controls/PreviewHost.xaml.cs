@@ -77,7 +77,7 @@ public sealed partial class PreviewHost : UserControl
         var vm = _viewModel;
         if (vm == null)
         {
-            ShowFallback("无可预览内容", string.Empty, false);
+            ShowFallback(LocMessage.Of("preview.fallback.none"), null, false);
             return;
         }
 
@@ -113,13 +113,19 @@ public sealed partial class PreviewHost : UserControl
                 }
                 if (AudioExts.Contains(ext) || VideoExts.Contains(ext))
                 {
-                    await ShowMediaAsync(path, AudioExts.Contains(ext) ? "音频" : "视频");
+                    // 「音频/视频」是词（进失败回执那句里），交没取词的 LocMessage：取词落在贴上去那一刻。
+                    var kind = AudioExts.Contains(ext)
+                        ? LocMessage.Of("preview.media.kind.audio")
+                        : LocMessage.Of("preview.media.kind.video");
+                    await ShowMediaAsync(path, kind);
                     return;
                 }
                 // 本地文件但没打算支持解码的格式（rar/7z、office 旧格式、exe、字体…）：
                 // 不猜、不把路径当正文糊上去，直接说明并交回系统关联程序。
-                ShowFallback(Path.GetFileName(path),
-                    $"暂不支持该格式文件预览{(string.IsNullOrEmpty(ext) ? "（无扩展名）" : $"（{ext}）")}",
+                ShowFallback(LocMessage.Of("common.rawValue", Path.GetFileName(path)),
+                    LocMessage.Of("preview.unsupported", string.IsNullOrEmpty(ext)
+                        ? LocMessage.Of("preview.unsupported.noext")
+                        : LocMessage.Of("preview.unsupported.ext", ext)),
                     true, LocMessage.Of("preview.open.local"));
                 return;
             }
@@ -135,11 +141,11 @@ public sealed partial class PreviewHost : UserControl
             if (!string.IsNullOrEmpty(body))
                 ShowText(body);
             else
-                ShowFallback(vm.Title, "该条目没有可预览的内容", false);
+                ShowFallback(LocMessage.Of("common.rawValue", vm.Title), LocMessage.Of("preview.empty.item"), false);
         }
         catch (Exception ex)
         {
-            ShowFallback(vm.Title ?? string.Empty, $"无法预览：{ex.Message}", false);
+            ShowFallback(LocMessage.Of("common.rawValue", vm.Title), LocMessage.Of("preview.failed", ex.Message), false);
         }
         finally
         {
@@ -169,7 +175,8 @@ public sealed partial class PreviewHost : UserControl
         }
         catch
         {
-            ShowFallback(Path.GetFileName(path), "图片解码失败", true, LocMessage.Of("preview.open.local"));
+            ShowFallback(LocMessage.Of("common.rawValue", Path.GetFileName(path)),
+                LocMessage.Of("preview.image.decode.failed"), true, LocMessage.Of("preview.open.local"));
         }
     }
 
@@ -181,7 +188,8 @@ public sealed partial class PreviewHost : UserControl
             var doc = await Windows.Data.Pdf.PdfDocument.LoadFromFileAsync(file);
             if (doc.PageCount == 0)
             {
-                ShowFallback(Path.GetFileName(path), "PDF 没有可渲染的页面", true, LocMessage.Of("preview.open.local"));
+                ShowFallback(LocMessage.Of("common.rawValue", Path.GetFileName(path)),
+                    LocMessage.Of("preview.pdf.no.pages"), true, LocMessage.Of("preview.open.local"));
                 return;
             }
 
@@ -197,7 +205,8 @@ public sealed partial class PreviewHost : UserControl
         }
         catch (Exception ex)
         {
-            ShowFallback(Path.GetFileName(path), $"PDF 渲染失败: {ex.Message}", true, LocMessage.Of("preview.open.local"));
+            ShowFallback(LocMessage.Of("common.rawValue", Path.GetFileName(path)),
+                LocMessage.Of("preview.pdf.render.failed", ex.Message), true, LocMessage.Of("preview.open.local"));
         }
     }
 
@@ -205,7 +214,7 @@ public sealed partial class PreviewHost : UserControl
     /// 音频 / 视频内嵌播放（尽力而为）：解码失败不静默——回落到「用默认程序打开」。
     /// 走 StorageFile 而非 <c>new Uri(path)</c>：文件名里的 <c>#</c> 会被 Uri 当片段截断。
     /// </summary>
-    private async System.Threading.Tasks.Task ShowMediaAsync(string path, string kind)
+    private async System.Threading.Tasks.Task ShowMediaAsync(string path, LocMessage kind)
     {
         var ui = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
         var file = await StorageFile.GetFileFromPathAsync(path);
@@ -218,8 +227,8 @@ public sealed partial class PreviewHost : UserControl
         {
             if (!ReferenceEquals(_player, player)) return;   // 已被新一次渲染取代
             ReleasePlayer();
-            ShowFallback(Path.GetFileName(path),
-                $"{kind}无法在此播放（{args.ErrorMessage}）", true, LocMessage.Of("preview.open.local"));
+            ShowFallback(LocMessage.Of("common.rawValue", Path.GetFileName(path)),
+                LocMessage.Of("preview.media.failed", kind, args.ErrorMessage), true, LocMessage.Of("preview.open.local"));
         });
         _player = player;
         MediaPreview.SetMediaPlayer(player);
@@ -248,20 +257,22 @@ public sealed partial class PreviewHost : UserControl
             {
                 using var zip = System.IO.Compression.ZipFile.OpenRead(path);
                 var sb = new StringBuilder();
-                sb.AppendLine($"{Path.GetFileName(path)}  ·  {StarMark.Abstractions.FileSizeText.Human(new FileInfo(path).Length)}"
-                    + $"  ·  {zip.Entries.Count} 项");
+                // 头行与省略行的词住表里（项/件那颗量词也是语言）；两颗前导空格是清单的排版（与条目行同款），⛔ 混进词里。
+                sb.AppendLine(Locale.Fmt("preview.zip.header", Path.GetFileName(path),
+                    StarMark.Abstractions.FileSizeText.Human(new FileInfo(path).Length), zip.Entries.Count));
                 const int cap = 80;
                 foreach (var entry in zip.Entries.Take(cap))
                     sb.AppendLine($"  {entry.FullName}  {StarMark.Abstractions.FileSizeText.Human(entry.Length)}");
                 if (zip.Entries.Count > cap)
-                    sb.AppendLine($"  … 其余 {zip.Entries.Count - cap} 项未列出");
+                    sb.AppendLine("  " + Locale.Fmt("preview.zip.more", zip.Entries.Count - cap));
                 return sb.ToString();
             });
             ShowText(listing);
         }
         catch
         {
-            ShowFallback(Path.GetFileName(path), "压缩包无法读取（可能已加密或损坏）", true, LocMessage.Of("preview.open.local"));
+            ShowFallback(LocMessage.Of("common.rawValue", Path.GetFileName(path)),
+                LocMessage.Of("preview.zip.unreadable"), true, LocMessage.Of("preview.open.local"));
         }
     }
 
@@ -290,24 +301,30 @@ public sealed partial class PreviewHost : UserControl
     private void ShowText(string text)
     {
         TextScroll.Visibility = Visibility.Visible;
-        TextPreview.Text = string.IsNullOrWhiteSpace(text) ? "（空）" : text.Trim('\uFEFF').TrimEnd('\r', '\n');
+        // 空文那颗「（空）」也是词：与正文同一条注册路（SetMessage 换句即换注册，无残留、换语言同贴）。
+        LocText.SetMessage(TextPreview, string.IsNullOrWhiteSpace(text)
+            ? LocMessage.Of("preview.text.empty")
+            : LocMessage.Of("common.rawValue", text.Trim('\uFEFF').TrimEnd('\r', '\n')));
     }
 
     private void ShowWeb(ItemCardViewModel vm)
     {
         FallbackPanel.Visibility = Visibility.Visible;
-        FallbackTitle.Text = FirstNonEmpty(vm.Title, vm.Uri) ?? vm.Uri;
-        FallbackDetail.Text = vm.Uri;
+        // 标题与那行 URL 都是机器事实：走 common.rawValue 那道门，与词句同一条注册路（换语言重贴对它无害）。
+        LocText.SetMessage(FallbackTitle, LocMessage.Of("common.rawValue", FirstNonEmpty(vm.Title, vm.Uri) ?? vm.Uri));
+        LocText.SetMessage(FallbackDetail, LocMessage.Of("common.rawValue", vm.Uri));
         OpenButton.Visibility = Visibility.Visible;
         LocText.SetMessage(OpenButton, LocMessage.Of("preview.open.browser"));
     }
 
+    /// <param name="title">抬头：文件名/条目标题这类机器事实，调用方交 <c>common.rawValue</c> 包装。</param>
+    /// <param name="detail">那句回执；没有话交 <c>null</c>（同一条路摘掉注册，⛔ 留着等换语言贴回旧句）。</param>
     /// <param name="openText">主按钮文案；省略时按 uri 是网页还是本地文件自动选「在浏览器中打开」/「用默认程序打开」那两颗键。</param>
-    private void ShowFallback(string title, string detail, bool showOpen, LocMessage? openText = null)
+    private void ShowFallback(LocMessage title, LocMessage? detail, bool showOpen, LocMessage? openText = null)
     {
         FallbackPanel.Visibility = Visibility.Visible;
-        FallbackTitle.Text = title;
-        FallbackDetail.Text = detail;
+        LocText.SetMessage(FallbackTitle, title);
+        LocText.SetMessage(FallbackDetail, detail);
         OpenButton.Visibility = showOpen ? Visibility.Visible : Visibility.Collapsed;
         if (!showOpen) return;
         var isWeb = _viewModel?.Uri is { } u

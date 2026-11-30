@@ -218,6 +218,7 @@ public sealed partial class SettingsPage
     private ClassifyPlan _aiPlan = ClassifyPlan.Empty;
     private bool _aiOrganising;
     private CancellationTokenSource? _aiOrganiseCts;
+    private bool _aiApplying;
 
     /// <summary>装载时把"上次整理好但还没应用"的方案递出来。<b>它必须看得见</b>：
     /// 用户中途关了设置页（甚至重启了程序），已经花掉的那次整理不该凭空消失。</summary>
@@ -531,7 +532,13 @@ public sealed partial class SettingsPage
             LocText.SetMessage(AiStatusText, LocMessage.Of("settings.ai.applyNothing", label));
             return;
         }
+        // D-1（片333·P-320 走读实锤）：「全部应用」与组级「应用」共用这一把闩——两个 ApplyAsync 并发跑，
+        // 后完成的那次会拿旧方案覆盖 _aiPlan 与待处理存档（连点同一颗组级钮还会把同一组写两遍）。
+        // 预览列表整张一起禁用：飞行中「忽略」也在改 _aiPlan，同属并发覆盖这一族。
+        if (_aiApplying) return;
+        _aiApplying = true;
         AiApplyAllButton.IsEnabled = false;
+        AiGroupList.IsEnabled = false;
         try
         {
             var applied = await App.Services.GetRequiredService<AiClassifyService>()
@@ -553,7 +560,10 @@ public sealed partial class SettingsPage
         }
         finally
         {
-            AiApplyAllButton.IsEnabled = !_aiPlan.IsEmpty;
+            _aiApplying = false;
+            AiGroupList.IsEnabled = true;
+            // 飞行中的批量整理仍握着「全部应用」的禁用权（它自己的 finally 会再放）——这里不许抢先放。
+            AiApplyAllButton.IsEnabled = !_aiOrganising && !_aiPlan.IsEmpty;
         }
     }
 

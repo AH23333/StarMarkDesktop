@@ -1552,7 +1552,10 @@ public sealed class CanvasWiringGateTests
         var panel = SourceGate.ReadRepoFile(Panel);
         var xaml = SourceGate.ReadRepoFile(PanelXaml);
         Assert.Contains("foreach (var action in HotkeyActions.Canvas)", panel);
-        Assert.Contains("HotkeyActions.DisplayName(action)", panel);
+        // F-4（片333·P-320）：名字列吃的是<b>没取词的</b> DisplayMessage（挂 LocText 重贴名单）——
+        // 念好的成品串（DisplayName）会把整列名字冻在 ShowAt 那一趟的语言上，面板常驻期间换语言就不跟着念。
+        Assert.Contains("LocText.SetMessage(name, HotkeyActions.DisplayMessage(action)", panel);
+        Assert.DoesNotContain("HotkeyActions.DisplayName(action)", panel);
         Assert.Contains("CanvasService.BindingText(action)", panel);
         Assert.DoesNotContain("Ctrl+Alt", panel);                   // 代码里一处键面字面量都不许留
         Assert.DoesNotContain("WS_EX_TRANSPARENT", panel);

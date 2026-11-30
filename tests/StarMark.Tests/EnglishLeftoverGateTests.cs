@@ -51,9 +51,9 @@ public sealed class EnglishLeftoverGateTests : IDisposable
     private const string SettingsWidgetsCs = "src/StarMark.UI/Views/SettingsPage.Widgets.cs";
     private const string SnapshotPageCs = "src/StarMark.UI/Views/SnapshotPage.xaml.cs";
 
-    /// <summary>本批这几片改交键的那 42 颗（片1 十二颗＋片3 九颗＋片4 十四颗＋片5 四颗＋片6 三颗；
-    /// 颗数＝<c>bin/WI67/keys_67d.txt</c> 那把差集尺对过，名单长度＝同一颗尺逐颗数出来的数组元素数）。
-    /// 一颗都得有人在表里问，⛔ 留一颗没人念的死键进表。</summary>
+    /// <summary>历批改交键的那 62 颗（WI-67 六片 42 颗＋片333 二十颗——P-320 全局巡检：预览回执那一族十六颗，
+    /// F-2/F-3 再补主题钮悬停三态与画板窗题四颗；WI-67 那半的颗数＝<c>bin/WI67/keys_67d.txt</c> 那把差集尺对过，
+    /// 名单长度＝同一颗尺逐颗数出来的数组元素数）。一颗都得有人在表里问，⛔ 留一颗没人念的死键进表。</summary>
     private static readonly string[] Keys =
     {
         "tag.editor.placeholder", "tag.editor.removeTip", "tag.editor.suggestTitle", "tag.editor.addTip",
@@ -77,6 +77,16 @@ public sealed class EnglishLeftoverGateTests : IDisposable
         "widget.snapshot.summaryEmpty", "widget.snapshot.summaryBody",
         // 批次 WI-67 片6（✅P-200 他裁 (A)：两颗兜底名＋同名序号——库里只存中性形状，词只在贴上屏幕那一刻念）。
         "widget.name.layoutFallback", "widget.name.snapshotFallback", "widget.name.dedupSuffix",
+        // 批次 WI-37C 片333（P-320 全局巡检·预览回执那一族：十五句回执从没进过表，一次收进；
+        // 机器事实——文件名/条目标题/URL——走 common.rawValue 那道门，⛔ 各抄一份字面量进表）。
+        "preview.fallback.none", "preview.unsupported", "preview.unsupported.noext", "preview.unsupported.ext",
+        "preview.empty.item", "preview.failed", "preview.image.decode.failed",
+        "preview.pdf.no.pages", "preview.pdf.render.failed",
+        "preview.media.kind.audio", "preview.media.kind.video", "preview.media.failed",
+        "preview.zip.header", "preview.zip.more", "preview.zip.unreadable", "preview.text.empty",
+        // 批次 WI-37C 片333 续（P-320 F-2/F-3）：顶栏主题循环钮的悬停说明三态从写死一句改交键；
+        // 画板窗题（Alt+Tab 与任务栏读它）从写死英文改交表——窗题是上屏句，跟着界面语言走。
+        "theme.tip.follow", "theme.tip.light", "theme.tip.dark", "boards.windowTitle",
     };
 
     private static readonly Regex CjkInAttribute = new("(?<=[\"'])[^\"']*?[㐀-鿿]", RegexOptions.CultureInvariant);
@@ -169,6 +179,33 @@ public sealed class EnglishLeftoverGateTests : IDisposable
         Assert.Contains("LocMessage? openText", code, StringComparison.Ordinal);
         Assert.Equal(6, Count(code, "LocMessage.Of(\"preview.open.local\")"));   // 六个调用点逐颗交键，⛔ 一处漏
         Assert.Equal(2, Count(code, "preview.open.browser"));
+    }
+
+    /// <summary>
+    /// 预览回执那一族十五句（片333·P-320 走读实锤 F-1）：与「打开」按钮同一张脸的回执句从没进过表
+    /// ——英文界面上按钮翻了、回执还是一行汉字。本批起整档代码（抹注释后）不许再留一句汉字字面量：
+    /// 抬头/回执/空文/清单头行全走表，机器事实（文件名/条目标题/URL）走 <c>common.rawValue</c> 那道门。
+    /// </summary>
+    [Fact]
+    public void ThePreviewReceiptsHoldNoChineseLiteralAtAll()
+    {
+        var code = Code(ReadRepoFile(PreviewHostCs));
+        var hits = Regex.Matches(code, @"""(?:\\.|[^""\\])*""")
+            .Cast<Match>().Where(m => Regex.IsMatch(m.Value, @"[㐀-鿿]")).ToList();
+        Assert.True(hits.Count == 0,
+            $"PreviewHost.xaml.cs 还留着 {hits.Count} 句汉字字面量：\n{string.Join("\n", hits.Select(h => h.Value))}");
+
+        // 那九句旧措辞从此只在表里活一份（改前各在 PreviewHost.xaml.cs 现读 1 处——从改前那一侧现读出来的，
+        // 别处的下落查过：全 src 只此一档）。谁把它们抄回任何调用点，这里先红。
+        var all = string.Concat(ReadRepoUnder("src")
+            .Where(f => !f.RelativePath.EndsWith("UiStrings.cs", StringComparison.Ordinal))
+            .Select(f => Code(f.Text)));
+        foreach (var words in new[]
+        {
+            "无可预览内容", "暂不支持该格式文件预览", "该条目没有可预览的内容", "图片解码失败",
+            "PDF 没有可渲染的页面", "PDF 渲染失败", "无法在此播放", "项未列出", "压缩包无法读取",
+        })
+            Assert.Equal(0, Count(all, words));
     }
 
     /// <summary>

@@ -153,6 +153,28 @@ public sealed class AiSettingsWiringGateTests
         Assert.Contains("ClassifyPrompt.DistinctByLine(", estimate);
     }
 
+    // ───────── 5）应用那一拍的闩（片333·P-320 D-1）：「全部应用」与组级「应用」共用一把 ─────────
+
+    [Fact]
+    public void BothApplyEntriesShareOneLatchSoConcurrentRunsCannotClobberThePendingPlan()
+    {
+        // 破了会怎样：组级「应用」这一拍从前没有闩——「全部应用」飞行中再点组级那颗（或连点同一颗组级钮），
+        // 两次 ApplyAsync 并发跑：后完成的那次拿旧的 _aiPlan 覆盖待处理存档，同一组还会被写第二遍。
+        // 闩必须钉在 ApplyAsync 本体：两个入口都从这过——钉在单颗按钮的 Click 里就只闩住了一半。
+        var page = ReadRepoPartials(PageAi);
+        Assert.Contains("await ApplyAsync(", MethodBody(page, "private async void AiApplyAll_Click"));
+        Assert.Contains("await ApplyAsync(", MethodBody(page, "private async void AiApplyGroup_Click"));
+        var apply = MethodBody(page, "private async Task ApplyAsync(ClassifyPlan plan, LocMessage label)");
+        Assert.Contains("if (_aiApplying) return;", apply);
+        Assert.Contains("_aiApplying = true;", apply);
+        // 预览列表整张一起禁用：飞行中「忽略」那一拍也在改 _aiPlan——只灰按钮不灰列表，闩只闩了一半。
+        Assert.Contains("AiGroupList.IsEnabled = false;", apply);
+        Assert.Contains("_aiApplying = false;", apply);
+        Assert.Contains("AiGroupList.IsEnabled = true;", apply);
+        // 收尾不许抢先放掉批量整理握着的禁用权：谁攥着谁放——「全部应用」的启用必须同时看 _aiOrganising。
+        Assert.Contains("AiApplyAllButton.IsEnabled = !_aiOrganising && !_aiPlan.IsEmpty;", apply);
+    }
+
     private static int CountOccurrences(string haystack, string needle)
     {
         var count = 0;

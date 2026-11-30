@@ -144,11 +144,12 @@ public sealed partial class MainWindow
             ThemePreference.Dark => "\uE708",  // 月亮
             _ => "\uE895",                     // 自动/同步
         };
-        ToolTipService.SetToolTip(ThemeButton, _themePref switch
+        // 悬停说明交键（片333·P-320 F-2）：SetToolTipKey 挂进重贴名单——换语言那一刻跟着换，⛔ 写死一句。
+        LocText.SetToolTipKey(ThemeButton, _themePref switch
         {
-            ThemePreference.Light => "浅色模式（点击切换）",
-            ThemePreference.Dark => "深色模式（点击切换）",
-            _ => "跟随系统（点击切换）",
+            ThemePreference.Light => "theme.tip.light",
+            ThemePreference.Dark => "theme.tip.dark",
+            _ => "theme.tip.follow",
         });
     }
 

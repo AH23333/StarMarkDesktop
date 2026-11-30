@@ -3185,6 +3185,9 @@ public static class UiStrings
         new Entry("tray.canvas", "屏幕画布（讲解时在屏幕上画）", "Screen canvas (draw over the screen)", "スクリーンキャンバス（画面に描き込む）"),
         new Entry("tray.boards", "画板", "Board", "ボード"),
         new Entry("tray.boardsNew", "画板（新起一块）", "Board (new)", "ボード（新規）"),
+        // ✅片333（P-320 全局巡检走读实锤 F-3）：这扇窗的标题从写死一句英文改为交表——
+        // Alt+Tab 与任务栏读的那颗字也要跟着界面语言走（走 LocText.SetWindowTitle 那张窗口标题重贴名单）。
+        new Entry("boards.windowTitle", "StarMark 画板", "StarMark Boards", "StarMark ボード"),
         new Entry("boards.openFailedTitle", "画板没能打开", "Board failed to open", "ボードを開けませんでした"),
         new Entry("boards.openFailedBody", "画板窗口启动失败；详细信息在日志里。", "The board window failed to start; details are in the log.", "ボードウィンドウの起動に失敗しました。詳細はログをご覧ください。"),
         // 片27＝P-224：那颗写闸拒的时候⛔ 只往日志里写。下面这几句是"说出来并给出口"那一半（面板住在画板窗里，宿主自己拼）。
@@ -3251,6 +3254,10 @@ public static class UiStrings
         new Entry("tray.themeDefault", "主题 · 跟随系统", "Theme · follow the system", "テーマ · システムに従う"),
         new Entry("tray.themeLight", "主题 · 浅色", "Theme · light", "テーマ · ライト"),
         new Entry("tray.themeDark", "主题 · 深色", "Theme · dark", "テーマ · ダーク"),
+        // ✅片333（P-320 全局巡检走读实锤 F-2）：顶栏那颗主题循环钮的悬停说明从没进过表（英文界面上它是汉字）。
+        new Entry("theme.tip.follow", "跟随系统（点击切换）", "Follow the system (click to switch)", "システムに従う（クリックで切替）"),
+        new Entry("theme.tip.light", "浅色模式（点击切换）", "Light mode (click to switch)", "ライトモード（クリックで切替）"),
+        new Entry("theme.tip.dark", "深色模式（点击切换）", "Dark mode (click to switch)", "ダークモード（クリックで切替）"),
         new Entry("tray.perfBalanced", "性能 · 均衡", "Performance · balanced", "パフォーマンス · バランス"),
         new Entry("tray.perfSaver", "性能 · 省资源", "Performance · resource saver", "パフォーマンス · 省リソース"),
         new Entry("tray.autostart", "开机自动启动", "Start with Windows", "Windows 起動時に自動開始"),
@@ -3616,6 +3623,24 @@ public static class UiStrings
         new Entry("tag.editor.placeholder", "输入标签，逗号或回车分隔", "Type tags; separate them with commas or Enter", "タグを入力、カンマまたは Enter で区切ります"),
         new Entry("preview.open.browser", "在浏览器中打开", "Open in the browser", "ブラウザで開く"),
         new Entry("preview.open.local", "用默认程序打开", "Open with the default app", "既定のアプリで開く"),
+        // ✅片333（P-320 全局巡检走读实锤 F-1）：预览回执那一族十五句从没进过表——同一张脸的「打开」按钮早已交键，
+        // 回执句却写在调用点（英文界面上它们就是一行汉字）。抬头/URL/文件名这类机器事实走 common.rawValue 那道门。
+        new Entry("preview.fallback.none", "无可预览内容", "Nothing to preview", "プレビューできる内容がありません"),
+        new Entry("preview.unsupported", "暂不支持该格式文件预览{0}", "This file format can't be previewed{0}", "この形式のファイルはプレビューできません{0}"),
+        new Entry("preview.unsupported.noext", "（无扩展名）", " (no extension)", "（拡張子なし）"),
+        new Entry("preview.unsupported.ext", "（{0}）", " ({0})", "（{0}）"),
+        new Entry("preview.empty.item", "该条目没有可预览的内容", "This item has nothing to preview", "この項目にプレビューできる内容がありません"),
+        new Entry("preview.failed", "无法预览：{0}", "Can't preview: {0}", "プレビューできません：{0}"),
+        new Entry("preview.image.decode.failed", "图片解码失败", "Image decoding failed", "画像のデコードに失敗しました"),
+        new Entry("preview.pdf.no.pages", "PDF 没有可渲染的页面", "The PDF has no renderable pages", "PDF にレンダリングできるページがありません"),
+        new Entry("preview.pdf.render.failed", "PDF 渲染失败：{0}", "PDF rendering failed: {0}", "PDF のレンダリングに失敗しました：{0}"),
+        new Entry("preview.media.kind.audio", "音频", "Audio", "音声"),
+        new Entry("preview.media.kind.video", "视频", "Video", "動画"),
+        new Entry("preview.media.failed", "{0}无法在此播放（{1}）", "Can't play {0} here ({1})", "{0}はここで再生できません（{1}）"),
+        new Entry("preview.zip.header", "{0}  ·  {1}  ·  {2} 项", "{0}  ·  {1}  ·  entries: {2}", "{0}  ·  {1}  ·  {2} 件"),
+        new Entry("preview.zip.more", "… 其余 {0} 项未列出", "… {0} more entries not listed", "… 残り {0} 件は省略しました"),
+        new Entry("preview.zip.unreadable", "压缩包无法读取（可能已加密或损坏）", "Can't read the archive (it may be encrypted or corrupted)", "アーカイブを読み取れません（暗号化または破損している可能性があります）"),
+        new Entry("preview.text.empty", "（空）", "(empty)", "（空）"),
         new Entry("canvas.hotkey.title", "{0} · 快捷键", "{0} · Hotkeys", "{0} · ショートカットキー"),
         new Entry("canvas.hotkey.closeTip", "收起这块面板（画布继续开着）", "Hide this panel (the canvas stays open)", "このパネルを閉じます（キャンバスは開いたまま）"),
         new Entry("canvas.hotkey.mouseExits", "不用键盘的三条出口：画布上右键＝把鼠标交还给下面的应用；荧光笔按住才画、松开即透；穿透态下按住 Ctrl+Alt 拖动＝直接圈画。",

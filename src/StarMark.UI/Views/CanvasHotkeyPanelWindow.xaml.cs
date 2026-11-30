@@ -112,15 +112,19 @@ public sealed partial class CanvasHotkeyPanelWindow : Window
                     new ColumnDefinition { Width = GridLength.Auto },
                 },
             };
-            grid.Children.Add(new TextBlock
+            var name = new TextBlock
             {
-                Text = HotkeyActions.DisplayName(action),
                 FontSize = 12,
                 TextWrapping = TextWrapping.Wrap,
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Center,
                 Margin = new Thickness(0, 0, 12, 0),   // 列间缝隙留在名字这一头，右缘才是干净的
-            });
+            };
+            // 名字交「键＋实参」而⛔ 念好的成品串（批次 WI-39 那条契约：常驻的那几处宿主要能重贴）——
+            // 这块面板常驻期间换语言，整列名字由 LocText 那条订阅重念，⛔ 冻在 ShowAt 那一趟的语言上（片333·P-320 F-4）。
+            // 键位那一列是机器事实（当前真实绑定），换语言不必跟着动。
+            LocText.SetMessage(name, HotkeyActions.DisplayMessage(action) ?? LocMessage.Of("common.rawValue", action));
+            grid.Children.Add(name);
             grid.Children.Add(new TextBlock
             {
                 Text = CanvasService.BindingText(action),

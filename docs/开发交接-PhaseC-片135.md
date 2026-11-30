@@ -1771,4 +1771,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 零新伤：走查没抓到新的 UI 缺陷——③全局 UI/UX 巡检照计划进场。
 - 下一刀候选：③全局 UI/UX 巡检（开刀前 question 问范围）；P-318 gist 宿主等用户拍板。
 
+## 二百一十六、片333：⑭ 全局 UI/UX 巡检（P-320 三步走第③步·走读实锤五颗伤全修·用户实测反馈分诊·段二清单立·⑭主线收官）
+- 转场：片332 真机走查零新伤收口——三步走第③步进场：全局走读巡检 UI/UX；P-320 本刀收官翻牌 ✅。
+- **五颗伤（走读实锤·全修）**：F-1 PreviewHost 回执中英混排——UiStrings **16 新 preview 键**＋ShowFallback 签名扩可选 openText（LocMessage?）＋**9 调用点**全走 LocMessage.Of＋机器事实（路径·文件名·zip 清单行）走 common.rawValue＋zip 头行/省略行走 Locale.Fmt＋ShowText/ShowWeb 走 LocText.SetMessage（I18nContract 中日同形豁免 +2・EnglishLeftoverGate 新 fact＝ThePreviewReceiptsHoldNoChineseLiteralAtAll・Keys 名册 42→**62**）；F-2 主题钮 tooltip 三句写死→theme.tip.follow/light/dark 3 键＋LocText.SetToolTipKey 挂进重贴名单；F-3 BoardWindow 窗题写死英文（旧读 "StarMark Boards"）→boards.windowTitle（StarMark 画板/Boards/ボード）＋LocText.SetWindowTitle（BoardWord 门⑤名册 33→**34 颗**・改名 ThirtyThree→ThirtyFour・门⑦窗题 zh 列开口子——窗题与目录名两概念在 zh 撞形・目录名身份口径一颗没松）；F-4 CanvasHotkeyPanelWindow 快捷键名字列 DisplayMessage 串直排→LocText.SetMessage（DisplayMessage ?? common.rawValue 兜底）；D-1 AI 两应用入口（AiApplyAll_Click/AiApplyGroup_Click）无共享闩→`_aiApplying`＋ApplyAsync 体内闩（538 进・563 出・AiSettingsWiringGate 新 fact＝BothApplyEntriesShareOneLatchSoConcurrentRunsCannotClobberThePendingPlan）。
+- **修后两红各有来历（全量首轮 7745 中 2 红）**：①RssPlural 候选 94→95＝zip 头行英文列 "{2} entries" 犯「计数邻复数」形→按家族正修法改 label 形 "entries: {2}"（**冻结 94 ⛔ 改大**——变多＝新句犯同一件事）；②TestPointer 抓到 BoardWindow 注释里门⑤旧名引用（本批改名 ThirtyFour 后落空）→引用跟名。
+- **首跑插曲**：全量 build 被 MSB3026 文件锁挡——锁源＝运行中 app・**进程名＝StarMark.UI**（⛔ 杀 StarMark 名——查无此进程）；杀对名重 build 0/0。
+- **用户实测反馈分诊（question・1-12 点）**：九过（1/2/3/4/5/6/8/10/12——含 120x30 地板正常读）＋两红（**点7 RSS 删除无确认**・**点9 三颗小组件没看到**）＋一黄（**点11 大部分弹窗不能 Esc 关**）；另有 C（「Ctrl K」悬停字排查）/D（快捷键设置覆盖）/A（顶栏按钮样式统一・齿轮 emoji 换图标）/E（命令面板背景＋键盘滚动跟随）/B（star 曲线改 GitHub 热力墙）。**段二 bug 优先序（用户拍板）**：C→点9→点11→点7→D→A→E；B→**P-321 后置**（新立・修完段二再说）。
+- **验证**：build 0 错 0 警；定向九族 257/257→修红后 69/69；全量 **7745/7745 一次过（新基线＝7743＋2 新 fact）**；docgates 34/34（**六类显名滤镜**——宽口径 `~Ledger` 会咬到方法名含 Ledger 的 8 颗杂音〔Rule/Ai 族〕共 42・⛔ 用）；census 只 A 0 只 B 0；count 复称 **321/321・312 结／9 开** VERDICT OK（测试时点 320/320/9→P-320 翻牌＋P-321 新立）。
+- 下一刀候选：**段二 bug 序**＝C「Ctrl K」悬停字排查→点9 小组件去向→点11 Esc 普查→点7 RSS 删除确认→D 快捷键设置覆盖→A 顶栏按钮样式统一→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-318 gist 宿主等用户拍板。
+
 
