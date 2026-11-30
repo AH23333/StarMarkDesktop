@@ -8,10 +8,10 @@
     xmlns:i18n="using:StarMark.UI.Helpers"
     Title="StarMark">
 
-    <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}">
-        <!-- Ctrl+K 命令面板：窗口内快捷键（主窗激活时生效）而⛔ 全局热键——全局会抢走系统里
-             其余应用的 Ctrl+K（HotkeyService/RegisterHotKey 那族留给「托盘最小化时也能唤起」的
-             全局动作）； accelerators 挂 RootGrid（Window 不是 UIElement，挂不上）。 -->
+    <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" KeyboardAcceleratorPlacementMode="Hidden">
+        <!-- Ctrl+K 命令面板：窗口内快捷键（主窗激活时生效）而⛔ 全局热键——全局会抢走系统里其余
+             应用的 Ctrl+K（HotkeyService 那族留给「托盘最小化时也能唤起」的全局动作）；accelerators 挂 RootGrid（Window 不是 UIElement，挂不上）。
+             片334·段二 C：框架默认把挂了加速键的控件在悬停时自动亮出键组 tooltip（微软文档「Usability affordances」节）——挂整面 RootGrid＝主窗随处悬停都蹦多余的「Ctrl+K」（用户实测报障正身）；Hidden 只藏这颗，加速键照常。 -->
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Modifiers="Control" Key="K" Invoked="PaletteAccelerator_Invoked"/>
         </Grid.KeyboardAccelerators>

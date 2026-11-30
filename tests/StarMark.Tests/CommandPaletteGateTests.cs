@@ -155,4 +155,17 @@ public sealed class CommandPaletteGateTests
         Assert.DoesNotContain("Select ·", overlay);
         Assert.DoesNotContain("没有匹配", overlay);
     }
+
+    [Fact]
+    public void TheRootGridAcceleratorSuppressesTheAutoTooltipTheFrameworkPopsOnHover()
+    {
+        var xaml = ReadRepoFile(MainXaml);
+        // 框架默认：挂了加速键的控件悬停时自动亮出键组 tooltip（微软文档「Usability affordances」节）。
+        // 加速键挂在整面 RootGrid 上＝主窗里随处悬停都会蹦出一颗多余的「Ctrl+K」（片334·段二 C
+        // 报障的正身——运行时框架生成，词表/源码里 grep 不到）。Hidden＝框架自己的开关：只藏这颗
+        // 自动 tooltip，加速键照常工作。
+        var rootTag = Between(xaml, "<Window", "<Grid.KeyboardAccelerators>");
+        Assert.Contains("x:Name=\"RootGrid\"", rootTag);
+        Assert.Contains("KeyboardAcceleratorPlacementMode=\"Hidden\"", rootTag);
+    }
 }

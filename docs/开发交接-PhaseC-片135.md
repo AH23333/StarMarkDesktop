@@ -1780,4 +1780,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0 错 0 警；定向九族 257/257→修红后 69/69；全量 **7745/7745 一次过（新基线＝7743＋2 新 fact）**；docgates 34/34（**六类显名滤镜**——宽口径 `~Ledger` 会咬到方法名含 Ledger 的 8 颗杂音〔Rule/Ai 族〕共 42・⛔ 用）；census 只 A 0 只 B 0；count 复称 **321/321・312 结／9 开** VERDICT OK（测试时点 320/320/9→P-320 翻牌＋P-321 新立）。
 - 下一刀候选：**段二 bug 序**＝C「Ctrl K」悬停字排查→点9 小组件去向→点11 Esc 普查→点7 RSS 删除确认→D 快捷键设置覆盖→A 顶栏按钮样式统一→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-318 gist 宿主等用户拍板。
 
+## 二百一十七、片334：段二第一刀——C「Ctrl+K」悬停字排查与修复（RootGrid 加速键自动 tooltip・行号中性编辑教训）
+- 转场：段二 bug 序（§二百一十六）第一项 C 进场——用户反馈「悬停看到多余的 Ctrl K 字样」。
+- **排查链（静态全空转）**：全仓无「Ctrl K」上屏句——词表（含 Ctrl 的句只有 Ctrl+Z/Y/S/C/Enter/Alt 正当键提示家族）・XAML 直写只有注释・HotkeyDisplay 恒全形「Ctrl + Alt + K」・HotkeyBindings 默认表无裸 Ctrl+K（画布批全 Ctrl+Alt+字母）・tooltip 组装点无一拼手势・palette 三句干净。空转正因＝那行字**运行时框架生成**，源码 grep 不到。
+- **正身（框架行为实锤・微软文档「Usability affordances」节）**：挂了 KeyboardAccelerator 的控件悬停时**默认自动亮出键组 tooltip**（*By default, when keyboard accelerators are declared, all controls … present the corresponding key combinations in a tooltip*；开关＝KeyboardAcceleratorPlacementMode＝Auto|Hidden）。本 app 唯一加速键＝Ctrl+K 挂整面 RootGrid（Window 不是 UIElement 挂不上）——主窗随处悬停（命中没被上层控件吃掉的地方）蹦一颗多余「Ctrl+K」＝报障正身。
+- **修法**：RootGrid＋`KeyboardAcceleratorPlacementMode="Hidden"`（框架自己的开关：只藏自动 tooltip，加速键照常）＋注释记账；CommandPaletteGateTests 新 fact＝TheRootGridAcceleratorSuppressesTheAutoTooltipTheFrameworkPopsOnHover。
+- **一红有来历**：初版编辑令 MainWindow.xaml 全档下移 5 行→LivingSourcePointer 落空棘轮 19→**20** 红（`MainWindow.xaml:127-137` 区间指针尾端落上原 132 行的空行——Fallen 判据＝超界或端点空行）；正修＝**行号中性**：改动压回原 11–14 四行内（属性并入 11 行・说明并进原三行注释），15 行以下逐字复位→棘轮回 19 绿。顺带口径：该档 census/Read＝LF 切＝315 行・PS 5.1 Get-Content 报 295（编码怪癖——⛔ 拿它数行）。
+- **验证**：build 0/0；定向 CommandPaletteGateTests 8/8（7＋1 新）＋新 fact 单验 1/1；全量首轮 1 红（上段）→复跑 **7746/7746 一次过（新基线＝7745＋1 新 fact）**。
+- 下一刀候选：段二序第二项＝点9「三颗小组件没看到」排查；余队＝点11 Esc 普查→点7 RSS 删除确认→D 快捷键设置覆盖→A 顶栏按钮样式统一→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-318 gist 宿主等用户拍板。
+
 
