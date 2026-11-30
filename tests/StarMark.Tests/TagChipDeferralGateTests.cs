@@ -11,9 +11,10 @@ namespace StarMark.Tests;
 /// （坑 #36 那族：被点元素仍在视觉树中正被测量时同步增删 <c>ItemsRepeater</c> 的 ItemsSource 会重入崩溃——
 /// 搜索页与文件夹页先行（对照 <c>SearchPage.xaml.cs</c>／<c>FolderTreePage.xaml.cs</c>），本批补齐标签页第三面）；
 /// 每臂只红自己那一页，缺一颗 handler 就缺一条证人。</para>
-/// <para>② 标签页那条<b>状态条槽位恒占</b>（根修「选标签后无法清除」的云移位半边）：
-/// 筛选栏出现/消失时标签云点击目标不漂移——槽本体⛔ 挂可见性折叠、槽高钉死，
-/// chips 与空态提示在同一颗槽里切换。这一枚只钉<b>形状</b>，位置漂移的实机回归归复现脚本（P-302 判据①）。</para>
+/// <para>② 标签页筛选条的形状（片335·用户裁决「UI 恢复原样，不是恢复 bug」后重钉）：
+/// P-302 甲①的常驻空槽撤销——无筛选时那 36px 空白条被实测报障「标签栏上方多了一块空白区域」；
+/// 筛选条回原形（只在有筛选时出现），空态提示回云下方旧位（浏览态显示・筛选态隐藏）。
+/// 甲①撤销的只是「槽位恒占」半边；甲②延迟（本类 Theory 钉着）与防崩全保留。</para>
 /// </summary>
 public sealed class TagChipDeferralGateTests
 {
@@ -50,22 +51,26 @@ public sealed class TagChipDeferralGateTests
         }
     }
 
-    /// <summary>标签页状态条：Row 0 槽位恒占——槽本体⛔ 挂可见性折叠（一挂＝云随筛选出现/消失上下漂移＝「无法清除」回归），
-    /// 槽高 <c>MinHeight</c> 钉死两态同高，chips 与空态提示同槽，旧位置（云下方）撤干净。</summary>
+    /// <summary>标签页筛选条（片335 撤槽后钉新形状）：无筛选时 Row 0 整条折叠（常驻空槽撤销・
+    /// 用户裁决「UI 恢复原样」），有筛选时 chips＋一键清除才出现；空态提示回云下方旧位
+    /// （浏览态显示・筛选态隐藏——防空文本＋40/16 边距在筛选结果上方留白）。甲②延迟由本类 Theory 钉着。</summary>
     [Fact]
-    public void TheTagsStripKeepsItsSlotWhenTheFilterToggles()
+    public void TheTagsStripCollapsesWhenNoFilterIsSelected()
     {
         var xaml = ReadRepoFile(TagsXaml);
         var row0 = xaml.IndexOf("Grid.Row=\"0\"", StringComparison.Ordinal);
         var row1 = xaml.IndexOf("Grid.Row=\"1\"", StringComparison.Ordinal);
         Assert.True(row0 >= 0 && row1 > row0, "TagsPage.xaml 的两行骨架变了，这一枚要先跟着改");
         var strip = xaml[row0..row1];
-        var stripTag = System.Text.RegularExpressions.Regex.Match(xaml[xaml.LastIndexOf('<', row0)..row1], @"<[A-Za-z]+[^>]*>").Value;
-        Assert.True(stripTag.Length > 0, "Row 0 那颗状态条的开始标记读不到");
-        Assert.Contains("MinHeight=\"36\"", stripTag);                  // 槽高钉死：有筛选/无筛选两态同高
-        Assert.DoesNotContain("Visibility", stripTag);                  // 槽本体恒在场：折叠只许发生在 chips/提示两颗子元素上
-        Assert.Contains("x:Name=\"EmptyHintText\"", strip);             // 空态提示与 chips 同槽
+        // 筛选条本体挂可见性折叠：无筛选＝整条不出现（片335 用户裁决・P-302 甲①常驻槽撤销）
+        Assert.Contains("Visibility=\"{x:Bind ViewModel.HasActiveFilter", strip);
+        Assert.Contains("Margin=\"0,0,0,10\"", strip);                  // 原形边距：只在出现时占位
+        Assert.DoesNotContain("MinHeight=\"36\"", strip);               // 常驻槽钉高的形状不复存在
         Assert.Contains("ItemsSource=\"{x:Bind ViewModel.ActiveFilterChips", strip);
-        Assert.DoesNotContain("EmptyHintText", xaml[row1..]);           // 云下方那颗旧位撤干净（一留＝两颗门两个主人）
+        Assert.DoesNotContain("x:Name=\"EmptyHintText\"", strip);       // 空态提示不住筛选条里
+        // 空态提示回云下方旧位：浏览态显示・筛选态隐藏
+        var below = xaml[row1..];
+        Assert.Contains("x:Name=\"EmptyHintText\"", below);
+        Assert.Contains("ConverterParameter=Invert", below);
     }
 }
