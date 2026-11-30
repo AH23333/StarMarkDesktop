@@ -1046,6 +1046,25 @@
                             </StackPanel>
                         </Border>
 
+                        <!-- 跨源规则引擎（⑭·片329·P-320 第一刀：引擎半刀——P-308 十强收官位）：
+                             引擎本体随同步/启动自跑（App.xaml.cs 3.2g），这一卡只有用户拍板的
+                             「手动全量」那条腿——同一发 RunAsync（每轮全量评估・rule_runs 台账防重，
+                             跑过的不重复触发）。首版动作集两枚：add_tag / add_todo（研究待办）。
+                             规则编辑器（RuleEditorView）＝下一刀——本刀规则只能手改库，
+                             这一行先把手动的腿通上（引擎半刀照 P-309/P-313/P-319 先例）；
+                             零 code-behind 贴词（状态行走 x:Name 路由・LocText 静态行零路由）。 -->
+                        <Border Style="{StaticResource Card}">
+                                <StackPanel Spacing="8">
+                                    <TextBlock i18n:LocText.Key="settings.extend.rulesTitle" Style="{StaticResource SettingTitle}"/>
+                                    <Button i18n:LocText.Key="settings.extend.rulesRunNow" HorizontalAlignment="Left"
+                                            Style="{StaticResource SecondaryButton}"
+                                            Command="{x:Bind ViewModel.RunRulesCommand}"/>
+                                    <TextBlock x:Name="RuleEngineStatusText"
+                                               Style="{StaticResource SettingRowText}" TextWrapping="Wrap"
+                                               Visibility="{x:Bind ViewModel.HasRuleEngineNotice, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                                </StackPanel>
+                        </Border>
+
                         <!--
                             截屏总开关（批次 RP）：发起人点名"需要将截屏功能总开关放入拓展功能设置页"。
                             这条只管"<b>能不能再发起一次框选</b>"：那三条入口的热键与托盘项一起收，

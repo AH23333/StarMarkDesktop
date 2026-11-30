@@ -1738,4 +1738,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0/0；全量 **7684/7684 一次过（新基线＝7666＋18）**；docgates 26/26；census 只 A 0 只 B 0（fallen 19 持平）；计数器 319/319/8 VERDICT OK。
 - 下一刀候选：⑮收官（真机实测挂账全清）→十强收官位㉔规则引擎（开刀前问方向）；P-318 等用户拍宿主。
 
+## 二百一十二、片329：⑭ 跨源规则引擎·第一刀——引擎半刀（P-320 立项动工·评估器＋引擎＋台账＋设置页回执）
+- 转场：⑮三件承诺＋真机走查收口（片328）→按十强序进场收官位⑭规则引擎（立项句「同步收藏时按语言/主题等条件自动打标签、建待办」）；用户三裁（question 拍板）：引擎半刀（RuleEditorView＝下一刀・规则暂只能手改库）／动作集 add_tag＋add_todo／同步后自动＋手动全量（同一发 RunAsync）。
+- 落地（正本＝账本 P-320 块）：数据面两入口（ApplyRuleTagsAsync 免墓碑变体＋GetRuleScopeItemsAsync 候选面 hidden=0 AND stale=0・接口注释正本）＋NEW RuleRepository（Data 独立小仓不进 IItemRepository：GetEnabledRulesAsync 坏 JSON 跳过／GetSucceededRunKeysAsync 只查 ok／AddRunsAsync 一连接一事务）＋NEW RuleEvaluator（Core\Rules 纯函数：九算符＋AND/OR・空组=false・数据不足/类型不匹配=false 不抛・OrdinalIgnoreCase・now/now-Nd 锚・**ne 加 Comparable 类型对齐门**——「不等」与「比不了」两回事，防「title ne 123」写错值对全库判 true）＋NEW RuleEngine（每轮全量评估＋rule_runs 台账防重：ok 不再触发・error 下轮重试・删标签不回打〔免墓碑＋台账合围〕・SemaphoreSlim 重入跳过・除入口取消外不抛・MaxScopeItems=5000・add_tag 先收集后批量・add_todo＝EnqueueAsync 非 star 空转成功）＋挂线 3.2g（DI 两行＋SyncCompleted＋启动延迟 30s・照 3.2d/e/f 三先例）＋UI（NEW SettingsPageViewModel.Rules 五态回执 done/skipped/none/unavailable/failed＋设置页规则引擎卡＋词表三语 7 键＋贴字路由 `_suppressSave` 早退之前）。
+- 预算裁决一颗：rulesNote 说明行被 SettingsNoteTrim 700 字预算拦下（716>700）→按片301 自动标签卡先例整行删（「加一条得先说清哪一条该被挤掉」）——UiStrings 7 键、词门反钉 ⛔ 长回卡与表，「随同步自动跑」由回执交代。
+- 测试（＋37）：NEW RuleEvaluatorTests 21（九算符・AND/OR・空组・now 锚・JsonElement 归一・ne 类型不匹配 false）＋NEW RuleEngineTests 10（真库临时库：免墓碑＋台账防重・删标签不回打・幂等空转照记 ok・add_todo 一轮一次・非 star 空转成功・hidden/stale 出作用域・空组零触发・未知动作 error 重试・坏 JSON 不杀好规则・零规则安静）＋NEW RulesUiGateTests 6（7 键三语・机器事实键槽位・XAML 卡块截取＋rulesNote 反钉・VM 恰一命令 LocMessage 属性＋SetMessage 门・挂线门 DI 两行＋SyncCompleted＋ruleEngine.RunAsync 恰 2 处）＋四门计数 dated 推进（词门 23→24・stale 6→8/health 6→7・BeginImmediate 24→25〔AddRunsAsync 台账批写〕・latest_release_at 6→7〔Items.cs〕）。
+- 验证：build 0/0；定向 137/137（五颗被踩门全修：I18nWiring rulesNote「下一版」承诺删・SettingsNoteTrim 预算・StaleBookmark・SyncWriteTxn・RepoActivity）；全量 **7721/7721 一次过（新基线＝7684＋37）**；docgates 34/34；census 只 A 0 只 B 0；计数器 320/320/9 VERDICT OK。
+- 下一刀候选：RuleEditorView（⑭第二刀——开刀前 question 问方向/宿主/词形）；P-318 等用户拍宿主。
+
 

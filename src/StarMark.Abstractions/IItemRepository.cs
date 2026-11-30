@@ -363,6 +363,16 @@ public interface IItemRepository
     Task<IReadOnlyCollection<long>> GetAutoTagTombstonesAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// 规则引擎（⑭·片329）add_tag 动作的写半边：<see cref="ApplyAutoTagsAsync"/> 的<b>免墓碑</b>变体——
+    /// 同一核心、同一幂等差集、同一无活动整批（#51），唯一差别是<b>不记 auto_tag_tombstones</b>：
+    /// 墓碑是「启发式引擎替用户做主」的台账（AutoTagger 打的是它自己判的标签）；规则命中是
+    /// <b>用户显式配置的意图表达</b>——用户写了「star&gt;500 打 rag」，挂上 rag 就是照办，
+    /// 不是引擎自作主张，墓碑不适用（防重由 rule_runs 的「同一 (rule,item) 只触发一次」拦）。
+    /// 单独开门照 <see cref="ApplyAutoTagsAsync"/> 先例：调用方身份由签名说死。
+    /// </summary>
+    Task<int> ApplyRuleTagsAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct = default);
+
+    /// <summary>
     /// <b>一次事务里</b>摘掉一批条目身上列名的标签挂接，返回真正发生变化的条目数（P-90 撤销路径的写半边，
     /// 形状镜像 <see cref="TagItemsAsync"/>：连接 1 次、每条目最多重建一次索引、整批通知一次）。
     /// <para>
@@ -384,6 +394,15 @@ public interface IItemRepository
     /// 因此不跑每行一次的 GROUP_CONCAT 子查询。</para>
     /// </summary>
     Task<IReadOnlyList<Item>> GetUntaggedAsync(IReadOnlyList<ItemType> types, int limit, CancellationToken ct = default);
+
+    /// <summary>
+    /// 规则引擎（⑭·片329）的候选面：在册可见条目（<c>hidden=0 AND stale=0</c>）完整 <see cref="Item"/>、
+    /// 最多 <paramref name="limit"/> 条。<b>失联行不在规则的作用域里</b>——stale 归巡检/体检的处置面管，
+    /// 规则对着一条已失联的行打标签、建待办，是把「还在收着」说成「还在用着」；隐藏行同理
+    /// （用户藏了就是不想让任何自动化碰它）。完整形状（含 extra_json 与标签）一次读回：
+    /// 评估字段与执行动作共用一份，规则引擎不再回库二次读。
+    /// </summary>
+    Task<IReadOnlyList<Item>> GetRuleScopeItemsAsync(int limit, CancellationToken ct = default);
 
     /// <summary>
     /// 把某个条目的标签集合<b>整体设成</b> <paramref name="desired"/>（差集写入），一次连接、一次事务、一次通知。

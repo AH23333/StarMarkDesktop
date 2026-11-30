@@ -718,6 +718,21 @@ public static class UiStrings
         // 整族 700 字预算不为新增留余量；「手动不碰／删过不回」两问各有出处——
         // 前者是引擎只动零标签条目的既定口径，后者在墓碑表（StarAutoTagUiGateTests 钉着不许长回说明行）。
         new Entry("settings.extend.autoTagTitle", "GitHub Star 自动标签", "GitHub Star auto tags", "GitHub Star 自動タグ"),
+        // 跨源规则引擎那一卡（⑭·片329·P-320 第一刀：引擎半刀——十强收官位）：引擎随同步/启动自跑
+        // （App.xaml.cs 3.2g），这一卡只有用户拍板的「手动全量」那条腿。首版动作集两枚
+        // （add_tag / add_todo）；规则编辑器（RuleEditorView）＝下一刀——现在规则只能手改库。
+        // 说明行按片301 自动标签卡先例<b>刻意没有</b>：整族 700 字预算不为新增留余量
+        // （SettingsNoteTrimGateTests 钉着——加一条得先说清哪一条该被挤掉）；「随同步自动跑」
+        // 这件事由回执行自己交代。回执四种：跑完/跳过/零规则/取不到服务。
+        new Entry("settings.extend.rulesTitle", "跨源规则引擎", "Cross-source rules", "クロスソース・ルールエンジン"),
+        new Entry("settings.extend.rulesRunNow", "立即运行", "Run now", "今すぐ実行"),
+        new Entry("settings.extend.rulesRunDone", "已跑完一轮（{0} 条启用规则）。命中过的条目不会重复触发。",
+            "Finished a run over {0} enabled rule(s). Already-fired items won't fire again.",
+            "実行が完了しました（有効なルール {0} 件）。一度発火した条目は再度発火しません。"),
+        new Entry("settings.extend.rulesSkipped", "上一轮还没收尾，本轮已跳过——稍等再试。", "The previous run hasn't finished, so this one was skipped — try again shortly.", "前回の実行が終わっていないため、今回はスキップしました。少し待ってからもう一度。"),
+        new Entry("settings.extend.rulesNone", "还没有启用规则。", "No enabled rules yet.", "有効なルールはまだありません。"),
+        new Entry("settings.extend.rulesUnavailable", "规则引擎还没就绪，稍后再试。", "The rules engine isn't ready yet — try again shortly.", "ルールエンジンはまだ準備中です。少し待ってからもう一度。"),
+        new Entry("settings.extend.rulesFailed", "运行失败：{0}", "Run failed: {0}", "実行に失敗しました：{0}"),
         // RSS 那一栏的<b>动作回执</b>（同一颗状态行：开关讲的是"这一栏开没开"，添加/移除讲的是"刚刚那一下成了没"）
         new Entry("settings.extend.rssAddBad", "没能添加：{0}", "Not added: {0}", "追加できませんでした：{0}"),
         new Entry("settings.extend.rssDuplicated", "这个地址已经在列表里了，不必重复添加", "That address is already in the list — no need to add it twice", "そのアドレスはもう一覧にあります。同じものを二度追加する必要はありません"),

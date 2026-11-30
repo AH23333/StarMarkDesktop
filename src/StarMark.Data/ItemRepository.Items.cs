@@ -228,6 +228,39 @@ public sealed partial class ItemRepository
         return items;
     }
 
+    /// <summary>
+    /// 规则引擎（⑭·片329）的候选面：在册可见条目（hidden=0 AND stale=0）完整形状，最多
+    /// <paramref name="limit"/> 条（接口注释正本在 <see cref="IItemRepository.GetRuleScopeItemsAsync"/>）。
+    /// 失联/隐藏行不在规则作用域里；tag_names 关联子查询照 <see cref="GetAllAsync"/> 款带上——
+    /// 评估 <c>tags</c> 字段与 add_tag 的「已挂跳过」预滤都要用。
+    /// </summary>
+    public async Task<IReadOnlyList<Item>> GetRuleScopeItemsAsync(int limit, CancellationToken ct = default)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.Parameters.AddWithValue("@limit", limit);
+        cmd.CommandText = @"
+            SELECT i.id, i.type, i.source, i.source_id, i.title, i.subtitle, i.uri,
+                   i.description, i.stars_count, i.file_size, i.created_at, i.updated_at,
+                   i.synced_at, i.extra_json, i.hidden, i.pinned, i.notes,
+                   (SELECT GROUP_CONCAT(t2.name, char(31)) FROM item_tags it2
+                    JOIN tags t2 ON t2.id = it2.tag_id
+                    WHERE it2.item_id = i.id) AS tag_names,
+                   i.stale,
+                   i.health,
+                   (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
+                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at
+            FROM items i
+            WHERE i.hidden = 0 AND i.stale = 0
+            ORDER BY i.pinned DESC, i.updated_at DESC
+            LIMIT @limit;";
+
+        var items = new List<Item>();
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct)) items.Add(MapItem(reader));
+        return items;
+    }
+
     public async Task<IReadOnlyList<Item>> GetHiddenAsync(CancellationToken ct)
     {
         using var conn = _factory.Open();

@@ -255,6 +255,10 @@ public partial class App : Application
         // 研究队列（片302·P-312）：star 一键变「研究 {repo}」待办的入队服务（统一条目模型＋extra_json 研究链，
         // 队列不是新表）；界面刀出按钮时从这里取。
         services.AddSingleton<StarMark.Core.Widgets.ResearchQueueService>();
+        // 规则引擎（⑭·片329·P-320 第一刀：引擎半刀）：rules/rule_runs 的存储腿＋引擎本体
+        // （加载→评估→动作→台账；add_tag/add_todo 两枚动作，编辑器＝下一刀）。
+        services.AddSingleton<StarMark.Data.RuleRepository>();
+        services.AddSingleton<StarMark.Core.Rules.RuleEngine>();
         services.AddSingleton<StarMark.Core.Diagnostics.DiagnosticsService>();
 
         // 桌面组件（DeskBox 式独立小组件）
@@ -481,6 +485,22 @@ public partial class App : Application
             {
                 await Task.Delay(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
                 await releaseAuditor.RunAsync(CancellationToken.None).ConfigureAwait(false);
+            });
+
+            // 3.2g 规则引擎（⑭·片329·P-320 第一刀：引擎半刀——十强收官位，P-308 排序裁决的
+            // 「巡检＋提醒＋待办全齐后的串场核心」）。触发口径与巡检器/打标器/观察器完全同构：
+            // ①同步完成后——extra_json 刚被那轮同步刷过，规则字段最鲜；②启动延迟一发——覆盖
+            // 上一版二进制留下的存量。每轮全量评估、rule_runs 台账防重（ok 不再触发・error 重试），
+            // 手动全量与自动走同一发 RunAsync；零启用规则时安静收工。规则编辑器（RuleEditorView）
+            // ＝下一刀——本刀规则只能手改库，挂线先通（引擎随同步自跑的骨架先立）。async void 形
+            // 订阅同上：RunAsync 除入口取消外不抛（内部收编一切）。
+            var ruleEngine = Services.GetRequiredService<StarMark.Core.Rules.RuleEngine>();
+            Services.GetRequiredService<StarMark.Core.Sync.SyncCoordinator>().SyncCompleted
+                += async _ => { await ruleEngine.RunAsync(CancellationToken.None); };
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+                await ruleEngine.RunAsync(CancellationToken.None).ConfigureAwait(false);
             });
 
             // 片306·P-313 第三刀：release 新事件通知。观察器（Core 零 UI）整轮聚合发「看见了哪些

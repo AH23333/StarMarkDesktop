@@ -211,6 +211,10 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
         // 重叠那几行（片326·P-319 第四刀）同一颗门、同一拍：多行折在 LocLines 里，取词仍在贴上去那一刻。
         if (e.PropertyName is nameof(SettingsPageViewModel.StarOverlapStatus))
             LocText.SetMessage(StarOverlapStatusText, ViewModel.StarOverlapStatus);
+        // 规则引擎手动回执（⑭·片329·P-320 第一刀）同一颗门、同一拍：跑完/跳过/零规则那句，
+        // 交「键＋实参」过来、取词发生在贴上去这一刻。
+        if (e.PropertyName is nameof(SettingsPageViewModel.RuleEngineStatus))
+            LocText.SetMessage(RuleEngineStatusText, ViewModel.RuleEngineStatus);
         // 「主题色」那一格：VM 那颗颜色被写回（装载／换档）时同步取色器面板的高亮与指示（片144）
         if (e.PropertyName is nameof(SettingsPageViewModel.ThemeAccentColor))
             _accentPane?.SyncTo(ViewModel.ThemeAccentColor);

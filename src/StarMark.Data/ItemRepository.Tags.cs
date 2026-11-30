@@ -156,6 +156,15 @@ public sealed partial class ItemRepository
     public async Task<int> ApplyAutoTagsAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct)
         => (await TagItemsCoreAsync(assignments, ct, logActivity: false, markAutoTagged: true)).ChangedItems;
 
+    /// <summary>
+    /// 规则引擎（⑭·片329）add_tag 动作的写半边（接口注释正本在 <see cref="IItemRepository.ApplyRuleTagsAsync"/>）：
+    /// <see cref="ApplyAutoTagsAsync"/> 的免墓碑变体——同一核心、同一幂等差集、同一无活动整批（#51），
+    /// 差别只是 <paramref name="markAutoTagged"/> 传 false：规则命中是用户显式配置的意图表达，
+    /// 不是启发式引擎替用户做主，auto_tag_tombstones 不适用（防重由 rule_runs 拦）。
+    /// </summary>
+    public async Task<int> ApplyRuleTagsAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct)
+        => (await TagItemsCoreAsync(assignments, ct, logActivity: false, markAutoTagged: false)).ChangedItems;
+
     /// <summary>墓碑读面（片301·P-311 第二刀）：auto_tag_tombstones 全表 id 集合。
     /// 一连接一次读（引擎一轮只问一遍）；空表也照走——「没有墓碑」与「读失败」对引擎是两种局面。</summary>
     public async Task<IReadOnlyCollection<long>> GetAutoTagTombstonesAsync(CancellationToken ct)

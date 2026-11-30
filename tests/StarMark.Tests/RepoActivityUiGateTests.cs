@@ -176,10 +176,12 @@ public sealed class RepoActivityUiGateTests
     [Fact]
     public void RenderingReads_CarryTheReleaseSignalColumn_DefensiveHydration()
     {
-        // 渲染用的七处 SELECT（Items 六处＋Search 一处）都把第 20 号位带上：少一处，
+        // 渲染用的 SELECT（Items 六处＋Search 一处）都把第 20 号位带上：少一处，
         // 那一页的僵尸小签就退回「无信号」口径——同一颗仓两页念出两句话（分家）。
+        // 片329·P-320 起＝7：规则作用域读（GetRuleScopeItemsAsync）也把 release 信号带上——
+        // 僵尸判据将来进规则条件的那条腿，缺列就是「规则眼里没有 release」的第二套口径。
         var itemsSql = ReadRepoFile("src/StarMark.Data/ItemRepository.Items.cs");
-        Assert.Equal(6, itemsSql.Split('\n').Count(l => l.Contains("AS latest_release_at")));
+        Assert.Equal(7, itemsSql.Split('\n').Count(l => l.Contains("AS latest_release_at")));
         var searchSql = ReadRepoFile("src/StarMark.Data/ItemRepository.Search.cs");
         Assert.Equal(1, searchSql.Split('\n').Count(l => l.Contains("AS latest_release_at")));
         // MapItem 防御式水合：没带第 20 列的读路径落 null 不炸（口径同 18/19 两列）
