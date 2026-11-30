@@ -121,13 +121,13 @@ public static class CenteredDialog
 
         primary.Click += (_, _) => Finish(string.IsNullOrWhiteSpace(box.Text) ? null : box.Text.Trim());
         cancel.Click += (_, _) => Finish(null);
+        // Esc 关窗走 Mount→MountCore 的根级隧道（点11·段二：挂输入框上焦点一 Tab 走就够不着）。
         box.KeyDown += (_, e) =>
         {
             if (e.Key == Windows.System.VirtualKey.Enter) { e.Handled = true; Finish(string.IsNullOrWhiteSpace(box.Text) ? null : box.Text.Trim()); }
-            else if (e.Key == Windows.System.VirtualKey.Escape) { e.Handled = true; Finish(null); }
         };
 
-        Mount(win, content, height, owner, () => Finish(null));
+        Mount(win, content, height, owner, () => Finish(null), () => Finish(null));
         DispatcherHelper(() => box.Focus(FocusState.Programmatic));
         return tcs.Task;
     }
@@ -175,9 +175,9 @@ public static class CenteredDialog
         var content = new StackPanel { Children = { MakeTitle(title), MakeMessage(message), buttons } };
         primary.Click += (_, _) => Finish(true);
         cancel.Click += (_, _) => Finish(false);
-        primary.KeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Escape) { e.Handled = true; Finish(false); } };
 
-        Mount(win, content, height, owner, () => { if (dedupeKey != null) RemoveOpen(dedupeKey); Finish(false); });
+        // Esc 关窗走根级隧道（点11·段二实锤：旧版把 Esc 绑在 primary、初始焦点却在 cancel——刚开就按 Esc 是哑的）。
+        Mount(win, content, height, owner, () => { if (dedupeKey != null) RemoveOpen(dedupeKey); Finish(false); }, () => Finish(false));
         DispatcherHelper(() => cancel.Focus(FocusState.Programmatic));
         return tcs.Task;
     }
@@ -213,9 +213,9 @@ public static class CenteredDialog
             },
         };
         ok.Click += (_, _) => Finish();
-        ok.KeyDown += (_, e) => { if (e.Key is Windows.System.VirtualKey.Enter or Windows.System.VirtualKey.Escape) { e.Handled = true; Finish(); } };
+        ok.KeyDown += (_, e) => { if (e.Key is Windows.System.VirtualKey.Enter) { e.Handled = true; Finish(); } };
 
-        Mount(win, content, height, owner, Finish);
+        Mount(win, content, height, owner, Finish, Finish);
         DispatcherHelper(() => ok.Focus(FocusState.Programmatic));
         return tcs.Task;
     }
@@ -309,17 +309,14 @@ public static class CenteredDialog
         if (primary != null) primary.Click += (_, _) => Finish(HostedDialogResult.Committed);
 
         var grid = BuildCard(layout);
-        // Esc 关闭（无主按钮时也允许关闭）：挂在窗口根卡片上，按键从任意子元素冒泡上来都能捕获。
-        grid.KeyDown += (_, e) =>
-        {
-            if (e.Key == Windows.System.VirtualKey.Escape) { e.Handled = true; Finish(HostedDialogResult.Cancelled); }
-        };
+        // Esc 关闭（无主按钮时也允许关闭）：走 MountCore 挂在窗根的 PreviewKeyDown 隧道——
+        // 旧冒泡版会被先拿到焦点的子元素截在半路，隧道版从根先收（点11·段二）。
         MountCore(win, grid, width, height, owner, () =>
         {
             if (dedupeKey != null) RemoveOpen(dedupeKey);
             Finish(HostedDialogResult.Cancelled);
-        });
-        DispatcherHelper(() => (primary ?? cancel)?.Focus(FocusState.Programmatic));
+        }, () => Finish(HostedDialogResult.Cancelled));
+        DispatcherHelper(() => (primary ?? cancel ?? content as Control)?.Focus(FocusState.Programmatic));
         return tcs.Task;
     }
 
@@ -389,16 +386,19 @@ public static class CenteredDialog
         return win;
     }
 
-    private static void Mount(Window win, StackPanel content, double height, Window? owner, System.Action onClosed)
+    private static void Mount(Window win, StackPanel content, double height, Window? owner, System.Action onClosed, System.Action? onEsc = null)
     {
         var grid = BuildCard(content);
-        MountCore(win, grid, DialogWidth, height, owner, onClosed);
+        MountCore(win, grid, DialogWidth, height, owner, onClosed, onEsc);
     }
 
     /// <summary>把卡片（Border 套内容）放进整窗可拖拽的容器，并居中、置顶、去默认边框、圆角。</summary>
-    private static void MountCore(Window win, FrameworkElement root, double width, double height, Window? owner, System.Action onClosed)
+    private static void MountCore(Window win, FrameworkElement root, double width, double height, Window? owner, System.Action onClosed, System.Action? onEsc = null)
     {
         win.Content = root;
+        // Esc 从窗根截获（点11·段二）：PreviewKeyDown 是隧道事件——焦点在窗内任意子元素都先到根，
+        // 子元素（含打开的下拉）吞不掉；四颗工厂共用这一条关窗腿（onEsc=null＝调用方自己管）。
+        if (onEsc != null) root.PreviewKeyDown += (_, e) => { if (e.Key == Windows.System.VirtualKey.Escape) { e.Handled = true; onEsc(); } };
         // 第一件事就是把窗口登记进主题同步表：它顺带取走本次构建登记的 BrushSlot。
         // 放在最前而不是最后，是为了让"中途原生调用抛异常"时这些槽不会滞留在全局暂存里、
         // 被下一个弹窗的 TrackForThemeSync 误当成自己的（跨弹窗串色）。

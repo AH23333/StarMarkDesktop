@@ -1799,4 +1799,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0 错误 0 警告；定向 TagChipDeferralGateTests 4/4（Theory×3 延迟全保留＋新 Fact）；全量 **7746/7746**（基线维持・测试数不变＝重写非新增）；docgates 34/34；census 只 A 0 只 B 0；count **322/322・312 结／10 开 VERDICT OK**（P-322 新立）。
 - 下一刀候选：段二序第三项＝点11 弹窗 Esc 普查；余队＝点7 RSS 删除确认→D 快捷键设置覆盖→A 顶栏按钮样式统一（原话细节已补录）＋文件类型按钮加大→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-322 与点7 同族并刀候议；P-318 gist 宿主等用户拍板。
 
+## 二百一十九、片336：段二第三项——点11 弹窗 Esc 普查（全仓弹窗面盘点・ConfirmAsync 刚开哑键实锤）＋一条腿根治：四颗弹窗工厂 Esc 统一交窗根 PreviewKeyDown 隧道（行号中性 16+/16-・新门 DialogEscGateTests 2 fact）
+- 转场：段二 bug 序（§二百一十六）第三项点11 进场——用户实测原话「11测试点太多，但大部分都不能esc关弹窗」。
+- **普查结论（先盘面再动手）**：全仓弹窗面六路——①自制底座 CenteredDialog 四颗工厂＝46 处调用点（弹窗主体）；②ContentDialog 仅存两处（GuideUi／SettingsPage.Health）DefaultButton=Close＝Esc 原生可关；③组件外观编辑器窗根 KeyDown 已通；④命令面板 Esc 挂输入框（开即聚焦＝主路通）；⑤截图标注层全无键盘＝全屏工作台非弹窗，⛔ 进本刀；⑥右键菜单/浮出＝WinUI 轻消失原生可关。
+- **实锤**：ConfirmAsync 的 Esc 绑在 primary 按钮的 KeyDown 上、初始焦点程序化却在 cancel——弹窗刚开按 Esc 是哑的（点11「大部分」的正身：确认框是全仓删除/危险动作统一入口，颗颗哑）；PromptAsync 同族半哑（Esc 只挂输入框・Tab 进按钮够不着）；MessageAsync 脆（挂「知道了」按钮）；ShowContentAsync 已挂窗根但是冒泡版（子元素先吃键就截半路）。
+- **修法（一条腿・行号中性）**：四工厂统一把 Esc 交 MountCore 挂在窗根的 PreviewKeyDown 隧道（隧道事件焦点在哪都先到根・子元素吞不掉）；Mount 透传 onEsc；旧子元素挂法全撤（box 只留 Enter・ok 只留 Enter・primary.KeyDown 整行删）；焦点纪律同批钉住＝确认框仍先聚焦 cancel・无按钮内容弹窗退回聚焦内容（无焦点窗收不到键盘事件隧道钩也哑）。CenteredDialog 档活档指针五颗（66／134／184／238／517・134/184 指空行＝落空存量）全程原位——16 插入／16 删除零净移逐颗复核。
+- **新门**：DialogEscGateTests 2 fact＝①腿只一份（签名＋透传＋隧道钩字面・整档 Escape 字面恰一颗）；②四工厂各带 onEsc 实参点名＋grid.KeyDown／primary.KeyDown 计零＋焦点纪律。DialogWordGateTests 八门预核不破（只钉形参/贴词/窗高・不动按键路径）。
+- **验证**：build 0/0；定向 DialogEsc＋DialogWord 10/10；全量 **7748/7748**（新基线＝7746＋2）；docgates 34/34；census 只 A 0 只 B 0；count **322/322・312 结／10 开 VERDICT OK**（维持）。
+- 下一刀候选：段二序第四项＝点7 RSS 删除无确认；余队＝D 快捷键设置覆盖→A 顶栏按钮样式统一＋文件类型按钮加大→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-322 与点7 同族并刀候议（开刀前 question 问形状）；P-318 gist 宿主等用户拍板。
+
 
