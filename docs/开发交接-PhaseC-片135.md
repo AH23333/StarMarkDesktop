@@ -1762,4 +1762,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0/0（第一把红＝GetFocusedElement 返回 object 非 DependencyObject，as 一收即解；其余 31 错全是 XamlCompiler 连带）；定向六门连坐 158/158；全量 **7743/7743 一次过（新基线＝7738＋5）**；docgates 34/34；census 只 A 0 只 B 0；count 320/320/9 VERDICT OK。
 - 下一刀：②真机走查规则卡＋编辑器（launch app・UIA 探针实走）；③全局 UI/UX 巡检；P-318 gist 宿主等用户拍板。
 
+## 二百一十五、片332：⑭ 规则编辑器·真机走查（P-320 三步走第②步·六脚本全绿·十一项实证清单·零新伤）
+- 转场：片331 打磨刀末项进场——三步走第②步：规则卡＋编辑器上真机（launch exe・UIA 探针实走）。
+- 走查技术：无 pwsh→PS 5.1 纯 ASCII 脚本＋UTF-8 字串字典（ReadAllLines(UTF8) 绕 PS5.1 Set-Content CJK 坑）＋UIAutomationClient/Types（按钮 InvokePattern・页签 SelectionItemPattern・勾选 TogglePattern・编辑框 ValuePattern）＋SendKeys；备份先行（真库 starmark.db＋settings.json→db-backup-332・bin\WI37C 工作档不进 git）；测试规则禁用态保存（30s 启动延迟内引擎不会带它跑）・走完即删・真库回原态。
+- 实证清单（六脚本 a–g・十一项全绿）：①⚙→拓展功能→规则卡（标题「跨源规则引擎」＋「立即运行」＋「管理规则…」）②编辑器独立顶层窗（标题＋原生窗框 Min/Max/Close 在）③**空态行挂树修复实证**（空清单指路话 offscreen=False——片331 真伤上真机）④新增规则→新卡三 Edit（空名/条件模板含 logic/动作「[]」）⑤**「丢弃这张」语义实证**（新卡钮词）⑥**Tab 缩进实证**（条件 JSON 框插两空格・探针后还原模板）⑦**Ctrl＋S 保存实证**（焦点在卡内 ^s→INSERT→「已保存。」回执上屏）⑧**保存后同颗钮改口「删除」实证**（词随事走）⑨删除→确认框「确定」→**空态回场实证**（删最后一条指路话回屏——挂树修复反向验证）＋Esc 干净关窗⑩**坏 JSON 红回执＋焦点跟错实证**（条件改 `{"logic":`→^s→「条件或动作不是合法 JSON：Expected depth to be zero…」全文上屏＋focused element 恰是坏条件框）⑪**脏关窗确认实证**（填名不保存→窗口 Close 钮→「有没保存的改动」弹框→「确定」→丢弃关窗・整链零落库）。
+- 走查例外一颗・非产品伤：332f 尾脚本只在编辑器子树搜脏确认框而 miss（对话框宿主窗范围）→332g 全窗遍历＋Close 钮路实证全绿；Esc 干净路 d 步已证，脏确认与 Esc 汇合同一 ConfirmCloseAsync（SourceGate 有钉）。
+- 零残留双验：走查前后 rules/rule_runs 均 0（测试规则删除闭环・脏卡整链不落库）；真库回原态。
+- 零新伤：走查没抓到新的 UI 缺陷——③全局 UI/UX 巡检照计划进场。
+- 下一刀候选：③全局 UI/UX 巡检（开刀前 question 问范围）；P-318 gist 宿主等用户拍板。
+
 
