@@ -19,15 +19,17 @@ public sealed class RuleEditorViewGateTests
     private const string View = "src/StarMark.UI/Views/RuleEditorView.cs";
     private const string Repo = "src/StarMark.Data/RuleRepository.cs";
 
-    /// <summary>编辑器窗的 18 颗键（⑭·片330）：标题复用 settings.extend.rulesTitle ⛔ 在此列
-    /// （同一件东西一个名字）；窗内的字逐颗点名——计数型判据抓不到「换名」（台架规则 #164）。</summary>
+    /// <summary>编辑器窗的 19 颗键（⑭·片330 立 18＋片331 补 discard）：标题复用
+    /// settings.extend.rulesTitle ⛔ 在此列（同一件东西一个名字）；窗内的字逐颗点名——
+    /// 计数型判据抓不到「换名」（台架规则 #164）。</summary>
     private static readonly string[] Keys =
     [
         "rules.editor.add", "rules.editor.name", "rules.editor.enabled",
         "rules.editor.conditions", "rules.editor.actions", "rules.editor.save", "rules.editor.delete",
-        "rules.editor.saved", "rules.editor.nameMissing", "rules.editor.badJson", "rules.editor.saveFailed",
-        "rules.editor.deleteFailed", "rules.editor.deleteConfirmTitle", "rules.editor.deleteConfirmBody",
-        "rules.editor.loadFailed", "rules.editor.empty", "rules.editor.dirtyTitle", "rules.editor.dirtyBody",
+        "rules.editor.discard", "rules.editor.saved", "rules.editor.nameMissing", "rules.editor.badJson",
+        "rules.editor.saveFailed", "rules.editor.deleteFailed", "rules.editor.deleteConfirmTitle",
+        "rules.editor.deleteConfirmBody", "rules.editor.loadFailed", "rules.editor.empty",
+        "rules.editor.dirtyTitle", "rules.editor.dirtyBody",
     ];
 
     /// <summary>带机器事实的那四颗（JSON 原因/异常原文）：槽数＝实参数，读数⛔ 抄进句子。</summary>
@@ -165,5 +167,76 @@ public sealed class RuleEditorViewGateTests
         var view = CodeOf(View);
         Assert.Contains("\"{\\\"logic\\\":\\\"AND\\\",\\\"conditions\\\":[]}\"", view);
         Assert.Contains("\"[]\"", view);
+    }
+
+    /// <summary><b>真伤反钉（片331）</b>：空态行此前建了、RefreshEmptyHint 也切了它的可见性，
+    /// 却从没挂进可视树——清单空时用户看见的是一片空白，「点新增建第一条」那句指路话永远出不了屏。
+    /// 挂树那一行必须真在源里；只切可见性不挂树＝切的是一棵不在屏上的树。</summary>
+    [Fact]
+    public void EmptyHintRowIsActuallyMountedInTheListHost()
+    {
+        var view = CodeOf(View);
+        Assert.Contains("listHost.Children.Add(emptyHint)", view);
+        // 空态行的开关还是那颗 RefreshEmptyHint（清单真空才见），挂树与显隐两清
+        var refresh = MethodBody(view, "void RefreshEmptyHint");
+        Assert.Contains("emptyHint.Visibility", refresh);
+    }
+
+    /// <summary>未落库那张卡的「删除」钮读作「丢弃这张」（丢的是草稿，不是库里的行）；
+    /// 保存成功（INSERT 拿到真 id）那一刻改口「删除」——同一颗钮，词跟着语义走（片331）。</summary>
+    [Fact]
+    public void NewCardDiscardButtonSemanticsUntilPersisted()
+    {
+        var view = CodeOf(View);
+        Assert.Contains("LocText.SetKey(deleteBtn, id == 0 ? \"rules.editor.discard\" : \"rules.editor.delete\")", view);
+        Assert.Contains("LocText.SetKey(c.DeleteBtn, \"rules.editor.delete\")", view);
+    }
+
+    /// <summary>键盘两只手（片331）：Ctrl＋S 保存的是<b>焦点所在</b>那张卡——沿可视树上溯认卡根，
+    /// ⛔ 猜「最后一张」（清单一长，焦点与清单尾各有各的主）；JSON 框 Tab＝缩进两空格，
+    /// 但 Ctrl/Shift＋Tab 不拦——仍走焦点路（⛔ 把打字的人锁死在框里）。</summary>
+    [Fact]
+    public void KeyboardShortcutsServeTheFocusedCard()
+    {
+        var view = CodeOf(View);
+        // Ctrl＋S 的落点：FocusedCard 认的是卡根，⛔ 拿索引猜
+        Assert.Contains("ReferenceEquals(c.Root, focused)", view);
+        var save = MethodBody(view, "async Task SaveAsync");
+        Assert.DoesNotContain("cards[^1]", save);                    // ⛔ 保存「最后一张」的猜测路
+        // Tab 缩进与逃生门：改字进框、Ctrl/Shift＋Tab 出框
+        var jsonBox = MethodBody(view, "static TextBox MakeJsonBox");
+        Assert.Contains("VirtualKey.Tab", jsonBox);
+        Assert.Contains("IsCtrlDown() || IsShiftDown()", jsonBox);
+        Assert.Contains("box.Text[..start] + \"  \" + box.Text[(start + len)..]", jsonBox);
+    }
+
+    /// <summary>回执三件事（片331）：分色（错误＝Critical 红・成功＝Success 绿——
+    /// 全灰分不出成败）；出错回执把焦点带给出错的框（缺名→名称框・坏 JSON→出错那段）；
+    /// 保存进行中按钮禁用（双击＝新卡两行 INSERT）；用户一改字，成功族的旧回执退场
+    /// （「已保存」停在屏上＝谎报现状），错误族留着指路。</summary>
+    [Fact]
+    public void ReceiptsAreColoredFocusFollowsTheErrorAndDoubleClickIsGuarded()
+    {
+        var view = CodeOf(View);
+        Assert.Contains("SystemFillColorCriticalBrush", view);
+        Assert.Contains("SystemFillColorSuccessBrush", view);
+        // 焦点跟着错走：坏 JSON 的回执交出出错的那颗框
+        Assert.Contains("badBox?.Focus(FocusState.Keyboard)", view);
+        // 防双击双写：保存进行中那颗钮禁到 finally
+        Assert.Contains("c.SaveBtn.IsEnabled = false;", view);
+        // 旧回执退场：只退成功族
+        var clear = MethodBody(view, "public void ClearTransientStatus");
+        Assert.Contains("if (StatusIsError) return;", clear);
+    }
+
+    /// <summary>窗口地板（片331）：AppWindow 没有原生最小尺寸一说，缩穿 560×420（按缩放折算）
+    /// 由 Changed 钳回——780×640 是开窗尺不是枷锁，但缩成 unusable 那一路必须有人拦。</summary>
+    [Fact]
+    public void WindowNeverShrinksBelowTheUsableFloor()
+    {
+        var view = CodeOf(View);
+        Assert.Contains("win.AppWindow.Changed", view);
+        Assert.Contains("if (!e.DidSizeChange) return;", view);
+        Assert.Contains("win.AppWindow.Resize(new SizeInt32(Math.Max(sz.Width, minW), Math.Max(sz.Height, minH)))", view);
     }
 }

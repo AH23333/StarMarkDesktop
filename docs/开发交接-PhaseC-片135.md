@@ -1754,4 +1754,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0/0；定向 130/130＋词门连坐批 81/81（LivingSourcePointer 换锚后 13/13）；全量 **7738/7738 一次过（新基线＝7721＋17）**；docgates 34/34；census 只 A 0 只 B 0（fallen 19 保平）；计数器 320/320/9 VERDICT OK。
 - 下一刀候选：真机走查规则卡＋编辑器（⑭ 收口前的维护期观察）；P-318 gist 宿主等用户拍板。
 
+## 二百一十四、片331：⑭ 规则编辑器打磨刀——UI/UX 真伤与纸伤（P-320 延续·空态行挂树＋八颗修）
+- 转场：用户拍板「继续，注意 UI/UX」——三步走依次全做：①编辑器打磨刀（本刀）→②真机走查→③全局 UI/UX 巡检（各成刀）；纸伤全修＋走读自查不设限。
+- 真伤（走读自查撞见）：空态行（rules.editor.empty 那行指路话）建了、RefreshEmptyHint 也切了它的可见性，**却从没挂进可视树**——清单空时用户看见一片空白，「点新增建第一条」永远出不了屏；修＝listHost.Children.Add(emptyHint)＋顶部留白，门里立反钉（只切可见性不挂树＝切的是一棵不在屏上的树）。
+- 八颗纸伤：①新卡「删除」钮语义歧义——未落库那张卡的钮按下去只是丢草稿，词与事不符→新键 rules.editor.discard（丢弃这张/破棄/Discard this・编辑器键 18→19），保存成功同颗钮改口「删除」；②Ctrl＋S 保存**焦点所在**那张卡（FocusedCard 沿可视树上溯认卡根・⛔ 猜「最后一张」）；③出错聚焦——缺名→名称框・坏 JSON→出错的那段（FirstJsonError 多带一颗框出来）；④回执分色——错误 Critical 红・成功 Success 绿（MainWindow.Status 同款刷子）・窗口级坏消息也走红；⑤防双击双写——SaveBtn 禁到 finally（新卡连按两下＝两行 INSERT）；⑥改字清成功族旧回执（「已保存」停在屏上＝谎报现状；错误族留着指路）；⑦JSON 框 Tab＝插两空格，Ctrl/Shift＋Tab 仍走焦点路（⛔ 把人锁死在框里）；⑧窗口地板——AppWindow 无原生最小尺寸，Changed 里缩穿 560×420（按缩放折算）钳回。
+- 测试（＋5）：RuleEditorViewGateTests 五颗新 fact（空态行挂树反钉/丢弃语义改口/Ctrl＋S 与 Tab 缩进/回执分色＋聚焦＋防双击/窗地板）＋Keys 18→19（补 discard）。
+- 验证：build 0/0（第一把红＝GetFocusedElement 返回 object 非 DependencyObject，as 一收即解；其余 31 错全是 XamlCompiler 连带）；定向六门连坐 158/158；全量 **7743/7743 一次过（新基线＝7738＋5）**；docgates 34/34；census 只 A 0 只 B 0；count 320/320/9 VERDICT OK。
+- 下一刀：②真机走查规则卡＋编辑器（launch app・UIA 探针实走）；③全局 UI/UX 巡检；P-318 gist 宿主等用户拍板。
+
 

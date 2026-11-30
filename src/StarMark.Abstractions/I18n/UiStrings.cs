@@ -748,6 +748,8 @@ public static class UiStrings
         new Entry("rules.editor.actions", "动作（JSON）", "Actions (JSON)", "アクション（JSON）"),
         new Entry("rules.editor.save", "保存", "Save", "保存"),
         new Entry("rules.editor.delete", "删除", "Delete", "削除"),
+        // 未落库那张卡的「删除」钮——语义是丢掉这一张草稿，不是删库里的行（片331 换词救歧义）
+        new Entry("rules.editor.discard", "丢弃这张", "Discard this", "破棄"),
         new Entry("rules.editor.saved", "已保存。", "Saved.", "保存しました。"),
         new Entry("rules.editor.nameMissing", "先起个名字。", "Give it a name first.", "先に名前を入力してください。"),
         new Entry("rules.editor.badJson", "条件或动作不是合法 JSON：{0}", "Condition or actions isn't valid JSON: {0}", "条件またはアクションが正しい JSON ではありません：{0}"),
