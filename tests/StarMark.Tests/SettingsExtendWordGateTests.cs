@@ -60,7 +60,7 @@ public sealed class SettingsExtendWordGateTests : IDisposable
         "diskNotReady", "diskReady", "diskWillSearch", "diskNotConnected", "diskPrepareFailed",
         "engineDeleted", "engineSizeApprox", "engineNotInstalled", "missingNoRows", "missingScannedWindow",
         "missingScanned", "missingAllThere", "missingGone", "missingScanFailed",
-        "rssAddBad", "rssDuplicated", "rssAdded", "rssRemoved",
+        "rssAddBad", "rssDuplicated", "rssAdded", "rssRemoved", "rssDeleteTitle", "rssDeleteBody",
     };
 
     /// <summary>两个作者共用一颗键的那几颗（其余每颗只有一个作者）。</summary>
@@ -72,7 +72,7 @@ public sealed class SettingsExtendWordGateTests : IDisposable
         ("canvasOn", 1), ("canvasOff", 1), ("captureOn", 3), ("captureOff", 3),
         ("diskPrepareFailed", 1), ("engineSizeApprox", 1), ("missingScannedWindow", 1),
         ("missingScanned", 1), ("missingAllThere", 1), ("missingGone", 2), ("missingScanFailed", 1),
-        ("rssAddBad", 1), ("rssAdded", 1), ("rssRemoved", 1),
+        ("rssAddBad", 1), ("rssAdded", 1), ("rssRemoved", 1), ("rssDeleteBody", 1),
     };
 
     private readonly AppLanguage _before = Locale.Current;
@@ -163,7 +163,7 @@ public sealed class SettingsExtendWordGateTests : IDisposable
     [Fact]
     public void EveryKeyIsDeclaredOnceAndNamedSomewhere()
     {
-        Assert.Equal(32, Keys.Length);
+        Assert.Equal(34, Keys.Length);
         var sources = AllSources() + SourceGate.ReadRepoFile(PageXaml);
         foreach (var key in Keys)
         {

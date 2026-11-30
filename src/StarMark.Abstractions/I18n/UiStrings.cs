@@ -766,6 +766,8 @@ public static class UiStrings
         new Entry("settings.extend.rssDuplicated", "这个地址已经在列表里了，不必重复添加", "That address is already in the list — no need to add it twice", "そのアドレスはもう一覧にあります。同じものを二度追加する必要はありません"),
         new Entry("settings.extend.rssAdded", "已添加「{0}」。到「RSS」页按「刷新」看看它给了什么。", "Added \"{0}\". Open the RSS page and press Refresh to see what it serves.", "「{0}」を追加しました。「RSS」ページで「更新」を押して、何が返ってくるか確かめてください。"),
         new Entry("settings.extend.rssRemoved", "已移除「{0}」（它之前被收藏进来的条目不受影响）", "Removed \"{0}\" (entries it had saved earlier are untouched)", "「{0}」を削除しました（これまで收藏された条目は無傷です）"),
+        new Entry("settings.extend.rssDeleteTitle", "删除这个订阅源？", "Delete this feed source?", "このフィードソースを削除しますか？"),
+        new Entry("settings.extend.rssDeleteBody", "「{0}」将从来源列表移除，它抓到的缓存条目也会一并清掉。已收藏进库的条目不受影响。", "\"{0}\" will be removed from the source list, and the entries fetched from it are cleared as well. Entries already collected into your library are unaffected.", "「{0}」をソース一覧から削除すると、このソースから取得したキャッシュ済みエントリも一緒に消えます。ライブラリに保存済みのエントリには影響しません。"),
 
         // ===== 「桌面工具（组件）」那一栏的正文（批次 WI-2h，P-169 ① 第六刀）=====
         // 口径与前五刀一致：中文列逐字照把**屏幕上的那一句**，英文列是它的对译。

@@ -72,9 +72,17 @@ public sealed partial class SettingsPage
         ViewModel.RssStatus = LocMessage.Of("settings.extend.rssAdded", source.Name);
     }
 
-    private void RssDelete_Click(object sender, RoutedEventArgs e)
+    private async void RssDelete_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement { Tag: RssSourceRow row }) return;
+        // 点7（片337·段二）：删源先过确认——删掉的不只是列表一行，这一源抓到的缓存条目会一并清掉
+        // （RssPageViewModel.DropCachesOfDeletedSources），误点一下就是整栏内容蒸发；已收藏进库的不受影响。
+        var confirm = await CenteredDialog.ConfirmAsync(
+            LocMessage.Of("settings.extend.rssDeleteTitle"),
+            LocMessage.Of("settings.extend.rssDeleteBody", row.Name),
+            LocMessage.Of("dialog.delete"), LocMessage.Of("dialog.cancel"),
+            owner: App.MainWindow, dedupeKey: "rss-source-delete");
+        if (!confirm) return;
         _rssSources.Remove(row);
         PersistRssSources();
         RssSourceEmpty.Visibility = _rssSources.Count > 0 ? Visibility.Collapsed : Visibility.Visible;

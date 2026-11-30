@@ -336,4 +336,24 @@ public sealed class RssPageWiringGateTests
         Assert.Contains("RssEntryIdentity.BookmarkSourcePrefix", body);   // 前缀只有一处定义，这里不抄字面量
         Assert.Contains("GetCollectedRssLinksAsync", ReadRepoFile(RssPageVm));
     }
+
+    /// <summary>点7（片337·段二）：删源必须先过确认框——删掉的不只是列表一行，
+    /// 这一源抓到的缓存条目会一并清掉（<c>RssPageViewModel.DropCachesOfDeletedSources</c>），
+    /// 误点一下就是整栏内容蒸发。确认在先、移落在后；弹窗走 ConfirmAsync
+    /// （Esc 关窗＝片336 那条根级 PreviewKeyDown 隧道的同一扇门，这条不另守）。</summary>
+    [Fact]
+    public void DeletingASourceAsksBeforeItPersistsTheLoss()
+    {
+        var del = MethodBody(ReadRepoFile(SettingsRss), "private async void RssDelete_Click");
+        Assert.Contains("CenteredDialog.ConfirmAsync(", del);
+        Assert.Contains("settings.extend.rssDeleteTitle", del);
+        Assert.Contains("settings.extend.rssDeleteBody", del);
+        Assert.Contains("if (!confirm) return;", del);
+        // 顺序＝先问后删：把 Remove 挪到 await 之前＝确认框还没答话内容就没了。
+        Assert.True(del.IndexOf("ConfirmAsync(", StringComparison.Ordinal)
+                    < del.IndexOf("_rssSources.Remove(row)", StringComparison.Ordinal),
+            "删源的确认必须发生在移除之前");
+        // 弹窗不能顺走导航栏重算：三处 RefreshRssEnabled（添加/删除/逐源开关）一颗不少。
+        Assert.Equal(3, Count(ReadRepoFile(SettingsRss), "ViewModel.RefreshRssEnabled()"));
+    }
 }

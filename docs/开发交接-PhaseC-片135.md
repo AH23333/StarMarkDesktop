@@ -1808,4 +1808,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0；定向 DialogEsc＋DialogWord 10/10；全量 **7748/7748**（新基线＝7746＋2）；docgates 34/34；census 只 A 0 只 B 0；count **322/322・312 结／10 开 VERDICT OK**（维持）。
 - 下一刀候选：段二序第四项＝点7 RSS 删除无确认；余队＝D 快捷键设置覆盖→A 顶栏按钮样式统一＋文件类型按钮加大→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-322 与点7 同族并刀候议（开刀前 question 问形状）；P-318 gist 宿主等用户拍板。
 
+## 二百二十、片337：段二第四项——点7 RSS 删除无确认修复（RssDelete_Click 前置 ConfirmAsync・文案两新键・缓存连坐实锤入句・新门 RssPageWiring ＋1 fact）
+- 转场：段二 bug 序（§二百一十六）第四项点7 进场——用户实测原话「7无确认」。
+- **实锤**：RssDelete_Click 点「删除」立即删源零确认；连带伤害＝RssPageViewModel.DropCachesOfDeletedSources 在删源后进 RSS 页时清掉该源全部缓存条目（误点一下＝整栏内容蒸发・已收藏进库不受影响）；XAML 889 行删除按钮 `Tag="{Binding}"` 直挂行对象。
+- **修法（pattern 参照 DeleteEngine_Click・一颗腿不另造弹窗）**：RssDelete_Click 改 async 前置 CenteredDialog.ConfirmAsync——title＝settings.extend.rssDeleteTitle・body＝settings.extend.rssDeleteBody（含 {0} 源名＋「删除后缓存条目一并清掉・已收藏进库不受影响」＝缓存连坐明说）・按钮 dialog.delete/dialog.cancel・owner: App.MainWindow・dedupeKey "rss-source-delete"（连点防重）；`if (!confirm) return;` 后删流程体原样（Remove/Persist/EmptyHint/RefreshRssEnabled/RssStatus）。确认框走片336 根级 Esc 隧道＝刚开按 Esc 即关（点7 与点11 交叉验证）。
+- **词表 +2 行指针预核**：UiStrings 四颗活档行号指针全活（1242／2114／2122／2867）；新键插 rss 家族区（rssRemoved 后）＝+2 下移・四颗新落点（原 1240/2112/2120/2865）逐行验过全非空＝零落空转换（census 无感）。SettingsPage.Rss.cs 的 51-53 区间指针在改动区上方不受波及；RssPageWiringGateTests 新 fact 挂档尾＝190 行旧指针不涉。
+- **新门**：RssPageWiringGateTests ＋1 fact＝DeletingASourceAsksBeforeItPersistsTheLoss（ConfirmAsync＋两新键 Of＋if (!confirm) return＋顺序先问后删 IndexOf 钉＋RefreshRssEnabled 3 颗防弹窗顺走导航重算）；SettingsExtendWordGateTests Keys 32→34（＋rssDeleteTitle/rssDeleteBody 逐颗点名）＋ArgKeys ＋rssDeleteBody 1 槽＋fact⑤ 颗数钉 32→34。
+- **验证**：build 0 错误 0 警告；定向 RssPageWiring＋SettingsExtendWord 两族全绿；全量 **7749/7749**（新基线＝7748＋1 新 fact）；docgates 34/34；census 只 A 0 只 B 0；count **322/322・312 结／10 开 VERDICT OK**（维持）。
+- 下一刀候选：段二序第五项＝D 快捷键设置覆盖；余队＝A 顶栏按钮样式统一＋文件类型按钮加大→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-322 与点7 同族候议（question 问形状）；P-318 gist 宿主等用户拍板。
+
 
