@@ -117,7 +117,15 @@ public partial class SettingsPageViewModel
     /// <b>单对失败不带走整批</b>（try 在循环内，失败记账继续下一对）；<b>全跳过也回执</b>
     /// （「点了没反应也没人说话」那一族，零也是数）；<b>本地行不动</b>（巡检闭环收尾，见类注）。
     /// </summary>
-    [RelayCommand]
+    /// <para>
+    /// 片328·重入放行（真机走查抓到的 UX 缺陷）：弹窗被主窗盖住后（用户点了一下主窗那一拍），
+    /// 命令仍挂在 <c>await ShowAsync</c> 上，<c>AsyncRelayCommand</c> 默认把 <c>CanExecute</c>
+    /// 掰成 false ⇒「查看并清理重复…」按钮灰死锁，<see cref="CenteredDialog"/> 的「置顶已有窗口」
+    /// 找回通道被灰挡死（用户只剩 Alt+Tab 一条路）。<c>AllowConcurrentExecutions</c> 放行重入：
+    /// 重入那一发 <c>await ShowAsync</c> 被 dedupe 顶回已有弹窗并立刻返回 Cancelled ⇒ 干净退出
+    /// 不重复开窗（CenteredDialog 的 <c>_openByKey</c> 兜底先于重入生效，不会出现两颗弹窗）。
+    /// </para>
+    [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task CleanStarMergesAsync()
     {
         if (_lastMergeFindings is not { Count: > 0 } pairs)

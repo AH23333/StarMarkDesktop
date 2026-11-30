@@ -82,9 +82,13 @@ public sealed class StarHygieneUiGateTests
         Assert.Contains("ViewModel.CleanStarMergesCommand", card);
         Assert.Contains("ViewModel.HasMergePairs", card);
         // VM 侧同一颗裁决的另一半：恰一条命令（多了就是「另一条没走弹窗的腿」——绕过逐对选择直动 GitHub）。
+        // 片328：attribute 长出了 AllowConcurrentExecutions——真机走查抓到的 UX 缺陷修复
+        // （弹窗被主窗盖住后命令挂在 await ShowAsync 上，默认 CanExecute=false 把按钮灰死锁，
+        // CenteredDialog「置顶已有窗口」的找回通道被灰挡死）；重入那一发被 dedupe 顶回并返回
+        // Cancelled ⇒ 干净退出，命令仍只此一条。
         var vm = CodeOf(SettingsVm);
-        Assert.Equal(1, vm.Split(new[] { "[RelayCommand]" }, System.StringSplitOptions.None).Length - 1);
-        Assert.Contains("[RelayCommand]", vm);
+        Assert.Equal(1, vm.Split(new[] { "[RelayCommand" }, System.StringSplitOptions.None).Length - 1);
+        Assert.Contains("[RelayCommand(AllowConcurrentExecutions = true)]", vm);
     }
 
     [Fact]

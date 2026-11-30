@@ -127,9 +127,22 @@ public sealed class GitHubSource : IItemSource, IAsyncDisposable
         var now = _pendingCheckpoint.Value.At;
 
         var items = new List<Item>(repos.Count);
+        // ⑮片328·parent 补拉刀：starred list API 不内嵌 parent（真机实锤——fork=true 而 parent=null），
+        // fork 归并判据的「上游全名」那一腿在 starred 腿上断供。对「fork 且上游缺」的行补一发单仓查询
+        // （GET /repos/{fullName} 带 parent）。**预算 10 颗/轮**：防「收藏全是 fork」的账号把每轮同步
+        // 打成几十上百次请求（starred 列表每变一次全量重拉，补拉跟着每轮重发）；304 轮零条天然不触发。
+        // 超预算/补拉失败都静默＝「不知道」语义不变，归并判据跳过，列表再变时下一轮接着试。
+        const int parentFetchBudget = 10;
+        var parentFetched = 0;
         foreach (var repo in repos)
         {
-            items.Add(MapToItem(repo, now));
+            string? parentOverride = null;
+            if (repo.Fork && string.IsNullOrEmpty(repo.Parent?.FullName) && parentFetched < parentFetchBudget)
+            {
+                parentOverride = await Client.GetRepoParentAsync(repo.FullName, ct);
+                parentFetched++;
+            }
+            items.Add(MapToItem(repo, now, parentOverride));
         }
         return new FetchResult(items, truncated);
     }
@@ -159,8 +172,11 @@ public sealed class GitHubSource : IItemSource, IAsyncDisposable
     public Task<IReadOnlyList<Item>> SearchAsync(string query, SearchFilter filter, CancellationToken ct)
         => Task.FromResult<IReadOnlyList<Item>>(Array.Empty<Item>());
 
-    /// <summary>GitHub REST API repo 模型 → StarMark Item。<c>internal</c> 仅为可机检单测（StarMark.Tests 已 InternalsVisibleTo）。</summary>
-    internal static Item MapToItem(GitHubStarApiModel repo, long now)
+    /// <summary>GitHub REST API repo 模型 → StarMark Item。<c>internal</c> 仅为可机检单测（StarMark.Tests 已 InternalsVisibleTo）。
+    /// <paramref name="parentOverride"/>＝fork 上游的<b>补拉结果</b>（片328·⑮ parent 补拉刀）：starred list
+    /// API 不内嵌 parent（真机实锤），fork=true 且 payload 缺上游的行由 <see cref="FetchAsync"/> 预先经
+    /// <c>GetRepoParentAsync</c> 补拉后从这条腿传进来——映射层仍只有一处写 meta，不另起第二个写点。</summary>
+    internal static Item MapToItem(GitHubStarApiModel repo, long now, string? parentOverride = null)
     {
         // P-6A：StarredAt 用信封里那颗真 starred_at（用户点 Star 的时刻，客户端解 star+json 信封后
         // 盖进 StarredAtRaw）；缺/坏退 now，不再借 pushed_at——排序键被 push 时间顶替那件事就此收口。
@@ -186,9 +202,12 @@ public sealed class GitHubSource : IItemSource, IAsyncDisposable
             PushedAt = ParseUnixTime(repo.PushedAt),
             // ⑮卫生体检（P-319 第一刀）：fork 位与上游全名——payload 自带、此前被丢。fork 位是门：
             // 非 fork 而带 parent（payload 矛盾）以 fork 位为准丢弃；fork=true 而 parent 缺＝数据不足
-            // （null——⛔ 假装无上游），归并判据按「不知道」跳过，下轮同步再带。
+            // （null——⛔ 假装无上游），归并判据按「不知道」跳过。
+            // 片328：starred 腿不带 parent（真机实锤）——effectiveParent 三级取值：补拉结果（override）→
+            // payload 万一给了（白拿）→ null（「不知道」）。
             Fork = repo.Fork,
-            ParentFullName = repo.Fork && !string.IsNullOrEmpty(parentName) ? parentName : null,
+            // 空串归 null：meta 里「上游缺」只有一种形状（null），不许空串混进来假充有值。
+            ParentFullName = repo.Fork && (parentOverride ?? parentName) is { Length: > 0 } effective ? effective : null,
         };
 
         var ownerLogin = meta.Owner;

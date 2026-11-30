@@ -336,6 +336,39 @@ public sealed class GitHubClient : IDisposable
     }
 
     /// <summary>
+    /// fork 上游补拉：<c>GET /repos/{owner}/{repo}</c>（片328·⑮ parent 补拉刀）。starred list API
+    /// 的回执<b>不内嵌 parent</b>（真机实锤：fork=true 而 parent=null——文档口径与实机不符，
+    /// 片327 真机走查抓到），fork 归并判据的「上游全名」那一腿在 starred 腿上永久断供；
+    /// 这一刀给「fork=true 且上游缺」的行补一发单仓查询，把 <c>parent.full_name</c> 带回来。
+    /// <para>
+    /// 回执只有两态：拿到非空 parent 全名（含 fork 位复验——回执 fork=false 时 parent 不采信）／
+    /// null（404、403/429/5xx、坏 JSON、半截回执、未配 Token、形状不合法——一律「不知道」，
+    /// 归并判据跳过，口径同 <see cref="ProbeRepoAsync"/>：任何 HTTP 状态都不抛；
+    /// 网络层异常照常上抛，由调用方收编）。<b>404 单独说一句</b>：fork 被删/上游仓库没了是真实结局，
+    /// 与「这次问不成」同走 null——归并判据对两者都是跳过，不必区分。
+    /// </para>
+    /// </summary>
+    public async Task<string?> GetRepoParentAsync(string fullName, CancellationToken ct)
+    {
+        var repo = GitHubRepoId.Normalize(fullName);
+        if (repo is null || !IsConfigured) return null;
+
+        using var resp = await _http.GetAsync($"{ApiBase}/repos/{repo}", ct);
+        if (!resp.IsSuccessStatusCode) return null;
+        GitHubRepoDetailApiModel? model;
+        try
+        {
+            model = await resp.Content.ReadFromJsonAsync<GitHubRepoDetailApiModel>(JsonOpts, ct);
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            return null;   // 坏 JSON＝半截回执：不认领（口径同 GetIssueAsync 的 JsonException 守卫）
+        }
+        // fork 位复验：单仓回执说「不是 fork」时 parent 字段无意义（甚至可能带着脏值）——不采信。
+        return model is { Fork: true, Parent.FullName: { Length: > 0 } parent } ? parent : null;
+    }
+
+    /// <summary>
     /// 最新 release 查询：<c>GET /repositories/{repoId}/releases/latest</c>（片304·P-313 ③变化提醒引擎用）。
     /// 三态回执、<b>任何 HTTP 状态都不抛</b>（口径同 <see cref="ProbeRepoAsync"/>——巡检不是用户动作）；
     /// 网络层异常照常上抛，由调用方按行收编成 <see cref="RepoLatestReleaseStatus.Unavailable"/>。
@@ -685,8 +718,10 @@ public sealed class GitHubStarApiModel
     public bool Fork { get; set; }
 
     /// <summary>
-    /// fork 的上游 repo 对象（⑮卫生体检·P-319）。按文档 starred 列表对 fork 会内嵌 parent（<b>未实测</b>——
-    /// 缺了走「数据不足」：映射层 null 兜住，归并判据跳过，下轮同步再带）。
+    /// fork 的上游 repo 对象（⑮卫生体检·P-319）。<b>真机实锤（片327）：starred list API 不内嵌
+    /// parent——fork=true 而 parent=null，文档口径与实机不符</b>；片328 起由
+    /// <see cref="GitHubSource.FetchAsync"/> 对「fork 且上游缺」的行经 <see cref="GetRepoParentAsync"/>
+    /// 补拉（单仓查询带 parent），这条腿只是「payload 万一给了就白拿」的顺手腿。
     /// </summary>
     public GitHubRepoParentApiModel? Parent { get; set; }
 }
@@ -698,6 +733,16 @@ public sealed class GitHubStarApiModel
 public sealed class GitHubRepoParentApiModel
 {
     public string FullName { get; set; } = string.Empty;
+}
+
+/// <summary>
+/// GET /repos/{owner}/{repo} 的最小形状（片328·⑮ parent 补拉刀）：只解 fork 位与 parent 那一格——
+/// 其余字段（star 数、topics…）starred 腿已带，这里读了也是白读。
+/// </summary>
+public sealed class GitHubRepoDetailApiModel
+{
+    public bool Fork { get; set; }
+    public GitHubRepoParentApiModel? Parent { get; set; }
 }
 
 /// <summary>
