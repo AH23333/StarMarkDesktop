@@ -359,9 +359,10 @@ public sealed class ThemeAccentWordGateTests : IDisposable
         Assert.DoesNotContain("ThemeManager.Apply(", Regex.Replace(body, @"\s+", ""), StringComparison.Ordinal);
         Assert.Contains("_themePref = pref;", body, StringComparison.Ordinal);
         Assert.Contains("UpdateThemeIcon();", body, StringComparison.Ordinal);
-        Assert.Contains("RefreshAppearance();", body, StringComparison.Ordinal);
-        Assert.Contains("ApplyTitleBarButtonColors();", body, StringComparison.Ordinal);
-        Assert.Contains("_widgetManager.ApplyThemeToAllAsync(pref);", body, StringComparison.Ordinal);
+        // 片343・坑 #1161 族样本=2：重刷（全树重建）自这版起交 ScheduleAppearanceReapply 防抖合并，
+        // 两臂体内⛔ 再直调 RefreshAppearance——直调＝连切主题时每档一场大潮，防抖白做。
+        Assert.Contains("ScheduleAppearanceReapply();", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("RefreshAppearance();", body, StringComparison.Ordinal);
         if (persists)
         {
             Assert.Contains("_settings.SaveTheme(pref);", body, StringComparison.Ordinal);
@@ -386,7 +387,10 @@ public sealed class ThemeAccentWordGateTests : IDisposable
         Assert.Contains("_settings.SaveMainWindowOpacity(MainWindowOpacity);", body, StringComparison.Ordinal);
         Assert.Contains("App.MainWindow?.DispatcherQueue.TryEnqueue(", body, StringComparison.Ordinal);
         Assert.Contains("App.MainWindow.RefreshThemeIcon(theme);", body, StringComparison.Ordinal);
-        Assert.Contains("App.MainWindow?.RefreshAppearance();", body, StringComparison.Ordinal);
+        // 片343：主窗重刷走防抖（ScheduleAppearanceReapply）——保存链直调 RefreshAppearance
+        // 会给主题防抖开洞，坑 #1161 族样本=2 的崩溃链照样能叠出来。
+        Assert.Contains("App.MainWindow?.ScheduleAppearanceReapply();", body, StringComparison.Ordinal);
+        Assert.DoesNotContain("App.MainWindow?.RefreshAppearance();", body, StringComparison.Ordinal);
         Assert.Contains("mgr.RefreshAppearanceAsync();", body, StringComparison.Ordinal);
     }
 

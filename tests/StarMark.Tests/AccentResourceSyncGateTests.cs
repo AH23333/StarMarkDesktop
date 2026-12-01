@@ -107,7 +107,9 @@ public sealed class AccentResourceSyncGateTests
         foreach (var refresh in new[]
         {
             "App.MainWindow.RefreshThemeIcon(theme);",
-            "App.MainWindow?.RefreshAppearance();",
+            // 片343・坑 #1161 族样本=2：主窗重刷自这版走防抖合并（ScheduleAppearanceReapply），
+            // 保存链⛔ 再直调 RefreshAppearance——那等于给防抖开洞，连切主题照样每档一场全树重建。
+            "App.MainWindow?.ScheduleAppearanceReapply();",
             "mgr.RefreshAppearanceAsync();",
         })
         {

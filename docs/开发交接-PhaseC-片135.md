@@ -1861,4 +1861,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 段二样式批至此全清：点11✓片336・点7✓片337・P-322✓片338・D✓片339・片340✓・A✓片341・E✓片342。
 - 下一刀候选：段二全清——段三样式批方向等用户拍板；P-321 热力墙后置；P-318 gist 宿主等用户拍板。
 
+## 二百二十六、片343：主题切换崩溃处置——坑 #1161 族样本=2 四路并进：取证＋复现实验（80 切不死）＋防抖缓解（ScheduleAppearanceReapply 400ms 续期窗・新门 3 fact・全量 7767 新基线）＋dump 自动收集（WER LocalDumps）＋runtime patch 排查（runtime#93059 转单＝无修可升）
+- 转场：片342 收口后用户报「starmark在更改主题色时突然崩溃」——段三暂缓，先处置崩溃。
+- 实锤（用户实测原话）：「starmark在更改主题色时突然崩溃」——事件日志 1026＝AccessViolationException at WinRT.IObjectReference.Finalize()（GC 终结器臂・0xc0000005・13:39:28）；App 日志复原 1.1 秒内 Light→Dark 连切两次 RequestedTheme 全树重建叠加后崩；WER 无 dump。
+- 定性：坑 #1161 族样本=2（.NET 9→10 两代都崩・上次修的是 Reclaimer 强推臂〔#1162〕・这次 GC 自然臂）；runtime#93059 dotnet/runtime 侧关闭转 cswinrt＝runtime patch 无修可升（④跳过・10.0.14 已较新）。
+- ②防抖缓解（主刀・MainWindow.Theme.cs 三件套）：_appearanceReapplyTimer（单实例 null 起）＋ScheduleAppearanceReapply()（public 续期式 Stop/Start）＋BuildAppearanceReapplyTimer()（400ms Tick：RefreshAppearance＋ApplyTitleBarButtonColors＋ApplyThemeToAllAsync(_themePref)）；ApplyThemePreference/RefreshThemeIcon 两臂改走防抖（轻活落盘/图标/QuickSwitched 立即）；保存链主窗重刷直调改走防抖（开洞＝防抖白做）；启动路径⛔ 防抖（构造链＋ActualThemeChanged 直调保持・首帧主题同步定）；滑杆预览 350+400＝750ms 可接受。
+- ①复现实验：UIA 脚本（bin 内 repro343.ps1・gitignored）80 切均存活＝偶发不可稳定复现，缓解优先。脚本坑三枚在案（PS 变量后冒号解析错・ComboBox 锚须 AndCondition ControlType・UIA 引用失效每轮重抓）。
+- ③dump 自动收集：HKCU LocalDumps 配 StarMark.UI.exe（DumpFolder＝%LOCALAPPDATA%\StarMark\dumps・DumpType=2 full・DumpCount=5）——样本=3 再崩即有现场。
+- 门：新档 ThemeReapplyDebounceGateTests（3 fact：A 三件套在场且 Tick 承担全部重活；B 两臂全走防抖且轻活立即；C 保存链不开洞＋启动路径保持 3 处同步直调）；旧门改钉 4 处（ThemeAccentWordGateTests 两 fact＋SettingsSave fact・AccentResourceSyncGateTests 保存链 fact——直调钉全换防抖钉）。
+- 验证：build 0/0；定向五门 115/115；全量首跑 4 失败（旧门钉着改前直调）→改钉后 **7767/7767 一次过（新基线＝7764＋3 新 fact）**；docgates 34/34；census 只 A 0 只 B 0；count 322/322・313 结／9 开 VERDICT OK（维持）。
+- 档：MainWindow.Theme.cs・SettingsPageViewModel.cs・ThemeReapplyDebounceGateTests.cs（新）・ThemeAccentWordGateTests.cs・AccentResourceSyncGateTests.cs。
+- 下一刀候选：段三＝P-321 热力墙（现状已摸清）＋P-318 gist 宿主等拍板。
+
+
 

@@ -593,7 +593,10 @@ public partial class SettingsPageViewModel : ObservableObject
             {
                 App.MainWindow?.DispatcherQueue.TryEnqueue(() =>
                 {
-                    App.MainWindow?.RefreshAppearance();
+                    // 主窗重刷走防抖（片343・坑 #1161 族样本=2）：这里直调 RefreshAppearance
+                    // 会给主题防抖开洞——保存链每次都跑，主题连切时照样每档一场全树重建大潮，
+                    // 两场叠加正是崩溃链的引爆窗口；滑杆路径同走防抖＝松手后约 750ms 生效，可接受。
+                    App.MainWindow?.ScheduleAppearanceReapply();
                     if (App.Services.GetRequiredService<StarMark.UI.Services.WidgetManager>()
                         is StarMark.UI.Services.WidgetManager mgr)
                     {
