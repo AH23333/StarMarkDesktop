@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.Extensions.DependencyInjection;
 using StarMark.Abstractions.I18n;
 using StarMark.Core.Hotkeys;
+using StarMark.UI.Helpers;
 using StarMark.UI.Services;
 
 namespace StarMark.UI;
@@ -99,6 +100,9 @@ public sealed partial class MainWindow
             case "tray.settings": OpenSettingsPage(); break;
             case "top.sync": _ = DoSyncAsync(); break;
             case "top.themeLabel": CycleTheme(); break;
+            // gist 收藏管理面（片346·P-318 第二刀）：交回 Helper 那条唯一路——
+            // 与设置页清单卡按钮同一颗面（GistBookmarkActions.ManageAsync），入口两颗面一颗。
+            case "gist.palette": _ = GistBookmarkActions.ManageAsync(RootGrid.XamlRoot); break;
         }
     }
 

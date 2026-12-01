@@ -1346,6 +1346,26 @@ public static class UiStrings
         // kind 徽标（片321 起）：清单三族视觉不可分的诚实修——非主族标出身，issue 主族不标（主族默认）。
         new Entry("issue.kind.pr", "PR", "PR", "PR"),
         new Entry("issue.kind.discussion", "讨论", "Discussion", "ディスカッション"),
+        // gist 收藏（片346·P-318 第二刀）：顶层 gist 收藏的管理面——gist 是顶层实体（无 repo 宿主），
+        // 宿主＝命令面板「收藏 gist」入口＋设置页清单卡，两个入口开同一个管理面。键名 gist.*（独立宇宙，
+        // 与 issue.* 无挂靠关系）。gist.palette 同时是命令面板行名与设置页按钮句（同一颗动作同一句话——
+        // CommandPaletteCommands「命令名全复用现有键」口径）。
+        new Entry("gist.palette", "收藏 gist", "Bookmark a gist", "gist をブックマーク"),
+        new Entry("gist.list.title", "gist 收藏", "Gist bookmarks", "gist ブックマーク"),
+        new Entry("gist.list.empty", "还没有收藏的 gist", "No bookmarked gists yet", "ブックマークした gist はまだありません"),
+        new Entry("gist.list.hint", "贴 gist 网址（gist.github.com/…）", "Paste a gist URL (gist.github.com/…)", "gist の URL を貼り付け（gist.github.com/…）"),
+        new Entry("gist.list.add", "收藏", "Bookmark", "ブックマーク"),
+        new Entry("gist.list.added", "已收藏", "Bookmarked", "ブックマークしました"),
+        new Entry("gist.list.refreshed", "已在收藏里，现况已刷新", "Already bookmarked; refreshed its state", "ブックマーク済みのため現況を更新しました"),
+        new Entry("gist.list.badUrl", "这不是 gist 网址", "Not a gist URL", "gist の URL ではありません"),
+        new Entry("gist.list.notFound", "没有这颗 gist（贴错、已删，或它是别人的私密 gist）", "No such gist (wrong ID, deleted, or someone else's secret gist)", "その gist はありません（ID 違い・削除済み・他人のシークレット gist）"),
+        new Entry("gist.list.unavailable", "这次没问成 GitHub，稍后再试", "Couldn't reach GitHub this time; try again later", "GitHub に問い合わせできませんでした。後ほどもう一度"),
+        // 无名 gist 占位：description 可空＝合法未知（GitHub 文档明说——它不是坏数据，是没起名），清单念「（无名）」。
+        new Entry("gist.unnamed", "（无名）", "(unnamed)", "（無名）"),
+        // secret 徽标（收藏 secret gist 的是自己那颗——回执 public:false 的诚实读数）。
+        new Entry("gist.sign.secret", "私密", "secret", "シークレット"),
+        // 设置页清单卡的说明句（gist 是顶层代码片段收藏——与 star 仓库宇宙分家的一句话）。
+        new Entry("gist.card.note", "收藏顶层 gist 代码片段（不挂任何仓库）", "Bookmark top-level gists (not attached to any repository)", "リポジトリに紐付かないトップレベルの gist をブックマーク"),
         new Entry("card.menu.sendTo", "发送到桌面 · 快捷启动", "Send to desktop · Quick launch", "デスクトップへ送る · クイック起動"),
         new Entry("card.menu.focus", "开始专注这一项", "Focus on this item", "この項目に集中する"),
         new Entry("card.tip.pinned", "已置顶", "Pinned", "ピン留め済み"),

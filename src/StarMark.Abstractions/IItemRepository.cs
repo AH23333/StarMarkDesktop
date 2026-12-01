@@ -284,6 +284,26 @@ public interface IItemRepository
     Task<int> SweepOrphanIssueBookmarksAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// 落/刷一条 gist 收藏（片345·P-318 第一刀）：upsert <c>gist_bookmarks</c> 一行——业务键
+    /// gist_id 单列唯一（hash 就是全部身份——顶层实体无 repo 挂靠），同一颗收一次；重复收藏＝
+    /// 幂等刷新（url/description/owner/is_public/file_names/updated_at 刷新、collected_at 首收
+    /// 那拍不刷——首见语义同 issue 收藏）。
+    /// </summary>
+    Task AddGistBookmarkAsync(GistBookmark bookmark, CancellationToken ct = default);
+
+    /// <summary>
+    /// 全部 gist 收藏清单（片345·P-318），按首收时间降序（新收的在最前——设置页清单卡的
+    /// 自然叙事序）；同一拍收的两颗按 gist_id 兜底排序（确定性）。
+    /// </summary>
+    Task<IReadOnlyList<GistBookmark>> GetGistBookmarksAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// 删一条 gist 收藏（片345·P-318）。返回是否真删掉一行——没收藏过就删＝false（幂等答案，
+    /// 调用方拿它对用户说「已删」还是「本来就没有」）。
+    /// </summary>
+    Task<bool> RemoveGistBookmarkAsync(string gistId, CancellationToken ct = default);
+
+    /// <summary>
     /// 列出<b>所有</b>图片行的文件名与缺失标记，供启动对账（§3-Q6 三分类）使用。
     /// <para>实现必须无行数窗口：借一个带 limit 的查询来对账，窗口外的行会被当成"没人认领的文件"，
     /// 于是本来完好的目录被报成一堆孤儿。也只需文件名——把正文捞进来是白付的内存。</para>

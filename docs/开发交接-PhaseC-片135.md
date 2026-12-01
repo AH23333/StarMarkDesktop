@@ -1895,6 +1895,18 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：GistBookmark.cs（新）・GitHubClient.cs・Schema.sql・MigrationRunner.cs・ItemRepository.Gists.cs（新）・GistBookmarkTests.cs（新）・StaleBookmarkGateTests.cs（改钉）。
 - 下一刀候选：片346=P-318 第二刀（命令面板入口＋设置页清单卡＋词门）——引擎面已全绿。
 
+## 二百二十九、片346：P-318 gist 收藏第二刀（界面刀・全案收口）——两入口一面（命令面板 gist.palette＋设置页 gist 卡・ManageAsync 同面・dedupeKey "gist-bookmarks"）＋gist.* 13 键三语＋GistBookmarkUiGateTests 9 fact（全量 7796 新基线）＋活档指针换锚（健康柱 1547→1559 两处）
+- 转场：片345 引擎半刀全绿后开第二刀（界面刀）——P-318 全案收口。
+- 两入口一面：命令面板 gist.palette（\uE71D・MainWindow.CommandPalette case）＋设置页 GitHub 卡后 gist 卡（GistManageButton_Click→ManageAsync(Content.XamlRoot)）——同开 GistBookmarkActions.ManageAsync(XamlRoot?)（xamlRoot null 护栏＋StarLog.Error 兜底）→ShowManagerAsync（CenteredDialog.ShowContentAsync・dedupeKey "gist-bookmarks" 防重开・cancelText dialog.close）。
+- 清单面：ScrollViewer（MaxHeight 264）行清单＋URL 框/收藏钮 Grid＋回执内联；AddFromBoxAsync——TryParse→badUrl 回执・wasThere 先记→GetGistAsync 三态（NotFound→notFound・!=Ok→unavailable・Ok→AddGistBookmarkAsync〔url 规范形 hash 形・CollectedAt=UtcNow Unix 秒〕）→added/refreshed 分流；BuildRow——HyperlinkButton 描述或 gist.unnamed 占位・secret 徽标（IsPublic?null:sign）・✕ E711 删行・LauncherEx.TryOpenAsync 开链；一次性界面 ⛔ Locale.Changed（首开烘成品字＝issue 面同口径）。
+- 词：UiStrings gist.* 13 键三语（palette/list.title/list.empty/list.hint/list.add/list.added/list.refreshed/list.badUrl/list.notFound/list.unavailable/unnamed/sign.secret/card.note・插 issue 家族区尾）。
+- 接线：IItemRepository gist 三方法声明（Add/Get/Remove——UI 走接口・首 build CS1061×4 后补）；CommandPaletteCommands＋CommandPaletteGateTests CommandKeys 11→12（「十二颗」）。
+- 门：GistBookmarkUiGateTests（新・9 fact 照 IssueBookmarkUiGateTests 骨架）——节 A 十三键三语＋namespace 分家（gist.card.note 住 XAML 不住 Helper・首跑失败后修）・节 B 两入口接线・节 C CenteredDialog/dedupeKey/三态先问后落・节 D 一次性界面/无名占位/secret 徽标。
+- 验证：build 0/0；定向七类 217/217；全量首跑 1 失败＝活档落空指针 census 19→21（设置页 gist 卡 13 行把账本钉的健康柱指针顶到空白行・census_346.py 复刻同判据定位＝账本 7458/7473 两处）→换号 1547→1559（片346 换锚・片330 换锚史保留）后全量 **7796/7796 一次过（新基线＝7787＋9 新 fact・5m22s）**；docgates 34/34；census 只 A 0 只 B 0；count 322/322・313 结／9 开 VERDICT OK（维持）。
+- 档：GistBookmarkActions.cs（新）・UiStrings.cs・CommandPaletteCommands.cs・MainWindow.CommandPalette.cs・SettingsPage.xaml・SettingsPage.xaml.cs・IItemRepository.cs・CommandPaletteGateTests.cs・GistBookmarkUiGateTests.cs（新）・待决策事项.md（换锚两处）。
+- P-318 全案收口（两刀合璧：片345 引擎半刀＋片346 界面刀）。
+- 下一刀候选：⑯ 词云（habit.topics 现念前 10 纯文字→词云）・㉔ 规则引擎等账本开放项。
+
 
 
 

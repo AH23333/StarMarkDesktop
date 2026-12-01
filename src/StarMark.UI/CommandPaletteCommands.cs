@@ -38,5 +38,7 @@ public static class CommandPaletteCommands
         new("tray.settings", "\uE713"),     // 设置页：与托盘那一项同一句话（tray.settings）
         new("top.sync", "\uE895"),          // 同步：与顶栏按钮同一句话（top.sync）
         new("top.themeLabel", "\uE790"),    // 主题循环：与顶栏 tooltip 同一句话（top.themeLabel）
+        // ── 收藏动作（片346·P-318 第二刀）──
+        new("gist.palette", "\uE71D"),      // gist 收藏：顶层 gist 无 repo 宿主——入口住命令面板（E71D=Link）
     };
 }

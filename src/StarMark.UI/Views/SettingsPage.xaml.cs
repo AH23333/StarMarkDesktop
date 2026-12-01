@@ -160,6 +160,12 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
     private void GithubTokenBox_Changed(object sender, RoutedEventArgs e)
         => ViewModel.GithubToken = GithubTokenBox.Password;
 
+    /// <summary>gist 收藏清单卡的入口钮（片346·P-318 第二刀）：交回 Helper 那条唯一路——
+    /// 与命令面板「收藏 gist」命令同一颗管理面（GistBookmarkActions.ManageAsync），
+    /// 入口两颗面一颗；面里的判据（xamlRoot 护栏）由 Helper 自己再问一次。</summary>
+    private async void GistManageButton_Click(object sender, RoutedEventArgs e)
+        => await Helpers.GistBookmarkActions.ManageAsync(Content.XamlRoot);
+
     // ───────── 实时生效（去抖保存）─────────
 
     private bool _suppressSave;

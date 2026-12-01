@@ -26,12 +26,14 @@ public sealed class CommandPaletteGateTests
     private const string MainXaml = "src/StarMark.UI/MainWindow.xaml";
     private const string ThemePartial = "src/StarMark.UI/MainWindow.Theme.cs";
 
-    /// <summary>面板命令集逐颗点名：导航八页＋设置＋同步＋主题——计数型判据抓不住「换一颗」（台架规则）。</summary>
+    /// <summary>面板命令集逐颗点名：导航八页＋设置＋同步＋主题＋gist 收藏——计数型判据抓不住「换一颗」（台架规则）。
+    /// 片346·P-318 第二刀起入列：gist.palette（顶层 gist 收藏——入口住命令面板，面在 GistBookmarkActions）。</summary>
     private static readonly string[] CommandKeys =
     [
         "nav.tree", "nav.tags", "nav.activity", "nav.hidden", "nav.snapshot",
         "nav.clipboard", "nav.trending", "nav.rss",
         "tray.settings", "top.sync", "top.themeLabel",
+        "gist.palette",
     ];
 
     /// <summary>面板自身那三颗键（占位/空结果/提示行）。</summary>
@@ -96,7 +98,7 @@ public sealed class CommandPaletteGateTests
         Assert.Contains("OpenSettingsPage();", body);
         Assert.Contains("_ = DoSyncAsync();", body);
         Assert.Contains("CycleTheme();", body);
-        // 十一颗命令逐颗有 case：少一颗＝那颗命令点下去没反应（静默失败）
+        // 十二颗命令逐颗有 case：少一颗＝那颗命令点下去没反应（静默失败）
         foreach (var key in CommandKeys)
             Assert.Contains("case \"" + key + "\":", body);
         // 执行器里没有 default 兜底动作：认不出的键就该什么都不做（注册表唯一出处保证不会发生）
