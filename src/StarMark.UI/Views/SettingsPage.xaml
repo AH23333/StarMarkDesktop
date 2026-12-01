@@ -1612,24 +1612,36 @@
                                 <TextBlock i18n:LocText.Key="settings.habit.title" Style="{StaticResource SettingTitle}"/>
                                 <TextBlock i18n:LocText.Key="settings.habit.note" Style="{StaticResource SettingRowText}" TextWrapping="Wrap"/>
 
-                                <!-- 月度曲线：引擎已零值补齐（哪个月没 star 本身就是读数），行全部照录；
-                                     条宽按最大值归一（进 UI 前定型），零宽也是一行。 -->
+                                <!-- 月度热力墙（片344·P-321·GitHub 式）：行=年、列=12 月、色深=数；
+                                     引擎已零值补齐（哪个月没 star 本身就是读数），月格全部照录；
+                                     数据起点之前的格隐去（还没开始用 ≠ 零 star）；色阶进 UI 前定型。 -->
                                 <TextBlock i18n:LocText.Key="habit.monthly" Style="{StaticResource MutedText}" FontSize="12"/>
                                 <TextBlock i18n:LocText.Key="health.stat.none" Style="{StaticResource MutedText}" FontSize="12"
                                            Visibility="{x:Bind ViewModel.HasNoHabitMonthBars, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                                 <ScrollViewer MaxHeight="150" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                               Visibility="{x:Bind ViewModel.HasHabitMonthBars, Mode=OneWay, Converter={StaticResource BoolToVis}}">
-                                    <ItemsControl ItemsSource="{x:Bind ViewModel.HabitMonthBars, Mode=OneWay}">
+                                    <ItemsControl ItemsSource="{x:Bind ViewModel.HabitHeatRows, Mode=OneWay}">
                                         <ItemsControl.ItemTemplate>
-                                            <DataTemplate x:DataType="viewModels:HabitMonthBar">
-                                                <StackPanel Orientation="Horizontal" Spacing="6">
-                                                    <TextBlock Text="{x:Bind MonthLabel}" Width="52" FontSize="11"
+                                            <DataTemplate x:DataType="viewModels:HabitHeatRow">
+                                                <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,0,0,3">
+                                                    <TextBlock Text="{x:Bind YearLabel}" Width="36" FontSize="11"
                                                                Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
-                                                    <Rectangle Width="{x:Bind Width}" Height="8"
-                                                               Fill="{ThemeResource AccentFillColorDefaultBrush}"
-                                                               RadiusX="2" RadiusY="2" VerticalAlignment="Center"/>
-                                                    <TextBlock Text="{x:Bind CountLabel}" FontSize="11"
-                                                               Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                                                    <ItemsControl ItemsSource="{x:Bind Cells}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate>
+                                                                <StackPanel Orientation="Horizontal" Spacing="3"/>
+                                                            </ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate x:DataType="viewModels:HabitHeatCell">
+                                                                <Rectangle Width="12" Height="12" RadiusX="3" RadiusY="3"
+                                                                           Fill="{ThemeResource AccentFillColorDefaultBrush}"
+                                                                           Opacity="{x:Bind Opacity}"
+                                                                           ToolTipService.ToolTip="{x:Bind ToolTip}"
+                                                                           Visibility="{x:Bind HasData, Converter={StaticResource BoolToVis}}"/>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
                                                 </StackPanel>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>

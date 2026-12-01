@@ -11,18 +11,20 @@ namespace StarMark.UI.ViewModels;
 
 /// <summary>
 /// SettingsPageViewModel 的这一段——⑯ star 习惯（P-315 第二刀・片316）：健康页「Star 习惯」卡
-/// （月度 star 曲线＋高频话题＋缺口诚实句）的读法。数据事实由 <see cref="LoadHealthAsync"/> 那一次
+/// （月度 star 热力墙〔片344·P-321 起为 GitHub 式：行=年・列=12 月・色深=数〕＋高频话题＋缺口诚实句）
+/// 的读法。数据事实由 <see cref="LoadHealthAsync"/> 那一次
 /// 拉取顺带算出（<see cref="HabitService"/> 纯函数，与健康报告同一份 items 同一段聚合——零多付一遍整表读），
 /// 这里只做「事实 → 行/线」的念法与换语言那一拍的重贴。
 /// <para>按访问面拆出来的 partial（同 Health 那段的口径）：习惯一族的显示属性与事实槽都住这里。</para>
 /// </summary>
 public partial class SettingsPageViewModel
 {
-    // 月度曲线：引擎已零值补齐（哪个月没 star 本身就是读数），行全部照录（⛔ 在这里筛掉零格——
-    // 筛了曲线就谎报密度）；条宽按最大值归一，进 UI 前定型。行不随语言变，一次成型。
-    [ObservableProperty] private List<HabitMonthBar> _habitMonthBars = new();
+    // 月度热力墙（片344·P-321）：引擎已零值补齐（哪个月没 star 本身就是读数），月格全部照录
+    // （⛔ 在这里筛掉零格——筛了墙就谎报密度）；行=年、列=12 月、颜色深浅=数，
+    // 色阶按最大值归一在进 UI 前定型。行与格不随语言变，一次成型。
+    [ObservableProperty] private List<HabitHeatRow> _habitHeatRows = new();
     [ObservableProperty] private bool _hasHabitMonthBars;
-    /// <summary>一颗月格都没有（没有 star 或全员缺时间）＝曲线区只念「（无）」（health.stat.none）；
+    /// <summary>一颗月格都没有（没有 star 或全员缺时间）＝热力墙只念「（无）」（health.stat.none）；
     /// x:Bind 没有取反算子，与上一颗在 Refresh 同一拍互斥置位（两颗一颗真，⛔ 各自漂）。</summary>
     [ObservableProperty] private bool _hasNoHabitMonthBars = true;
 
@@ -37,21 +39,27 @@ public partial class SettingsPageViewModel
     private LocMessage? _habitNoTimeFact;
 
     /// <summary>把 LoadHealthAsync 算好的 <paramref name="report"/>（同一份 items 同一次聚合）
-    /// 念成曲线行与两条事实：行与条宽不随语言变（一次成型），句子存「键＋实参」，
+    /// 念成热力墙行与两条事实：行与色阶不随语言变（一次成型），句子存「键＋实参」，
     /// 取词推迟到 <see cref="PaintHabitReadouts"/> 那一拍。</summary>
     public void RefreshHabitView(HabitReport report)
     {
-        // 曲线行：全部月格照录（零格也是读数）；条宽按最大值归一（max=0 时全零宽，行还在、数还是 0）。
+        // 热力墙（片344·P-321·GitHub 式）：行=年（GroupBy 分行是展示形状——月格事实仍全部
+        // 来自引擎补齐的那份，这里不长第二份聚合）、列=12 月、色阶按最大值归一
+        // （max=0 时全零档，格还在、数还是 0）。
         var max = report.MonthlyStars.Count == 0 ? 0 : report.MonthlyStars.Max(m => m.Count);
-        HabitMonthBars = report.MonthlyStars
-            .Select(m => new HabitMonthBar
+        HabitHeatRows = report.MonthlyStars
+            .GroupBy(m => m.Year)
+            .Select(g => new HabitHeatRow
             {
-                MonthLabel = $"{m.Year:D4}-{m.Month:D2}",
-                CountLabel = m.Count.ToString(),
-                Width = m.Count == 0 || max == 0 ? 0 : Math.Max(4, m.Count * 180.0 / max),
+                YearLabel = g.Key.ToString("D4"),
+                Cells = Enumerable.Range(1, 12)
+                    .Select(month => g.FirstOrDefault(m => m.Month == month) is { } cell
+                        ? BuildHeatCell(g.Key, month, cell.Count, max)
+                        : BuildEmptyHeatCell())
+                    .ToList(),
             })
             .ToList();
-        HasHabitMonthBars = HabitMonthBars.Count > 0;
+        HasHabitMonthBars = HabitHeatRows.Count > 0;
         HasNoHabitMonthBars = !HasHabitMonthBars;
 
         // 话题整句：全量频次表在引擎（不截断是第一刀的裁决），界面念前 10（词云的「念」，
@@ -83,14 +91,46 @@ public partial class SettingsPageViewModel
         HabitNoTimeLine = _habitNoTimeFact?.Render() ?? string.Empty;
         HasHabitNoTime = _habitNoTimeFact is not null;
     }
+
+    /// <summary>有数据的那一格（片344·P-321）：tooltip「yyyy-MM · n」语言中性；零格（n=0）淡底照在场。</summary>
+    private static HabitHeatCell BuildHeatCell(int year, int month, int count, int max) => new()
+    {
+        ToolTip = $"{year:D4}-{month:D2} · {count}",
+        Opacity = count <= 0 ? 0.08 : HeatOpacity(count, max),
+        HasData = true,
+    };
+
+    /// <summary>数据起点之前的那一格：隐去（还没开始用 ≠ 零 star）。</summary>
+    private static HabitHeatCell BuildEmptyHeatCell() => new()
+    {
+        Opacity = 0,
+        HasData = false,
+    };
+
+    /// <summary>色阶（片344·P-321）：按最大值归一分四档（0.3/0.5/0.75/1.0）——
+    /// GitHub 式「同色不同深浅」，主题切换自动跟随 accent。</summary>
+    private static double HeatOpacity(int count, int max)
+    {
+        if (count <= 0 || max <= 0) return 0;
+        var ratio = count * 1.0 / max;
+        return ratio > 0.6 ? 1.0 : ratio > 0.3 ? 0.75 : ratio > 0.1 ? 0.5 : 0.3;
+    }
 }
 
-/// <summary>月度 star 曲线的一行（片316·P-315 第二刀）：月格（yyyy-MM・语言中性格式）＋
-/// 计数＋条宽（按最大值归一，进 UI 前定型——零宽也是一行：哪个月没 star 本身就是读数）。
-/// 行不随语言变，⛔ 在这里挂 <see cref="LocMessage"/>／成品字。</summary>
-public sealed class HabitMonthBar
+/// <summary>热力墙的一行（片344·P-321·GitHub 式）：一行=一年（年份标签语言中性格式），
+/// 格固定 12 颗（1-12 月）。行不随语言变，⛔ 在这里挂 <see cref="LocMessage"/>／成品字。</summary>
+public sealed class HabitHeatRow
 {
-    public string MonthLabel { get; init; } = string.Empty;
-    public string CountLabel { get; init; } = string.Empty;
-    public double Width { get; init; }
+    public string YearLabel { get; init; } = string.Empty;
+    public List<HabitHeatCell> Cells { get; init; } = new();
+}
+
+/// <summary>热力墙的一格（片344·P-321）：色深按数分档（零格淡底在场＝哪个月没 star 本身是读数）；
+/// <see cref="HasData"/>＝false 表示这一月落在数据起点之前（引擎补齐范围外），格隐去——
+/// 「还没开始用」⛔ 念成「零 star」（谎报）。tooltip 语言中性（yyyy-MM · n），格一次成型。</summary>
+public sealed class HabitHeatCell
+{
+    public string ToolTip { get; init; } = string.Empty;
+    public double Opacity { get; init; }
+    public bool HasData { get; init; }
 }

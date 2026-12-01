@@ -1873,5 +1873,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：MainWindow.Theme.cs・SettingsPageViewModel.cs・ThemeReapplyDebounceGateTests.cs（新）・ThemeAccentWordGateTests.cs・AccentResourceSyncGateTests.cs。
 - 下一刀候选：段三＝P-321 热力墙（现状已摸清）＋P-318 gist 宿主等拍板。
 
+## 二百二十七、片344：段三首刀——P-321 star 月度条形列表→GitHub 式热力墙（行=年・列=12月・色深=数・四档色阶・起点前格隐去・HabitUiGateTests 节 F 新 fact・全量 7768 新基线）
+- 转场：片343 崩溃处置收口后按用户拍板开段三首刀 P-321。
+- 裁决（账本 P-321 块）：条形列表读性弱→GitHub 式热力墙：行=年、列=12 月、色深=数；引擎零改动（MonthlyStars 补零读数不动），纯念法层换形。
+- VM：HabitMonthBars→HabitHeatRows（GroupBy 年分行=展示形状・数据聚合仍住引擎）；每年 12 格（Range(1,12)・起点前缺格 BuildEmptyHeatCell 隐去——「还没开始用」⛔ 念成「零 star」）；色阶 HeatOpacity 四档 0.3/0.5/0.75/1.0 按 max 归一＋零格 0.08 淡底；tooltip「yyyy-MM · n」语言中性一次成型。
+- XAML：ItemsControl 嵌套双模板——年行（标签 36 宽）＋格（12×12 圆角小方・Accent 填充・Opacity/ToolTip/HasData 三 x:Bind）。
+- 文案值改（键不动）：habit.monthly→「月度 star 热力墙」・habit.noTime「未计入热力墙」三语。
+- 门：HabitUiGateTests——节 B 绑定名改钉 HabitHeatRows；节 C 条宽钉摘除；节 E GroupBy 反钉放行展示分组（TryRead 反钉保留）；新节 F 一 fact（年分行＋12 格＋隐去格＋四档＋零格 0.08＋tooltip＋双模板接线＋旧模板/模型反钉——反钉用 DataType/class/List 精确形，HabitMonthBar 是 HasHabitMonthBars 子串防误伤）。
+- 验证：build 0/0；定向五门 141/141 一次过；全量 **7768/7768 一次过（新基线＝7767＋1 新 fact・4m15s）**；docgates 34/34；census 只 A 0 只 B 0；count 322/322・313 结／9 开 VERDICT OK（维持）。
+- 档：SettingsPageViewModel.Habit.cs・SettingsPage.xaml・UiStrings.cs・HabitUiGateTests.cs。
+- 下一刀候选：P-318 gist 宿主等拍板；⑯ 词云等账本下一候选。
+
+
 
 

@@ -1620,9 +1620,9 @@ public static class UiStrings
         // 英文列 label 形避开 RssPlural 的 Tight 禁形（数量 ⛔ 紧跟复数名词，P-217）。
         new Entry("settings.habit.title", "Star 习惯", "Star habits", "Star の習慣"),
         new Entry("settings.habit.note", "按 GitHub 上的真实 star 时间统计（与入库时间两回事）。", "Based on the real star times on GitHub — not when items entered this library.", "GitHub 上の実際の star 時刻に基づく（ライブラリに入った時刻とは別物）。"),
-        new Entry("habit.monthly", "月度 star 曲线", "Monthly star curve", "月別 star 曲線"),
+        new Entry("habit.monthly", "月度 star 热力墙", "Monthly star heatmap", "月別 star ヒートマップ"),
         new Entry("habit.topics", "高频话题：{0}", "Top topics: {0}", "頻出トピック：{0}"),
-        new Entry("habit.noTime", "{0} 颗没有 star 时间，未计入曲线", "Stars without a star time: {0} (not in the curve)", "star 時刻なし：{0} 件（曲線には入れない）"),
+        new Entry("habit.noTime", "{0} 颗没有 star 时间，未计入热力墙", "Stars without a star time: {0} (not in the heatmap)", "star 時刻なし：{0} 件（ヒートマップには入れない）"),
         new Entry("health.stat.none", "（无）", "(none)", "（なし）"),
         // 健康页扣分文字整链（批次 WI-33，组合句一族的下半）：因子名/明细/外壳/档位/摘要全进表——
         // Core 从此交 LocMessage（键＋实参），界面在重算那一刻渲染；"英文骨架夹中文肉"在这页没有落脚处。

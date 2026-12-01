@@ -12,8 +12,9 @@ namespace StarMark.Tests;
 /// 语料 [SettingsPageViewModel.Habit.cs, SettingsPageViewModel.Health.cs, SettingsPage.xaml,
 /// SettingsPage.xaml.cs]＋<c>UiStrings</c> 表。
 /// <para>节 A＝五颗键三语在表；节 B＝XAML 接线（零屏幕字・空态互斥两颗・缺口句有缺口才占位）；
-/// 节 C＝VM 念法（零月格照录 ⛔ 再筛・条宽归一・话题前 10・缺口句＞0 才有）；节 D＝一次拉取
-/// 两份报告（⛔ 第二遍整表读）＋换语言订阅成对；节 E＝语言分布仍住健康统计那行（习惯侧 ⛔ 长第二份）。</para>
+/// 节 C＝VM 念法（零月格照录 ⛔ 再筛・话题前 10・缺口句＞0 才有）；节 D＝一次拉取
+/// 两份报告（⛔ 第二遍整表读）＋换语言订阅成对；节 E＝语言分布仍住健康统计那行（习惯侧 ⛔ 长第二份）；
+/// 节 F＝热力墙形状（片344·P-321：行=年・列=12 月・色阶归一・起点前格隐去）。</para>
 /// <para>⚠ 曲线分桶/补零/三道体检/topic 序的<b>身份级</b>断言由 <c>HabitServiceTests</c> 在引擎
 /// 真路径上钉；本档钉词表与接线这一侧。</para>
 /// </summary>
@@ -78,8 +79,8 @@ public sealed class HabitUiGateTests
         // VM 现念的两颗：键 ⛔ 散进 XAML（屏幕字全从绑定来）
         foreach (var key in VmRenderedKeys)
             Assert.DoesNotContain(key, xaml);
-        // 六颗绑定全在：曲线行、空态互斥两颗（x:Bind 没有取反算子——两颗一颗真）、话题线、缺口句与其占位
-        Assert.Contains("ViewModel.HabitMonthBars", xaml);
+        // 六颗绑定全在：热力墙行、空态互斥两颗（x:Bind 没有取反算子——两颗一颗真）、话题线、缺口句与其占位
+        Assert.Contains("ViewModel.HabitHeatRows", xaml);
         Assert.Contains("ViewModel.HasNoHabitMonthBars", xaml);
         Assert.Contains("ViewModel.HasHabitMonthBars", xaml);
         Assert.Contains("ViewModel.HabitTopicLine", xaml);
@@ -95,10 +96,9 @@ public sealed class HabitUiGateTests
         var vm = CodeOf(HabitVm);
         var refresh = MethodBody(vm, "public void RefreshHabitView");
         // 零值补齐是引擎算好的读数（哪个月没 star 本身就是习惯）：VM ⛔ 再筛掉零格
-        // （筛了曲线谎报密度）；行全部照录、条宽按最大值归一。
+        // （筛了墙谎报密度）；月格全部照录、色阶按最大值归一（热力墙形状细节在节 F）。
         Assert.Contains("report.MonthlyStars", refresh);
         Assert.DoesNotContain("Where", refresh);
-        Assert.Contains("Math.Max(4", refresh);
         // 话题：全量频次表在引擎（不截断是第一刀的裁决），这一层念前 10
         Assert.Contains("Take(10)", refresh);
         // 缺口诚实句：＞0 才有（0 缺口＝没有值得说的事——同「Δ≠0 才有话」的口径）
@@ -142,9 +142,44 @@ public sealed class HabitUiGateTests
         var vm = string.Join("\n", ReadRepoFile(HabitVm)
             .Split('\n').Where(line => !line.TrimStart().StartsWith("//")));
         Assert.DoesNotContain("Language", vm);
-        // 习惯聚合也不在这一侧长第二份：解析/分桶住引擎（HabitService），VM 只念报告里的成品读数
+        // 习惯聚合也不在这一侧长第二份：解析/月度分桶住引擎（HabitService），VM 只念报告里的成品读数。
+        // 片344 起热力墙按年分行的 GroupBy(m => m.Year) 是<b>展示形状</b>不是数据聚合
+        // （月格事实仍全部来自引擎补齐的那份 MonthlyStars）——放行，解析反钉保留。
         var refresh = MethodBody(CodeOf(HabitVm), "public void RefreshHabitView");
         Assert.DoesNotContain("TryRead", refresh);
-        Assert.DoesNotContain("GroupBy", refresh);
+    }
+
+    // ────────── 节 F：热力墙形状（片344·P-321・行=年・列=12 月・色阶=数） ──────────
+
+    [Fact]
+    public void HabitCard_HeatWallRowsAreYears_CellsAreTwelveMonths_ShadesEncodeCounts()
+    {
+        var vm = CodeOf(HabitVm);
+        var refresh = MethodBody(vm, "public void RefreshHabitView");
+        // 行=年：按年分行的展示形状（月格全部来自引擎补齐那份，数据聚合仍住引擎）
+        Assert.Contains("GroupBy(m => m.Year)", refresh);
+        // 每行固定 12 格：1-12 月缺格（数据起点之前）显式补「无数据」格——隐去而不是念成零
+        Assert.Contains("Enumerable.Range(1, 12)", refresh);
+        Assert.Contains("BuildEmptyHeatCell()", refresh);
+        // 有数据的月格：tooltip「yyyy-MM · n」语言中性（格一次成型，行不随语言变）
+        Assert.Contains("BuildHeatCell(g.Key, month, cell.Count, max)", refresh);
+        // 色阶按最大值归一分档：零格淡底在场（0.08＝「零也是读数」），正格 0.3-1.0 四档
+        var opacity = MethodBody(vm, "private static double HeatOpacity(int count, int max)");
+        Assert.Contains("count <= 0 || max <= 0", opacity);
+        Assert.Contains("ratio > 0.6 ? 1.0 : ratio > 0.3 ? 0.75 : ratio > 0.1 ? 0.5 : 0.3", opacity);
+        Assert.Contains("Opacity = count <= 0 ? 0.08 : HeatOpacity(count, max)", vm);
+        // XAML：行模板（年标签+12 格嵌套）＋格模板（accent 填充・圆角小方・tooltip・HasData 控显隐）
+        var xaml = ReadRepoFile(SettingsXaml);
+        Assert.Contains("x:DataType=\"viewModels:HabitHeatRow\"", xaml);
+        Assert.Contains("x:DataType=\"viewModels:HabitHeatCell\"", xaml);
+        Assert.Contains("ItemsSource=\"{x:Bind Cells}\"", xaml);
+        Assert.Contains("Fill=\"{ThemeResource AccentFillColorDefaultBrush}\"", xaml);
+        Assert.Contains("ToolTipService.ToolTip=\"{x:Bind ToolTip}\"", xaml);
+        Assert.Contains("Opacity=\"{x:Bind Opacity}\"", xaml);
+        // 旧条形列表退役：模板与模型名 ⛔ 残留（同名两套＝改一个漏一个）。
+        // 注意精确形：HasHabitMonthBars 那两颗布尔含 HabitMonthBar 子串，宽反钉会误伤。
+        Assert.DoesNotContain("x:DataType=\"viewModels:HabitMonthBar\"", xaml);
+        Assert.DoesNotContain("class HabitMonthBar", vm);
+        Assert.DoesNotContain("List<HabitMonthBar>", vm);
     }
 }
