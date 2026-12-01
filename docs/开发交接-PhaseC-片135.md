@@ -1852,4 +1852,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0/0；定向八族 150/150 一次过；全量 **7763/7763 一次过（新基线＝7760＋3 新 fact）**；docgates 34/34；census 只 A 0 只 B 0；count **322/322・313 结／9 开 VERDICT OK**（维持）。
 - 下一刀候选：E 命令面板背景纯色易被底部文字干扰＋方向键选到被遮挡项不自动滚动跟随；P-321 热力墙后置；P-318 gist 宿主等用户拍板。
 
+## 二百二十五、片342：段二样式批 E——命令面板背景不透明化（Layer 半透明刷→Solid 基底刷・反钉限 PalettePanel 块不误伤 TopBar）＋键盘选中滚动跟随（↑↓/过滤收窄三处 ScrollIntoView・节 E 新 fact・全量 7764 新基线・段二样式批全清）
+- 转场：片341（段二 A）收口后按队列走段二最后一颗 E。
+- 实锤（用户实测原话）：「命令面板背景纯色易被底部文字干扰」＋「方向键选被遮挡项不自动滚动跟随」——①PalettePanel 背景 LayerFillColorDefaultBrush（半透明层刷・浮层盖主窗内容时底下文字透出；TopBar 那颗同刷在窗口底上无害）；②↑↓ 只改 SelectedIndex 不调 ScrollIntoView＝选中行在视口外走，Enter 执行一行用户看不见的命令；过滤收窄后选中回 0 但视口停在滚动底部（同病）。
+- 修法：①PalettePanel Background 换 SolidBackgroundFillColorBaseBrush（不透明基底刷・零透过）；②↑↓ 两臂各补 ScrollIntoView(PaletteList.SelectedItem)；③FilterPalette 收窄回第一行后补 ScrollIntoView(_paletteRows[0])（视口跟着回顶）。
+- 门：CommandPaletteGateTests 新增节 E（ThePanelBackdropIsOpaqueAndKeyboardSelectionFollowsTheViewport 1 fact）——PalettePanel 块 Between 切块正钉 Solid 刷＋反钉 Layer 刷（反钉限块内・TopBar 合法住户不误伤）；ScrollIntoView 计数＝KeyDown 2＋Filter 1；门头注释补节 E 行。
+- 验证：build 0/0；定向四族 112/112 一次过；全量 **7764/7764 一次过（新基线＝7763＋1 新 fact）**；docgates 34/34；census 只 A 0 只 B 0；count **322/322・313 结／9 开 VERDICT OK**（维持）。
+- 段二样式批至此全清：点11✓片336・点7✓片337・P-322✓片338・D✓片339・片340✓・A✓片341・E✓片342。
+- 下一刀候选：段二全清——段三样式批方向等用户拍板；P-321 热力墙后置；P-318 gist 宿主等用户拍板。
+
 

@@ -70,6 +70,9 @@ public sealed partial class MainWindow
         PaletteEmpty.Visibility = _paletteRows.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         // 收窄后回到第一行：上一轮选中第 5 行、这一轮只剩 2 行时，留着旧号＝Enter 扑空
         PaletteList.SelectedIndex = _paletteRows.Count > 0 ? 0 : -1;
+        // 视口跟着回顶（片341·段二 E）：选中号回到 0 不代表视口回到 0——
+        // 上一轮把列表滚到第 8 行、这一轮收窄到 3 行，视口仍停在滚动底部，第一行在视口外＝看不见的选中
+        if (_paletteRows.Count > 0) PaletteList.ScrollIntoView(_paletteRows[0]);
     }
 
     private bool IsPaletteCommandVisible(PaletteCommand cmd) => cmd.Key switch
@@ -111,10 +114,14 @@ public sealed partial class MainWindow
             case Windows.System.VirtualKey.Up:
                 e.Handled = true;
                 if (PaletteList.SelectedIndex > 0) PaletteList.SelectedIndex--;
+                // 选中项滚进视口（片341·段二 E）：只改号不滚动＝按 ↓ 按到视口外，
+                // 选中行在屏幕底下走，Enter 执行的是一行用户看不见的命令
+                PaletteList.ScrollIntoView(PaletteList.SelectedItem);
                 break;
             case Windows.System.VirtualKey.Down:
                 e.Handled = true;
                 if (PaletteList.SelectedIndex < _paletteRows.Count - 1) PaletteList.SelectedIndex++;
+                PaletteList.ScrollIntoView(PaletteList.SelectedItem);
                 break;
             case Windows.System.VirtualKey.Enter:
                 e.Handled = true;

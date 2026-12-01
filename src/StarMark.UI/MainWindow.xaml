@@ -280,7 +280,7 @@
             <Border x:Name="PalettePanel"
                     VerticalAlignment="Top" HorizontalAlignment="Center"
                     Margin="0,72,0,0" Width="480" Padding="0"
-                    Background="{ThemeResource LayerFillColorDefaultBrush}"
+                    Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
                     BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="1"
                     CornerRadius="8">
                 <StackPanel>

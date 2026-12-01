@@ -13,7 +13,8 @@ namespace StarMark.Tests;
 /// 三节——节 A＝命令注册表（身份逐颗点名・命令名全复用现有键⛔ 另立）；
 /// 节 B＝执行器与主题循环（路由交回已有出口・CycleTheme 单一出处）；
 /// 节 C＝窗内唤起键与浮层形状（片339 起 Ctrl+K 可在设置页改绑・浮层无屏幕字面量）与面板自身三颗键；
-/// 节 D＝片339：palette.toggle 进可改绑的热键表（目录/默认/词表＋窗内键滤出全局注册）。
+/// 节 D＝片339：palette.toggle 进可改绑的热键表（目录/默认/词表＋窗内键滤出全局注册）；
+/// 节 E＝片341·段二 E：面板背景不透明（Solid 基底刷・反半透明透字）＋键盘选中滚动跟随（ScrollIntoView 三处）。
 /// <para>⚠ 行为测试（开面板/过滤/Enter 执行）是 UI 线程的活，门测钉不了运行时——
 /// 这里钉的是「清单不会悄悄长出第二处声明、命令名不会分家、执行不会绕开已有路由」这三件
 /// 静态可证的事。</para>
@@ -208,5 +209,26 @@ public sealed class CommandPaletteGateTests
         var page = ReadRepoFile("src/StarMark.UI/Views/SettingsPage.Hotkeys.cs");
         Assert.Equal(1, Count(page, "SuspendPaletteAccelerator();"));   // 开始录制：先摘
         Assert.Equal(2, Count(page, "RefreshPaletteAccelerator();"));   // 录完恢复＋保存重挂：两拍各一次
+    }
+
+    // ────────── 节 E（片341·段二 E）：面板背景不透明＋键盘选中滚动跟随 ──────────
+
+    [Fact]
+    public void ThePanelBackdropIsOpaqueAndKeyboardSelectionFollowsTheViewport()
+    {
+        // ①面板背景：SolidBackgroundFillColorBaseBrush（不透明基底刷）。LayerFillColorDefaultBrush 是
+        // 半透明层刷（TopBar 那颗用在窗口底上没问题），浮层直接盖在主窗内容上方时底下文字透出来——
+        // 用户实测原话「命令面板背景纯色易被底部文字干扰」。反钉只在 PalettePanel 块内：
+        // TopBar 那颗 Layer 刷是合法住户（窗口底・无下层），全档反钉会误伤。
+        var xaml = ReadRepoFile(MainXaml);
+        var panel = Between(xaml, "x:Name=\"PalettePanel\"", "</Border>");
+        Assert.Contains("Background=\"{ThemeResource SolidBackgroundFillColorBaseBrush}\"", panel);
+        Assert.DoesNotContain("LayerFillColorDefaultBrush", panel);
+        // ②键盘选中滚动跟随：↑↓ 只改 SelectedIndex 不滚动＝选中行在视口外走（用户实测原话
+        // 「方向键选到被遮挡项不自动滚动跟随」）。两臂各一颗 ScrollIntoView＋过滤收窄回顶一颗＝3。
+        var keydown = MethodBody(CodeOf(PalettePartial), "private void PaletteInput_KeyDown");
+        Assert.Equal(2, Count(keydown, "PaletteList.ScrollIntoView("));
+        var filter = MethodBody(CodeOf(PalettePartial), "private void FilterPalette");
+        Assert.Equal(1, Count(filter, "PaletteList.ScrollIntoView("));
     }
 }
