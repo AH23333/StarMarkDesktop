@@ -1934,6 +1934,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：docs/待决策事项.md（P-319 翻牌＋更正注・P-310 增注）＋两账本节。
 - 下一刀候选：⑰ Release 提醒组件（P-313 ③变化提醒链第五刀收尾）。
 
+## 二百三十三、片350：⑰ Release 提醒组件（P-313 ③变化提醒链第五刀收尾）——形状拍板 Option A 复用 ItemGridWidget（ItemGridMode 第五模式 Release・零新订阅⇒两颗重门零改）・读面按 kind 过滤（GetActivityByKindAsync・WHERE kind・写入侧小写口径）・事件行 Release 模式专属可点开（Tag 编译期绑定＋URI 快照）・两键三语・全量 7797→7802（新门 5 例）・census 顶漂两颗按先例换锚回平 19
+- 形状：WidgetKind.Release=17（只许追加）四件套全落（枚举/描述符 🚀 300×400/回收表 Reclaimable/工厂委托）；ItemGridMode.Release 第五模式走 LoadAsync 独立分支 GetActivityByKindAsync(ReleaseSeen, 200)→ApplyEvents；ctor/空态判据改并集 `is Activity or Release`；EventRow_Tapped 判 `Mode != Release` 即返（最近活动格照旧仅展示・#51 口径）；空态 widget.release.empty・组件名 widget.kind.release（zh 不带「格」）。
+- 门：NEW ReleaseWidgetUiGateTests 5 例；WidgetFactoryGateTests 序列补 Release=17 钉；WidgetReclaimPolicyTests 可收名单补 Release（只读清单从库现算）；I18nWiringGateTests 事件流早退清 `_lastItems` 计数 1→2（活动＋Release 两条早退支各清各的——首轮定向 1 红即此，改门平）。
+- 换锚两颗（census 19→21→19）：MakeUniqueName 证据行 WidgetStorage 裸路径＋（原 798・片350 枚举插行顶漂换锚）；图标证据行 ItemGridWidgetViewModel 删号留锚（MapRows 的 ItemCardPolicy.GlyphOf 那处）。
+- 验证：build 0 错误；定向 263/263；全量 7802/7802（slice350_full2.trx）；docgates 34/34；census 只 A 0 只 B 0；count 322/322・316 结/6 开（P-313 照旧开放・余下「首见基线预热」开关）。
+- 档：src 十档＋tests 三档（两改一新增）＋docs/待决策事项.md（P-313 第五刀段＋状态行⑤注＋两颗换锚）＋两账本节。
+- 下一刀候选：P-312 ⑦研究队列视图（排程第二位）→P-309 ①巡检余下→P-310 可配置化→P-311 GLM 升级刀→十强后分层。
+
 
 
 

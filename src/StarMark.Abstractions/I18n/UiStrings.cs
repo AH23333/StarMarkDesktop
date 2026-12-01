@@ -3336,6 +3336,10 @@ public static class UiStrings
         new Entry("widget.focus.restNowBody", "该休息一下了", "Time for a break", "休憩の時間です"),
         new Entry("widget.focus.nextRoundBody", "休息结束，可以开始下一轮", "Break over — ready for another round", "休憩が終わりました。次のラウンドを始められます"),
         new Entry("widget.kind.systemMonitor", "系统监控", "System monitor", "システムモニター"),
+        // ===== 组件批次 ⑰（片350·P-313 第五刀）：Release 提醒格的名字与空态 =====
+        // 行上的事件名/相对时间复用 activity.kind.releaseSeen 那一族键，这里只落本格自己的两句。
+        new Entry("widget.kind.release", "Release 提醒", "Release alerts", "リリース通知"),
+        new Entry("widget.release.empty", "还没有 star 的项目发布新版本", "No starred project has published a new release yet", "スターしたプロジェクトからの新リリースはまだありません"),
         new Entry("widget.pomo.taskHint", "这一轮在做什么？（可留空）", "What are you doing this round? (optional)", "今回やること（空欄可）"),
         new Entry("widget.pomo.stop", "停止", "Stop", "停止"),
         new Entry("widget.pomo.focus", "专注", "Focus", "フォーカス"),

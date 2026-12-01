@@ -60,6 +60,8 @@ public static class WidgetReclaimPolicy
         WidgetKind.TagGrid => WidgetReclaimVerdict.Reclaimable,
         WidgetKind.Clipboard => WidgetReclaimVerdict.Reclaimable,
         WidgetKind.Activity => WidgetReclaimVerdict.Reclaimable,
+        // Release 提醒格（片350·⑰）：与活动格同族——只读清单从库现算，窗口里没有独有输入
+        WidgetKind.Release => WidgetReclaimVerdict.Reclaimable,
         WidgetKind.Pinned => WidgetReclaimVerdict.Reclaimable,
         WidgetKind.Glance => WidgetReclaimVerdict.Reclaimable,
         // 采样本来就"看不见就不采"（可见才采样是 MJ 定的口径），收窗与重建都不多打一次外部服务

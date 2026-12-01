@@ -56,7 +56,8 @@
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>
 
-                <!-- 最近活动格：每行一个事件，圆点按 增(绿)/删(红)/改(黄) 着色，仅展示（无点击/右键） -->
+                <!-- 活动格/Release 提醒格共用这组事件行：圆点按 增(绿)/删(红)/改(黄) 着色。
+                     活动格仅展示（#51）；Release 格行可点开（URI 快照，片350）——判据在 code-behind。 -->
                 <ItemsRepeater x:Name="EventsRepeater" Visibility="Collapsed"
                                ItemsSource="{x:Bind ViewModel.Events, Mode=OneWay}">
                     <ItemsRepeater.Layout>
@@ -64,7 +65,8 @@
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="vm:ActivityItemViewModel">
-                            <Grid ColumnDefinitions="12,Auto,*,Auto" Padding="2,3" ColumnSpacing="8">
+                            <Grid ColumnDefinitions="12,Auto,*,Auto" Padding="2,3" ColumnSpacing="8"
+                                  Tag="{x:Bind}" Tapped="EventRow_Tapped">
                                 <Ellipse Grid.Column="0" Width="8" Height="8" VerticalAlignment="Center"
                                          Fill="{x:Bind Change, Converter={StaticResource ChangeToBrush}}"/>
                                 <TextBlock Grid.Column="1" Text="{x:Bind KindLabel, Mode=OneWay}" FontSize="10"

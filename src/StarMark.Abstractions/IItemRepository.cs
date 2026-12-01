@@ -106,6 +106,9 @@ public interface IItemRepository
     /// <summary>读取最近的活动事件（活动时间线）。见扩展对比方案 P1-3。</summary>
     Task<IReadOnlyList<ActivityRecord>> GetActivityAsync(int limit, CancellationToken ct);
 
+    /// <summary>读取指定类型的最近活动事件（⑰ Release 提醒格：按 kind 过滤），按时间倒序（片350）。</summary>
+    Task<IReadOnlyList<ActivityRecord>> GetActivityByKindAsync(ActivityKind kind, int limit, CancellationToken ct);
+
     /// <summary>读取同步状态键值（sync_state 表）。见扩展对比方案 P1-4。</summary>
     Task<string?> GetSyncStateAsync(string key, CancellationToken ct);
 

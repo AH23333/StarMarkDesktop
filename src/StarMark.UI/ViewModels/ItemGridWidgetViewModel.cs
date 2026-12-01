@@ -27,6 +27,12 @@ public enum ItemGridMode
     /// 并订阅数据广播实时刷新（复制一条就当场出现在桌面上）。
     /// </summary>
     Clipboard,
+    /// <summary>
+    /// Release 提醒格（片350·P-313 第五刀·⑰）：观察器入账的 <c>ReleaseSeen</c> 事件流（按 kind 过滤的读面）。
+    /// 与最近活动格同构——只读、无配置、行可按 URI 快照点开；同一族事件流（Events），
+    /// 只是把「全部事件」换成「star 的项目发了新版本」那一类。
+    /// </summary>
+    Release,
 }
 
 /// <summary>
@@ -101,6 +107,8 @@ public sealed class ItemGridWidgetViewModel
             => LocMessage.Of("clip.empty.none"),
         ItemGridMode.Activity
             => LocMessage.Of("widget.grid.emptyActivity"),
+        ItemGridMode.Release
+            => LocMessage.Of("widget.release.empty"),
         _ => NeedsConfig ? LocMessage.Of("widget.grid.needConfig") : LocMessage.Of("widget.grid.emptyNone"),
     };
 
@@ -141,6 +149,16 @@ public sealed class ItemGridWidgetViewModel
             {
                 var recs = await _repo.GetActivityAsync(200, CancellationToken.None);
                 _lastItems = Array.Empty<Item>();   // 这一格的行不住在 Items 里：清掉，免得重念时把条目插回去
+                ApplyEvents(recs);
+                return;
+            }
+
+            // Release 提醒格（片350·⑰）：同一族事件流，读面按 kind 过滤（WHERE kind）；
+            // 对齐/换语言/数据广播全复用活动格那一路（ApplyEvents 增量对齐不闪白，#51 同判据）。
+            if (Mode == ItemGridMode.Release)
+            {
+                var recs = await _repo.GetActivityByKindAsync(ActivityKind.ReleaseSeen, 200, CancellationToken.None);
+                _lastItems = Array.Empty<Item>();
                 ApplyEvents(recs);
                 return;
             }

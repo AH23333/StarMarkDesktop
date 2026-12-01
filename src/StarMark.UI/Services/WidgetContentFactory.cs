@@ -71,6 +71,8 @@ public sealed class WidgetContentFactory
         factory.Register(WidgetKind.Focus, w => new FocusTimerWidget(w.Config, w.Manager));
         // 效率组件批次 MM：系统监控（勾选按实例持久化；采样只在窗口可见时进行）
         factory.Register(WidgetKind.SystemMonitor, w => new SystemMonitorWidget(w.Config, w.Manager));
+        // 组件批次 ⑰（片350·P-313 第五刀）：Release 提醒——复用条目格控件，按 kind 过滤的 ReleaseSeen 事件流
+        factory.Register(WidgetKind.Release, w => new ItemGridWidget(ItemGridMode.Release, w));
         return factory;
     }
 }

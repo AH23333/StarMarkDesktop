@@ -192,5 +192,11 @@ public sealed class WidgetRegistry
         // 采样只在有可见实例时进行（D7），所以隐藏起来的组件一次 P/Invoke 都不发。
         yield return new WidgetDescriptor(
             WidgetKind.SystemMonitor, "widget.kind.systemMonitor", "📊", 260, 300);
+
+        // ── 组件批次 ⑰：Release 提醒（片350·P-313 第五刀）──
+        // 行＝观察器入账的 ReleaseSeen 活动事件（star_release_baselines 那一路的旁支读面），
+        // 复用最近活动格的查询/增量对齐/换语言机制（详见 ItemGridWidget 家族注释）。
+        yield return new WidgetDescriptor(
+            WidgetKind.Release, "widget.kind.release", "🚀", 300, 400);
     }
 }

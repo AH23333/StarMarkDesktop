@@ -1935,7 +1935,8 @@ public sealed class I18nWiringGateTests
         Assert.DoesNotContain("LoadAsync", reresolve, StringComparison.Ordinal);                   // ⛔ 再打一次库
         Assert.DoesNotContain("Clear()", reresolve, StringComparison.Ordinal);
         Assert.Contains("IReadOnlyList<Item> _lastItems = new List<Item>();", vm, StringComparison.Ordinal);
-        Assert.Equal(1, Count(vm, "_lastItems = Array.Empty<Item>();"));   // 活动流那一支早退时清掉（唯一一处）
+        // 活动流早退时清掉（片350 起事件流早退支有两条：活动格＋Release 提醒格，各清各的——少一处即失效）
+        Assert.Equal(2, Count(vm, "_lastItems = Array.Empty<Item>();"));
         Assert.Contains("_lastItems = items;", vm, StringComparison.Ordinal);
     }
 

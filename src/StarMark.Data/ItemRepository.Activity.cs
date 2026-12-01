@@ -239,4 +239,40 @@ public sealed partial class ItemRepository
         token.Equals("OR", StringComparison.OrdinalIgnoreCase) ||
         token.Equals("NOT", StringComparison.OrdinalIgnoreCase) ||
         token.Equals("NEAR", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>
+    /// 读取指定类型的最近活动事件（片350·⑰ Release 提醒格）：WHERE kind 过滤，其余口径同
+    /// <see cref="GetActivityAsync"/>（倒序＋LIMIT）。kind 参数沿用写入侧
+    /// <c>ToString().ToLowerInvariant()</c> 的小写口径，读取忽略大小写解析——两族口径同名同判据，
+    /// ⛔ 在这里另起一套。实现者唯一（<see cref="IItemRepository"/> 唯一实现者），ReleaseWatchTests 用真库非替身。
+    /// </summary>
+    public async Task<IReadOnlyList<ActivityRecord>> GetActivityByKindAsync(ActivityKind kind, int limit, CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            SELECT id, at, kind, item_key, title, uri
+            FROM activity
+            WHERE kind = @kind
+            ORDER BY at DESC, id DESC
+            LIMIT @limit;";
+        cmd.Parameters.AddWithValue("@kind", kind.ToString().ToLowerInvariant());
+        cmd.Parameters.AddWithValue("@limit", limit);
+        var list = new List<ActivityRecord>();
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            list.Add(new ActivityRecord
+            {
+                Id = reader.GetInt64(0),
+                At = reader.GetInt64(1),
+                Kind = Enum.TryParse<ActivityKind>(reader.GetString(2), ignoreCase: true, out var k)
+                    ? k : ActivityKind.ItemDelete,
+                ItemKey = reader.IsDBNull(3) ? null : reader.GetString(3),
+                Title = reader.GetString(4),
+                Uri = reader.IsDBNull(5) ? null : reader.GetString(5),
+            });
+        }
+        return list;
+    }
 }

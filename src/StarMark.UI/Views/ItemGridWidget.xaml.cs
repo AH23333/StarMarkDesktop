@@ -44,8 +44,8 @@ public sealed partial class ItemGridWidget : UserControl
             ConfigBox.Text = ViewModel.GridTag ?? string.Empty;
         }
 
-        // 最近活动格（#51）：只展示事件流，隐藏可点开/右键的条目列表；其余模式反之。
-        if (mode == ItemGridMode.Activity)
+        // 最近活动格（#51）与 Release 提醒格（片350·⑰）：走事件流那一面，隐藏可点开/右键的条目列表；其余模式反之。
+        if (mode is ItemGridMode.Activity or ItemGridMode.Release)
         {
             ResultsRepeater.Visibility = Visibility.Collapsed;
             EventsRepeater.Visibility = Visibility.Visible;
@@ -69,9 +69,22 @@ public sealed partial class ItemGridWidget : UserControl
     /// <summary>换语言那一刻：条目那几行按库里<b>已经在手的那一份</b>重念标题与副标题（⛔ 再打库、⛔ 整格闪白）。</summary>
     private void ReresolveItemRows() => ViewModel.ReresolveDisplay();
 
+    /// <summary>
+    /// Release 提醒格（片350·⑰）点一行＝按那一行的 URI 快照打开 repo（<see cref="LauncherEx"/> 带协议闸门与回执）。
+    /// 最近活动格照旧仅展示（#51 口径）：非 Release 模式直接返回。
+    /// <para>行对象取自 <c>Tag="{x:Bind}"</c>（编译期绑定），理由同 <see cref="Row_ContextRequested"/>：
+    /// ItemsRepeater 不保证把数据项写入容器 DataContext。</para>
+    /// </summary>
+    private async void EventRow_Tapped(object sender, TappedRoutedEventArgs e)
+    {
+        if (ViewModel.Mode != ItemGridMode.Release) return;
+        if (sender is FrameworkElement { Tag: ActivityItemViewModel row } && !string.IsNullOrEmpty(row.Uri))
+            await LauncherEx.TryOpenAsync(row.Uri);
+    }
+
     private void UpdateEmptyHint()
     {
-        bool isActivity = ViewModel.Mode == ItemGridMode.Activity;
+        bool isActivity = ViewModel.Mode is ItemGridMode.Activity or ItemGridMode.Release;
         var empty = isActivity ? ViewModel.Events.Count == 0 : ViewModel.Items.Count == 0;
         EmptyHint.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
         if (isActivity)
