@@ -813,7 +813,8 @@ public sealed class I18nWiringGateTests
         // 片341（顶栏五钮统一图标钮）：−1 正文键＝27（SyncButton 那颗 TextBlock 的 top.sync 随文字撤，
         //   同步的语义由 tooltip＋可访问名接手）；+3 悬停键＝12（同步/主题/设置三颗图标钮补挂，
         //   ？与 ⚙ 两颗 emoji 退役——图标没有字，悬停说明必须替它说话）。
-        Assert.Equal(27, Count(xaml, "i18n:LocText.Key=\""));
+        // 片351·P-312 第三刀（研究队列页）：+1 正文键（NavResearchItem 的 nav.research）＝27 → 28。
+        Assert.Equal(28, Count(xaml, "i18n:LocText.Key=\""));
         Assert.Equal(12, Count(xaml, "i18n:LocText.ToolTipKey=\""));
         Assert.Equal(3, Count(xaml, "i18n:LocText.PlaceholderKey=\""));
         Assert.Equal(1, Count(xaml, "xmlns:i18n="));

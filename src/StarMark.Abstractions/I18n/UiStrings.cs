@@ -35,6 +35,8 @@ public static class UiStrings
         new Entry("nav.tree", "文件夹", "Folders", "フォルダー"),
         new Entry("nav.tags", "标签", "Tags", "タグ"),
         new Entry("nav.activity", "动态", "Activity", "アクティビティ"),
+        // 研究队列（P-312 第三刀·片351）：⑦「本周研究」工作台的页签
+        new Entry("nav.research", "研究队列", "Research", "研究キュー"),
         new Entry("nav.hidden", "隐藏", "Hidden", "非表示"),
         new Entry("nav.snapshot", "快照", "Snapshots", "スナップショット"),
         new Entry("nav.clipboard", "剪贴板", "Clipboard", "クリップボード"),
@@ -1682,6 +1684,7 @@ public static class UiStrings
         new Entry("guide.page.tree", "文件夹", "Folders", "フォルダー"),
         new Entry("guide.page.tags", "标签", "Tags", "タグ"),
         new Entry("guide.page.activity", "动态", "Activity", "アクティビティ"),
+        new Entry("guide.page.research", "研究队列", "Research", "研究キュー"),
         new Entry("guide.page.hidden", "隐藏", "Hidden", "非表示"),
         new Entry("guide.page.snapshot", "快照", "Snapshots", "スナップショット"),
         new Entry("guide.page.clipboard", "剪贴板", "Clipboard", "クリップボード"),
@@ -1698,6 +1701,8 @@ public static class UiStrings
         new Entry("guide.page.tags.2", "条目上的标签与颜色都在右键菜单里；想一次整理一批，用设置「AI 增强」里的批量整理。", "An item's tags and colors live in its context menu; to tidy a batch at once, use the AI organize feature in Settings.", "項目のタグと色は右クリックメニューにあります。まとめて整理したいときは設定の「AI 機能」のバッチ整理を使います。"),
         new Entry("guide.page.activity.1", "最近的新增、修改、删除流水，只用来回看，不在这里改数据。", "A feed of recent additions, edits and deletions — for looking back only; nothing is edited here.", "最近の追加・変更・削除の履歴です。見返すだけのもので、ここでデータを変更することはありません。"),
         new Entry("guide.page.activity.2", "绿＝新增、黄＝修改、红＝删除。", "Green = added, yellow = changed, red = deleted.", "緑＝追加、黄＝変更、赤＝削除。"),
+        new Entry("guide.page.research.1", "在 star 卡上右键入队的条目，在这里排成一份研究待办。", "Items enqueued from a star card's context menu line up here as a research todo list.", "star カードを右クリックして追加した項目が、研究用の To-Do としてここに並びます。"),
+        new Entry("guide.page.research.2", "勾一行＝这一颗研究过了，行会淡化但留在列表里；进度行数的是含已完成的颗数。", "Tick a row to mark it researched — it fades but stays in the list, and the progress line counts completed ones too.", "行にチェックを付ける＝調査済み。行は薄くなりますが一覧に残り、進捗行には完了した分も数えます。"),
         new Entry("guide.page.hidden.1", "被隐藏的条目都收在这里，其它页不再显示它们。", "Hidden items are collected here and no longer show up on other pages.", "非表示にした項目はここに集まり、他のページには表示されなくなります。"),
         new Entry("guide.page.hidden.2", "要放回去：在任意一行右键选恢复，或直接把这条删掉。", "To bring one back: right-click any row and choose restore, or just delete the entry.", "戻すには：任意の行を右クリックして「復元」を選ぶか、その項目を削除します。"),
         new Entry("guide.page.snapshot.1", "存的是桌面组件的「布局 + 配置」，不含条目数据本身；换一套摆法之前先存一份，随时整桌还原。", "Saves the desktop widgets' layout plus configuration — not the item data itself; save one before rearranging and restore the whole desk anytime.", "デスクトップウィジェットの「レイアウト＋設定」を保存します（項目データ自体は含みません）。並べ替える前に保存しておけば、いつでも元に戻せます。"),
@@ -3760,6 +3765,13 @@ public static class UiStrings
         new Entry("page.hidden.empty", "没有隐藏的条目", "No hidden items", "非表示の項目はありません"),
         new Entry("page.tags.empty", "暂无标签", "No tags yet", "タグはまだありません"),
         new Entry("page.activity.empty", "暂无活动记录", "No activity recorded yet", "活動記録はまだありません"),
+        // ===== 研究队列页（P-312 第三刀·片351）：进度行与空态 =====
+        // 进度行两参＝已研究颗数/总颗数（读面含已完成——「队列进度要数『研究过了』的」）；
+        // 空态那句把「去哪入队」说清——入口在别的页的 star 卡上，不说清等于让用户对着空页猜。
+        new Entry("page.research.progress", "已研究 {0} / 共 {1}", "Researched {0} of {1}", "調査済み {0} / {1}"),
+        new Entry("page.research.empty", "研究队列还是空的——在 star 卡上右键选「加入研究队列」，把它变成一份待办",
+                  "The research queue is empty — right-click a star and choose \"Add to research queue\" to turn it into a todo",
+                  "研究キューは空です。star カードを右クリックして「研究キューに追加」を選ぶと To-Do になります"),
         new Entry("page.folder.tagEmpty", "所选标签下没有条目，可在上方筛选栏移除或清除",
                   "Nothing matches the selected tags — remove or clear them in the filter bar above",
                   "選択したタグに該当する項目がありません。上のフィルターバーで外すかクリアしてください"),

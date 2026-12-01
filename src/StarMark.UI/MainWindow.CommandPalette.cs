@@ -92,6 +92,7 @@ public sealed partial class MainWindow
             case "nav.tree": NavigateTo("tree"); break;
             case "nav.tags": NavigateTo("tags"); break;
             case "nav.activity": NavigateTo("activity"); break;
+            case "nav.research": NavigateTo("research"); break;
             case "nav.hidden": NavigateTo("hidden"); break;
             case "nav.snapshot": NavigateTo("snapshot"); break;
             case "nav.clipboard": NavigateTo("clipboard"); break;

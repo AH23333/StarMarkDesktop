@@ -25,10 +25,11 @@ public static class CommandPaletteCommands
 {
     public static readonly IReadOnlyList<PaletteCommand> All = new PaletteCommand[]
     {
-        // ── 导航八页：键＝图标＝NavView 同一颗，路由交回 NavigateTo(tag) ──
+        // ── 导航九页：键＝图标＝NavView 同一颗，路由交回 NavigateTo(tag) ──
         new("nav.tree", "\uE838"),
         new("nav.tags", "\uE8EC"),
         new("nav.activity", "\uE823"),
+        new("nav.research", "\uE721"),   // 研究队列页（P-312 第三刀·片351）：图标与侧栏同一颗（E721=Search）
         new("nav.hidden", "\uE7B3"),
         new("nav.snapshot", "\uE787"),
         new("nav.clipboard", "\uE8CB"),

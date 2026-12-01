@@ -26,11 +26,12 @@ public sealed class CommandPaletteGateTests
     private const string MainXaml = "src/StarMark.UI/MainWindow.xaml";
     private const string ThemePartial = "src/StarMark.UI/MainWindow.Theme.cs";
 
-    /// <summary>面板命令集逐颗点名：导航八页＋设置＋同步＋主题＋gist 收藏——计数型判据抓不住「换一颗」（台架规则）。
-    /// 片346·P-318 第二刀起入列：gist.palette（顶层 gist 收藏——入口住命令面板，面在 GistBookmarkActions）。</summary>
+    /// <summary>面板命令集逐颗点名：导航九页＋设置＋同步＋主题＋gist 收藏——计数型判据抓不住「换一颗」（台架规则）。
+    /// 片346·P-318 第二刀起入列：gist.palette（顶层 gist 收藏——入口住命令面板，面在 GistBookmarkActions）；
+    /// 片351·P-312 第三刀起入列：nav.research（研究队列页——与侧栏同一颗键与图标）。</summary>
     private static readonly string[] CommandKeys =
     [
-        "nav.tree", "nav.tags", "nav.activity", "nav.hidden", "nav.snapshot",
+        "nav.tree", "nav.tags", "nav.activity", "nav.research", "nav.hidden", "nav.snapshot",
         "nav.clipboard", "nav.trending", "nav.rss",
         "tray.settings", "top.sync", "top.themeLabel",
         "gist.palette",
@@ -69,7 +70,7 @@ public sealed class CommandPaletteGateTests
             Assert.False(string.IsNullOrWhiteSpace(entry.En), key + " 的英文列是空的");
             Assert.False(string.IsNullOrWhiteSpace(entry.Ja), key + " 的日文列是空的");
         }
-        // 注册表里一颗多余命令也不许有：数 new( 那一族＝11
+        // 注册表里一颗多余命令也不许有：数 new( 那一族＝12
         Assert.Equal(CommandKeys.Length, Count(reg, "new(\""));
     }
 

@@ -88,6 +88,7 @@ public sealed partial class MainWindow
             "tree" => typeof(FolderTreePage),
             "tags" => typeof(TagsPage),
             "activity" => typeof(ActivityPage),
+            "research" => typeof(ResearchPage),
             "hidden" => typeof(HiddenPage),
             "clipboard" => typeof(ClipboardPage),
             "trending" => typeof(TrendingPage),

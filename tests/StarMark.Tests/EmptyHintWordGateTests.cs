@@ -10,8 +10,9 @@ namespace StarMark.Tests;
 
 /// <summary>
 /// 批次 WI-67 片9c 第一刀（P-188 第六刀）的闸门：<b>「加载失败」那一句全仓只留一行，且各页空态那句由 VM 交「键＋实参」、取词只许发生在贴上去那一刻</b>。
-/// <para>射程按<b>屏幕上那一处宿主</b>划（台架规则 #115）＝隐藏条目／标签／活动／文件夹树／剪贴板那五页的空态行，
-/// 加上世界时钟组件那一行；文件夹页还多一处<b>代码里建的</b>失败行（手风琴展开时那一段）。</para>
+/// <para>射程按<b>屏幕上那一处宿主</b>划（台架规则 #115）＝隐藏条目／标签／活动／文件夹树／剪贴板／研究队列那六页的空态行，
+/// 加上世界时钟组件那一行；文件夹页还多一处<b>代码里建的</b>失败行（手风琴展开时那一段）。
+/// 片351·P-312 第三刀起研究队列页入族（同一颗 EmptyHint 出口＋同一句 loadFailed catch＋进度行那颗带槽行）。</para>
 /// <para><b>本批读码读出来的三件事，各配一格</b>：
 /// ① 那句「加载失败」从前在<b>六档里各写一份</b>（四档还是 VM 里当场 <c>Locale.Fmt</c> 过的成品字），
 /// 现在只剩 <c>common.loadFailed</c> 一颗、七个宿主（<c>clip.status.load</c> 同批删掉＝一句话⛔ 两个名字）；
@@ -31,6 +32,7 @@ public sealed class EmptyHintWordGateTests : IDisposable
     private const string FolderVm = "src/StarMark.UI/ViewModels/FolderTreePageViewModel.cs";
     private const string ClipVm = "src/StarMark.UI/ViewModels/ClipboardPageViewModel.cs";
     private const string ClockVm = "src/StarMark.UI/ViewModels/WorldClockViewModel.cs";
+    private const string ResearchVm = "src/StarMark.UI/ViewModels/ResearchPageViewModel.cs";
 
     private const string HiddenCs = "src/StarMark.UI/Views/HiddenPage.xaml.cs";
     private const string TagsCs = "src/StarMark.UI/Views/TagsPage.xaml.cs";
@@ -38,11 +40,12 @@ public sealed class EmptyHintWordGateTests : IDisposable
     private const string FolderCs = "src/StarMark.UI/Views/FolderTreePage.xaml.cs";
     private const string ClipCs = "src/StarMark.UI/Views/ClipboardPage.xaml.cs";
     private const string ClockCs = "src/StarMark.UI/Views/WorldClockWidget.xaml.cs";
+    private const string ResearchCs = "src/StarMark.UI/Views/ResearchPage.xaml.cs";
 
-    private static readonly string[] Hosts = [HiddenCs, TagsCs, ActivityCs, FolderCs, ClipCs, ClockCs];
+    private static readonly string[] Hosts = [HiddenCs, TagsCs, ActivityCs, FolderCs, ClipCs, ClockCs, ResearchCs];
 
-    /// <summary>六档 ViewModel（本批那颗空态出口的主人）。</summary>
-    private static readonly string[] Vms = [HiddenVm, TagsVm, ActivityVm, FolderVm, ClipVm, ClockVm];
+    /// <summary>七档 ViewModel（本批那颗空态出口的主人；片351 起研究队列页入族——同一颗 EmptyHint 出口＋同一句 loadFailed catch）。</summary>
+    private static readonly string[] Vms = [HiddenVm, TagsVm, ActivityVm, FolderVm, ClipVm, ClockVm, ResearchVm];
 
     private readonly AppLanguage _before = Locale.Current;
     public void Dispose() => Locale.TrySet(_before);
@@ -72,12 +75,14 @@ public sealed class EmptyHintWordGateTests : IDisposable
     [InlineData(TagsVm)]
     [InlineData(ActivityVm)]
     [InlineData(ClipVm)]
+    [InlineData(ResearchVm)]
     [InlineData(HiddenCs)]
     [InlineData(TagsCs)]
     [InlineData(ActivityCs)]
     [InlineData(FolderCs)]
     [InlineData(ClipCs)]
     [InlineData(ClockCs)]
+    [InlineData(ResearchCs)]
     public void AScreenFacingFileInTheEmptyHintFamilyKeptNoHardCodedWords(string rel)
     {
         var words = ScreenWords(CodeOf(rel));
@@ -102,15 +107,15 @@ public sealed class EmptyHintWordGateTests : IDisposable
     // ────────── ② 一句话⛔ 两个名字：那句「加载失败」收成一颗 ──────────
 
     /// <summary>
-    /// <b>那一句在六档里各写一份，今天只剩一行、七个宿主</b>（隐藏／标签／活动各一颗 catch，文件夹两颗 catch，剪贴板一颗 catch，文件夹页代码里建的那一行一颗）。
+    /// <b>那一句在六档里各写一份，今天只剩一行、八个宿主</b>（隐藏／标签／活动各一颗 catch，文件夹两颗 catch，剪贴板一颗 catch，文件夹页代码里建的那一行一颗；片351·P-312 第三刀起研究队列页一颗 catch——同一族同一颗键）。
     /// <para>两个方向都钉：① 旧键 <c>clip.status.load</c> 在<b>代码与表里</b>都归零（留着＝改了其中一颗另一颗就在说假话）；
     /// ② 全仓⛔ 再有一句中文写着"加载失败："的成品串（表里那一行除外，它是唯一出处）。</para>
     /// </summary>
     [Fact]
-    public void TheSharedLoadFailedSentenceIsOneRowWithSevenHosts()
+    public void TheSharedLoadFailedSentenceIsOneRowWithEightHosts()
     {
         var corpus = string.Join("\n", AskedCorpus());
-        Assert.Equal(7, Count(corpus, @"""common.loadFailed"""));
+        Assert.Equal(8, Count(corpus, @"""common.loadFailed"""));
         Assert.Equal(0, Count(corpus, "clip.status.load"));
         Assert.False(UiStrings.TryGet("clip.status.load", out _), "那颗旧键还在表里＝一句话两个名字");
         Assert.Single(UiStrings.All.Where(e => e.Zh == "加载失败：{0}").ToArray());
@@ -137,6 +142,7 @@ public sealed class EmptyHintWordGateTests : IDisposable
     [InlineData(ActivityVm)]
     [InlineData(FolderVm)]
     [InlineData(ClipVm)]
+    [InlineData(ResearchVm)]
     public void TheseViewModelsNeverTakeWordsThemselves(string rel)
     {
         var code = CodeOf(rel);
@@ -198,7 +204,8 @@ public sealed class EmptyHintWordGateTests : IDisposable
     public void EveryRowThisSliceShippedIsAskedFor()
     {
         var keys = SliceKeys();
-        Assert.Equal(7, keys.Length);
+        // 片351·P-312 第三刀：+2（page.research.empty／page.research.progress——研究队列页空态与进度行）＝7 → 9
+        Assert.Equal(9, keys.Length);
         var corpus = AskedCorpus();
         Assert.Contains(corpus, t => t.Contains("HiddenPageViewModel", StringComparison.Ordinal));
         Assert.DoesNotContain(corpus, t => t.Contains("new Entry(\"common.loadFailed\"", StringComparison.Ordinal));   // ⛔ 把表自己算进语料
@@ -227,8 +234,12 @@ public sealed class EmptyHintWordGateTests : IDisposable
             }
         Assert.True(watched >= 7, $"这一族只读到 {watched} 处带字面键的 LocMessage.Of 调用（少于 7）⇒ 判据自己失效了");
         Assert.Equal(Array.Empty<string>(), offenders);
-        foreach (var key in SliceKeys().Where(k => k != "common.loadFailed")) Assert.Equal(0, RowSlots(key));
+        // 空态那批⛔ 带槽（递了实参＝屏幕上多出一段没人负责的话），失败那颗正好一颗 ex.Message；
+        // 研究队列页的进度行是本族唯一带槽的空态族行（{0}＝已研究颗数、{1}＝总数，片351·P-312 第三刀）。
+        foreach (var key in SliceKeys().Where(k => k is not ("common.loadFailed" or "page.research.progress")))
+            Assert.Equal(0, RowSlots(key));
         Assert.Equal(1, RowSlots("common.loadFailed"));
+        Assert.Equal(2, RowSlots("page.research.progress"));
     }
 
     // ────────── ⑦ 宿主那一拍与那颗门 ──────────
@@ -244,6 +255,7 @@ public sealed class EmptyHintWordGateTests : IDisposable
     [InlineData(FolderCs)]
     [InlineData(ClipCs)]
     [InlineData(ClockCs)]
+    [InlineData(ResearchCs)]
     public void EachHostPastesItsEmptyRowFromOneBeat(string csRel)
     {
         var code = CodeOf(csRel);
@@ -282,6 +294,7 @@ public sealed class EmptyHintWordGateTests : IDisposable
     [InlineData(HiddenVm)]
     [InlineData(ActivityVm)]
     [InlineData(ClipVm)]
+    [InlineData(ResearchVm)]
     public void TheFailureRowResetsItsVisibilityBeforeItSpeaks(string rel)
     {
         var code = CodeOf(rel);
@@ -325,6 +338,7 @@ public sealed class EmptyHintWordGateTests : IDisposable
     [InlineData("page.hidden.empty")]
     [InlineData("page.tags.empty")]
     [InlineData("page.activity.empty")]
+    [InlineData("page.research.empty")]
     [InlineData("page.folder.tagEmpty")]
     [InlineData("page.folder.noRows")]
     [InlineData("widget.clock.noRows")]

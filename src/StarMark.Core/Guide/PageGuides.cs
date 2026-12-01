@@ -67,6 +67,7 @@ public static class PageGuides
         ("tree", "guide.page.tree", new[] { "guide.page.tree.1", "guide.page.tree.2", "guide.page.tree.3" }),
         ("tags", "guide.page.tags", new[] { "guide.page.tags.1", "guide.page.tags.2" }),
         ("activity", "guide.page.activity", new[] { "guide.page.activity.1", "guide.page.activity.2" }),
+        ("research", "guide.page.research", new[] { "guide.page.research.1", "guide.page.research.2" }),
         ("hidden", "guide.page.hidden", new[] { "guide.page.hidden.1", "guide.page.hidden.2" }),
         ("snapshot", "guide.page.snapshot", new[] { "guide.page.snapshot.1", "guide.page.snapshot.2" }),
         ("clipboard", "guide.page.clipboard", new[] { "guide.page.clipboard.1", "guide.page.clipboard.2", "guide.page.clipboard.3" }),

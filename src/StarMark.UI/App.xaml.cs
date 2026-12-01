@@ -278,6 +278,9 @@ public partial class App : Application
         services.AddSingleton<FolderTreePageViewModel>();
         services.AddSingleton<TagsPageViewModel>();
         services.AddTransient<ActivityPageViewModel>();
+        // 研究队列页 VM（P-312 第三刀·片351）：transient——每页一份，进页即装载现读，
+        // 不持跨页状态（与活动页同款；唯一的写路径 Toggle 都落在库里，不在 VM 上留账）。
+        services.AddTransient<ResearchPageViewModel>();
         services.AddTransient<HiddenPageViewModel>();
         services.AddTransient<ClipboardPageViewModel>();
         // 热榜页 VM 用单例：页面每次进入都重读设置与缓存，抓取结果与两个动作的回填状态留在这一份上，

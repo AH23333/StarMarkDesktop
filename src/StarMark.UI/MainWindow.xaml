@@ -226,6 +226,14 @@
                         <FontIcon Glyph="&#xE823;"/>
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
+                <!-- 研究队列（P-312 第三刀·片351）：⑦「本周研究」工作台——star 卡入队的那些待办在这一页勾掉。
+                     常驻入口（⛔ 学热榜/RSS 的开关藏入口）：队列是十强承诺的主功能面，不是可选浏览面；
+                     空队列时页内那句话说清「去哪入队」，一个点进去只会说「还是空的」的入口教人下一步。 -->
+                <NavigationViewItem x:Name="NavResearchItem" i18n:LocText.Key="nav.research" Tag="research">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE721;"/>
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItem x:Name="NavHiddenItem" i18n:LocText.Key="nav.hidden" Tag="hidden">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE7B3;"/>

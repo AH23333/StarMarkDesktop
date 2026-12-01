@@ -1942,6 +1942,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 十档＋tests 三档（两改一新增）＋docs/待决策事项.md（P-313 第五刀段＋状态行⑤注＋两颗换锚）＋两账本节。
 - 下一刀候选：P-312 ⑦研究队列视图（排程第二位）→P-309 ①巡检余下→P-310 可配置化→P-311 GLM 升级刀→十强后分层。
 
+## 二百三十四、片351：⑦研究队列视图（P-312 第三刀收尾）——主窗导航新页 ResearchPage（视图＝页非组件：侧栏常驻入口 E721＋命令面板 nav.research 臂＋PageGuides 说明行三入口齐接）・页面族形状照活动页（ctor 取 VM・导航拍现读・摘订阅）・完成路径复用待办家族（现取库行 SetDone＋Upsert・activity null 不记活动）・进度行含已完成空队列不念・空态句族门收编 research（loadFailed 七宿主→八）・全量 7802→7813（新门 5 例＋族门收编 6 颗）
+- 形状：视图＝主窗导航新页（引擎刀「将来队列视图按同一实例名取」——⑰桌面组件族远期另算）；侧栏 NavigationViewItem 常驻（⛔ 学热榜/RSS 开关藏入口——空态那句「去 star 卡右键入队」说清下一步）；页面族照活动页——ctor 取 VM（DI transient）・EmptyHint/Progress 双贴走 PropertyChanged＋LocText.SetMessage（「没话了」也走门・传 null 摘重贴名单）・OnNavigatedTo 按导航拍 LoadCommand 现读（入队入口在别页・⛔ 订广播去抖）・OnNavigatedFrom 摘订阅（OnEmptyHintChanged/OnProgressChanged 双对挂摘）。
+- 完成路径：Toggle 先 GetByIdAsync 现取库行（⛔ 按页面影子整行写回盖掉别处改动）→LocalItemState.SetDone→UpsertLocalItemAsync（activity 缺省 null＝不记活动・TodoWidget.ToggleAsync 同款）→改行态＋UpdateProgress；失败 StarLog.Error＋重装载。读面 GetResearchTodosAsync 含已完成（「队列进度要数『研究过了』的」）；「已研究 {0} / 共 {1}」两参；空队列不念进度行；行快照＝入队那一刻（Title/Description/Uri・#51 同族）。
+- 词面：nav.research（研究队列／Research／研究キュー・ja 与 card.menu.toResearch 术语统一）＋page.research.empty（空态带「去哪入队」）＋page.research.progress 三键三语；guide.page.research 三键（PageGuides research 行——GuideGate 按「可导航页数＝说明条数」对总账自动收）。
+- 门：NEW ResearchPageUiGateTests 5 例（入口三接线＋说明行/词面三语含占位/页面族形状/VM 读写两路/键恰问一次）；三颗既有门按家族收编——CommandPaletteGateTests CommandKeys 11→12（nav.research）・EmptyHintWordGateTests（Vms/Hosts 收 research・loadFailed 七宿主→八・SliceKeys 7→9・进度行＝族内唯一带槽行单独立断言＋6 颗 InlineData・方法名 SevenHosts→EightHosts）・I18nWiringGateTests 主窗正文键 27→28（NavResearchItem 挂键——首轮定向 1 红即此，改门平；全量首轮另 3 红＝族门未收编，改页 handler 拆双订阅配族名后入族即平）。
+- 验证：build 0 错误；定向 170/170；全量 7813/7813（p351-full2.trx・新基线＝7802＋5 新门＋6 族门收编）；docgates 34/34；census 只 A 0 只 B 0（19 持平）；count 322/322・316 结/6 开（P-312 照旧开放——余 ⑱进度组件〔远期〕与 due 默认两小件）。
+- 档：src 十档（三新：ResearchPageViewModel.cs/ResearchPage.xaml/ResearchPage.xaml.cs・七改：MainWindow.xaml/MainWindow.Nav.cs/CommandPaletteCommands.cs/MainWindow.CommandPalette.cs/PageGuides.cs/UiStrings.cs/App.xaml.cs）＋tests 四档（一新增三改）＋docs/待决策事项.md（P-312 第三刀段＋余下/状态行改写）＋两账本节。
+- 下一刀候选：P-309 ①巡检余下（错峰缓存引擎小刀先行→改名浮面/过滤卡界面刀）→P-310 可配置化→P-311 GLM 升级刀→十强后分层。
+
 
 
 
