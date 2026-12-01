@@ -11,10 +11,11 @@ namespace StarMark.Tests;
 /// <c>RepoActivityUiGateTests</c> 的骨架：屏幕字只许住在<b>文案表</b>里。
 /// 语料 [SettingsPageViewModel.Habit.cs, SettingsPageViewModel.Health.cs, SettingsPage.xaml,
 /// SettingsPage.xaml.cs]＋<c>UiStrings</c> 表。
-/// <para>节 A＝五颗键三语在表；节 B＝XAML 接线（零屏幕字・空态互斥两颗・缺口句有缺口才占位）；
+/// <para>节 A＝五颗键三语在表；节 B＝XAML 接线（零屏幕字・空态互斥两对・缺口句有缺口才占位）；
 /// 节 C＝VM 念法（零月格照录 ⛔ 再筛・话题前 10・缺口句＞0 才有）；节 D＝一次拉取
 /// 两份报告（⛔ 第二遍整表读）＋换语言订阅成对；节 E＝语言分布仍住健康统计那行（习惯侧 ⛔ 长第二份）；
-/// 节 F＝热力墙形状（片344·P-321：行=年・列=12 月・色阶归一・起点前格隐去）。</para>
+/// 节 F＝热力墙形状（片344·P-321：行=年・列=12 月・色阶归一・起点前格隐去）；
+/// 节 G＝话题词云形状（片347·⑯：前 10 颗・字号=频次四档・词条一次成型・旧整行形退役）。</para>
 /// <para>⚠ 曲线分桶/补零/三道体检/topic 序的<b>身份级</b>断言由 <c>HabitServiceTests</c> 在引擎
 /// 真路径上钉；本档钉词表与接线这一侧。</para>
 /// </summary>
@@ -32,16 +33,18 @@ public sealed class HabitUiGateTests
         "habit.monthly", "habit.topics", "habit.noTime",
     ];
 
-    /// <summary>走 <c>LocText.Key</c> 的三颗（卡面静态句：标题/说明/曲线区标签——换语言由 LocText 名单重贴）。</summary>
+    /// <summary>走 <c>LocText.Key</c> 的四颗（卡面静态句：标题/说明/曲线区标签/词云区标签——
+    /// 换语言由 LocText 名单重贴；片347 起 habit.topics 值改「高频话题」无实参形，词云词条另有数据）。</summary>
     private static readonly string[] LocTextKeys =
     [
-        "settings.habit.title", "settings.habit.note", "habit.monthly",
+        "settings.habit.title", "settings.habit.note", "habit.monthly", "habit.topics",
     ];
 
-    /// <summary>VM 现念的两颗（数据有关的句子——键 ⛔ 散进 XAML）。</summary>
+    /// <summary>VM 现念的一颗（数据有关的句子——键 ⛔ 散进 XAML；话题词云词条不进这张名单：
+    /// topic 名与 tooltip 语言中性，一次成型，现念的只剩缺口句）。</summary>
     private static readonly string[] VmRenderedKeys =
     [
-        "habit.topics", "habit.noTime",
+        "habit.noTime",
     ];
 
     private static string CodeOf(string rel) => Code(ReadRepoFile(rel));
@@ -76,14 +79,17 @@ public sealed class HabitUiGateTests
         foreach (var key in LocTextKeys)
             Assert.Contains("LocText.Key=\"" + key + "\"", xaml);
         Assert.Contains("LocText.Key=\"health.stat.none\"", xaml);
-        // VM 现念的两颗：键 ⛔ 散进 XAML（屏幕字全从绑定来）
+        // VM 现念的一颗：键 ⛔ 散进 XAML（屏幕字全从绑定来）
         foreach (var key in VmRenderedKeys)
             Assert.DoesNotContain(key, xaml);
-        // 六颗绑定全在：热力墙行、空态互斥两颗（x:Bind 没有取反算子——两颗一颗真）、话题线、缺口句与其占位
+        // 八颗绑定全在：热力墙行、空态互斥两颗（x:Bind 没有取反算子——两颗一颗真）、
+        // 词云词条行、词云空态互斥两颗（同一拍置位）、缺口句与其占位
         Assert.Contains("ViewModel.HabitHeatRows", xaml);
         Assert.Contains("ViewModel.HasNoHabitMonthBars", xaml);
         Assert.Contains("ViewModel.HasHabitMonthBars", xaml);
-        Assert.Contains("ViewModel.HabitTopicLine", xaml);
+        Assert.Contains("ViewModel.HabitTopicRows", xaml);
+        Assert.Contains("ViewModel.HasHabitTopics", xaml);
+        Assert.Contains("ViewModel.HasNoHabitTopics", xaml);
         Assert.Contains("ViewModel.HabitNoTimeLine", xaml);
         Assert.Contains("ViewModel.HasHabitNoTime", xaml);
     }
@@ -99,8 +105,10 @@ public sealed class HabitUiGateTests
         // （筛了墙谎报密度）；月格全部照录、色阶按最大值归一（热力墙形状细节在节 F）。
         Assert.Contains("report.MonthlyStars", refresh);
         Assert.DoesNotContain("Where", refresh);
-        // 话题：全量频次表在引擎（不截断是第一刀的裁决），这一层念前 10
+        // 话题词云：全量频次表在引擎（不截断是第一刀的裁决），这一层念前 10 颗
+        // （片347·⑯：词条与字号形状在节 G，这里钉 N=10 与分档进 UI 那一拍）
         Assert.Contains("Take(10)", refresh);
+        Assert.Contains("TopicFontSize(t.Count, maxTopic)", refresh);
         // 缺口诚实句：＞0 才有（0 缺口＝没有值得说的事——同「Δ≠0 才有话」的口径）
         Assert.Contains("StarsWithoutTime > 0", refresh);
         // 事实存「键＋实参」、取词推迟到 Paint 那一拍（⛔ 存成品字——换语言停在上一门，P-184 那一族）
@@ -181,5 +189,38 @@ public sealed class HabitUiGateTests
         Assert.DoesNotContain("x:DataType=\"viewModels:HabitMonthBar\"", xaml);
         Assert.DoesNotContain("class HabitMonthBar", vm);
         Assert.DoesNotContain("List<HabitMonthBar>", vm);
+    }
+
+    // ────────── 节 G：话题词云形状（片347·⑯：前 10 颗・字号=频次・词条一次成型） ──────────
+
+    [Fact]
+    public void HabitCard_TopicCloudChipsAreSizedByCount_FormedOnce_OldJoinedLineRetired()
+    {
+        var vm = CodeOf(HabitVm);
+        var refresh = MethodBody(vm, "public void RefreshHabitView");
+        // 字号即权重：按最大频次归一分四档（12/14/16/18）——比例尺与热力墙色阶同一条
+        // （0.1/0.3/0.6），max=0 时全兜底档；词条 tooltip「topic · n」语言中性一次成型
+        var size = MethodBody(vm, "private static double TopicFontSize(int count, int max)");
+        Assert.Contains("count <= 0 || max <= 0", size);
+        Assert.Contains("ratio > 0.6 ? 18 : ratio > 0.3 ? 16 : ratio > 0.1 ? 14 : 12", size);
+        Assert.Contains("return 12;", size);
+        Assert.Contains("FontSize = TopicFontSize(t.Count, maxTopic)", refresh);
+        Assert.Contains("var maxTopic = report.TopicCounts.Count == 0 ? 0 : report.TopicCounts.Max(t => t.Count)", refresh);
+        // 词条模型：topic 名＋中性 tooltip＋字号三腿（一次成型——词条 ⛔ 随语言重念）
+        Assert.Contains("class HabitTopicChip", vm);
+        Assert.Contains("ToolTip = $\"{t.Topic} · {t.Count}\"", refresh);
+        var paint = MethodBody(vm, "public void PaintHabitReadouts");
+        Assert.DoesNotContain("HabitTopicRows", paint);
+        // XAML：词条模板（TextBlock・字号绑定・tooltip）＋WrapPanel 流式换行＋空态互斥
+        var xaml = ReadRepoFile(SettingsXaml);
+        Assert.Contains("x:DataType=\"viewModels:HabitTopicChip\"", xaml);
+        Assert.Contains("FontSize=\"{x:Bind FontSize}\"", xaml);
+        Assert.Contains("Text=\"{x:Bind Topic}\"", xaml);
+        Assert.Contains("local:WrapPanel", xaml);
+        // 旧整行形退役：话题整句那一条线与它的 VM 槽 ⛔ 残留（同名两套＝改一个漏一个）
+        Assert.DoesNotContain("HabitTopicLine", vm);
+        Assert.DoesNotContain("HabitTopicLine", xaml);
+        Assert.DoesNotContain("_habitTopicFact", vm);
+        Assert.DoesNotContain("LocMessage.Of(\"habit.topics\"", vm);
     }
 }

@@ -1641,7 +1641,7 @@ public static class UiStrings
         new Entry("settings.habit.title", "Star 习惯", "Star habits", "Star の習慣"),
         new Entry("settings.habit.note", "按 GitHub 上的真实 star 时间统计（与入库时间两回事）。", "Based on the real star times on GitHub — not when items entered this library.", "GitHub 上の実際の star 時刻に基づく（ライブラリに入った時刻とは別物）。"),
         new Entry("habit.monthly", "月度 star 热力墙", "Monthly star heatmap", "月別 star ヒートマップ"),
-        new Entry("habit.topics", "高频话题：{0}", "Top topics: {0}", "頻出トピック：{0}"),
+        new Entry("habit.topics", "高频话题", "Top topics", "頻出トピック"),
         new Entry("habit.noTime", "{0} 颗没有 star 时间，未计入热力墙", "Stars without a star time: {0} (not in the heatmap)", "star 時刻なし：{0} 件（ヒートマップには入れない）"),
         new Entry("health.stat.none", "（无）", "(none)", "（なし）"),
         // 健康页扣分文字整链（批次 WI-33，组合句一族的下半）：因子名/明细/外壳/档位/摘要全进表——

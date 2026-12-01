@@ -11,8 +11,8 @@ namespace StarMark.UI.ViewModels;
 
 /// <summary>
 /// SettingsPageViewModel 的这一段——⑯ star 习惯（P-315 第二刀・片316）：健康页「Star 习惯」卡
-/// （月度 star 热力墙〔片344·P-321 起为 GitHub 式：行=年・列=12 月・色深=数〕＋高频话题＋缺口诚实句）
-/// 的读法。数据事实由 <see cref="LoadHealthAsync"/> 那一次
+/// （月度 star 热力墙〔片344·P-321 起为 GitHub 式：行=年・列=12 月・色深=数〕＋话题词云
+/// 〔片347·⑯：前 10 颗・字号=频次〕＋缺口诚实句）的读法。数据事实由 <see cref="LoadHealthAsync"/> 那一次
 /// 拉取顺带算出（<see cref="HabitService"/> 纯函数，与健康报告同一份 items 同一段聚合——零多付一遍整表读），
 /// 这里只做「事实 → 行/线」的念法与换语言那一拍的重贴。
 /// <para>按访问面拆出来的 partial（同 Health 那段的口径）：习惯一族的显示属性与事实槽都住这里。</para>
@@ -28,14 +28,22 @@ public partial class SettingsPageViewModel
     /// x:Bind 没有取反算子，与上一颗在 Refresh 同一拍互斥置位（两颗一颗真，⛔ 各自漂）。</summary>
     [ObservableProperty] private bool _hasNoHabitMonthBars = true;
 
-    [ObservableProperty] private string _habitTopicLine = string.Empty;
+    // 话题词云（片347·⑯）：前 10 颗词条一次成型（topic 名与 tooltip 语言中性——
+    // 「topic · n」同热力墙 tooltip 口径），换语言那一拍 ⛔ 重建词云行（同热力墙的节拍）；
+    // 字号按最大频次归一分档在进 UI 前定型（字号即权重——词云的「念」）。
+    [ObservableProperty] private List<HabitTopicChip> _habitTopicRows = new();
+    [ObservableProperty] private bool _hasHabitTopics;
+    /// <summary>一颗词条都没有＝词云只念「（无）」（health.stat.none）；
+    /// x:Bind 没有取反算子，与上一颗在 Refresh 同一拍互斥置位（两颗一颗真，⛔ 各自漂）。</summary>
+    [ObservableProperty] private bool _hasNoHabitTopics = true;
+
     [ObservableProperty] private string _habitNoTimeLine = string.Empty;
     /// <summary>缺口句有没有话可说——有缺口才有那句（0 缺口＝没有值得说的事），控制那一行的占位。</summary>
     [ObservableProperty] private bool _hasHabitNoTime;
 
-    // 换语言要重念的事实（键＋实参）：话题整句（含空态那句「（无）」）＋缺口诚实句。
+    // 换语言要重念的事实（键＋实参）：缺口诚实句。
     // ⛔ 存成品字：换语言那一刻没人回来重念，屏幕上就停在上一门的话（P-184 点名的那一族）。
-    private LocMessage? _habitTopicFact;
+    // 词云词条不进这张槽——topic 名不随语言变，行一次成型（同热力墙的口径）。
     private LocMessage? _habitNoTimeFact;
 
     /// <summary>把 LoadHealthAsync 算好的 <paramref name="report"/>（同一份 items 同一次聚合）
@@ -62,13 +70,21 @@ public partial class SettingsPageViewModel
         HasHabitMonthBars = HabitHeatRows.Count > 0;
         HasNoHabitMonthBars = !HasHabitMonthBars;
 
-        // 话题整句：全量频次表在引擎（不截断是第一刀的裁决），界面念前 10（词云的「念」，
-        // Top N 是这一层切）；「 · 」是语言中性的分隔——同 LanguageTop 那串的口径，
-        // ⛔ 为它再立第三颗分隔符键（账本定死的口径）。
-        _habitTopicFact = report.TopicCounts.Count == 0
-            ? LocMessage.Of("health.stat.none")
-            : LocMessage.Of("habit.topics",
-                string.Join(" · ", report.TopicCounts.Take(10).Select(t => $"{t.Topic} {t.Count}")));
+        // 话题词云（片347·⑯）：全量频次表在引擎（不截断是第一刀的裁决），界面念前 10 颗
+        // （Top N 是这一层切的，N=10 是裁决）；词条与 tooltip 一次成型（不随语言变——
+        // 换语言那一拍 ⛔ 回来重建，同热力墙的节拍）；字号按最大频次归一分四档。
+        var maxTopic = report.TopicCounts.Count == 0 ? 0 : report.TopicCounts.Max(t => t.Count);
+        HabitTopicRows = report.TopicCounts
+            .Take(10)
+            .Select(t => new HabitTopicChip
+            {
+                Topic = t.Topic,
+                ToolTip = $"{t.Topic} · {t.Count}",
+                FontSize = TopicFontSize(t.Count, maxTopic),
+            })
+            .ToList();
+        HasHabitTopics = HabitTopicRows.Count > 0;
+        HasNoHabitTopics = !HasHabitTopics;
 
         // 缺口诚实句：有缺口才念（StarsWithoutTime=0 时那句话本身没有「值得说」的事——
         // 同「Δ≠0 才有话」的口径），让读的人知道曲线少了哪一部分。
@@ -80,14 +96,14 @@ public partial class SettingsPageViewModel
     }
 
     /// <summary>
-    /// 把存着的事实按<b>此刻</b>的语言念成屏幕上那两条（话题线＋缺口句）。
+    /// 把存着的事实按<b>此刻</b>的语言念成屏幕上那一句（缺口句）。
     /// <para>换语言那一拍由设置页的 <c>Locale.Changed</c> 订阅走到这里（订阅与摘掉成对，
-    /// 同 Health 那一段的节拍）。这一拍<b>只重念已有</b>：⛔ 查库／重算报告／重建曲线行
-    /// （行不随语言变）；没采过时事实槽是 null，念出来是空串，⛔ 把「还没加载」刷成假读数。</para>
+    /// 同 Health 那一段的节拍）。这一拍<b>只重念已有</b>：⛔ 查库／重算报告／重建
+    /// （热力墙行与词云词条不随语言变，一次成型）；没采过时事实槽是 null，
+    /// 念出来是空串，⛔ 把「还没加载」刷成假读数。</para>
     /// </summary>
     public void PaintHabitReadouts()
     {
-        HabitTopicLine = _habitTopicFact?.Render() ?? string.Empty;
         HabitNoTimeLine = _habitNoTimeFact?.Render() ?? string.Empty;
         HasHabitNoTime = _habitNoTimeFact is not null;
     }
@@ -115,6 +131,15 @@ public partial class SettingsPageViewModel
         var ratio = count * 1.0 / max;
         return ratio > 0.6 ? 1.0 : ratio > 0.3 ? 0.75 : ratio > 0.1 ? 0.5 : 0.3;
     }
+
+    /// <summary>词云字号（片347·⑯）：按最大频次归一分四档（12/14/16/18）——
+    /// 字号即权重（词云的「念」），比例尺与热力墙色阶同一条（0.1/0.3/0.6）。</summary>
+    private static double TopicFontSize(int count, int max)
+    {
+        if (count <= 0 || max <= 0) return 12;
+        var ratio = count * 1.0 / max;
+        return ratio > 0.6 ? 18 : ratio > 0.3 ? 16 : ratio > 0.1 ? 14 : 12;
+    }
 }
 
 /// <summary>热力墙的一行（片344·P-321·GitHub 式）：一行=一年（年份标签语言中性格式），
@@ -133,4 +158,14 @@ public sealed class HabitHeatCell
     public string ToolTip { get; init; } = string.Empty;
     public double Opacity { get; init; }
     public bool HasData { get; init; }
+}
+
+/// <summary>词云的一颗词条（片347·⑯）：topic 名与 tooltip「topic · n」语言中性一次成型
+/// （同热力墙格的口径——行不随语言变）；<see cref="FontSize"/> 按最大频次归一分四档
+/// （12/14/16/18・字号即权重），进 UI 前定型。</summary>
+public sealed class HabitTopicChip
+{
+    public string Topic { get; init; } = string.Empty;
+    public string ToolTip { get; init; } = string.Empty;
+    public double FontSize { get; init; }
 }

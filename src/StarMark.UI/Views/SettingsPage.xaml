@@ -1660,8 +1660,30 @@
                                     </ItemsControl>
                                 </ScrollViewer>
 
-                                <!-- 话题线（Top 10：全量在引擎，这一层念前 10）＋缺口诚实句（有缺口才占位）。 -->
-                                <TextBlock Text="{x:Bind ViewModel.HabitTopicLine, Mode=OneWay}" Style="{StaticResource SettingRowText}" TextWrapping="Wrap"/>
+                                <!-- 话题词云（片347·⑯：前 10 颗・字号=频次・WrapPanel 流式换行）：
+                                     全量频次表在引擎，这一层切前 10；词条与 tooltip 一次成型（不随语言变，
+                                     换语言那一拍 ⛔ 重建——同热力墙的节拍）；字号按最大频次归一分四档
+                                     （12/14/16/18・进 UI 前定型）；一颗词条都没有时只念「（无）」。 -->
+                                <TextBlock i18n:LocText.Key="habit.topics" Style="{StaticResource MutedText}" FontSize="12"/>
+                                <TextBlock i18n:LocText.Key="health.stat.none" Style="{StaticResource MutedText}" FontSize="12"
+                                           Visibility="{x:Bind ViewModel.HasNoHabitTopics, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                                <ItemsControl ItemsSource="{x:Bind ViewModel.HabitTopicRows, Mode=OneWay}"
+                                              Visibility="{x:Bind ViewModel.HasHabitTopics, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <local:WrapPanel HorizontalSpacing="10" VerticalSpacing="4"/>
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="viewModels:HabitTopicChip">
+                                            <TextBlock Text="{x:Bind Topic}"
+                                                       FontSize="{x:Bind FontSize}"
+                                                       ToolTipService.ToolTip="{x:Bind ToolTip}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <!-- 缺口诚实句（有缺口才占位）。 -->
                                 <TextBlock Text="{x:Bind ViewModel.HabitNoTimeLine, Mode=OneWay}" Style="{StaticResource MutedText}"
                                            FontSize="12" TextWrapping="Wrap"
                                            Visibility="{x:Bind ViewModel.HasHabitNoTime, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
