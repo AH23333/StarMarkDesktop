@@ -31,7 +31,7 @@ public sealed partial class WidgetManager
             ShowInternal(cfg.Id);
         });
 
-    /// <summary>移除指定实例（标题栏 ✕ / 设置页移除 / 菜单"移除本组件"）。</summary>
+    /// <summary>移除指定实例（设置页移除 / 菜单"移除本组件"；片340 起标题栏 ✕ 改走隐藏、不再到这）。</summary>
     public Task RemoveInstanceAsync(string id)
         => OnUiAsync(() =>
         {

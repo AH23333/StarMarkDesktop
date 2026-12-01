@@ -52,12 +52,9 @@
                         i18n:LocText.ToolTipKey="widget.win.addTip" Click="AddButton_Click">
                     <FontIcon Glyph="&#xE710;" FontSize="12"/>
                 </Button>
-                <Button x:Name="HideButton" Style="{StaticResource WidgetChromeButton}"
-                        i18n:LocText.ToolTipKey="widget.win.hideTip" Click="HideButton_Click">
-                    <FontIcon Glyph="&#xE921;" FontSize="11"/>
-                </Button>
+                <!-- 片340（用户裁决）：✕ 兼任临时隐藏（眼睛按钮已撤），真删走右键「移除本组件」与设置页。 -->
                 <Button x:Name="CloseButton" Style="{StaticResource WidgetChromeButton}"
-                        i18n:LocText.ToolTipKey="widget.win.removeTip" Click="CloseButton_Click">
+                        i18n:LocText.ToolTipKey="widget.win.hideTip" Click="CloseButton_Click">
                     <FontIcon Glyph="&#xE8BB;" FontSize="11"/>
                 </Button>
             </StackPanel>

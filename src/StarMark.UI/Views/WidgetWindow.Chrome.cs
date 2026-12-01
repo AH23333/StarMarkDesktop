@@ -73,19 +73,19 @@ public sealed partial class WidgetWindow
             AddResizeGrips();
         }
 
-        // 非代码主动关闭（标题栏已移除，正常不会触发）按「移除组件」处理；
-        // 延迟到回调返回后执行，避免在 Closing 事件内重入 Close。
+        // 非代码主动关闭（标题栏已移除，正常不会触发）按「隐藏」处理（片340 用户裁决：✕ 不再真删）；
+        // 延迟到回调返回后执行，避免在 Closing 事件内重入 Hide/Close。
         // P-302 乙（片278）：匿名 lambda 升格命名——窗口关停时要能 -=（见 DetachAppWindowEvents）。
         AppWindow.Closing += OnAppWindowClosing;
     }
 
-    /// <summary>非代码主动关闭按「移除组件」处理。P-302 乙：从 WireChrome 里的匿名 lambda 升格命名，
+    /// <summary>非代码主动关闭按「隐藏」处理（片340）。P-302 乙：从 WireChrome 里的匿名 lambda 升格命名，
     /// DetachAppWindowEvents 摘的就是这一颗。</summary>
     private void OnAppWindowClosing(Microsoft.UI.Windowing.AppWindow sender, Microsoft.UI.Windowing.AppWindowClosingEventArgs e)
     {
         if (_shuttingDown) return;
         e.Cancel = true;
-        DispatcherQueue.TryEnqueue(() => { var task = _manager.RemoveAsync(_instanceId); });
+        DispatcherQueue.TryEnqueue(() => { var task = _manager.HideTemporaryAsync(_instanceId); });
     }
 
     private void PinButton_Click(object sender, RoutedEventArgs e) => TogglePin();
@@ -96,9 +96,9 @@ public sealed partial class WidgetWindow
             menu.ShowAt(AddButton, new Point(0, AddButton.ActualHeight));
     }
 
-    private void HideButton_Click(object sender, RoutedEventArgs e) => _ = _manager.HideTemporaryAsync(_instanceId);
-
-    private void CloseButton_Click(object sender, RoutedEventArgs e) => _ = _manager.RemoveAsync(_instanceId);
+    /// <summary>✕ 兼任临时隐藏（片340 用户裁决，眼睛按钮已撤）：实例保留、几何落盘、宽限期后可回收；
+    /// 真删走右键「移除本组件」与设置页——那里才有确认框。</summary>
+    private void CloseButton_Click(object sender, RoutedEventArgs e) => _ = _manager.HideTemporaryAsync(_instanceId);
 
     private void CollapseButton_Click(object sender, RoutedEventArgs e) => ToggleCompact();
 

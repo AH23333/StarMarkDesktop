@@ -1835,4 +1835,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0/0；定向 137/137；全量首轮 1 红（ClipboardSelector 默认键的 Alt 被编辑误丢・Ctrl+Alt+V 变 Ctrl+V・ClipboardSelectorGate 老钉当场抓获）复原后 **7755/7755 一次过（新基线＝7753＋2 新 fact）**；docgates 34/34；census 只 A 0 只 B 0；count **322/322・313 结／9 开 VERDICT OK**（维持）。
 - 下一刀候选：片340＝组件窗 ✕ 改隐藏（用户已拍板「改隐藏」・右键「移除此组件」才真删）；余队＝A 顶栏按钮样式统一＋文件类型按钮加大→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-318 gist 宿主等用户拍板。
 
+## 二百二十三、片340：片338 余下项收口——组件窗 ✕ 改隐藏（用户拍板・眼睛按钮撤除 ✕ 兼任・孤儿键 removeTip 摘除・新门 WidgetCloseToHideGate 5 fact・I18nWiring 联动 21→20）
+- 转场：片339 收口后按拍板开刀；细化 question 拍板＝撤掉眼睛按钮（✕ 兼任隐藏——两颗同功能按钮留一颗）。
+- 实锤：标题栏 ✕（CloseButton_Click）与系统关闭路（OnAppWindowClosing）都直走 RemoveAsync＝顺手点一下 ✕ 就是这一整颗组件连内容从 widgets.json 蒸发（零确认・待办/随记/快捷入口全挂实例上随删随没）；与片338 修掉的取消勾选同族，但按 ✕ 的用户预期是「关掉」不是「删掉」。
+- 修法（隐藏走既有机制・⛔ 另起出口）：①Chrome 两路 RemoveAsync→HideTemporaryAsync（实例保留・几何落盘・宽限期后可回收＝与「全部隐藏」同一套机制）；②眼睛按钮撤干净（XAML 节点＋HideButton_Click）；③✕ 提示条换 hideTip（文案三语改「隐藏（右键菜单可移除）」）＋removeTip 孤儿键摘除（摘前核过 UiStrings 活档行号指针全在删行上方＝零波及）；④真删入口维持＝右键「移除此组件」＋设置页（各挂片338 确认框）；⑤Lifecycle 段 doc 注释同步。
+- 新门：WidgetCloseToHideGateTests 5 fact＝①✕ 隐藏（HideTemporaryAsync 点名・RemoveAsync 反钉）；②系统关闭路同改（_shuttingDown 直通排在 Cancel 前＝退出链不截・e.Cancel 钉）；③眼睛撤干净（xaml＋Chrome 双反钉）；④右键真删维持（removeOne＋RemoveAsync）；⑤tooltip 换键＋removeTip 摘除（xaml/UiStrings 反钉＋运行时 TryGet 双向）。I18nWiringGateTests ToolTipKey 联动 21→20。
+- 验证：build 0/0（首跑 MSB3026＝App 22048 锁输出 DLL，停 App 再建・测毕重启）；定向七族 166/166；全量首轮 1 红（I18nWiring 21→20 预期联动）修正后 **7760/7760（新基线＝7755＋5 新 fact）**；docgates 34/34；census 只 A 0 只 B 0；count **322/322・313 结／9 开 VERDICT OK**（维持）。
+- 下一刀候选：段二余队＝A 顶栏按钮样式统一＋文件类型按钮加大→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-318 gist 宿主等用户拍板。
+
 
