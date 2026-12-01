@@ -560,6 +560,60 @@ public sealed class GitHubClient : IDisposable
             : new IssueApiResult(IssueApiStatus.Unavailable, null, null, null);
     }
 
+    /// <summary>
+    /// 单颗 gist 的元数据查询：<c>GET /gists/{id}</c>（片345·P-318 第一刀：gist 收藏·引擎刀）。
+    /// 三态回执、<b>任何 HTTP 状态都不抛</b>（口径同 <see cref="GetIssueAsync"/>）；网络层异常
+    /// 照常上抛，由调用方收编成 <see cref="GistApiStatus.Unavailable"/>。
+    /// <para>
+    /// 404 是合法答案（贴错 hash、gist 已删、**别人的 secret gist**——只有 owner 带凭证可见，
+    /// 别人的 secret 链接回 404，与「不存在」同 arm，调用方不需要分清）。200 但缺 <c>id</c> 的
+    /// 半截回执、坏 JSON 一律按 Unavailable 收（口径同 issue 的 title 缺失守卫）。
+    /// </para>
+    /// <para>
+    /// <c>description</c> 可空＝<b>合法未知</b>（无名 gist 常见——⛔ 当半截：它不是回执坏了，
+    /// 是这颗 gist 没起名）；<c>owner</c> 缺＝诚实空 null。<c>updated_at</c> 解析失败＝null
+    /// （诚实空，⛔ 假时刻）。hash 由 <see cref="GistUrlParser"/> 保证十六进制（自证安全・无注入面）。
+    /// </para>
+    /// </summary>
+    public async Task<GistApiResult> GetGistAsync(GistRef gist, CancellationToken ct)
+    {
+        // 未配 Token 不认领、不发请求（自卫同 GetIssueAsync——收藏动作的前提是同步已在跑，Token 在）。
+        if (!IsConfigured || string.IsNullOrEmpty(gist.GistId))
+            return GistApiResult.Failed(GistApiStatus.Unavailable);
+
+        using var resp = await _http.GetAsync($"{ApiBase}/gists/{gist.GistId}", ct);
+        if (resp.IsSuccessStatusCode)
+        {
+            GitHubGistApiModel? model;
+            try
+            {
+                model = await resp.Content.ReadFromJsonAsync<GitHubGistApiModel>(JsonOpts, ct);
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                // 坏 JSON 是半截回执的一种：不认领（⛔ 崩——收藏路上一颗坏回执不该掀翻调用方）。
+                return GistApiResult.Failed(GistApiStatus.Unavailable);
+            }
+            if (model is null || string.IsNullOrEmpty(model.Id))
+                return GistApiResult.Failed(GistApiStatus.Unavailable);
+            var fileNames = model.Files is null
+                ? Array.Empty<string>()
+                : model.Files.Values
+                    .Where(f => !string.IsNullOrEmpty(f.Filename))
+                    .Select(f => f.Filename!)
+                    .OrderBy(n => n, StringComparer.Ordinal)      // 文件名集合的确定性序（同 topic 频次表「同一份输入两次同一个序」口径）
+                    .ToArray();
+            long? updatedAtUnix = null;
+            if (DateTimeOffset.TryParse(model.UpdatedAt, out var updated))
+                updatedAtUnix = updated.ToUnixTimeSeconds();
+            return new GistApiResult(GistApiStatus.Ok, model.Description, model.Owner?.Login,
+                model.Public == true, fileNames, updatedAtUnix);
+        }
+        return resp.StatusCode == HttpStatusCode.NotFound
+            ? GistApiResult.Failed(GistApiStatus.NotFound)
+            : GistApiResult.Failed(GistApiStatus.Unavailable);
+    }
+
     /// <summary>P1-4 把非成功响应分类为可操作的错误类型。</summary>
     private static GitHubApiException Classify(HttpResponseMessage resp)
     {
@@ -630,6 +684,30 @@ public sealed class GitHubIssueApiModel
     public string Title { get; set; } = string.Empty;
     public string State { get; set; } = string.Empty;
     public GitHubUserApiModel? User { get; set; }
+}
+
+/// <summary>
+/// <c>GET /gists/{id}</c> 的回模型（片345·P-318 第一刀）：只留收藏要念的腿——
+/// <c>Id</c> 是正身（缺＝半截不认领），<c>Description</c> 可空＝合法未知（无名 gist 常见，
+/// ⛔ 当半截——它不是回执坏了，是这颗 gist 没起名），<c>Owner</c>/<c>UpdatedAt</c> 缺＝诚实空。
+/// files 是字典（键是收藏前的原名，值里的 <c>filename</c> 才是现在的名——改名后键值不同，
+/// <see cref="GitHubClient.GetGistAsync"/> 念 filename 腿）。<c>user: null</c> 是 gist 回执的
+/// 固定怪癖（owner 才是正身），不建模。
+/// </summary>
+public sealed class GitHubGistApiModel
+{
+    public string? Id { get; set; }
+    public string? Description { get; set; }
+    public bool? Public { get; set; }
+    public GitHubUserApiModel? Owner { get; set; }
+    public Dictionary<string, GitHubGistFileApiModel>? Files { get; set; }
+    public string? UpdatedAt { get; set; }
+}
+
+/// <summary>gist 回执 <c>files</c> 字典的值（片345·P-318）：本刀只念 <c>filename</c> 一颗。</summary>
+public sealed class GitHubGistFileApiModel
+{
+    public string? Filename { get; set; }
 }
 
 /// <summary>

@@ -238,3 +238,30 @@ CREATE TABLE IF NOT EXISTS issue_bookmarks (
     collected_at INTEGER NOT NULL,                   -- Unix 秒（首收那拍，重复收藏不刷）
     UNIQUE(item_id, kind, number)
 );
+
+-- ============================================================
+-- gist_bookmarks：gist 收藏行（片345·P-318 第一刀，schema v13）。
+-- gist 是顶层实体（无 repo 宿主可挂、编号是十六进制 hash 非数字、
+-- URL 域 gist.github.com——P-317 挂靠模型三处不成立），所以收藏住
+-- 独立表而非 items：items 是「star 仓库宇宙」（分型/巡检/体检按在册
+-- star 行说话），塞 gist 进去＝污染作用域。一行＝一条收藏。业务键
+-- gist_id 单列唯一（hash 就是全部身份）：同一颗收一次，重复收藏＝
+-- 幂等刷新现况（description/owner/is_public/file_names/updated_at
+-- 刷新，collected_at 首收那拍不刷——首见语义）。url 存规范形
+-- https://gist.github.com/{hash}（user 段被解析器消费丢弃——owner
+-- 正身以回执 owner.login 为准，hash 永久标识・改名不受牵连）。
+-- description 可空＝合法未知（无名 gist 常见，⛔ 当坏行）。无外键、
+-- 同步 upsert 不碰这张表（同 issue_bookmarks 口径）；无 repo 挂靠
+-- 也就无孤儿可扫。gist 无状态语义，⛔ state 列（issue 有 open/
+-- closed，gist 没有——404 刷新臂留后续刀）。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS gist_bookmarks (
+    gist_id      TEXT PRIMARY KEY,                   -- gist 十六进制 hash（GitHub 回执 id 正身・规范小写）
+    url          TEXT NOT NULL,                      -- 规范形 https://gist.github.com/{hash}
+    description  TEXT,                               -- 收藏那拍 GitHub 应答的描述（无名 gist＝NULL，诚实空）
+    owner        TEXT,                               -- owner login（回执缺 owner＝NULL，诚实空）
+    is_public    INTEGER NOT NULL DEFAULT 1,         -- 1=公开 0=secret（收藏 secret 的是自己那颗）
+    file_names   TEXT NOT NULL DEFAULT '[]',         -- 文件名 JSON 数组（清单念「哪些文件」；读回坏 JSON＝空数组防御式收）
+    updated_at   INTEGER,                            -- GitHub updated_at（Unix 秒・现况读数；回执没给＝NULL）
+    collected_at INTEGER NOT NULL                    -- Unix 秒（首收那拍，重复收藏不刷）
+);

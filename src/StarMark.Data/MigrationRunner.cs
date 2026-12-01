@@ -42,6 +42,7 @@ public sealed class MigrationRunner
         if (version < 10) MigrateV10(conn);
         if (version < 11) MigrateV11(conn);
         if (version < 12) MigrateV12(conn);
+        if (version < 13) MigrateV13(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -49,7 +50,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 12;
+    public const int CurrentVersion = 13;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -402,6 +403,27 @@ public sealed class MigrationRunner
                 fkOn.ExecuteNonQuery();
             }
         }
+    }
+
+    /// <summary>
+    /// v13：建 <c>gist_bookmarks</c>（gist 收藏・P-318）。<c>CREATE TABLE IF NOT EXISTS</c> 幂等
+    /// ——旧库执行到此即补挂，新库随 Schema.sql 出生已带、此处空过。无存量行要搬、无列要改。
+    /// </summary>
+    private static void MigrateV13(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+        CREATE TABLE IF NOT EXISTS gist_bookmarks (
+            gist_id      TEXT PRIMARY KEY,
+            url          TEXT NOT NULL,
+            description  TEXT,
+            owner        TEXT,
+            is_public    INTEGER NOT NULL DEFAULT 1,
+            file_names   TEXT NOT NULL DEFAULT '[]',
+            updated_at   INTEGER,
+            collected_at INTEGER NOT NULL
+        );";
+        cmd.ExecuteNonQuery();
     }
 
     /// <summary>items 的 5 颗索引与 3 颗 FTS 触发器（Schema.sql 同款原文）：新库随 Schema.sql 出生，

@@ -1884,6 +1884,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：SettingsPageViewModel.Habit.cs・SettingsPage.xaml・UiStrings.cs・HabitUiGateTests.cs。
 - 下一刀候选：P-318 gist 宿主等拍板；⑯ 词云等账本下一候选。
 
+## 二百二十八、片345：P-318 gist 收藏第一刀（引擎半刀）——GistUrlParser 单腿 hash＋GetGistAsync REST 三态＋gist_bookmarks 表 v13＋ItemRepository.Gists partial＋GistBookmarkTests 三面 19 fact（全量 7787 新基线）
+- 转场：片344 收口后按自主拍板开 P-318（用户全权授权自行清空任务队列）。
+- 拍板（账本 P-318 块）：宿主=(B) 复用既有宿主（命令面板贴 URL 入口＋设置页清单卡・第二刀）；存储=独立表 gist_bookmarks（⛔ 进 items——star 仓库宇宙）；url 规范形=hash 形；不设 state 列；GistApiStatus 新建不复用 IssueApiStatus。
+- 探测实锤修正：octocat 老 gist id=20 位 hex（账本「32/8」口径修正放宽 8-40 hex）；files 字典 filename 腿；`user: null` 怪癖不建模；description 可空。
+- 引擎面：GistBookmark.cs（新）——GistRef 单腿（user 段丢弃・owner 正身来自回执）＋GistUrlParser（gist.github.com 域〔www/大写 host〕・1-2 段・8-40 hex・大写规范小写・拒绝族不猜近亲）＋GistApiStatus（Ok/NotFound/Unavailable・404 含别人 secret gist 同 arm）＋GistApiResult（FileNames Ordinal 确定序）＋GistBookmark class；GitHubClient.GetGistAsync——REST GET /gists/{id} 三态任何 HTTP 不抛・半截守卫=缺 id（description 可空当不了正身）＋GitHubGistApiModel/GitHubGistFileApiModel。
+- 存储面：Schema.sql v13 段（gist_id TEXT PRIMARY KEY・可空腿诚实空・file_names JSON 数组・collected_at 首收不刷・无外键・同步 upsert 不碰・无孤儿可扫无清扫臂）；MigrationRunner CurrentVersion 12→13（MigrateV13 幂等 CREATE IF NOT EXISTS）；ItemRepository.Gists.cs（新 partial：Add upsert ON CONFLICT(gist_id) 刷新现况不刷身世／Get 首收降序+gist_id 兜底／Remove 幂等 bool；JSON 序列化住 Data 层・坏 JSON 读回空集合防御式收）。
+- 门：GistBookmarkTests（新・19 fact 照 IssueBookmarkTests 三面）——节 A 解析器 5・节 B 脚本 handler 三态 8（description null=Ok 非半截・缺 id=半截・未配 Token 不发请求）・节 C temp 真库 6（往返/身世/幂等/不误伤/诚实 null/空集合）；旧钉改钉：StaleBookmarkGateTests CurrentVersion 12→13（货币值随发版走）。
+- 验证：build 0/0；定向五族 94/94 一次过；全量 **7787/7787 一次过（新基线＝7768＋19 新 fact・5m48s）**；docgates 34/34；census 只 A 0 只 B 0；count 322/322・313 结／9 开 VERDICT OK（维持）。
+- 档：GistBookmark.cs（新）・GitHubClient.cs・Schema.sql・MigrationRunner.cs・ItemRepository.Gists.cs（新）・GistBookmarkTests.cs（新）・StaleBookmarkGateTests.cs（改钉）。
+- 下一刀候选：片346=P-318 第二刀（命令面板入口＋设置页清单卡＋词门）——引擎面已全绿。
+
 
 
 
