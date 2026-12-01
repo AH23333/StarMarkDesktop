@@ -133,6 +133,9 @@ public static class UiStrings
         new Entry("top.sortLabel", "排序方式", "Sort by", "並び順"),
         new Entry("top.kindFilterLabel", "文件类型筛选", "File types", "ファイル形式"),
         new Entry("top.searchLangLabel", "仓库语言筛选", "Repository language", "リポジトリ言語"),
+        // 片341（用户裁决：顶栏五钮统一图标钮）：设置那颗从 emoji ⚙ 换成 FontIcon，
+        // 名字与悬停说明都从这句来——图标钮没有字，屏幕外那一行必须说清"这一按是打开设置"。
+        new Entry("top.settingsTip", "打开设置", "Open settings", "設定を開く"),
 
         // ===== 搜索框与工具栏 =====
         new Entry("search.placeholder",

@@ -45,12 +45,15 @@
                     <TextBlock x:Name="StatusText" Style="{StaticResource MutedText}" i18n:LocText.Key="top.indexReady"/>
                 </StackPanel>
 
-                <StackPanel x:Name="TopBarButtons" Grid.Column="2" Orientation="Horizontal" Spacing="6">
+                <!-- 片341（用户裁决）：五钮统一图标钮（FontIcon 14 号＋SecondaryButton＋垂直居中），
+                     悬停说明与可访问名双挂键——图标没有字，屏幕外那一行必须替它说话。 -->
+                <StackPanel x:Name="TopBarButtons" Grid.Column="2" Orientation="Horizontal" Spacing="6"
+                            VerticalAlignment="Center">
                     <Button x:Name="SyncButton" Style="{StaticResource SecondaryButton}"
-                            i18n:LocText.NameKey="top.sync" Click="SyncButton_Click">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            i18n:LocText.ToolTipKey="top.sync" i18n:LocText.NameKey="top.sync" Click="SyncButton_Click">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
                             <ProgressRing x:Name="SyncProgress" Width="12" Height="12" IsActive="False" Visibility="Collapsed"/>
-                            <TextBlock i18n:LocText.Key="top.sync"/>
+                            <FontIcon Glyph="&#xE72C;" FontSize="14"/>
                         </StackPanel>
                     </Button>
                     <!-- 同步中途原先唯一的出路是"等它跑完或杀进程"（入口硬传 CancellationToken.None，
@@ -58,7 +61,7 @@
                     <Button x:Name="SyncCancelButton" Style="{StaticResource SecondaryButton}" i18n:LocText.Key="top.syncCancel"
                             Click="SyncCancelButton_Click" Visibility="Collapsed"/>
                     <Button x:Name="ThemeButton" Style="{StaticResource SecondaryButton}"
-                            i18n:LocText.NameKey="top.themeLabel" Click="ThemeButton_Click">
+                            i18n:LocText.ToolTipKey="top.themeLabel" i18n:LocText.NameKey="top.themeLabel" Click="ThemeButton_Click">
                         <FontIcon x:Name="ThemeIcon" Glyph="&#xE895;" FontSize="14"/>
                     </Button>
                     <Button x:Name="WidgetsButton" Style="{StaticResource SecondaryButton}"
@@ -70,15 +73,19 @@
                          页面切换只有一处状态（ViewModel.CurrentPageTag），九页各塞一颗就是九处接线，
                          漏一页的表现是"那一页没有说明"——而浮层内容在打开那一刻现取，永远不会说错页。
                          文字版全貌在设置「使用说明」栏，那颗按钮也在这里。 -->
-                    <Button x:Name="GuideButton" Style="{StaticResource SecondaryButton}" Content="？"
-                            i18n:LocText.ToolTipKey="top.guideTip">
+                    <Button x:Name="GuideButton" Style="{StaticResource SecondaryButton}"
+                            i18n:LocText.ToolTipKey="top.guideTip" i18n:LocText.NameKey="top.guideTip">
+                        <FontIcon Glyph="&#xE897;" FontSize="14"/>
                         <Button.Flyout>
                             <Flyout x:Name="GuideFlyout" Opening="GuideFlyout_Opening">
                                 <StackPanel x:Name="GuidePanel" Width="380" Spacing="6"/>
                             </Flyout>
                         </Button.Flyout>
                     </Button>
-                    <Button x:Name="SettingsButton" Style="{StaticResource SecondaryButton}" Content="⚙" Click="SettingsButton_Click"/>
+                    <Button x:Name="SettingsButton" Style="{StaticResource SecondaryButton}"
+                            i18n:LocText.ToolTipKey="top.settingsTip" i18n:LocText.NameKey="top.settingsTip" Click="SettingsButton_Click">
+                        <FontIcon Glyph="&#xE713;" FontSize="14"/>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
@@ -133,7 +140,7 @@
             <!-- 类型多选：只给本地文件用，翻成 Everything 检索式（不进搜索框，见 FileKindQuery） -->
             <!-- 这颗按钮的字面<b>只有 MainWindow.Search.cs 一个主人</b>：它随"选中了几个类型"变
                  （"类型筛选 · N"），标记上挂静态键＝换语言那一刻把带值的句子盖回光杆那句（#295）。 -->
-            <Button x:Name="FileKindButton" FontSize="12" Padding="8,4"
+            <Button x:Name="FileKindButton" FontSize="14" Padding="12,6"
                     i18n:LocText.ToolTipKey="kind.buttonTip" i18n:LocText.NameKey="top.kindFilterLabel">
                 <Button.Flyout>
                     <Flyout>

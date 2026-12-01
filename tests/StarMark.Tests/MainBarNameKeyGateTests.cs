@@ -25,6 +25,8 @@ public class MainBarNameKeyGateTests
         "SyncButton=top.sync",
         "ThemeButton=top.themeLabel",
         "WidgetsButton=top.widgetsTip",
+        "GuideButton=top.guideTip",
+        "SettingsButton=top.settingsTip",
         "FileKindButton=top.kindFilterLabel",
         "SortCombo=top.sortLabel",
         "LanguageCombo=top.searchLangLabel",
@@ -49,8 +51,10 @@ public class MainBarNameKeyGateTests
     }
 
     /// <summary>
-    /// 普查点到的那六颗<b>一颗都不许漏、也不许挂错键</b>：只数颗数抓得到"漏一颗"，
-    /// 抓不到"六颗挂同一颗键"这种错法 ⇒ 颗数与逐颗字面量都要钉。
+    /// 普查点到的那八颗<b>一颗都不许漏、也不许挂错键</b>：只数颗数抓得到"漏一颗"，
+    /// 抓不到"八颗挂同一颗键"这种错法 ⇒ 颗数与逐颗字面量都要钉。
+    /// 片341（用户裁决：五钮统一图标钮）＋GuideButton/SettingsButton 两颗：图标没有字，
+    /// 可访问名必须挂键——「？」与「⚙」两颗 emoji 从此退役。
     /// </summary>
     [Fact]
     public void TheSixCensusedControlsEachCarryTheirOwnNameKey()
@@ -66,18 +70,19 @@ public class MainBarNameKeyGateTests
             Assert.True(block.Contains("i18n:LocText.NameKey=\"" + key + "\""),
                 $"{name} 没挂上 {key}——屏幕普查里它又是一颗念不出名字的裸控件");
         }
-        Assert.Equal(6, Regex.Matches(xaml, "i18n:LocText\\.NameKey=\"").Count);
+        Assert.Equal(8, Regex.Matches(xaml, "i18n:LocText\\.NameKey=\"").Count);
     }
 
     /// <summary>
-    /// 本批新添的四颗名字键必须<b>三语齐</b>（表形状闸门管"四参必填"，这一颗管"这一族⛔ 只写中文"）：
+    /// 名字键必须<b>三语齐</b>（表形状闸门管"四参必填"，这一颗管"这一族⛔ 只写中文"）：
     /// 辅助技术读的是<b>当下语言</b>那一列，缺一门就是那一门语言的用户念出空白。
+    /// 片341 起名单再添 top.settingsTip：设置那颗从 emoji ⚙ 换 FontIcon，名字与悬停说明都指着它。
     /// </summary>
     [Fact]
     public void TheNewNameKeysAreTrilingual()
     {
         var table = SourceGate.ReadRepoFile(Table);
-        foreach (var key in new[] { "top.themeLabel", "top.sortLabel", "top.kindFilterLabel", "top.searchLangLabel" })
+        foreach (var key in new[] { "top.themeLabel", "top.sortLabel", "top.kindFilterLabel", "top.searchLangLabel", "top.settingsTip" })
         {
             var at = table.IndexOf("new Entry(\"" + key + "\",", StringComparison.Ordinal);
             Assert.True(at >= 0, "表里找不到 " + key);

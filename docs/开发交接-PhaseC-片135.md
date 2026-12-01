@@ -1843,4 +1843,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0/0（首跑 MSB3026＝App 22048 锁输出 DLL，停 App 再建・测毕重启）；定向七族 166/166；全量首轮 1 红（I18nWiring 21→20 预期联动）修正后 **7760/7760（新基线＝7755＋5 新 fact）**；docgates 34/34；census 只 A 0 只 B 0；count **322/322・313 结／9 开 VERDICT OK**（维持）。
 - 下一刀候选：段二余队＝A 顶栏按钮样式统一＋文件类型按钮加大→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-318 gist 宿主等用户拍板。
 
+## 二百二十四、片341：段二样式批 A——顶栏五钮统一图标钮（用户拍板「全部统一为图标钮」・emoji ？/⚙ 退役・垂直居中・FileKindButton 完全同规格・新门 TopBarButtonUniformGate 3 fact・主窗计数联动 Key 28→27／ToolTipKey 9→12）
+- 转场：片340 收口后开样式批第一刀；细化 question 拍板＝五钮「全部统一为图标钮」・FileKindButton「完全同规格」。
+- 实锤（用户实测原话）：「主窗口顶部的『同步』『+』『？』『齿轮』『主题』等按钮样式不一致，大小不一致，位置不居中，设置按钮甚至是emoji」＋「文件类型/过滤条件按钮太小不显眼」——五钮三种形态混搭（同步＝文字钮・主题/组件＝FontIcon・？/⚙＝裸字符）＋TopBarButtons 缺垂直居中＋FileKindButton 12 号 8,4 混在 14 号工具栏。
+- 修法：①五钮统一 FontIcon 14 号＋SecondaryButton（同步 E72C〔ProgressRing 保留〕・主题 E895・组件 E710・？→E897・⚙→E713）；②TopBarButtons 补 VerticalAlignment=Center；③悬停说明与可访问名双挂键补齐（同步 top.sync・主题 top.themeLabel・？＝top.guideTip 复用同键〔WidgetsButton 先例〕・设置新键 top.settingsTip 三语）；④emoji Content=？/⚙ 退役；⑤FileKindButton FontSize 12→14・Padding 8,4→12,6（代码侧 SetKey 文字逻辑不动）。
+- 门联动：MainBarNameKeyGateTests 六→八（+GuideButton/SettingsButton・NameKey 计数 6→8・三语名单 +top.settingsTip）；I18nWiringGateTests FirstMilestone 主窗计数联动（Key 28→27〔SyncButton 文字撤〕・ToolTipKey 9→12〔三颗图标钮补挂〕）；新门 TopBarButtonUniformGateTests 3 fact（五钮逐颗点名＋emoji 双反钉＋垂直居中＋FileKindButton 同规格）。
+- 词表指针预核：top.settingsTip 插 top 家族区（searchLangLabel 后）＝UiStrings +1・四颗活档指针（1242/2114/2122/2867）静默错位新落点（原 1241/2113/2121/2866）逐行验过全非空＝零落空转换。
+- 验证：build 0/0；定向八族 150/150 一次过；全量 **7763/7763 一次过（新基线＝7760＋3 新 fact）**；docgates 34/34；census 只 A 0 只 B 0；count **322/322・313 结／9 开 VERDICT OK**（维持）。
+- 下一刀候选：E 命令面板背景纯色易被底部文字干扰＋方向键选到被遮挡项不自动滚动跟随；P-321 热力墙后置；P-318 gist 宿主等用户拍板。
+
 
