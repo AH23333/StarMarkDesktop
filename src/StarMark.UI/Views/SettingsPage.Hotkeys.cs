@@ -233,9 +233,9 @@ public sealed partial class SettingsPage
         row.ConflictMessage = null;
         // 注意：不设置 btn.Background，保持默认按钮样式（按用户要求不高亮）
 
-        // 录制期间挂起全局热键，避免按下的键命中已生效的热键（如正在重录「隐藏主界面」
-        // 却按下了它的旧键）导致当场触发动作、打断录制。
+        // 录制期间挂起全局热键（避免按下旧键当场触发动作打断录制）；窗内加速键（命令面板的 Ctrl+K）同样先摘——录键时按下它不该顺手把面板开了。
         HotkeySvc()?.Suspend();
+        App.MainWindow?.SuspendPaletteAccelerator();
         btn.Focus(FocusState.Programmatic);
     }
 
@@ -333,8 +333,9 @@ public sealed partial class SettingsPage
     private void StopRecording(bool resetText)
     {
         _hkHook.Stop();
-        // 录制结束（完成 / 取消 / 切换 / 离开页面）即恢复全局热键
+        // 录制结束（完成 / 取消 / 切换 / 离开页面）即恢复全局热键，窗内加速键按盘上那份重挂（新键要等保存）
         HotkeySvc()?.Resume();
+        App.MainWindow?.RefreshPaletteAccelerator();
         if (resetText && _recordingRow is not null)
         {
             _recordingRow.IsRecording = false;
@@ -446,6 +447,8 @@ public sealed partial class SettingsPage
         MarkRegistrationFailures();   // 保存后立刻把"没注册上"的那几条说清楚
         // 「拓展功能」页那一览跟着重算：改完键却还显示旧键位，比不显示更容易误导人
         ViewModel.RefreshCanvasHotkeySheet();
+        // 窗内键刚写盘：按新表重挂加速键（它只读合并表，不走上面的注册投影）
+        App.MainWindow?.RefreshPaletteAccelerator();
     }
 
     private void EnableGlobalHotKey_Toggled(object sender, RoutedEventArgs e)

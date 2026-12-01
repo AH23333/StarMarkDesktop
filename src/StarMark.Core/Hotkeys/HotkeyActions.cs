@@ -28,6 +28,12 @@ public static class HotkeyActions
     /// </summary>
     public const string ClipboardSelector = "clipboard.selector";
 
+    /// <summary>
+    /// 命令面板唤起 / 关闭（默认 Ctrl+K）。<b>窗内键</b>：⛔ 不进全局热键注册（见 <see cref="IsInWindowOnly"/>），
+    /// 只挂在主窗口的键盘加速键上——焦点在别的应用里时它不该抢键。设置页可改绑（改的是加速键，不是全局热键）。
+    /// </summary>
+    public const string PaletteToggle = "palette.toggle";
+
     public const string WidgetsShowAll = "widgets.showall";
     /// <summary>
     /// 置顶 / 不置顶<b>所有</b>组件（一个键来回）。与"显示/隐藏所有组件"是两件不同的事：
@@ -121,6 +127,13 @@ public static class HotkeyActions
     /// <summary>这条动作属于屏幕画布吗（关掉画布总开关时整批不注册，也不在设置页出现）。</summary>
     public static bool IsCanvasAction(string action) => action.StartsWith(CanvasPrefix);
 
+    /// <summary>
+    /// 这颗动作是<b>窗内键</b>吗（命令面板的 Ctrl+K）：⛔ 不进全局注册——RegisterHotKey 抢的是全系统的键，
+    /// 而 Ctrl+K 在别的应用里有它自己的用处。设置页改绑后由主窗口重建加速键
+    /// （见 MainWindow.CommandPalette.cs 的 RefreshPaletteAccelerator）。
+    /// </summary>
+    public static bool IsInWindowOnly(string action) => action == PaletteToggle;
+
     private const string LayoutPrefix = "layout.apply:";
 
     /// <summary>
@@ -160,7 +173,7 @@ public static class HotkeyActions
     /// </summary>
     public static string CategoryOf(string action, IReadOnlyList<WidgetLayout>? layouts = null)
     {
-        if (action is MainToggle or MainShow or MainHide or ClipboardSelector) return Category.Main;
+        if (action is MainToggle or MainShow or MainHide or ClipboardSelector or PaletteToggle) return Category.Main;
         if (action is WidgetsToggleAll or WidgetsShowAll or WidgetsHideAll or WidgetsToggleTopmostAll) return Category.Widgets;
         if (IsScreenAction(action)) return Category.Screen;
         if (IsCanvasAction(action)) return Category.Canvas;
@@ -230,7 +243,7 @@ public static class HotkeyActions
         var list = new List<string>
         {
             MainToggle, MainShow, MainHide,
-            ClipboardSelector,
+            ClipboardSelector, PaletteToggle,
             WidgetsToggleAll, WidgetsShowAll, WidgetsHideAll, WidgetsToggleTopmostAll,
             ScreenCapture, ScreenPin, ScreenPinToggleHidden, ScreenPinClickThrough, ScreenOcr,
         };
@@ -272,6 +285,7 @@ public static class HotkeyActions
             case MainShow: return LocMessage.Of("hotkey.act.main.show");
             case MainHide: return LocMessage.Of("hotkey.act.main.hide");
             case ClipboardSelector: return LocMessage.Of("hotkey.act.clipboard.selector");
+            case PaletteToggle: return LocMessage.Of("hotkey.act.palette.toggle");
             case WidgetsShowAll: return LocMessage.Of("hotkey.act.widgets.showall");
             case WidgetsHideAll: return LocMessage.Of("hotkey.act.widgets.hideall");
             case WidgetsToggleAll: return LocMessage.Of("hotkey.act.widgets.toggleall");

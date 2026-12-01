@@ -58,6 +58,11 @@ public sealed partial class SettingsStore
     /// 截屏那三条反过来——<b>关掉时整条不注册</b>，因为 F1／F3 是裸功能键，替一个关掉的功能占着它们
     /// 等于让所有软件永久失去 Help／截图键（判据在 <see cref="CaptureGate.RegistersHotkey"/>，两族为何走法相反写在那儿）。
     /// </para>
+    /// <para>
+    /// <b>窗内键不进这张表</b>（片339）：命令面板的 Ctrl+K 只挂在主窗口的键盘加速键上，
+    /// RegisterHotKey 抢的是全系统的键，窗内键没资格进系统注册表（判据 <see cref="HotkeyActions.IsInWindowOnly"/>，
+    /// 手势本身由 <see cref="GetPaletteGesture"/> 单独交出）。
+    /// </para>
     /// <para><b>这一处是投影的唯一出处</b>：启动、主窗菜单、设置页保存、设置页重试四个 ApplyBindings 入口
     /// 都调它，托盘与设置页读到的永远是"此刻真的生效的键"。判据本身在 Core 的 <see cref="HotkeyGate"/>
     /// 与 <see cref="CaptureGate"/>（纯函数、逐臂单测），这里只接线——在接线处现写布尔就是本项目定案禁止的写法（批次 WF-1）。</para>
@@ -65,14 +70,30 @@ public sealed partial class SettingsStore
     public IReadOnlyDictionary<string, HotkeyGesture> GetRegisterableHotkeyBindings()
     {
         var all = GetHotkeyBindings();
+        // 窗内键（命令面板的 Ctrl+K）不进系统注册表：它只活在主窗口的加速键上，这里没它的行
+        var registerable = all.Where(kv => !HotkeyActions.IsInWindowOnly(kv.Key))
+            .ToDictionary(kv => kv.Key, kv => kv.Value);
         var canvasEnabled = LoadCanvasEnabled();
         var captureEnabled = LoadCaptureEnabled();
         var stage = AnnotationHub.Stage;
-        if (canvasEnabled && captureEnabled && !AnnotationHub.IsSheetActive) return all;
+        if (canvasEnabled && captureEnabled && !AnnotationHub.IsSheetActive) return registerable;
         var kept = new Dictionary<string, HotkeyGesture>();
-        foreach (var (action, gesture) in all)
+        foreach (var (action, gesture) in registerable)
             if (HotkeyGate.ShouldRegister(action, canvasEnabled, stage)
                 && CaptureGate.RegistersHotkey(action, captureEnabled)) kept[action] = gesture;
         return kept;
+    }
+
+    /// <summary>
+    /// 命令面板的窗内唤起手势（合并表里那一行；用户清掉后是空手势＝不再挂加速键）。
+    /// <para>主窗口的键盘加速键只问这一条命名出口：投影闸钉死了 MainWindow 的分部文件里
+    /// 不许出现 <c>_settings.GetHotkeyBindings()</c> 字面，而 <c>GetRegisterableHotkeyBindings</c>
+    /// 又把窗内键滤掉了——所以这里单独开口，窗内键的出处只此一家。</para>
+    /// </summary>
+    public HotkeyGesture GetPaletteGesture()
+    {
+        var bindings = GetHotkeyBindings();
+        return bindings.TryGetValue(HotkeyActions.PaletteToggle, out var gesture)
+            ? gesture : new HotkeyGesture(HotkeyModifiers.None, 0);
     }
 }

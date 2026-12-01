@@ -544,6 +544,9 @@ public partial class App : Application
                 hotkey.RegisterHandler(HotkeyActions.MainHide, () => { HideMainWindow(); return Task.CompletedTask; });
                 // P-63：剪贴板历史选择器（默认 Ctrl+Alt+V，用户裁决）。窗自己是单例——连按是"刷新"，不是叠一扇。
                 hotkey.RegisterHandler(HotkeyActions.ClipboardSelector, () => { StarMark.UI.Views.ClipboardSelectorWindow.Present(); return Task.CompletedTask; });
+                // 片339：命令面板的窗内键（默认 Ctrl+K）。真正吃键的是主窗口的键盘加速键（⛔ 不走 RegisterHotKey），
+                // 处理器却登记在这里——窗内入口（HotkeyService.InvokeAsync）与全局热键走同一条分派路。
+                hotkey.RegisterHandler(HotkeyActions.PaletteToggle, () => { MainWindow?.TogglePalette(); return Task.CompletedTask; });
 
                 hotkey.RegisterHandler(HotkeyActions.WidgetsShowAll, () => widgetManager.ShowAllAsync());
                 hotkey.RegisterHandler(HotkeyActions.WidgetsHideAll, () => widgetManager.HideAllAsync());
@@ -600,6 +603,9 @@ public partial class App : Application
                     ? settings.GetRegisterableHotkeyBindings()
                     : new Dictionary<string, HotkeyGesture>();
                 hotkey.ApplyBindings(bindings);
+                // 窗内键的加速键此刻挂上：处理器已在上面登记完（首按就有人接），
+                // 手势读合并表；用户在设置页改绑后由保存那条路重挂（见 SettingsPage.Hotkeys.cs）。
+                MainWindow?.RefreshPaletteAccelerator();
 
                 // 内存门禁：常驻进程按性能模式预算回收（best-effort，失败不影响启动）
                 try { Services.GetRequiredService<MemoryReclaimer>().Start(); }

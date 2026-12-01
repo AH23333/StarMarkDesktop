@@ -10,11 +10,11 @@
 
     <Grid x:Name="RootGrid" Background="{ThemeResource ApplicationPageBackgroundThemeBrush}" KeyboardAcceleratorPlacementMode="Hidden">
         <!-- Ctrl+K 命令面板：窗口内快捷键（主窗激活时生效）而⛔ 全局热键——全局会抢走系统里其余
-             应用的 Ctrl+K（HotkeyService 那族留给「托盘最小化时也能唤起」的全局动作）；accelerators 挂 RootGrid（Window 不是 UIElement，挂不上）。
-             片334·段二 C：框架默认把挂了加速键的控件在悬停时自动亮出键组 tooltip（微软文档「Usability affordances」节）——挂整面 RootGrid＝主窗随处悬停都蹦多余的「Ctrl+K」（用户实测报障正身）；Hidden 只藏这颗，加速键照常。 -->
-        <Grid.KeyboardAccelerators>
-            <KeyboardAccelerator Modifiers="Control" Key="K" Invoked="PaletteAccelerator_Invoked"/>
-        </Grid.KeyboardAccelerators>
+             应用的 Ctrl+K（HotkeyService 那族留给「托盘最小化时也能唤起」的全局动作）。
+             片339：键位不再写死在这里——palette.toggle 进了设置页可改绑的热键表，MainWindow.CommandPalette.cs
+             的 RefreshPaletteAccelerator() 按合并表动态挂/摘 accelerators（挂 RootGrid：Window 不是 UIElement，挂不上）。
+             PlacementMode 仍留 Hidden：挂了加速键的控件悬停时框架会亮出键组 tooltip（片334·段二 C 的报障正身）——
+             挂整面 RootGrid＝主窗随处悬停都蹦多余的键组，Hidden 只藏这颗，动态挂的加速键照常吃。 -->
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>

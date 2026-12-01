@@ -1723,6 +1723,7 @@ public static class UiStrings
         new Entry("hotkey.act.main.show", "显示主界面", "Show main window", "メイン画面を表示"),
         new Entry("hotkey.act.main.hide", "隐藏主界面", "Hide main window", "メイン画面を非表示"),
         new Entry("hotkey.act.clipboard.selector", "弹出剪贴板历史选择器", "Open the clipboard history selector", "クリップボード履歴セレクターを開く"),
+        new Entry("hotkey.act.palette.toggle", "打开 / 关闭命令面板", "Open / close the command palette", "コマンドパレットを開く／閉じる"),
         new Entry("hotkey.act.widgets.showall", "显示所有组件", "Show all widgets", "すべてのウィジェットを表示"),
         new Entry("hotkey.act.widgets.hideall", "隐藏所有组件", "Hide all widgets", "すべてのウィジェットを非表示"),
         new Entry("hotkey.act.widgets.toggleall", "切换所有组件（显示 / 隐藏）", "Toggle all widgets (show / hide)", "すべてのウィジェットを切り替え（表示／非表示）"),

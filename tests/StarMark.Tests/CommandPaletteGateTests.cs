@@ -12,7 +12,8 @@ namespace StarMark.Tests;
 /// 执行器唯一 switch、词表三语与接线。范式照 <c>StarHealthUiGateTests</c>：
 /// 三节——节 A＝命令注册表（身份逐颗点名・命令名全复用现有键⛔ 另立）；
 /// 节 B＝执行器与主题循环（路由交回已有出口・CycleTheme 单一出处）；
-/// 节 C＝XAML 形状（Ctrl+K 加速键・浮层无屏幕字面量）与面板自身三颗键。
+/// 节 C＝窗内唤起键与浮层形状（片339 起 Ctrl+K 可在设置页改绑・浮层无屏幕字面量）与面板自身三颗键；
+/// 节 D＝片339：palette.toggle 进可改绑的热键表（目录/默认/词表＋窗内键滤出全局注册）。
 /// <para>⚠ 行为测试（开面板/过滤/Enter 执行）是 UI 线程的活，门测钉不了运行时——
 /// 这里钉的是「清单不会悄悄长出第二处声明、命令名不会分家、执行不会绕开已有路由」这三件
 /// 静态可证的事。</para>
@@ -137,10 +138,15 @@ public sealed class CommandPaletteGateTests
     [Fact]
     public void TheAcceleratorAndOverlayAreShapedRight()
     {
+        // 片339：加速键不再写死在 XAML——palette.toggle 进了可改绑的热键表，
+        // 挂/摘全在代码里按「此刻的合并表」动态做（XAML 那份静态声明已撤）
+        var palette = MethodBody(CodeOf(PalettePartial), "public void RefreshPaletteAccelerator()");
+        Assert.NotEqual(string.Empty, palette);
+        Assert.Contains("_settings.GetPaletteGesture();", palette);              // 手势只问 SettingsStore 那条命名出口
+        Assert.Contains("if (g.IsEmpty) return;", palette);                     // 清空绑定＝不挂加速键，⛔ 挂一颗旧的
+        Assert.Contains("SuspendPaletteAccelerator();", palette);               // 重挂先摘旧：两颗并存＝同一手势翻两次面板
+        Assert.Contains("InvokeAsync(HotkeyActions.PaletteToggle);", palette);  // 与全局热键同一条分派路（hub）
         var xaml = ReadRepoFile(MainXaml);
-        // Ctrl+K：窗口内加速键挂在 RootGrid 上（Window 不是 UIElement 挂不上）
-        Assert.Contains("<Grid.KeyboardAccelerators>", xaml);
-        Assert.Contains("Modifiers=\"Control\" Key=\"K\" Invoked=\"PaletteAccelerator_Invoked\"", xaml);
         // 浮层盖满六行、默认收起、点外面关闭
         Assert.Contains("x:Name=\"PaletteOverlay\" Grid.RowSpan=\"6\" Visibility=\"Collapsed\"", xaml);
         Assert.Contains("PaletteBackdrop", xaml);
@@ -161,11 +167,46 @@ public sealed class CommandPaletteGateTests
     {
         var xaml = ReadRepoFile(MainXaml);
         // 框架默认：挂了加速键的控件悬停时自动亮出键组 tooltip（微软文档「Usability affordances」节）。
-        // 加速键挂在整面 RootGrid 上＝主窗里随处悬停都会蹦出一颗多余的「Ctrl+K」（片334·段二 C
-        // 报障的正身——运行时框架生成，词表/源码里 grep 不到）。Hidden＝框架自己的开关：只藏这颗
-        // 自动 tooltip，加速键照常工作。
-        var rootTag = Between(xaml, "<Window", "<Grid.KeyboardAccelerators>");
+        // 片339 起加速键由代码动态挂到整面 RootGrid 上＝主窗里随处悬停都会蹦出一颗多余的键组
+        // （片334·段二 C 报障的正身——运行时框架生成，词表/源码里 grep 不到）。
+        // Hidden＝框架自己的开关：只藏这颗自动 tooltip，动态挂的加速键照常工作。
+        var rootTag = Between(xaml, "<Window", "<Grid.RowDefinitions");
         Assert.Contains("x:Name=\"RootGrid\"", rootTag);
         Assert.Contains("KeyboardAcceleratorPlacementMode=\"Hidden\"", rootTag);
+    }
+
+    // ────────── 节 D（片339）：窗内键进可改绑的热键表 ──────────
+
+    [Fact]
+    public void ThePaletteToggleIsARebindableActionWithDefaultAndWords()
+    {
+        // 目录三处＋出厂默认（Ctrl+K）＋词表三语：改键入口在设置页，与全局键同一张表
+        var actions = CodeOf("src/StarMark.Core/Hotkeys/HotkeyActions.cs");
+        Assert.Contains("public const string PaletteToggle = \"palette.toggle\";", actions);
+        Assert.Contains("ClipboardSelector, PaletteToggle,", actions);   // All()：设置页逐行渲染的那份
+        Assert.Contains("case PaletteToggle: return LocMessage.Of(\"hotkey.act.palette.toggle\");", actions);
+        var bindings = CodeOf("src/StarMark.Core/Hotkeys/HotkeyBindings.cs");
+        Assert.Contains("[HotkeyActions.PaletteToggle] = new HotkeyGesture(", bindings);
+        Assert.True(UiStrings.TryGet("hotkey.act.palette.toggle", out var entry), "表里没有 hotkey.act.palette.toggle");
+        Assert.False(string.IsNullOrWhiteSpace(entry.Zh), "hotkey.act.palette.toggle 的中文列是空的");
+        Assert.False(string.IsNullOrWhiteSpace(entry.En), "hotkey.act.palette.toggle 的英文列是空的");
+        Assert.False(string.IsNullOrWhiteSpace(entry.Ja), "hotkey.act.palette.toggle 的日文列是空的");
+    }
+
+    [Fact]
+    public void TheInWindowKeyIsFilteredFromGlobalRegistrationAndHookedAtTheSites()
+    {
+        // 窗内键⛔ 不进系统注册表：判据在 Core，投影层按它滤；处理器与三处挂/摘钩都在场
+        var actions = CodeOf("src/StarMark.Core/Hotkeys/HotkeyActions.cs");
+        Assert.Contains("public static bool IsInWindowOnly(string action) => action == PaletteToggle;", actions);
+        var reg = MethodBody(CodeOf("src/StarMark.UI/Helpers/SettingsStore.Hotkeys.cs"),
+            "public IReadOnlyDictionary<string, HotkeyGesture> GetRegisterableHotkeyBindings()");
+        Assert.Contains("!HotkeyActions.IsInWindowOnly(kv.Key)", reg);   // 快路与慢路共用滤后那份
+        var app = ReadRepoFile("src/StarMark.UI/App.xaml.cs");
+        Assert.Contains("RegisterHandler(HotkeyActions.PaletteToggle", app);          // 窗内入口与全局热键同一条分派路
+        Assert.Contains("MainWindow?.RefreshPaletteAccelerator();", app);             // 启动挂上（处理器登记完之后）
+        var page = ReadRepoFile("src/StarMark.UI/Views/SettingsPage.Hotkeys.cs");
+        Assert.Equal(1, Count(page, "SuspendPaletteAccelerator();"));   // 开始录制：先摘
+        Assert.Equal(2, Count(page, "RefreshPaletteAccelerator();"));   // 录完恢复＋保存重挂：两拍各一次
     }
 }

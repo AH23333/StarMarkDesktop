@@ -86,6 +86,10 @@ public static class HotkeyBindings
             // "只提示、不阻碍注册"的口径处理，设置页里一键改绑。
             [HotkeyActions.ClipboardSelector] = new HotkeyGesture(
                 HotkeyModifiers.Control | HotkeyModifiers.Alt | HotkeyModifiers.NoRepeat, VirtualKeyV),
+            // 命令面板唤起（片339）：默认 Ctrl+K。<b>窗内键</b>——这里登记的只是出厂默认与设置页展示，
+            // 真正吃键的是主窗口的键盘加速键，⛔ 不进 RegisterHotKey（注册与投影都按 IsInWindowOnly 滤掉）。
+            [HotkeyActions.PaletteToggle] = new HotkeyGesture(
+                HotkeyModifiers.Control | HotkeyModifiers.NoRepeat, VirtualKeyK),
             // 截图/贴图/隐藏贴图/穿透用裸 F1/F3/F4/F5（前三条与 Snipaste 默认一致，无修饰键）。
             // 与主界面呼出键不冲突：那条是 Ctrl+Alt+Space。装了 Snipaste 的机器上会撞，
             // 但批次 KL 已把冲突改成"只提示、不阻碍注册"，用户在设置里改一键即可，不必先关别的产品。

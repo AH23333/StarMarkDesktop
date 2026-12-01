@@ -223,21 +223,31 @@ public sealed class HotkeyService : IDisposable
         var key = HotkeyGesture.GestureKey(g);
         if (!_gestureToActions.TryGetValue(key, out var actions)) return;
         foreach (var action in actions)
+            await RunActionAsync(action);
+    }
+
+    /// <summary>
+    /// 窗内入口（片339）：命令面板的 Ctrl+K 不走系统注册，主窗口的键盘加速键直接调这里。
+    /// 与全局热键走<b>同一条分派路</b>（<see cref="RunActionAsync"/>）：处理器、兜底、异常口径只此一份。
+    /// </summary>
+    public Task InvokeAsync(string actionId) => RunActionAsync(actionId);
+
+    /// <summary>按动作 id 分派一次执行：登记的处理器 → 兜底 → 未登记告警。三段口径与全局热键完全一致。</summary>
+    private async Task RunActionAsync(string action)
+    {
+        if (_handlers.TryGetValue(action, out var handler))
         {
-            if (_handlers.TryGetValue(action, out var handler))
-            {
-                try { await handler(); }
-                catch (Exception ex) { StarLog.Error($"[Hotkey] 动作执行失败: {action}", ex); }
-            }
-            else if (FallbackHandler is not null)
-            {
-                try { await FallbackHandler(action); }
-                catch (Exception ex) { StarLog.Error($"[Hotkey] 动作执行失败: {action}", ex); }
-            }
-            else
-            {
-                StarLog.Warn($"[Hotkey] 未登记的动作: {action}");
-            }
+            try { await handler(); }
+            catch (Exception ex) { StarLog.Error($"[Hotkey] 动作执行失败: {action}", ex); }
+        }
+        else if (FallbackHandler is not null)
+        {
+            try { await FallbackHandler(action); }
+            catch (Exception ex) { StarLog.Error($"[Hotkey] 动作执行失败: {action}", ex); }
+        }
+        else
+        {
+            StarLog.Warn($"[Hotkey] 未登记的动作: {action}");
         }
     }
 

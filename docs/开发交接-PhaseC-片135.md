@@ -1827,4 +1827,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **余下（待用户裁决）**：组件窗自身三路 RemoveAsync（标题栏 ✕＝OnAppWindowClosing 转移除・CloseButton・窗内右键「移除此组件」）零确认直删——同族但语义不同（按 ✕ 的预期是「关掉」还是「删掉」：加确认／改隐藏／维持直删三选待拍板）。
 - 下一刀候选：段二序第五项＝D 快捷键设置覆盖；余队＝A 顶栏按钮样式统一＋文件类型按钮加大→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；组件窗 ✕ 语义 question；P-318 gist 宿主等用户拍板。
 
+## 二百二十二、片339：段二第五项 D「快捷键设置覆盖」——Ctrl+K 命令面板进设置页可改绑（palette.toggle 窗内键・hub 分派同路・动态加速键三件套・新节 D 两 fact）＋全仓快捷键普查（全局全可改・表外唯一窗内键收编・控件内微键不入表清单）
+- 转场：question 拍板——D＝「Ctrl+K 进设置页可改绑，且检查其他快捷键」；组件窗 ✕＝「改隐藏」两刀分做（片340 排队）。
+- 普查（「检查其他快捷键」的正身）：全局热键全部已进设置页可改绑（All 驱动逐行渲染・合并表读写闭环）；表外唯一窗内键＝命令面板 Ctrl+K（本刀收编）；控件内微键不入热键表（Ctrl+Enter 搜索/随记・Ctrl+S 规则编辑器・Esc/方向键族＝控件私有键位非全局动作）；RegisterHotKey 无第二注册路径；总开关只挡注册不挡显示。
+- 修法（hub 路线）：①Core：palette.toggle 进动作目录（常量＋All＋CategoryOf 归 Main＋DisplayMessage 走新键 hotkey.act.palette.toggle）＋出厂默认 Ctrl+K＋新判据 IsInWindowOnly（窗内键身份只此一颗）；②投影：GetRegisterableHotkeyBindings 先滤窗内键再走两道总开关闸＋SettingsStore 新命名出口 GetPaletteGesture（MainWindow 分部 ⛔ 读合并表字面——CanvasSwitch 投影闸钉死・窗内键出处只此一家）；③分派：HotkeyService 新公共入口 InvokeAsync（＝抽出的 RunActionAsync・DispatchAsync 重构共用同一条分派路——处理器/兜底/异常口径只此一份）；④App：RegisterHandler 登记处理器（TogglePalette 转 public）＋ApplyBindings 之后启动挂载（处理器登记完＝首按有人接）；⑤MainWindow.CommandPalette：动态加速键三件套（RefreshPaletteAccelerator 按合并表重挂〔重挂先摘旧〕・SuspendPaletteAccelerator 摘・MapInWindowModifiers 映射〔Alt→Menu・剥 NoRepeat〕）＋XAML 静态加速键块撤（六行换六行・行号中性）；⑥设置页三挂钩（录制先摘・录完按盘上那份重挂〔新键要等保存〕・保存后按新表重挂）；⑦词表三语 +1。
+- 门：CommandPaletteGateTests fact② 改钉动态形状（GetPaletteGesture 命名出口・IsEmpty return・重挂先摘・InvokeAsync 分派）＋fact③ Between 锚改 RowDefinitions＋新节 D 两 fact（目录/默认/词表逐颗；IsInWindowOnly 滤投影＋挂钩计数钉〔摘 1 重挂 2〕）。
+- 验证：build 0/0；定向 137/137；全量首轮 1 红（ClipboardSelector 默认键的 Alt 被编辑误丢・Ctrl+Alt+V 变 Ctrl+V・ClipboardSelectorGate 老钉当场抓获）复原后 **7755/7755 一次过（新基线＝7753＋2 新 fact）**；docgates 34/34；census 只 A 0 只 B 0；count **322/322・313 结／9 开 VERDICT OK**（维持）。
+- 下一刀候选：片340＝组件窗 ✕ 改隐藏（用户已拍板「改隐藏」・右键「移除此组件」才真删）；余队＝A 顶栏按钮样式统一＋文件类型按钮加大→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-318 gist 宿主等用户拍板。
+
 

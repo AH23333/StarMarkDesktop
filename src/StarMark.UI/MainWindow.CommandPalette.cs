@@ -4,7 +4,10 @@ using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using Microsoft.Extensions.DependencyInjection;
 using StarMark.Abstractions.I18n;
+using StarMark.Core.Hotkeys;
+using StarMark.UI.Services;
 
 namespace StarMark.UI;
 
@@ -25,8 +28,8 @@ public sealed partial class MainWindow
     private readonly ObservableCollection<PaletteRow> _paletteRows = new();
     private bool _paletteOpen;
 
-    /// <summary>Ctrl+K 的开关：开着就关（再按一次回主界面），关着就开。</summary>
-    private void TogglePalette()
+    /// <summary>Ctrl+K 的开关：开着就关（再按一次回主界面），关着就开。处理器登记在 App（经 HotkeyService 分派）。</summary>
+    public void TogglePalette()
     {
         if (_paletteOpen) ClosePalette();
         else OpenPalette();
@@ -133,10 +136,51 @@ public sealed partial class MainWindow
     private void PaletteBackdrop_Click(object sender, RoutedEventArgs e)
         => ClosePalette();
 
-    /// <summary>RootGrid 上那颗 Ctrl+K 加速键的入口：整个面板只有这一个键盘入口（开/关同一条路）。</summary>
-    private void PaletteAccelerator_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    // ── 窗内唤起键（片339：动态加速键）──
+    // Ctrl+K 不再写死在 XAML 里：它进了设置页可改绑的热键表（palette.toggle，⛔ 不走全局注册），
+    // 这里按「此刻的合并表」重建 RootGrid 上的加速键——设置页录制中先摘（SuspendPaletteAccelerator），
+    // 录完/保存后重挂（RefreshPaletteAccelerator），键位永远与设置页那一行一致。
+    private KeyboardAccelerator? _paletteAccelerator;
+
+    /// <summary>按合并表里 palette.toggle 那一行重挂窗内加速键（没绑＝不挂）。录制快捷键前先摘，录完调这里恢复。</summary>
+    public void RefreshPaletteAccelerator()
     {
-        args.Handled = true;
-        TogglePalette();
+        SuspendPaletteAccelerator();
+        var g = _settings.GetPaletteGesture();
+        if (g.IsEmpty) return;
+        var accelerator = new KeyboardAccelerator
+        {
+            Key = (Windows.System.VirtualKey)g.VirtualKey,
+            Modifiers = MapInWindowModifiers(g.Modifiers),
+        };
+        accelerator.Invoked += (sender, args) =>
+        {
+            args.Handled = true;
+            _ = App.Services.GetRequiredService<HotkeyService>().InvokeAsync(HotkeyActions.PaletteToggle);
+        };
+        RootGrid.KeyboardAccelerators.Add(accelerator);
+        _paletteAccelerator = accelerator;
+    }
+
+    /// <summary>摘掉窗内加速键（设置页开始录制前调）：录键时按下的组合不该顺手把面板开了。</summary>
+    public void SuspendPaletteAccelerator()
+    {
+        if (_paletteAccelerator is null) return;
+        RootGrid.KeyboardAccelerators.Remove(_paletteAccelerator);
+        _paletteAccelerator = null;
+    }
+
+    /// <summary>
+    /// 全局热键的修饰键位 → 加速键的 <see cref="Windows.System.VirtualKeyModifiers"/>。
+    /// NoRepeat 是 RegisterHotKey 的「按住不连发」记号，加速键没有这一位，剥掉。
+    /// </summary>
+    private static Windows.System.VirtualKeyModifiers MapInWindowModifiers(HotkeyModifiers modifiers)
+    {
+        var mapped = Windows.System.VirtualKeyModifiers.None;
+        if ((modifiers & HotkeyModifiers.Alt) != 0) mapped |= Windows.System.VirtualKeyModifiers.Menu;
+        if ((modifiers & HotkeyModifiers.Control) != 0) mapped |= Windows.System.VirtualKeyModifiers.Control;
+        if ((modifiers & HotkeyModifiers.Shift) != 0) mapped |= Windows.System.VirtualKeyModifiers.Shift;
+        if ((modifiers & HotkeyModifiers.Windows) != 0) mapped |= Windows.System.VirtualKeyModifiers.Windows;
+        return mapped;
     }
 }
