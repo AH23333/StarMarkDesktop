@@ -6,9 +6,10 @@ using Xunit;
 namespace StarMark.Tests;
 
 /// <summary>
-/// 批次 WI-61d（P-185／P-188 第三刀·第三片）的闸门：<b>公共对话框工厂四颗入口的形参一律收「身份」，⛔ 再收成品字</b>。
+/// 批次 WI-61d（P-185／P-188 第三刀·第三片）的闸门：<b>公共对话框工厂五颗入口的形参一律收「身份」，⛔ 再收成品字</b>。
 /// <para>
-/// 从前那四颗工厂（<c>PromptAsync</c>／<c>ConfirmAsync</c>／<c>MessageAsync</c>／<c>ShowContentAsync</c>）
+/// 从前那四颗工厂（<c>PromptAsync</c>／<c>ConfirmAsync</c>／<c>MessageAsync</c>／<c>ShowContentAsync</c>；
+/// 片338 起 <c>ConfirmThreeWayAsync</c> 同规进列）
 /// 收的是 <c>string</c> ⇒ 每一颗调用方只能在<b>拼出这句话的那一刻</b>取词，于是全仓 76 处调用点
 /// （<c>bin/WI61d/scope_61d.txt</c>）都是"停在上一门语言"的出口；工厂自己的默认字（「确定／取消／知道了」）
 /// 更在任何一把屏幕尺的射程外（✅WI-52·坑表 #387）。现在形参是 <c>LocMessage</c>：键与实参交给工厂，
@@ -48,7 +49,7 @@ public sealed class DialogWordGateTests
     private const string UpdateCs = "src/StarMark.UI/Helpers/UpdateScheduler.cs";
     private const string OcrCs = "src/StarMark.UI/Services/OcrService.cs";
 
-    /// <summary>那颗 <c>LocMessage title</c> 的六位主人：四颗公共入口＋<c>BuildWindow</c>＋<c>MakeTitle</c>。</summary>
+    /// <summary>那颗 <c>LocMessage title</c> 的七位主人：五颗公共入口＋<c>BuildWindow</c>＋<c>MakeTitle</c>（片338 起＋ConfirmThreeWayAsync）。</summary>
     private static readonly string[] TitleOwners =
     {
         "LocMessage title,",
@@ -76,27 +77,28 @@ public sealed class DialogWordGateTests
         haystack.Length == 0 || needle.Length == 0 ? 0 : haystack.Split(new[] { needle }, StringSplitOptions.None).Length - 1;
 
     /// <summary>
-    /// ①四颗工厂的形参全部交身份；<c>defaultText</c> 例外——那是<b>用户会改的值</b>（数据），
+    /// ①五颗工厂的形参全部交身份；<c>defaultText</c> 例外——那是<b>用户会改的值</b>（数据），
     /// 把它贴进重贴名单会在换语言那一刻盖掉他正在打的字。
     /// </summary>
     [Fact]
-    public void TheFourDialogFactoriesTakeIdentitiesWhileTheTypedValueStaysData()
+    public void TheFiveDialogFactoriesTakeIdentitiesWhileTheTypedValueStaysData()
     {
         var code = CodeOf(Dialog);
 
-        // 那颗 title 有六位主人（名单见上）：颗数钉死，⛔ 任何一位悄悄退回 string。
-        Assert.Equal(6, Times(code, "LocMessage title"));
+        // 那颗 title 有七位主人（名单见上，片338 起＋ConfirmThreeWayAsync）：颗数钉死，⛔ 任何一位悄悄退回 string。
+        Assert.Equal(7, Times(code, "LocMessage title"));
         foreach (var owner in TitleOwners) Assert.Contains(owner, code);
 
         Assert.Contains("Task<string?> PromptAsync(", code);
         Assert.Contains("Task<bool> ConfirmAsync(", code);
         Assert.Contains("Task<HostedDialogResult> ShowContentAsync(", code);
+        Assert.Contains("Task<HostedDialogResult> ConfirmThreeWayAsync(", code);
 
-        // 其余形参现场：message 2 必选＋3 可选，三颗按钮名各三处（Prompt／Confirm／ShowContent）。
+        // 其余形参现场：message 3 必选＋3 可选，主／取消两颗按钮名各 4 处（Prompt／Confirm／ShowContent／ConfirmThreeWay）。
         Assert.Equal(3, Times(code, "LocMessage? message"));
-        Assert.Equal(2, Times(code, "LocMessage message"));
-        Assert.Equal(3, Times(code, "LocMessage? primaryText"));
-        Assert.Equal(3, Times(code, "LocMessage? cancelText"));
+        Assert.Equal(3, Times(code, "LocMessage message"));
+        Assert.Equal(4, Times(code, "LocMessage? primaryText"));
+        Assert.Equal(4, Times(code, "LocMessage? cancelText"));
         Assert.Equal(1, Times(code, "LocMessage? secondaryText"));
         Assert.Contains("LocMessage? placeholder = null,", code);
         Assert.Contains("string? defaultText = null,", code);
@@ -136,7 +138,7 @@ public sealed class DialogWordGateTests
     {
         var code = CodeOf(Dialog);
         Assert.Equal(1, Times(code, "message is null ? 0 : 48"));                       // PromptAsync
-        Assert.Equal(2, Times(code, "string.IsNullOrWhiteSpace(message.Key) ? 0 : 60")); // Confirm＋Message
+        Assert.Equal(3, Times(code, "string.IsNullOrWhiteSpace(message.Key) ? 0 : 60")); // Confirm＋Message＋ConfirmThreeWay（片338）
         Assert.Equal(0, Times(code, "IsNullOrWhiteSpace(message)"));                      // 那颗旧哨兵不许回来
     }
 

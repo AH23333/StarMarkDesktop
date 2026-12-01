@@ -49,7 +49,7 @@ public sealed partial class MainWindow
         _trayHost.WidgetToggleRequested += kind => DispatcherQueue.TryEnqueue(() =>
         {
             var k = (WidgetKind)kind;
-            _ = _widgetManager.SetEnabledAsync(k, !_widgetManager.IsEnabled(k));
+            _ = ToggleWidgetsKindAsync(k, null);
         });
         _trayHost.ShowAllWidgetsRequested += () => DispatcherQueue.TryEnqueue(() => _ = _widgetManager.ShowAllAsync());
         _trayHost.HideAllWidgetsRequested += () => DispatcherQueue.TryEnqueue(() => _ = _widgetManager.HideAllAsync());

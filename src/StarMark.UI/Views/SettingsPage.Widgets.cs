@@ -7,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -114,7 +115,7 @@ public sealed partial class SettingsPage
                     VerticalAlignment = VerticalAlignment.Center,
                 };
                 LocText.SetKey(removeBtn, "settings.widgets.removeOne");
-                removeBtn.Click += (_, _) => _ = mgr.RemoveAsync(id);
+                removeBtn.Click += (_, _) => _ = ConfirmRemoveInstanceAsync(mgr, id, kind);
 
                 Grid.SetColumn(label, 0);
                 Grid.SetColumn(showBtn, 1);
@@ -162,6 +163,20 @@ public sealed partial class SettingsPage
 
     private void WidgetShowAll_Click(object sender, RoutedEventArgs e)
         => _ = WidgetManager()?.ShowAllAsync();
+
+    /// <summary>P-322（片338）：设置页「移除」单实例先过确认——实例连内容一起删，
+    /// 误点一下就是这一颗上的待办/随记蒸发（与取消勾选同一族，走 ConfirmAsync 两选一）。</summary>
+    private async Task ConfirmRemoveInstanceAsync(WidgetManager mgr, string id, WidgetKind kind)
+    {
+        var name = Locale.T(WidgetStorage.KindTitleKey(kind));
+        var confirm = await CenteredDialog.ConfirmAsync(
+            LocMessage.Of("settings.widgets.removeConfirmTitle", name),
+            LocMessage.Of("settings.widgets.removeConfirmBody", name),
+            LocMessage.Of("dialog.delete"), LocMessage.Of("dialog.cancel"),
+            owner: App.MainWindow, dedupeKey: $"widget-remove:{id}");
+        if (!confirm) return;
+        await mgr.RemoveAsync(id);
+    }
 
     private void WidgetHideAll_Click(object sender, RoutedEventArgs e)
         => _ = WidgetManager()?.HideAllAsync();

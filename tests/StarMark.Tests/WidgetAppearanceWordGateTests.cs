@@ -53,10 +53,10 @@ public sealed class WidgetAppearanceWordGateTests
     }
 
     /// <summary>
-    /// 公共对话框工厂<b>自己那几颗默认字</b>也交了表（「确定／取消」各两份 ＋「知道了」）。
+    /// 公共对话框工厂<b>自己那几颗默认字</b>也交了表（「确定／取消」各三份 ＋「知道了」）。
     /// <para>为什么单独立一格：工厂里的字面量<b>不在任何宿主档</b>，屏幕普查按宿主数的时候永远读不到它，
     /// 而它一次改动管着全仓所有弹窗（"这处坏＝N 处坏"的那一类，规则 #107）。
-    /// 判据成对：一条语言读数（那五句只许从表里取）＋一条形状禁项（⛔ 默认值再写成中文字面量）。</para>
+    /// 判据成对：一条语言读数（那七句只许从表里取）＋一条形状禁项（⛔ 默认值再写成中文字面量）。</para>
     /// </summary>
     [Fact]
     public void TheDialogFactorysOwnVerbsComeFromTheTable()
@@ -65,9 +65,9 @@ public sealed class WidgetAppearanceWordGateTests
         var left = CjkLines(code);
         Assert.True(left.Length == 0, $"工厂里还有 {left.Length} 行屏幕字：\n  " + string.Join("\n  ", left));
 
-        // 读数那一半：五处动词只许交出表里的键（Prompt 两颗＋Confirm 两颗＋Message 那颗「知道了」）。
+        // 读数那一半：七处动词只许交出表里的键（Prompt 两颗＋Confirm 两颗＋ConfirmThreeWay 两颗＋Message 那颗「知道了」）。
         // 批次 WI-61d 起工厂形参收 LocMessage——这里若又写回 Locale.T，字就被钉在"建这句话那一刻"的语言上。
-        Assert.Equal(5, Count(code, @"LocMessage.Of(""dialog."));
+        Assert.Equal(7, Count(code, @"LocMessage.Of(""dialog."));
         // 禁项那一半（带引号点名⛔ 裸词，裸词会撞上日志措辞——#367 那一族）：默认值不许再写字面量。
         Assert.Empty(Regex.Matches(code, @"""(确定|取消|知道了)"""));
     }

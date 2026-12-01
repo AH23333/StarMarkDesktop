@@ -1817,4 +1817,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0 错误 0 警告；定向 RssPageWiring＋SettingsExtendWord 两族全绿；全量 **7749/7749**（新基线＝7748＋1 新 fact）；docgates 34/34；census 只 A 0 只 B 0；count **322/322・312 结／10 开 VERDICT OK**（维持）。
 - 下一刀候选：段二序第五项＝D 快捷键设置覆盖；余队＝A 顶栏按钮样式统一＋文件类型按钮加大→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；P-322 与点7 同族候议（question 问形状）；P-318 gist 宿主等用户拍板。
 
+## 二百二十一、片338：P-322 一刀收口——取消勾选组件删实例零确认修复（用户拍板三选一「删除／只隐藏不删除／取消」・第五弹窗工厂 ConfirmThreeWayAsync・两路勾选同门・设置页单实例移除同批・新门 WidgetDisableConfirm 4 fact・点7 并刀如约）
+- 转场：片337 点7 收口后 question 拍板——P-322 趁热修（与点7 同族）・形状＝加第三选项。
+- **实锤**：顶栏「组件」菜单（MainWindow.Menu.cs）与托盘子菜单（MainWindow.Tray.cs）取消勾选＝`SetEnabledAsync(kind,false)` 立删该类全部实例连内容（widgets.json 落盘・零确认）；设置页每实例「移除」＝`RemoveAsync(id)` 同族直删（SettingsPage.Widgets.cs）。
+- **修法**：①CenteredDialog 第五工厂 `ConfirmThreeWayAsync`（次钮必点名・焦点先落取消・Esc 走片336 根级隧道・dedupeKey 去重・返回 HostedDialogResult）；②MainWindow 新 `ToggleWidgetsKindAsync(kind, item?)`＝Menu/Tray 两路同门（启用不经确认；Committed→真删・Secondary→HideKindAsync 只隐藏内容保留・Cancelled→不动＋菜单项 IsChecked 回拨真实状态）；③设置页 `ConfirmRemoveInstanceAsync`（ConfirmAsync 两选一・dedupeKey 按实例去重・先问后删）。
+- **词表 +5（三语）**：widget.disableConfirmTitle/Body/HideInstead＋settings.widgets.removeConfirmTitle/Body；插入点在四颗 UiStrings 活指针下方或已验非空落点＝census 零转换。
+- **新门与联动**：WidgetDisableConfirmGateTests 4 fact（先问后删顺序・两路同门・旧直通反钉・第五工厂纪律）；DialogEscGateTests fact② 四→五工厂改名＋第五 Mount 行点名；DialogWordGateTests fact① 四→五改名＋颗数联动（title 6→7・必选 message 2→3・primary/cancel 3→4・窗高 60 公式 2→3）；WidgetAppearanceWordGateTests 工厂默认字门联动（`LocMessage.Of("dialog.` 钉 5→7＝第五工厂 primary/cancel 两颗默认入计）。
+- **验证**：build 0/0；全量第一把红 1 颗＝WidgetAppearanceWordGateTests.TheDialogFactorysOwnVerbsComeFromTheTable（第五工厂两颗默认字入计后旧钉 5 未跟・Expected 5 Actual 7），门钉 5→7 修正后全量 **7753/7753**（新基线＝7749＋4 新 fact）；docgates 34/34；census 只 A 0 只 B 0；count **322/322・313 结／9 开 VERDICT OK**（P-322 翻牌 ✅）。
+- **余下（待用户裁决）**：组件窗自身三路 RemoveAsync（标题栏 ✕＝OnAppWindowClosing 转移除・CloseButton・窗内右键「移除此组件」）零确认直删——同族但语义不同（按 ✕ 的预期是「关掉」还是「删掉」：加确认／改隐藏／维持直删三选待拍板）。
+- 下一刀候选：段二序第五项＝D 快捷键设置覆盖；余队＝A 顶栏按钮样式统一＋文件类型按钮加大→E 命令面板背景＋键盘滚动跟随；P-321 热力墙后置；组件窗 ✕ 语义 question；P-318 gist 宿主等用户拍板。
+
 

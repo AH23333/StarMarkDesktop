@@ -834,6 +834,10 @@ public static class UiStrings
             "确定删除布局「{0}」？绑定给它切换的快捷键也会同时失效。",
             "Delete the layout “{0}”? The hotkey bound to switch to it stops working too.",
             "レイアウト「{0}」を削除しますか？それに割り当てたショートカットキーも無効になります。"),
+        new Entry("settings.widgets.removeConfirmTitle", "移除这个组件？", "Remove this widget?", "このウィジェットを削除しますか？"),
+        new Entry("settings.widgets.removeConfirmBody", "「{0}」的这一个实例将被移除，其上的内容一并删除且无法撤销。",
+            "This \"{0}\" instance will be removed, along with the content it carries — this cannot be undone.",
+            "「{0}」のこのインスタンスを削除し、その内容も一緒に消します（元に戻せません）。"),
         // ===== 「AI 增强」那一栏（批次 WI-2i：标记进表，宽尺 39 → 0）=====
         // ⚠ 这一栏没有一句能复用：35 句逐字拿去表的中文列比过一遍，一处逐字相同都没有
         //   （最接近的两处是开关那两个字——这一栏写「开／关」，共用那颗键是「开启／关闭」，
@@ -3174,6 +3178,11 @@ public static class UiStrings
         new Entry("widget.menuHideAll", "全部隐藏", "Hide all", "すべて非表示"),
         new Entry("widget.menuToggleAll", "显示/隐藏全部组件", "Show or hide all widgets", "すべてのウィジェットを表示／非表示"),
         new Entry("widget.menuManage", "在设置中管理…", "Manage in Settings…", "設定で管理…"),
+        new Entry("widget.disableConfirmTitle", "停用「{0}」？", "Disable \"{0}\"?", "「{0}」を無効にしますか？"),
+        new Entry("widget.disableConfirmBody", "「{0}」的全部实例将被删除，内容一并清掉且无法撤销。也可只隐藏：实例与内容全保留，随时再显示。",
+            "Every instance of \"{0}\" will be deleted, along with the content it carries — this cannot be undone. Or just hide them instead: instances and content stay, ready to show again.",
+            "「{0}」のインスタンスをすべて削除し、その内容も一緒に消します（元に戻せません）。隠すだけにすることもできます：インスタンスと内容は残り、いつでも再表示できます。"),
+        new Entry("widget.disableHideInstead", "只隐藏不删除", "Hide instead", "隠すだけにする"),
         new Entry("tray.show", "显示 StarMark", "Show StarMark", "StarMark を表示"),
         new Entry("tray.widgetsMenu", "桌面组件", "Desktop widgets", "デスクトップウィジェット"),
         new Entry("tray.settings", "设置", "Settings", "設定"),

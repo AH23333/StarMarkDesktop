@@ -1,5 +1,6 @@
 #nullable enable
 using System.Threading;
+using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Xaml;
@@ -11,6 +12,7 @@ using Windows.Foundation;
 using Windows.Graphics;
 using WinRT.Interop;
 using StarMark.Abstractions;
+using StarMark.Abstractions.I18n;
 using StarMark.Abstractions.Language;
 using StarMark.Core.Capture;
 using StarMark.Core.Hotkeys;
@@ -49,8 +51,7 @@ public sealed partial class MainWindow
             // 菜单只建一次（??= 缓存）⇒ 行项必须挂键而不是塞成品串，换语言那一刻才跟着重贴（WI-2o）。
             LocText.SetKey(item, WidgetStorage.KindTitleKey(kind));
             var captured = kind;
-            item.Click += (_, _) =>
-                _ = _widgetManager.SetEnabledAsync(captured, !_widgetManager.IsEnabled(captured));
+            item.Click += (_, _) => _ = ToggleWidgetsKindAsync(captured, item);
             menu.Items.Add(item);
         }
         menu.Items.Add(new MenuFlyoutSeparator());
@@ -81,6 +82,32 @@ public sealed partial class MainWindow
             }
         };
         return menu;
+    }
+
+    /// <summary>P-322（片338）：菜单里取消勾选一种组件＝删掉它全部实例连内容——先过三选一确认
+    /// （删除／只隐藏不删除／取消），误点一下不再就是整族待办随记蒸发。「只隐藏」走 HideKindAsync：
+    /// 实例与内容全保留，勾选状态不动（下次打开菜单它还是勾着的）。</summary>
+    private async Task ToggleWidgetsKindAsync(WidgetKind kind, ToggleMenuFlyoutItem? item)
+    {
+        var mgr = _widgetManager;
+        if (!mgr.IsEnabled(kind))
+        {
+            await mgr.SetEnabledAsync(kind, true);
+            if (item is not null) item.IsChecked = true;
+            return;
+        }
+
+        var name = Locale.T(WidgetStorage.KindTitleKey(kind));
+        var choice = await CenteredDialog.ConfirmThreeWayAsync(
+            LocMessage.Of("widget.disableConfirmTitle", name),
+            LocMessage.Of("widget.disableConfirmBody", name),
+            LocMessage.Of("widget.disableHideInstead"),
+            primaryText: LocMessage.Of("dialog.delete"),
+            cancelText: LocMessage.Of("dialog.cancel"),
+            owner: this, dedupeKey: "widget-disable-confirm");
+        if (choice == CenteredDialog.HostedDialogResult.Committed) await mgr.SetEnabledAsync(kind, false);
+        else if (choice == CenteredDialog.HostedDialogResult.Secondary) await mgr.HideKindAsync(kind);
+        if (item is not null) item.IsChecked = mgr.IsEnabled(kind);
     }
 
     // ===== 开发辅助：状态转储（STARMARK_DIAG / STARMARK_SIM_*）=====

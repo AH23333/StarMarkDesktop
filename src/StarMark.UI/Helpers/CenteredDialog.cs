@@ -182,6 +182,63 @@ public static class CenteredDialog
         return tcs.Task;
     }
 
+    /// <summary>
+    /// 居中顶层三选一确认对话框（P-322·片338）：主按钮＝危险的「删」、次按钮＝温和替代（如「只隐藏不删除」）、
+    /// 取消／Esc＝什么都不做。返回 <see cref="HostedDialogResult"/>：Committed＝真删、Secondary＝温和替代、Cancelled＝不动。
+    /// 焦点纪律同确认框：先聚焦取消（危险动作的安全默认）。
+    /// </summary>
+    public static Task<HostedDialogResult> ConfirmThreeWayAsync(
+        LocMessage title,
+        LocMessage message,
+        LocMessage secondaryText,
+        LocMessage? primaryText = null,
+        LocMessage? cancelText = null,
+        Window? owner = null,
+        string? dedupeKey = null)
+    {
+        // 不可重复：同一 key 已开则置顶并返回 Cancelled（调用方据此不执行破坏性动作）
+        if (dedupeKey != null && IsOpen(dedupeKey, out var existing) && existing is not null)
+        {
+            try { WindowInterop.SetForegroundWindow(WindowInterop.GetHwnd(existing)); } catch { }
+            return Task.FromResult(HostedDialogResult.Cancelled);
+        }
+
+        var tcs = new TaskCompletionSource<HostedDialogResult>();
+        double height = 150 + (string.IsNullOrWhiteSpace(message.Key) ? 0 : 60);
+        var win = BuildWindow(title, message, height, owner);
+        if (dedupeKey != null) RegisterOpen(dedupeKey, win);
+
+        void Finish(HostedDialogResult result)
+        {
+            if (tcs.Task.IsCompleted) return;
+            tcs.TrySetResult(result);
+            if (dedupeKey != null) RemoveOpen(dedupeKey);
+            SafeClose(win);
+        }
+
+        var primary = MakeButton(primaryText ?? LocMessage.Of("dialog.ok"), true);
+        var secondary = MakeButton(secondaryText, false);
+        var cancel = MakeButton(cancelText ?? LocMessage.Of("dialog.cancel"), false);
+        var buttons = new StackPanel
+        {
+            Orientation = Orientation.Horizontal,
+            HorizontalAlignment = HorizontalAlignment.Right,
+            Spacing = 8,
+            Margin = new Thickness(0, 14, 0, 0),
+            Children = { cancel, secondary, primary },
+        };
+
+        var content = new StackPanel { Children = { MakeTitle(title), MakeMessage(message), buttons } };
+        primary.Click += (_, _) => Finish(HostedDialogResult.Committed);
+        secondary.Click += (_, _) => Finish(HostedDialogResult.Secondary);
+        cancel.Click += (_, _) => Finish(HostedDialogResult.Cancelled);
+
+        // Esc 关窗走根级隧道（点11·段二那条腿）：取消＝什么都不做。
+        Mount(win, content, height, owner, () => { if (dedupeKey != null) RemoveOpen(dedupeKey); Finish(HostedDialogResult.Cancelled); }, () => Finish(HostedDialogResult.Cancelled));
+        DispatcherHelper(() => cancel.Focus(FocusState.Programmatic));
+        return tcs.Task;
+    }
+
     /// <summary>居中顶层提示框。</summary>
     public static Task MessageAsync(LocMessage title, LocMessage message, Window? owner = null)
     {
