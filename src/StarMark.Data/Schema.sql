@@ -212,7 +212,8 @@ CREATE TABLE IF NOT EXISTS star_release_baselines (
     tag          TEXT NOT NULL,                       -- 已知最新 tag（''＝查过、当时没有 release）
     name         TEXT,                                -- release 名称（仅日志念得出人话）
     published_at TEXT,                                -- 发布时刻（GitHub ISO 8601 原文，仅日志用）
-    checked_at   INTEGER NOT NULL                     -- Unix 秒（最近一次问到答案那一刻＝轮转锚）
+    checked_at   INTEGER NOT NULL,                    -- Unix 秒（最近一次问到答案那一刻＝轮转锚）
+    etag         TEXT                                 -- 上一轮 200/404 回执的 ETag 原文（片352·含引号回传＝If-None-Match 原文；NULL＝没问过/回执没给＝下一轮全量问）
 );
 
 -- ============================================================

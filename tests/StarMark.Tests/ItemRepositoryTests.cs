@@ -971,7 +971,7 @@ public sealed class ItemRepositoryTests : IDisposable
 
         const string published = "2026-10-01T12:34:56Z";
         await repo.SetReleaseBaselineAsync(
-            star.Id, "v1.0", "First", published, 1_700_000_000, CancellationToken.None);
+            star.Id, "v1.0", "First", published, 1_700_000_000, null, CancellationToken.None);
 
         // 期望值不手算：同一串 ISO 经同一把解析路（转换本身就是被测契约的一部分）
         var expected = DateTimeOffset.Parse(published).ToUnixTimeSeconds();
@@ -1003,9 +1003,9 @@ public sealed class ItemRepositoryTests : IDisposable
         await repo.UpsertAsync(new[] { noRelease, badText, uncheckedRow }, CancellationToken.None);
 
         await repo.SetReleaseBaselineAsync(
-            noRelease.Id, string.Empty, null, null, 1_700_000_000, CancellationToken.None);
+            noRelease.Id, string.Empty, null, null, 1_700_000_000, null, CancellationToken.None);
         await repo.SetReleaseBaselineAsync(
-            badText.Id, "v9", null, "not-a-timestamp", 1_700_000_000, CancellationToken.None);
+            badText.Id, "v9", null, "not-a-timestamp", 1_700_000_000, null, CancellationToken.None);
 
         var all = await repo.GetAllAsync(
             new BrowseFilter { IncludeHidden = false, Limit = 100 }, CancellationToken.None);

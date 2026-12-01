@@ -539,4 +539,44 @@ public sealed class MigrationRunnerTests : IDisposable
                VALUES('bookmark','chrome','k3','C','C',1,1);");
         Assert.Equal(3, Scalar<long>("SELECT MAX(id) FROM items;"));
     }
+
+    /// <summary>
+    /// 片352·P-309 错峰缓存小刀的 v14：给<b>旧二进制建的库</b>补 <c>star_release_baselines.etag</c>
+    /// （release 观察的条件请求缓存锚）。造法同 v7/v8 那两条：新形状建库再 <c>DROP COLUMN</c>
+    /// 人为退回 v13 形状。存量基线行补列后必须是 NULL（没缓存就是没缓存——下一轮全量问，
+    /// 不许拿猜测值硬凑），tag/checked_at 原样，幂等重跑不炸（ColumnExists 守卫）。
+    /// </summary>
+    [Fact]
+    public void EnsureSchema_MigrateV14_AddsEtagColumnToPreV14Databases()
+    {
+        new MigrationRunner(_factory).EnsureSchema();                      // 新形状建库
+        Exec("ALTER TABLE star_release_baselines DROP COLUMN etag;");      // 退回 v13：基线表没有缓存锚
+        Exec(@"INSERT INTO star_release_baselines(item_id,tag,name,published_at,checked_at)
+               VALUES(1,'v1','首版','2026-10-01T00:00:00Z',100);");
+
+        WriteVersion(13);
+        new MigrationRunner(_factory).EnsureSchema();                      // v13 → v14：只有 MigrateV14 该跑
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal("v1", Scalar<string>("SELECT tag FROM star_release_baselines WHERE item_id=1;"));
+        Assert.Equal(100, Scalar<long>("SELECT checked_at FROM star_release_baselines WHERE item_id=1;"));
+        Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM star_release_baselines WHERE etag IS NOT NULL;"));   // 存量行没缓存＝NULL
+
+        // 幂等：再跑一遍不许动（ColumnExists 守卫；没有守卫的第二次 ALTER 会直接炸库）
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM star_release_baselines WHERE etag IS NOT NULL;"));
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+    }
+
+    /// <summary>v14 的另一半：新库的 etag 列随 <c>Schema.sql</c> 出生（双轨）——出生即 NULL，
+    /// 观察器第一轮问到答案才落第一颗缓存锚。</summary>
+    [Fact]
+    public void EnsureSchema_FreshDb_EtagColumnShipsWithSchemaSql()
+    {
+        new MigrationRunner(_factory).EnsureSchema();
+        Exec("INSERT INTO star_release_baselines(item_id,tag,checked_at) VALUES(1,'v1',100);");
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM star_release_baselines WHERE etag IS NOT NULL;"));
+    }
 }

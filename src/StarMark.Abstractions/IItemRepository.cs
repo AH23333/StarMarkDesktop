@@ -255,8 +255,20 @@ public interface IItemRepository
     /// 落/刷一颗 release 基线（片304·P-313）：upsert <c>star_release_baselines</c> 一行——
     /// 「问到答案的那一刻」就该写（首见/没发过 release/tag 没变都写：checked_at 是轮转公平的锚，
     /// 不写＝这颗永远排最前面白吃预算）；「没问成」（Unavailable）由调用方不调这条来守住。
+    /// <para><paramref name="etag"/>（片352·P-309 错峰缓存小刀）＝这轮回执的 ETag 缓存锚：
+    /// 问到答案（200/404）才带值，下一轮条件请求（If-None-Match→304 零配额）才有得带；
+    /// 回执没给就传 null（没有锚＝下一轮全量问）。</para>
     /// </summary>
-    Task SetReleaseBaselineAsync(long itemId, string tag, string? name, string? publishedAt, long checkedAt, CancellationToken ct = default);
+    Task SetReleaseBaselineAsync(long itemId, string tag, string? name, string? publishedAt, long checkedAt, string? etag, CancellationToken ct = default);
+
+    /// <summary>
+    /// 只刷一颗基线的轮转锚（片352·P-309 错峰缓存小刀）：304 命中（If-None-Match 说「自上轮
+    /// 以来没变」）时调这条——tag/name/published_at/etag 按 ETag 语义<b>原样有效不动</b>，
+    /// 只把 checked_at 推进。不刷＝这颗永远排候选最前面白吃每一轮的预算头部；而拿
+    /// <see cref="SetReleaseBaselineAsync"/> 整写来代替触摸＝把 200 那轮的 name/published_at
+    /// 快照抹掉（304 回执不带它们）。
+    /// </summary>
+    Task TouchReleaseBaselineCheckedAtAsync(long itemId, long checkedAt, CancellationToken ct = default);
 
     /// <summary>
     /// 落/刷一条 issue 收藏（片317·P-317 第一刀：㉘ issue 收藏）：upsert <c>issue_bookmarks</c> 一行

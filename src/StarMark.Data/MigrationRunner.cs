@@ -43,6 +43,7 @@ public sealed class MigrationRunner
         if (version < 11) MigrateV11(conn);
         if (version < 12) MigrateV12(conn);
         if (version < 13) MigrateV13(conn);
+        if (version < 14) MigrateV14(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -50,7 +51,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 13;
+    public const int CurrentVersion = 14;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -423,6 +424,21 @@ public sealed class MigrationRunner
             updated_at   INTEGER,
             collected_at INTEGER NOT NULL
         );";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v14：star_release_baselines.etag（片352·P-309 错峰缓存小刀）。release 观察的条件请求缓存锚
+    /// ——上一轮 200/404 回执的 ETag 原文，下一轮 <c>If-None-Match</c> 原样回传，命中 304 零配额
+    /// （GitHub 不计 304）。「没变化」是 release 观察的常态，这颗列是轮转轮询的省配额主力。
+    /// 存量基线行补列后必须是 NULL：没缓存就是没缓存（下一轮全量问），不许拿猜测值硬凑。
+    /// ALTER 仅在列缺失时执行，幂等（口径同 <see cref="MigrateV8"/> 的 health）。
+    /// </summary>
+    private static void MigrateV14(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        if (ColumnExists(conn, "star_release_baselines", "etag")) return;
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "ALTER TABLE star_release_baselines ADD COLUMN etag TEXT;";
         cmd.ExecuteNonQuery();
     }
 

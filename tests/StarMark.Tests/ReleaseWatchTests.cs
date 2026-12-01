@@ -19,6 +19,8 @@ namespace StarMark.Tests;
 /// release 查询走脚本化 <see cref="HttpMessageHandler"/>（按 repo id 应答），不触网。
 /// <para>片305·第二刀：tag 变＝活动流一行（<see cref="ActivityKind.ReleaseSeen"/>·快照列），
 /// 首见/没变/没发过＝零活动；枚举末位钉死（只许追加）。</para>
+/// <para>片352·P-309 错峰缓存小刀：ETag 条件请求——锚原样回传（含引号）、命中 304 零配额、
+/// 基线内容原样有效（只触摸轮转锚）、tag 变那轮换新锚；回执没给锚＝下一轮全量问。</para>
 /// </summary>
 public sealed class ReleaseWatchTests : System.IDisposable
 {
@@ -58,30 +60,40 @@ public sealed class ReleaseWatchTests : System.IDisposable
     {
         private readonly Func<long, HttpResponseMessage> _respondById;
         public int Requests;
+        /// <summary>每问的 If-None-Match 原文（片352·P-309 错峰缓存小刀）：空串＝这问没带条件头。</summary>
+        public readonly System.Collections.Generic.List<string> IfNoneMatchSent = new();
         public ReleaseScriptHandler(Func<long, HttpResponseMessage> respondById) => _respondById = respondById;
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             Interlocked.Increment(ref Requests);
+            IfNoneMatchSent.Add(string.Join(",", request.Headers.IfNoneMatch));
             var tail = request.RequestUri!.AbsolutePath;   // /repositories/{id}/releases/latest
             var id = long.Parse(tail.Substring("/repositories/".Length).Split('/')[0]);
             return Task.FromResult(_respondById(id));
         }
     }
 
-    private static HttpResponseMessage Release(string tag, string? name = null, string? publishedAt = null)
+    private static HttpResponseMessage Release(string tag, string? name = null, string? publishedAt = null, string? etag = null)
     {
         var json = $"{{\"tag_name\":\"{tag}\"" +
                    (name is null ? "" : $",\"name\":\"{name}\"") +
                    (publishedAt is null ? "" : $",\"published_at\":\"{publishedAt}\"") + "}";
-        return new HttpResponseMessage(HttpStatusCode.OK)
+        var resp = new HttpResponseMessage(HttpStatusCode.OK)
         {
             Content = new StringContent(json, Encoding.UTF8, "application/json"),
         };
+        // 回执带 ETag（片352·P-309）：含引号原样（If-None-Match 原文），口径同 GitHub 真回执。
+        if (etag is not null)
+            resp.Headers.ETag = new System.Net.Http.Headers.EntityTagHeaderValue(etag);
+        return resp;
     }
 
     private static HttpResponseMessage NoReleases() => new(HttpStatusCode.NotFound);
 
     private static HttpResponseMessage ServerError() => new(HttpStatusCode.InternalServerError);
+
+    /// <summary>304（If-None-Match 命中＝「自上轮以来没变」，片352·P-309 错峰缓存小刀）。</summary>
+    private static HttpResponseMessage NotModified() => new(HttpStatusCode.NotModified);
 
     // ============================================================
     // 观察器：首见/变化/合法答案/不认领
@@ -283,10 +295,10 @@ public sealed class ReleaseWatchTests : System.IDisposable
         // 901（没查过）→ 902（最久）→ 903（最近）。
         await _repo.SetReleaseBaselineAsync(
             (await _repo.GetGitHubStarHealthRowsAsync(CancellationToken.None)).Single(r => r.SourceId == "repo-902").ItemId,
-            "v1", null, null, 100, CancellationToken.None);
+            "v1", null, null, 100, null, CancellationToken.None);
         await _repo.SetReleaseBaselineAsync(
             (await _repo.GetGitHubStarHealthRowsAsync(CancellationToken.None)).Single(r => r.SourceId == "repo-903").ItemId,
-            "v1", null, null, 200, CancellationToken.None);
+            "v1", null, null, 200, null, CancellationToken.None);
 
         var rows = await _repo.GetReleaseWatchRowsAsync(3, CancellationToken.None);
         Assert.Equal(new[] { "repo-901", "repo-902", "repo-903" }, rows.Select(r => r.SourceId).ToArray());
@@ -507,5 +519,103 @@ public sealed class ReleaseWatchTests : System.IDisposable
         gate.Release();
         Assert.True(await first);
         Assert.Equal(1, raises);   // 只有真正跑完的那一轮发：恰好一次
+    }
+
+    // ============================================================
+    // 片352·P-309 错峰缓存小刀：ETag 条件请求（304 零配额・轮转锚照刷・换锚）
+    // ============================================================
+
+    [Fact]
+    public async Task EtagLifecycle_Cached304SavesQuota_AnswerIntact_NewEtReplacesOld()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(201) }, CancellationToken.None);
+        // 第一轮：200 带 ETag——基线落 tag＋缓存锚。
+        using var handler1 = new ReleaseScriptHandler(
+            _ => Release("v1.0.0", "首版", "2026-10-01T00:00:00Z", "\"etag-a\""));
+        using var client1 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler1));
+        await new ReleaseAuditor(_repo, () => client1).RunAsync(CancellationToken.None);
+        Assert.Equal(1, handler1.Requests);
+        Assert.Equal(new[] { "" }, handler1.IfNoneMatchSent);   // 首问没锚可带＝不带条件头
+
+        // 第二轮：锚原样回传（含引号）、命中 304——零配额、基线内容原样有效（不整写）。
+        using var handler2 = new ReleaseScriptHandler(_ => NotModified());
+        using var client2 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler2));
+        Assert.True(await new ReleaseAuditor(_repo, () => client2).RunAsync(CancellationToken.None));
+        Assert.Equal(new[] { "\"etag-a\"" }, handler2.IfNoneMatchSent);
+        // 304 只触摸轮转锚：published_at 是 200 那轮的快照，整写基线会把它抹掉
+        // （LatestReleaseAt 变 null）——触摸路线必须原样留着。
+        var all = await _repo.GetAllAsync(
+            new BrowseFilter { IncludeHidden = false, Limit = 10 }, CancellationToken.None);
+        Assert.NotNull(all.Single().LatestReleaseAt);
+        Assert.Empty(await _repo.GetActivityAsync(10, CancellationToken.None));   // 304 不是「它变了」
+
+        // 第三轮：tag 变了（200 带<b>新</b> ETag）＝新事件＋缓存锚换新。
+        using var handler3 = new ReleaseScriptHandler(
+            _ => Release("v2.0.0", "二版", "2026-11-01T00:00:00Z", "\"etag-b\""));
+        using var client3 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler3));
+        Assert.True(await new ReleaseAuditor(_repo, () => client3).RunAsync(CancellationToken.None));
+        var activity = await _repo.GetActivityAsync(10, CancellationToken.None);
+        Assert.Equal(ActivityKind.ReleaseSeen, Assert.Single(activity).Kind);
+
+        // 第四轮：条件头必须是新锚——锚不换＝变化被旧锚的 304 永远遮住。
+        using var handler4 = new ReleaseScriptHandler(_ => NotModified());
+        using var client4 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler4));
+        Assert.True(await new ReleaseAuditor(_repo, () => client4).RunAsync(CancellationToken.None));
+        Assert.Equal(new[] { "\"etag-b\"" }, handler4.IfNoneMatchSent);
+    }
+
+    [Fact]
+    public async Task EtagHit_StillAdvancesRotation_TouchedRowLosesQueueHead()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(301), StarRow(302) }, CancellationToken.None);
+        // 人工落两颗古董基线（checked_at=100：都排在队头）带缓存锚——观察器的 304 触摸才有得验
+        // （锚与基线同写：引擎真实路径里 200 那轮两者一起落，这里手植同一形状）。
+        var healthRows = await _repo.GetGitHubStarHealthRowsAsync(CancellationToken.None);
+        await _repo.SetReleaseBaselineAsync(
+            healthRows.Single(r => r.SourceId == "repo-301").ItemId,
+            "v1", null, null, 100, "\"e1\"", CancellationToken.None);
+        await _repo.SetReleaseBaselineAsync(
+            healthRows.Single(r => r.SourceId == "repo-302").ItemId,
+            "v1", null, null, 100, "\"e2\"", CancellationToken.None);
+
+        // 这一轮：301 命中 304（触摸把锚刷到「现在」），302 撞 5xx（不认领、锚停在 100）。
+        using var handler = new ReleaseScriptHandler(id => id == 301 ? NotModified() : ServerError());
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        Assert.True(await new ReleaseAuditor(_repo, () => client).RunAsync(CancellationToken.None));
+        Assert.Equal(new[] { "\"e1\"", "\"e2\"" }, handler.IfNoneMatchSent);
+
+        // 304 的触摸真把锚动了：302（锚 100，最久）排到 301（锚＝现在）前面——
+        // 不刷锚＝301 永远霸住队头，白吃每一轮预算头部。
+        var rows = await _repo.GetReleaseWatchRowsAsync(2, CancellationToken.None);
+        Assert.Equal(new[] { "repo-302", "repo-301" }, rows.Select(r => r.SourceId).ToArray());
+    }
+
+    [Fact]
+    public async Task NoEtagFromServer_NextRoundAsksUnconditionally()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(401) }, CancellationToken.None);
+        // 回执没带 ETag＝没有缓存锚可存：第二轮不带条件头，照常全量问。
+        using var handler1 = new ReleaseScriptHandler(_ => Release("v1.0.0"));
+        using var client1 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler1));
+        await new ReleaseAuditor(_repo, () => client1).RunAsync(CancellationToken.None);
+        Assert.Equal(new[] { "" }, handler1.IfNoneMatchSent);
+
+        using var handler2 = new ReleaseScriptHandler(_ => Release("v1.0.0"));
+        using var client2 = new GitHubClient(ConfiguredOptions(), new HttpClient(handler2));
+        await new ReleaseAuditor(_repo, () => client2).RunAsync(CancellationToken.None);
+        Assert.Equal(new[] { "" }, handler2.IfNoneMatchSent);
+    }
+
+    /// <summary>
+    /// 枚举只许追加、⛔ 重排（口径同 ActivityKind/StarHealth）：NotModified 钉死末位＝3。
+    /// 状态不落库（基线表只存答案不存三态），但「观察器 switch 的 default 臂接谁」依赖成员
+    /// 次序直觉——NotModified 掉进 Unavailable 的 default 臂＝304 被当「问失败」：锚不刷、
+    /// 这颗永远排最前，配额省了个寂寞（每轮重问永 304）。
+    /// </summary>
+    [Fact]
+    public void NotModified_IsPinnedAtEnumTailPosition()
+    {
+        Assert.Equal(3, (int)RepoLatestReleaseStatus.NotModified);
+        Assert.Equal(2, (int)RepoLatestReleaseStatus.Unavailable);   // 前一档钉在 2：不许往中间插
     }
 }

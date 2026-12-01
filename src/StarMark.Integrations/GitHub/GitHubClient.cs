@@ -377,24 +377,40 @@ public sealed class GitHubClient : IDisposable
     /// 误判成「没有 release」），按 id 永远解析到当前实体。<b>404 是合法答案</b>（仓库存在但没发过
     /// release），与「问失败」（Unavailable）分开——前者值得记基线刷轮转，后者不认领。
     /// </para>
+    /// <para>
+    /// <b>条件请求臂</b>（片352·P-309 错峰缓存小刀）：<paramref name="ifNoneMatch"/> 非空时带
+    /// <c>If-None-Match</c> 问「变没变」，命中 304 回 <see cref="RepoLatestReleaseStatus.NotModified"/>
+    /// ——<b>304 不计入 API 限额</b>（GitHub 官方口径），「没变化」是 release 观察的常态，这条臂是
+    /// 轮转轮询的省配额主力。回执（200/404）带 ETag 时经 <see cref="RepoLatestReleaseResult.Etag"/>
+    /// 交回调用方落基线——锚住基线表（跨轮持久），不挂客户端内存（先例＝同步首页
+    /// <see cref="CachedETag"/>・P1-4，区别在那是单轮列表的内存锚）。回执没给 ETag＝null，
+    /// 下一轮全量问；Unavailable 不采集（「没问成」没有可复用的回执）。
+    /// </para>
     /// </summary>
-    public async Task<RepoLatestReleaseResult> GetLatestReleaseAsync(long repoId, CancellationToken ct)
+    public async Task<RepoLatestReleaseResult> GetLatestReleaseAsync(long repoId, string? ifNoneMatch, CancellationToken ct)
     {
         if (repoId <= 0 || !IsConfigured)
             return new RepoLatestReleaseResult(RepoLatestReleaseStatus.Unavailable, null, null, null);
 
-        using var resp = await _http.GetAsync($"{ApiBase}/repositories/{repoId}/releases/latest", ct);
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"{ApiBase}/repositories/{repoId}/releases/latest");
+        // 条件请求：带上一轮的 ETag 问「变没变」——命中 304 零配额（见方法注）。
+        if (!string.IsNullOrEmpty(ifNoneMatch))
+            req.Headers.IfNoneMatch.Add(new EntityTagHeaderValue(ifNoneMatch));
+        using var resp = await _http.SendAsync(req, ct);
+        if (resp.StatusCode == HttpStatusCode.NotModified)
+            return new RepoLatestReleaseResult(RepoLatestReleaseStatus.NotModified, null, null, null);
         if (resp.IsSuccessStatusCode)
         {
             var release = await resp.Content.ReadFromJsonAsync<GitHubRepoReleaseApiModel>(JsonOpts, ct);
             // tag 缺失的 200（GitHub 正常必带 tag_name；缺＝回执形状不合）按「说不清」收——
-            // 拿半截回执当「有新版本」发提醒比不发更糟。
+            // 拿半截回执当「有新版本」发提醒比不发更糟。形状不合不采集 ETag：缓了它＝坏形状被
+            // 304 永远遮住，下一轮还是这副坏形状。
             return release is null || string.IsNullOrEmpty(release.TagName)
                 ? new RepoLatestReleaseResult(RepoLatestReleaseStatus.Unavailable, null, null, null)
-                : new RepoLatestReleaseResult(RepoLatestReleaseStatus.Ok, release.TagName, release.Name, release.PublishedAt);
+                : new RepoLatestReleaseResult(RepoLatestReleaseStatus.Ok, release.TagName, release.Name, release.PublishedAt, resp.Headers.ETag?.Tag);
         }
         return resp.StatusCode == HttpStatusCode.NotFound
-            ? new RepoLatestReleaseResult(RepoLatestReleaseStatus.NoReleases, null, null, null)
+            ? new RepoLatestReleaseResult(RepoLatestReleaseStatus.NoReleases, null, null, null, resp.Headers.ETag?.Tag)
             : new RepoLatestReleaseResult(RepoLatestReleaseStatus.Unavailable, null, null, null);
     }
 

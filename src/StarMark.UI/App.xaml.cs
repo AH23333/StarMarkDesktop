@@ -474,19 +474,23 @@ public partial class App : Application
             });
 
             // 3.2f GitHub Star release 观察（片304·P-313 第一刀：③变化提醒·引擎刀；片305 第二刀：
-            // 活动流入账；片306 第三刀：全局通知栏通知）。触发口径与巡检器/打标器完全同构：
-            // ①同步完成后——同步面最鲜（新 star 当轮就进观察候选）；
-            // ②启动延迟一发——覆盖上一版二进制留下的从没查过的存量。观察预算 50/轮在观察器里
-            // 封顶（API 限额治理的第二颗闸），候选按「最久没查的先查」轮转（checked_at 锚，
-            // 全部轮到只是时间问题）；首见只记基线不发「新版本」，tag 变＝新事件（活动流入账＝
-            // ActivityKind.ReleaseSeen・通知＝NewReleasesSeen 聚合事件）。async void 形订阅同上：
-            // RunAsync 除入口取消外不抛（内部收编一切）。
+            // 活动流入账；片306 第三刀：全局通知栏通知；片352·P-309 错峰缓存小刀：两臂错峰＋条件请求缓存）。
+            // 触发口径：双触发同巡检器（①同步完成后——同步面最鲜，新 star 当轮就进观察候选；
+            // ②启动延迟一发——覆盖上一版二进制留下的从没查过的存量），但两臂都比同步/巡检
+            // 错开 ReleaseAuditor.StaggerDelay（片352）：同步收尾那一拍＝同步分页本体＋巡检探针
+            // 在同一段拍里烧配额，观察器再同拍叠上去就是三家挤尖——错开把峰值拉平（5000/时是
+            // 全窗预算，拉平比挤尖省心；观察是耐心轮转，晚几分钟零损失）。观察预算 50/轮在
+            // 观察器里封顶（API 限额治理的第二颗闸），候选按「最久没查的先查」轮转（checked_at 锚，
+            // 全部轮到只是时间问题）；每颗带基线里的 ETag 缓存锚问（If-None-Match→304 零配额——
+            // 「没变化」是常态，这臂是省配额主力）；首见只记基线不发「新版本」，tag 变＝新事件
+            // （活动流入账＝ActivityKind.ReleaseSeen・通知＝NewReleasesSeen 聚合事件）。
+            // async void 形订阅同上：RunAsync 除入口取消外不抛（内部收编一切）。
             var releaseAuditor = Services.GetRequiredService<StarMark.Core.Sync.ReleaseAuditor>();
             Services.GetRequiredService<StarMark.Core.Sync.SyncCoordinator>().SyncCompleted
-                += async _ => { await releaseAuditor.RunAsync(CancellationToken.None); };
+                += async _ => { await Task.Delay(StarMark.Core.Sync.ReleaseAuditor.StaggerDelay); await releaseAuditor.RunAsync(CancellationToken.None); };
             _ = Task.Run(async () =>
             {
-                await Task.Delay(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
+                await Task.Delay(TimeSpan.FromSeconds(30) + StarMark.Core.Sync.ReleaseAuditor.StaggerDelay).ConfigureAwait(false);
                 await releaseAuditor.RunAsync(CancellationToken.None).ConfigureAwait(false);
             });
 

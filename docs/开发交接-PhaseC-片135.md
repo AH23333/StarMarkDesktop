@@ -1951,6 +1951,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 十档（三新：ResearchPageViewModel.cs/ResearchPage.xaml/ResearchPage.xaml.cs・七改：MainWindow.xaml/MainWindow.Nav.cs/CommandPaletteCommands.cs/MainWindow.CommandPalette.cs/PageGuides.cs/UiStrings.cs/App.xaml.cs）＋tests 四档（一新增三改）＋docs/待决策事项.md（P-312 第三刀段＋余下/状态行改写）＋两账本节。
 - 下一刀候选：P-309 ①巡检余下（错峰缓存引擎小刀先行→改名浮面/过滤卡界面刀）→P-310 可配置化→P-311 GLM 升级刀→十强后分层。
 
+## 二百三十五、片352：P-309 错峰缓存引擎小刀——（横切）GitHub API 限额治理首颗落地：release 观察器挂 ETag 条件请求（基线表 etag 列 v14・If-None-Match 原样回传・304 回新第三态 NotModified・零配额〔GitHub 不计 304〕・基线内容按 ETag 语义原样只触摸轮转锚）＋两臂错峰三分钟（StaggerDelay 唯一出处＝引擎・挂线只引用）・健康探针裁决不挂（终态不重探＝缓存零价值）・全量 7813→7823（新门 4＋行为段 6）
+- 缓存选面（为什么挂在 release 观察器）：全仓唯一常跑轮询面——每颗每轮都要问、「没变化」是常态、304 不计配额，这臂是轮转轮询的省配额主力；健康探针的重复只发生在上一轮 Unavailable 的行上（终态不重探・问成那轮已落终态），没有可复用的 200 回执＝缓存零价值，裁决不挂。
+- 缓存链：Schema v14 双轨（star_release_baselines.etag・ColumnExists 幂等守卫・存量行 NULL＝没缓存就全量问）→行读模型 KnownEtag（有基线行未必有锚——那轮回执没给）→观察器递给 GetLatestReleaseAsync（先例＝同步首页 CachedETag・P1-4，区别在锚住基线表跨轮持久、不挂客户端内存）→304 回 NotModified 只触摸轮转锚（仓储新面 TouchReleaseBaselineCheckedAtAsync・SET 清单只有 checked_at——⛔ 整写基线代替触摸＝抹掉 200 那轮的 name/published_at 快照〔304 回执不带它们〕）；200/404 回执采集（404 也带锚：「还是没有」这个答案本身可缓存）・Unavailable 不采集・tag 变那轮照采新锚（旧锚不换＝变化被 304 永远遮住）。
+- 错峰：ReleaseAuditor.StaggerDelay＝TimeSpan.FromMinutes(3)（策略归引擎・挂线两臂只引用）——同步收尾那一拍＝同步分页＋巡检探针在同段拍里烧配额，观察器同拍再叠＝三家挤尖，错开拉平峰值（5000/时是全窗预算；观察是耐心轮转・晚几分钟零损失——事件时效由通知栏兜底）；自动打标器/规则引擎零 API 纯本地不掺和。
+- 签名改形（防静默清锚）：GetLatestReleaseAsync（repoId, ifNoneMatch, ct——全仓唯一调用方是观察器）；SetReleaseBaselineAsync 加必填 etag 参数（唯一生产写入者是引擎・忘传＝编译红——可选参数会把「忘了带锚」静默成「锚没了」）；汇总日志加「ETag 省发 N」计数。
+- 门与行为：ReleaseWatchTests ETag 段 4 例（生命周期四轮〔无锚首问→304 锚含引号原样回传答案原样零活动→200 换锚发活动→新锚回传〕・304 触摸真把锚动〔古董基线 checked_at 100 对照 5xx 未触摸的候选排序〕・回执没给锚＝下一轮全量问・NotModified 钉枚举末位 3）＋MigrationRunnerTests v14 段 2＋StaleBookmarkGateTests CurrentVersion 13→14＋NEW ReleaseEtagGateTests 4 例（客户端条件臂・观察器锚进锚出与触摸・挂线两臂错峰・触摸不许整写）＋ItemRepositoryTests 三处调用点随必填参数推进。
+- 验证：build 0 警告 0 错误；定向六家 111/111（首跑静默＝TFM 短名 net10.0 落空〔本工程 net10.0-windows10.0.19041.0〕・全名即平）；全量 7823/7823（slice352-full.trx・新基线＝7813＋10）；docgates 34/34；census 只 A 0 只 B 0（19 持平）；count 322/322・316 结/6 开 VERDICT OK（P-309 照旧开放——余改名浮面/过滤卡/软删除/预算调度）。
+- 档：src 八档（ReleaseWatch.cs/IItemRepository.cs/GitHubClient.cs/ItemRepository.Releases.cs/Schema.sql/MigrationRunner.cs/ReleaseAuditor.cs/App.xaml.cs）＋tests 五档（一新增四改）＋docs/待决策事项.md（P-308 横切注记补首颗已落＋P-309 错峰缓存段＋余下/状态行改写）＋两账本节。
+- 下一刀候选：P-309 改名浮面/过滤卡界面刀→P-310 可配置化→P-311 GLM 升级刀→十强后分层。
+
 
 
 

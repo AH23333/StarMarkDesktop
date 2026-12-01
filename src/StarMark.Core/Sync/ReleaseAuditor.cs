@@ -21,7 +21,16 @@ namespace StarMark.Core.Sync;
 /// 基线放那儿活不过一轮同步（同 v9 墓碑先例——巡检侧数据归巡检）。
 /// </para>
 /// <para>
-/// <b>触发时机</b>＝同步完成后与启动延迟一发（同 <see cref="StarHealthAuditor"/> 的双触发挂线）；
+/// <b>条件请求缓存</b>（片352·P-309 错峰缓存小刀）：每颗的 ETag 缓存锚与基线同表（v14 加列），
+/// 问之前带上（If-None-Match）问「变没变」——命中 304 零配额（GitHub 不计 304）。「没变化」
+/// 是 release 观察的常态，这臂是轮转轮询的省配额主力；304 只刷轮转锚（基线内容按 ETag 语义
+/// 原样有效），回执带新锚就换新（tag 变了那轮的 200 照采）。
+/// </para>
+/// <para>
+/// <b>触发时机</b>＝同步完成后与启动延迟一发（同 <see cref="StarHealthAuditor"/> 的双触发挂线），
+/// 但两臂都比同步/巡检<b>错开 <see cref="StaggerDelay"/></b>（片352）：同步收尾那一拍＝同步分页
+/// 本体＋①巡检探针在同一段时间里烧配额，观察器再叠上去就是三家挤同一拍；错开把峰值拉平
+/// （观察是耐心轮转，晚几分钟零损失）。
 /// <b>重入＝跳过</b>（TryWait(0)——观察幂等可重放，排队白付）。未配 Token 一颗不问。
 /// </para>
 /// </summary>
@@ -34,6 +43,14 @@ public sealed class ReleaseAuditor
     /// 轮转公平在 SQL（checked_at 最久优先），预算固定时全部轮到只是时间问题。
     /// </summary>
     public const int MaxChecksPerRun = 50;
+
+    /// <summary>
+    /// 与同步/巡检错开的触发延迟（片352·P-309 错峰缓存小刀；挂线两臂都读它——策略归引擎，
+    /// 挂线只引用）。同步收尾那一拍＝同步分页本体＋①巡检探针在同一段时间里烧配额，观察器
+    /// 再同拍叠上去就是三家挤尖；错开这几分钟把峰值拉平（5000/时是全窗预算，拉平比挤尖省心）。
+    /// 观察是耐心轮转：晚几分钟零损失（首见不发、tag 变才是事件，事件时效由通知栏兜底）。
+    /// </summary>
+    public static readonly TimeSpan StaggerDelay = TimeSpan.FromMinutes(3);
 
     private readonly IItemRepository _repository;
     private readonly Func<GitHubClient> _clientFactory;
@@ -93,7 +110,7 @@ public sealed class ReleaseAuditor
                 return;
             }
 
-            int firstSeen = 0, unchanged = 0, released = 0, noReleases = 0, unavailable = 0, badShape = 0;
+            int firstSeen = 0, unchanged = 0, released = 0, noReleases = 0, unavailable = 0, badShape = 0, etagHits = 0;
             // 这轮「看见了新 release」的标题清单：整轮聚合成一发通知（片306·P-313 第三刀）。
             var releasedTitles = new List<string>();
             foreach (var row in rows)
@@ -111,7 +128,9 @@ public sealed class ReleaseAuditor
                 RepoLatestReleaseResult result;
                 try
                 {
-                    result = await client.GetLatestReleaseAsync(repoId.Value, ct);
+                    // 基线里的 ETag 缓存锚一起递进去（片352·P-309）：带上它＝条件请求
+                    // （If-None-Match），命中 304 零配额——「没变化」是常态，这臂是省配额主力。
+                    result = await client.GetLatestReleaseAsync(repoId.Value, row.KnownEtag, ct);
                 }
                 catch (OperationCanceledException) when (!ct.IsCancellationRequested)
                 {
@@ -158,7 +177,7 @@ public sealed class ReleaseAuditor
                         }
                         await _repository.SetReleaseBaselineAsync(
                             row.ItemId, result.Tag!, result.Name, result.PublishedAt,
-                            DateTimeOffset.UtcNow.ToUnixTimeSeconds(), ct);
+                            DateTimeOffset.UtcNow.ToUnixTimeSeconds(), result.Etag, ct);
                         break;
 
                     case RepoLatestReleaseStatus.NoReleases:
@@ -167,7 +186,16 @@ public sealed class ReleaseAuditor
                         noReleases++;
                         await _repository.SetReleaseBaselineAsync(
                             row.ItemId, string.Empty, null, null,
-                            DateTimeOffset.UtcNow.ToUnixTimeSeconds(), ct);
+                            DateTimeOffset.UtcNow.ToUnixTimeSeconds(), result.Etag, ct);
+                        break;
+
+                    case RepoLatestReleaseStatus.NotModified:
+                        // 304 命中（片352·P-309）：If-None-Match 说「自上轮以来没变」——零配额，
+                        // 基线内容按 ETag 语义原样有效（tag/name/published_at/etag 一概不动），
+                        // 只刷轮转锚：不刷＝这颗永远排最前白吃每一轮的预算头部。
+                        etagHits++;
+                        await _repository.TouchReleaseBaselineCheckedAtAsync(
+                            row.ItemId, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), ct);
                         break;
 
                     default:
@@ -178,7 +206,8 @@ public sealed class ReleaseAuditor
             }
 
             StarLog.Info($"release.watch：候选 {rows.Count}（首见 {firstSeen}·无变化 {unchanged}·"
-                         + $"新版本 {released}·没发过 {noReleases}·不认领 {unavailable}·形状不合 {badShape}）");
+                         + $"新版本 {released}·没发过 {noReleases}·ETag 省发 {etagHits}·"
+                         + $"不认领 {unavailable}·形状不合 {badShape}）");
 
             // 整轮收尾、账已落，才把「看见了哪些新 release」交出去（订阅方念通知）；
             // 半轮收编路径不发（catch 里没有这行）：活动流那一行已落库是正账，通知是易失的锦上添花。
