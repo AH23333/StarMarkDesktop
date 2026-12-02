@@ -37,4 +37,19 @@ public partial class SettingsPageViewModel
         if (tagger is null) return;              // 设计期/异常态：开关照存，补跑跳过（下一轮同步会跑）
         _ = Task.Run(async () => await tagger.RunAsync(System.Threading.CancellationToken.None));
     }
+
+    /// <summary>
+    /// AI 语义分类腿开关（片356·P-311 第四刀·<b>默认关</b>）：本地启发式腿跑完后还零标签的 star，
+    /// 同步后由 AI 兜底分类，建议进设置页 AI 栏的待应用预览等用户点头——AI 花钱，
+    /// 口径与上面那颗零成本本地腿（缺省开）刻意相反。
+    /// <para>打开<b>不补跑</b>（与本地腿的当场补跑刻意相反）：那一发要花钱，打开只表态，
+    /// 下一轮同步后自然生效——静默烧 token 的补跑配不上「用户没看着」这四个字。</para>
+    /// </summary>
+    [ObservableProperty] private bool _autoTagAiEnabled = false;
+
+    partial void OnAutoTagAiEnabledChanged(bool value)
+    {
+        if (_suppressAutoTagApply) return;       // 回灌不是表态（与本地腿同一把抑制闸）
+        _settings.SaveAiStarClassifyEnabled(value);
+    }
 }

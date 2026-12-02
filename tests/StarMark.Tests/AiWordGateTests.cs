@@ -125,6 +125,8 @@ public sealed class AiWordGateTests : IDisposable
         "settings.ai.service.budgetTripped",
         "settings.ai.service.budgetBlocked",
         "settings.ai.service.channelBlocked",
+        // 片356·P-311 第四刀：整理重入闸撞上时那句（手动整理 × star 自动 AI 分类腿并发，后来者原路返回）。
+        "settings.ai.service.organiseBusy",
     };
 
     /// <summary>那五档里"这一格的话"⛔ 再由宿主或标记贴第二遍。</summary>
@@ -156,12 +158,13 @@ public sealed class AiWordGateTests : IDisposable
 
     /// <summary>①颗数：名单长度当场对平（这颗数的是<b>我自己抄进本档的那一串</b>，加一颗不登记就红）。
     /// 72（片234 后）→ 77：P-90「整批撤销」补入五颗（确认框三颗＋两句读数）。
-    /// 77 → 78：P-298 丙补入 <c>result.truncated</c>——Ok 但被输出帽切过的批也要上状态行。</summary>
+    /// 77 → 78：P-298 丙补入 <c>result.truncated</c>——Ok 但被输出帽切过的批也要上状态行。
+    /// 78 → 79：片356·P-311 第四刀补入 <c>organiseBusy</c>——重入闸撞上时后来者念的那句。</summary>
     [Fact]
     public void TheRosterHasExactlyTheKeysThisBatchHandedIn()
     {
-        Assert.Equal(78, Keys.Length);
-        Assert.Equal(78, Keys.Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(79, Keys.Length);
+        Assert.Equal(79, Keys.Distinct(StringComparer.Ordinal).Count());
     }
 
     /// <summary>②双向对账：每颗在表里恰好一行、在五档里恰好被点名一次、在标记里一次都没有。</summary>

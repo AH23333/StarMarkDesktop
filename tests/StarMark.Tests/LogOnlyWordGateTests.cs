@@ -66,7 +66,7 @@ public sealed class LogOnlyWordGateTests
         ("只进日志（拼接的续行）", new Regex(@"(StarLog|Debug|Trace)\.\w+\("), 4),
         ("启动刻度（StartupProfile）", new Regex(@"StartupProfile\.(Mark|Measure)\s*\("), 15),
         ("异常句（throw）", new Regex(@"throw new \w*Exception"), 2),
-        ("设置回读兜底（Safe 的 what）", new Regex(@"\bSafe\s*\("), 40),
+        ("设置回读兜底（Safe 的 what）", new Regex(@"\bSafe\s*\("), 41),
         ("组件写兜底（GuardAsync 的 what）", new Regex(@"\bGuardAsync\s*\("), 8),
         ("拖放格式串厂（DropFormats）", new Regex(@"\b\w+\.Add\(|return \w+\.Count"), 5),
         ("贴图窗设备名（DeviceName）", new Regex(@"^\s*DeviceName\s*="), 1),
@@ -128,7 +128,7 @@ public sealed class LogOnlyWordGateTests
     public void TheWordsLeftInTheTwelveHostsAreOnlyEverTakenByNamedNonScreenConsumers()
     {
         var rows = WordsOfHosts();
-        Assert.Equal(75, rows.Count);   // ✅WI-71 那把尺的 69（70 行汉字−1 行只含全角符号）＋WI-81 那颗主题色的 Safe 兜底标签＋片20 那颗画板的 Safe 兜底标签＋片273 那颗画板主题的 Safe 兜底标签＋片280 那颗更新说明卡开关的 Safe 回读兜底标签＋片284 那颗待办附件移除的 GuardAsync what（移除待办附件失败）＋片301 那颗自动标签开关的 Safe 回读兜底（自动标签）
+        Assert.Equal(76, rows.Count);   // ✅WI-71 那把尺的 69（70 行汉字−1 行只含全角符号）＋WI-81 那颗主题色的 Safe 兜底标签＋片20 那颗画板的 Safe 兜底标签＋片273 那颗画板主题的 Safe 兜底标签＋片280 那颗更新说明卡开关的 Safe 回读兜底标签＋片284 那颗待办附件移除的 GuardAsync what（移除待办附件失败）＋片301 那颗自动标签开关的 Safe 回读兜底（自动标签）＋片356 那颗星标 AI 分类开关的 Safe 回读兜底（Star AI 分类）
 
         var counted = Roster.ToDictionary(r => r.Name, _ => 0);
         var homeless = new List<string>();

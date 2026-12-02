@@ -1049,12 +1049,22 @@
                         <!-- GitHub Star 自动标签（片301·P-311 第二刀）：④自动标签的总开关。
                              引擎纯本地启发式（主语言＋官方 topics，零 API）随同步/启动自跑（片300 第一刀），
                              只动「一个标签都没有」的 star；墓碑（v9）拦「删过自动标又被清空」的打回。
-                             打开当场补跑一发（ViewModel）；关掉只停触发——已打上的标签是数据不是开关状态。 -->
+                             打开当场补跑一发（ViewModel）；关掉只停触发——已打上的标签是数据不是开关状态。
+                             片356·第四刀：同卡第二行＝AI 语义分类腿（默认关·AI 花钱）——本地腿收不完的
+                             零标签 star 同步后由 AI 兜底，建议进 AI 栏待应用预览等用户点头；
+                             打开不补跑（那一发要花钱），下一轮同步后自然生效。 -->
                         <Border Style="{StaticResource Card}">
                             <StackPanel Spacing="8">
                                 <TextBlock i18n:LocText.Key="settings.extend.autoTagTitle" Style="{StaticResource SettingTitle}"/>
                                 <ToggleSwitch i18n:LocText.OnContentKey="toggle.on" i18n:LocText.OffContentKey="toggle.off" MinWidth="0"
                                               IsOn="{x:Bind ViewModel.AutoTagEnabled, Mode=TwoWay}"/>
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <TextBlock Grid.Column="0" i18n:LocText.Key="settings.extend.autoTagAiTitle"
+                                               Style="{StaticResource SettingRowText}" TextWrapping="Wrap"
+                                               VerticalAlignment="Center"/>
+                                    <ToggleSwitch Grid.Column="1" i18n:LocText.OnContentKey="toggle.on" i18n:LocText.OffContentKey="toggle.off" MinWidth="0"
+                                                  IsOn="{x:Bind ViewModel.AutoTagAiEnabled, Mode=TwoWay}"/>
+                                </Grid>
                             </StackPanel>
                         </Border>
 

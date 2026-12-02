@@ -59,10 +59,19 @@ public sealed class AiClassifyService
     // 类型范围下沉 Core（ClassifyRules.InScope）——测试覆盖得到、批量与即时两处永远读同一份。
     private static readonly ItemType[] InScope = ClassifyRules.InScope;
 
+    /// <summary>star 自动 AI 分类腿的候选范围（片356·P-311 第四刀）：只挑 GitHubStar——
+    /// SQL 下推，库里其他类型的零标签条目不占这发后台腿的候选额度。</summary>
+    private static readonly ItemType[] StarsOnly = { ItemType.GitHubStar };
+
     private readonly IItemRepository _repo;
     private readonly SettingsStore _store;
     private readonly StarMark.Integrations.Ai.AiGateway _gateway;
     private readonly IAiUsageRepository? _usage;
+
+    /// <summary>整理重入闸（片356）：0＝没人跑，1＝有一轮在跑。<see cref="OrganiseAsync"/> 入口
+    /// <c>Interlocked</c> 占位，任何出路上放回——「待应用方案」存档是整档写的，两轮并发＝后写的
+    /// 把先写的整档盖掉，用户花掉的 token 悄悄消失。</summary>
+    private int _organising;
 
     public AiClassifyService(IItemRepository repo, SettingsStore store, StarMark.Integrations.Ai.AiGateway gateway,
         IAiUsageRepository? usage = null)
@@ -80,10 +89,11 @@ public sealed class AiClassifyService
     /// 库里最近两千条都打了标签时，早期真正待整理的一条都进不来，
     /// 而界面会老老实实报告"没有待整理的条目"——<b>少报比报错难发现得多</b>。</para>
     /// </summary>
-    public async Task<IReadOnlyList<ClassifyItem>> LoadCandidatesAsync(int limit, CancellationToken ct)
+    public async Task<IReadOnlyList<ClassifyItem>> LoadCandidatesAsync(int limit, CancellationToken ct,
+        ItemType[]? scope = null)
     {
         var wanted = Math.Clamp(limit, 1, MaxCandidates);
-        var rows = await _repo.GetUntaggedAsync(InScope, wanted, ct);
+        var rows = await _repo.GetUntaggedAsync(scope ?? InScope, wanted, ct);
         return rows
             .Select(item => new ClassifyItem(item.Id, item.Title,
                 string.IsNullOrWhiteSpace(item.Subtitle) ? null : item.Subtitle,
@@ -150,9 +160,35 @@ public sealed class AiClassifyService
     /// <para>每批边界把"目前为止的方案"落一次盘——用户中途关窗口、进程被杀，
     /// 已经整理出来的部分都还在，回来还能看见「继续应用上次的整理结果」。</para>
     /// <para><b>入口先过预算闸</b>（§20.2）：熔断亮着就不发一个包，原因原样带在 FirstError 里。</para>
+    /// <para>片356·P-311 第四刀：①<b>同一时刻只许一轮在跑</b>（重入闸）——手动整理与 star 自动
+    /// AI 分类腿并发时会各自拿旧种子写「待应用方案」存档，后写的把先写的整档盖掉＝用户花掉的
+    /// token 悄悄消失；撞上时后来者拿「还没结束」那句原路返回，下轮再收。②可选
+    /// <paramref name="scope"/>（只在给定类型里挑候选，SQL 下推）与
+    /// <paramref name="skipItemsWithPendingProposals"/>（已进「待应用方案」的条目不再问——
+    /// 那批 token 已经花过，方案还躺在预览里，再问一遍就是同一份建议烧两遍钱）。</para>
     /// </summary>
     public async Task<OrganiseOutcome> OrganiseAsync(
-        int limit, Action<LocMessage> onStatus, Action<int, int> onProgress, CancellationToken ct)
+        int limit, Action<LocMessage> onStatus, Action<int, int> onProgress, CancellationToken ct,
+        ItemType[]? scope = null, bool skipItemsWithPendingProposals = false)
+    {
+        // 重入闸：占住才许跑。手动入口的连点由页面自己的忙碌位拦着，这道闸拦的是「后台腿 × 手动」
+        // 与「后台腿 × 后台腿」——存档是整档写的，两轮并发＝后写的盖掉先写的。
+        if (Interlocked.CompareExchange(ref _organising, 1, 0) != 0)
+            return new OrganiseOutcome(ClassifyPlan.Empty, 0, 0, 0, 0, 0, 0, 0, 0,
+                LocMessage.Of("settings.ai.service.organiseBusy"));
+        try
+        {
+            return await OrganiseCoreAsync(limit, onStatus, onProgress, ct, scope, skipItemsWithPendingProposals);
+        }
+        finally
+        {
+            Volatile.Write(ref _organising, 0);   // 任何一条出路上都要放开（含异常）——闸锁死比没闸更糟
+        }
+    }
+
+    private async Task<OrganiseOutcome> OrganiseCoreAsync(
+        int limit, Action<LocMessage> onStatus, Action<int, int> onProgress, CancellationToken ct,
+        ItemType[]? scope, bool skipItemsWithPendingProposals)
     {
         var budget = await BudgetVerdictAsync(ct);
         if (!budget.AllowsCall)
@@ -168,7 +204,15 @@ public sealed class AiClassifyService
                 LocMessage.Of("settings.ai.service.channelBlocked", bad));
 
         onStatus(LocMessage.Of("settings.ai.service.loadingCandidates"));
-        var candidates = await LoadCandidatesAsync(limit, ct);
+        var candidates = await LoadCandidatesAsync(limit, ct, scope);
+        // 已进「待应用方案」的条目不重烧（片356）：方案还在预览里等用户点头，
+        // 再问一遍＝同一份建议花两遍钱——auto 腿开着时每一轮同步都会路过这里，没有这道收口
+        // 上一轮没应用的方案会被原样再买一次单。
+        if (skipItemsWithPendingProposals && candidates.Count > 0)
+        {
+            var askedAlready = LoadPending().Proposals.Select(proposal => proposal.Id).ToHashSet();
+            candidates = candidates.Where(item => !askedAlready.Contains(item.Id)).ToList();
+        }
         if (candidates.Count == 0)
             return new OrganiseOutcome(ClassifyPlan.Empty, 0, 0, 0, 0, 0, 0, 0, 0,
                 LocMessage.Of("settings.ai.service.nothingToOrganise"));
@@ -260,6 +304,26 @@ public sealed class AiClassifyService
                 : null),
             report.FirstFailure,
             report.TruncatedBatches);
+    }
+
+    /// <summary>
+    /// GitHub Star 自动打标的 AI 升级腿（片356·P-311 第四刀）：本地启发式腿跑完后<b>还零标签</b>的 star
+    /// 交给 AI 语义分类兜底（语言／topics 判不出的那批——AI 能读标题与描述）。<b>复用批量整理同一条
+    /// 管线</b>：预算闸→候选→O2 规则→跑→进「待应用方案」，<b>照旧不写库</b>——建议等用户在设置页
+    /// AI 栏的预览里点头才应用。用量记 <c>feature="classify"</c>（同一管线同一本账）。
+    /// <para>收口三件：只挑 star（<see cref="StarsOnly"/> SQL 下推）＋跳过已进方案的条目（不重烧）
+    /// ＋默认 <see cref="DefaultCandidates"/> 条（后台腿不与手动整理抢大批量）。回调全静默——
+    /// 后台腿没有状态行可写，结果只有日志；手动整理正在跑时这一发撞上 <see cref="OrganiseAsync"/>
+    /// 的重入闸，回「还没结束」，下一轮同步再收。</para>
+    /// </summary>
+    public async Task<OrganiseOutcome> AutoClassifyStarsAsync(CancellationToken ct)
+    {
+        var outcome = await OrganiseAsync(DefaultCandidates, _ => { }, (_, _) => { }, ct,
+            StarsOnly, skipItemsWithPendingProposals: true);
+        StarLog.Info(outcome.Plan.IsEmpty
+            ? $"[Star AI 分类腿] 这轮没有新建议进预览（{outcome.FirstError?.Render() ?? "没有零标签 star 或候选都已有方案"}）"
+            : $"[Star AI 分类腿] {outcome.Plan.ItemCount} 条 star 的分类建议已进待应用预览");
+        return outcome;
     }
 
     /// <summary>把一批的结果并进"目前为止"。<b>同一条目再出现时以新的那份为准而不是合并标签</b>：

@@ -256,6 +256,21 @@ public sealed partial class SettingsStore
         Save(d);
     }
 
+    /// <summary>
+    /// star 自动打标的 AI 语义分类腿开关（片356·P-311 第四刀）。<b>默认关</b>（<c>== true</c>，
+    /// 读法同 <see cref="LoadAiInstantEnabled"/>、与 <see cref="LoadAutoTagEnabled"/> 刻意相反）：
+    /// 本地腿（零成本）缺省开是"零成本的后台收纳"，这颗一发就是 token——AI 花钱的事
+    /// 不替用户默认打开，两颗的默认值各随各的"开关出现之前"的行为。
+    /// </summary>
+    public bool LoadAiStarClassifyEnabled() => Load()?.AiStarClassify == true;
+
+    public void SaveAiStarClassifyEnabled(bool enabled)
+    {
+        var d = Load() ?? new SettingsData();
+        d.AiStarClassify = enabled;
+        Save(d);
+    }
+
     /// <summary>方案的落盘形状。<b>不直接序列化 <see cref="ClassifyPlan"/> 本身</b>：那会让记录类型的
     /// 内部结构变成存档格式，将来给方案加一个字段就会读到旧档里的 null 集合。</summary>
     private sealed class AiPlanRow

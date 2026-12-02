@@ -455,22 +455,35 @@ public partial class App : Application
             });
 
             // 3.2e GitHub Star 自动打标（片300·P-311 第一刀：④自动标签的本地启发式半刀；
-            // 片301·P-311 第二刀：设置开关）。触发口径与巡检器完全同构：①同步完成后——extra_json
-            // 刚被那轮 UpsertOne 刷过，语言/topics 最鲜；②启动延迟一发——覆盖上一版二进制留下的
-            // 零标签存量。只动「一个标签都没有」的条目（GetUntaggedAsync 的 SQL 下推），打过的/
-            // 用户整理过的永远不碰；墓碑（auto_tag_tombstones，v9）拦「删过自动标又被清空」的打回；
-            // 内部重入＝跳过闸，幂等可重放。开关（SettingsStore·缺省＝开）在挂线这一拍读——
-            // 引擎自身不掺设置，关掉就是两处触发都不发。async void 形订阅同上：RunAsync 除入口
-            // 取消外不抛（内部收编一切）。
+            // 片301·P-311 第二刀：设置开关；片356·第四刀：AI 语义分类升级腿）。触发口径与巡检器
+            // 完全同构：①同步完成后——extra_json 刚被那轮 UpsertOne 刷过，语言/topics 最鲜；
+            // ②启动延迟一发——覆盖上一版二进制留下的零标签存量。本地腿只动「一个标签都没有」的
+            // 条目（GetUntaggedAsync 的 SQL 下推），打过的/用户整理过的永远不碰；墓碑
+            // （auto_tag_tombstones，v9）拦「删过自动标又被清空」的打回；内部重入＝跳过闸，
+            // 幂等可重放。两颗开关（SettingsStore）都在挂线这一拍读——引擎自身不掺设置，
+            // 关掉就是两处触发都不发。async void 形订阅同上：RunAsync 除入口取消外不抛
+            // （内部收编一切）。
+            // 片356·AI 腿：本地腿跑完后<b>还零标签</b>的 star 交给 AiClassifyService 分类兜底——
+            // 顺序刻意「先本地后 AI」（本地零成本能判的先判完，AI 只收剩下的＝省 token）；
+            // 建议进待应用预览等用户点头，不写库；开关默认关（AI 花钱），与本地腿（缺省开）分颗。
             var starAutoTagger = Services.GetRequiredService<StarMark.Core.Sync.StarAutoTagger>();
             var autoTagSettings = Services.GetRequiredService<StarMark.UI.Helpers.SettingsStore>();
+            var aiStarClassifier = Services.GetRequiredService<StarMark.UI.Services.AiClassifyService>();
             Services.GetRequiredService<StarMark.Core.Sync.SyncCoordinator>().SyncCompleted
-                += async _ => { if (autoTagSettings.LoadAutoTagEnabled()) await starAutoTagger.RunAsync(CancellationToken.None); };
+                += async _ =>
+                {
+                    if (!autoTagSettings.LoadAutoTagEnabled()) return;
+                    await starAutoTagger.RunAsync(CancellationToken.None);
+                    if (autoTagSettings.LoadAiStarClassifyEnabled())
+                        await aiStarClassifier.AutoClassifyStarsAsync(CancellationToken.None);
+                };
             _ = Task.Run(async () =>
             {
                 await Task.Delay(TimeSpan.FromSeconds(30)).ConfigureAwait(false);
-                if (autoTagSettings.LoadAutoTagEnabled())
-                    await starAutoTagger.RunAsync(CancellationToken.None).ConfigureAwait(false);
+                if (!autoTagSettings.LoadAutoTagEnabled()) return;
+                await starAutoTagger.RunAsync(CancellationToken.None).ConfigureAwait(false);
+                if (autoTagSettings.LoadAiStarClassifyEnabled())
+                    await aiStarClassifier.AutoClassifyStarsAsync(CancellationToken.None).ConfigureAwait(false);
             });
 
             // 3.2f GitHub Star release 观察（片304·P-313 第一刀：③变化提醒·引擎刀；片305 第二刀：

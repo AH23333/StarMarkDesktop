@@ -254,6 +254,14 @@ public sealed partial class SettingsStore : IPerformanceSettingsSource
         public bool? AutoTagEnabled { get; set; }
 
         /// <summary>
+        /// star 自动打标的 <b>AI 语义分类腿</b>开关（片356·P-311 第四刀）。<b>默认关</b>：这颗背后是
+        /// 真金白银的 token——本地启发式腿（<see cref="AutoTagEnabled"/>·零成本·缺省开）收不完的
+        /// 零标签 star 才轮到它兜底，建议照旧进待应用预览等用户点头。口径同
+        /// <see cref="AiInstantClassify"/>（AI 花钱的事不替用户默认打开）。
+        /// </summary>
+        public bool? AiStarClassify { get; set; }
+
+        /// <summary>
         /// 护眼 / 休息提醒总开关（<b>默认关</b>）：默认开等于在谁都没要求的时候往屏幕上盖一层遮罩，
         /// 那是"程序替用户决定什么时候该休息"。关时连节拍定时器都不建（不占表、不探前台窗口）。
         /// </summary>

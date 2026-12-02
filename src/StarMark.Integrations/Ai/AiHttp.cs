@@ -39,6 +39,16 @@ internal static class AiHttp
     /// <summary>响应体上限。批量分类一批 50 条的正常答复在几十 KB 量级，超过这个数就是答疯了或有人在灌。</summary>
     public const long MaxReplyBytes = 4L * 1024 * 1024;
 
+    /// <summary>出门必带的默认 User-Agent（片356·P-311 第四刀）。.NET <see cref="HttpClient"/> 默认
+    /// <b>不带 UA</b>，而 Cloudflare 前置的 OpenAI 兼容端点（Bailu 这类）把无名客户端 403/1010 拦在门外
+    /// ——应用侧一切配置正确，到得了网关、进不了模型，界面上只看得见一句 403。<b>两半都是真的</b>：
+    /// 浏览器形那半过墙（对 Bailu 实测：裸 urllib 403、带这半 200），<c>StarMarkDesktop</c> 那半
+    /// 表明身份——服务方看日志时认得出这是桌面应用而不是伪装的浏览器。
+    /// <para>调用方已在头里给了 UA 时<b>不覆盖</b>：这颗默认只兜「没有」的那一途。</para></summary>
+    public const string DefaultUserAgent =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+        + "Chrome/131.0.0.0 Safari/537.36 StarMarkDesktop/1.0";
+
     /// <summary>把"这一发答了什么"翻成给用户看的那句明细。<b>只这一处</b>：两家的四发出口都走它，
     /// ⛔ 在每一发那里各写一遍"先试它的错误字段、读不出来就交原文"（同一件事两处实现迟早分岔）。
     /// <para>原文（响应体、异常正文）是<b>机器事实</b> ⇒ 走 <c>common.rawValue</c> 那道数据门；
@@ -62,6 +72,7 @@ internal static class AiHttp
             Content = new StringContent(json, Encoding.UTF8, "application/json"),
         };
         Apply(request, headers);
+        EnsureUserAgent(request);
         return await SendAsync(http, request, linked.Token, ct);
     }
 
@@ -71,6 +82,7 @@ internal static class AiHttp
         using var linked = Link(timeoutSeconds, ct);
         using var request = new HttpRequestMessage(HttpMethod.Get, url);
         Apply(request, headers);
+        EnsureUserAgent(request);
         return await SendAsync(http, request, linked.Token, ct);
     }
 
@@ -86,6 +98,14 @@ internal static class AiHttp
         if (headers is null) return;
         foreach (var (name, value) in headers)
             request.Headers.TryAddWithoutValidation(name, value);     // Key 里出现怪字符时宁可缺头也不要抛在界面上
+    }
+
+    /// <summary>兜上默认 UA（片356）：只在请求上<b>还没有</b> UA 时才补——调用方（或 headers 字典）
+    /// 已给的那份是他们的表态，默认不覆盖表态。</summary>
+    private static void EnsureUserAgent(HttpRequestMessage request)
+    {
+        if (request.Headers.UserAgent.Any()) return;
+        request.Headers.TryAddWithoutValidation("User-Agent", DefaultUserAgent);
     }
 
     private static async Task<AiTransport> SendAsync(

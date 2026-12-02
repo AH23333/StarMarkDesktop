@@ -91,9 +91,10 @@ public sealed class AiSettingsWiringGateTests
     {
         // 破了会怎样：格子能填、能存、能显示，而发请求时仍用出厂 180 秒——"改了没反应"最难自查的一种。
         // 两条路（批量整理 / 收藏即时分类）都是"一批"，所以两处都要传；只钉一处会漏掉另一条。
+        // 片356：整理本体改名 OrganiseCoreAsync（OrganiseAsync 变成重入闸外壳），钉跟着体走。
         var service = ReadRepoFile(Service);
         const string call = "timeoutSeconds: _store.LoadAiBatchTimeout().Seconds";
-        Assert.Contains(call, MethodBody(service, "public async Task<OrganiseOutcome> OrganiseAsync"));
+        Assert.Contains(call, MethodBody(service, "private async Task<OrganiseOutcome> OrganiseCoreAsync"));
         Assert.Contains(call, MethodBody(service, "public async Task TryInstantClassifyAsync"));
     }
 
@@ -143,8 +144,9 @@ public sealed class AiSettingsWiringGateTests
     {
         // 破了会怎样：预估漏了去重这一步＝弹窗报的是去重前的批数与 token，"弹窗说 15K 实际花 40K"
         // 换一件马甲回来（§20.3 那课）；执行漏了＝状态行的"分 N 批"与实际发出的批各说各话。
+        // 片356：整理本体改名 OrganiseCoreAsync（OrganiseAsync 变成重入闸外壳），钉跟着体走。
         var service = ReadRepoFile(Service);
-        var organise = MethodBody(service, "public async Task<OrganiseOutcome> OrganiseAsync");
+        var organise = MethodBody(service, "private async Task<OrganiseOutcome> OrganiseCoreAsync");
         Assert.Contains("ClassifyPrompt.DistinctByLine(", organise);
         // 扇出必须在写库（Merge）之前、且两个落点都在——批次检查点也扇出，中途被杀回来孪生条目才不丢标签。
         Assert.Equal(2, CountOccurrences(organise, "ClassifyPrompt.FanOut("));

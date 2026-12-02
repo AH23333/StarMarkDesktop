@@ -723,6 +723,11 @@ public static class UiStrings
         // 整族 700 字预算不为新增留余量；「手动不碰／删过不回」两问各有出处——
         // 前者是引擎只动零标签条目的既定口径，后者在墓碑表（StarAutoTagUiGateTests 钉着不许长回说明行）。
         new Entry("settings.extend.autoTagTitle", "GitHub Star 自动标签", "GitHub Star auto tags", "GitHub Star 自動タグ"),
+        // 片356·P-311 第四刀：同卡第二行＝AI 语义分类腿的行名（开关上方的说明行，不是 Note 族——
+        // 不占说明预算，但同样只许说控件自己显示不出来的事：这颗会花 token、建议先过预览确认）。
+        new Entry("settings.extend.autoTagAiTitle", "AI 语义分类（花 token，建议先进 AI 栏预览确认）",
+            "AI semantic tagging (costs tokens; proposals wait in the AI tab preview first)",
+            "AI セマンティック分類（token 消費・提案は先に AI タブのプレビューへ）"),
         // 跨源规则引擎那一卡（⑭·片329·P-320 第一刀：引擎半刀——十强收官位）：引擎随同步/启动自跑
         // （App.xaml.cs 3.2g），这一卡只有用户拍板的「手动全量」那条腿。首版动作集两枚
         // （add_tag / add_todo）；规则编辑器（RuleEditorView）＝下一刀——现在规则只能手改库。
@@ -1156,6 +1161,12 @@ public static class UiStrings
         new Entry("settings.ai.service.channelBlocked",
             "AI 通道还不能用：{0}",
             "The AI channel isn't usable yet: {0}", "AI チャネルがまだ使えません：{0}"),
+        // 片356·P-311 第四刀：整理重入闸撞上时的话（手动整理 × star 自动 AI 分类腿并发，
+        // 后来者原路返回）。只在 Service 用一次（AiWordGateTests 名册内），⛔ 进 XAML。
+        new Entry("settings.ai.service.organiseBusy",
+            "上一轮整理还没结束，稍候再试",
+            "The previous organise run hasn't finished yet; try again in a moment",
+            "前回の整理がまだ終わっていません。少し待ってから再試行してください"),
 
         // ===== AI 那一栏：从 Abstractions／Integrations 长出来的句子（批次 WI-67 片7）=====
         new Entry("ai.problem.notEnabled", "AI 功能没有开启", "The AI feature is turned off", "AI 機能がオフになっています"),

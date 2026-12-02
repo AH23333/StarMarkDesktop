@@ -1986,6 +1986,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 两档（AutoTagKeywords 新档/StarAutoTagger）＋tests 一档（StarAutoTaggerTests）＋docs/待决策事项.md（P-311 第三刀段＋余下/状态行改写）＋两账本节。
 - 下一刀候选：P-311 GLM 升级刀（额度恢复后）→十强后分层。
 
+## 二百三十九、片356：P-311 AI 语义分类升级刀——Bailu 通道接上（GLM 弃用・额度无限用户拍板）：AiHttp 补复合 User-Agent（Chrome 串＋StarMarkDesktop/1.0・EnsureUserAgent 只补不覆盖——裸 UA 被 Cloudflare 403/1010 拦）＋重入闸进 OrganiseAsync 入口＋OrganiseAsync 拆壳（scope/skipItemsWithPendingProposals・本体改名 OrganiseCoreAsync）＋新 AutoClassifyStarsAsync（StarsOnly・静默回调）＋开关 AiStarClassify 默认关落 Extend 卡第二行（打开不补跑）＋双触发先本地后 AI（await 串行省 token）（全量 7843→7850）
+- 通道：Bailu（base bailucode.com/openapi/v1・OpenAI 兼容）——bailu-2.6 唯一验过的分类模型（响应 45-80s・ClassifyRunner DefaultTimeoutSeconds=180 够用）；2.7-free 今日失效・2.7/2.8 网关 503・auto 烧尽；GLM 仍尽（429 code 1113）弃用不再等。app 侧配置＝AI 栏 OpenAiCompatible 形＋base＋model bailu-2.6＋key。
+- 接线：AiHttp.DefaultUserAgent＋EnsureUserAgent 挂 PostAsync/GetAsync（调用方已给 UA 不覆盖）；AiClassifyService 重入闸（Interlocked.CompareExchange・撞上回 settings.ai.service.organiseBusy 句）＋OrganiseAsync 外壳（scope＝ItemType[]?・skipItemsWithPendingProposals＝LoadPending().Proposals ids 过滤已进预览的条目不重烧）＋StarsOnly＋AutoClassifyStarsAsync（StarLog.Info）；SettingsStore AiStarClassify 属性＋Load/SaveAiStarClassifyEnabled（== true 默认关・同 AiInstantClassify 口径）；VM _autoTagAiEnabled（x:Bind TwoWay・OnChanged 只存档 ⛔ 补跑・共用 suppress 闸・装载 Safe 回读「Star AI 分类」）；App.xaml.cs 3.2e 双触发先本地腿后 AI 腿（await 串行＝AI 只收本地判剩下的）。
+- 测试须知：UA 断言必须抓线上原始字节（raw TCP 桩——.NET 把已知 UA 头分段存、Headers 集合拼回会看到逗号；Cloudflare 看到什么才作数）；AiSettingsWiringGateTests 两钉已改指 OrganiseCoreAsync（片356 拆壳・钉跟体走）；LogOnlyWord 名册 76（Safe 档 41）——宿主档新加 Safe 回读兜底要补史；「打开不补跑」是刻意与本地腿相反（AI 花钱・静默烧 token 配不上用户没看着）。
+- 验证：build 0 警告 0 错误；定向 191/191（首轮 189/191＝UA 测试抓法错重写即平）；全量 7850/7850（p356-full.trx・新基线＝7843＋7・首轮 1 红＝LogOnlyWord 总数钉补史调尺即平）；docgates 34/34；census 只 A 0 只 B 0（A=18 B=18）；count 322/322・316 结/6 开 VERDICT OK。
+- 档：src 九档（AiHttp/AiClassifyService/SettingsStore/SettingsStore.Ai/SettingsPageViewModel.AutoTag/SettingsPageViewModel/SettingsPage.xaml/UiStrings/App.xaml.cs）＋tests 六档（AiHttpUserAgentTests 新档/StarAutoTagUiGateTests/AiLayerGateTests/AiWordGateTests/AiSettingsWiringGateTests/LogOnlyWordGateTests）＋docs/待决策事项.md（P-311 第四刀段＋余下/状态行改写）＋两账本节。
+- 下一刀候选：P-311 打标来源徽标。
+
 
 
 

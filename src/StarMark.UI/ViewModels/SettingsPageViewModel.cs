@@ -400,8 +400,10 @@ public partial class SettingsPageViewModel : ObservableObject
         _ = RefreshStarHygieneAsync();
 
         // 自动标签开关（片301·P-311 第二刀）：只回灌，副作用（写盘＋打开补跑）在回灌期间抑制。
+        // 片356·第四刀：同卡第二颗＝AI 语义分类腿（默认关·AI 花钱·打开不补跑），同一把抑制闸。
         _suppressAutoTagApply = true;
         AutoTagEnabled = Safe(_settings.LoadAutoTagEnabled, true, "自动标签");
+        AutoTagAiEnabled = Safe(_settings.LoadAiStarClassifyEnabled, false, "Star AI 分类");
         _suppressAutoTagApply = false;
 
         // 剪贴板历史：进页面只回灌状态，<b>不因为"显示"而去建监听窗口</b>；
