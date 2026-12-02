@@ -16,6 +16,8 @@ namespace StarMark.Tests;
 /// <see cref="StarAutoTagger.TagsOf"/> 判据矩阵（纯函数）、<see cref="StarAutoTagger.RunAsync"/> 的
 /// 零标签作用域/幂等重放，与 <see cref="ItemRepository.ApplyAutoTagsAsync"/> 的无活动口径
 /// （#51：后台引擎不记活动事件——对照 <see cref="IItemRepository.TagItemsAsync"/> 同批写活动）。
+/// 片355·第三刀：description 关键词启发式（<see cref="AutoTagKeywords"/> 判据词表）的
+/// 判据矩阵与行上 description 列全链。
 /// </summary>
 public sealed class StarAutoTaggerTests : System.IDisposable
 {
@@ -78,6 +80,65 @@ public sealed class StarAutoTaggerTests : System.IDisposable
     }
 
     // ============================================================
+    // 第三刀（片355·P-311）：description 关键词启发式
+    // ============================================================
+
+    [Fact]
+    public void TagsOf_DescriptionKeywords_AppendedAfterMetaSignals()
+    {
+        // 词表词追加在 meta 两路之后：语言、topics、description 各判各的
+        var meta = new GitHubStarMeta { Language = "Rust", Topics = new() { "gpu" } };
+        var tags = StarAutoTagger.TagsOf(meta, "A GPU-accelerated terminal playground built with OpenGL");
+        Assert.Equal(new[] { "rust", "gpu", "terminal" }, tags);
+    }
+
+    [Fact]
+    public void TagsOf_DescriptionWordBoundary_PluralNotFolded_ClientNotCli()
+    {
+        // 词边界＋复数不折算：client 不是 cli、databases 不是 database——宁可漏一条，不可错一片
+        var tags = StarAutoTagger.TagsOf(
+            new GitHubStarMeta(), "A graphical client for managing databases");
+        Assert.Empty(tags);
+    }
+
+    [Fact]
+    public void TagsOf_DescriptionCappedAtTwo_InLexiconOrder()
+    {
+        // 封顶 2 颗（MaxDescriptionTags 唯一出处）且按词表置信序取前：terminal 在 cli 前
+        Assert.Equal(2, StarAutoTagger.MaxDescriptionTags);
+        var tags = StarAutoTagger.TagsOf(
+            new GitHubStarMeta(), "A terminal-based cli and database tool for monitoring");
+        Assert.Equal(new[] { "terminal", "cli" }, tags);
+    }
+
+    [Fact]
+    public void TagsOf_DescriptionDuplicatesMetaTags_DedupedNoBackfill()
+    {
+        // topics 已带 terminal：description 里的 terminal 撞名跳过，database 照判；
+        // 额度不因撞名续借（monitoring 不会补位进来）
+        var meta = new GitHubStarMeta { Topics = new() { "terminal" } };
+        var tags = StarAutoTagger.TagsOf(meta, "A terminal emulator and database tool with monitoring");
+        Assert.Equal(new[] { "terminal", "database" }, tags);
+    }
+
+    [Fact]
+    public void TagsOf_DescriptionPhrases_HyphenMatchesSpace()
+    {
+        // 连字符当分隔符：command-line 命中「command line」、两个词组各判一颗
+        var tags = StarAutoTagger.TagsOf(
+            new GitHubStarMeta(), "A command-line tool with static analysis");
+        Assert.Equal(new[] { "cli", "static-analysis" }, tags);
+    }
+
+    [Fact]
+    public void TagsOf_MetaNull_DescriptionStillJudged()
+    {
+        // meta 缺/坏（TryRead null）不压 description：两路独立信号各判各的
+        var tags = StarAutoTagger.TagsOf(null, "A fast vpn and ssh tool");
+        Assert.Equal(new[] { "vpn", "ssh" }, tags);
+    }
+
+    // ============================================================
     // 引擎（RunAsync，真库）
     // ============================================================
 
@@ -127,6 +188,23 @@ public sealed class StarAutoTaggerTests : System.IDisposable
 
         var tags = await _repo.GetTagsForItemAsync(await ItemIdOfAsync("repo-101"), CancellationToken.None);
         Assert.Equal(new[] { "cli", "devtools", "typescript" }, tags.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task RunAsync_DescriptionColumnFeedsTags_NoLanguageNoTopics()
+    {
+        // 第三刀全链：无 language、无 topics 的零标签 star，靠行上 description 列打上词表标签
+        // （terminal 与 emulator 两颗都在词表，正好钉死「词表序封顶 2」在真库里的形状）；
+        // 引擎从 item.Description 现读（不在 extra_json），无活动口径照旧
+        var row = StarRow(1001);
+        row.Description = "A fast and simple terminal emulator";
+        await _repo.UpsertAsync(new[] { row }, CancellationToken.None);
+
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));
+
+        var tags = await _repo.GetTagsForItemAsync(await ItemIdOfAsync("repo-1001"), CancellationToken.None);
+        Assert.Equal(new[] { "emulator", "terminal" }, tags.Order(StringComparer.Ordinal));
+        Assert.Equal(0, ActivityCount());
     }
 
     [Fact]

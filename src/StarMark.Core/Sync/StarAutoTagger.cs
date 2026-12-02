@@ -10,14 +10,17 @@ namespace StarMark.Core.Sync;
 
 /// <summary>
 /// GitHub Star 自动打标器（片300·P-311 第一刀：④自动标签的本地启发式半刀；
-/// 片301·P-311 第二刀：墓碑＋设置开关）。
+/// 片301·P-311 第二刀：墓碑＋设置开关；片355·P-311 第三刀：description 关键词启发式）。
 /// P-308 十强开发序④的引擎刀：<b>只动零标签条目</b>（设置开关在 UI 层挂线处读，
-/// 引擎自身不掺设置）。description 关键词启发式与 GLM 语义分类＝额度恢复后的升级刀，见 P-257。
+/// 引擎自身不掺设置）。GLM 语义分类＝额度恢复后的升级刀（GLM 额度仍尽，见账本 P-311）。
 /// <para>
-/// 打什么：<see cref="TagsOf"/> 纯函数从 <see cref="GitHubStarExtra.TryRead"/> 解出的元信息里
-/// 现读现判——主语言一颗（小写归一）＋官方 topics 前 <see cref="MaxTopicTags"/> 颗。
-/// 全部来自 GitHub 官方元数据（每轮同步被 <c>UpsertOne</c> 刷进 extra_json），<b>零 API、零猜测</b>：
-/// 不等 P-257 的语义分类额度，正是账本「本地启发式先走」的那一刀。标签词始终英文小写（✅P-210）。
+/// 打什么：<see cref="TagsOf"/> 纯函数现读现判三路信号——主语言一颗（小写归一）＋
+/// 官方 topics 前 <see cref="MaxTopicTags"/> 颗＋description 判据词表至多
+/// <see cref="MaxDescriptionTags"/> 颗（片355：<see cref="AutoTagKeywords"/>，词边界、词表序）。
+/// 前两路来自 GitHub 官方元数据（每轮同步被 <c>UpsertOne</c> 刷进 extra_json）；
+/// 第三路来自行上 description 列（同步 upsert 整写保鲜）。三路都<b>零 API、零猜测</b>：
+/// 词表判据、词边界匹配、宁可漏不可错——正是账本「本地启发式先走」的那一刀。
+/// 标签词始终英文小写（✅P-210）。
 /// </para>
 /// <para>
 /// 打谁：<b>只有"一个标签都没有"的条目</b>（<see cref="IItemRepository.GetUntaggedAsync"/> 的
@@ -51,6 +54,11 @@ public sealed class StarAutoTagger
     /// <summary>每个条目最多从官方 topics 里取这么多颗（不含主语言那颗）。
     /// 语言 1＋topics 5 落在「分类的甜点区」：再多对收纳是噪音，对筛选是冗余。</summary>
     public const int MaxTopicTags = 5;
+
+    /// <summary>description 判据词表一路最多贡献这么多颗标签（片355·P-311 第三刀）。
+    /// 语言 1＋topics 5＋description 2：第三路信号置信度最低，颗数也收得最紧。
+    /// 与 <see cref="MaxTopicTags"/> 同族：封顶的是这一路的产出，与其它路在不在无关。</summary>
+    public const int MaxDescriptionTags = 2;
 
     private readonly IItemRepository _repository;
     /// <summary>重入闸：Wait(0) 抢不到＝上一轮还在跑，本轮跳过（幂等重放语义，见类注）。</summary>
@@ -101,7 +109,9 @@ public sealed class StarAutoTagger
             var assignments = new List<ItemTagAssignment>(fresh.Count);
             foreach (var item in fresh)
             {
-                var tags = TagsOf(GitHubStarExtra.TryRead(item));
+                // 第三路（片355）：description 从行上列传——简介正身在 items.description（同步 upsert 整写），
+                // 不在 extra_json 里；meta 缺/坏不压这一路（TryRead null 只代表元数据缺，两路各判各的）。
+                var tags = TagsOf(GitHubStarExtra.TryRead(item), item.Description);
                 if (tags.Count > 0)
                     assignments.Add(new ItemTagAssignment(item.Id, tags));
             }
@@ -118,29 +128,42 @@ public sealed class StarAutoTagger
     }
 
     /// <summary>
-    /// 判据（纯函数・测试直测）：从 Star 元信息里判这个条目该自动打上哪些标签。
+    /// 判据（纯函数・测试直测）：从 Star 元信息与简介里判这个条目该自动打上哪些标签。
     /// <para>主语言一颗，Trim 后小写归一（<c>TypeScript</c>→<c>typescript</c>，✅P-210 标签词
     /// 始终英文小写）；官方 topics 按原顺序取前 <see cref="MaxTopicTags"/> 颗，同样 Trim＋小写；
-    /// 两路撞名（OrdinalIgnoreCase）只留一颗。没有元信息、或判出来是空的，一律回<b>空表</b>——
+    /// description 按 <see cref="AutoTagKeywords"/> 判据词表至多判 <see cref="MaxDescriptionTags"/> 颗
+    /// （片355：词边界匹配、词表序取前；词表词表窄是特性——宁可漏一条，不可错一片）。
+    /// 跨路撞名（OrdinalIgnoreCase）只留一颗、<b>不补位</b>（description 颗数不因前两路撞名而续借）。
+    /// 没有元信息、或判出来是空的，一律回<b>空表</b>——
     /// 空表在 <see cref="RunCoreAsync"/> 里就是不碰这条。</para>
     /// </summary>
-    public static IReadOnlyList<string> TagsOf(GitHubStarMeta? meta)
+    public static IReadOnlyList<string> TagsOf(GitHubStarMeta? meta, string? description = null)
     {
-        if (meta is null) return Array.Empty<string>();
-        var tags = new List<string>(MaxTopicTags + 1);
+        var tags = new List<string>(MaxTopicTags + 1 + MaxDescriptionTags);
 
-        var language = meta.Language?.Trim().ToLowerInvariant();
-        if (!string.IsNullOrEmpty(language)) tags.Add(language);
-
-        int topicsTaken = 0;
-        foreach (var raw in meta.Topics)
+        if (meta is not null)
         {
-            if (topicsTaken >= MaxTopicTags) break;                         // topics 自己封顶 5 颗，与语言在不在无关
-            var topic = raw?.Trim().ToLowerInvariant();
-            if (string.IsNullOrEmpty(topic)) continue;                       // 空白 topic（手改坏档）跳过
-            if (tags.Any(has => string.Equals(has, topic, StringComparison.OrdinalIgnoreCase))) continue;
-            tags.Add(topic);
-            topicsTaken++;
+            var language = meta.Language?.Trim().ToLowerInvariant();
+            if (!string.IsNullOrEmpty(language)) tags.Add(language);
+
+            int topicsTaken = 0;
+            foreach (var raw in meta.Topics)
+            {
+                if (topicsTaken >= MaxTopicTags) break;                         // topics 自己封顶 5 颗，与语言在不在无关
+                var topic = raw?.Trim().ToLowerInvariant();
+                if (string.IsNullOrEmpty(topic)) continue;                       // 空白 topic（手改坏档）跳过
+                if (tags.Any(has => string.Equals(has, topic, StringComparison.OrdinalIgnoreCase))) continue;
+                tags.Add(topic);
+                topicsTaken++;
+            }
+        }
+
+        // 第三路（片355）：description 关键词——meta 缺/坏不压这一路，两路独立信号各判各的；
+        // 与前两路撞名的词表条目跳过不补位（颗数封顶在 Match 里，撞名不腾额度）。
+        foreach (var tag in AutoTagKeywords.Match(description, MaxDescriptionTags))
+        {
+            if (tags.Any(has => string.Equals(has, tag, StringComparison.OrdinalIgnoreCase))) continue;
+            tags.Add(tag);
         }
         return tags;
     }

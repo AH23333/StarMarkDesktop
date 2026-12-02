@@ -1978,6 +1978,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 闸测须知（再动须同步）：BareShorthand 正则收 <c> 包裹的「:N」与「N～M」两副——活档登记段写旧号别用那形状（本批 P-256 追加首写「:100」即撞 36↔35，改散文「里那颗 100 号」即平）；GistBookmark 门签名锚＝public void RunPaletteCommand(string key)；census 新基线 18（片354 19→18・出典在 LivingSourcePointerGateTests 片354 para＋账本 P-256 片354 追加）。
 - 档：src 六档（HotkeyActions.cs/CommandPaletteCommands.cs/SettingsStore.Hotkeys.cs/MainWindow.CommandPalette.cs/App.xaml.cs/SettingsPage.Hotkeys.cs）＋tests 三档（CommandPaletteGateTests.cs/GistBookmarkUiGateTests.cs/LivingSourcePointerGateTests.cs）＋docs/待决策事项.md（P-310 片354 段＋余下/状态行改写＋P-256 片354 追加＋三处删号留锚）＋两账本节。
 - 下一刀候选：P-311 GLM 升级刀→十强后分层。
+## 二百三十八、片355：P-311 description 关键词启发式刀——自动打标第三路信号落地：判据词表 AutoTagKeyword 28 条判 24 颗标签（词表序＝置信度序・复数/时态刻意不折算〔databases≠database〕・词边界 client≠cli・连字符当分隔符〔command-line 与 command line 同命中〕）＋封顶 MaxDescriptionTags 2 颗（语言 1＋topics 5＋description 2・跨路撞名不补位）＋description 从行上列传（简介正身＝items 行 description 列・同步 upsert 保鲜・不进 extra_json）＋meta 缺/坏不压（TryRead null 简介照判）＋作用域/墓碑/开关/无活动全不动（全量 7836→7843）
+- 词表与匹配：AutoTagKeywords（Core.Sync 新档）＝Defaults 28 条唯一出处（同标签双词条：command line＋cli 判 cli・web server＋http server 判 web-server・regex＋regular expression 判 regex・static analysis 与 static site 各判各的；不收：git/docker/kubernetes/browser/api/sdk/framework/game 单词）；Tokenize 非字母数字切词＋小写归一（连字符当分隔符）；Match 词组连续段匹配、命中按词表序取前 maxTags 颗、同标签去重。
+- 接线：StarAutoTagger.MaxDescriptionTags＝2；TagsOf 第二可选参 description 缺省 null（既有调用方零改动）；RunCoreAsync 传 item.Description——GetUntaggedAsync SELECT 已带 description 列零 SQL 改动；GitHubStarMeta 无 Description 字段（extra_json 不带简介）＝行上列与 extra_json 两路独立信号各判各的。
+- 测试须知：StarAutoTaggerTests 22 例（+7）；「terminal emulator」判两颗（terminal 与 emulator 都在词表）——写预期先查词表别凭直觉；GLM 探针（probe_glm_quota354）：模型清点 200・13 颗在列・真补全 429 code 1113 余额不足——升级刀继续等额度。
+- 验证：build 0 警告 0 错误；定向 22/22；全量 7843/7843（p355-full.trx・新基线＝7836＋7）；docgates 34/34；census 只 A 0 只 B 0（落空 18 保平）；count 322/322・316 结/6 开 VERDICT OK。
+- 档：src 两档（AutoTagKeywords 新档/StarAutoTagger）＋tests 一档（StarAutoTaggerTests）＋docs/待决策事项.md（P-311 第三刀段＋余下/状态行改写）＋两账本节。
+- 下一刀候选：P-311 GLM 升级刀（额度恢复后）→十强后分层。
 
 
 
