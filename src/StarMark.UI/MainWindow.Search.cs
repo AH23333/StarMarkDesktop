@@ -158,6 +158,8 @@ public sealed partial class MainWindow
         SetSourceButtonsHighlight(tag);
         // 语言是 Star 的维度：来源切到本地文件时它无从生效，直接禁用而不是"选了没反应"。
         LanguageCombo.IsEnabled = tag != "file";
+        // 健康同族（items.health 只属于 star）：同一颗开关一起管（片353·P-309 第三刀）。
+        HealthCombo.IsEnabled = tag != "file";
         PushToolbarToContent();
     }
 
@@ -306,6 +308,30 @@ public sealed partial class MainWindow
         LocOption.T("sort.stars", "stars"),
         LocOption.T("sort.name", "name"),
     ];
+
+    /// <summary>
+    /// 健康下拉的数据项（片353·P-309 第三刀）：身份是 <see cref="StarHealth"/> 枚举值（装箱进 Value），
+    /// 「全部」那行没有身份（Value＝null）＝不过滤。三档 tier 名刻意复用 <c>card.health.*</c> 那三颗键
+    /// （同一档、同一句话，卡上徽标与下拉选项永远同口）；存活档另立 <c>health.filter.alive</c>
+    /// （徽标「说得出事的三档才出面」，Alive 从不上屏，没有可复用的键）。
+    /// <para><b>Unknown 不进选项</b>：「还没探」不是一个可浏览的档，选出来是一屏旧数据的静默子集。</para>
+    /// </summary>
+    public IReadOnlyList<LocOption> HealthOptions { get; } =
+    [
+        LocOption.T("health.filter.all"),
+        LocOption.T("health.filter.alive", StarHealth.Alive),
+        LocOption.T("card.health.archived", StarHealth.Archived),
+        LocOption.T("card.health.unstarred", StarHealth.Unstarred),
+        LocOption.T("card.health.dead", StarHealth.Dead),
+    ];
+
+    private void HealthCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // XAML 解析期（SelectedIndex="0" 的初始选择）会先于 MainWindow 构造里那行 ViewModel 赋值跑进来。
+        if (ViewModel is null) return;
+        // 选中项不是枚举（＝「全部」）→ null＝不过滤；「全部」行选中即清过滤。
+        ViewModel.CurrentHealthFilter = HealthCombo.SelectedItem is LocOption { Value: StarHealth h } ? h : null;
+    }
 
     private string CurrentSortTag()
         => SortCombo.SelectedItem is LocOption option && option.Value is string tag ? tag : "recent";

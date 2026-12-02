@@ -77,6 +77,8 @@ public partial class FolderTreePageViewModel : ObservableObject
         Main.GlobalTagFiltersChanged += OnGlobalTagFiltersChanged;
         // 语言下拉变化 → 仅显示匹配语言的 star 条目，重载树
         Main.LanguageFilterChanged += OnLanguageFilterChanged;
+        // 健康下拉变化 → 仅显示匹配巡检分型的 star 条目，重载树（片353·P-309 第三刀）
+        Main.HealthFilterChanged += OnHealthFilterChanged;
         // 条目自身标签被增删 → 当前浏览树可能应纳入/剔除该条目，实时重载（仅文件夹页激活时）
         ItemCardActions.ItemTagsChanged += OnItemTagsChanged;
     }
@@ -88,6 +90,11 @@ public partial class FolderTreePageViewModel : ObservableObject
     }
 
     private void OnLanguageFilterChanged()
+    {
+        _ = LoadCommand.ExecuteAsync(null);
+    }
+
+    private void OnHealthFilterChanged()
     {
         _ = LoadCommand.ExecuteAsync(null);
     }
@@ -151,6 +158,8 @@ public partial class FolderTreePageViewModel : ObservableObject
                 TagFilters = Main.HasGlobalTagFilters ? Main.GlobalTagFilters.Select(t => t.Name).ToList() : null,
                 // 语言下拉直选（仅显示匹配语言的 star 条目）
                 Language = string.IsNullOrEmpty(Main.CurrentLanguage) ? null : Main.CurrentLanguage,
+                // 健康下拉直选（仅显示匹配巡检分型的 star 条目；null＝不过滤）
+                HealthFilter = Main.CurrentHealthFilter,
                 Limit = 2000,
             };
         }

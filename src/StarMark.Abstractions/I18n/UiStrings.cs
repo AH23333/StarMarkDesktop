@@ -1389,6 +1389,15 @@ public static class UiStrings
         new Entry("card.tip.healthArchived", "仓库已归档：原作者不再维护，仅供浏览。",
             "This repository is archived: no longer maintained by its author, read-only.",
             "このリポジトリはアーカイブ済みです。作者はもうメンテナンスしておらず、閲覧のみ可能です。"),
+        // 健康过滤卡（片353·P-309 第三刀：主窗工具栏健康下拉）。placeholder 与语言下拉同款（「健康：全部」）；
+        // 三档 tier 名刻意复用上面 card.health.* 那三颗（同一档、同一句话，另立分家就是两颗各自会改坏的口径）；
+        // 存活档那颗是本刀新键——徽标「说得出事的三档才出面」，Alive 从不上屏，没有可复用的键。
+        new Entry("health.filter.all", "健康：全部", "Repo health: all", "健康状態：すべて"),
+        new Entry("health.filter.alive", "存活", "Alive", "健在"),
+        new Entry("health.filter.tip", "按巡检分型筛选 Star（存活/已归档/已取消星/已删除）",
+            "Filter stars by audit health (alive / archived / unstarred / gone)",
+            "巡検の健全分類で Star を絞り込む（健在／アーカイブ済み／スター解除／消失済み）"),
+        new Entry("top.healthFilterLabel", "Star 健康筛选", "Star health filter", "Star の健全性フィルター"),
         // 活跃度画像（片309/310·P-314）：档名词六键（小签与直方图共用——唯一主人 ActivityNames）；
         // 小签只有「值得说」的两档才出现（僵尸＝star 后零提交・沉寂＝一年没提交），活跃/放缓是常态
         // 不出、归档由巡检徽标那枚说（同一句话不出两个出处）。tooltip 两句归卡片族。
@@ -3810,6 +3819,9 @@ public static class UiStrings
         // 引擎发现事件（片305·P-313 第二刀）：release 观察器发现已 star 的项目发了新版本——
         // 三色归中性灰（不是增删改，⛔ 冒充），条目标题由活动行模板自带念出。
         new Entry("activity.kind.releaseSeen", "发布了新版本", "New release published", "新しいバージョンを公開"),
+        // 改名侦测活动（片353·P-309 第三刀）：巡检探针按 repo id 带回当前全名、与库存名不一致＝改过名——
+        // 照 ReleaseSeen 先例入引擎发现事件族；标题由活动行快照念「旧名→新名」（自名不翻），本键只管事件名。
+        new Entry("activity.kind.repoRenamed", "仓库已改名", "Repository renamed", "リポジトリの名前が変わりました"),
         // release 新事件通知（片306·P-313 第三刀）：整轮聚合一发进全局通知栏——单发念得出是哪颗
         // repo，多发只报颗数（⛔ 逐颗轰炸通知栏）；两键都带 {0}。
         new Entry("release.notice.single", "{0} 发布了新版本", "{0} published a new release", "{0} が新しいバージョンを公開"),

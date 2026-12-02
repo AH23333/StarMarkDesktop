@@ -1961,6 +1961,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 八档（ReleaseWatch.cs/IItemRepository.cs/GitHubClient.cs/ItemRepository.Releases.cs/Schema.sql/MigrationRunner.cs/ReleaseAuditor.cs/App.xaml.cs）＋tests 五档（一新增四改）＋docs/待决策事项.md（P-308 横切注记补首颗已落＋P-309 错峰缓存段＋余下/状态行改写）＋两账本节。
 - 下一刀候选：P-309 改名浮面/过滤卡界面刀→P-310 可配置化→P-311 GLM 升级刀→十强后分层。
 
+## 二百三十六、片353：P-309 改名浮面/过滤卡界面刀——改名侦测从日志浮到活动流（ActivityKind 追加 RepoRenamed 值 12・照 ReleaseSeen 先例：itemKey「source:source_id」口径・title 快照「旧→新」・uri 指当前全名仓库页）＋主窗工具栏全局第二颗维度下拉 HealthCombo（语言下拉同族同式・五项・三档 tier 名复用 card.health.*・存活档另立 health.filter.alive・Unknown 不进・SQL type 闸门）＋枚举配套全家桶（末位钉前移・两 switch 加臂・TemplateRow 推 13・i18n 5 键）（全量 7823→7832）
+- 改名浮面（为什么走活动行而⛔ 回写行）：行 title/uri 由 upsert 刷新是同步的列——失联行 extra_json 停在取消星那一刻是设计（巡检不抢同步的列）；改过名的时效现场在活动流（探针 200 带回当前全名・OrdinalIgnoreCase 比对库内不一致即 LogActivityAsync 一行〔StarHealthAuditor 改名块〕——itemKey 口径・title「旧→新」・uri 当前全名仓库页：行不在了也念得出点得开）；每行至多侦测一次（200 落 Unstarred 终态不重探・404 不进改名腿）；通知不掺（被侦测行全是失联行）；日志照记。
+- 过滤链：HealthCombo（MainWindow.xaml・LanguageCombo 后同族位・SelectedIndex 初值 0 照 SortCombo）→ HealthOptions 五项（MainWindow.Search.cs・全部 Value=null 不过滤＋三档复用 card.health.*＋存活另立新键——徽标从不出 Alive・身份住 LocOption.Value 枚举值）→ MainViewModel.CurrentHealthFilter（StarHealth?・[ObservableProperty]）＋HealthFilterChanged 事件 → FolderTreePageViewModel 构造订阅重载树（语言下拉同式）→ BrowseFilter.HealthFilter（Abstractions）→ GetAllAsync where 加 type＋health 闸门与参数（两处 HasValue/Value 形——同方法两处 is-pattern 同名 var＝CS0128 同作用域撞名）→ 来源切「文件」时与语言下拉同灰；搜索页浏览臂不带 health（语言先例）。
+- 枚举配套：ReleaseWatchTests 末位钉改 RepoRenamed=12・ReleaseSeen 前移 11（改既有例非新增）；KindMessageOf/ChangeOf 两 switch 加臂（显示映射中性）；TemplateRowWordGate 三数推 13＋Theory 加行；i18n 三语新键 5（activity.kind.repoRenamed／health.filter.all／health.filter.alive／health.filter.tip／top.healthFilterLabel）；HealthCombo 挂 LocText.NameKey=top.healthFilterLabel（片341 图标钮同族——名字走键不写死）。
+- 门与行为：StarHealthAuditTests +3（改名入账一行〔Assert.Single 带 filtering 参数——xUnit2031 教训：⛔ Where 前滤〕／同名零活动／终态后不重探〔Ok helper 加 fullName 参〕）＋ItemRepositoryTests +1（三档逐档＋书签染同号被 type 闸门挡＋null 全回）＋StarHealthUiGateTests 节 C +4（三语键反向钉另立／工具栏接线与枚举身份与 Unknown 禁入／浏览链订阅与 SQL 闸／改名活动显示映射中性）；门推进五家：MainBarNameKey（名册添 HealthCombo・NameKey 计数 8→9）・StaleBookmark（i.health 计数 7→8）・CalcWord（LocOptionTemplate 全仓 18→19）・ReleaseWatch（末位钉改名）・I18nWiring（ToolTipKey 12→13・PlaceholderKey 3→4）。
+- 验证：build 0 警告 0 错误；定向 408/408（首轮 1 红＝MainBarNameKey 射程兑现）；全量 7832/7832（p353-full.trx・新基线＝7823＋9：StarHealthAudit 3＋ItemRepository 1＋StarHealthUiGate 4＋Theory +1 case・首轮 2 红＝StaleBookmark/CalcWord 射程兑现推门即平）；docgates 34/34；census 只 A 0 只 B 0（19 持平）；count 322/322・316 结/6 开 VERDICT OK（P-309 照旧开放——余软删除/预算调度）。
+- 档：src 十档（Activity.cs/IItemRepository.cs/UiStrings.cs/StarHealthAuditor.cs/ItemRepository.Items.cs/MainViewModel.cs/FolderTreePageViewModel.cs/MainWindow.xaml/MainWindow.Search.cs/ActivityItemViewModel.cs）＋tests 九档（StarHealthAuditTests/ItemRepositoryTests/StarHealthUiGateTests/TemplateRowWordGateTests/ReleaseWatchTests/I18nWiringGateTests/MainBarNameKeyGateTests/StaleBookmarkGateTests/CalcWordGateTests）＋docs/待决策事项.md（P-309 片353 段＋余下/状态行改写）＋两账本节。
+- 下一刀候选：P-310 可配置化→P-311 GLM 升级刀→十强后分层。
+
 
 
 

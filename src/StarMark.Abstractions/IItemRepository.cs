@@ -545,4 +545,9 @@ public sealed class BrowseFilter
 
     /// <summary>语言筛选（extra_json.Language）。null/空表示不过滤。主界面语言下拉直选后仅显示匹配 star 条目。</summary>
     public string? Language { get; init; }
+
+    /// <summary>健康过滤（items.health，片353·P-309 第三刀：主界面健康下拉直选）。null 表示不过滤；
+    /// 语义＝「按巡检分型筛选 star」，SQL 侧带 type 闸门（同 <see cref="Language"/> 那条的理由——
+    /// 「全部来源」视图下选一档＝只看该档的 star，而不是把非 star 行也卷进来）。</summary>
+    public StarHealth? HealthFilter { get; init; }
 }

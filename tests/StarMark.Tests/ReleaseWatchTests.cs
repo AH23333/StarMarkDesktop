@@ -377,15 +377,16 @@ public sealed class ReleaseWatchTests : System.IDisposable
     }
 
     /// <summary>
-    /// 枚举只许追加、⛔ 重排（口径同 ItemType/StarHealth）：ReleaseSeen 钉死末位＝11。
+    /// 枚举只许追加、⛔ 重排（口径同 ItemType/StarHealth）：RepoRenamed 钉死末位＝12（片353·P-309 第三刀起）。
     /// 活动表存的是 ToString().ToLowerInvariant()，重排/改号会让历史行换身份（绿变红那类静默误读）。
     /// </summary>
     [Fact]
-    public void ReleaseSeen_IsPinnedAtEnumTailPosition()
+    public void RepoRenamed_IsPinnedAtEnumTailPosition()
     {
-        Assert.Equal(11, (int)ActivityKind.ReleaseSeen);
-        Assert.Equal("releaseseen", ActivityKind.ReleaseSeen.ToString().ToLowerInvariant());
-        Assert.Equal(ActivityKind.ItemModify, (ActivityKind)10);   // 前一档钉在 10：不许往中间插
+        Assert.Equal(12, (int)ActivityKind.RepoRenamed);
+        Assert.Equal("reporenamed", ActivityKind.RepoRenamed.ToString().ToLowerInvariant());
+        Assert.Equal(ActivityKind.ReleaseSeen, (ActivityKind)11);   // 前一档钉在 11：不许往中间插
+        Assert.Equal(ActivityKind.ItemModify, (ActivityKind)10);   // 历史档照钉：更早的位次也不许动
     }
 
     // ============================================================

@@ -121,6 +121,11 @@ public sealed partial class ItemRepository
             // P-8 (A)：比较改 trim + NOCASE——下拉给归一值（"C++"），库里原样存 API 回传串（"c++"），
             // BINARY = 会让该选项 0 结果；与关键词搜索腿、内存兜底三处口径一致。
             where.Add($"(i.type = 'githubstar' AND trim(json_extract({ExtraJsonGuard.Safe("i.extra_json")}, '$.Language')) COLLATE NOCASE = trim(@lang))");
+        if (filter.HealthFilter.HasValue)
+            // 健康下拉的语义＝「按巡检分型筛选 star」（片353·P-309 第三刀）：type 闸门同语言那条——
+            // 「全部来源」视图下选一档＝只看该档的 star（与语言下拉行为一致）；枚举值经参数
+            // ⛔ SQL 字面量（口径同计数四桶那条）。
+            where.Add("(i.type = 'githubstar' AND i.health = @health)");
 
         // 标签过滤：AND 语义（必须同时具备全部标签）。
         // 原实现用 `JOIN + t.name IN (...) + GROUP BY` 实际是 OR —— 多选标签时结果反而变多，
@@ -168,6 +173,8 @@ public sealed partial class ItemRepository
             cmd.Parameters.AddWithValue("@type_filter", filter.TypeFilter);
         if (!string.IsNullOrEmpty(filter.Language))
             cmd.Parameters.AddWithValue("@lang", filter.Language);
+        if (filter.HealthFilter.HasValue)
+            cmd.Parameters.AddWithValue("@health", (int)filter.HealthFilter.Value);
         BindTagParams(cmd, filter.TagFilters);
 
         var items = new List<Item>();

@@ -16,8 +16,9 @@ namespace StarMark.Core.Sync;
 /// <item><b>失联行探针分型</b>（预算内）：<see cref="StarHealthPolicy.ClassifyStale"/> 按
 /// <c>ProbeRepoAsync</c> 三态分 Unstarred（200：用户取消星，仓库健在）/Dead（404：已删或转私有）；
 /// Unavailable（403/429/5xx/网络层）<b>不认领</b>，旧值原样保留，下一轮再探。</item>
-/// <item><b>改名侦测</b>（只记日志）：按 repo id 探，200 带回<b>当前</b>全名，与库里 extra_json 停在
-/// 最后一次同步时刻的全名不一致＝改过名。第一刀把它记进日志与汇总，界面出面归下一刀。</item>
+    /// <item><b>改名侦测</b>（活动流入账）：按 repo id 探，200 带回<b>当前</b>全名，与库里 extra_json 停在
+    /// 最后一次同步时刻的全名不一致＝改过名。第三刀（片353·P-309）起照 <c>ReleaseSeen</c> 先例立
+    /// <see cref="ActivityKind.RepoRenamed"/> 活动一行（「最近活动」浮面），日志与汇总照记。</item>
 /// </list>
 /// </para>
 /// <para>
@@ -163,7 +164,7 @@ public sealed class StarHealthAuditor
                                 updates.Add(new StarHealthUpdate(row.ItemId, classified));
                         }
 
-                        // 改名侦测：200 且带回的当前全名与库内（最后一次同步时刻的）不一致。第一刀只记日志。
+                        // 改名侦测：200 且带回的当前全名与库内（最后一次同步时刻的）不一致。第三刀起活动流入账（片353）。
                         if (probe.Status == RepoProbeStatus.Ok
                             && !string.IsNullOrEmpty(probe.FullName)
                             && TryReadMeta(row.ExtraJson, out var meta)
@@ -171,6 +172,15 @@ public sealed class StarHealthAuditor
                             && !string.Equals(meta.FullName, probe.FullName, StringComparison.OrdinalIgnoreCase))
                         {
                             renamed++;
+                            // 活动流入账（片353·P-309 第三刀）：照 ReleaseSeen 先例（引擎发现事件族）——
+                            // itemKey 用活动族的「source:source_id」口径；标题/URI 是快照：标题念
+                            // 「旧名→新名」（自名不翻），URI 指当前全名的仓库页（按 id 探出来的当前地址，
+                            // 行不在了也念得出、点得开）。行的存名不回写：失联行的 extra_json 停在
+                            // 取消星时刻是设计（同步不再刷它），巡检不抢同步的列。
+                            await _repository.LogActivityAsync(
+                                ActivityKind.RepoRenamed, $"github:{row.SourceId}",
+                                $"「{meta.FullName}」→「{probe.FullName}」",
+                                $"https://github.com/{probe.FullName}", ct);
                             StarLog.Info($"star.health.audit：仓库已改名（item {row.ItemId}）：「{meta.FullName}」→「{probe.FullName}」");
                         }
                     }

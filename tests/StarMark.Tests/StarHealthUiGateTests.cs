@@ -18,6 +18,11 @@ namespace StarMark.Tests;
 /// <c>StarHealthAuditTests</c> 在真库路径上钉；本档钉词表与接线这一侧。
 /// ⚠ 数失败的句子<b>刻意复用</b>失联书签卡的 <c>staleCountFailed</c>（同一句话、同一语义，
 /// 分家就是两颗各自会改坏的口径）——节 B 反向钉死这颗复用：巡检族⛔ 另立 CountFailed。</para>
+/// <para><b>节 C</b>（片353·P-309 第三刀）：主窗健康过滤卡＋改名浮面。健康下拉五档的
+/// 身份是 <c>StarHealth</c> 枚举值（「全部」无身份＝不过滤），三档 tier 名<b>刻意复用</b>
+/// 徽标那三颗 <c>card.health.*</c>——节 C 反向钉死这颗复用：下拉族⛔ 另立 tier 键。
+/// SQL 闸门（type='githubstar'）与「同号书签挡在闸外」的真库行为由
+/// <c>ItemRepositoryTests</c> 钉；改名活动的入账/显示映射由 <c>StarHealthAuditTests</c> 钉。</para>
 /// </summary>
 public sealed class StarHealthUiGateTests
 {
@@ -138,6 +143,95 @@ public sealed class StarHealthUiGateTests
         // ⛔ 绑成品串，也⛔ 只有 x:Name 没人贴。
         var codeBehind = Code(ReadRepoFile("src/StarMark.UI/Views/SettingsPage.xaml.cs"));
         Assert.Contains("LocText.SetMessage(StarHealthStatusText, ViewModel.StarHealthStatus)", codeBehind);
+    }
+
+    // ────────── 节 C（片353·P-309 第三刀）：主窗健康过滤卡＋改名浮面 ──────────
+
+    private const string MainXaml = "src/StarMark.UI/MainWindow.xaml";
+    private const string MainSearch = "src/StarMark.UI/MainWindow.Search.cs";
+    private const string MainVm = "src/StarMark.UI/ViewModels/MainViewModel.cs";
+    private const string TreeVm = "src/StarMark.UI/ViewModels/FolderTreePageViewModel.cs";
+    private const string ItemsCs = "src/StarMark.Data/ItemRepository.Items.cs";
+    private const string AuditorCs = "src/StarMark.Core/Sync/StarHealthAuditor.cs";
+    private const string ActivityVm = "src/StarMark.UI/ViewModels/ActivityItemViewModel.cs";
+
+    [Fact]
+    public void HealthFilterKeys_ExistInThreeLanguages_TierNamesReuseTheCardKeys()
+    {
+        // 健康下拉一族 4 颗新键：占位（「健康：全部」）、存活档、tooltip、AutomationName
+        foreach (var key in new[] { "health.filter.all", "health.filter.alive", "health.filter.tip", "top.healthFilterLabel" })
+        {
+            Assert.True(UiStrings.TryGet(key, out var entry), "表里没有 " + key);
+            Assert.False(string.IsNullOrWhiteSpace(entry.Zh), key + " 的中文列是空的");
+            Assert.False(string.IsNullOrWhiteSpace(entry.En), key + " 的英文列是空的");
+            Assert.False(string.IsNullOrWhiteSpace(entry.Ja), key + " 的日文列是空的");
+        }
+        // 三档 tier 名刻意复用徽标那三颗（同一档、同一句话）：下拉族另立 tier 键就是分家。
+        foreach (var banned in new[] { "health.filter.archived", "health.filter.unstarred", "health.filter.dead" })
+            Assert.False(UiStrings.All.Any(e => e.Key == banned), banned + " 不许另立——复用 card.health.* 那三颗");
+    }
+
+    [Fact]
+    public void HealthFilter_ComboIsWiredInTheToolbar_OptionsCarryEnumIdentity()
+    {
+        var xaml = XamlOf(MainXaml);
+        // 工具栏那颗下拉的六件套：名、占位、提示、模板（数据项＋模板——闭着的格子换语言才轮得到重贴）、
+        // OneTime 数据源、选择事件；SelectedIndex=0 照 SortCombo（初始就落在「全部」）。
+        Assert.Contains("x:Name=\"HealthCombo\"", xaml);
+        Assert.Contains("i18n:LocText.PlaceholderKey=\"health.filter.all\"", xaml);
+        Assert.Contains("i18n:LocText.ToolTipKey=\"health.filter.tip\"", xaml);
+        Assert.Contains("i18n:LocText.NameKey=\"top.healthFilterLabel\"", xaml);
+        Assert.Contains("ItemsSource=\"{x:Bind HealthOptions, Mode=OneTime}\"", xaml);
+        Assert.Contains("ItemTemplate=\"{StaticResource LocOptionTemplate}\"", xaml);
+        Assert.Contains("SelectionChanged=\"HealthCombo_SelectionChanged\"", xaml);
+
+        var search = CodeOf(MainSearch);
+        // 五档全点名：全部（无身份）＋存活＋复用徽标键的三档——「全部」那行没有 Value＝不过滤。
+        foreach (var key in new[] { "health.filter.all", "health.filter.alive", "card.health.archived", "card.health.unstarred", "card.health.dead" })
+            Assert.Contains(Quoted(key), search);
+        // 身份是枚举值（装箱进 Value），⛔ 显示文字当身份；Unknown 不进选项——「还没探」不是可浏览的档
+        Assert.Contains("LocOption.T(\"health.filter.alive\", StarHealth.Alive)", search);
+        Assert.DoesNotContain("StarHealth.Unknown", search);
+        // 选中即下推：过 null 守卫（XAML 解析期先于 ViewModel 赋值跑进来），模式匹配取枚举身份
+        Assert.Contains("if (ViewModel is null) return;", search);
+        Assert.Contains("HealthCombo.SelectedItem is LocOption { Value: StarHealth h } ? h : null", search);
+        // 来源切到本地文件时禁用（同语言下拉那颗开关）：health 是 star 的维度
+        Assert.Contains("HealthCombo.IsEnabled = tag != \"file\";", search);
+    }
+
+    [Fact]
+    public void HealthFilter_BrowseChainSubscribesAndAsksMain_WithStarGateInSql()
+    {
+        // 主 VM 那份全局态：语言段的平行件（observable 状态＋变化事件），null＝不过滤
+        var mainVm = CodeOf(MainVm);
+        Assert.Contains("private StarHealth? _currentHealthFilter", mainVm);
+        Assert.Contains("public event Action? HealthFilterChanged", mainVm);
+        // 文件夹页订阅（ctor）＋ BrowseFilter 递值——浏览链的唯一消费臂（搜索页浏览腿不带，同语言）
+        var treeVm = CodeOf(TreeVm);
+        Assert.Contains("Main.HealthFilterChanged += OnHealthFilterChanged;", treeVm);
+        Assert.Contains("HealthFilter = Main.CurrentHealthFilter,", treeVm);
+        // SQL 闸门：type='githubstar' 挡同号非 star 行；枚举经参数落库（⛔ SQL 字面量）
+        var items = CodeOf(ItemsCs);
+        Assert.Contains("\"(i.type = 'githubstar' AND i.health = @health)\"", items);
+        Assert.Contains("(int)filter.HealthFilter.Value", items);
+    }
+
+    [Fact]
+    public void RenameSurfacing_AuditorWritesTheActivityRow_DisplayMapsItNeutral()
+    {
+        // 改名侦测入活动流（照 ReleaseSeen 先例）：引擎侧照日志多写一行活动
+        var auditor = CodeOf(AuditorCs);
+        Assert.Contains("ActivityKind.RepoRenamed", auditor);
+        Assert.Contains("await _repository.LogActivityAsync(", auditor);
+        // 显示侧两臂都点名：事件名走表（⛔ 落 _ => 那颗「删除条目」），三色归类归中性灰
+        var activityVm = CodeOf(ActivityVm);
+        Assert.Contains("ActivityKind.RepoRenamed => LocMessage.Of(\"activity.kind.repoRenamed\")", activityVm);
+        Assert.Contains("ActivityKind.RepoRenamed => ActivityChange.Neutral", activityVm);
+        // 事件名那颗键三语都在
+        Assert.True(UiStrings.TryGet("activity.kind.repoRenamed", out var entry), "表里没有 activity.kind.repoRenamed");
+        Assert.False(string.IsNullOrWhiteSpace(entry.Zh), "activity.kind.repoRenamed 的中文列是空的");
+        Assert.False(string.IsNullOrWhiteSpace(entry.En), "activity.kind.repoRenamed 的英文列是空的");
+        Assert.False(string.IsNullOrWhiteSpace(entry.Ja), "activity.kind.repoRenamed 的日文列是空的");
     }
 
     private static string Quoted(string text) => "\"" + text + "\"";

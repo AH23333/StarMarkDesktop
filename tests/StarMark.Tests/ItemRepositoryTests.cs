@@ -724,6 +724,47 @@ public sealed class ItemRepositoryTests : IDisposable
         Assert.Equal("o/py", only.SourceId);
     }
 
+    // ===== 片353·P-309 第三刀：健康过滤（主窗健康下拉）=====
+
+    [Fact]
+    public async Task GetAllAsync_HealthFilter_GatesToStars_AndMatchesTheTier()
+    {
+        // 健康下拉的语义＝「按巡检分型筛 star」（同语言腿 AZ-2 的口径）：三颗不同分型的 star
+        // ＋一颗<b>手工染成同号</b>的书签（伪造「非 star 行也带 health」的脏库形态——巡检作用域
+        // 外的行染不上号，但列在那儿）。「所有来源」视图（TypeFilter=null）下选一档只许回
+        // 那一档的 star，同号书签被 type 闸门挡下。
+        var repo = new ItemRepository(_factory);
+        var alive = new Item { Type = ItemType.GitHubStar, Source = ItemSources.GitHub, SourceId = "repo-1", Title = "在册未归档", Uri = "https://github.com/o/r1", UpdatedAt = 100, SyncedAt = 100 };
+        var archived = new Item { Type = ItemType.GitHubStar, Source = ItemSources.GitHub, SourceId = "repo-2", Title = "在册已归档", Uri = "https://github.com/o/r2", UpdatedAt = 100, SyncedAt = 100 };
+        var unstarred = new Item { Type = ItemType.GitHubStar, Source = ItemSources.GitHub, SourceId = "repo-3", Title = "已取消星", Uri = "https://github.com/o/r3", UpdatedAt = 100, SyncedAt = 100 };
+        var bookmark = new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "bk1", Title = "同号书签", Uri = "https://example.com", UpdatedAt = 100 };
+        await repo.UpsertAsync(new[] { alive, archived, unstarred, bookmark }, CancellationToken.None);
+        await repo.SetStarHealthBatchAsync(new[]
+        {
+            new StarHealthUpdate(alive.Id, StarHealth.Alive),
+            new StarHealthUpdate(archived.Id, StarHealth.Archived),
+            new StarHealthUpdate(unstarred.Id, StarHealth.Unstarred),
+        }, CancellationToken.None);
+        // 脏库形态：书签行手工 SQL 染成与 archived 同号（写面有 (source,type) 自卫染不进，直改列模拟存量脏行）
+        using (var conn = _factory.Open())
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = "UPDATE items SET health = @h WHERE source_id = 'bk1';";
+            cmd.Parameters.AddWithValue("@h", (int)StarHealth.Archived);
+            cmd.ExecuteNonQuery();
+        }
+
+        // 逐档：各档只回各档的 star；同号书签在「已归档」档也进不来——type 闸门挡的就是它
+        var tierAlive = await repo.GetAllAsync(new BrowseFilter { HealthFilter = StarHealth.Alive, Limit = 10 }, CancellationToken.None);
+        Assert.Equal("repo-1", Assert.Single(tierAlive).SourceId);
+        var tierArchived = await repo.GetAllAsync(new BrowseFilter { HealthFilter = StarHealth.Archived, Limit = 10 }, CancellationToken.None);
+        Assert.Equal("repo-2", Assert.Single(tierArchived).SourceId);
+        var tierUnstarred = await repo.GetAllAsync(new BrowseFilter { HealthFilter = StarHealth.Unstarred, Limit = 10 }, CancellationToken.None);
+        Assert.Equal("repo-3", Assert.Single(tierUnstarred).SourceId);
+        // null＝不过滤（下拉选回「全部」）：四行全回，染过号的书签也在
+        Assert.Equal(4, (await repo.GetAllAsync(new BrowseFilter { HealthFilter = null, Limit = 10 }, CancellationToken.None)).Count);
+    }
+
     [Fact]
     public async Task GetStarLanguages_OnlyFromStarItems_NormalizesRetainsAndOrders()
     {

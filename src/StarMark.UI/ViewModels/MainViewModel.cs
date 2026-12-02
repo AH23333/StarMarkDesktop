@@ -85,6 +85,16 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnCurrentLanguageChanged(string value) => LanguageFilterChanged?.Invoke();
 
+    // ────── 全局健康过滤卡（片353·P-309 第三刀：巡检分型的浏览面出口）──────
+
+    /// <summary>当前生效的健康过滤（items.health，主界面健康下拉直选）。null 表示不过滤。</summary>
+    [ObservableProperty] private StarHealth? _currentHealthFilter;
+
+    /// <summary>健康过滤变化。文件夹页订阅后重载列表，仅显示匹配巡检分型的 star 条目。</summary>
+    public event Action? HealthFilterChanged;
+
+    partial void OnCurrentHealthFilterChanged(StarHealth? value) => HealthFilterChanged?.Invoke();
+
     public MainViewModel(SearchService searchService, IItemRepository repository)
     {
         _searchService = searchService;

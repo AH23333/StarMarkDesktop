@@ -83,11 +83,14 @@ public sealed class StarHealthAuditTests : System.IDisposable
         }
     }
 
-    private static HttpResponseMessage Ok(long id)
+    /// <param name="fullName">探针带回的<b>当前</b>全名。默认 <c>owner/repo-{id}</c>——与 StarRow 的默认库存名
+    /// 「owner/repo」必不一致＝现有例会顺带写一条改名活动（各例只断 health，无害）。</param>
+    private static HttpResponseMessage Ok(long id, string? fullName = null)
         => new(HttpStatusCode.OK)
         {
             Content = new StringContent(
-                $"{{\"id\":{id},\"full_name\":\"owner/repo-{id}\"}}", Encoding.UTF8, "application/json"),
+                $"{{\"id\":{id},\"full_name\":{JsonSerializer.Serialize(fullName ?? $"owner/repo-{id}")}}}",
+                Encoding.UTF8, "application/json"),
         };
 
     private async Task<StarHealth> HealthOfAsync(long repoId)
@@ -269,6 +272,65 @@ public sealed class StarHealthAuditTests : System.IDisposable
         var rows = await _repo.GetGitHubStarHealthRowsAsync(CancellationToken.None);
         Assert.Equal(StarHealth.Unknown,
             rows.Single(r => r.SourceId == "trending-bookmark:PowerShell/PowerShell").Health);
+    }
+
+    // ============================================================
+    // 片353·P-309 第三刀：改名侦测 → 活动流入账
+    // ============================================================
+
+    [Fact]
+    public async Task StaleRow_Probe200_RenamedRepo_WritesRepoRenamedActivity()
+    {
+        // 失联行的 extra_json 停在旧名（最后一次同步时刻），探针按 id 带回当前全名＝改过名
+        await _repo.UpsertAsync(new[] { StarRow(101, fullName: "owner/old-name") }, CancellationToken.None);
+        await MarkStaleAsync();
+        var handler = new ProbeScriptHandler(id => Ok(id, "owner/new-name"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        var auditor = new StarHealthAuditor(_repo, () => client);
+
+        Assert.True(await auditor.RunAsync(CancellationToken.None));
+
+        Assert.Equal(StarHealth.Unstarred, await HealthOfAsync(101));
+        // 活动一行（照 ReleaseSeen 先例）：itemKey 用「source:source_id」口径；标题快照「旧→新」；
+        // URI 指当前全名的仓库页——行不在了也念得出、点得开。
+        var activity = Assert.Single(await _repo.GetActivityAsync(50, CancellationToken.None),
+            a => a.Kind == ActivityKind.RepoRenamed);
+        Assert.Equal("github:repo-101", activity.ItemKey);
+        Assert.Equal("「owner/old-name」→「owner/new-name」", activity.Title);
+        Assert.Equal("https://github.com/owner/new-name", activity.Uri);
+    }
+
+    [Fact]
+    public async Task StaleRow_Probe200_SameFullName_NoRenameActivity()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(101, fullName: "owner/same-name") }, CancellationToken.None);
+        await MarkStaleAsync();
+        var handler = new ProbeScriptHandler(id => Ok(id, "owner/same-name"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        var auditor = new StarHealthAuditor(_repo, () => client);
+
+        Assert.True(await auditor.RunAsync(CancellationToken.None));
+
+        Assert.Equal(StarHealth.Unstarred, await HealthOfAsync(101));
+        Assert.DoesNotContain(await _repo.GetActivityAsync(50, CancellationToken.None),
+            a => a.Kind == ActivityKind.RepoRenamed);
+    }
+
+    [Fact]
+    public async Task StaleRow_Probe404_NoRenameActivity()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(101, fullName: "owner/old-name") }, CancellationToken.None);
+        await MarkStaleAsync();
+        var handler = new ProbeScriptHandler(_ => new HttpResponseMessage(HttpStatusCode.NotFound));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        var auditor = new StarHealthAuditor(_repo, () => client);
+
+        Assert.True(await auditor.RunAsync(CancellationToken.None));
+
+        Assert.Equal(StarHealth.Dead, await HealthOfAsync(101));
+        // 404 没有当前全名可比，改名腿压根不进——只许分型，不许瞎写活动
+        Assert.DoesNotContain(await _repo.GetActivityAsync(50, CancellationToken.None),
+            a => a.Kind == ActivityKind.RepoRenamed);
     }
 
     // ============================================================

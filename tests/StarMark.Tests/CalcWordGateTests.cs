@@ -244,7 +244,7 @@ public sealed class CalcWordGateTests : IDisposable
             .Select(f => f.Replace(Path.DirectorySeparatorChar, '/'))
             .Where(f => !f.Contains("/obj/", StringComparison.Ordinal) && !f.Contains("/bin/", StringComparison.Ordinal))
             .Sum(f => SourceGate.Count(Markup(File.ReadAllText(f)), "StaticResource LocOptionTemplate"));
-        Assert.Equal(18, total);   // ✅WI-67 片9b 起 15 → 16：快捷搜索那颗排序下拉进了这一排；批次 WI-81 起 16 → 17：那颗「主题色」下拉（随系统／自定义颜色）也走同一颗模板；片273 起 17 → 18：设置页「画板主题」那颗下拉（画板主题与主窗主题分家）也走同一颗模板
+        Assert.Equal(19, total);   // ✅WI-67 片9b 起 15 → 16：快捷搜索那颗排序下拉进了这一排；批次 WI-81 起 16 → 17：那颗「主题色」下拉（随系统／自定义颜色）也走同一颗模板；片273 起 17 → 18：设置页「画板主题」那颗下拉（画板主题与主窗主题分家）也走同一颗模板；片353 起 18 → 19：主窗工具栏「Star 健康」那颗下拉（与语言下拉同族）也走同一颗模板
     }
 
     /// <summary>

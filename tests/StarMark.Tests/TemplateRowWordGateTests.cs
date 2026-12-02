@@ -11,7 +11,7 @@ namespace StarMark.Tests;
 
 /// <summary>
 /// 批次 WI-67 片9c 第三刀（P-188 第七刀）的闸门：<b>住在 <c>DataTemplate</c> 行上的那两句话⛔ 再把语言冻在产地</b>。
-/// <para>射程＝活动名表那 11 档（<see cref="ActVm"/>，两处宿主：<see cref="ActPageCs"/> 与 <see cref="GridCs"/>）
+/// <para>射程＝活动名表那 13 档（<see cref="ActVm"/>，两处宿主：<see cref="ActPageCs"/> 与 <see cref="GridCs"/>）
 /// ＋世界时钟那一行的原因（<see cref="ClockVm"/>，宿主 <see cref="ClockCs"/>）。
 /// 两者都不是"页级那一行"：模板上的 <c>i18n:LocText.Key</c> 只能带一颗<b>固定</b>键，带不了"这一行自己的那颗键"，
 /// 所以走 ✅WI-40-3b 那条机制 (C)——<b>行模型持 <c>LocMessage</c> ＋显示侧 getter 绑 <c>Mode=OneWay</c> ＋宿主在
@@ -44,6 +44,7 @@ public sealed class TemplateRowWordGateTests : IDisposable
         "activity.kind.bookmarkRemove", "activity.kind.fileAdd", "activity.kind.fileRemove",
         "activity.kind.clipAdd", "activity.kind.clipRemove", "activity.kind.itemAdd",
         "activity.kind.itemModify", "activity.kind.itemDelete", "activity.kind.releaseSeen",
+        "activity.kind.repoRenamed",
     ];
 
     private readonly AppLanguage _before = Locale.Current;
@@ -93,17 +94,18 @@ public sealed class TemplateRowWordGateTests : IDisposable
     }
 
     /// <summary>
-    /// <b>11 档事件名一颗键一个主人</b>：那张 switch 只认身份（<c>ActivityKind</c>）交出键，
-    /// 全仓⛔ 第二处写死"新增书签"那一类中文（表里那 11 行是唯一出处）。
+    /// <b>13 档事件名一颗键一个主人</b>：那张 switch 只认身份（<c>ActivityKind</c>）交出键，
+    /// 全仓⛔ 第二处写死"新增书签"那一类中文（表里那 13 行是唯一出处）。
     /// </summary>
     [Fact]
     public void EveryActivityKindHasOneKeyAndNoSecondVoice()
     {
         var act = CodeOf(ActVm);
-        // 11 档点名＋那颗 `_ =>` 兜底＝12 处；两处计数<b>相等</b>才算"每一档都交键"（⛔ 一处交字面量、一处交键）。
-        Assert.Equal(12, Count(act, "=> LocMessage.Of(\"activity.kind."));
-        Assert.Equal(12, Count(act, "LocMessage.Of(\"activity.kind."));
-        Assert.Equal(12, KindKeys.Length);
+        // 13 档点名＋那颗 `_ =>` 兜底＝13 处；两处计数<b>相等</b>才算"每一档都交键"（⛔ 一处交字面量、一处交键）。
+        // （片353·P-309 第三刀：12→13，RepoRenamed 进列。）
+        Assert.Equal(13, Count(act, "=> LocMessage.Of(\"activity.kind."));
+        Assert.Equal(13, Count(act, "LocMessage.Of(\"activity.kind."));
+        Assert.Equal(13, KindKeys.Length);
         foreach (var key in KindKeys)
             Assert.Equal(1, Count(AskedCorpus(), @"""" + key + @""""));
         // 汉字⛔ 再出现在行模型这一侧（"收藏 Star"从前就住在这里）
@@ -240,7 +242,7 @@ public sealed class TemplateRowWordGateTests : IDisposable
     // ────────── ⑤ 三语各说各的＋换实参就换读数 ──────────
 
     /// <summary>
-    /// <b>那 12 行三列都填了、也⛔ 抄同一份</b>：en 列⛔ 一个汉字／一颗全角标点，ja 列≠zh 列，zh 念出来≠ja 念出来（"没翻"看着像翻了＝坑表 #526 那一族）。
+    /// <b>那 13 行三列都填了、也⛔ 抄同一份</b>：en 列⛔ 一个汉字／一颗全角标点，ja 列≠zh 列，zh 念出来≠ja 念出来（"没翻"看着像翻了＝坑表 #526 那一族）。
     /// </summary>
     [Theory]
     [InlineData("widget.clock.noZone")]
@@ -256,6 +258,7 @@ public sealed class TemplateRowWordGateTests : IDisposable
     [InlineData("activity.kind.itemModify")]
     [InlineData("activity.kind.itemDelete")]
     [InlineData("activity.kind.releaseSeen")]
+    [InlineData("activity.kind.repoRenamed")]
     public void EachRowSaysItDifferentlyInEachLanguage(string key)
     {
         Assert.True(UiStrings.TryGet(key, out var row), "表里没有这颗键：" + key);

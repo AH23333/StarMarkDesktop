@@ -83,6 +83,8 @@ public sealed partial class ActivityItemViewModel : ObservableObject
         // 引擎发现事件（片305·P-313 第二刀）：release 观察器入账的「发布了新版本」——
         // 显式交键（⛔ 落进 `_ =>` 兜底：那颗念的是「删除条目」，这一档不是删除）。
         ActivityKind.ReleaseSeen => LocMessage.Of("activity.kind.releaseSeen"),
+        // 改名侦测（片353·P-309 第三刀）：巡检探针带回来的「仓库已改名」。显式交键，理由同上：⛔ 落 `_ =>`。
+        ActivityKind.RepoRenamed => LocMessage.Of("activity.kind.repoRenamed"),
         _ => LocMessage.Of("activity.kind.itemDelete"),
     };
 
@@ -105,6 +107,9 @@ public sealed partial class ActivityItemViewModel : ObservableObject
         // （⛔ 冒充——P-3 口径；这臂是刻意的：枚举每加一档都必须在这里点名，掉进 `_ =>` 的
         // 只许是「枚举里还没有的」，ActivityNeutralFallbackGateTests 那颗门盯的就是它）。
         ActivityKind.ReleaseSeen => ActivityChange.Neutral,
+        // 改名侦测（片353·P-309 第三刀）：仓库还在、名字变了＝「看见了变化」不是增删改，归中性灰。
+        // 标题自念「旧名→新名」（自名不翻），新名不是行更名（行不在了也念得出——活动的本职是快照）。
+        ActivityKind.RepoRenamed => ActivityChange.Neutral,
         // P-3（(B) 口径，不新增 ActivityKind 成员）：未映射/将来新增的 kind 兜中性，不再冒充「增」。
         _ => ActivityChange.Neutral,
     };

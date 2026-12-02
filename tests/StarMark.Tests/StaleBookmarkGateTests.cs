@@ -102,7 +102,9 @@ public sealed class StaleBookmarkGateTests
         // 徽标读它、复用判据比它（SameDisplayContent），列不在 SELECT 里＝徽标永远 Unknown。
         // 片329·P-320 起＝7：规则作用域读（GetRuleScopeItemsAsync）也把 health 带上——
         // 规则评估的那份完整形状与渲染同一副读，缺列就是「规则眼里没有分型」的第二套口径。
-        Assert.Equal(7, Count(Code(ReadRepoFile(RepoItems)), "i.health"));
+        // 片353 起＝8：健康过滤刀在 GetAllAsync 的 WHERE 里加了 type＋health 闸门（BrowseFilter.HealthFilter）
+        // ——SELECT 列带一次、作用域滤带一次，两处都是同一副「分型跟着行走」的读。
+        Assert.Equal(8, Count(Code(ReadRepoFile(RepoItems)), "i.health"));
         Assert.Equal(1, Count(Code(ReadRepoFile(RepoSearch)), "i.health"));
         Assert.Contains("Health = reader.FieldCount > 19 && !reader.IsDBNull(19)",
             Code(ReadRepoFile(RepoActivity)));
