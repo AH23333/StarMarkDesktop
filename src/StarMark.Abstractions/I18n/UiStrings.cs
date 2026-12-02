@@ -689,6 +689,19 @@ public static class UiStrings
             "点検で消失が確認済みの Star を {0} 件、ライブラリから削除します（スター解除またはリポジトリ消失）。それらに付いたタグとメモも一緒に消えます。未点検の行方不明の行は残ります。"),
         new Entry("settings.extend.starHealthClearedBody", "删掉了 {0} 条已探明的失联 Star。",
             "Removed {0} audited lost stars.", "点検済みの行方不明の Star を {0} 件削除しました。"),
+        // 「留作纪念」那一键（片358·P-309 第五刀·软删除㉞）：与「清掉」同一取材（已探明的失联），
+        // 差别只在代价——行不删、转「曾 star」纪念条目，标签笔记不丢、重新 star 自动复活。
+        // 与 cleanMissing 的分工在按钮词上先说清（「留作纪念」vs「清掉这些行」），代价细节留给确认框。
+        new Entry("settings.extend.starHealthSoftDelete", "留作纪念", "Keep as memories", "メモリアルとして残す"),
+        new Entry("settings.extend.starHealthSoftDeleteTitle", "转为「曾 star」纪念条目", "Turn them into ex-star memories", "「元 Star」メモリアルへ切り替える"),
+        new Entry("settings.extend.starHealthSoftDeleteBody", "将把 {0} 条已探明的失联 Star 转为「曾 star」纪念条目：行不删，标签与笔记全保留，只是不再计入 GitHub Star；哪天重新 star 会自动变回。待探明的失联行不动。",
+            "This turns {0} audited lost stars into ex-star memories: the rows stay with their tags and notes, they just stop counting as GitHub stars — re-star one and it comes back on its own. Lost stars still unprobed stay.",
+            "点検で消失が確認済みの Star {0} 件を「元 Star」メモリアルへ切り替えます：行は削除せず、タグとメモもそのまま、GitHub Star の集計から外れるだけです。再び star すれば自動で戻ります。未点検の行方不明の行はそのまま残ります。"),
+        new Entry("settings.extend.starHealthSoftDeleteGo", "转为纪念条目", "Turn into memories", "メモリアルへ切り替える"),
+        new Entry("settings.extend.starHealthSoftDeletedTitle", "已转为纪念条目", "Turned into memories", "メモリアルに切り替えました"),
+        new Entry("settings.extend.starHealthSoftDeletedBody", "{0} 条已探明的失联 Star 已转为「曾 star」纪念条目，标签与笔记都在。",
+            "{0} audited lost stars are now ex-star memories, tags and notes intact.",
+            "点検済みの行方不明の Star {0} 件を「元 Star」メモリアルに切り替えました。タグとメモはそのままです。"),
         // Star 卫生体检那一卡（片324·P-319 第二刀：读出面）：只报 fork 归并候选的对数。
         // 数失败那句刻意复用巡检卡的 staleCountFailed（同一句语义，分家就是两颗各自会改坏的口径）。
         new Entry("settings.extend.starHygieneTitle", "Star 卫生体检", "Star hygiene check", "Star 衛生点検"),

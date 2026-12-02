@@ -2001,6 +2001,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 十档（Schema.sql/MigrationRunner/ItemModel/ItemRepository.Activity/ItemRepository.Items/ItemRepository.Search/ItemRepository.Tags/ItemCardViewModel/ItemCard.xaml/UiStrings）＋tests 五档（MigrationRunnerTests/StaleBookmarkGateTests/StarAutoTaggerTests/SearchResultsMinimalDiffGateTests/AutoTagBadgeGateTests 新档）＋docs/待决策事项.md（P-311 第五刀段＋余下/状态行改写＋题行翻 ✅＋P-24 两颗指针改号）＋两账本节。
 - 下一刀候选：P-309 余下（软删除㉞＋预算调度）→P-308/310/312/313。
 
+## 二百四十一、片358：P-309 第五刀软删除㉞——「留作纪念」键上卡（类型翻转・零迁移刀）：判据＝类型翻转非新列非删行（ItemType.StarMemorial=7・只许追加⛔ 重排・⛔ 手动创建——只经巡检卡那颗键翻转而来；Dead/Unstarred 确证行 UPDATE type='starmemorial'・notes/tags/health/stale 全不动；理由＝全仓 star 作用域 SQL 全带 type='githubstar'——类型一换对账/巡检/计数/卫生/统计/release 观察/自动打标候选全部自动出域＝对账口径单列零 SQL 清扫）＋复活全链零新代码（重新 star→同轮 UpsertOne conflict 臂 type=excluded.type 翻回→同轮 ReconcileStaleAsync 清 stale→SyncCompleted 巡检在册分型现读现判刷 Alive/Archived・conflict 臂不含 notes＝笔记标签全程不丢）＋巡检卡第二键「留作纪念」（Grid *,Auto,Auto・保守的路排前・与硬清同一可见性）＋仓储新面 SoftDeleteProbedStaleStarsAsync（BeginImmediate・作用域自卫同硬清・类型值经参数）＋「先留着」复用 cleanRowsKeep＋新键 6 颗三语＋GlyphOf 加臂 🕯️（与 ⭐ 分开——行还在星没了）＋零迁移刀（CurrentVersion 仍 15・Schema 无 memorial 字样）（全量 7864→7874）
+- 接线：ItemModel.ItemType 追加 StarMemorial=7（XML doc 记复活链）；IItemRepository/ItemRepository.Health 新面 SoftDeleteProbedStaleStarsAsync（UPDATE type=@memorial・source='github' AND type='githubstar' AND stale=1 AND health IN (Unstarred,Dead)・>0 才 Notify）；SettingsPageViewModel.StarHealth 新命令 SoftDeleteStarHealthAsync（照 CleanStarHealthAsync 拍板形・dedupeKey "softdelete-star-health"）；SettingsPage.xaml 巡检卡三列 Grid 双键（软删除键 Column=1 在前・硬清 Column=2 殿后）；UiStrings 6 键三语（starHealthSoftDelete 族）；ItemCardPolicy.GlyphOf 加 ItemType.StarMemorial => "🕯️" 臂。
+- 测试须知：SyncWriteTxnGateTests BeginImmediate 计数已 28（新写事务要回写计数）；EnumWireContractTests ItemType 冻结表已含 7（新枚举值要接两处：冻结 Theory 行＋无缺口数组）；ItemTypeGlyphGateTests 新类型必须给独立图标（落兜底「•」即红）且不许与既有图标撞名；StarHealthUiGateTests 节 D 反向钉「先留着」⛔ 另立与 schema ⛔ memorial；纪念行读路径＝MapItem Enum.TryParse ignoreCase 兜底降级 Bookmark（既有行为）・SearchPageViewModel type switch `_ => null` default 兜底——新 ItemType 值这两腿零改动即安全。
+- 验证：build 0 警告 0 错误；定向 40/40＋修红后 82/82；全量首轮 4 红（全是指位闸门该红：写事务计数 27↔28＋枚举冻结＋图标两门）・修后 7874/7874（p358-full.trx・新基线＝7864＋10）；docgates 34/34；census 只 A 0 只 B 0（A=18 B=18）；count 322/322・317 结/5 开 VERDICT OK。
+- 档：src 七档（ItemModel/IItemRepository/ItemRepository.Health/SettingsPageViewModel.StarHealth/SettingsPage.xaml/UiStrings/ItemCardPolicy）＋tests 五档（StarHealthAuditTests/StarHealthUiGateTests/EnumWireContractTests/ItemTypeGlyphGateTests/SyncWriteTxnGateTests）＋docs/待决策事项.md（P-309 第五刀三段＋余下/状态行改写＋P-308 谱㉞ 加片358 已落标）＋两账本节。
+- 下一刀候选：P-309 第六刀预算调度（X-RateLimit-Remaining/Reset 头解析＋配额感知调度）→P-309 结案→P-308/310/312/313。
+
 
 
 

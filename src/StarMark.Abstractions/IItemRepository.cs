@@ -234,6 +234,14 @@ public interface IItemRepository
     Task<int> DeleteProbedStaleStarsAsync(CancellationToken ct = default);
 
     /// <summary>
+    /// 把「已探明的失联 Star 行」转为「曾 star」纪念条目（片358·P-309 第五刀·软删除㉞）：不删行——
+    /// 类型翻成 <see cref="ItemType.StarMemorial"/>，笔记/标签全保留；star 作用域的对账/巡检/计数/
+    /// 统计随类型翻转自动出域（对账口径单列），用户重新 star 时经 UpsertOne conflict 臂自动复活。
+    /// 作用域与取材同 <see cref="DeleteProbedStaleStarsAsync"/>（失联且探针确证，待探明不动）。
+    /// </summary>
+    Task<int> SoftDeleteProbedStaleStarsAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// 列出体检要看的<b>在册</b> GitHub Star 行（片324·P-319 第二刀：读出面）：id 与 extra_json 原文，
     /// 只交原文不解析——FullName/Fork/ParentFullName 全在 meta 里，解析与判据归
     /// <see cref="StarHygienePolicy"/> 那一侧（SQL 不解析 JSON，口径同巡检读）。

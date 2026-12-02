@@ -29,6 +29,17 @@ public enum ItemType
     /// 集成矩阵「场景 → 可检索」那一行）。
     /// </summary>
     Board = 6,
+    /// <summary>
+    /// 「曾 star」纪念条目（片358·P-309 第五刀·软删除㉞）：GitHub 侧已取消星/已删除的失联 Star 行
+    /// 经设置页巡检卡「留作纪念」从 <see cref="GitHubStar"/> <b>翻转类型</b>而来——行一根毫毛不动
+    /// （笔记/标签/活动全保留），只换这一位。<b>对账口径单列靠的就是类型这一位</b>：全仓 star 作用域
+    /// SQL（对账/巡检/健康计数/统计/规则/release 观察）全带 <c>type='githubstar'</c>，类型一换全部
+    /// 自动出域，零 SQL 清扫——这正是选类型翻转而非新列的理由（新列要把全仓每颗 star 作用域补一遍
+    /// 排除，漏一颗就是纪念条目混进对账）。⛔ 手动创建；用户哪天重新 star，同一轮同步的 UpsertOne
+    /// conflict 臂（<c>type = excluded.type</c>）把类型翻回、对账 CASE 清 stale、下一拍巡检在册分型
+    /// 刷 Alive/Archived——复活全链零新代码。
+    /// </summary>
+    StarMemorial = 7,
 }
 
 /// <summary>条目来源标识。每个来源对应一个 IItemSource 实现。</summary>

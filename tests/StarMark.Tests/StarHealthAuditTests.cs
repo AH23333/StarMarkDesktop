@@ -530,4 +530,137 @@ public sealed class StarHealthAuditTests : System.IDisposable
         Assert.Equal(StarHealth.Archived, searched.Items.Single(i => i.SourceId == "repo-1").Health);
         Assert.Equal(StarHealth.Dead, searched.Items.Single(i => i.SourceId == "repo-3").Health);
     }
+
+    // ============================================================
+    // 软删除㉞（片358·P-309 第五刀）：类型翻转，非删行
+    // ============================================================
+
+    /// <summary>软删除例的种子：计数种子的形，另在「已取消星」那颗（repo-2）上挂用户的笔记与标签——
+    /// 软删除的卖点就是这些不丢，得先有东西可丢。</summary>
+    private async Task SeedMemorialFixtureAsync()
+    {
+        var annotated = StarRow(2);
+        annotated.Notes = "当年参考过的实现";
+        annotated.Tags.Add("dotnet");
+        await _repo.UpsertAsync(new[]
+        {
+            StarRow(1), annotated, StarRow(3), StarRow(4),
+            new Item
+            {
+                Type = ItemType.Bookmark, Source = ItemSources.Chrome,
+                SourceId = "https://example.com", Title = "书签", Uri = "https://example.com",
+                CreatedAt = 100, UpdatedAt = 100, SyncedAt = 100,
+            },
+        }, CancellationToken.None);
+        await _repo.ReconcileStaleAsync(ItemSources.GitHub, ItemType.GitHubStar,
+            new[] { "repo-1" }, CancellationToken.None);
+        await _repo.ReconcileStaleAsync(ItemSources.Chrome, ItemType.Bookmark,
+            System.Array.Empty<string>(), CancellationToken.None);
+        await _repo.SetStarHealthBatchAsync(new[]
+        {
+            new StarHealthUpdate(await ItemIdOf("repo-1"), StarHealth.Archived),
+            new StarHealthUpdate(await ItemIdOf("repo-2"), StarHealth.Unstarred),
+            new StarHealthUpdate(await ItemIdOf("repo-3"), StarHealth.Dead),
+        }, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task SoftDelete_TypeFlip_RowStaysWithNotesAndTags()
+    {
+        await SeedMemorialFixtureAsync();
+
+        var memorialized = await _repo.SoftDeleteProbedStaleStarsAsync(CancellationToken.None);
+
+        Assert.Equal(2, memorialized);   // 已取消星（repo-2）与已删除（repo-3）转纪念；在册/待探明不掺
+        var all = await _repo.GetAllAsync(new BrowseFilter { Limit = 20 }, CancellationToken.None);
+        // 行一根毫毛不删：类型翻成纪念条目，笔记标签原样在
+        var memorial2 = all.Single(i => i.SourceId == "repo-2");
+        Assert.Equal(ItemType.StarMemorial, memorial2.Type);
+        Assert.Equal("当年参考过的实现", memorial2.Notes);
+        Assert.Contains("dotnet", memorial2.Tags);
+        Assert.Equal(ItemType.StarMemorial, all.Single(i => i.SourceId == "repo-3").Type);
+        // 在册（repo-1）与失联待探明（repo-4）仍是 star，作用域外的失联书签也一根毫毛不动
+        Assert.Equal(ItemType.GitHubStar, all.Single(i => i.SourceId == "repo-1").Type);
+        Assert.Equal(ItemType.GitHubStar, all.Single(i => i.SourceId == "repo-4").Type);
+        Assert.Equal(ItemType.Bookmark, all.Single(i => i.Type == ItemType.Bookmark).Type);
+    }
+
+    [Fact]
+    public async Task SoftDelete_StarScopesExcludeMemorialRows()
+    {
+        await SeedMemorialFixtureAsync();
+        await _repo.SoftDeleteProbedStaleStarsAsync(CancellationToken.None);
+
+        // 巡检查询（对账的失联判定与探针取材都从这一腿来）：纪念行不在
+        var rows = await _repo.GetGitHubStarHealthRowsAsync(CancellationToken.None);
+        Assert.Equal(new[] { "repo-1", "repo-4" },
+            rows.Select(r => r.SourceId).OrderBy(x => x, StringComparer.Ordinal).ToArray());
+
+        // 计数：已取消星/已删除两桶归零（在册归档与待探明还在——它们没被转）
+        var counts = await _repo.GetStarHealthCountsAsync(CancellationToken.None);
+        Assert.Equal(new StarHealthCounts(Archived: 1, Unstarred: 0, Dead: 0, StaleUnprobed: 1), counts);
+
+        // 浏览「全部」视图：纪念行照常出面（GetAllAsync 不滤 stale——灰卡即故事）
+        var all = await _repo.GetAllAsync(new BrowseFilter { Limit = 20 }, CancellationToken.None);
+        Assert.Equal(2, all.Count(i => i.Type == ItemType.StarMemorial));
+        // 浏览 star 视图：出域
+        var starView = await _repo.GetAllAsync(
+            new BrowseFilter { TypeFilter = ItemType.GitHubStar.ToString().ToLowerInvariant(), Limit = 20 },
+            CancellationToken.None);
+        Assert.Equal(new[] { "repo-1", "repo-4" },
+            starView.Select(i => i.SourceId).OrderBy(x => x, StringComparer.Ordinal).ToArray());
+    }
+
+    [Fact]
+    public async Task SoftDelete_ReconcileDoesNotTouchMemorialRows()
+    {
+        await SeedMemorialFixtureAsync();
+        await _repo.SoftDeleteProbedStaleStarsAsync(CancellationToken.None);
+
+        // star 一侧整轮对账（源里依旧没有它们）：纪念行不被置 stale、不被翻型、不被清 health——
+        // 类型出域就是「对账口径单列」的本钱，这一例钉的是它真的成立
+        await MarkStaleAsync();
+
+        var all = await _repo.GetAllAsync(new BrowseFilter { Limit = 20 }, CancellationToken.None);
+        var memorial2 = all.Single(i => i.SourceId == "repo-2");
+        Assert.Equal(ItemType.StarMemorial, memorial2.Type);
+        Assert.True(memorial2.Stale);
+        Assert.Equal(StarHealth.Unstarred, memorial2.Health);
+    }
+
+    [Fact]
+    public async Task Resurrection_ReStarFlipsBackFullChainWithoutNewCode()
+    {
+        await SeedMemorialFixtureAsync();
+        await _repo.SoftDeleteProbedStaleStarsAsync(CancellationToken.None);
+
+        // 用户重新 star repo-2：同步那一轮的 UpsertOne conflict 臂（type = excluded.type）翻回
+        await _repo.UpsertAsync(new[] { StarRow(2, archived: false) }, CancellationToken.None);
+        // 同一轮对账：源清单里有它了，stale 清位
+        await _repo.ReconcileStaleAsync(ItemSources.GitHub, ItemType.GitHubStar,
+            new[] { "repo-2" }, CancellationToken.None);
+        // 同一轮 SyncCompleted 巡检：在册分型现读现判，不探针
+        var handler = new ProbeScriptHandler(_ => throw new Xunit.Sdk.XunitException("复活的在册行不该发任何探针"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        var auditor = new StarHealthAuditor(_repo, () => client);
+        Assert.True(await auditor.RunAsync(CancellationToken.None));
+
+        var all = await _repo.GetAllAsync(new BrowseFilter { Limit = 20 }, CancellationToken.None);
+        // 一颗行没多出来：复活＝同一行翻回，不是新插一行（source+source_id 唯一）
+        var revived = all.Single(i => i.SourceId == "repo-2");
+        Assert.Equal(ItemType.GitHubStar, revived.Type);
+        Assert.False(revived.Stale);
+        Assert.Equal(StarHealth.Alive, revived.Health);
+        // 用户的笔记与标签全程没丢
+        Assert.Equal("当年参考过的实现", revived.Notes);
+        Assert.Contains("dotnet", revived.Tags);
+
+        // 另一颗纪念行（repo-3）不为所动：还是纪念条目
+        Assert.Equal(ItemType.StarMemorial, all.Single(i => i.SourceId == "repo-3").Type);
+
+        // 计数收官：已取消星/已删除两桶为 0（一颗复活成 Alive、一颗转纪念出域）
+        var counts = await _repo.GetStarHealthCountsAsync(CancellationToken.None);
+        Assert.Equal(0, counts.Unstarred);
+        Assert.Equal(0, counts.Dead);
+    }
 }

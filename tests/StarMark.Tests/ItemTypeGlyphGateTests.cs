@@ -43,6 +43,7 @@ public sealed class ItemTypeGlyphGateTests
     [InlineData(ItemType.Todo, "✅")]
     [InlineData(ItemType.Note, "📝")]
     [InlineData(ItemType.Board, "🎨")]
+    [InlineData(ItemType.StarMemorial, "🕯️")]
     public void GlyphOf_PinsTheCanonicalIconPerType(ItemType type, string expected)
         => Assert.Equal(expected, ItemCardPolicy.GlyphOf(type));
 

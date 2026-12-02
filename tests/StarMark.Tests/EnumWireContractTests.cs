@@ -26,6 +26,7 @@ public class EnumWireContractTests
     [InlineData(ItemType.Todo, 4)]
     [InlineData(ItemType.Note, 5)]
     [InlineData(ItemType.Board, 6)]
+    [InlineData(ItemType.StarMemorial, 7)]
     public void ItemType_PersistedByNumberOrdinal_IsFrozen(ItemType type, int expected)
         => Assert.Equal(expected, (int)type);
 
@@ -33,8 +34,9 @@ public class EnumWireContractTests
     public void ItemType_HasNoGap_AndIsFullyEnumerated()
     {
         var ordinals = Enum.GetValues<ItemType>().Select(t => (int)t).OrderBy(x => x);
-        // 那颗数组是"旧备份读回来不会被重映射"的正件本身：0～5 逐位不动，片146 只往尾上接了一颗 6。
-        Assert.Equal(new[] { 0, 1, 2, 3, 4, 5, 6 }, ordinals);
+        // 那颗数组是"旧备份读回来不会被重映射"的正件本身：0～5 逐位不动，片146 只往尾上接了一颗 6，
+        // 片358 又往尾上接了一颗 7（StarMemorial＝软删除㉞的类型翻转位）——只许追加，⛔ 重排/插队。
+        Assert.Equal(new[] { 0, 1, 2, 3, 4, 5, 6, 7 }, ordinals);
     }
 
     /// <summary>直接锁真实线格式：备份序列化器（无枚举转换器）必须把 Type 写成整数。</summary>

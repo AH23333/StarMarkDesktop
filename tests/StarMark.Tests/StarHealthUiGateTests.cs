@@ -23,6 +23,11 @@ namespace StarMark.Tests;
 /// 徽标那三颗 <c>card.health.*</c>——节 C 反向钉死这颗复用：下拉族⛔ 另立 tier 键。
 /// SQL 闸门（type='githubstar'）与「同号书签挡在闸外」的真库行为由
 /// <c>ItemRepositoryTests</c> 钉；改名活动的入账/显示映射由 <c>StarHealthAuditTests</c> 钉。</para>
+/// <para><b>节 D</b>（片358·P-309 第五刀·软删除㉞）：「留作纪念」那一键。词门三道：新键 6 颗三语；
+/// XAML 双键接线（纪念键在前、清除键殿后，同一可见性判据）；纪律门——「先留着」<b>刻意复用</b>
+/// <c>cleanRowsKeep</c>（反向钉另立），类型翻转而非新列（schema 里⛔ 出现 memorial），仓储类型值
+/// 经参数（⛔ SQL 字面量）。软删除的真库行为（翻型保行/出域/复活全链）由
+/// <c>StarHealthAuditTests</c> 节「软删除㉞」钉。</para>
 /// </summary>
 public sealed class StarHealthUiGateTests
 {
@@ -232,6 +237,89 @@ public sealed class StarHealthUiGateTests
         Assert.False(string.IsNullOrWhiteSpace(entry.Zh), "activity.kind.repoRenamed 的中文列是空的");
         Assert.False(string.IsNullOrWhiteSpace(entry.En), "activity.kind.repoRenamed 的英文列是空的");
         Assert.False(string.IsNullOrWhiteSpace(entry.Ja), "activity.kind.repoRenamed 的日文列是空的");
+    }
+
+    // ────────── 节 D（片358·P-309 第五刀·软删除㉞）：「留作纪念」那一键 ──────────
+
+    private const string HealthRepo = "src/StarMark.Data/ItemRepository.Health.cs";
+    private const string ModelCs = "src/StarMark.Abstractions/ItemModel.cs";
+    private const string SchemaSql = "src/StarMark.Data/Schema.sql";
+
+    /// <summary>节 D：软删除一族 6 颗（按钮词＋确认框标题/正文/行动键＋回执标题/正文），逐颗点名。</summary>
+    private static readonly string[] SoftDeleteKeys =
+    [
+        "settings.extend.starHealthSoftDelete", "settings.extend.starHealthSoftDeleteTitle",
+        "settings.extend.starHealthSoftDeleteBody", "settings.extend.starHealthSoftDeleteGo",
+        "settings.extend.starHealthSoftDeletedTitle", "settings.extend.starHealthSoftDeletedBody",
+    ];
+
+    [Fact]
+    public void SoftDeleteKeys_AreAllInTheTableInThreeLanguages()
+    {
+        foreach (var key in SoftDeleteKeys)
+        {
+            Assert.True(UiStrings.TryGet(key, out var entry), "表里没有 " + key);
+            Assert.False(string.IsNullOrWhiteSpace(entry.Zh), key + " 的中文列是空的");
+            Assert.False(string.IsNullOrWhiteSpace(entry.En), key + " 的英文列是空的");
+            Assert.False(string.IsNullOrWhiteSpace(entry.Ja), key + " 的日文列是空的");
+        }
+    }
+
+    [Fact]
+    public void SoftDelete_TwoButtonsWiredInXaml_SoftDeleteLeadsTheRow()
+    {
+        var xaml = XamlOf(SettingsXaml);
+        // 「留作纪念」在前、「清掉这些行」殿后（软删除是更保守的那条路，排前不怂恿直删）；
+        // 两键同一可见性判据（都有可处置的已探明失联行才出面）
+        Assert.Contains("i18n:LocText.Key=\"settings.extend.starHealthSoftDelete\"", xaml);
+        Assert.Contains("ViewModel.SoftDeleteStarHealthCommand", xaml);
+        Assert.Contains("ViewModel.CleanStarHealthCommand", xaml);
+        Assert.Contains("i18n:LocText.Key=\"settings.extend.cleanMissing\"", xaml);
+        Assert.Contains("ViewModel.HasProbedStaleStars", xaml);
+        // 三列 Grid（读数行 + 纪念键 + 清除键）：软删除那颗绑 Grid.Column="1"
+        Assert.Contains("ColumnDefinitions=\"*,Auto,Auto\"", xaml);
+        Assert.Contains("Grid.Column=\"1\" i18n:LocText.Key=\"settings.extend.starHealthSoftDelete\"", xaml);
+    }
+
+    [Fact]
+    public void SoftDelete_ViewModelAsksTheKeys_KeepKeyIsReusedNotDuplicated()
+    {
+        var vm = CodeOf(SettingsVm);
+        // 确认框四颗＋回执两颗都从 VM 现取（按钮词那颗走 XAML 的 LocText.Key，不进 VM）
+        foreach (var key in new[]
+                 {
+                     "settings.extend.starHealthSoftDeleteTitle", "settings.extend.starHealthSoftDeleteBody",
+                     "settings.extend.starHealthSoftDeleteGo", "settings.extend.starHealthSoftDeletedTitle",
+                     "settings.extend.starHealthSoftDeletedBody",
+                 })
+            Assert.Contains(Quoted(key), vm);
+        // 「先留着」刻意复用清除键那颗（同一句话、同一语义）：反向钉——软删除族⛔ 另立 Keep。
+        Assert.Contains(Quoted("settings.local.cleanRowsKeep"), vm);
+        Assert.False(UiStrings.All.Any(e => e.Key == "settings.extend.starHealthSoftDeleteKeep"),
+            "「先留着」那颗刻意复用 cleanRowsKeep，软删除族⛔ 另立一颗");
+        // 确认框去重键与仓储调用面各归各：与清除键同一编排（先报条数再确认、转完重数）
+        Assert.Contains("dedupeKey: \"softdelete-star-health\"", vm);
+        Assert.Contains("await repo.SoftDeleteProbedStaleStarsAsync(CancellationToken.None)", vm);
+        // 取材判据与清除键同一份：只动探针确证的行（待探明不掺）
+        Assert.Contains("counts.Unstarred + counts.Dead", vm);
+    }
+
+    [Fact]
+    public void SoftDelete_TypeFlipNotANewColumn_ScopeGuardsInSql()
+    {
+        // 枚举追加在固定号位（只许追加⛔ 重排），⛔ 手动创建写进 XML doc——复活链靠 conflict 臂翻回
+        // （XML doc 不在 Code() 的口径里——它剥注释——这里读原文钉那两粒字）
+        var modelRaw = ReadRepoFile(ModelCs);
+        Assert.Contains("StarMemorial = 7", CodeOf(ModelCs));
+        Assert.Contains("⛔ 手动创建", modelRaw);
+        // 仓储：类型值经参数进去（枚举唯一出处），⛔ SQL 字面量；作用域自卫三件套齐全
+        var repo = CodeOf(HealthRepo);
+        Assert.Contains("ItemType.StarMemorial.ToString().ToLowerInvariant()", repo);
+        Assert.DoesNotContain("'starmemorial'", repo);
+        Assert.Contains("WHERE source = 'github' AND type = 'githubstar'", repo);
+        Assert.Contains("AND stale = 1 AND health IN (@unstarred, @dead)", repo);
+        // 零迁移刀：软删除不进 schema——类型翻转就是全部，新列/新表都是走样
+        Assert.DoesNotContain("memorial", XamlOf(SchemaSql));
     }
 
     private static string Quoted(string text) => "\"" + text + "\"";

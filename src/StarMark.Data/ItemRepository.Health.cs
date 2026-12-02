@@ -134,4 +134,37 @@ public sealed partial class ItemRepository
             DataChangeHub.Notify(DataChangeKind.Items);   // 列表里那些灰卡与巡检读数这一声之后刷新
         return removed;
     }
+
+    /// <summary>
+    /// 把「已探明的失联 Star 行」转为「曾 star」纪念条目（片358·P-309 第五刀·软删除㉞）：
+    /// <b>一行不删，只翻类型</b>——行上挂着用户的标签与笔记，「源里没了」与「该删」不是同一件事
+    /// （口径同失联书签那课）；转为 <see cref="ItemType.StarMemorial"/> 后，star 作用域的对账
+    /// （<c>ReconcileStaleAsync</c>）/巡检查询/健康计数随 type 限定自动出域＝对账口径单列。
+    /// 复活靠既有链：用户重新 star → 同轮同步 UpsertOne 的 conflict 臂（type = excluded.type）
+    /// 翻回 → 对账 CASE 清 stale → 下一拍巡检在册分型刷新——本方法只管退场，不管回场。
+    /// 作用域自卫与取材同 <see cref="DeleteProbedStaleStarsAsync"/>（失联且探针确证；
+    /// 待探明的失联行不掺），类型值经参数进去（枚举唯一出处，⛔ SQL 字面量）。
+    /// </summary>
+    public async Task<int> SoftDeleteProbedStaleStarsAsync(CancellationToken ct = default)
+    {
+        using var conn = _factory.Open();
+        using var tx = conn.BeginImmediate();
+        int memorialized;
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = @"
+                UPDATE items
+                SET type = @memorial
+                WHERE source = 'github' AND type = 'githubstar'
+                  AND stale = 1 AND health IN (@unstarred, @dead);";
+            cmd.Parameters.AddWithValue("@memorial", ItemType.StarMemorial.ToString().ToLowerInvariant());
+            cmd.Parameters.AddWithValue("@unstarred", (int)StarHealth.Unstarred);
+            cmd.Parameters.AddWithValue("@dead", (int)StarHealth.Dead);
+            memorialized = await cmd.ExecuteNonQueryAsync(ct);
+        }
+        await tx.CommitAsync(ct);
+        if (memorialized > 0)
+            DataChangeHub.Notify(DataChangeKind.Items);   // 巡检读数这一声归零、浏览「全部」里纪念行换灰卡
+        return memorialized;
+    }
 }
