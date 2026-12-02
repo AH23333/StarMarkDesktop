@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -63,7 +64,7 @@ public sealed partial class MainWindow
         _paletteRows.Clear();
         foreach (var cmd in CommandPaletteCommands.All)
         {
-            if (!IsPaletteCommandVisible(cmd)) continue;
+            if (!IsPaletteCommandKeyVisible(cmd.Key)) continue;
             var title = Locale.T(cmd.Key);
             if (needle.Length > 0 && !title.Contains(needle, StringComparison.OrdinalIgnoreCase)) continue;
             _paletteRows.Add(new PaletteRow(cmd, title));
@@ -76,17 +77,29 @@ public sealed partial class MainWindow
         if (_paletteRows.Count > 0) PaletteList.ScrollIntoView(_paletteRows[0]);
     }
 
-    private bool IsPaletteCommandVisible(PaletteCommand cmd) => cmd.Key switch
+    /// <summary>
+    /// 这条命令此刻进不进得来（P-54 口径：入口与内容同进退）。按键判——片354 起两颗入口共用一道闸：
+    /// 面板路径（FilterPalette 过滤行集）与直达路径（RunPaletteCommand 的加速键）都问它，
+    /// 收对象还是收键会在第二颗入口面前被迫拆一份对象出来。
+    /// </summary>
+    private bool IsPaletteCommandKeyVisible(string key) => key switch
     {
         "nav.trending" => NavTrendingItem.Visibility == Visibility.Visible,
         "nav.rss" => NavRssItem.Visibility == Visibility.Visible,
         _ => true,
     };
 
-    /// <summary>面板执行的唯一 switch：按命令身份（＝词表键）分派到已有路由。执行后必关面板（快进快出）。</summary>
-    private void RunPaletteCommand(string key)
+    /// <summary>
+    /// 面板执行的唯一 switch：按命令身份（＝词表键）分派到已有路由。执行后必关面板（快进快出）。
+    /// 片354 起 public：热键直达（<c>palette.run:</c> 加速键）经 App 的 handler 走进同一颗 switch——
+    /// 两颗入口一条执行路，面板 Enter 与直达键做的事不可能分家。
+    /// </summary>
+    public void RunPaletteCommand(string key)
     {
         ClosePalette();
+        // 可见性同进退：入口藏起来的命令（热榜/RSS 未开启时）直达键按下也不执行。
+        // 面板路径在 FilterPalette 已滤过一遍，这里再判一次对它是幂等；直达路径只有这一道闸。
+        if (!IsPaletteCommandKeyVisible(key)) return;
         switch (key)
         {
             case "nav.tree": NavigateTo("tree"); break;
@@ -148,38 +161,41 @@ public sealed partial class MainWindow
     private void PaletteBackdrop_Click(object sender, RoutedEventArgs e)
         => ClosePalette();
 
-    // ── 窗内唤起键（片339：动态加速键）──
-    // Ctrl+K 不再写死在 XAML 里：它进了设置页可改绑的热键表（palette.toggle，⛔ 不走全局注册），
-    // 这里按「此刻的合并表」重建 RootGrid 上的加速键——设置页录制中先摘（SuspendPaletteAccelerator），
-    // 录完/保存后重挂（RefreshPaletteAccelerator），键位永远与设置页那一行一致。
-    private KeyboardAccelerator? _paletteAccelerator;
+    // ── 窗内唤起键（片339：动态加速键・片354：单颗泛化成一族）──
+    // Ctrl+K 不写死在 XAML 里：palette.toggle 与每条面板命令的 palette.run 直达键都进了设置页可改绑的
+    // 热键表（⛔ 不走全局注册），这里按「此刻的合并表」把窗内键一族全部重建到 RootGrid 上——
+    // 设置页录制中先摘（SuspendPaletteAccelerator），录完/保存后重挂（RefreshPaletteAccelerator），
+    // 键位永远与设置页那几行一致。直达键的处理器也走 InvokeAsync（App 里登记）——与全局热键同一条分派路。
+    private readonly List<KeyboardAccelerator> _paletteAccelerators = new();
 
-    /// <summary>按合并表里 palette.toggle 那一行重挂窗内加速键（没绑＝不挂）。录制快捷键前先摘，录完调这里恢复。</summary>
+    /// <summary>按合并表里窗内键那一族（palette.toggle＋palette.run:*）重建 RootGrid 上的加速键（没绑的＝不挂）。</summary>
     public void RefreshPaletteAccelerator()
     {
         SuspendPaletteAccelerator();
-        var g = _settings.GetPaletteGesture();
-        if (g.IsEmpty) return;
-        var accelerator = new KeyboardAccelerator
+        foreach (var (action, g) in _settings.GetInWindowGestures())
         {
-            Key = (Windows.System.VirtualKey)g.VirtualKey,
-            Modifiers = MapInWindowModifiers(g.Modifiers),
-        };
-        accelerator.Invoked += (sender, args) =>
-        {
-            args.Handled = true;
-            _ = App.Services.GetRequiredService<HotkeyService>().InvokeAsync(HotkeyActions.PaletteToggle);
-        };
-        RootGrid.KeyboardAccelerators.Add(accelerator);
-        _paletteAccelerator = accelerator;
+            var accelerator = new KeyboardAccelerator
+            {
+                Key = (Windows.System.VirtualKey)g.VirtualKey,
+                Modifiers = MapInWindowModifiers(g.Modifiers),
+            };
+            var captured = action;
+            accelerator.Invoked += (sender, args) =>
+            {
+                args.Handled = true;
+                _ = App.Services.GetRequiredService<HotkeyService>().InvokeAsync(captured);
+            };
+            RootGrid.KeyboardAccelerators.Add(accelerator);
+            _paletteAccelerators.Add(accelerator);
+        }
     }
 
-    /// <summary>摘掉窗内加速键（设置页开始录制前调）：录键时按下的组合不该顺手把面板开了。</summary>
+    /// <summary>摘掉全部窗内加速键（设置页开始录制前调）：录键时按下的组合不该顺手把面板开了、命令跑了。</summary>
     public void SuspendPaletteAccelerator()
     {
-        if (_paletteAccelerator is null) return;
-        RootGrid.KeyboardAccelerators.Remove(_paletteAccelerator);
-        _paletteAccelerator = null;
+        foreach (var accelerator in _paletteAccelerators)
+            RootGrid.KeyboardAccelerators.Remove(accelerator);
+        _paletteAccelerators.Clear();
     }
 
     /// <summary>

@@ -554,6 +554,15 @@ public partial class App : Application
                 // 片339：命令面板的窗内键（默认 Ctrl+K）。真正吃键的是主窗口的键盘加速键（⛔ 不走 RegisterHotKey），
                 // 处理器却登记在这里——窗内入口（HotkeyService.InvokeAsync）与全局热键走同一条分派路。
                 hotkey.RegisterHandler(HotkeyActions.PaletteToggle, () => { MainWindow?.TogglePalette(); return Task.CompletedTask; });
+                // 片354·P-310 可配置化：面板每条命令一颗可改绑的窗内直达键（palette.run:＋命令键）。
+                // 执行交回唯一 switch（RunPaletteCommand）——热键直达与面板 Enter 一条执行路；
+                // 命令清单遍历注册表（唯一出处），加一条命令自动多一颗可绑动作。
+                foreach (var cmd in CommandPaletteCommands.All)
+                {
+                    var commandKey = cmd.Key;
+                    hotkey.RegisterHandler(HotkeyActions.PaletteRun(commandKey),
+                        () => { MainWindow?.RunPaletteCommand(commandKey); return Task.CompletedTask; });
+                }
 
                 hotkey.RegisterHandler(HotkeyActions.WidgetsShowAll, () => widgetManager.ShowAllAsync());
                 hotkey.RegisterHandler(HotkeyActions.WidgetsHideAll, () => widgetManager.HideAllAsync());

@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace StarMark.UI;
 
@@ -42,4 +43,10 @@ public static class CommandPaletteCommands
         // ── 收藏动作（片346·P-318 第二刀）──
         new("gist.palette", "\uE71D"),      // gist 收藏：顶层 gist 无 repo 宿主——入口住命令面板（E71D=Link）
     };
+
+    /// <summary>
+    /// 命令键清单（身份・顺序即注册表顺序・片354 起）：设置页热键栏递给 <c>HotkeyActions.All</c>
+    /// 生成 <c>palette.run:</c> 直达动作行——清单仍只此一份（这张表），热键栏那批行是它的投影。
+    /// </summary>
+    public static IReadOnlyList<string> Keys { get; } = All.Select(cmd => cmd.Key).ToList();
 }

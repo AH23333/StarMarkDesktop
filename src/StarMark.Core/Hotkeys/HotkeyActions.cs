@@ -128,13 +128,34 @@ public static class HotkeyActions
     public static bool IsCanvasAction(string action) => action.StartsWith(CanvasPrefix);
 
     /// <summary>
-    /// 这颗动作是<b>窗内键</b>吗（命令面板的 Ctrl+K）：⛔ 不进全局注册——RegisterHotKey 抢的是全系统的键，
-    /// 而 Ctrl+K 在别的应用里有它自己的用处。设置页改绑后由主窗口重建加速键
+    /// 这颗动作是<b>窗内键</b>吗（命令面板的 Ctrl+K，以及片354 起每条面板命令的直达键）：⛔ 不进全局注册——
+    /// RegisterHotKey 抢的是全系统的键，而 Ctrl+K 在别的应用里有它自己的用处；面板命令（跳页/同步/主题）
+    /// 同理——它们是主窗内动作，焦点在别的应用里时按键不该抢。设置页改绑后由主窗口重建加速键
     /// （见 MainWindow.CommandPalette.cs 的 RefreshPaletteAccelerator）。
     /// </summary>
-    public static bool IsInWindowOnly(string action) => action == PaletteToggle;
+    public static bool IsInWindowOnly(string action)
+        => action == PaletteToggle || IsPaletteRunAction(action);
 
     private const string LayoutPrefix = "layout.apply:";
+
+    /// <summary>
+    /// 面板单条命令直达键的前缀（片354·P-310 可配置化）。动作 id＝前缀＋命令键（命令键即词表键——
+    /// 热键栏那一行的名字由此<b>零另立</b>：DisplayMessage 直接交命令键，同一句话同一语义）。
+    /// 刻意 private（照 <see cref="ScreenPrefix"/> 同口径）：公开的 const string 会被
+    /// 「每颗动作常量都得有人接 handler」那枚反射闸门（CanvasWiringGateTests）当成动作去查——前缀不是动作。
+    /// </summary>
+    private const string PaletteRunPrefix = "palette.run:";
+
+    /// <summary>面板单条命令的直达动作 id（片354）：前缀＋命令键。默认不出厂手势——用户在设置页热键栏自配。</summary>
+    public static string PaletteRun(string commandKey) => PaletteRunPrefix + commandKey;
+
+    /// <summary>这条动作是不是面板命令直达族（窗内键判据・设置页热键栏渲染都用它）。</summary>
+    public static bool IsPaletteRunAction(string action)
+        => action.StartsWith(PaletteRunPrefix, StringComparison.Ordinal);
+
+    /// <summary>从动作 id 里取回命令键；不是这一族交 null（执行器按命令键走唯一 switch）。</summary>
+    public static string? PaletteCommandOf(string action)
+        => IsPaletteRunAction(action) ? action[PaletteRunPrefix.Length..] : null;
 
     /// <summary>
     /// 屏幕画布的全部动作，一处定序：<b>开关在最前，之后是"交回鼠标 → 三支笔 → 背景态 → 撤销/清屏 → 三个产出"</b>。
@@ -174,6 +195,8 @@ public static class HotkeyActions
     public static string CategoryOf(string action, IReadOnlyList<WidgetLayout>? layouts = null)
     {
         if (action is MainToggle or MainShow or MainHide or ClipboardSelector or PaletteToggle) return Category.Main;
+        // 面板命令直达族与 PaletteToggle 同组（片354）：热键栏里面板唤起与命令直达是一族，排一起
+        if (IsPaletteRunAction(action)) return Category.Main;
         if (action is WidgetsToggleAll or WidgetsShowAll or WidgetsHideAll or WidgetsToggleTopmostAll) return Category.Widgets;
         if (IsScreenAction(action)) return Category.Screen;
         if (IsCanvasAction(action)) return Category.Canvas;
@@ -237,8 +260,14 @@ public static class HotkeyActions
         return list;
     }
 
-    /// <summary>全部可绑定动作（设置页逐行渲染用）。布局动作随传入的布局列表动态追加。</summary>
-    public static IReadOnlyList<string> All(IReadOnlyList<WidgetLayout>? layouts = null)
+    /// <summary>
+    /// 全部可绑定动作（设置页逐行渲染用）。布局动作随传入的布局列表动态追加；
+    /// 面板命令直达动作随传入的命令键清单动态追加（片354——命令清单唯一出处住 UI 的
+    /// <c>CommandPaletteCommands</c>，Core ⛔ 引 UI，这里只收键串；设置页递
+    /// <c>CommandPaletteCommands.Keys</c>，测试与其余调用方不递＝不含这一族）。
+    /// </summary>
+    public static IReadOnlyList<string> All(IReadOnlyList<WidgetLayout>? layouts = null,
+        IReadOnlyList<string>? paletteCommands = null)
     {
         var list = new List<string>
         {
@@ -258,6 +287,9 @@ public static class HotkeyActions
         if (layouts is not null)
             foreach (var l in layouts)
                 list.Add(LayoutApply(l.Id));
+        if (paletteCommands is not null)
+            foreach (var key in paletteCommands)
+                list.Add(PaletteRun(key));
         return list;
     }
 
@@ -308,6 +340,15 @@ public static class HotkeyActions
             case CanvasSave: return LocMessage.Of("hotkey.act.canvas.save");
             case CanvasCopy: return LocMessage.Of("hotkey.act.canvas.copy");
             case CanvasPin: return LocMessage.Of("hotkey.act.canvas.pin");
+        }
+
+        if (IsPaletteRunAction(action))
+        {
+            // 命令直达键的名字＝命令名本身（命令键即词表键，三语现成——片354 零新词面键的兑现处）；
+            // 取不到命令键（理论不可达：IsPaletteRunAction 已按前缀滤过）交 null＝DisplayName 回退裸 id，
+            // 「热键栏露出一颗没人认得的动作」比「编一句」诚实。
+            var commandKey = PaletteCommandOf(action);
+            return commandKey is null ? null : LocMessage.Of(commandKey);
         }
 
         if (IsLayoutAction(action))

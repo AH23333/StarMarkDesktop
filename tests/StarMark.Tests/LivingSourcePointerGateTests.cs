@@ -268,7 +268,16 @@ public sealed class LivingSourcePointerGateTests
     /// 差集由只读复称尺对 HEAD 与改后各跑一遍点到名（正本 <c>bin/WI37C/diffcensus284.txt</c>・一落零愈），
     /// 按口径<b>换号重指</b>——那句正文念的「绑定改念那颗读数」真身＝<c>ScoreGradeText</c> 绑定行现读 1419
     /// （旧号在本批之前早已漂到别处非空行上＝#1020 族・本批只是让它现形）⇒ 净颗数照旧 19。</para>
-    private const int FallenPointerBaseline = 19;
+    /// <para><b>片354 再对一颗（两落一愈・19 ↔ 20・净−1）・来历＝命令可配置化插行平移行号</b>：
+    /// 本批在 <c>SettingsPage.Hotkeys.cs</c> 建行处插一行注释（P-310 落地）⇒ 那颗档以下整体平移。
+    /// 差集由那把只读复称尺对 HEAD 的 blob 与盘上各跑一遍点到名（正本 <c>bin/WI37C/diffcensus354.txt</c>・
+    /// HEAD 态 19 颗・盘上态 20 颗＝两落一愈）：账本缺口③／④ 两颗念 <c>SettingsPage.Hotkeys.cs:100</c> 的号
+    /// 双双被压进空行＝真落空（自造自收），按口径<b>删号留锚</b>——③那处留逐字句、④那处只留档名；
+    /// 另一颗念 <c>SettingsPage.Hotkeys.cs:273-281</c> 旧区间的号恰随平移落回 <c>OnHookKeyDown</c> 尾部
+    /// 非空行＝反撞非空而非修（#1020 族・⛔ 让一颗压在无关正文上的号冒充活着）⇒ 照同一口径删号留锚
+    /// （锚念 <c>OnHookKeyDown</c>／<c>OnHookKeyUp</c> 各交一次 <c>UpdateRecordingText()</c>）
+    /// ⇒ 净账少一颗（19 − 1 ＝ 18）。基线按闸门交回的那颗读数改小・⛔ 手打。</para>
+    private const int FallenPointerBaseline = 18;
 
     /// <summary>片88 第二颗棘轮（P-256 ④）：那颗 <see cref="Resolve"/> 对它交回空的「带目录前缀的简写」那一族。
     /// 换锚前现读 8 颗（正本 <c>bin/WI99/p843_r1/census843-读数.txt</c>）→ 本批逐颗换成正文锚之后这颗数。

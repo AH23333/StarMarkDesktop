@@ -85,7 +85,7 @@ public sealed class GistBookmarkUiGateTests
         var reg = CodeOf(Registry);
         // 命令面板那颗：身份＝词表键（键名即身份——本项目一贯「身份住键里」）
         Assert.Contains("new(\"gist.palette\"", reg);
-        var body = MethodBody(CodeOf(PalettePartial), "private void RunPaletteCommand(string key)");
+        var body = MethodBody(CodeOf(PalettePartial), "public void RunPaletteCommand(string key)");
         Assert.Contains("case \"gist.palette\":", body);
         // 执行交回 Helper 那条唯一路（⛔ 在面板里自建第二份清单/收藏逻辑）
         Assert.Contains("GistBookmarkActions.ManageAsync(RootGrid.XamlRoot)", body);

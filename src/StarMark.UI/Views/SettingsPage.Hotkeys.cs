@@ -75,7 +75,8 @@ public sealed partial class SettingsPage
 
         // 先按动作建行（同时进扁平列表供冲突标注），再按分类分组
         var byCat = new Dictionary<string, List<HotkeyRow>>();
-        foreach (var action in HotkeyActions.All(_layouts))
+        // 片354：第二参递命令键清单——热键栏长出 palette.run 直达键那批行（名字＝命令名，零新词面键）
+        foreach (var action in HotkeyActions.All(_layouts, CommandPaletteCommands.Keys))
         {
             var bound = _hotkeyBindings.TryGetValue(action, out var g) && !g.IsEmpty;
             var row = new HotkeyRow

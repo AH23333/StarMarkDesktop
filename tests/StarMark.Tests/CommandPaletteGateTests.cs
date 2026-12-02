@@ -3,6 +3,7 @@ using System;
 using System.Linq;
 using Xunit;
 using StarMark.Abstractions.I18n;
+using StarMark.Core.Hotkeys;
 using static StarMark.Tests.SourceGate;
 
 namespace StarMark.Tests;
@@ -14,7 +15,9 @@ namespace StarMark.Tests;
 /// 节 B＝执行器与主题循环（路由交回已有出口・CycleTheme 单一出处）；
 /// 节 C＝窗内唤起键与浮层形状（片339 起 Ctrl+K 可在设置页改绑・浮层无屏幕字面量）与面板自身三颗键；
 /// 节 D＝片339：palette.toggle 进可改绑的热键表（目录/默认/词表＋窗内键滤出全局注册）；
-/// 节 E＝片341·段二 E：面板背景不透明（Solid 基底刷・反半透明透字）＋键盘选中滚动跟随（ScrollIntoView 三处）。
+/// 节 E＝片341·段二 E：面板背景不透明（Solid 基底刷・反半透明透字）＋键盘选中滚动跟随（ScrollIntoView 三处）；
+/// 节 F＝片354·P-310 可配置化：每条面板命令一颗可改绑的窗内直达键（palette.run:＋命令键・动作族派生自注册表・
+/// 执行交回唯一 switch・名字＝命令名零新词面键）。
 /// <para>⚠ 行为测试（开面板/过滤/Enter 执行）是 UI 线程的活，门测钉不了运行时——
 /// 这里钉的是「清单不会悄悄长出第二处声明、命令名不会分家、执行不会绕开已有路由」这三件
 /// 静态可证的事。</para>
@@ -90,7 +93,7 @@ public sealed class CommandPaletteGateTests
     [Fact]
     public void TheExecutorIsTheSingleSwitchAndRoutesBackToExistingExits()
     {
-        var body = MethodBody(CodeOf(PalettePartial), "private void RunPaletteCommand(string key)");
+        var body = MethodBody(CodeOf(PalettePartial), "public void RunPaletteCommand(string key)");
         Assert.NotEqual(string.Empty, body);
         // 执行前先关面板（快进快出）：命令是「跳走」或「动作」，没有一条要面板留着
         Assert.Contains("ClosePalette();", body);
@@ -143,13 +146,13 @@ public sealed class CommandPaletteGateTests
     public void TheAcceleratorAndOverlayAreShapedRight()
     {
         // 片339：加速键不再写死在 XAML——palette.toggle 进了可改绑的热键表，
-        // 挂/摘全在代码里按「此刻的合并表」动态做（XAML 那份静态声明已撤）
+        // 挂/摘全在代码里按「此刻的合并表」动态做（XAML 那份静态声明已撤）；
+        // 片354：单颗泛化成一族（palette.toggle＋palette.run:* 全部窗内键），同一副挂/摘。
         var palette = MethodBody(CodeOf(PalettePartial), "public void RefreshPaletteAccelerator()");
         Assert.NotEqual(string.Empty, palette);
-        Assert.Contains("_settings.GetPaletteGesture();", palette);              // 手势只问 SettingsStore 那条命名出口
-        Assert.Contains("if (g.IsEmpty) return;", palette);                     // 清空绑定＝不挂加速键，⛔ 挂一颗旧的
-        Assert.Contains("SuspendPaletteAccelerator();", palette);               // 重挂先摘旧：两颗并存＝同一手势翻两次面板
-        Assert.Contains("InvokeAsync(HotkeyActions.PaletteToggle);", palette);  // 与全局热键同一条分派路（hub）
+        Assert.Contains("_settings.GetInWindowGestures()", palette);               // 窗内键手势只问 SettingsStore 那条命名出口
+        Assert.Contains("InvokeAsync(captured);", palette);                       // 与全局热键同一条分派路（hub）——直达键与唤起键同走法
+        Assert.Contains("SuspendPaletteAccelerator();", palette);                 // 重挂先摘旧：两颗并存＝同一手势翻两次面板/跑两次命令
         var xaml = ReadRepoFile(MainXaml);
         // 浮层盖满六行、默认收起、点外面关闭
         Assert.Contains("x:Name=\"PaletteOverlay\" Grid.RowSpan=\"6\" Visibility=\"Collapsed\"", xaml);
@@ -201,8 +204,10 @@ public sealed class CommandPaletteGateTests
     public void TheInWindowKeyIsFilteredFromGlobalRegistrationAndHookedAtTheSites()
     {
         // 窗内键⛔ 不进系统注册表：判据在 Core，投影层按它滤；处理器与三处挂/摘钩都在场
+        // 片354：一族（palette.toggle＋palette.run:*），仍一条判据——投影层不用知道族里添了谁
         var actions = CodeOf("src/StarMark.Core/Hotkeys/HotkeyActions.cs");
-        Assert.Contains("public static bool IsInWindowOnly(string action) => action == PaletteToggle;", actions);
+        Assert.Contains("public static bool IsInWindowOnly(string action)", actions);
+        Assert.Contains("=> action == PaletteToggle || IsPaletteRunAction(action);", actions);
         var reg = MethodBody(CodeOf("src/StarMark.UI/Helpers/SettingsStore.Hotkeys.cs"),
             "public IReadOnlyDictionary<string, HotkeyGesture> GetRegisterableHotkeyBindings()");
         Assert.Contains("!HotkeyActions.IsInWindowOnly(kv.Key)", reg);   // 快路与慢路共用滤后那份
@@ -233,5 +238,91 @@ public sealed class CommandPaletteGateTests
         Assert.Equal(2, Count(keydown, "PaletteList.ScrollIntoView("));
         var filter = MethodBody(CodeOf(PalettePartial), "private void FilterPalette");
         Assert.Equal(1, Count(filter, "PaletteList.ScrollIntoView("));
+    }
+
+    // ────────── 节 F（片354·P-310）：命令直达键可配置化 ──────────
+
+    /// <summary>
+    /// palette.run 动作族从命令注册表派生（身份＝前缀＋命令键），目录三处（All/CategoryOf/DisplayName）齐登记：
+    /// 命令键即词表键——热键栏那一行的名字由此零另立；分类归 Main 组（与 palette.toggle 同族同组）。
+    /// </summary>
+    [Fact]
+    public void PaletteRunActionsAreDerivedFromTheCommandRegistry()
+    {
+        foreach (var key in CommandKeys)
+        {
+            var action = HotkeyActions.PaletteRun(key);
+            Assert.Equal("palette.run:" + key, action);
+            Assert.True(HotkeyActions.IsPaletteRunAction(action), action + " 没被认成 palette.run 族");
+            Assert.Equal(key, HotkeyActions.PaletteCommandOf(action));
+            // 目录三处：分类归 Main（与面板唤起同组）；名字＝命令名本身（三语现成——零新词面键的兑现）
+            Assert.Equal(HotkeyActions.Category.Main, HotkeyActions.CategoryOf(action));
+            Assert.Equal(Locale.T(key), HotkeyActions.DisplayName(action));
+        }
+        // All() 只在递了命令清单时长出这一族（Core ⛔ 引 UI：清单由调用方递进来）
+        var bare = HotkeyActions.All();
+        Assert.DoesNotContain(HotkeyActions.PaletteRun("nav.tree"), bare);
+        var withPalette = HotkeyActions.All(paletteCommands: CommandKeys);
+        foreach (var key in CommandKeys)
+            Assert.Contains(HotkeyActions.PaletteRun(key), withPalette);
+        Assert.Equal(withPalette.Count, withPalette.Distinct(StringComparer.Ordinal).Count());
+        // 前缀尾随空命令键的畸形 id 解析成空串（理论不可达：动作族从注册表键生成，键皆非空）
+        Assert.Equal("", HotkeyActions.PaletteCommandOf("palette.run:"));
+        Assert.False(HotkeyActions.IsPaletteRunAction("palette.run"));
+        Assert.False(HotkeyActions.IsPaletteRunAction("nav.tree"));
+    }
+
+    /// <summary>
+    /// 窗内手势的唯一命名出口是 GetInWindowGestures（一族全量・空手势剔除）；单颗旧面 GetPaletteGesture 已撤——
+    /// 留着它＝窗内键第二处出处，泛化后的重建读不到命令直达键。
+    /// </summary>
+    [Fact]
+    public void TheInWindowGesturesComeFromTheSingleNamedExit()
+    {
+        var store = CodeOf("src/StarMark.UI/Helpers/SettingsStore.Hotkeys.cs");
+        Assert.Contains("public IReadOnlyDictionary<string, HotkeyGesture> GetInWindowGestures()", store);
+        Assert.Contains("HotkeyActions.IsInWindowOnly(action) && !gesture.IsEmpty", store);   // 只收窗内键、空手势剔除
+        Assert.DoesNotContain("GetPaletteGesture", store);   // 单颗旧面撤干净：两处出处＝重建读漏一族
+    }
+
+    /// <summary>
+    /// 每条命令的直达执行都交回唯一 switch：App 按注册表逐颗登记 handler（窗内入口与全局热键同一条分派路），
+    /// MainWindow 那头 RunPaletteCommand 是 public（加速键经 handler 进得来）且执行前过可见性闸——
+    /// 入口藏起来的命令（热榜/RSS 未开启）直达键按下也不执行（P-54：入口与内容同进退）。
+    /// </summary>
+    [Fact]
+    public void EveryPaletteCommandHasAHotkeyHandlerAndAnExecutableRoute()
+    {
+        var app = ReadRepoFile("src/StarMark.UI/App.xaml.cs");
+        Assert.Contains("foreach (var cmd in CommandPaletteCommands.All)", app);
+        Assert.Contains("RegisterHandler(HotkeyActions.PaletteRun(commandKey),", app);
+        Assert.Contains("MainWindow?.RunPaletteCommand(commandKey);", app);
+        var palette = CodeOf(PalettePartial);
+        // 执行器 public（节 B 钉着唯一 switch）；可见性闸按键判——面板路径与直达路径共用同一颗
+        Assert.Contains("public void RunPaletteCommand(string key)", palette);
+        Assert.Contains("private bool IsPaletteCommandKeyVisible(string key)", palette);
+        var run = MethodBody(palette, "public void RunPaletteCommand(string key)");
+        Assert.Contains("if (!IsPaletteCommandKeyVisible(key)) return;", run);
+        var filter = MethodBody(palette, "private void FilterPalette");
+        Assert.Contains("if (!IsPaletteCommandKeyVisible(cmd.Key)) continue;", filter);
+        // 加速键族按 List 挂/摘：单颗字段那形状挂不下一族
+        Assert.Contains("List<KeyboardAccelerator> _paletteAccelerators = new();", palette);
+        var suspend = MethodBody(palette, "public void SuspendPaletteAccelerator()");
+        Assert.Contains("_paletteAccelerators.Clear();", suspend);
+    }
+
+    /// <summary>
+    /// 热键栏的 palette.run 行来自注册表投影：设置页递 CommandPaletteCommands.Keys——命令清单唯一出处的键面
+    /// （<c>All.Select(cmd =&gt; Key)</c> 的源码形状自证「Keys 就是注册表那批键按原序的投影」；
+    /// ⛔ 测试工程引用 StarMark.UI，运行时逐位对照做不了，也不必做——注册表逐颗点名在节 A 钉着）。
+    /// 清单加一条命令，热键栏自动多一行可绑动作，热键行不会长出注册表外的命令。
+    /// </summary>
+    [Fact]
+    public void TheSettingsPageRendersPaletteRunRowsFromTheRegistryKeys()
+    {
+        var page = ReadRepoFile("src/StarMark.UI/Views/SettingsPage.Hotkeys.cs");
+        Assert.Contains("HotkeyActions.All(_layouts, CommandPaletteCommands.Keys)", page);
+        var reg = CodeOf(Registry);
+        Assert.Contains("public static IReadOnlyList<string> Keys { get; } = All.Select(cmd => cmd.Key).ToList();", reg);
     }
 }

@@ -1970,6 +1970,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 十档（Activity.cs/IItemRepository.cs/UiStrings.cs/StarHealthAuditor.cs/ItemRepository.Items.cs/MainViewModel.cs/FolderTreePageViewModel.cs/MainWindow.xaml/MainWindow.Search.cs/ActivityItemViewModel.cs）＋tests 九档（StarHealthAuditTests/ItemRepositoryTests/StarHealthUiGateTests/TemplateRowWordGateTests/ReleaseWatchTests/I18nWiringGateTests/MainBarNameKeyGateTests/StaleBookmarkGateTests/CalcWordGateTests）＋docs/待决策事项.md（P-309 片353 段＋余下/状态行改写）＋两账本节。
 - 下一刀候选：P-310 可配置化→P-311 GLM 升级刀→十强后分层。
 
+## 二百三十七、片354：P-310 命令可配置化刀——面板 12 命令各长一颗可改绑窗内直达键（动作族 palette.run:＋命令键・默认无出厂手势＝绑了才进设置热键栏）＋窗内键族泛化（IsInWindowOnly 扩族・⛔ RegisterHotKey 抢系统键）＋名字零新词面键（命令键即词表键・归 Main 组）＋执行回唯一 switch（RunPaletteCommand public＋可见性闸）＋加速键重建泛化（一族 List・GetInWindowGestures 唯一出口・GetPaletteGesture 撤）（全量 7832→7836）
+- 直达键族：HotkeyActions 加 palette.run: 前缀族（private 常量防 CanvasWiring 反射门＋PaletteRun/IsPaletteRunAction/PaletteCommandOf 三函数）；IsInWindowOnly 扩族＝投影层既有滤点自动跟上；All() 第二可选参收键串——测试/其余 10+ 无参调用方不含＝零改动不破（GuideGate/AnnotationSession/HotkeyBinding EveryAction 皆无参先验过）。
+- 执行与加速键：App.xaml.cs foreach CommandPaletteCommands.All 注册 RegisterHandler(PaletteRun(key))→MainWindow.RunPaletteCommand（public＋IsPaletteCommandKeyVisible 闸——trending/rss 藏时直达键⛔ 执行）；RefreshPaletteAccelerator 改一族 List（遍历 GetInWindowGestures 逐颗挂 InvokeAsync・Suspend 遍历摘）；GetInWindowGestures＝SettingsStore 唯一命名出口（单颗旧面 GetPaletteGesture 撤——两处出处＝重建读漏一族）。
+- 门与测试：CommandPaletteGateTests 节 F +4＋节 B/C/D 形状推；GistBookmarkUiGateTests 签名锚推 public；HotkeyBindingTests 不另立存亡例（Merge_KeepsSavedActionsThatDefaultsDoNotHave＝LayoutApply 同形先例已钉「saved 无默认键保活」）；LivingSourcePointer 片354 para＋FallenPointerBaseline 19→18（账本 P-256 片354 追加同批）。
+- 验证：build 0 警告 0 错误；定向 275/275；全量 7836/7836（p354-full.trx・新基线＝7832＋4：CommandPaletteGateTests 节 F）；docgates 34/34；census 只 A 0 只 B 0（落空 19→18＝SettingsPage.Hotkeys 建行插注释平移两落一愈・三处删号留锚）；count 322/322・316 结/6 开 VERDICT OK。
+- 闸测须知（再动须同步）：BareShorthand 正则收 <c> 包裹的「:N」与「N～M」两副——活档登记段写旧号别用那形状（本批 P-256 追加首写「:100」即撞 36↔35，改散文「里那颗 100 号」即平）；GistBookmark 门签名锚＝public void RunPaletteCommand(string key)；census 新基线 18（片354 19→18・出典在 LivingSourcePointerGateTests 片354 para＋账本 P-256 片354 追加）。
+- 档：src 六档（HotkeyActions.cs/CommandPaletteCommands.cs/SettingsStore.Hotkeys.cs/MainWindow.CommandPalette.cs/App.xaml.cs/SettingsPage.Hotkeys.cs）＋tests 三档（CommandPaletteGateTests.cs/GistBookmarkUiGateTests.cs/LivingSourcePointerGateTests.cs）＋docs/待决策事项.md（P-310 片354 段＋余下/状态行改写＋P-256 片354 追加＋三处删号留锚）＋两账本节。
+- 下一刀候选：P-311 GLM 升级刀→十强后分层。
+
 
 
 
