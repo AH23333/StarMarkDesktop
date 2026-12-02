@@ -28,6 +28,9 @@ namespace StarMark.Core.Sync;
 /// </para>
 /// <para><b>重入＝跳过</b>（与 <see cref="SyncCoordinator"/> 的排队闸不同口径）：巡检幂等且下一轮
 /// 同步/下一次启动都会再触发，排队白付一段等待；跳过的一发不丢任何东西。</para>
+/// <para><b>配额让路</b>（片359·第六刀）：预算裁剪后先问 <see cref="GitHubRateLimitPolicy"/>——
+/// 客户端遥测说这轮窗口剩的配额少于「想花的＋底仓」就整轮让路一颗不发（同步分页是正主，
+/// 探针是后台自己排的班）；失联行保留 Unknown（不认领），下一轮同步后再来。</para>
 /// </summary>
 public sealed class StarHealthAuditor
 {
@@ -118,6 +121,17 @@ public sealed class StarHealthAuditor
                     // 未配 Token：一颗都不探，全部留待（budgetSkipped 不掺这批——那是预算问题，
                     // 这是「没有探针可用」，汇总里分开念）。
                     StarLog.Info("star.health.audit：未配置 GitHub Token，本轮跳过探针（在册分型照常）");
+                    toProbe.Clear();
+                }
+                else if (client.RateLimit.Snapshot is { } quota
+                    && !GitHubRateLimitPolicy.ShouldRun(quota, toProbe.Count, DateTimeOffset.UtcNow))
+                {
+                    // 配额让路（片359·P-309 第六刀·预算调度）：这轮窗口剩的配额少于「想花的＋底仓」
+                    // ——整轮让路一颗不发，失联行保留 Unknown（不认领），下一轮同步后再来。
+                    // 底仓（GitHubRateLimitPolicy.MinQuotaFloor）留给同步分页那些正主。
+                    StarLog.Info($"star.health.audit：GitHub 配额紧张（剩 {quota.Remaining}，重置于 "
+                        + $"{DateTimeText.MonthDayClock(DateTimeOffset.FromUnixTimeSeconds(quota.ResetUnixUtc))}），"
+                        + "本轮探针让路（失联行留待，下一轮同步后再来）");
                     toProbe.Clear();
                 }
                 else

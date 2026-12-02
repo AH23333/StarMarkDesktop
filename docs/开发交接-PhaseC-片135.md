@@ -2008,6 +2008,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 七档（ItemModel/IItemRepository/ItemRepository.Health/SettingsPageViewModel.StarHealth/SettingsPage.xaml/UiStrings/ItemCardPolicy）＋tests 五档（StarHealthAuditTests/StarHealthUiGateTests/EnumWireContractTests/ItemTypeGlyphGateTests/SyncWriteTxnGateTests）＋docs/待决策事项.md（P-309 第五刀三段＋余下/状态行改写＋P-308 谱㉞ 加片358 已落标）＋两账本节。
 - 下一刀候选：P-309 第六刀预算调度（X-RateLimit-Remaining/Reset 头解析＋配额感知调度）→P-309 结案→P-308/310/312/313。
 
+## 二百四十二、片359：P-309 第六刀预算调度——X-RateLimit 遥测＋配额感知让路（P-309 六刀全落收口结案）：判据＝遥测三件套（GitHubRateLimit.cs 新档住 Integrations：Snapshot readonly record struct〔值拷贝不再被追改〕＋RateLimit 状态类〔lock 线程安全・头缺席/坏值⛔ 动旧读数——304 常不带配额头，「这拍没读到」写成「回满」＝让路引擎失明〕＋Policy 纯函数）＋判据矩阵（null→跑〔没遥测不设卡〕；wanted≤0→跑；now≥Reset→跑〔小时窗重置〕；Remaining≥wanted＋底仓 200→跑；其余→整轮让路一颗不发）＋单一咽喉（GitHubClient 三私有包装 SendCoreAsync/GetCoreAsync/PostCoreAsync・_http 三动词各恰一处全在包装内・每条响应过 UpdateFrom・10 处直发点全改走）＋两台引擎挂接 log-only（巡检＝预算裁剪后问判据・紧张 toProbe 清空〔失联行留 Unknown〕；观察＝候选取出后问・紧张 return〔checked_at 不刷＝候选照旧排最前〕；重置时刻念 DateTimeText.MonthDayClock）＋零 UI/i18n/迁移（全量 7874→7893）
+- 接线：GitHubRateLimit 挂在 GitHubClient.RateLimit（DI 单例客户端随三家共享）；测试预载法＝探一颗库外 repo（如 999）的响应带 X-RateLimit 头把遥测摆到位，再 RunAsync 验让路/回满——ProbeScriptHandler 与 ReleaseScriptHandler 都按 /repositories/{id} 解析，库外 id 无害。
+- 测试须知：形状门 GitHubRateLimitTests.ClientShape 钉 _http.SendAsync(/GetAsync(/PostAsync( 各恰 1＋RateLimit.UpdateFrom( 恰 3——GitHubClient 新增请求腿⛔ 直发 _http（绕过咽喉＝不产遥测＝门红），走三包装；让路日志⛔ 内插日期格式（:HH:mm 等）——日期格式判据唯一主人在 DateTimeText.cs（DisplayDateFormatGate 会咬）；两台引擎让路径都只 log＋跳过，不写任何库面（Unknown/checked_at 原样＝下轮自然重排）。
+- 验证：build 0 警告 0 错误；定向 67/67；全量首轮 1 红（DisplayDateFormatGate 内插 :HH:mm）→改走 DateTimeText.MonthDayClock 修绿・7893/7893（p359-full.trx・新基线＝7874＋19）；docgates 34/34；census 只 A 0 只 B 0；count 322/322・317 结/5 开 VERDICT OK。
+- 档：src 四档（GitHubRateLimit 新档/GitHubClient 三咽喉/StarHealthAuditor/ReleaseAuditor）＋tests 三档（GitHubRateLimitTests 新档/StarHealthAuditTests/ReleaseWatchTests 加例）＋docs/待决策事项.md（P-309 第六刀三段＋题行翻 ✅＋状态行结案＋P-308 谱横切注记收官标）＋两账本节。
+- 下一刀候选：P-309 已结案（六刀全落・横切限额治理收官）→P-308/310/312/313。
+
 
 
 

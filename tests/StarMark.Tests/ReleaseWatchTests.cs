@@ -619,4 +619,50 @@ public sealed class ReleaseWatchTests : System.IDisposable
         Assert.Equal(3, (int)RepoLatestReleaseStatus.NotModified);
         Assert.Equal(2, (int)RepoLatestReleaseStatus.Unavailable);   // 前一档钉在 2：不许往中间插
     }
+
+    // ============================================================
+    // 片359·P-309 第六刀：配额让路（预算调度）
+    // ============================================================
+
+    /// <summary>给响应挂上 GitHub 配额头（片359 测试用）：重置时刻定在一小时外＝窗口活着。</summary>
+    private static HttpResponseMessage WithQuota(HttpResponseMessage response, long remaining)
+    {
+        response.Headers.Add("X-RateLimit-Remaining", remaining.ToString());
+        response.Headers.Add("X-RateLimit-Reset",
+            (DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 3600).ToString());
+        return response;
+    }
+
+    [Fact]
+    public async Task QuotaTight_RoundYields_NoBaselineTouched_ResumeWhenReplenished()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(301), StarRow(302) }, CancellationToken.None);
+
+        // 预载「紧张」遥测（剩 10 ＜ 2+底仓 200）：探一颗库外的 repo（999）——ReleaseScriptHandler
+        // 按 /repositories/{id} 解析，探针与 release 查询同前缀，照常应答，库外 id 无害
+        long remaining = 10;
+        var handler = new ReleaseScriptHandler(id => WithQuota(Release("v1.0.0"), remaining));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        await client.ProbeRepoAsync(999, CancellationToken.None);
+
+        var auditor = new ReleaseAuditor(_repo, () => client);
+        Assert.True(await auditor.RunAsync(CancellationToken.None));
+
+        // 预载那一发之外零请求：整轮让路
+        Assert.Equal(1, handler.Requests);
+        // 没写任何基线：tag/ETag/轮转锚一根毫毛不动＝候选照旧排最前
+        var rows = await _repo.GetReleaseWatchRowsAsync(ReleaseAuditor.MaxChecksPerRun, CancellationToken.None);
+        Assert.Equal(2, rows.Count);
+        Assert.All(rows, r => Assert.Null(r.KnownTag));
+
+        // 配额回满（同一 handler 的下一发响应带回充裕读数，再预载一次让咽喉吃进新读数）：
+        // 观察照常出发，首见基线落账
+        remaining = 4000;
+        await client.ProbeRepoAsync(998, CancellationToken.None);
+        Assert.True(await auditor.RunAsync(CancellationToken.None));
+
+        Assert.Equal(4, handler.Requests);   // 预载 999×1＋让路轮零发＋预载 998×1＋回满轮问 301/302×2
+        var rowsAfter = await _repo.GetReleaseWatchRowsAsync(10, CancellationToken.None);
+        Assert.All(rowsAfter, r => Assert.Equal("v1.0.0", r.KnownTag));   // 首见：只记基线不发事件
+    }
 }

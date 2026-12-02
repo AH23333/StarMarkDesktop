@@ -391,6 +391,51 @@ public sealed class StarHealthAuditTests : System.IDisposable
     }
 
     // ============================================================
+    // 片359·P-309 第六刀：配额让路（预算调度）
+    // ============================================================
+
+    /// <summary>给响应挂上 GitHub 配额头（片359 测试用）：重置时刻定在一小时外＝窗口活着。</summary>
+    private static HttpResponseMessage WithQuota(HttpResponseMessage response, long remaining)
+    {
+        response.Headers.Add("X-RateLimit-Remaining", remaining.ToString());
+        response.Headers.Add("X-RateLimit-Reset",
+            (DateTimeOffset.UtcNow.ToUnixTimeSeconds() + 3600).ToString());
+        return response;
+    }
+
+    [Fact]
+    public async Task QuotaTight_ProbesYieldWholeRun_ResumeWhenReplenished()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(101), StarRow(102) }, CancellationToken.None);
+        await MarkStaleAsync();
+
+        // 遥测随响应走（客户端咽喉喂的）：先探一颗库外的 repo（999）预载「紧张」读数（剩 10
+        // ＜ 2+底仓 200）——handler 按 id 应答，库外 id 无害
+        long remaining = 10;
+        var handler = new ProbeScriptHandler(id => WithQuota(Ok(id), remaining));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        await client.ProbeRepoAsync(999, CancellationToken.None);
+
+        var auditor = new StarHealthAuditor(_repo, () => client);
+        Assert.True(await auditor.RunAsync(CancellationToken.None));
+
+        // 预载那一发之外零探针：整轮让路，失联行留 Unknown、留待下轮
+        Assert.Equal(1, handler.Requests);
+        Assert.Equal(StarHealth.Unknown, await HealthOfAsync(101));
+        Assert.Equal(StarHealth.Unknown, await HealthOfAsync(102));
+
+        // 配额回满（同一 handler 的下一发响应带回充裕读数，再预载一次让咽喉吃进新读数）：
+        // 探针照常出发，失联行补上分型
+        remaining = 4000;
+        await client.ProbeRepoAsync(998, CancellationToken.None);
+        Assert.True(await auditor.RunAsync(CancellationToken.None));
+
+        Assert.Equal(4, handler.Requests);   // 预载 999×1＋让路轮零发＋预载 998×1＋回满轮探 101/102×2
+        Assert.Equal(StarHealth.Unstarred, await HealthOfAsync(101));
+        Assert.Equal(StarHealth.Unstarred, await HealthOfAsync(102));
+    }
+
+    // ============================================================
     // 仓储读写面：作用域自卫
     // ============================================================
 

@@ -33,6 +33,10 @@ namespace StarMark.Core.Sync;
 /// （观察是耐心轮转，晚几分钟零损失）。
 /// <b>重入＝跳过</b>（TryWait(0)——观察幂等可重放，排队白付）。未配 Token 一颗不问。
 /// </para>
+/// <para>
+/// <b>配额让路</b>（片359·第六刀）：候选取出后先问 <see cref="GitHubRateLimitPolicy"/>——窗口剩的
+/// 配额少于「想花的＋底仓」就整轮让路一颗不问；checked_at 不刷＝候选照旧排最前，配额回满后一个不落。
+/// </para>
 /// </summary>
 public sealed class ReleaseAuditor
 {
@@ -107,6 +111,18 @@ public sealed class ReleaseAuditor
             if (!client.IsConfigured)
             {
                 StarLog.Info("release.watch：未配置 GitHub Token，本轮跳过（候选留待，不刷基线）");
+                return;
+            }
+
+            // 配额让路（片359·P-309 第六刀·预算调度）：候选取出后先问配额判据——这轮窗口剩的
+            // 配额少于「想花的＋底仓」就整轮让路一颗不问（同步分页是正主，观察是耐心轮转）；
+            // checked_at 不刷＝候选照旧排最前，配额回满后一个不落。
+            if (client.RateLimit.Snapshot is { } quota
+                && !GitHubRateLimitPolicy.ShouldRun(quota, rows.Count, DateTimeOffset.UtcNow))
+            {
+                StarLog.Info($"release.watch：GitHub 配额紧张（剩 {quota.Remaining}，重置于 "
+                    + $"{DateTimeText.MonthDayClock(DateTimeOffset.FromUnixTimeSeconds(quota.ResetUnixUtc))}），"
+                    + "本轮观察让路（候选留待，不刷轮转——下一轮它们还排前面）");
                 return;
             }
 

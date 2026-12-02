@@ -86,6 +86,14 @@ public sealed class GitHubClient : IDisposable
     /// </summary>
     public bool LastFetchTruncated { get; private set; }
 
+    /// <summary>
+    /// 配额遥测读数（片359·P-309 第六刀·预算调度）：每条响应经三颗咽喉包装
+    /// （<see cref="SendCoreAsync"/>/<see cref="GetCoreAsync"/>/<see cref="PostCoreAsync"/>）喂它一口
+    /// <c>X-RateLimit-Remaining/Reset</c>；后台调度方（①巡检/release 观察）开跑前读它问
+    /// 「这轮窗口还够不够」（<see cref="GitHubRateLimitPolicy"/>）。
+    /// </summary>
+    public GitHubRateLimit RateLimit { get; } = new();
+
     public GitHubClient(GitHubOptions options, HttpClient? http = null)
     {
         _options = options ?? throw new ArgumentNullException(nameof(options));
@@ -154,7 +162,7 @@ public sealed class GitHubClient : IDisposable
             req.Headers.IfNoneMatch.Add(new EntityTagHeaderValue(CachedETag));
         }
 
-        using var resp = await _http.SendAsync(req, ct);
+        using var resp = await SendCoreAsync(req, ct);
 
         // P1-4 命中 304：内容未变，返回空（调用方据此短路整轮拉取）
         if (resp.StatusCode == HttpStatusCode.NotModified)
@@ -251,7 +259,7 @@ public sealed class GitHubClient : IDisposable
     public async Task<string?> GetLoginAsync(CancellationToken ct)
     {
         if (!IsConfigured) return null;
-        using var resp = await _http.GetAsync($"{ApiBase}/user", ct);
+        using var resp = await GetCoreAsync($"{ApiBase}/user", ct);
         if (!resp.IsSuccessStatusCode) return null;
         var user = await resp.Content.ReadFromJsonAsync<GitHubUserApiModel>(JsonOpts, ct);
         return user?.Login;
@@ -294,7 +302,7 @@ public sealed class GitHubClient : IDisposable
         using var req = new HttpRequestMessage(starred ? HttpMethod.Put : HttpMethod.Delete,
             $"{ApiBase}/user/starred/{repo}");
         req.Content = new ByteArrayContent(Array.Empty<byte>());   // GitHub 要求空正文 + Content-Length: 0
-        using var resp = await _http.SendAsync(req, ct);
+        using var resp = await SendCoreAsync(req, ct);
 
         if (resp.StatusCode == HttpStatusCode.NoContent) return;
         if (!starred && resp.StatusCode == HttpStatusCode.NotFound) return;
@@ -324,7 +332,7 @@ public sealed class GitHubClient : IDisposable
         if (repoId <= 0 || !IsConfigured)
             return new RepoProbeResult(RepoProbeStatus.Unavailable, null);
 
-        using var resp = await _http.GetAsync($"{ApiBase}/repositories/{repoId}", ct);
+        using var resp = await GetCoreAsync($"{ApiBase}/repositories/{repoId}", ct);
         if (resp.IsSuccessStatusCode)
         {
             var repo = await resp.Content.ReadFromJsonAsync<GitHubRepoProbeApiModel>(JsonOpts, ct);
@@ -353,7 +361,7 @@ public sealed class GitHubClient : IDisposable
         var repo = GitHubRepoId.Normalize(fullName);
         if (repo is null || !IsConfigured) return null;
 
-        using var resp = await _http.GetAsync($"{ApiBase}/repos/{repo}", ct);
+        using var resp = await GetCoreAsync($"{ApiBase}/repos/{repo}", ct);
         if (!resp.IsSuccessStatusCode) return null;
         GitHubRepoDetailApiModel? model;
         try
@@ -396,7 +404,7 @@ public sealed class GitHubClient : IDisposable
         // 条件请求：带上一轮的 ETag 问「变没变」——命中 304 零配额（见方法注）。
         if (!string.IsNullOrEmpty(ifNoneMatch))
             req.Headers.IfNoneMatch.Add(new EntityTagHeaderValue(ifNoneMatch));
-        using var resp = await _http.SendAsync(req, ct);
+        using var resp = await SendCoreAsync(req, ct);
         if (resp.StatusCode == HttpStatusCode.NotModified)
             return new RepoLatestReleaseResult(RepoLatestReleaseStatus.NotModified, null, null, null);
         if (resp.IsSuccessStatusCode)
@@ -443,7 +451,7 @@ public sealed class GitHubClient : IDisposable
         if (!IsConfigured || fullName is null || issue.Number <= 0)
             return new IssueApiResult(IssueApiStatus.Unavailable, null, null, null);
 
-        using var resp = await _http.GetAsync($"{ApiBase}/repos/{fullName}/issues/{issue.Number}", ct);
+        using var resp = await GetCoreAsync($"{ApiBase}/repos/{fullName}/issues/{issue.Number}", ct);
         if (resp.IsSuccessStatusCode)
         {
             GitHubIssueApiModel? model;
@@ -480,7 +488,7 @@ public sealed class GitHubClient : IDisposable
         if (!IsConfigured || fullName is null || issue.Number <= 0)
             return new PullMergeApiResult(IssueApiStatus.Unavailable, false);
 
-        using var resp = await _http.GetAsync($"{ApiBase}/repos/{fullName}/pulls/{issue.Number}", ct);
+        using var resp = await GetCoreAsync($"{ApiBase}/repos/{fullName}/pulls/{issue.Number}", ct);
         if (resp.IsSuccessStatusCode)
         {
             GitHubPullApiModel? model;
@@ -546,7 +554,7 @@ public sealed class GitHubClient : IDisposable
             },
         }, GraphQlJsonOpts);
         using var requestContent = new StringContent(payload, Encoding.UTF8, "application/json");
-        using var resp = await _http.PostAsync($"{ApiBase}/graphql", requestContent, ct);
+        using var resp = await PostCoreAsync($"{ApiBase}/graphql", requestContent, ct);
         if (!resp.IsSuccessStatusCode)
             return new IssueApiResult(IssueApiStatus.Unavailable, null, null, null);
 
@@ -597,7 +605,7 @@ public sealed class GitHubClient : IDisposable
         if (!IsConfigured || string.IsNullOrEmpty(gist.GistId))
             return GistApiResult.Failed(GistApiStatus.Unavailable);
 
-        using var resp = await _http.GetAsync($"{ApiBase}/gists/{gist.GistId}", ct);
+        using var resp = await GetCoreAsync($"{ApiBase}/gists/{gist.GistId}", ct);
         if (resp.IsSuccessStatusCode)
         {
             GitHubGistApiModel? model;
@@ -628,6 +636,32 @@ public sealed class GitHubClient : IDisposable
         return resp.StatusCode == HttpStatusCode.NotFound
             ? GistApiResult.Failed(GistApiStatus.NotFound)
             : GistApiResult.Failed(GistApiStatus.Unavailable);
+    }
+
+    // ── 配额咽喉（片359·P-309 第六刀·预算调度）──────────────────────────────
+    // 全客户端仅有的三颗 _http 直发点（各动词恰一处）：每条响应先喂 RateLimit 一口配额遥测
+    // （X-RateLimit-Remaining/Reset），再交回调用方。新增请求腿⛔ 绕开它们直发——绕过的腿
+    // 不产遥测，调度方就看不见它花的配额（形状门 GitHubRateLimitTests 钉三动词各恰一处＝全在这里）。
+
+    private async Task<HttpResponseMessage> SendCoreAsync(HttpRequestMessage request, CancellationToken ct)
+    {
+        var resp = await _http.SendAsync(request, ct);
+        RateLimit.UpdateFrom(resp.Headers, DateTimeOffset.UtcNow);
+        return resp;
+    }
+
+    private async Task<HttpResponseMessage> GetCoreAsync(string url, CancellationToken ct)
+    {
+        var resp = await _http.GetAsync(url, ct);
+        RateLimit.UpdateFrom(resp.Headers, DateTimeOffset.UtcNow);
+        return resp;
+    }
+
+    private async Task<HttpResponseMessage> PostCoreAsync(string url, HttpContent content, CancellationToken ct)
+    {
+        var resp = await _http.PostAsync(url, content, ct);
+        RateLimit.UpdateFrom(resp.Headers, DateTimeOffset.UtcNow);
+        return resp;
     }
 
     /// <summary>P1-4 把非成功响应分类为可操作的错误类型。</summary>
