@@ -67,9 +67,12 @@ public sealed class SearchResultsMinimalDiffGateTests
         foreach (var field in new[]
                  {
                      "Title", "Subtitle", "Uri", "Description", "Notes", "ExtraJson",
-                     "StarsCount", "FileSize", "UpdatedAt", "Hidden", "Pinned", "Tags",
-                     // 片298·P-309：巡检分型上屏了（徽标）——分型变了不换卡＝「已探明却还挂着旧徽标」的陈旧档
-                     "Health",
+                      "StarsCount", "FileSize", "UpdatedAt", "Hidden", "Pinned", "Tags",
+                      // 片298·P-309：巡检分型上屏了（徽标）——分型变了不换卡＝「已探明却还挂着旧徽标」的陈旧档
+                      "Health",
+                      // 片357·P-311 第五刀：打标来源位上屏了（「自动」徽标）——引擎置 1/手动清 0
+                      // 那一拍不换卡＝「用户刚动过标签、徽标还挂着」的陈旧档
+                      "AutoTagged",
                  })
             Assert.Contains(field, same, StringComparison.Ordinal);
 

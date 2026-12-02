@@ -44,6 +44,7 @@ public sealed class MigrationRunner
         if (version < 12) MigrateV12(conn);
         if (version < 13) MigrateV13(conn);
         if (version < 14) MigrateV14(conn);
+        if (version < 15) MigrateV15(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -51,7 +52,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 14;
+    public const int CurrentVersion = 15;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -439,6 +440,22 @@ public sealed class MigrationRunner
         if (ColumnExists(conn, "star_release_baselines", "etag")) return;
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "ALTER TABLE star_release_baselines ADD COLUMN etag TEXT;";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v15：items.auto_tagged（片357·P-311 第五刀・打标来源位）。1＝标签还是自动打标引擎放的那套
+    /// （没被手动动过）——条目卡那枚「自动」徽标的唯一判据；0＝没打过，或被用户动过一次
+    /// （「动过一次就以用户为准」，清位者是全部手动标签写路径）。存量行补列后必须是 0：
+    /// 旧库没有这列就是「无从谈起」，绝不回头翻墓碑表倒推（墓碑只说「引擎打过」，用户
+    /// 清空后又手打的情况它分不出来，徽标会指鹿为马）。ALTER 仅在列缺失时执行，幂等
+    /// （口径同 <see cref="MigrateV8"/> 的 health）。
+    /// </summary>
+    private static void MigrateV15(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        if (ColumnExists(conn, "items", "auto_tagged")) return;
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "ALTER TABLE items ADD COLUMN auto_tagged INTEGER NOT NULL DEFAULT 0;";
         cmd.ExecuteNonQuery();
     }
 

@@ -120,6 +120,15 @@ public sealed partial class ItemRepository
         // 标签参与全文搜索：在同一事务内用 C# 侧 CJK 展开重建 search_text。
         await RebuildSearchTextAsync(conn, itemId, ct);
 
+        // 打标来源位清 0（items.auto_tagged，v15·片357）：手动挂一颗也是「动过」——从这一刻起标签
+        // 以用户为准，「自动」徽标随之消失。同一事务（挂接真落地才走到这，linkRows==0 早退了）。
+        using (var clearFlag = conn.CreateCommand())
+        {
+            clearFlag.CommandText = "UPDATE items SET auto_tagged = 0 WHERE id = @id;";
+            clearFlag.Parameters.AddWithValue("@id", itemId);
+            await clearFlag.ExecuteNonQueryAsync(ct);
+        }
+
         await tx.CommitAsync(ct);
         DataChangeHub.Notify(DataChangeKind.Items);
         return true;
@@ -330,6 +339,19 @@ public sealed partial class ItemRepository
             }
         }
 
+        // ⑤¾ 打标来源位（items.auto_tagged，v15·片357·P-311 第五刀）：置 1/清 0 都在这颗核心里——
+        //     引擎路径（markAutoTagged=true）置 1（条目卡「自动」徽标的判据＝「标签还是引擎放的那套」），
+        //     其余路径（手动批量 TagItemsAsync/规则 ApplyRuleTagsAsync）清 0（「动过一次就以用户为准」）。
+        //     **必须与 ⑤½ 一样在同一事务里**：标签挂了位没记（或反之）都是「徽标与库各说各话」的窗口。
+        //     全批一句话（分块 IN），不随条目数翻语句。
+        foreach (var chunk in Chunks(live.Keys.ToList()))
+        {
+            using var flag = conn.CreateCommand();
+            flag.CommandText = $"UPDATE items SET auto_tagged = @v WHERE id IN ({InParams(chunk, flag, "at")});";
+            flag.Parameters.AddWithValue("@v", markAutoTagged ? 1 : 0);
+            await flag.ExecuteNonQueryAsync(ct);
+        }
+
         // ⑦ 活动流水：整批一次多行 INSERT + 一次裁剪（逐条写的话光活动就两倍语句数）。
         //    后台引擎路径（logActivity=false，见 ApplyAutoTagsAsync）跳过：几千条自动打标若各记一笔，
         //    500 条环形缓冲一口就被刷穿，活动流从此只见打标不见别的（#51「后台 sync/upsert 不记活动事件」口径）。
@@ -450,6 +472,15 @@ public sealed partial class ItemRepository
             await WriteSearchTextAsync(conn, id, row.Title, row.Description, row.Notes, finalTags, ct);
         }
 
+        // ⑤½ 打标来源位清 0（items.auto_tagged，v15·片357）：批量摘也是「动过」——从这一刻起标签以
+        //     用户为准，「自动」徽标随之消失。同一事务、整批分块一句话（口径同 TagItemsCoreAsync ⑤¾）。
+        foreach (var chunk in Chunks(live.Keys.ToList()))
+        {
+            using var clearFlag = conn.CreateCommand();
+            clearFlag.CommandText = $"UPDATE items SET auto_tagged = 0 WHERE id IN ({InParams(chunk, clearFlag, "ut")});";
+            await clearFlag.ExecuteNonQueryAsync(ct);
+        }
+
         // ⑥ 活动流水：整批一次多行 INSERT + 一次裁剪（与批量打标签同款）
         var activityRows = new List<(ActivityKind Kind, string? Key, string Title, string? Uri)>();
         foreach (var id in live.Keys.OrderBy(id => id))
@@ -552,6 +583,16 @@ public sealed partial class ItemRepository
         if (rows == 0) return false;      // 那个挂接本来就不在（或标签名不存在）：没变化，不重建索引也不广播（P-40）
         // 删标签同样影响 search_text（标签词应随之从索引移除）。
         await RebuildSearchTextAsync(conn, itemId, ct);
+
+        // 打标来源位清 0（items.auto_tagged，v15·片357）：chip 上的 ✕ 摘一颗也是「动过」——标签从这一刻
+        // 以用户为准，「自动」徽标随之消失。真摘到东西才走到这（rows==0 早退），位不会白写。
+        using (var clearFlag = conn.CreateCommand())
+        {
+            clearFlag.CommandText = "UPDATE items SET auto_tagged = 0 WHERE id = @id;";
+            clearFlag.Parameters.AddWithValue("@id", itemId);
+            await clearFlag.ExecuteNonQueryAsync(ct);
+        }
+
         DataChangeHub.Notify(DataChangeKind.Items);
         return true;
     }
@@ -601,6 +642,16 @@ public sealed partial class ItemRepository
 
         var finalTags = targetSet.Count == 0 ? new List<string>() : target;
         await WriteSearchTextAsync(conn, itemId, row.Value.Title, row.Value.Description, row.Value.Notes, finalTags, ct);
+
+        // 打标来源位清 0（items.auto_tagged，v15·片357）：编辑器是用户亲手改——从这一刻起标签以用户为准，
+        // 条目卡那枚「自动」徽标随之消失。同一事务（位与标签差集同拍）。
+        using (var clearFlag = conn.CreateCommand())
+        {
+            clearFlag.CommandText = "UPDATE items SET auto_tagged = 0 WHERE id = @id;";
+            clearFlag.Parameters.AddWithValue("@id", itemId);
+            await clearFlag.ExecuteNonQueryAsync(ct);
+        }
+
         await LogActivityOnConnection(conn, ActivityKind.ItemModify,
             row.Value.Source + ":" + row.Value.SourceId, row.Value.Title, row.Value.Uri, ct);
 

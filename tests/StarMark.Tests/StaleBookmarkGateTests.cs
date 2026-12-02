@@ -52,11 +52,11 @@ public sealed class StaleBookmarkGateTests
     public void MigrationV7ShipsOnBothTracksBehindAColumnExistsGuard()
     {
         var runner = Code(ReadRepoFile(Runner));
-        // 片352·P-309 错峰缓存小刀起 CurrentVersion＝14（star_release_baselines.etag・release
-        // 观察条件请求缓存锚；上一版 13＝gist_bookmarks・顶层 gist 收藏独立表・片345·P-318 第一刀）；
-        // 这颗钉子钉的是
+        // 片357·P-311 第五刀起 CurrentVersion＝15（items.auto_tagged・打标来源位——条目卡
+        // 「自动」徽标的判据；上一版 14＝star_release_baselines.etag・release 观察条件请求
+        // 缓存锚・片352·P-309 错峰缓存小刀）；这颗钉子钉的是
         // 「发版的 CurrentVersion 必须真的带着 v7 这列」——v7 双轨断言不动，货币值随发版走。
-        Assert.Contains("public const int CurrentVersion = 14", runner);
+        Assert.Contains("public const int CurrentVersion = 15", runner);
         Assert.Contains("if (version < 7) MigrateV7(conn)", runner);
         var body = MethodBody(runner,
             "private static void MigrateV7(Microsoft.Data.Sqlite.SqliteConnection conn)");

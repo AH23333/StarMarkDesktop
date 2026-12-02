@@ -35,7 +35,11 @@ public sealed partial class ItemRepository
                    -- （NULL）/坏文本一律 NULL＝无信号（分型器缺证据不救）。口径与 tag_names 那颗
                    -- 关联子查询同族：巡检侧数据不搬家，读路径现联。
                    (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
-                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at
+                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at,
+                    -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
+                    -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
+                    -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
+                    i.auto_tagged
             FROM items i
             WHERE i.id = @id;";
         cmd.Parameters.AddWithValue("@id", id);
@@ -158,7 +162,11 @@ public sealed partial class ItemRepository
                    -- （NULL）/坏文本一律 NULL＝无信号（分型器缺证据不救）。口径与 tag_names 那颗
                    -- 关联子查询同族：巡检侧数据不搬家，读路径现联。
                    (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
-                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at
+                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at,
+                    -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
+                    -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
+                    -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
+                    i.auto_tagged
             FROM items i
             WHERE {string.Join(" AND ", where)}{BuildTagClause(filter.TagFilters, "i")}
             GROUP BY i.id
@@ -221,7 +229,11 @@ public sealed partial class ItemRepository
                    -- （NULL）/坏文本一律 NULL＝无信号（分型器缺证据不救）。口径与 tag_names 那颗
                    -- 关联子查询同族：巡检侧数据不搬家，读路径现联。
                    (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
-                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at
+                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at,
+                    -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
+                    -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
+                    -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
+                    i.auto_tagged
             FROM items i
             WHERE i.hidden = 0
               AND i.type IN ({string.Join(",", placeholders)})
@@ -256,7 +268,11 @@ public sealed partial class ItemRepository
                    i.stale,
                    i.health,
                    (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
-                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at
+                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at,
+                    -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
+                    -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
+                    -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
+                    i.auto_tagged
             FROM items i
             WHERE i.hidden = 0 AND i.stale = 0
             ORDER BY i.pinned DESC, i.updated_at DESC
@@ -286,7 +302,11 @@ public sealed partial class ItemRepository
                    -- （NULL）/坏文本一律 NULL＝无信号（分型器缺证据不救）。口径与 tag_names 那颗
                    -- 关联子查询同族：巡检侧数据不搬家，读路径现联。
                    (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
-                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at
+                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at,
+                    -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
+                    -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
+                    -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
+                    i.auto_tagged
             FROM items i WHERE i.hidden = 1 ORDER BY i.updated_at DESC;";
         var items = new List<Item>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -326,7 +346,11 @@ public sealed partial class ItemRepository
                    -- （NULL）/坏文本一律 NULL＝无信号（分型器缺证据不救）。口径与 tag_names 那颗
                    -- 关联子查询同族：巡检侧数据不搬家，读路径现联。
                    (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
-                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at
+                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at,
+                    -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
+                    -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
+                    -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
+                    i.auto_tagged
             FROM items i WHERE i.hidden = 0
             ORDER BY i.updated_at DESC LIMIT @limit;";
         cmd.Parameters.AddWithValue("@limit", limit);
@@ -355,7 +379,11 @@ public sealed partial class ItemRepository
                    -- （NULL）/坏文本一律 NULL＝无信号（分型器缺证据不救）。口径与 tag_names 那颗
                    -- 关联子查询同族：巡检侧数据不搬家，读路径现联。
                    (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
-                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at
+                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at,
+                    -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
+                    -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
+                    -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
+                    i.auto_tagged
             FROM items i WHERE i.hidden = 0 AND i.pinned = 1
             ORDER BY i.updated_at DESC LIMIT @limit;";
         cmd.Parameters.AddWithValue("@limit", limit);

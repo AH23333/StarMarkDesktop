@@ -34,10 +34,16 @@ CREATE TABLE IF NOT EXISTS items (
     stale           INTEGER NOT NULL DEFAULT 0,         -- 0/1 源侧对账「失联」标记（v7 迁移列，片215·P-5B）：
                                                       -- 书签/Star 的来源清单里已没有它，但行还留着（标灰展示）；
                                                       -- 唯一写入者＝同步对账（ReconcileStaleAsync）与一键清理
-    health          INTEGER NOT NULL DEFAULT 0         -- StarHealth 枚举值（v8 迁移列，片297·P-309）：0=未分型，
+    health          INTEGER NOT NULL DEFAULT 0,        -- StarHealth 枚举值（v8 迁移列，片297·P-309）：0=未分型，
                                                       -- 1=Alive 2=Archived 3=Unstarred 4=Dead；GitHub Star 巡检
                                                       -- （StarHealthAuditor）唯一写入者。stale 只说「失联」这件
                                                       -- 事实，health 把成因探出来分型（归档/取消星/已死）
+    auto_tagged     INTEGER NOT NULL DEFAULT 0         -- 打标来源位（v15 迁移列，片357·P-311 第五刀）：1=标签
+                                                      -- 还是自动打标引擎放的那套（没被手动动过）＝条目卡那枚
+                                                      -- 「自动」徽标的唯一判据。唯一置 1 者＝引擎写路径
+                                                      -- （ApplyAutoTagsAsync，与标签同事务）；清 0＝一切手动
+                                                      -- 标签写路径（编辑器/chip/批量摘/规则）＝「动过一次就以
+                                                      -- 用户为准」。同步 upsert 不碰这列（口径同 hidden/pinned）
 );
 
 CREATE INDEX IF NOT EXISTS idx_items_type_source ON items(type, source);

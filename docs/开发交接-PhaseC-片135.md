@@ -1994,6 +1994,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 九档（AiHttp/AiClassifyService/SettingsStore/SettingsStore.Ai/SettingsPageViewModel.AutoTag/SettingsPageViewModel/SettingsPage.xaml/UiStrings/App.xaml.cs）＋tests 六档（AiHttpUserAgentTests 新档/StarAutoTagUiGateTests/AiLayerGateTests/AiWordGateTests/AiSettingsWiringGateTests/LogOnlyWordGateTests）＋docs/待决策事项.md（P-311 第四刀段＋余下/状态行改写）＋两账本节。
 - 下一刀候选：P-311 打标来源徽标。
 
+## 二百四十、片357：P-311 第五刀打标来源徽标——「自动」pill 上卡（P-311 五刀全落收口结案）：判据＝新列 items.auto_tagged（Schema v15・非读墓碑表——墓碑只说「引擎打过」・用户清空又手打会误显；新列＝「标签还是引擎放的那套没被手动动过」）＋置位「动过一次就以用户为准」（唯 ApplyAutoTagsAsync 经核心步骤⑤¾ 置 1・SetItemTagsAsync/AddTagAsync/RemoveTagAsync/UntagItemsAsync 全路径清 0・AI 确认走 TagItemsAsync 清 0＝无徽标）＋8 处渲染 SELECT 尾加列＋MapItem 防御读＋备份不携带＋存量补 0 不倒推墓碑（全量 7850→7864）
+- 接线：Schema.sql items 表 health 列改逗号尾＋auto_tagged 列；MigrationRunner v15（MigrateV15・ColumnExists 守卫幂等）；ItemModel.AutoTagged（Health 后 Notes 前）；MapItem 渲染臂尾防御读（FieldCount/IsDBNull 双门——老二进制库读新 SELECT 不崩）；Items 七处＋Search 一处 SELECT 尾加（latest_release_at 之后；Local/Research/Snapshots 侧 ⛔ 加——只到 tag_names・位置序错位灾难）；ItemRepository.Tags.cs 一置四清（核心 markAutoTagged 参数化 AddWithValue・三包装同句清・UntagItemsAsync 分块清）；ItemCardViewModel HasAutoTagBadge（AutoTagged 且有标签）＋文案/悬停三元组＋SameDisplayContent 补腿防同卡重贴漏刷新；ItemCard.xaml 第三枚徽标 pill（同 Activity 徽标样式）；UiStrings 2 键三语（card.badge.autoTag／card.tip.autoTag）。
+- 测试须知：StaleBookmarkGateTests CurrentVersion 钉串已 15（迁移新刀要改钉）；SearchResultsMinimalDiffGateTests 渲染名册带 AutoTagged（新 SELECT 字段要报名册）；AutoTagBadgeGateTests 判据单源反钉 GetAutoTagTombstones（「读墓碑」方案回潮即红）；MapItem 后移会顶落活账旧行号指针——动 MapItem 前先想 census（本批 P-24 旧号被顶落空・就地改号回平）。
+- 验证：build 0 警告 0 错误；定向 75/75；全量 7864/7864（p357-full.trx・新基线＝7850＋14・首轮 1 红＝FallenPointer 18↔19 改号即平）；docgates 34/34；census 只 A 0 只 B 0（A=18 B=18）；count 322/322・317 结/5 开 VERDICT OK（P-311 本批翻牌）。
+- 档：src 十档（Schema.sql/MigrationRunner/ItemModel/ItemRepository.Activity/ItemRepository.Items/ItemRepository.Search/ItemRepository.Tags/ItemCardViewModel/ItemCard.xaml/UiStrings）＋tests 五档（MigrationRunnerTests/StaleBookmarkGateTests/StarAutoTaggerTests/SearchResultsMinimalDiffGateTests/AutoTagBadgeGateTests 新档）＋docs/待决策事项.md（P-311 第五刀段＋余下/状态行改写＋题行翻 ✅＋P-24 两颗指针改号）＋两账本节。
+- 下一刀候选：P-309 余下（软删除㉞＋预算调度）→P-308/310/312/313。
+
 
 
 

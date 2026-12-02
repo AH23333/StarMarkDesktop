@@ -144,6 +144,17 @@ public sealed class Item
     /// </summary>
     public StarHealth Health { get; set; }
 
+    /// <summary>
+    /// 打标来源位（片357·P-311 第五刀・v15 列）：标签还是自动打标引擎放的那套＝<c>true</c>——
+    /// 条目卡那枚「自动」徽标的唯一判据；手动动过一次（编辑器/chip/批量摘/规则）就翻回
+    /// <c>false</c>，徽标随之消失（「动过一次就以用户为准」）。<b>唯一置 1 者</b>＝引擎写路径
+    /// （<c>ApplyAutoTagsAsync</c>，与标签同事务）；清 0＝全部手动标签写路径。同步 upsert
+    /// 不碰这列（口径同 <see cref="Hidden"/>/<see cref="Pinned"/>）；没带的读路径自动落
+    /// <c>false</c>——防御式读，口径同 <see cref="Health"/>。备份不携带（派生态，与
+    /// stale/health 同族）。
+    /// </summary>
+    public bool AutoTagged { get; set; }
+
     public string? Notes { get; set; }
 
     /// <summary>标签集合。UI 展示时由 JOIN 聚合得到。</summary>

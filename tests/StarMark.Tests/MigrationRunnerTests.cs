@@ -579,4 +579,45 @@ public sealed class MigrationRunnerTests : IDisposable
         Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
         Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM star_release_baselines WHERE etag IS NOT NULL;"));
     }
+
+    /// <summary>
+    /// 片357·P-311 第五刀的 v15：给<b>旧二进制建的库</b>补 <c>items.auto_tagged</c>（打标来源位
+    /// ——条目卡「自动」徽标的判据）。造法同 v14 那条：新形状建库再 <c>DROP COLUMN</c> 人为退回
+    /// v14 形状。存量行补列后必须是 0：旧库没有这列就是「无从谈起」，绝不回头翻墓碑表倒推
+    /// （墓碑只说「引擎打过」，用户清空后又手打的情况它分不出来——徽标会指鹿为马），
+    /// 存量 title 原样，幂等重跑不炸（ColumnExists 守卫）。
+    /// </summary>
+    [Fact]
+    public void EnsureSchema_MigrateV15_AddsAutoTaggedColumnToPreV15Databases()
+    {
+        new MigrationRunner(_factory).EnsureSchema();                      // 新形状建库
+        Exec(@"INSERT INTO items(type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES('githubstar','github','repo-1','A','A',1,1);");
+        Exec("ALTER TABLE items DROP COLUMN auto_tagged;");                // 退回 v14：items 没有打标来源位
+
+        WriteVersion(14);
+        new MigrationRunner(_factory).EnsureSchema();                      // v14 → v15：只有 MigrateV15 该跑
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal("A", Scalar<string>("SELECT title FROM items WHERE source_id='repo-1';"));   // 存量行原样
+        Assert.Equal(0, Scalar<long>("SELECT auto_tagged FROM items WHERE source_id='repo-1';")); // 补列＝0，不猜
+
+        // 幂等：再跑一遍不许动（ColumnExists 守卫；没有守卫的第二次 ALTER 会直接炸库）
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(0, Scalar<long>("SELECT auto_tagged FROM items WHERE source_id='repo-1';"));
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+    }
+
+    /// <summary>v15 的另一半：新库的 auto_tagged 列随 <c>Schema.sql</c> 出生（双轨）——出生即 0，
+    /// 引擎写路径（<c>ApplyAutoTagsAsync</c>）第一轮挂上标签才置 1。</summary>
+    [Fact]
+    public void EnsureSchema_FreshDb_AutoTaggedColumnShipsWithSchemaSql()
+    {
+        new MigrationRunner(_factory).EnsureSchema();
+        Exec(@"INSERT INTO items(type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES('githubstar','github','repo-1','A','A',1,1);");
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM items WHERE auto_tagged != 0;"));   // 出厂缺省＝没被引擎打过
+    }
 }

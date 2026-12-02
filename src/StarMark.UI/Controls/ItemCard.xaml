@@ -111,6 +111,15 @@
                         Visibility="{x:Bind ViewModel.HasActivityBadge, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{x:Bind ViewModel.ActivityBadgeText, Mode=OneWay}" FontSize="10"/>
                 </Border>
+                <!-- 打标来源徽标（片357·P-311 第五刀）：同一行第三枚——标签还是自动打标引擎放的那套
+                     （items.auto_tagged，v15）才出现，手动动过一次（编辑器/chip/批量摘）就翻回没有；
+                     字与 tooltip 全从绑定来（键住文案表），判据在 ViewModel 那颗表达式属性里只判一次。 -->
+                <Border CornerRadius="10" Padding="7,1" Margin="6,0,0,0" VerticalAlignment="Center"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.AutoTagBadgeTip, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.HasAutoTagBadge, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{x:Bind ViewModel.AutoTagBadgeText, Mode=OneWay}" FontSize="10"/>
+                </Border>
                 <!-- 标题走 Inlines 以支持搜索命中高亮（Segments 为空时退化为单段普通文本） -->
                 <TextBlock Margin="7,0,0,0"
                            FontSize="13" FontWeight="SemiBold"

@@ -18,6 +18,8 @@ namespace StarMark.Tests;
 /// （#51：后台引擎不记活动事件——对照 <see cref="IItemRepository.TagItemsAsync"/> 同批写活动）。
 /// 片355·第三刀：description 关键词启发式（<see cref="AutoTagKeywords"/> 判据词表）的
 /// 判据矩阵与行上 description 列全链。
+/// 片357·第五刀：打标来源位（items.auto_tagged，v15）的真库行为——引擎置 1（与标签同事务）、
+/// 一切手动标签写路径清 0（「动过一次就以用户为准」）、同步 upsert 不覆盖（条目卡「自动」徽标的判据）。
 /// </summary>
 public sealed class StarAutoTaggerTests : System.IDisposable
 {
@@ -352,5 +354,104 @@ public sealed class StarAutoTaggerTests : System.IDisposable
 
         Assert.True(await _tagger.RunAsync(CancellationToken.None));            // 幂等重放（这次墓碑筛掉 901）
         Assert.Single(await _repo.GetAutoTagTombstonesAsync(CancellationToken.None));   // INSERT OR IGNORE：仍一行
+    }
+
+    // ============================================================
+    // 打标来源位（items.auto_tagged，v15·片357·P-311 第五刀：「自动」徽标的判据）
+    // ============================================================
+
+    /// <summary>读位走 <c>GetByIdAsync</c>（渲染 SELECT 第 21 号位带出）；<c>ItemIdOfAsync</c> 用的
+    /// <c>GetBySourceAsync</c> 只到 tag_names（17 号位）不带位——别用它断言位，防御式读会恒 false。</summary>
+    private async Task<Item> ItemByIdAsync(long id)
+        => (await _repo.GetByIdAsync(id, CancellationToken.None))!;
+
+    [Fact]
+    public async Task AutoTagBadge_EnginePathSetsFlag_RenderingReadsCarryIt()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(1501, "Rust") }, CancellationToken.None);
+        var id = await ItemIdOfAsync("repo-1501");
+
+        Assert.False((await ItemByIdAsync(id)).AutoTagged);            // 打标前：没有引擎动过
+
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));    // 引擎那一轮＝唯一置 1 者
+
+        var byId = await ItemByIdAsync(id);
+        Assert.True(byId.AutoTagged);                                  // 置位：标签还是引擎放的那套
+        Assert.True(byId.Tags.Count > 0);
+        // 浏览页（GetAllAsync）同一颗位带出——卡上那枚「自动」徽标读的就是这条读路径
+        var browsed = (await _repo.GetAllAsync(new BrowseFilter(), CancellationToken.None))
+            .Single(i => i.Id == id);
+        Assert.True(browsed.AutoTagged);
+    }
+
+    [Fact]
+    public async Task AutoTagBadge_EditorSaveClearsFlag()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(1502, "Rust") }, CancellationToken.None);
+        var id = await ItemIdOfAsync("repo-1502");
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));
+        Assert.True((await ItemByIdAsync(id)).AutoTagged);
+
+        // 标签编辑器保存（哪怕保留引擎那颗、只多加一颗用户自己的）：从这一刻起以用户为准
+        await _repo.SetItemTagsAsync(id, new[] { "rust", "mine" }, CancellationToken.None);
+
+        var after = await ItemByIdAsync(id);
+        Assert.False(after.AutoTagged);                                // 位清了
+        Assert.Equal(new[] { "mine", "rust" }, after.Tags.Order(StringComparer.Ordinal));   // 标签还在
+    }
+
+    [Fact]
+    public async Task AutoTagBadge_SingleAddAndChipRemoveClearFlag()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(1503, "Rust", new() { "cli" }) }, CancellationToken.None);
+        var id = await ItemIdOfAsync("repo-1503");
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));       // 引擎打上 rust＋cli，位置 1
+        Assert.True((await ItemByIdAsync(id)).AutoTagged);
+
+        // chip 上的 ＋（单颗加）：动过一颗就清——「动过一次就以用户为准」
+        Assert.True(await _repo.AddTagAsync(id, "mine", CancellationToken.None));
+        Assert.False((await ItemByIdAsync(id)).AutoTagged);
+
+        // chip 上的 ✕（单颗摘）：位保持清 0——哪怕摘的是用户自己那颗、引擎那套原样挂着
+        Assert.True(await _repo.RemoveTagAsync(id, "mine", CancellationToken.None));
+        Assert.False((await ItemByIdAsync(id)).AutoTagged);
+        Assert.Equal(new[] { "cli", "rust" }, (await ItemByIdAsync(id)).Tags.Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
+    public async Task AutoTagBadge_BulkUntagClearsFlag()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(1504, "Rust", new() { "cli" }) }, CancellationToken.None);
+        var id = await ItemIdOfAsync("repo-1504");
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));
+        Assert.True((await ItemByIdAsync(id)).AutoTagged);
+
+        // P-90 整批撤销的摘半边：批量摘＝用户动过，位随摘除同事务清 0
+        await _repo.UntagItemsAsync(new[] { new ItemTagAssignment(id, new[] { "cli" }) }, CancellationToken.None);
+
+        var after = await ItemByIdAsync(id);
+        Assert.False(after.AutoTagged);
+        Assert.Equal(new[] { "rust" }, after.Tags);                    // 只摘列出来的：rust 还挂着
+    }
+
+    [Fact]
+    public async Task AutoTagBadge_SyncUpsertDoesNotOverrideFlag()
+    {
+        await _repo.UpsertAsync(new[] { StarRow(1505, "Rust") }, CancellationToken.None);
+        var id = await ItemIdOfAsync("repo-1505");
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));
+        Assert.True((await ItemByIdAsync(id)).AutoTagged);
+
+        // 下一轮同步（同一颗 star 又 upsert 一遍，title 都换了）：ON CONFLICT UPDATE SET
+        // 不含 auto_tagged——新列天然免疫同步覆盖（口径同 hidden/pinned）
+        var resynced = StarRow(1505, "Rust");
+        resynced.Title = "owner/repo-1505-renamed";
+        resynced.UpdatedAt = 999;
+        await _repo.UpsertAsync(new[] { resynced }, CancellationToken.None);
+
+        var after = await ItemByIdAsync(id);
+        Assert.True(after.AutoTagged);                                 // 位没被同步冲掉
+        Assert.Equal("owner/repo-1505-renamed", after.Title);          // 同步该覆盖的照常覆盖
+        Assert.Contains("rust", after.Tags);                              // 标签也没被冲掉（既有口径）
     }
 }

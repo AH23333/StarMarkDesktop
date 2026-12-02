@@ -89,6 +89,7 @@ public partial class ItemCardViewModel : ObservableObject
            && _item.Pinned == other.Pinned
            && _item.Stale == other.Stale
            && _item.Health == other.Health
+           && _item.AutoTagged == other.AutoTagged
            && TagsMatch(_item.Tags, other.Tags);
 
     /// <summary>标签逐颗序敏感比较（<see cref="SameDisplayContent"/> 的那一格）。</summary>
@@ -384,6 +385,21 @@ public partial class ItemCardViewModel : ObservableObject
         RepoActivity.Dormant => Locale.T("card.tip.activityDormant"),
         _ => null,
     };
+
+    // ────────── 打标来源徽标（片357·P-311 第五刀：界面出面）──────────
+
+    /// <summary>标签还是自动打标引擎放的那套（<c>items.auto_tagged</c>，v15）——条目卡那枚
+    /// 「自动」徽标的唯一判据。判据位由引擎写路径（<c>ApplyAutoTagsAsync</c>）置 1（与标签同事务）、
+    /// 一切手动标签写路径（编辑器/chip/批量摘）清 0（「动过一次就以用户为准」），卡片这里只读不判；
+    /// AI 确认与规则命中都走清 0 的路径＝无徽标（用户点过头/用户配的规则都算「用户的主」）。</summary>
+    public bool HasAutoTagBadge => _item.AutoTagged && _item.Tags.Count > 0;
+
+    /// <summary>徽标字（口径同 <see cref="HealthBadgeText"/>：卡片住在绑定行里，念的是当下语言）。</summary>
+    public string AutoTagBadgeText => HasAutoTagBadge ? Locale.T("card.badge.autoTag") : string.Empty;
+
+    /// <summary>徽标 tooltip：整卡没有别的 tooltip 承接，这一枚就是「自动」二字的唯一解释
+    /// （口径同 <see cref="ActivityBadgeTip"/>）。null＝不给。</summary>
+    public string? AutoTagBadgeTip => HasAutoTagBadge ? Locale.T("card.tip.autoTag") : null;
 
     /// <summary>更新时间（热榜候选不显示：它们没有"本机更新时间"，缺省 0 会印成 1970-01-01）。</summary>
     public string RelativeTime => ItemCardPolicy.ShowsTimeAndStarsLines(IsTrendingRepo, IsRssCandidate)

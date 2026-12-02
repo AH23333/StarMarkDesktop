@@ -99,8 +99,12 @@ public sealed partial class ItemRepository
                    i.stale,
                    i.health,
                    -- 第 20 号位（片311·P-314 第四刀）：release 信号联读，同 ItemRepository.Items.cs 那六处的口径。
-                   (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
-                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at
+                    (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
+                     FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at,
+                    -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
+                    -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
+                    -- （没带的读路径自动落 false）。口径同 ItemRepository.Items.cs 那七处。
+                    i.auto_tagged
              FROM fts_hits f
             JOIN items i ON i.id = f.rowid
             GROUP BY i.id

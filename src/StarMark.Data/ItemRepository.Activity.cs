@@ -183,6 +183,10 @@ public sealed partial class ItemRepository
             // 坏行自动落 null＝无信号（分型器拿它做僵尸臂例外，缺证据不救）。没带的读路径同样落
             // null——防御式读，加列不漂移（口径同 18/19 两列）。
             LatestReleaseAt = reader.FieldCount > 20 && !reader.IsDBNull(20) ? reader.GetInt64(20) : (long?)null,
+            // 21 = auto_tagged（片357·P-311 第五刀）：打标来源位——标签还是引擎放的那套（「自动」
+            // 徽标的唯一判据）。渲染 SELECT 把 items.auto_tagged 带在 latest_release_at 后面；
+            // 没带的读路径自动落 false——防御式读，加列不漂移（口径同 18/19/20 三列）。
+            AutoTagged = reader.FieldCount > 21 && !reader.IsDBNull(21) && reader.GetInt64(21) != 0,
         };
 
         // 标签：char(31)（单元分隔符，正常标签名不含）分隔的字符串 → List<string>

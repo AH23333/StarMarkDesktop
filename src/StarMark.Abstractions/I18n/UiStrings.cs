@@ -1424,6 +1424,12 @@ public static class UiStrings
         new Entry("card.tip.activityDormant", "超过一年没有新提交。",
             "No commits for over a year.",
             "1 年以上新規コミットがありません。"),
+        // 打标来源徽标（片357·P-311 第五刀）：条目卡标题行第三枚——标签还是自动打标引擎放的那套
+        // （items.auto_tagged，v15）才出现，手动动过一次（编辑器/chip/批量摘）就消失。字一枚、解释一句。
+        new Entry("card.badge.autoTag", "自动", "Auto", "自動"),
+        new Entry("card.tip.autoTag", "这些标签由自动打标引擎添加；手动改过一次后以你为准，这枚标记随之消失。",
+            "These tags were added by the auto-tagging engine; edit them once and this badge is gone.",
+            "これらのタグは自動タグ付けエンジンが追加したものです。一度手を加えるとこの印は消えます。"),
         new Entry("card.tip.starsFirstSeen", "首见 ★{0} → 现在 ★{1}（自首见 {2}）",
             "★{0} when first seen → ★{1} now ({2} since first seen)",
             "初見時 ★{0} → 現在 ★{1}（初見から {2}）"),
