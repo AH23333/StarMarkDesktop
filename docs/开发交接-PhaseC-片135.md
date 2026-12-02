@@ -2029,6 +2029,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 五档（SettingsPage.xaml/xaml.cs/Backup.cs/App.xaml.cs/UiStrings.cs）＋tests 一新档（ExchangeExportUiGateTests.cs 5 例）＋BackupWordGateTests 推门＋docs/待决策事项.md（P-323 第二刀段＋历史段删号留锚）＋两账本节。
 - 下一刀候选：P-323 收口评估（⑬导入器是否本 P 范围——互通族另一向・或另立）或 P-308 谱分层续推（⑪清单导出）。
 
+## 二百四十五、片362：P-324 第一刀⑪清单导出——star 清单 markdown 引擎半刀（丁分享族・不出界面）：判据＝与㉝分工（交换给机器〔结构化 JSON〕・清单给人〔markdown 阅读形〕）＋范围＝在册 star「值得看」面（stale 内存滤——死链不发〔清单信誉比全量重要〕・hidden 不公开・纪念 type 天然排除）＋排序＝「最近 star」（Sort="starred" 现成腿・与主界面同口径）＋行形（`- [title](uri) — desc`・空描述无尾巴・方括号转义・换行折空格）＋标题语言中性（`# GitHub Stars (N)` 零 i18n 键）＋HTML 归第二刀＋引擎止于产文本
+- 接线：StarListExporter（Core\Exchange）ctor 注 IItemRepository；ExportMarkdownAsync＝GetAllAsync（TypeFilter="githubstar"/IncludeHidden=false/Limit=int.MaxValue/Sort="starred"）→内存滤 Stale→StringBuilder 拼行（EscapeLinkText/SanitizeDescription 两清洗纯函数）。
+- 测试须知：stale 造法＝ReconcileStaleAsync 对账撤下（StarHealthAuditTests 同款）；清单标题/行全语言中性零键——将来加分组/笔记面时先过「读者语言不可知」这关（分享文档 ⛔ 预设读者与作者同语言）。
+- 验证：build 0 警告 0 错误；定向 7/7；全量一次过 7912/7912（p362-full.trx・新基线＝7905＋7）；docgates 34/34；census 只 A 0 只 B 0；count 324/324・318 结/6 开 VERDICT OK（P-324 新立）。
+- 档：src 一新档（Exchange\StarListExporter.cs）＋tests 一新档（StarListExporterTests.cs 7 例）＋docs/待决策事项.md（P-324 新立块＋P-308 谱⑪ 已落标）＋两账本节。
+- 下一刀候选：P-324 第二刀（HTML 渲染＋导出入口——收口⑪清单页全链）。
+
 
 
 
