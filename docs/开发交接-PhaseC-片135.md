@@ -2015,6 +2015,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 四档（GitHubRateLimit 新档/GitHubClient 三咽喉/StarHealthAuditor/ReleaseAuditor）＋tests 三档（GitHubRateLimitTests 新档/StarHealthAuditTests/ReleaseWatchTests 加例）＋docs/待决策事项.md（P-309 第六刀三段＋题行翻 ✅＋状态行结案＋P-308 谱横切注记收官标）＋两账本节。
 - 下一刀候选：P-309 已结案（六刀全落・横切限额治理收官）→P-308/310/312/313。
 
+## 二百四十三、片360：P-323 第一刀㉝交换格式——星族可交换 JSON 引擎半刀（十强后分层·主权基础首刀・不出界面）：判据＝交换≠备份（备份＝回滚点〔全库快照・PascalCase・校验和〕；交换＝可移植面〔星族身份＋内容＋标签笔记・camelCase・无校验和〕——信封字段无重叠面，拿错一眼可辨）＋契约钉在模型上（[JsonPropertyName] 显式钉・⛔ 靠序列化选项传播——对外契约 v1 不可撤回）＋v1 只收星族两型（githubstar＋starmemorial——纪念行笔记标签同样是用户数据；书签/待办/剪藏留 v2）＋只带拿走后仍有意义的面（health/stale/ExtraJson 本体/description/stars_count 不带；starredAt/language 解出平铺）＋隐藏行照收（IncludeHidden=true・Limit=int.MaxValue——浏览默认 500 会悄悄丢行）＋纪念行走 TryReadJson（Item 版 TryRead 带 GitHubStar 门会挡纪念行；字符串版前提「SQL 写死 source＋type」正合引擎 TypeFilter 形）＋null 缺席・tags 永写（WhenWritingNull；空标签写 []——缺席被误读成「没有标签栏」）＋引擎止于产 JSON 文本（写文件/选路径归界面刀）
+- 接线：StarExchangeService（Core\Exchange）ctor 注 IItemRepository；ExportAsync 产 JSON 文本——星族两型各一次 GetAllAsync（TypeFilter/IncludeHidden=true/Limit=int.MaxValue/Sort=recent）拼合；GitHubStarExtra.TryReadJson 是 starredAt/language 唯一解析入口。
+- 测试须知：ExchangeEnvelope/ExchangeItem 字段名全钉 [JsonPropertyName]（camelCase 契约）——加字段＝升 version 2＋导入器按版本认；新类型收录同理先升版本；测试反序列化默认选项即认（契约不随调用方选项走）。
+- 验证：build 0 警告 0 错误；定向 7/7；全量一次过 7900/7900（p360-full.trx・新基线＝7893＋7）；docgates 34/34；census 只 A 0 只 B 0；count 323/323・318 结/5 开 VERDICT OK（P-323 新立）。
+- 档：src 两新档（Exchange\ExchangeEnvelope.cs＋Exchange\StarExchangeService.cs）＋tests 一新档（StarExchangeTests.cs）＋docs/待决策事项.md（P-323 新立块＋P-308 谱㉝ 已落标）＋两账本节。
+- 下一刀候选：P-323 界面刀（导出入口：设置页按钮＋SaveFileDialog）或 P-308 谱分层续推（⑪清单导出）。
+
 
 
 
