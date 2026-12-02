@@ -259,6 +259,75 @@ public sealed partial class SettingsPage
         finally { ViewModel.IsBackupBusy = false; }
     }
 
+    /// <summary>
+    /// ㉝交换档导出（P-323·片361）：star＋标签＋笔记写成可交换 JSON——「我的东西拿得走」。
+    /// <para>与备份导出同卡不同格式（备份＝回滚点含挂件与用户状态；交换＝可移植面只带星族内容），
+    /// 状态行与忙碌位共用（同一张卡同一时刻只该有一个选择器/一条长跑）；量级是几 MB 的 JSON，
+    /// 不设取消钮（备份导出几十 MB 才有这个需求）。</para>
+    /// </summary>
+    private async void ExportExchange_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.IsBackupBusy) return;
+        ViewModel.IsBackupBusy = true;      // 选择器阶段就要占住：否则等待期间可重复点，叠出第二个 picker
+        try
+        {
+            var target = await RequestExchangePathAsync();
+            if (target is null) return;    // 用户取消
+            var json = await _exchange.ExportAsync();
+            await File.WriteAllTextAsync(target, json);
+            ViewModel.BackupStatus = LocMessage.Of("settings.data.exchangeExported", target);
+        }
+        catch (Exception ex)
+        {
+            ViewModel.BackupStatus = LocMessage.Of("settings.data.exchangeExportFailed", ex.Message);
+        }
+        finally { ViewModel.IsBackupBusy = false; }
+    }
+
+    /// <summary>
+    /// 交换档保存路径。普通权限走系统保存框（.json）；提权/宿主不可用退回应用内输入框——
+    /// 同备份区规矩：不让用户为了导出去关开关、降权限、重启。返回 null＝用户取消。
+    /// <para>手输路径没写扩展名时补 <c>.json</c>：名字跟着内容走——一份没有扩展名的 JSON
+    /// 到了别的工具那里没人认。</para>
+    /// </summary>
+    private async Task<string?> RequestExchangePathAsync()
+    {
+        var suggestedName = $"starmark-stars-{DateTimeText.BackupStamp(DateTimeOffset.UtcNow)}.json";
+        if (!Privilege.IsElevated())
+        {
+            try
+            {
+                var picker = new FileSavePicker();
+                InitializeWithWindow.Initialize(picker, WindowInterop.GetHwnd(App.MainWindow!));
+                picker.FileTypeChoices.Add(
+                    LocMessage.Of("settings.data.exchangeFileLabel").Render(), new[] { ".json" });
+                picker.SuggestedFileName = Path.GetFileNameWithoutExtension(suggestedName);
+                return (await PickAsync(picker))?.Path;
+            }
+            catch (InvalidOperationException) { /* 宿主不可用（不止提权一种成因）：落到输入框 */ }
+        }
+
+        var text = Path.Combine(BackupService.SnapshotDirectory, suggestedName);
+        while (true)
+        {
+            var input = await CenteredDialog.PromptAsync(
+                LocMessage.Of("settings.data.exportTo"),
+                message: PickerBlockedHint,
+                placeholder: LocMessage.Of("settings.data.pathExample", text),
+                defaultText: text,
+                primaryText: LocMessage.Of("settings.data.export"),
+                owner: App.MainWindow);
+            if (input is null) return null;   // 取消
+            if (!string.IsNullOrWhiteSpace(input))
+            {
+                var path = input.Trim();
+                if (!Path.HasExtension(path)) path += ".json";
+                return path;
+            }
+            text = input;   // 空白输入：带着默认值再问一次，他要改的只是一个字符
+        }
+    }
+
     /// <summary>列表里某一行的「恢复这份 / 用它回滚」：跳过选择器，直接走与导入完全相同的那条链。</summary>
     private async void RestoreBackup_Click(object sender, RoutedEventArgs e)
     {

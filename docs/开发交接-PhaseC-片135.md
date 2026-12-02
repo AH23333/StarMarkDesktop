@@ -2022,6 +2022,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 两新档（Exchange\ExchangeEnvelope.cs＋Exchange\StarExchangeService.cs）＋tests 一新档（StarExchangeTests.cs）＋docs/待决策事项.md（P-323 新立块＋P-308 谱㉝ 已落标）＋两账本节。
 - 下一刀候选：P-323 界面刀（导出入口：设置页按钮＋SaveFileDialog）或 P-308 谱分层续推（⑪清单导出）。
 
+## 二百四十四、片361：P-323 第二刀㉝交换格式导出入口——设置页备份卡第四颗按钮（引擎→picker→写盘→回执全链・不出新卡）：判据＝宿主＝备份卡按钮行（备份与交换同卡不同职责〔回滚点 vs 可移植面〕・tooltip 说清「不是又一种备份」・状态行与忙碌位共用 IsBackupBusy）＋选择器双路（普通权限 FileSavePicker〔.json〕；提权/宿主不可用退回 CenteredDialog.PromptAsync——复用备份区三键 exportTo/pathExample/export・⛔ 另立第二措辞；手输无扩展名补 .json）＋回执走 BackupStatus（成功带路径/失败带异常消息・数据走实参；几 MB 不设取消钮）＋词表三语 5 键（exchange/exchangeTip/exchangeFileLabel/exchangeExported/exchangeExportFailed）
+- 接线：SettingsPage.xaml.cs 构造取 _exchange（App.Services.GetRequiredService・DI 单例与 _backup 同款形）；ExportExchange_Click＝闩前闸→RequestExchangePathAsync（双路）→_exchange.ExportAsync()→File.WriteAllTextAsync→回执→finally 释放；picker 标签 LocMessage.Of("settings.data.exchangeFileLabel").Render()（FileTypeChoices 要字符串・✅CarrierLabel 同款合规出口）。
+- 测试须知：BackupWordGate `.Render()` 计数 4→5＋`.Render(), new[] {` 2→3（第五颗来历在门注释）——SettingsPage.Backup.cs 新增 .Render() 调用先看这颗门；活档历史段行号指针被本批加行顶漂时按片350 先例删号留锚（保史实不换新号）。
+- 验证：build 0 警告 0 错误；定向 12/12；全量首轮 2 红（census 棘轮＋BackupWordGate 计数）→修后 27/27→7905/7905（p361-full.trx・新基线＝7900＋5）；docgates 34/34；census 只 A 0 只 B 0；count 323/323・318 结/5 开 VERDICT OK。
+- 档：src 五档（SettingsPage.xaml/xaml.cs/Backup.cs/App.xaml.cs/UiStrings.cs）＋tests 一新档（ExchangeExportUiGateTests.cs 5 例）＋BackupWordGateTests 推门＋docs/待决策事项.md（P-323 第二刀段＋历史段删号留锚）＋两账本节。
+- 下一刀候选：P-323 收口评估（⑬导入器是否本 P 范围——互通族另一向・或另立）或 P-308 谱分层续推（⑪清单导出）。
+
 
 
 

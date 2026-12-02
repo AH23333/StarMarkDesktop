@@ -393,6 +393,16 @@ public static class UiStrings
         new Entry("settings.data.export", "导出备份…", "Export backup…", "バックアップを書き出し…"),
         new Entry("settings.data.import", "导入备份…", "Import backup…", "バックアップを取り込み…"),
         new Entry("settings.data.openFolder", "打开备份目录", "Open the backup folder", "バックアップフォルダーを開く"),
+        // ㉝交换档导出（P-323·片361）：与备份的分工——备份是回滚点（回到过去某一刻），交换档是可移植面
+        // （star＋标签＋笔记拿去别的工具/机器）。按钮长在备份卡里但 tooltip 说清它不是又一种备份。
+        new Entry("settings.data.exchange", "导出交换档…", "Export for other tools…", "他ツール用に書き出し…"),
+        new Entry("settings.data.exchangeTip",
+            "把 star 连同标签、笔记导出为一份可交换的 JSON——给别的工具或另一台机器用，不是备份（备份在上方）。",
+            "Exports your stars with tags and notes as a portable JSON — for other tools or another machine. Not a backup (that is above).",
+            "star をタグ・メモと合わせて交換用 JSON として書き出します——他ツールや別のマシン用。バックアップではありません（それは上にあります）。"),
+        new Entry("settings.data.exchangeFileLabel", "Star 交换档（JSON）", "Star exchange file (JSON)", "Star 交換ファイル（JSON）"),
+        new Entry("settings.data.exchangeExported", "已导出交换档：{0}", "Exported exchange file: {0}", "交換ファイルを書き出しました：{0}"),
+        new Entry("settings.data.exchangeExportFailed", "导出失败：{0}", "Export failed: {0}", "書き出しに失敗しました：{0}"),
         new Entry("settings.data.deleteTip",
             "只删这一份导出文件，数据库本身不动；点下去会先确认一次，并说明这一份删掉之后有什么后果。",
             "Deletes this one exported file and nothing in the database. It asks for confirmation first and says what you lose by deleting it.", "この書き出しファイルを一つ消すだけで、データベース本体は動きません。押すと確認が一度あり、これを消すと何が起きるか説明します。"),
