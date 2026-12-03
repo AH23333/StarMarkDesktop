@@ -180,6 +180,33 @@ public sealed partial class ItemCard : UserControl
         if (ViewModel is { } vm) await Helpers.IssueBookmarkActions.ManageAsync(XamlRoot, vm);
     }
 
+    // ────────── 生命周期标注（片371·P-327 ㉚「生命周期状态机」）：「标记为」子菜单五项 ──────────
+
+    private async void Menu_LifecycleStudied(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await Helpers.ItemCardActions.SetLifecycleAsync(vm, StarMark.Abstractions.LifecycleState.Studied);
+    }
+
+    private async void Menu_LifecycleUsing(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await Helpers.ItemCardActions.SetLifecycleAsync(vm, StarMark.Abstractions.LifecycleState.Using);
+    }
+
+    private async void Menu_LifecycleArchived(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await Helpers.ItemCardActions.SetLifecycleAsync(vm, StarMark.Abstractions.LifecycleState.Archived);
+    }
+
+    private async void Menu_LifecycleDropped(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await Helpers.ItemCardActions.SetLifecycleAsync(vm, StarMark.Abstractions.LifecycleState.Dropped);
+    }
+
+    private async void Menu_LifecycleClear(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await Helpers.ItemCardActions.SetLifecycleAsync(vm, null);
+    }
+
     private void Menu_OpenLocation(object sender, RoutedEventArgs e)
     {
         if (ViewModel != null) OpenLocationRequested?.Invoke(this, ViewModel);

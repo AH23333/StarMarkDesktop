@@ -2092,6 +2092,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：ItemRepository.cs（拼接处 GitHubStar 臂）＋NEW TopicIndexTests.cs＋docs/待决策事项.md（P-326 块＋谱乙⑤ 落标全落）＋两账本节。
 - 下一刀候选：检索纵深续向——丑组小刀（㉙/㉚/㉛）或谱⑱「今日 star 摘要」组件（组件族候选・数据锚已备）。
 
+## 二百五十四、片371：P-327 ㉚「生命周期状态机」第一刀：判据＝状态本体三件套（items.lifecycle TEXT 列 v17 双轨出生〔Schema.sql 建表尾＋MigrateV17 ColumnExists 幂等・CurrentVersion 17〕＋LifecycleState 四值白名单冻结〔studied/using/archived/dropped・写面收口・白名单外与 null 同臂清 NULL〕＋NULL＝未设缺省即「全新」）＋「标记为」子菜单五项（四值＋清除・显隐判据＝ShowsLibraryActions・值只从常量来⛔ 裸串）＋第四枚徽标（即时出/收不等重载・徽标字与菜单项同词在词表四键）＋双防线反馈（RowGone〔P-40〕＋WriteFailed 先当面说再记日志——HiddenRestoreNoticeGate 门钉 3→4）＋备份链路（UserStateRecord 第 6 参带默认 null 天然兼容旧档・导出 WHERE 加 lifecycle 臂・导入 UPDATE 加列）＋活动口径（ItemModify 黄・写面不记活动）
+- 接线：v17 三度实证套路——MigrateV17＋调度行＋Schema.sql 建表尾＋CurrentVersion 抬号＋MigrationRunnerTests 双例＋StaleBookmarkGate 裸串钉同步；渲染面 8 处 SELECT 扩列（replaceAll 形）；MapItem 22 号位防御式读（FieldCount 守卫・没带的读路径自动落 null）；ItemCardActions 用 word 形（与隐藏/置顶/笔记三宿主同形——HiddenRestoreNoticeGate 罩单行状态写一颗不落）。
+- 测试须知：LifecycleTests 真库测（temp db＋EnsureSchema＋ItemRepository・构造形照 ForgottenStarTests 模板）；LifecycleGateTests 是 SourceGate（测试工程 ⛔ 引用 StarMark.UI・范式照 ForgottenSortUiGateTests）；导出 WHERE 语义＝只导「有用户状态可丢」的行（hidden≠0 OR pinned≠0 OR notes≠'' OR lifecycle IS NOT NULL——没标过的行不进导出）。
+- 验证：build 0 警告 0 错误；定向首轮 52/52 绿零修红；全量首轮两红修毕（HiddenRestoreNoticeGate 计数钉随第四宿主 3→4〔非修门是补接线〕＋活档两颗 Items.cs 历史行号指针落空换散形〔census 回 18 对齐〕）；全量 7962/7962（p371-full2.trx・新基线＝7948＋14）；docgates 34/34；census 只 A 0 只 B 0；count 327/327・326 结/1 开 VERDICT OK（P-327 第一刀立账）。
+- 档：Schema.sql/MigrationRunner.cs/ItemModel.cs/IItemRepository.cs/ItemRepository.Activity.cs/ItemRepository.Items.cs/ItemRepository.Search.cs/BackupContracts.cs/BackupRepository.cs/ItemCard.xaml/ItemCard.xaml.cs/ItemCardViewModel.cs/ItemCardActions.cs/UiStrings.cs＋NEW LifecycleTests.cs/LifecycleGateTests.cs＋MigrationRunnerTests.cs/StaleBookmarkGateTests.cs/HiddenRestoreNoticeGateTests.cs＋docs/待决策事项.md（P-327 块＋谱丑㉚ 落标＋两颗历史指针换散形）＋报告 **§七百五十九**＋本节。
+- 下一刀候选：P-327 第二刀（lifecycle 过滤腿——BrowseFilter.Lifecycle＋浏览/搜索两腿 WHERE＋过滤下拉档）或检索纵深续向（㉛对比研究/㉙版本锚定笔记）；谱⑱「今日 star 摘要」组件候选。
+
 
 
 

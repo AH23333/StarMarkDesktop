@@ -76,6 +76,36 @@ public static class ItemSources
 }
 
 /// <summary>
+/// 生命周期状态（片371·P-327 ㉚「生命周期状态机」・v17 列 items.lifecycle）：用户对条目的
+/// 生命周期标注——研究过/在用/归档/放弃。NULL＝未设（缺省即「全新」，不为缺省造显式态：
+/// 没标过就是没标过，不与「刚收藏的」混为一谈）。值域白名单只在这里（写面
+/// <c>SetLifecycleAsync</c> 按它校验，白名单外一律清 NULL——防脏值入库后徽标/过滤两头指鹿为马）。
+/// <para>与 <see cref="StarHealth"/>（GitHub 侧巡检分型）是两个字段两件事：那颗说「仓库在源头
+/// 怎么了」（归档/取消星/死链，引擎写的），这颗说「我怎么对待它」（我归档/我放弃，用户写的）；
+/// 词面上「归档」两字撞车但主语不同，UI 语境（条目卡菜单动作）分得清。</para>
+/// </summary>
+public static class LifecycleState
+{
+    /// <summary>研究过（全新→研究过：看过了，笔记在条目上）。</summary>
+    public const string Studied = "studied";
+    /// <summary>在用（日常还在用/还在跟）。</summary>
+    public const string Using = "using";
+    /// <summary>归档（我的归档：留档不删，但不再投入注意力）。</summary>
+    public const string Archived = "archived";
+    /// <summary>放弃（判过死刑：不推荐、不再看）。</summary>
+    public const string Dropped = "dropped";
+
+    /// <summary>四值全集（白名单）。只许追加，⛔ 改名重排（口径同 ItemType/StarHealth）。</summary>
+    public static readonly string[] All = { Studied, Using, Archived, Dropped };
+
+    /// <summary>是否白名单内的合法值（null/空/白名单外＝false）。</summary>
+    public static bool IsValid(string? value)
+    {
+        return value is not null && System.Array.IndexOf(All, value) >= 0;
+    }
+}
+
+/// <summary>
 /// 统一条目。对应 SQLite items 表的一行，也是 UI、规则引擎、所有源适配器的统一数据形态。
 /// 移植自浏览器扩展 <c>StarItem</c>，新增 <c>Type</c>/<c>SourceId</c> 以支撑多源条目模型。
 /// </summary>
@@ -165,6 +195,15 @@ public sealed class Item
     /// stale/health 同族）。
     /// </summary>
     public bool AutoTagged { get; set; }
+
+    /// <summary>
+    /// 生命周期状态（片371·P-327 ㉚・v17 列 items.lifecycle）：用户对条目的研究过/在用/归档/放弃标注，
+    /// 值域见 <see cref="LifecycleState"/>；<c>null</c>＝未设（缺省即「全新」）。用户状态：同步 upsert
+    /// 不碰这列（口径同 <see cref="Hidden"/>/<see cref="Pinned"/>/<see cref="Notes"/>）；备份走
+    /// 用户状态通道（UserStateRecord）。渲染 SELECT 把它带在 auto_tagged 后面（22 号位），
+    /// 没带的读路径自动落 <c>null</c>——防御式读，口径同 <see cref="Health"/>。
+    /// </summary>
+    public string? Lifecycle { get; set; }
 
     public string? Notes { get; set; }
 

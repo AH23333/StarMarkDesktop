@@ -401,6 +401,25 @@ public partial class ItemCardViewModel : ObservableObject
     /// （口径同 <see cref="ActivityBadgeTip"/>）。null＝不给。</summary>
     public string? AutoTagBadgeTip => HasAutoTagBadge ? Locale.T("card.tip.autoTag") : null;
 
+    // ────────── 生命周期徽标（片371·P-327 ㉚：界面出面）──────────
+
+    /// <summary>徽标只给「标过」的行：<c>items.lifecycle</c>（v17）非空即显——四值白名单见
+    /// <see cref="LifecycleState"/>，NULL＝未设＝「全新」缺省不出（正常卡零徽标，口径同巡检徽标）。
+    /// 标注是用户自己标的，徽标字就是档名词，不需要悬停再解释一遍。</summary>
+    public bool HasLifecycleBadge => _item.Lifecycle is not null;
+
+    /// <summary>徽标字（档名词唯一主人在词表的 lifecycle.studied/using/archived/dropped 四键——
+    /// 菜单项与这枚徽标念同一批词，两处各立键就会各改各的）。口径同 <see cref="HealthBadgeText"/>：
+    /// 卡片住在绑定行里，念的是当下语言。</summary>
+    public string LifecycleBadgeText => _item.Lifecycle switch
+    {
+        LifecycleState.Studied => Locale.T("lifecycle.studied"),
+        LifecycleState.Using => Locale.T("lifecycle.using"),
+        LifecycleState.Archived => Locale.T("lifecycle.archived"),
+        LifecycleState.Dropped => Locale.T("lifecycle.dropped"),
+        _ => string.Empty,
+    };
+
     /// <summary>更新时间（热榜候选不显示：它们没有"本机更新时间"，缺省 0 会印成 1970-01-01）。</summary>
     public string RelativeTime => ItemCardPolicy.ShowsTimeAndStarsLines(IsTrendingRepo, IsRssCandidate)
         ? RelativeTimeHelper.Format(UpdatedAt) : string.Empty;
@@ -524,6 +543,15 @@ public partial class ItemCardViewModel : ObservableObject
     public void ApplyNotes(string? notes) { _item.Notes = notes; OnPropertyChanged(nameof(Notes)); OnPropertyChanged(nameof(HasNotes)); }
 
     public void ApplyTags(IReadOnlyList<string> tags) { _item.Tags = tags.ToList(); OnPropertyChanged(nameof(Tags)); }
+
+    /// <summary>生命周期标注写后同步卡片（片371·P-327 ㉚）：菜单标完即时出/收徽标，不等重载。
+    /// null＝清标注——徽标随 HasLifecycleBadge 落 false 一起收掉。</summary>
+    public void ApplyLifecycle(string? lifecycle)
+    {
+        _item.Lifecycle = lifecycle;
+        OnPropertyChanged(nameof(HasLifecycleBadge));
+        OnPropertyChanged(nameof(LifecycleBadgeText));
+    }
 
     public Item GetItem() => _item;
 }

@@ -45,9 +45,15 @@ CREATE TABLE IF NOT EXISTS items (
                                                       -- 标签写路径（编辑器/chip/批量摘/规则）＝「动过一次就以
                                                       -- 用户为准」。同步 upsert 不碰这列（口径同 hidden/pinned）
     last_opened_at  INTEGER                           -- 最近一次打开时刻 Unix 秒（v16 迁移列，片368·P-325
-                                                      -- ⑥「被遗忘的 star」）：NULL＝从未打开＝最被遗忘。
-                                                      -- 唯一写入者＝TouchOpenedAsync（条目卡打开路径埋点）；
-                                                      -- 同步 upsert 不碰这列（用户行为，口径同 hidden/pinned）
+                                                       -- ⑥「被遗忘的 star」）：NULL＝从未打开＝最被遗忘。
+                                                       -- 唯一写入者＝TouchOpenedAsync（条目卡打开路径埋点）；
+                                                       -- 同步 upsert 不碰这列（用户行为，口径同 hidden/pinned）
+    lifecycle       TEXT                              -- 生命周期状态（v17 迁移列，片371·P-327 ㉚「生命周期
+                                                       -- 状态机」）：NULL＝未设（缺省即「全新」，不为缺省造
+                                                       -- 显式态）；四值白名单 studied/using/archived/dropped
+                                                       -- （研究过/在用/归档/放弃）。唯一写入者＝
+                                                       -- SetLifecycleAsync（条目卡菜单「标记为」）；同步 upsert
+                                                       -- 不碰这列（用户状态，口径同 hidden/pinned/notes）
 );
 
 CREATE INDEX IF NOT EXISTS idx_items_type_source ON items(type, source);

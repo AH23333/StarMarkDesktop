@@ -1502,6 +1502,14 @@ public static class UiStrings
         new Entry("card.delete.fileRow", "删除这一行", "Remove this row", "この行を削除"),
         new Entry("card.delete.history", "删除这条历史", "Delete this history", "この履歴を削除"),
         new Entry("card.pinImage.ok", "贴到桌面", "Pin to desktop", "デスクトップへ貼り付け"),
+        // 生命周期标注（片371·P-327 ㉚「生命周期状态机」）：「标记为」子菜单题词＋四值档名＋清除。
+        // 四值键是档名词的唯一主人——菜单项与条目卡那枚徽标念同一批词，两处各立键就会各改各的。
+        new Entry("lifecycle.mark", "标记为", "Mark as", "マーク"),
+        new Entry("lifecycle.studied", "研究过", "Studied", "研究済み"),
+        new Entry("lifecycle.using", "在用", "In use", "使用中"),
+        new Entry("lifecycle.archived", "已归档", "Archived", "アーカイブ済み"),
+        new Entry("lifecycle.dropped", "已放弃", "Dropped", "断念"),
+        new Entry("lifecycle.clear", "清除标注", "Clear mark", "マークを解除"),
         // 「那张图的文件不在了」一族（批次 WI-2y，P-172 第五行＋灰路同批收回）：事实半句一颗、宿主骨架各一颗。
         // 骨架按各语言自己的句法排——{0} 是完整从句，硬套中文属格位在日英会散架（那正是豁免被收回的理由）。
         new Entry("clip.miss.clause", "文件已不在本机", "the file is no longer on this device", "ファイルがこの PC 上に存在しません"),

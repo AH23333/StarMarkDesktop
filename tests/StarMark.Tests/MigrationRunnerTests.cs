@@ -666,4 +666,40 @@ public sealed class MigrationRunnerTests : IDisposable
         Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
         Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM items WHERE last_opened_at IS NOT NULL;"));   // 出厂缺省＝从未打开
     }
+
+    [Fact]
+    public void EnsureSchema_MigrateV17_AddsLifecycleColumnToPreV17Databases()
+    {
+        new MigrationRunner(_factory).EnsureSchema();                      // 新形状建库
+        Exec(@"INSERT INTO items(type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES('githubstar','github','repo-1','A','A',1,1);");
+        Exec("ALTER TABLE items DROP COLUMN lifecycle;");                  // 退回 v16：items 没有生命周期列
+
+        WriteVersion(16);
+        new MigrationRunner(_factory).EnsureSchema();                      // v16 → v17：只有 MigrateV17 该跑
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal("A", Scalar<string>("SELECT title FROM items WHERE source_id='repo-1';"));        // 存量行原样
+        // 补列＝NULL＝还没标过（缺省即「全新」，不为缺省造显式态），不拿 health/hidden 硬凑。
+        // Scalar<T> 走 Convert.ChangeType 吃不下 DBNull——对表里的原值直接判 DBNull（口径同 v16 例）。
+        Assert.Equal(System.DBNull.Value, ScalarRaw("SELECT lifecycle FROM items WHERE source_id='repo-1';"));
+
+        // 幂等：再跑一遍不许动（ColumnExists 守卫；没有守卫的第二次 ALTER 会直接炸库）
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(System.DBNull.Value, ScalarRaw("SELECT lifecycle FROM items WHERE source_id='repo-1';"));
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+    }
+
+    /// <summary>v17 的另一半：新库的 lifecycle 列随 <c>Schema.sql</c> 出生（双轨）——出生即
+    /// NULL＝未设；条目卡「标记为」菜单第一次 <c>SetLifecycleAsync</c> 才有值。</summary>
+    [Fact]
+    public void EnsureSchema_FreshDb_LifecycleColumnShipsWithSchemaSql()
+    {
+        new MigrationRunner(_factory).EnsureSchema();
+        Exec(@"INSERT INTO items(type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES('githubstar','github','repo-1','A','A',1,1);");
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM items WHERE lifecycle IS NOT NULL;"));   // 出厂缺省＝未设
+    }
 }

@@ -50,10 +50,13 @@ public sealed class BackupRepository : IBackupRepository
     {
         using var conn = _factory.Open();
         using var cmd = conn.CreateCommand();
+        // lifecycle（片371·P-327 ㉚）与 hidden/pinned/notes 同走用户状态通道：UpsertOne 的合并臂
+        // 不携带它（同步不碰＝用户状态），全量条目导出导不回这颗——只有这里能带它走。
         cmd.CommandText = @"
-            SELECT source, IFNULL(source_id, ''), hidden, pinned, notes
+            SELECT source, IFNULL(source_id, ''), hidden, pinned, notes, lifecycle
             FROM items
-            WHERE hidden <> 0 OR pinned <> 0 OR (notes IS NOT NULL AND notes <> '');";
+            WHERE hidden <> 0 OR pinned <> 0 OR (notes IS NOT NULL AND notes <> '')
+               OR lifecycle IS NOT NULL;";
         var list = new List<UserStateRecord>();
         using var reader = cmd.ExecuteReader();
         while (reader.Read())
@@ -64,7 +67,8 @@ public sealed class BackupRepository : IBackupRepository
                 reader.GetString(1),
                 reader.GetInt64(2) != 0,
                 reader.GetInt64(3) != 0,
-                reader.IsDBNull(4) ? null : reader.GetString(4)));
+                reader.IsDBNull(4) ? null : reader.GetString(4),
+                reader.IsDBNull(5) ? null : reader.GetString(5)));
         }
         return Task.FromResult<IReadOnlyList<UserStateRecord>>(list);
     }
@@ -134,11 +138,12 @@ public sealed class BackupRepository : IBackupRepository
         using var cmd = conn.CreateCommand();
         cmd.CommandText = @"
             UPDATE items
-               SET hidden = @hidden, pinned = @pinned, notes = @notes
+               SET hidden = @hidden, pinned = @pinned, notes = @notes, lifecycle = @lifecycle
              WHERE source = @src AND IFNULL(source_id, '') = @sid;";
         var pHidden = cmd.Parameters.Add("@hidden", SqliteType.Integer);
         var pPinned = cmd.Parameters.Add("@pinned", SqliteType.Integer);
         var pNotes = cmd.Parameters.Add("@notes", SqliteType.Text);
+        var pLifecycle = cmd.Parameters.Add("@lifecycle", SqliteType.Text);
         var pSrc = cmd.Parameters.Add("@src", SqliteType.Text);
         var pSid = cmd.Parameters.Add("@sid", SqliteType.Text);
         long hit = 0;
@@ -150,6 +155,7 @@ public sealed class BackupRepository : IBackupRepository
             pHidden.Value = s.Hidden ? 1L : 0L;
             pPinned.Value = s.Pinned ? 1L : 0L;
             pNotes.Value = (object?)s.Notes ?? DBNull.Value;
+            pLifecycle.Value = (object?)s.Lifecycle ?? DBNull.Value;
             pSrc.Value = s.Source;
             pSid.Value = UriNormalizer.Normalize(s.SourceId);
             hit += cmd.ExecuteNonQuery();

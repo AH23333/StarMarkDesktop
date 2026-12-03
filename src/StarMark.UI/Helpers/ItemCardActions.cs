@@ -617,6 +617,38 @@ public static class ItemCardActions
     }
 
     /// <summary>
+    /// 生命周期标注（片371·P-327 ㉚「生命周期状态机」）：条目卡菜单「标记为」的写路径——
+    /// <c>SetLifecycleAsync</c> 落库（值域白名单在写面收口）＋<see cref="LogModify"/> 记活动
+    /// （ItemModify＝用户编辑内容，口径同改笔记/标签）＋<c>ApplyLifecycle</c> 即时出/收徽标
+    /// （反馈不等重载）。<c>null</c>＝清标注回「全新」缺省。
+    /// <para>行刚被同步删掉（写面回 false）时<b>不给假反馈</b>：徽标不动＋当面说「行没了」
+    /// （P-40「点了一下没反应」防线，口径同置顶）。</para>
+    /// </summary>
+    public static async Task SetLifecycleAsync(ItemCardViewModel vm, string? lifecycle)
+    {
+        try
+        {
+            // 虚拟条目（Everything 实时源，Id=0）没有可标注的主库行：先按路径登记拿真实 Id（口径同置顶/标签）。
+            if (vm.Id == 0 && await EnsureRecordedAsync(vm.GetItem()) == 0) return;
+            var word = LocMessage.Of("lifecycle.mark");
+            // 行刚被同步删掉（写面回 false）时不给假反馈：徽标不动＋当面说「行没了」（P-40，口径同置顶）。
+            if (!await GetRepo().SetLifecycleAsync(vm.Id, lifecycle, CancellationToken.None))
+            {
+                App.MainWindow?.ShowError(StateWriteNotice.Title(word), StateWriteNotice.RowGone(word));
+                return;
+            }
+            await LogModify(vm);
+            vm.ApplyLifecycle(lifecycle);
+        }
+        catch (Exception ex)
+        {
+            var word = LocMessage.Of("lifecycle.mark");
+            App.MainWindow?.ShowError(StateWriteNotice.Title(word), StateWriteNotice.WriteFailed(word, ex.Message));
+            StarLog.Error($"生命周期标注失败 (id={vm.Id})", ex);
+        }
+    }
+
+    /// <summary>
     /// 「打开所在位置」的宿主判定：<b>两个候选都要过这三道</b>——
     /// ① <see cref="LaunchGuard.IsLocalOnlyPath"/>（UNC/设备命名空间在解析那一刻就让 Windows 发起
     ///    SMB 协商并向对方主机出示 NTLM 凭据——被污染备份/快照的 uri 点一下「打开位置」即出网，

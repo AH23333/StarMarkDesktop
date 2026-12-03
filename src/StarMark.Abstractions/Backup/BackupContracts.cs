@@ -6,14 +6,16 @@ using System.Threading.Tasks;
 namespace StarMark.Abstractions.Backup;
 
 /// <summary>
-/// 用户不可重建的元数据。条目本体（书签/Star/文件）可重新同步，但这三项不行：
-/// 用户手写的笔记、隐藏状态、置顶状态。
+/// 用户不可重建的元数据。条目本体（书签/Star/文件）可重新同步，但这几项不行：
+/// 用户手写的笔记、隐藏状态、置顶状态、生命周期标注。
 /// </summary>
 /// <remarks>
 /// 以 <c>(Source, SourceId)</c> 为键而非自增 <c>Item.Id</c>——恢复后行 id 会变，
 /// 用 id 关联会让整份用户元数据挂到错误的条目上。
+/// <para><c>Lifecycle</c>（片371·P-327 ㉚）带默认 <c>null</c>＝旧备份档缺字段反序列化落 null
+/// ＝未设，天然兼容；旧版二进制读新备份多出的属性按未知字段忽略，双向不炸。</para>
 /// </remarks>
-public sealed record UserStateRecord(string Source, string SourceId, bool Hidden, bool Pinned, string? Notes);
+public sealed record UserStateRecord(string Source, string SourceId, bool Hidden, bool Pinned, string? Notes, string? Lifecycle = null);
 
 /// <summary>标签定义（不含自增 id，理由同上）。</summary>
 public sealed record TagRecord(string Name, string? Color, string? ExtraJson);

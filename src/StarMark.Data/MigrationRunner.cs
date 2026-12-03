@@ -46,6 +46,7 @@ public sealed class MigrationRunner
         if (version < 14) MigrateV14(conn);
         if (version < 15) MigrateV15(conn);
         if (version < 16) MigrateV16(conn);
+        if (version < 17) MigrateV17(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -53,7 +54,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 16;
+    public const int CurrentVersion = 17;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -471,6 +472,21 @@ public sealed class MigrationRunner
         if (ColumnExists(conn, "items", "last_opened_at")) return;
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "ALTER TABLE items ADD COLUMN last_opened_at INTEGER;";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v17：items.lifecycle（片371·P-327 ㉚「生命周期状态机」）。用户对条目的生命周期标注——
+    /// NULL＝未设（缺省即「全新」，不为缺省造显式态）；四值白名单 studied/using/archived/dropped
+    /// （研究过/在用/归档/放弃）。存量行补列后必须是 NULL：旧库没有这列就是「还没标过」，
+    /// 绝不拿 health（GitHub 侧仓库归档分型）或 hidden 硬凑——那是别的字段说别的事。
+    /// ALTER 仅在列缺失时执行，幂等（口径同 <see cref="MigrateV16"/>）。
+    /// </summary>
+    private static void MigrateV17(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        if (ColumnExists(conn, "items", "lifecycle")) return;
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "ALTER TABLE items ADD COLUMN lifecycle TEXT;";
         cmd.ExecuteNonQuery();
     }
 

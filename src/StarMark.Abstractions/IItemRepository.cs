@@ -470,6 +470,19 @@ public interface IItemRepository
     Task TouchOpenedAsync(long id, long openedAtUnix, CancellationToken ct = default);
 
     /// <summary>
+    /// 写条目的生命周期标注（<c>items.lifecycle</c>＝<paramref name="lifecycle"/>）——㉚「生命周期
+    /// 状态机」的写面（片371·P-327），唯一调用方＝条目卡菜单「标记为」。
+    /// <para>值域白名单 <see cref="LifecycleState.All"/> 四值（studied/using/archived/dropped）在写面
+    /// 收口：白名单外或 <c>null</c> 一律清 NULL＝回到「未设」（缺省即全新——清标注就是清标注，
+    /// 不留残余态）。<b>不碰 <c>updated_at</c></b>（口径同 <see cref="TouchOpenedAsync"/>）、
+    /// <b>不发 <c>DataChangeHub</c></b>（刷新由调用方的 UI 动作自己带）、<b>不记活动</b>在写面
+    /// （ItemModify 由调用路径记——仓储只管状态，事件归交互路径，口径同 hidden/pinned）。
+    /// 回传行是否真被改到（口径同 <see cref="SetPinnedAsync"/>／P-40：行刚被同步删掉＝false，
+    /// 调用方据此别给假反馈）。</para>
+    /// </summary>
+    Task<bool> SetLifecycleAsync(long id, string? lifecycle, CancellationToken ct = default);
+
+    /// <summary>
     /// 按给定顺序把 <c>order</c> 写回这批本地条目（待办/随记的拖动排序），返回真正改了写法的条目数。
     /// <para>
     /// 一次连接、一次事务，<b>每条只更新 extra_json 与 updated_at 两列</b>。

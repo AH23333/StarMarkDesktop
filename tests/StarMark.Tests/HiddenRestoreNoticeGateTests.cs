@@ -18,7 +18,7 @@ namespace StarMark.Tests;
 /// 同一颗失败在两处宿主各一副样式，等于给下一批留第三处（P-64 原话"不要一页一个自定义提示样式"）。
 /// 措辞住在表里（<c>state.writeFailed</c>），交出去的是<b>键＋实参</b>：动作词与那句语言中性的异常正文各占一颗槽。</para>
 /// <para>三把尺各问一维：① 表里那一行有三张 voice 且两颗槽都在（少一列＝那一门语言念出键名本身）；
-/// ② 每一颗"单行状态写"的宿主（隐藏页 1 颗＋卡片动作 3 颗：隐藏／置顶／笔记）都把这句交给提示条，
+/// ② 每一颗"单行状态写"的宿主（隐藏页 1 颗＋卡片动作 4 颗：隐藏／置顶／笔记／生命周期标注）都把这句交给提示条，
 /// 且<b>先当面说、再记日志</b>（顺序钉＝防有人把 ShowError 挪到 return 之后）；
 /// ③ 运行时三门语言各念一遍，实参进槽而⛔ 被句子吞掉。</para>
 /// <para>这一档挂 <c>[Collection("LocaleGlobal")]</c>：③那格会当场换进程级语言，⛔ 与别的换语言的证人交错跑
@@ -66,12 +66,12 @@ public sealed class HiddenRestoreNoticeGateTests : IDisposable
         var actions = Code(ReadRepoFile(CardActions));
 
         Assert.Equal(1, Count(page, $"App.MainWindow?.ShowError(StateWriteNotice.Title(word), StateWriteNotice.WriteFailed(word, ex.Message));"));
-        Assert.Equal(3, Count(actions, $"App.MainWindow?.ShowError(StateWriteNotice.Title(word), StateWriteNotice.WriteFailed(word, ex.Message));"));
-        // 现读那颗 3＝卡片这一族里三颗单行状态写（隐藏／置顶／笔记），与下面那颗 RowGone 的 3 同一批宿主：
+        Assert.Equal(4, Count(actions, $"App.MainWindow?.ShowError(StateWriteNotice.Title(word), StateWriteNotice.WriteFailed(word, ex.Message));"));
+        // 现读那颗 4＝卡片这一族里四颗单行状态写（隐藏／置顶／笔记／生命周期标注），与下面那颗 RowGone 的 4 同一批宿主：
         // 一颗失败两种下落（0 行＝行没了・抛异常＝写不进去），两下的出处各一颗，⛔ 哪一半缺宿主。
-        Assert.Equal(3, Count(actions, "StateWriteNotice.RowGone("));
+        Assert.Equal(4, Count(actions, "StateWriteNotice.RowGone("));
         Assert.Equal(1, Count(page, "StateWriteNotice.RowGone("));
-        Assert.Equal(3, Count(actions, "StateWriteNotice.WriteFailed("));
+        Assert.Equal(4, Count(actions, "StateWriteNotice.WriteFailed("));
         Assert.Equal(1, Count(page, "StateWriteNotice.WriteFailed("));
 
         // 禁项：宿主⛔ 自造那句字面量（措辞只许住在表里一颗）

@@ -79,6 +79,19 @@
                      （自包含规矩：卡片十余处复用，走页面事件必有某处「菜单里有、点了没反应」）。 -->
                 <MenuFlyoutItem local:LocText.Key="card.menu.issueBookmarks" Click="Menu_IssueBookmarks"
                                 Visibility="{x:Bind ViewModel.CanBookmarkIssues, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                <!-- 「标记为」生命周期子菜单（片371·P-327 ㉚「生命周期状态机」）：研究过/在用/归档/放弃
+                     四值＋清除标注（回「全新」缺省）。所有真入库行可标（不限 star——书签/文件同样有
+                     「研究过/放弃」，谱丑组「条目纵深」原文）；判据同置顶/笔记档（ShowsLibraryActions）。
+                     徽标反馈由 ApplyLifecycle 即时出/收，不等重载。 -->
+                <MenuFlyoutSubItem local:LocText.Key="lifecycle.mark"
+                                   Visibility="{x:Bind ViewModel.ShowsLibraryActions, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <MenuFlyoutItem local:LocText.Key="lifecycle.studied" Click="Menu_LifecycleStudied"/>
+                    <MenuFlyoutItem local:LocText.Key="lifecycle.using" Click="Menu_LifecycleUsing"/>
+                    <MenuFlyoutItem local:LocText.Key="lifecycle.archived" Click="Menu_LifecycleArchived"/>
+                    <MenuFlyoutItem local:LocText.Key="lifecycle.dropped" Click="Menu_LifecycleDropped"/>
+                    <MenuFlyoutSeparator/>
+                    <MenuFlyoutItem local:LocText.Key="lifecycle.clear" Click="Menu_LifecycleClear"/>
+                </MenuFlyoutSubItem>
                 <MenuFlyoutSeparator Visibility="{x:Bind ViewModel.ShowsLibraryActions, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                 <MenuFlyoutItem Click="Hide_Click"
                                 Text="{x:Bind ViewModel.HideMenuText, Mode=OneWay}"
@@ -119,6 +132,14 @@
                         ToolTipService.ToolTip="{x:Bind ViewModel.AutoTagBadgeTip, Mode=OneWay}"
                         Visibility="{x:Bind ViewModel.HasAutoTagBadge, Mode=OneWay, Converter={StaticResource BoolToVis}}">
                     <TextBlock Text="{x:Bind ViewModel.AutoTagBadgeText, Mode=OneWay}" FontSize="10"/>
+                </Border>
+                <!-- 生命周期徽标（片371·P-327 ㉚）：同一行第四枚——用户在「标记为」子菜单里标过
+                     （items.lifecycle，v17）才出现；NULL＝未设＝「全新」缺省不出（正常卡零徽标）。
+                     字＝档名词（菜单项与徽标念同一批词表的词）；标注是用户自己标的，不给悬停解释。 -->
+                <Border CornerRadius="10" Padding="7,1" Margin="6,0,0,0" VerticalAlignment="Center"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        Visibility="{x:Bind ViewModel.HasLifecycleBadge, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <TextBlock Text="{x:Bind ViewModel.LifecycleBadgeText, Mode=OneWay}" FontSize="10"/>
                 </Border>
                 <!-- 标题走 Inlines 以支持搜索命中高亮（Segments 为空时退化为单段普通文本） -->
                 <TextBlock Margin="7,0,0,0"

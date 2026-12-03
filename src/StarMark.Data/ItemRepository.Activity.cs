@@ -187,6 +187,11 @@ public sealed partial class ItemRepository
             // 徽标的唯一判据）。渲染 SELECT 把 items.auto_tagged 带在 latest_release_at 后面；
             // 没带的读路径自动落 false——防御式读，加列不漂移（口径同 18/19/20 三列）。
             AutoTagged = reader.FieldCount > 21 && !reader.IsDBNull(21) && reader.GetInt64(21) != 0,
+            // 22 = lifecycle（片371·P-327 ㉚）：用户生命周期标注（studied/using/archived/dropped）。
+            // 渲染 SELECT 把 items.lifecycle 带在 auto_tagged 后面；没带的读路径自动落 null
+            // ＝未设——防御式读，加列不漂移（口径同 19/20/21 三列）。值域白名单在 LifecycleState，
+            // 这里只搬运不校验（显示侧拿去查词表落空自然不显徽标，写侧才把关）。
+            Lifecycle = reader.FieldCount > 22 && !reader.IsDBNull(22) ? reader.GetString(22) : null,
         };
 
         // 标签：char(31)（单元分隔符，正常标签名不含）分隔的字符串 → List<string>

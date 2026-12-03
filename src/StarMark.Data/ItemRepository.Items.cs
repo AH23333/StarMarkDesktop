@@ -39,7 +39,8 @@ public sealed partial class ItemRepository
                     -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
                     -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
                     -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
-                    i.auto_tagged
+                    i.auto_tagged,
+                    i.lifecycle
             FROM items i
             WHERE i.id = @id;";
         cmd.Parameters.AddWithValue("@id", id);
@@ -170,7 +171,8 @@ public sealed partial class ItemRepository
                     -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
                     -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
                     -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
-                    i.auto_tagged
+                    i.auto_tagged,
+                    i.lifecycle
             FROM items i
             WHERE {string.Join(" AND ", where)}{BuildTagClause(filter.TagFilters, "i")}
             GROUP BY i.id
@@ -209,6 +211,26 @@ public sealed partial class ItemRepository
         cmd.Parameters.AddWithValue("@at", openedAtUnix);
         cmd.Parameters.AddWithValue("@id", id);
         await cmd.ExecuteNonQueryAsync(ct);
+    }
+
+    /// <summary>
+    /// 生命周期标注写面（片371·P-327 ㉚）：只刷 <c>lifecycle</c> 一列。值域白名单在这里收口——
+    /// <paramref name="lifecycle"/> 不是 <see cref="LifecycleState.All"/> 四值之一时一律清 NULL
+    /// （清态/null 同臂：未知值＝没标过，防脏值入库后徽标/过滤两头指鹿为马）。不碰 updated_at
+    /// （「内容变过」与「我改了标注」是两件事，口径同 <see cref="TouchOpenedAsync"/>）；活动记录由
+    /// 调用路径（条目卡菜单）写 ItemModify——写面本身不记（口径同 hidden/pinned：仓储只管状态，
+    /// 事件归交互路径）。回传行是否真被改到（行刚被同步删掉＝false，调用方据此别给假反馈——
+    /// P-40「点了一下没反应」防线，口径同 SetPinnedAsync）。
+    /// </summary>
+    public async Task<bool> SetLifecycleAsync(long id, string? lifecycle, CancellationToken ct = default)
+    {
+        var value = LifecycleState.IsValid(lifecycle) ? lifecycle : null;
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE items SET lifecycle = @state WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@state", (object?)value ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@id", id);
+        return await cmd.ExecuteNonQueryAsync(ct) > 0;
     }
 
     /// <summary>
@@ -252,7 +274,8 @@ public sealed partial class ItemRepository
                     -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
                     -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
                     -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
-                    i.auto_tagged
+                    i.auto_tagged,
+                    i.lifecycle
             FROM items i
             WHERE i.hidden = 0
               AND i.type IN ({string.Join(",", placeholders)})
@@ -291,7 +314,8 @@ public sealed partial class ItemRepository
                     -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
                     -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
                     -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
-                    i.auto_tagged
+                    i.auto_tagged,
+                    i.lifecycle
             FROM items i
             WHERE i.hidden = 0 AND i.stale = 0
             ORDER BY i.pinned DESC, i.updated_at DESC
@@ -325,7 +349,8 @@ public sealed partial class ItemRepository
                     -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
                     -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
                     -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
-                    i.auto_tagged
+                    i.auto_tagged,
+                    i.lifecycle
             FROM items i WHERE i.hidden = 1 ORDER BY i.updated_at DESC;";
         var items = new List<Item>();
         await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -369,7 +394,8 @@ public sealed partial class ItemRepository
                     -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
                     -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
                     -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
-                    i.auto_tagged
+                    i.auto_tagged,
+                    i.lifecycle
             FROM items i WHERE i.hidden = 0
             ORDER BY i.updated_at DESC LIMIT @limit;";
         cmd.Parameters.AddWithValue("@limit", limit);
@@ -402,7 +428,8 @@ public sealed partial class ItemRepository
                     -- 第 21 号位（片357·P-311 第五刀）：打标来源位——「自动」徽标的唯一判据。
                     -- 引擎写路径置 1（与标签同事务）、手动路径清 0；MapItem 21 号位防御式水合
                     -- （没带的读路径自动落 false）。加列只在带满 20 号位链的渲染 SELECT 尾。
-                    i.auto_tagged
+                    i.auto_tagged,
+                    i.lifecycle
             FROM items i WHERE i.hidden = 0 AND i.pinned = 1
             ORDER BY i.updated_at DESC LIMIT @limit;";
         cmd.Parameters.AddWithValue("@limit", limit);
