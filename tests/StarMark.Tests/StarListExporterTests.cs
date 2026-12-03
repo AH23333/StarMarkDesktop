@@ -173,4 +173,85 @@ public sealed class StarListExporterTests : System.IDisposable
         // 空库不炸：标题带 0 计数——导出这件事本身不该因「没有 star」失败
         Assert.Equal("# GitHub Stars (0)" + System.Environment.NewLine, md);
     }
+
+    // ───────────────────────────────────────────────────────────────
+    // 片363·P-324 第二刀：HTML 渲染。读数口径（stale/隐藏/纪念行排除・「最近 star」排）
+    // 与 markdown 共用 GetLiveStarsAsync——上面那组例已罩；本组只罩渲染层独有面：
+    // 行形、自包含、HTML 转义、空库骨架。
+    // ───────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task ExportHtml_RowShape_AnchorAndDescription()
+    {
+        await _repo.UpsertAsync(new[]
+        {
+            StarRow(101, "owner/repo", "A cool repo", starredAt: 1234),
+        }, CancellationToken.None);
+
+        var html = await _exporter.ExportHtmlAsync(CancellationToken.None);
+
+        // 行形：<li><a href="uri">title</a> <span class="desc">— description</span></li>；标题带计数
+        Assert.Contains("<h1>GitHub Stars (1)</h1>", html);
+        Assert.Contains("<li><a href=\"https://github.com/owner/repo\">owner/repo</a> <span class=\"desc\">— A cool repo</span></li>", html);
+    }
+
+    [Fact]
+    public async Task ExportHtml_SelfContained_NoExternalDependencies()
+    {
+        await _repo.UpsertAsync(new[]
+        {
+            StarRow(101, "owner/repo", "desc"),
+        }, CancellationToken.None);
+
+        var html = await _exporter.ExportHtmlAsync(CancellationToken.None);
+
+        // 单文件自包含：零 <link>/<script>/@import——依赖外网字体/样式表的清单在离线/被墙环境打开是另一副惨样
+        Assert.DoesNotContain("<link", html);
+        Assert.DoesNotContain("<script", html);
+        Assert.DoesNotContain("@import", html);
+        // 骨架齐全：doctype＋viewport（手机上打开不至于字缩成蚂蚁）
+        Assert.StartsWith("<!DOCTYPE html>", html);
+        Assert.Contains("<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">", html);
+    }
+
+    [Fact]
+    public async Task ExportHtml_HtmlSpecials_EscapedEverywhere()
+    {
+        await _repo.UpsertAsync(new[]
+        {
+            StarRow(101, "owner/repo", "a & b <script>alert(1)</script> \"q\""),
+        }, CancellationToken.None);
+
+        var html = await _exporter.ExportHtmlAsync(CancellationToken.None);
+
+        // 清单是发出去给人打开的文件：description 里的 <script> 不转义＝注入；
+        // &amp; 必须第一个换（先换别的会把它造出来）；引号不换会劈断 href/text 属性
+        Assert.Contains("a &amp; b &lt;script&gt;alert(1)&lt;/script&gt; &quot;q&quot;", html);
+        Assert.DoesNotContain("<script>alert", html);
+    }
+
+    [Fact]
+    public async Task ExportHtml_EmptyDescription_OmitsDashTail()
+    {
+        await _repo.UpsertAsync(new[]
+        {
+            StarRow(101, "plain/repo", subtitle: ""),
+        }, CancellationToken.None);
+
+        var html = await _exporter.ExportHtmlAsync(CancellationToken.None);
+
+        // 与 markdown 同规：空描述不带破折号尾巴（孤零零的「—」挂着比没有还难看）
+        Assert.Contains("<li><a href=\"https://github.com/plain/repo\">plain/repo</a></li>", html);
+    }
+
+    [Fact]
+    public async Task ExportHtml_EmptyLibrary_SkeletonNoCrash()
+    {
+        var html = await _exporter.ExportHtmlAsync(CancellationToken.None);
+
+        // 空库不炸：完整骨架带 0 计数——与 markdown 同规，导出这件事本身不该因「没有 star」失败
+        Assert.Contains("<h1>GitHub Stars (0)</h1>", html);
+        Assert.Contains("<ul>" + System.Environment.NewLine + "</ul>", html);
+        Assert.EndsWith("</html>" + System.Environment.NewLine, html);
+    }
 }

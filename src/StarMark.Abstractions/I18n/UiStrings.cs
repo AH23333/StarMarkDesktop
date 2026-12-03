@@ -403,6 +403,17 @@ public static class UiStrings
         new Entry("settings.data.exchangeFileLabel", "Star 交换档（JSON）", "Star exchange file (JSON)", "Star 交換ファイル（JSON）"),
         new Entry("settings.data.exchangeExported", "已导出交换档：{0}", "Exported exchange file: {0}", "交換ファイルを書き出しました：{0}"),
         new Entry("settings.data.exchangeExportFailed", "导出失败：{0}", "Export failed: {0}", "書き出しに失敗しました：{0}"),
+        // ⑪清单导出（P-324·片363）：与交换档的分工——交换档给机器（结构化迁移），清单给人读
+        // （markdown 贴进 README/博客・网页双击即看）。按钮同卡，tooltip 说清两份东西各给谁。
+        new Entry("settings.data.list", "导出清单…", "Export star list…", "スター一覧を書き出し…"),
+        new Entry("settings.data.listTip",
+            "把在册 star 生成一份给人读的清单（markdown 或网页），分享出去即读；死链与隐藏项不进清单。",
+            "Generates a human-readable list of your stars (Markdown or a web page), ready to share; dead and hidden entries stay out.",
+            "在籍の star を人が読める一覧（Markdown または Web ページ）として書き出し、そのまま共有できます。リ切れ・非表示の項目は入りません。"),
+        new Entry("settings.data.listMarkdownLabel", "Markdown 清单（.md）", "Markdown list (.md)", "Markdown 一覧（.md）"),
+        new Entry("settings.data.listHtmlLabel", "网页清单（.html）", "Web page list (.html)", "Web ページ一覧（.html）"),
+        new Entry("settings.data.listExported", "已导出清单：{0}", "Exported star list: {0}", "一覧を書き出しました：{0}"),
+        new Entry("settings.data.listExportFailed", "导出失败：{0}", "Export failed: {0}", "書き出しに失敗しました：{0}"),
         new Entry("settings.data.deleteTip",
             "只删这一份导出文件，数据库本身不动；点下去会先确认一次，并说明这一份删掉之后有什么后果。",
             "Deletes this one exported file and nothing in the database. It asks for confirmation first and says what you lose by deleting it.", "この書き出しファイルを一つ消すだけで、データベース本体は動きません。押すと確認が一度あり、これを消すと何が起きるか説明します。"),

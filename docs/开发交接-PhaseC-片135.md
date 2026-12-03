@@ -2036,6 +2036,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：src 一新档（Exchange\StarListExporter.cs）＋tests 一新档（StarListExporterTests.cs 7 例）＋docs/待决策事项.md（P-324 新立块＋P-308 谱⑪ 已落标）＋两账本节。
 - 下一刀候选：P-324 第二刀（HTML 渲染＋导出入口——收口⑪清单页全链）。
 
+## 二百四十六、片363：P-324 第二刀⑪清单导出——HTML 渲染＋导出入口（收口⑪全链・P-324 结案）：判据＝HTML 同一份读数另一种输出（共用私有读数 GetLiveStarsAsync——排除与排序口径一处共享不分叉）＋单文件自包含（内嵌 CSS＋系统字体栈・零外链零脚本）＋HTML 转义（`<script>` 不转义＝注入——清单是发出去给人打开的文件；`&` 第一个换）＋入口＝备份卡第五颗按钮「导出清单…」（与交换档同卡不同受众・tooltip 说清两份各给谁）＋格式在保存框里选（FileTypeChoices .md/.html 双下拉平级）＋按扩展名分流引擎（.html 走网页・其余 markdown 默认）＋提权兜底复用备份区三键＋手输无扩展名补 .md＋回执走 BackupStatus（数据走实参✅P-178）＋忙碌位共用
+- 接线：StarListExporter 加 ExportHtmlAsync（DOCTYPE/viewport/内嵌 style/`<li><a>` 行形・EscapeHtml 四字符转义）＋GetLiveStarsAsync 私有读数（markdown/HTML 共用）；SettingsPage 备份卡第五颗按钮（list/listTip 键）→ExportList_Click（闩→RequestListPathAsync→按扩展名分流→WriteAllTextAsync→回执）；picker 双格式（listMarkdownLabel/listHtmlLabel）＋提权兜底 PromptAsync（exportTo/pathExample/export 三键复用）；App.Services DI 注册 StarListExporter＋SettingsPage 构造 `_list` 取件；UiStrings 6 键三语（list/listTip/listMarkdownLabel/listHtmlLabel/listExported/listExportFailed）。
+- 测试须知：HTML 例只罩渲染层独有面（读数口径已被 markdown 例罩住——共用同一私有读数法）；HTML 转义例抓「`<script>` 全转成实体」（注入挡）；BackupWordGate 新口径＝`.Render()` 恰 7（ex 恰 2＋`.Render(), new[] {` 恰 5〔第六/七颗＝清单 picker 双格式标签〕）——UI 新增取词点先看这颗门。
+- 验证：build 0 警告 0 错误；定向 31/31；全量一次过 7922/7922（p363-full.trx・新基线＝7912＋10）；docgates 34/34；census 只 A 0 只 B 0；count 324/324・319 结/5 开 VERDICT OK（P-324 结案）。
+- 档：StarListExporter.cs（ExportHtmlAsync＋重构）＋SettingsPage.xaml/SettingsPage.xaml.cs/SettingsPage.Backup.cs＋App.xaml.cs＋UiStrings.cs（6 键）＋tests 三档（ListExportUiGateTests 新 5 例・StarListExporterTests 推 12 例・BackupWordGateTests 推门）＋docs/待决策事项.md（P-324 结案块＋谱⑪ 全落标）＋两账本节。
+- 下一刀候选：P-323 收口评估（⑬导入器是否本 P 范围——互通族另一向・或另立 P 项）或 P-310 命令面板余下（命令集扩充/最近使用排序/模糊匹配）。
+
 
 
 

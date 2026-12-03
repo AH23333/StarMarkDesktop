@@ -162,12 +162,13 @@ public sealed class BackupWordGateTests : IDisposable
             Assert.Contains(sig, path, StringComparison.Ordinal);
         Assert.Equal(0, Times(path, "out string? error"));
 
-        // UI：五颗 .Render() 各有其名，⛔ 多出一颗＝那里又在取词（第五颗＝片361 交换档 picker 下拉标签——
-        // FileTypeChoices 要字符串，即时消费的一次性 surface，✅CarrierLabel 同款合规出口）。
+        // UI：七颗 .Render() 各有其名，⛔ 多出一颗＝那里又在取词（第五颗＝片361 交换档 picker 下拉标签、
+        // 第六/七颗＝片363 清单导出 picker 双格式下拉标签——FileTypeChoices 要字符串，即时消费的一次性
+        // surface，✅CarrierLabel 同款合规出口）。
         var ui = CodeOf(Ui);
-        Assert.Equal(5, Times(ui, ".Render()"));
+        Assert.Equal(7, Times(ui, ".Render()"));
         Assert.Equal(2, Times(ui, "PickerBlockedHint.Render(), ex"));
-        Assert.Equal(3, Times(ui, ".Render(), new[] {"));
+        Assert.Equal(5, Times(ui, ".Render(), new[] {"));
         // 2 而不是 0：「本机备份」那一行是<b>数据项＋模板</b>那一族（✅WI-40-3b 机制 (C)，本批第四位宿主）。
         // 行模型交的是键，念出来发生在显示侧那两颗 getter（<c>KindLabel</c>／<c>RestoreLabel</c>）——
         // 与 <c>ActivityItemViewModel.KindLabel</c> 同一形状（片9c 第三刀同一口径）：产地⛔ 存成品串，那一拍由宿主逐行重念。

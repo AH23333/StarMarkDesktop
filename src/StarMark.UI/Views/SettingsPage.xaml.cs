@@ -37,6 +37,9 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
     /// <summary>㉝交换档导出引擎（P-323）：与 <see cref="_backup"/> 同卡不同职责——备份是回滚点，交换档是可移植面。</summary>
     private readonly StarMark.Core.Exchange.StarExchangeService _exchange;
 
+    /// <summary>⑪清单导出引擎（P-324）：与 <see cref="_exchange"/> 同族「数据走出去」不同受众——交换档给机器，清单给人读。</summary>
+    private readonly StarMark.Core.Exchange.StarListExporter _list;
+
     // ===== 快捷键录制状态 =====
     private readonly Dictionary<string, HotkeyGesture> _hotkeyBindings = new();
     private string? _recordingAction;
@@ -84,6 +87,7 @@ public sealed partial class SettingsPage : Page, INotifyPropertyChanged
         InitLanguageSection();   // 「界面语言」那一格：选项按 AppLanguages.Pickable 现场生成，见 SettingsPage.I18n.cs
         _backup = App.Services.GetRequiredService<BackupService>();
         _exchange = App.Services.GetRequiredService<StarMark.Core.Exchange.StarExchangeService>();
+        _list = App.Services.GetRequiredService<StarMark.Core.Exchange.StarListExporter>();
         _hkHook.KeyDown += OnHookKeyDown;   // 底层键盘钩子录制组合键
         _hkHook.KeyUp += OnHookKeyUp;       // 修饰键抬起时回显同步
         ViewModel.PropertyChanged += OnViewModelPropertyChanged;  // 实时生效：属性变更去抖落盘
