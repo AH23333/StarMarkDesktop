@@ -42,6 +42,14 @@ public static class CommandPaletteCommands
         new("top.themeLabel", "\uE790"),    // 主题循环：与顶栏 tooltip 同一句话（top.themeLabel）
         // ── 收藏动作（片346·P-318 第二刀）──
         new("gist.palette", "\uE71D"),      // gist 收藏：顶层 gist 无 repo 宿主——入口住命令面板（E71D=Link）
+        // ── 主窗外的三扇窗与桌面组件（片366·P-310 第三刀·命令集扩充）──
+        // 画板两颗＝托盘那两颗入口的同一对面孔（「续上」默认在前・「新开」随后——⛔ 只收续上，
+        // 否则「开新的」只剩托盘一条路，托盘裁决原话「不让用户去盘上删档来开新的」）；可见性跟着画板开关走（执行器同款闸）。
+        new("tray.boards", "\uE70F"),           // 续画最近动过的那块板（E70F=Edit·接着画）
+        new("tray.boardsNew", "\uE710"),        // 新起一块（E710=Add）
+        // 组件面板那一族的开关动作：键面「显示/隐藏全部组件」自明——menuShowAll/menuHideAll 那两颗
+        // 长在菜单语境里（「全部显示」在面板孤行上丢了「显示什么」），⛔ 借它们的脸。
+        new("widget.menuToggleAll", "\uE7B7"),  // 与顶栏组件菜单那颗同一动作（E7B7=Show·眼）
     };
 
     /// <summary>

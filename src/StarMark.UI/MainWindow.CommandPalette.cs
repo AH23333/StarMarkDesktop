@@ -86,6 +86,9 @@ public sealed partial class MainWindow
     {
         "nav.trending" => NavTrendingItem.Visibility == Visibility.Visible,
         "nav.rss" => NavRssItem.Visibility == Visibility.Visible,
+        // 画板两颗与设置开关同进退（片366）：开关关掉时托盘整条消失（「假入口」裁决），
+        // 面板里留着就是「点得出却没板可开」——面板与直达键两条路都过这一道。
+        "tray.boards" or "tray.boardsNew" => _settings.LoadBoardsEnabled(),
         _ => true,
     };
 
@@ -117,6 +120,12 @@ public sealed partial class MainWindow
             // gist 收藏管理面（片346·P-318 第二刀）：交回 Helper 那条唯一路——
             // 与设置页清单卡按钮同一颗面（GistBookmarkActions.ManageAsync），入口两颗面一颗。
             case "gist.palette": _ = GistBookmarkActions.ManageAsync(RootGrid.XamlRoot); break;
+            // 画板两颗（片366·P-310 第三刀）：交回托盘那两颗入口共用的同一条起窗路——
+            // 续上（最近动过的那块板）与新开各一颗，⛔ 面板里另起第二份 BoardsWindows.OpenSceneAsync。
+            case "tray.boards": _ = OpenBoardsWindowAsync(resumeLast: true); break;
+            case "tray.boardsNew": _ = OpenBoardsWindowAsync(resumeLast: false); break;
+            // 组件面板开关（片366）：与顶栏组件菜单那颗同一动作同一键——面板行名自明（「显示/隐藏全部组件」）。
+            case "widget.menuToggleAll": _ = _widgetManager.ToggleAllAsync(); break;
         }
     }
 

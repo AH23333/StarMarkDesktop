@@ -31,13 +31,16 @@ public sealed class CommandPaletteGateTests
 
     /// <summary>面板命令集逐颗点名：导航九页＋设置＋同步＋主题＋gist 收藏——计数型判据抓不住「换一颗」（台架规则）。
     /// 片346·P-318 第二刀起入列：gist.palette（顶层 gist 收藏——入口住命令面板，面在 GistBookmarkActions）；
-    /// 片351·P-312 第三刀起入列：nav.research（研究队列页——与侧栏同一颗键与图标）。</summary>
+    /// 片351·P-312 第三刀起入列：nav.research（研究队列页——与侧栏同一颗键与图标）；
+    /// 片366·P-310 第三刀起入列：tray.boards/tray.boardsNew（画板续上/新开——托盘两入口的同一对面孔）＋
+    /// widget.menuToggleAll（组件面板开关——键面自明，menuShowAll 那两颗在面板孤行上丢了语境）。</summary>
     private static readonly string[] CommandKeys =
     [
         "nav.tree", "nav.tags", "nav.activity", "nav.research", "nav.hidden", "nav.snapshot",
         "nav.clipboard", "nav.trending", "nav.rss",
         "tray.settings", "top.sync", "top.themeLabel",
         "gist.palette",
+        "tray.boards", "tray.boardsNew", "widget.menuToggleAll",
     ];
 
     /// <summary>面板自身那三颗键（占位/空结果/提示行）。</summary>
@@ -324,5 +327,28 @@ public sealed class CommandPaletteGateTests
         Assert.Contains("HotkeyActions.All(_layouts, CommandPaletteCommands.Keys)", page);
         var reg = CodeOf(Registry);
         Assert.Contains("public static IReadOnlyList<string> Keys { get; } = All.Select(cmd => cmd.Key).ToList();", reg);
+    }
+
+    // ────────── 节 G（片366·P-310 第三刀）：命令集扩充——画板双入口与组件面板开关 ──────────
+
+    /// <summary>
+    /// 画板两颗命令的可见性跟着设置开关走（托盘「假入口」裁决同款：开关关掉时托盘整条消失，
+    /// 面板里留着就是「点得出却没板可开」）；执行交回托盘那两颗入口共用的同一条起窗路
+    /// （续上/新开两臂实参分明，⛔ 面板里另起第二份 BoardsWindows.OpenSceneAsync）；
+    /// 组件面板那颗交回顶栏组件菜单的同一动作 ToggleAllAsync——键面「显示/隐藏全部组件」自明。
+    /// </summary>
+    [Fact]
+    public void BoardsAndWidgetToggleCommandsFollowTheExistingExitsAndTheSwitchGate()
+    {
+        var palette = CodeOf(PalettePartial);
+        // 可见性闸：画板开关关掉时两颗命令一起藏——面板路径（FilterPalette）与直达键路径（RunPaletteCommand）都问这一颗
+        var visible = MethodBody(palette, "private bool IsPaletteCommandKeyVisible(string key)");
+        Assert.Contains("\"tray.boards\" or \"tray.boardsNew\" => _settings.LoadBoardsEnabled()", visible);
+        // 执行交回唯一主人：托盘续上/新开两入口共用的那条 OpenBoardsWindowAsync（片146 起就是唯一主人）
+        var run = MethodBody(palette, "public void RunPaletteCommand(string key)");
+        Assert.Contains("case \"tray.boards\": _ = OpenBoardsWindowAsync(resumeLast: true);", run);
+        Assert.Contains("case \"tray.boardsNew\": _ = OpenBoardsWindowAsync(resumeLast: false);", run);
+        // 组件面板开关：与顶栏组件菜单那颗（MainWindow.Menu.cs）同一动作同一键——面板行名不依赖菜单语境
+        Assert.Contains("case \"widget.menuToggleAll\": _ = _widgetManager.ToggleAllAsync();", run);
     }
 }

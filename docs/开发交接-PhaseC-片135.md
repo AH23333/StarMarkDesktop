@@ -2057,6 +2057,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：SettingsPage.xaml（第六颗按钮）＋SettingsPage.Backup.cs（ImportExchange_Click＋RequestExchangeImportPathAsync）＋UiStrings.cs（4 键三语）＋tests/ExchangeImportUiGateTests.cs（新・4 例）＋docs/待决策事项.md（P-323 结案块：题行改平＋第四刀段＋状态行结案＋谱㉝ 结案标）＋两账本节。
 - 下一刀候选：P-310 命令面板余下（命令集扩充/最近使用排序/模糊匹配）／P-312 状态行收口评估／P-320 结案余挂账 RuleEditorView（⑭规则编辑界面・开刀前 question 问方向）。
 
+## 二百四十九、片366：P-310 第三刀㉕命令面板命令集扩充——画板双入口＋组件面板开关（12→15 命令・三刀全落收口结案）：判据＝收口评估（候选四件逐颗裁决：画板✓收两颗〔⛔ 只收续上＝「新开」只剩托盘一条路〕；组件面板✓收一颗〔widget.menuToggleAll 键面自明・menuShowAll 那两颗在面板孤行丢语境〕；快照/备份✗裁〔跳页已覆盖・动作无主窗谓词〕；最近使用✗裁〔注册表序＝可学习的固定位置〕；模糊匹配✗裁〔15 条清单包含匹配已即打即中〕）＋可见性闸推一格（boards 双臂 LoadBoardsEnabled——「假入口」裁决同款・面板与直达键两路共用）＋执行全交回已有出口（OpenBoardsWindowAsync 两臂＋ToggleAllAsync）＋i18n 零新键（三命令名全复用现有键）
+- 接线：CommandPaletteCommands 加 tray.boards（E70F）/tray.boardsNew（E710）/widget.menuToggleAll（E7B7）＋IsPaletteCommandKeyVisible 加 `"tray.boards" or "tray.boardsNew" => _settings.LoadBoardsEnabled()`＋RunPaletteCommand 加三 case（OpenBoardsWindowAsync resumeLast true/false・_widgetManager.ToggleAllAsync）。
+- 测试须知：面板命令清单加条＝CommandPaletteGateTests 的 CommandKeys 名单同步 +1（节 A 计数断言 `Count(reg, "new(\"")` 与节 B case 遍历都从名单派生）；可见性闸新臂要节 G 式逐字钉（不然开关关掉时面板留「点得出却没板可开」的假入口）。
+- 验证：build 0 警告 0 错误；定向 191/191 一次过；全量 7933/7933（p366-full.trx・新基线＝7932＋1）；docgates 34/34；census 只 A 0 只 B 0；count 324/324・321 结/3 开 VERDICT OK（P-310 结案）。
+- 档：CommandPaletteCommands.cs＋MainWindow.CommandPalette.cs＋tests/CommandPaletteGateTests.cs（CommandKeys＋3・节 G）＋docs/待决策事项.md（P-310 结案块：题行改平＋第三刀段＋状态行结案＋谱㉕ 落标）＋两账本节。
+- 下一刀候选：P-312 状态行收口评估（⑦研究队列——余 ⑱进度组件〔远期〕与 due 默认〔待议〕）／P-313「首见基线预热」开关（待议）评估收口。
+
 
 
 
