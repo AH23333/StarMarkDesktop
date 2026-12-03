@@ -403,6 +403,14 @@ public static class UiStrings
         new Entry("settings.data.exchangeFileLabel", "Star 交换档（JSON）", "Star exchange file (JSON)", "Star 交換ファイル（JSON）"),
         new Entry("settings.data.exchangeExported", "已导出交换档：{0}", "Exported exchange file: {0}", "交換ファイルを書き出しました：{0}"),
         new Entry("settings.data.exchangeExportFailed", "导出失败：{0}", "Export failed: {0}", "書き出しに失敗しました：{0}"),
+        // ㉝交换档导入入口（片365·P-323 第四刀）：与导出成对相邻的读侧按钮；回执带导入/跳过双读数（跳过＝已有的不碰）。
+        new Entry("settings.data.exchangeImport", "导入交换档…", "Import exchange file…", "交換ファイルを取り込み…"),
+        new Entry("settings.data.exchangeImportTip",
+            "把别处导出的 StarMark 交换档读回来——只带来这台库还没有的行，已有的不动。",
+            "Reads a StarMark exchange file exported elsewhere — it only brings in entries this library does not have yet; existing ones stay untouched.",
+            "よそで書き出した StarMark 交換ファイルを読み込みます——このライブラリにまだない行だけ追加し、既存の行はそのままです。"),
+        new Entry("settings.data.exchangeImported", "已导入 {0} 条（另有 {1} 条这台库已有、未改动）。", "Imported entries: {0} — already present, left untouched: {1}.", "{0} 件を取り込みました（既存の {1} 件はそのまま残しています）。"),
+        new Entry("settings.data.exchangeImportFailed", "导入失败：{0}。", "Import failed: {0}.", "取り込みに失敗しました：{0}。"),
         // ⑪清单导出（P-324·片363）：与交换档的分工——交换档给机器（结构化迁移），清单给人读
         // （markdown 贴进 README/博客・网页双击即看）。按钮同卡，tooltip 说清两份东西各给谁。
         new Entry("settings.data.list", "导出清单…", "Export star list…", "スター一覧を書き出し…"),

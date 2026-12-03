@@ -2050,6 +2050,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：StarExchangeService.cs（ImportAsync＋ExchangeImportResult＋TryParseType＋ToItem）＋UiStrings.cs（3 键三语）＋tests/StarExchangeTests.cs（推至 13 例）＋docs/待决策事项.md（P-323 第三刀段＋题行改平＋谱㉝ 落标更新）＋两账本节。
 - 下一刀候选：P-323 第四刀（导入入口——备份卡「导入交换档…」按钮：FileOpenPicker＋提权兜底＋回执 Imported/Skipped・收口 P-323 全链）。
 
+## 二百四十八、片365：P-323 第四刀㉝交换格式导入入口——备份卡「导入交换档…」第六颗按钮（引擎→picker→读档→ImportAsync→回执全链・四刀全落收口结案）：判据＝宿主＝备份卡第六颗（「导出交换档」与「导出清单」之间——两向成对相邻；tooltip 先打招呼「已有的不动」——回执 Skipped 读数才不吓人）＋选择器双路（FileOpenPicker 只列 .json；提权退 PromptAsync 复用 importFrom/import 两键；手输不补扩展名——指向的是已存在的文件，与导出侧方向相反）＋回执走 BackupStatus（exchangeImported 带 Imported/Skipped 双读数——「已有的不碰」⛔ 静默吞掉；fail-fast 三张脸 ex.Reason 原样上屏 ⛔ 再包失败键；意外臂 exchangeImportFailed）＋英文列 label 形（回执初稿「{0} entries」「{1} were」被 RssPlural 两把尺同咬——{0}=1 读「1 entries」语法也确实错；改「名词摆数字前・单复数同形」⛔ 推门钉子）＋BackupWordGate 不推（预判兑现：零新取词点）
+- 接线：ImportExchange_Click（闩→RequestExchangeImportPathAsync→File.ReadAllTextAsync→_exchange.ImportAsync→回执双读数；BackupFormatException 臂 ex.Reason 直赋 BackupStatus）＋RequestExchangeImportPathAsync（FileOpenPicker.FileTypeFilter.Add(".json")；提权/宿主不可用退 PromptAsync・placeholder 给刚导出的那个位置）。
+- 测试须知：回执英文列写「{0} 名词」形会被 RssPluralGateTests 两把尺同咬（Tight 尺抓槽后 s 尾词・BeVerb 尺抓槽后 be/have）——新写回执一律 label 形（名词摆数字前）；打开侧 picker 无 FileTypeChoices（那是保存侧的），只有 FileTypeFilter。
+- 验证：build 0 警告 0 错误；定向 31/31 一次过；全量首轮 2 红（RssPlural 两尺）→修后定向 123/123→全量 7932/7932（p365-full.trx・新基线＝7928＋4）；docgates 34/34；census 只 A 0 只 B 0；count 324/324・320 结/4 开 VERDICT OK（P-323 结案）。
+- 档：SettingsPage.xaml（第六颗按钮）＋SettingsPage.Backup.cs（ImportExchange_Click＋RequestExchangeImportPathAsync）＋UiStrings.cs（4 键三语）＋tests/ExchangeImportUiGateTests.cs（新・4 例）＋docs/待决策事项.md（P-323 结案块：题行改平＋第四刀段＋状态行结案＋谱㉝ 结案标）＋两账本节。
+- 下一刀候选：P-310 命令面板余下（命令集扩充/最近使用排序/模糊匹配）／P-312 状态行收口评估／P-320 结案余挂账 RuleEditorView（⑭规则编辑界面・开刀前 question 问方向）。
+
 
 
 

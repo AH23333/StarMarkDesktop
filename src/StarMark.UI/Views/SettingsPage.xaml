@@ -1347,6 +1347,10 @@
                                     <Button i18n:LocText.Key="settings.data.exchange"
                                             i18n:LocText.ToolTipKey="settings.data.exchangeTip"
                                             Click="ExportExchange_Click" Style="{StaticResource SecondaryButton}"/>
+                                    <!-- ㉝交换档导入（P-323·片365）：读侧——换机器场景没有它就断头；与导出成对相邻，只带来这台库还没有的行。 -->
+                                    <Button i18n:LocText.Key="settings.data.exchangeImport"
+                                            i18n:LocText.ToolTipKey="settings.data.exchangeImportTip"
+                                            Click="ImportExchange_Click" Style="{StaticResource SecondaryButton}"/>
                                     <!-- ⑪清单导出（P-324·片363）：也不是交换档——那份给机器，这份给人读（保存框里选 markdown/网页）。 -->
                                     <Button i18n:LocText.Key="settings.data.list"
                                             i18n:LocText.ToolTipKey="settings.data.listTip"

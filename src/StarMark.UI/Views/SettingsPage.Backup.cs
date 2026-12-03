@@ -401,6 +401,74 @@ public sealed partial class SettingsPage
         }
     }
 
+    /// <summary>
+    /// ㉝交换档导入（P-323·片365·第四刀）：把别处导出的交换档读回来——谱原文「换机器数据不丢」的读侧收口。
+    /// 与导出同卡成对相邻（导出/导入一颗业务的两向）；状态行与忙碌位共用（同一张卡同一时刻只该有一个选择器）；
+    /// 引擎 fail-fast 的三张脸（不是本格式/版本不认/条目损坏）已是 LocMessage，原样交状态行——
+    /// ⛔ 再包一层 exchangeImportFailed：那句是给「读文件都失败」的意外臂用的，两臂各走各的。
+    /// </summary>
+    private async void ImportExchange_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.IsBackupBusy) return;
+        ViewModel.IsBackupBusy = true;      // 选择器阶段就要占住：否则等待期间可重复点，叠出第二个 picker
+        try
+        {
+            var source = await RequestExchangeImportPathAsync();
+            if (source is null) return;    // 用户取消
+            var json = await File.ReadAllTextAsync(source);
+            var result = await _exchange.ImportAsync(json);
+            ViewModel.BackupStatus = LocMessage.Of("settings.data.exchangeImported", result.Imported, result.Skipped);
+        }
+        catch (BackupFormatException ex)
+        {
+            ViewModel.BackupStatus = ex.Reason;   // fail-fast 三张脸（片364）：键＋实参已在异常里，原样上屏
+        }
+        catch (Exception ex)
+        {
+            ViewModel.BackupStatus = LocMessage.Of("settings.data.exchangeImportFailed", ex.Message);
+        }
+        finally { ViewModel.IsBackupBusy = false; }
+    }
+
+    /// <summary>
+    /// 交换档来源路径。普通权限走系统打开框（.json）；提权/宿主不可用退回应用内输入框——
+    /// 同备份区规矩：不让用户为了导进去关开关、降权限、重启。返回 null＝用户取消。
+    /// <para>手输路径 ⛔ 补扩展名：用户指向的是一份<b>已存在的文件</b>，名字是它本来的样子——
+    /// 补了反而造出一个不存在的路径（导出侧补扩展名是因为那里要落盘新文件，方向相反）。</para>
+    /// </summary>
+    private static async Task<string?> RequestExchangeImportPathAsync()
+    {
+        if (!Privilege.IsElevated())
+        {
+            try
+            {
+                var open = new FileOpenPicker();
+                InitializeWithWindow.Initialize(open, WindowInterop.GetHwnd(App.MainWindow!));
+                // 只列 .json：交换档永远是纯 JSON（备份族的 .zip 容器不认——拿错档引擎第一道校验也会拒）
+                open.FileTypeFilter.Add(".json");
+                return (await PickAsync(open))?.Path;
+            }
+            catch (InvalidOperationException) { /* 宿主不可用（不止提权一种成因）：落到输入框 */ }
+        }
+
+        // 兜底默认值给「这台机器刚导出的那个位置」：换机场景档从别处来，用户手输；同机试链场景回车即达
+        var example = Path.Combine(BackupService.SnapshotDirectory,
+            $"starmark-stars-{DateTimeText.BackupStamp(DateTimeOffset.UtcNow)}.json");
+        while (true)
+        {
+            var input = await CenteredDialog.PromptAsync(
+                LocMessage.Of("settings.data.importFrom"),
+                message: PickerBlockedHint,
+                placeholder: LocMessage.Of("settings.data.pathExample", example),
+                defaultText: "",
+                primaryText: LocMessage.Of("settings.data.import"),
+                owner: App.MainWindow);
+            if (input is null) return null;   // 取消
+            if (!string.IsNullOrWhiteSpace(input)) return input.Trim();
+            // 空白输入再问一次：示例只是格式提示，真路径用户手里有
+        }
+    }
+
     /// <summary>列表里某一行的「恢复这份 / 用它回滚」：跳过选择器，直接走与导入完全相同的那条链。</summary>
     private async void RestoreBackup_Click(object sender, RoutedEventArgs e)
     {
