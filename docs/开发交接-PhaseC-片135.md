@@ -2078,6 +2078,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：数据面五档＋UI 面三档＋两个新测档（ForgottenStarTests/ForgottenSortUiGateTests）＋三个推门测档（MigrationRunnerTests/I18nWiringGateTests/StaleBookmarkGateTests）＋docs/待决策事项.md（P-325 新立块＋谱乙⑥ 落标）＋两账本节。
 - 下一刀候选：P-325 余下评估（「今日 star 摘要」组件或健康报告读数卡）或收口；检索纵深层续向（⑤搜索债主线/㉛㉙㉚）。
 
+## 二百五十二、片369：P-325 收口评估结案（纯文档片・⑥全谱归宿落定）：判据＝余下两件逐颗裁决（「今日 star 摘要」组件✗裁出——谱⑱头牌〔「每天翻一颗被遗忘的」住⑱不在⑥〕・动工⑱时另立 P・last_opened_at 数据锚已备・编号澄清：WidgetKind=17 枚举号≠谱向号⑱；健康报告读数卡✗裁出——「多久没看」习惯读数属谱⑯子面・排序档直达已兑现⑥本体・读数卡是重复镜子・做⑯时另立）＋⑥两半归宿全落（排序半全链落地・翻牌半裁归谱⑱数据锚已备）
+- 接线：零代码改动（纯文档收口评估片）。
+- 测试须知：纯文档片不豁免验证——三账改动后 count/docgates/census 照跑；全量持平兜底。
+- 验证：build 0 警告 0 错误；全量 7945/7945（持平・p369-full.trx）；docgates 34/34；census 只 A 0 只 B 0；count 325/325・324 结/1 开 VERDICT OK（P-325 结案）。
+- 档：docs/待决策事项.md（P-325 结案块＋谱乙⑥ 落标全落）＋两账本节。
+- 下一刀候选：检索纵深续向——⑤搜索债主线（大刀）或丑组小刀（㉙/㉚）；谱⑱「今日 star 摘要」组件为组件族候选。
+
 
 
 
