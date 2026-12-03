@@ -2071,6 +2071,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：docs/待决策事项.md（P-312/P-313 两结案块：题行改平＋收口评估段＋结案状态行・原进行中行 append-only 注记化；谱甲①②③＋丙⑦ 落标四行）＋两账本节。
 - 下一刀候选：清空兑现后转谱面评估（谱丁分享族⑫⑬/卯㊱/丑组㉖-㉜ 未落向）或 RuleEditorView（⑭规则编辑界面）——开刀前 question 问方向。
 
+## 二百五十一、片368：P-325 新立第一刀⑥「被遗忘的 star」——打开埋点落库＋最久未打开排序档（检索纵深层首向・Schema v16）：判据＝访问史不落活动表（滚动清理＋无「打开」Kind）→ items.last_opened_at INTEGER 直列（NULL＝从未打开＝最被遗忘・存量补列不猜・同步不碰）＋埋点＝ItemCardActions.Open 真 URI 臂唯一主人（fire-and-forget・点开即访问・catch 收编）＋写面三不（不碰 updated_at/不 Notify/不记活动）＋forgotten 排序档双腿同名臂（浏览＋搜索・两腿同档同序・置顶永远在前）＋随机翻牌裁归⑰/⑱组件族「今日 star 摘要」另立刀
+- 接线：Schema.sql（建表尾加列）＋MigrationRunner（CurrentVersion 16＋MigrateV16 ColumnExists 幂等）＋IItemRepository/ItemRepository.Items（TouchOpenedAsync 写面）＋两条排序 switch 加 "forgotten" 臂＋ItemCardActions 真 URI 臂埋点＋MainWindow.Search SortOptions 第 6 档（tipKey 具名）＋UiStrings 2 键（sort.forgotten/sort.forgottenTip）。
+- 测试须知：CurrentVersion 抬号要推两颗钉——StaleBookmarkGate 的裸串钉（`public const int CurrentVersion = 16` 逐字）＋I18nWiringGate 的排序档配对账（`LocOption.T("sort.` 计数・tipKey 计数）；可空列断 NULL 用 ScalarRaw 判 DBNull（Scalar<T> 的 Convert.ChangeType 吃不下 DBNull）。
+- 验证：build 0 警告 0 错误；定向首轮 2 红（配对账钉＋DBNull）→修后 188/188；全量首轮 1 红（CurrentVersion 裸串钉）→修后 7945/7945（p368-full2.trx・新基线＝7933＋12）；docgates 34/34；census 只 A 0 只 B 0；count 325/325・323 结 2 开 VERDICT OK（P-325 新立）。
+- 档：数据面五档＋UI 面三档＋两个新测档（ForgottenStarTests/ForgottenSortUiGateTests）＋三个推门测档（MigrationRunnerTests/I18nWiringGateTests/StaleBookmarkGateTests）＋docs/待决策事项.md（P-325 新立块＋谱乙⑥ 落标）＋两账本节。
+- 下一刀候选：P-325 余下评估（「今日 star 摘要」组件或健康报告读数卡）或收口；检索纵深层续向（⑤搜索债主线/㉛㉙㉚）。
+
 
 
 

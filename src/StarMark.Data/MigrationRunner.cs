@@ -45,6 +45,7 @@ public sealed class MigrationRunner
         if (version < 13) MigrateV13(conn);
         if (version < 14) MigrateV14(conn);
         if (version < 15) MigrateV15(conn);
+        if (version < 16) MigrateV16(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -52,7 +53,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 15;
+    public const int CurrentVersion = 16;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -456,6 +457,20 @@ public sealed class MigrationRunner
         if (ColumnExists(conn, "items", "auto_tagged")) return;
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "ALTER TABLE items ADD COLUMN auto_tagged INTEGER NOT NULL DEFAULT 0;";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v16：items.last_opened_at（片368·P-325 ⑥「被遗忘的 star」）。最近一次打开时刻的 Unix 秒——
+    /// 「最久未打开」排序（sort.forgotten）的锚。存量行补列后必须是 NULL：旧库没有这列就是
+    /// 「从未打开过」＝最被遗忘，绝不拿 created_at/updated_at 硬凑（收藏/更新是别的事，打开才是
+    /// 打开）。ALTER 仅在列缺失时执行，幂等（口径同 <see cref="MigrateV15"/>）。
+    /// </summary>
+    private static void MigrateV16(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        if (ColumnExists(conn, "items", "last_opened_at")) return;
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "ALTER TABLE items ADD COLUMN last_opened_at INTEGER;";
         cmd.ExecuteNonQuery();
     }
 

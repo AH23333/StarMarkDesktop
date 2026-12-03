@@ -460,6 +460,16 @@ public interface IItemRepository
     Task<TagEditResult> SetItemTagsAsync(long itemId, IReadOnlyList<string> desired, CancellationToken ct = default);
 
     /// <summary>
+    /// 记下「这一条刚被用户打开」（<c>items.last_opened_at</c>＝<paramref name="openedAtUnix"/>）——
+    /// ⑥「被遗忘的 star」的埋点写面（片368·P-325），唯一调用方＝条目卡打开路径。
+    /// <para>只刷这一列：<b>不碰 <c>updated_at</c></b>（「内容变过」与「被看过」是两件事——upsert 的
+    /// conflict 臂整行重写时把 updated_at 当合并 freshness 用，打开不该搅进去），<b>不发
+    /// <c>DataChangeHub</c></b>（这颗列只喂排序档，没有组件订阅它的变化），<b>不记活动</b>
+    /// （打开不是条目的增删改——#51 口径）。行不存在（刚被同步删掉）时静默零行，不是错。</para>
+    /// </summary>
+    Task TouchOpenedAsync(long id, long openedAtUnix, CancellationToken ct = default);
+
+    /// <summary>
     /// 按给定顺序把 <c>order</c> 写回这批本地条目（待办/随记的拖动排序），返回真正改了写法的条目数。
     /// <para>
     /// 一次连接、一次事务，<b>每条只更新 extra_json 与 updated_at 两列</b>。

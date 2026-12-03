@@ -305,6 +305,9 @@ public sealed partial class MainWindow
         // 原来那句"最近 Star"对老仓库被新近 Star 的情形是假话（它排在很后面）。值仍是 starred。
         LocOption.T("sort.starred", "starred", tipKey: "sort.starredTip"),
         LocOption.T("sort.collected", "collected"),
+        // 最久未打开（片368·P-325 ⑥「被遗忘的 star」）：NULL＝从未打开排最前。tipKey 具名实参
+        // ——这一族第 2 位是普通字符串（排序键），按位置认字面量迟早把 "forgotten" 当键查表。
+        LocOption.T("sort.forgotten", "forgotten", tipKey: "sort.forgottenTip"),
         LocOption.T("sort.stars", "stars"),
         LocOption.T("sort.name", "name"),
     ];

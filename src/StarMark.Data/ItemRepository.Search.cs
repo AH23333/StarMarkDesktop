@@ -46,6 +46,9 @@ public sealed partial class ItemRepository
             // 最近收藏：入库时刻（P-34B 改读 synced_at 首见，conflict 臂不再刷；空则退 created_at，
             // 与浏览模式 ItemRepository.Items 同口径）。
             "collected" => $"COALESCE(i.synced_at, i.created_at) DESC, {tieBreak}",
+            // 最久未打开（片368·P-325 ⑥）：NULL＝从未打开归 0 排最前，口径与浏览模式
+            // ItemRepository.Items 的同名分支一致（两腿同档必须同序）。
+            "forgotten" => $"COALESCE(i.last_opened_at, 0) ASC, i.updated_at ASC, {tieBreak}",
             _ => tieBreak,
         };
         // 语言闸门只约束 GitHubStar：LanguageDetector.EnsureLanguage 会给任意来源（含本地文件）

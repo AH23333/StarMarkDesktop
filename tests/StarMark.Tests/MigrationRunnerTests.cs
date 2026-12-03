@@ -88,6 +88,16 @@ public sealed class MigrationRunnerTests : IDisposable
         return (T)Convert.ChangeType(obj!, typeof(T));
     }
 
+    /// <summary>原值版 <see cref="Scalar{T}"/>：NULL 列要的是 <see cref="System.DBNull.Value"/> 这颗原值
+    /// （<c>Convert.ChangeType</c> 吃不下 DBNull），补列后「真的是 NULL」的断言用它。</summary>
+    private object? ScalarRaw(string sql)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        return cmd.ExecuteScalar();
+    }
+
     /// <summary>
     /// 契约护栏：MigrateV4 按归一化 source_id 合并重复条目时，必须把整组的用户状态
     /// （hidden / pinned）与更长笔记、标签关联，全部 OR/合并回「最早 created_at」的 keeper，
@@ -619,5 +629,41 @@ public sealed class MigrationRunnerTests : IDisposable
 
         Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
         Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM items WHERE auto_tagged != 0;"));   // 出厂缺省＝没被引擎打过
+    }
+
+    [Fact]
+    public void EnsureSchema_MigrateV16_AddsLastOpenedAtColumnToPreV16Databases()
+    {
+        new MigrationRunner(_factory).EnsureSchema();                      // 新形状建库
+        Exec(@"INSERT INTO items(type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES('githubstar','github','repo-1','A','A',1,1);");
+        Exec("ALTER TABLE items DROP COLUMN last_opened_at;");             // 退回 v15：items 没有打开时刻列
+
+        WriteVersion(15);
+        new MigrationRunner(_factory).EnsureSchema();                      // v15 → v16：只有 MigrateV16 该跑
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal("A", Scalar<string>("SELECT title FROM items WHERE source_id='repo-1';"));        // 存量行原样
+        // 补列＝NULL＝从未打开，不猜。ExecuteScalar 对 NULL 列回 DBNull.Value（不是 C# null），
+        // 直接对表里的原值判 DBNull——Scalar<T> 那颗 helper 走 Convert.ChangeType，吃不下 DBNull。
+        Assert.Equal(System.DBNull.Value, ScalarRaw("SELECT last_opened_at FROM items WHERE source_id='repo-1';"));
+
+        // 幂等：再跑一遍不许动（ColumnExists 守卫；没有守卫的第二次 ALTER 会直接炸库）
+        new MigrationRunner(_factory).EnsureSchema();
+        Assert.Equal(System.DBNull.Value, ScalarRaw("SELECT last_opened_at FROM items WHERE source_id='repo-1';"));
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+    }
+
+    /// <summary>v16 的另一半：新库的 last_opened_at 列随 <c>Schema.sql</c> 出生（双轨）——出生即
+    /// NULL＝从未打开；第一次 <c>TouchOpenedAsync</c> 才有值。</summary>
+    [Fact]
+    public void EnsureSchema_FreshDb_LastOpenedAtColumnShipsWithSchemaSql()
+    {
+        new MigrationRunner(_factory).EnsureSchema();
+        Exec(@"INSERT INTO items(type,source,source_id,title,search_text,created_at,updated_at)
+               VALUES('githubstar','github','repo-1','A','A',1,1);");
+
+        Assert.Equal(MigrationRunner.CurrentVersion, ReadVersion());
+        Assert.Equal(0, Scalar<long>("SELECT COUNT(*) FROM items WHERE last_opened_at IS NOT NULL;"));   // 出厂缺省＝从未打开
     }
 }

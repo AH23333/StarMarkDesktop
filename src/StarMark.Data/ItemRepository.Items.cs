@@ -145,6 +145,10 @@ public sealed partial class ItemRepository
             // 见 ItemRepository.UpsertOne），本地条目不落 synced_at、老行可空，退 created_at 兜底。
             "starred" => $"i.pinned DESC, COALESCE(CAST(json_extract({ExtraJsonGuard.Safe("i.extra_json")}, '$.StarredAt') AS INTEGER), i.updated_at) DESC",
             "collected" => "i.pinned DESC, COALESCE(i.synced_at, i.created_at) DESC",
+            // 最久未打开（片368·P-325 ⑥「被遗忘的 star」）：NULL＝从未打开＝最被遗忘，排最前
+            // （COALESCE 归 0）；然后最久没打开的优先；同刻（含「都是从未打开」）按 updated_at 久者优先
+            // ——沉得越深捞得越先。口径与 SearchAsync 的同名分支一致（钉死两腿不许分岔）。
+            "forgotten" => "i.pinned DESC, COALESCE(i.last_opened_at, 0) ASC, i.updated_at ASC",
             "recent" or _ => "i.pinned DESC, i.updated_at DESC",
         };
 
@@ -190,6 +194,21 @@ public sealed partial class ItemRepository
         while (await reader.ReadAsync(ct))
             items.Add(MapItem(reader));
         return items;
+    }
+
+    /// <summary>
+    /// 打开埋点（片368·P-325）：只刷 <c>last_opened_at</c> 一列——不碰 updated_at、不 Notify、不记活动，
+    /// 三个「不」的理由见 <see cref="IItemRepository.TouchOpenedAsync"/>。行不存在（刚被同步删掉）
+    /// 时 UPDATE 命中零行，静默返回——打开路径 fire-and-forget，这里不许抛。
+    /// </summary>
+    public async Task TouchOpenedAsync(long id, long openedAtUnix, CancellationToken ct = default)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "UPDATE items SET last_opened_at = @at WHERE id = @id;";
+        cmd.Parameters.AddWithValue("@at", openedAtUnix);
+        cmd.Parameters.AddWithValue("@id", id);
+        await cmd.ExecuteNonQueryAsync(ct);
     }
 
     /// <summary>

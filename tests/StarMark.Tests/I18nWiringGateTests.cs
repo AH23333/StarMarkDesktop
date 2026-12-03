@@ -494,7 +494,8 @@ public sealed class I18nWiringGateTests
         var options = Between(Code(ReadRepoFile(MainWindowSearchCs)), "IReadOnlyList<LocOption> SortOptions", "];");
         var values = Regex.Matches(options, @"LocOption\.T\(""[^""\s]+"",\s*""(\w+)""").Cast<Match>()
             .Select(m => m.Groups[1].Value).ToList();
-        Assert.Equal(5, values.Count);
+        // 6 档（片368 起含 forgotten）：改数请带上档名一起改，别让这颗钉子变成沉默的旧账。
+        Assert.Equal(6, values.Count);
         Assert.All(values, v => Assert.True(known.Contains(v), $"排序档 {v} 数据层不认，它会静默落入默认档"));
         Assert.Equal(values.Count, values.Distinct(StringComparer.Ordinal).Count());
     }
@@ -822,10 +823,11 @@ public sealed class I18nWiringGateTests
         Assert.Equal(4, Count(xaml, "i18n:LocText.PlaceholderKey=\""));
         Assert.Equal(1, Count(xaml, "xmlns:i18n="));
 
-        // 排序档那五颗的配对账：标记里少了 5 颗正文键／1 颗提示键，代码里就必须正好多出这些。
+        // 排序档的配对账：标记里少了 6 颗正文键／2 颗提示键，代码里就必须正好多出这些
+        // （片368·P-325：+1 正文键 forgotten／+1 提示键 forgottenTip＝6 档两带 tip）。
         var sort = Code(ReadRepoFile(MainWindowSearchCs));
-        Assert.Equal(5, Count(sort, "LocOption.T(\"sort."));
-        Assert.Equal(1, Count(sort, "tipKey: \"sort."));
+        Assert.Equal(6, Count(sort, "LocOption.T(\"sort."));
+        Assert.Equal(2, Count(sort, "tipKey: \"sort."));
 
         var stillLiteral = Markup(xaml).Split('\n')
             .SelectMany(line => Regex.Matches(line, @"(ToolTip|Title|Header|Content|Text|Message|Description|PlaceholderText)=""([^""]*)""")

@@ -65,7 +65,21 @@ public static class ItemCardActions
                 return;
             }
             if (!string.IsNullOrEmpty(item.Uri))
+            {
+                // 打开埋点（片368·P-325 ⑥「被遗忘的 star」）：记下「这一条刚被打开」——排在启动
+                // 之前（点开即访问：开不开得成是本地系统的事，用户「我要看它」的意图已经表达）。
+                // fire-and-forget：不许让一次埋点写库拖慢启动路径，也不许它的失败炸开条目；
+                // 写面 TouchOpenedAsync 零行命中（行刚被同步删）静默，不是错。
+                try
+                {
+                    _ = repo.TouchOpenedAsync(item.Id, DateTimeOffset.UtcNow.ToUnixTimeSeconds(), CancellationToken.None);
+                }
+                catch (Exception touchEx)
+                {
+                    StarLog.Warn($"touch.opened failed (id={item.Id}): {touchEx.Message}");
+                }
                 ReportOpenFailure(item.Id, await LauncherEx.TryOpenDetailedAsync(item.Uri));
+            }
         }
         catch (Exception ex)
         {
