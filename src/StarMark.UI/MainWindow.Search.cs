@@ -336,6 +336,35 @@ public sealed partial class MainWindow
         ViewModel.CurrentHealthFilter = HealthCombo.SelectedItem is LocOption { Value: StarHealth h } ? h : null;
     }
 
+    /// <summary>
+    /// 生命周期下拉的数据项（片372·P-327 第二刀）：身份是 <see cref="LifecycleState"/> 常量，
+    /// 「全部」那行没有身份（Value＝null）＝不过滤。四值档名刻意复用 <c>lifecycle.*</c> 那四颗键
+    /// （菜单项与徽标同词——同一档同一句话，另立分家就是两颗各自会改坏的口径）；第六档是
+    /// <see cref="LifecycleState.Unlabeled"/> 哨兵（「全新（未标注）」＝lifecycle IS NULL 的读面档，
+    /// 值不进写面白名单）。
+    /// </summary>
+    public IReadOnlyList<LocOption> LifecycleOptions { get; } =
+    [
+        LocOption.T("lifecycle.filter.all"),
+        LocOption.T("lifecycle.studied", LifecycleState.Studied),
+        LocOption.T("lifecycle.using", LifecycleState.Using),
+        LocOption.T("lifecycle.archived", LifecycleState.Archived),
+        LocOption.T("lifecycle.dropped", LifecycleState.Dropped),
+        LocOption.T("lifecycle.unlabeled", LifecycleState.Unlabeled),
+    ];
+
+    private void LifecycleCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        // XAML 解析期（SelectedIndex="0" 的初始选择）会先于 MainWindow 构造里那行 ViewModel 赋值跑进来。
+        if (ViewModel is null) return;
+        // 选中项不是常量（＝「全部」）→ null＝不过滤；「全部」行选中即清过滤。
+        var lc = LifecycleCombo.SelectedItem is LocOption { Value: string v } ? v : null;
+        // 单一事实来源：主界面生命周期下拉同时驱动浏览（文件夹）与搜索两套过滤
+        //（语言下拉同款传播形：搜索页副本驱动重查）。
+        ViewModel.CurrentLifecycleFilter = lc;
+        if (ContentFrame?.Content is SearchPage sp) sp.ViewModel.CurrentLifecycle = lc ?? string.Empty;
+    }
+
     private string CurrentSortTag()
         => SortCombo.SelectedItem is LocOption option && option.Value is string tag ? tag : "recent";
 }

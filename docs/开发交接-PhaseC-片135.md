@@ -2099,6 +2099,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：Schema.sql/MigrationRunner.cs/ItemModel.cs/IItemRepository.cs/ItemRepository.Activity.cs/ItemRepository.Items.cs/ItemRepository.Search.cs/BackupContracts.cs/BackupRepository.cs/ItemCard.xaml/ItemCard.xaml.cs/ItemCardViewModel.cs/ItemCardActions.cs/UiStrings.cs＋NEW LifecycleTests.cs/LifecycleGateTests.cs＋MigrationRunnerTests.cs/StaleBookmarkGateTests.cs/HiddenRestoreNoticeGateTests.cs＋docs/待决策事项.md（P-327 块＋谱丑㉚ 落标＋两颗历史指针换散形）＋报告 **§七百五十九**＋本节。
 - 下一刀候选：P-327 第二刀（lifecycle 过滤腿——BrowseFilter.Lifecycle＋浏览/搜索两腿 WHERE＋过滤下拉档）或检索纵深续向（㉛对比研究/㉙版本锚定笔记）；谱⑱「今日 star 摘要」组件候选。
 
+## 二百五十五、片372：P-327 ㉚「生命周期状态机」第二刀（两刀全落结案）：判据＝Unlabeled 读面哨兵（LifecycleState.Unlabeled＝下拉「全新（未标注）」档身份〔lifecycle IS NULL〕・不进 All 白名单・IsValid 恒 false——写面收不到它，防「未标注」变第五个真值・单旋钮优于双属性）＋⛔ type 闸门（与语言/健康腿不同：lifecycle 面向所有真入库条目〔片371 裁决〕——两腿谓词不带 star 闸门・LifecycleCombo 不随 file 源禁用）＋浏览腿（GetAllAsync WHERE：Unlabeled→IS NULL／四值→@lifecycle）＋搜索腿双参形（@lc IS NULL OR i.lifecycle = @lc OR (@lc_unl = 1 AND i.lifecycle IS NULL)——Unlabeled 时 @lc 照绑哨兵串非 NULL〔防第一臂整臂放行〕・谓词进 CTE〔P-49 那条链〕）＋合并侧虚拟行钉一道（四值臂 null 恒不匹配自动排除・Unlabeled 臂 i.Id > 0 再钉〔虚拟行 Id=0〕）＋WithFetchWindow 手抄清单带 Lifecycle（漏抄＝深页静默少一批）＋传播形（单一事实源 MainViewModel.CurrentLifecycleFilter＋event・FolderTreePage 订阅＋BrowseFilter・SearchPage 副本 CurrentLifecycle〔语言下拉同款〕＋关键词腿＋浏览腿・SearchService 退化标签浏览同样转发）＋工具栏第六颗下拉（LifecycleCombo 三键・六档〔全部＋四值档名词复用词表四键＋Unlabeled〕・「数据项＋模板」口径）
+- 接线：哨兵单旋钮套路——读面专值不进写面白名单（IsValid false 双保险）；谓词双参形（@lc 照绑哨兵串＋@lc_unl 旗标——「绑 null 会整臂放行」那一坑写在绑定注释里）；合并侧后过滤三态（四值臂自动排除虚拟行/Unlabeled 臂 Id>0 钉/无过滤不动）；门钉随新下拉抬的四处同抬（I18nWiring 占位・悬停・MainBarNameKey 名单＋计数＋trilingual・CalcWordGate 共用主人计数）。
+- 测试须知：LifecycleFilterTests 真库测双腿（构造形照 LifecycleTests 模板）；⛔ type 闸门那例用文件行带 lifecycle 证「全部来源」视图下可见（照抄语言/健康的 star 闸门当场红）；LifecycleGateTests 节 G 的 DoesNotContain 反钉（LifecycleCombo.IsEnabled 不许出现＝通用维度错当 star 维度当场红）；活档插行前先想行号指针（本片四颗新落空：SearchService.cs 两颗＋MainViewModel.cs 两颗——全按片371 散形口径换掉）。
+- 验证：build 0 警告 0 错误；定向首轮 144/144 绿零修红；全量首轮两红修毕（CalcWordGate 共用主人计数随新下拉 19→20＋census 22↔18 四颗新落空指针换散形——非修门是补接线）；全量 7975/7975（p372-full2.trx・新基线＝7962＋13）；docgates 34/34；census 只 A 0 只 B 0；count 327/327・326 结/1 开 VERDICT OK（P-327 两刀全落结案）。
+- 档：ItemModel.cs/IItemRepository.cs/IItemSource.cs/ItemRepository.Items.cs/ItemRepository.Search.cs/SearchService.cs/MainViewModel.cs/FolderTreePageViewModel.cs/SearchPageViewModel.cs/MainWindow.xaml/MainWindow.Search.cs/UiStrings.cs＋NEW LifecycleFilterTests.cs/LifecycleGateTests.cs＋I18nWiringGateTests.cs/MainBarNameKeyGateTests.cs/CalcWordGateTests.cs＋docs/待决策事项.md（P-327 块两刀全落结案形＋谱丑㉚ 落标＋四颗历史指针换散形）＋报告 **§七百六十**＋本节。
+- 下一刀候选：检索纵深续向（㉛对比研究〔缺 license 数据面＝数据＋UI 双新刀〕/㉙版本锚定笔记）；谱⑰＝庚开工链/谱⑱「今日 star 摘要」组件候选（lifecycle 数据锚已备）。
+
 
 
 

@@ -174,6 +174,14 @@ public sealed class SearchFilter
     public string? Language { get; init; }
 
     /// <summary>
+    /// 生命周期过滤（items.lifecycle，片372·P-327 第二刀）：四值之一＝只看该档；
+    /// <see cref="LifecycleState.Unlabeled"/> 哨兵＝只看未标注（IS NULL）。
+    /// null 表示不过滤。与 <see cref="Language"/> 不同：lifecycle 面向所有真入库条目
+    /// （片371 裁决），实时源虚拟行由 <c>SearchService</c> 合并侧后过滤排除。
+    /// </summary>
+    public string? Lifecycle { get; init; }
+
+    /// <summary>
     /// 标签过滤（AND 语义）：条目必须同时具备这里列出的全部标签。
     /// null 或空集合表示不过滤。对齐浏览器扩展 search-worker 的
     /// <c>opts.tags.every(t =&gt; item.tags.includes(t))</c>。
@@ -210,6 +218,7 @@ public sealed class SearchFilter
         IncludeHidden = IncludeHidden,
         Sort = Sort,
         Language = Language,
+        Lifecycle = Lifecycle,
         Tags = Tags,
         FileQueryFragments = FileQueryFragments,
     };

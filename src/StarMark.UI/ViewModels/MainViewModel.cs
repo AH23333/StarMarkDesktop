@@ -95,6 +95,17 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnCurrentHealthFilterChanged(StarHealth? value) => HealthFilterChanged?.Invoke();
 
+    // ────── 全局生命周期过滤（片372·P-327 第二刀：lifecycle 过滤腿的浏览面出口）──────
+
+    /// <summary>当前生效的生命周期过滤（items.lifecycle，主界面生命周期下拉直选）。null 表示不过滤；
+    /// <see cref="LifecycleState"/> 四值之一＝该档；<see cref="LifecycleState.Unlabeled"/> 哨兵＝只看未标注。</summary>
+    [ObservableProperty] private string? _currentLifecycleFilter;
+
+    /// <summary>生命周期过滤变化。文件夹页订阅后重载列表，仅显示匹配标注的条目。</summary>
+    public event Action? LifecycleFilterChanged;
+
+    partial void OnCurrentLifecycleFilterChanged(string? value) => LifecycleFilterChanged?.Invoke();
+
     public MainViewModel(SearchService searchService, IItemRepository repository)
     {
         _searchService = searchService;

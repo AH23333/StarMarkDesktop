@@ -13,6 +13,7 @@ namespace StarMark.Tests;
 /// 「标记为」子菜单（五项）→ <c>SetLifecycleAsync</c>（值域白名单在写面收口）
 /// → 条目卡第四枚徽标（档名词唯一主人＝词表四键，菜单项与徽标同词）
 /// → <c>lifecycle</c> 列（v17）随 Schema.sql 与 MigrateV17 双轨出生。
+/// 片372 第二刀（过滤腿）：工具栏生命周期下拉（六档）→ 浏览/搜索两腿谓词 → 合并侧虚拟行排除。
 /// 范式同 <see cref="ForgottenSortUiGateTests"/>（SourceGate 罩，测试工程 ⛔ 引用 StarMark.UI）。
 /// </summary>
 public sealed class LifecycleGateTests
@@ -150,5 +151,127 @@ public sealed class LifecycleGateTests
         var body = MethodBody(runner, "private static void MigrateV17(Microsoft.Data.Sqlite.SqliteConnection conn)");
         Assert.Contains("ColumnExists(conn, \"items\", \"lifecycle\")", body);   // 幂等守卫：没它第二次启动直接炸库
         Assert.Contains("ALTER TABLE items ADD COLUMN lifecycle TEXT", body);
+    }
+
+    // ────────── 节 G：工具栏下拉接线（片372·P-327 第二刀：六档・三键・单一事实源传播） ──────────
+
+    [Fact]
+    public void ToolbarCombo_ThreeKeys_SixOptions_HandlerPropagates()
+    {
+        var xaml = ReadRepoFile("src/StarMark.UI/MainWindow.xaml");
+        Assert.Contains("x:Name=\"LifecycleCombo\"", xaml);
+        // 三键点名（计数型判据抓不到「换名」＝台架规则 #164）：占位／悬停／可访问名
+        Assert.Contains("i18n:LocText.PlaceholderKey=\"lifecycle.filter.all\"", xaml);
+        Assert.Contains("i18n:LocText.ToolTipKey=\"lifecycle.filter.tip\"", xaml);
+        Assert.Contains("i18n:LocText.NameKey=\"top.lifecycleFilterLabel\"", xaml);
+        // 「数据项＋模板」口径（语言/健康/排序同族）：选项表住在 code-behind，模板贴键
+        Assert.Contains("ItemsSource=\"{x:Bind LifecycleOptions, Mode=OneTime}\"", xaml);
+        Assert.Contains("SelectionChanged=\"LifecycleCombo_SelectionChanged\"", xaml);
+
+        var code = Code(ReadRepoFile("src/StarMark.UI/MainWindow.Search.cs"));
+        // 六档选项逐颗点名：全部（无身份＝不过滤）＋四值（档名词复用词表四键——菜单/徽标/下拉三处同词）
+        // ＋Unlabeled 哨兵（IS NULL 读面档，值只从 LifecycleState 常量来）
+        Assert.Contains("LocOption.T(\"lifecycle.filter.all\")", code);
+        Assert.Contains("LocOption.T(\"lifecycle.studied\", LifecycleState.Studied)", code);
+        Assert.Contains("LocOption.T(\"lifecycle.using\", LifecycleState.Using)", code);
+        Assert.Contains("LocOption.T(\"lifecycle.archived\", LifecycleState.Archived)", code);
+        Assert.Contains("LocOption.T(\"lifecycle.dropped\", LifecycleState.Dropped)", code);
+        Assert.Contains("LocOption.T(\"lifecycle.unlabeled\", LifecycleState.Unlabeled)", code);
+
+        // handler：单一事实源（Main）＋搜索页副本下发（语言下拉同款传播形）
+        var handler = MethodBody(code, "private void LifecycleCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)");
+        Assert.Contains("ViewModel.CurrentLifecycleFilter = lc", handler);
+        Assert.Contains("sp.ViewModel.CurrentLifecycle = lc ?? string.Empty", handler);
+    }
+
+    [Fact]
+    public void LifecycleCombo_IsNotDisabledOnFileSource()
+    {
+        // lifecycle 面向所有真入库条目（片371 裁决）：⛔ 与语言/健康同禁（那两颗是 star 专属维度，
+        // SourceFilter_Click 在 file 源禁用它们是对的；把 LifecycleCombo 加进那份名单＝把通用维度错当 star 维度）。
+        var code = Code(ReadRepoFile("src/StarMark.UI/MainWindow.Search.cs"));
+        Assert.DoesNotContain("LifecycleCombo.IsEnabled", code);
+    }
+
+    // ────────── 节 H：过滤腿接线（浏览/搜索/合并侧三处谓词＋窗拷贝） ──────────
+
+    [Fact]
+    public void FilterLegs_CarryThePredicate_OnAllThreeFaces()
+    {
+        // 浏览腿：Unlabeled→IS NULL／四值→等值；⛔ type 闸门（非 star 专属——语言/健康两条的闸门不许照抄）
+        var items = Code(ReadRepoFile(ItemsRepoCs));
+        Assert.Contains("\"i.lifecycle IS NULL\"", items);
+        Assert.Contains("\"i.lifecycle = @lifecycle\"", items);
+        Assert.DoesNotContain("i.type = 'githubstar' AND i.lifecycle", items);
+
+        // 搜索腿：@lc 双参形（@lc 照绑哨兵串——第一臂 @lc IS NULL 若为真会整臂放行；@lc_unl 旗标走 IS NULL 臂）
+        var search = Code(ReadRepoFile("src/StarMark.Data/ItemRepository.Search.cs"));
+        Assert.Contains("(@lc IS NULL OR i.lifecycle = @lc OR (@lc_unl = 1 AND i.lifecycle IS NULL))", search);
+        Assert.Contains("@lc_unl", search);
+
+        // 合并侧：实时源虚拟行（Id=0、无 lifecycle）——Unlabeled 臂靠 Id > 0 钉住（四值臂 null 恒不匹配自动排除）
+        var svc = Code(ReadRepoFile("src/StarMark.Core/Search/SearchService.cs"));
+        Assert.Contains("i.Id > 0 && i.Lifecycle is null", svc);
+
+        // 窗拷贝（WithFetchWindow 手抄字段清单）：分页加窗那条腿必须带上 Lifecycle，漏了＝深页静默少一批
+        var source = Code(ReadRepoFile("src/StarMark.Abstractions/IItemSource.cs"));
+        var window = MethodBody(source, "public SearchFilter WithFetchWindow(int maxResults)");
+        Assert.Contains("Lifecycle = Lifecycle,", window);
+    }
+
+    [Fact]
+    public void ViewModels_SubscribeAndForwardTheFilter()
+    {
+        var main = Code(ReadRepoFile("src/StarMark.UI/ViewModels/MainViewModel.cs"));
+        Assert.Contains("public event Action? LifecycleFilterChanged", main);
+        Assert.Contains("partial void OnCurrentLifecycleFilterChanged(string? value) => LifecycleFilterChanged?.Invoke();", main);
+
+        // 文件夹页：订阅重载＋BrowseFilter 带列
+        var tree = Code(ReadRepoFile("src/StarMark.UI/ViewModels/FolderTreePageViewModel.cs"));
+        Assert.Contains("Main.LifecycleFilterChanged += OnLifecycleFilterChanged;", tree);
+        Assert.Contains("Lifecycle = Main.CurrentLifecycleFilter,", tree);
+
+        // 搜索页：副本属性（语言下拉同款传播形）＋关键词腿 SearchFilter＋浏览腿 BrowseFilter＋变化即重查
+        var searchVm = Code(ReadRepoFile("src/StarMark.UI/ViewModels/SearchPageViewModel.cs"));
+        Assert.Contains("private string _currentLifecycle = string.Empty;", searchVm);
+        Assert.Equal(2, Count(searchVm, "Lifecycle = string.IsNullOrEmpty(CurrentLifecycle) ? null : CurrentLifecycle,"));
+        Assert.Contains("partial void OnCurrentLifecycleChanged(string value) { _ = SearchAsync(); }", searchVm);
+    }
+
+    // ────────── 节 I：Unlabeled 哨兵约束＋过滤族新键三语 ──────────
+
+    [Fact]
+    public void Unlabeled_IsReadFaceOnly_NeverEntersTheWhitelist()
+    {
+        Assert.Equal("unlabeled", LifecycleState.Unlabeled);
+        // 哨兵不进白名单、写面 IsValid 恒 false——「未标注」永远不会被写回库里变成第五个真值
+        Assert.DoesNotContain(LifecycleState.Unlabeled, LifecycleState.All);
+        Assert.False(LifecycleState.IsValid(LifecycleState.Unlabeled));
+    }
+
+    private static readonly string[] FilterFamilyKeys =
+    [
+        "lifecycle.filter.all",
+        "lifecycle.unlabeled",
+        "lifecycle.filter.tip",
+        "top.lifecycleFilterLabel",
+    ];
+
+    [Fact]
+    public void FilterFamilyKeys_AllInTableInThreeLanguages_NoPlaceholders_NoHanInEnglish()
+    {
+        foreach (var key in FilterFamilyKeys)
+        {
+            Assert.True(UiStrings.TryGet(key, out var entry), "表里没有 " + key);
+            Assert.False(string.IsNullOrWhiteSpace(entry.Zh), key + " 的中文列是空的");
+            Assert.False(string.IsNullOrWhiteSpace(entry.En), key + " 的英文列是空的");
+            Assert.False(string.IsNullOrWhiteSpace(entry.Ja), key + " 的日文列是空的");
+            // 下拉占位/选项/提示都是短标签面：混进 {0} 绑定层会把花括号原样上屏
+            Assert.DoesNotContain("{0}", entry.Zh);
+            Assert.DoesNotContain("{0}", entry.En);
+            Assert.DoesNotContain("{0}", entry.Ja);
+            // 英文列 ⛔ 混进汉字（「没翻」看着像翻了＝坑表 #526 那一族）
+            Assert.Empty(Regex.Matches(entry.En, @"[\u4e00-\u9fff]"));
+        }
     }
 }

@@ -1510,6 +1510,15 @@ public static class UiStrings
         new Entry("lifecycle.archived", "已归档", "Archived", "アーカイブ済み"),
         new Entry("lifecycle.dropped", "已放弃", "Dropped", "断念"),
         new Entry("lifecycle.clear", "清除标注", "Clear mark", "マークを解除"),
+        // 生命周期过滤下拉（片372·P-327 第二刀：主窗工具栏生命周期下拉）：placeholder 与语言/健康下拉
+        // 同款（「生命周期：全部」）；四值档名刻意复用上面那四颗（同一档、同一句话——菜单/徽标/下拉三处同词）；
+        // unlabeled 是读面哨兵档（IS NULL＝没标过＝「全新」，值不进写面白名单）。
+        new Entry("lifecycle.filter.all", "生命周期：全部", "Lifecycle: all", "ライフサイクル：すべて"),
+        new Entry("lifecycle.unlabeled", "全新（未标注）", "Unmarked", "未設定"),
+        new Entry("lifecycle.filter.tip", "按生命周期标注筛选条目（研究过/在用/已归档/已放弃/全新）",
+            "Filter items by lifecycle mark (studied / in use / archived / dropped / unmarked)",
+            "ライフサイクルのマークで絞り込む（研究済み／使用中／アーカイブ済み／断念／未設定）"),
+        new Entry("top.lifecycleFilterLabel", "生命周期筛选", "Lifecycle filter", "ライフサイクルフィルター"),
         // 「那张图的文件不在了」一族（批次 WI-2y，P-172 第五行＋灰路同批收回）：事实半句一颗、宿主骨架各一颗。
         // 骨架按各语言自己的句法排——{0} 是完整从句，硬套中文属格位在日英会散架（那正是豁免被收回的理由）。
         new Entry("clip.miss.clause", "文件已不在本机", "the file is no longer on this device", "ファイルがこの PC 上に存在しません"),

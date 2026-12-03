@@ -79,6 +79,8 @@ public partial class FolderTreePageViewModel : ObservableObject
         Main.LanguageFilterChanged += OnLanguageFilterChanged;
         // 健康下拉变化 → 仅显示匹配巡检分型的 star 条目，重载树（片353·P-309 第三刀）
         Main.HealthFilterChanged += OnHealthFilterChanged;
+        // 生命周期下拉变化 → 仅显示匹配标注的条目（所有真入库条目，⛔ star 专属），重载树（片372·P-327 第二刀）
+        Main.LifecycleFilterChanged += OnLifecycleFilterChanged;
         // 条目自身标签被增删 → 当前浏览树可能应纳入/剔除该条目，实时重载（仅文件夹页激活时）
         ItemCardActions.ItemTagsChanged += OnItemTagsChanged;
     }
@@ -95,6 +97,11 @@ public partial class FolderTreePageViewModel : ObservableObject
     }
 
     private void OnHealthFilterChanged()
+    {
+        _ = LoadCommand.ExecuteAsync(null);
+    }
+
+    private void OnLifecycleFilterChanged()
     {
         _ = LoadCommand.ExecuteAsync(null);
     }
@@ -160,6 +167,8 @@ public partial class FolderTreePageViewModel : ObservableObject
                 Language = string.IsNullOrEmpty(Main.CurrentLanguage) ? null : Main.CurrentLanguage,
                 // 健康下拉直选（仅显示匹配巡检分型的 star 条目；null＝不过滤）
                 HealthFilter = Main.CurrentHealthFilter,
+                // 生命周期下拉直选（仅显示匹配标注的条目——所有真入库条目；null＝不过滤，片372·P-327 第二刀）
+                Lifecycle = Main.CurrentLifecycleFilter,
                 Limit = 2000,
             };
         }

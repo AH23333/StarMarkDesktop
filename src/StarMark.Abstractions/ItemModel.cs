@@ -95,7 +95,14 @@ public static class LifecycleState
     /// <summary>放弃（判过死刑：不推荐、不再看）。</summary>
     public const string Dropped = "dropped";
 
-    /// <summary>四值全集（白名单）。只许追加，⛔ 改名重排（口径同 ItemType/StarHealth）。</summary>
+    /// <summary>「全新（未标注）」读面哨兵（片372·P-327 第二刀）：过滤下拉里 lifecycle IS NULL 那一档的身份。
+    /// 刻意<b>不进 <see cref="All"/> 白名单</b>、<see cref="IsValid"/> 恒 false——写面
+    /// （<c>SetLifecycleAsync</c> 按白名单收口）永远收不到它，只活在读面（下拉 Value→过滤谓词），
+    /// 防「未标注」被写回库里变成第五个真值。</summary>
+    public const string Unlabeled = "unlabeled";
+
+    /// <summary>四值全集（白名单）。只许追加，⛔ 改名重排（口径同 ItemType/StarHealth）。
+    /// ⛔ 把 <see cref="Unlabeled"/> 塞进来：那是读面哨兵，不是可写的值。</summary>
     public static readonly string[] All = { Studied, Using, Archived, Dropped };
 
     /// <summary>是否白名单内的合法值（null/空/白名单外＝false）。</summary>

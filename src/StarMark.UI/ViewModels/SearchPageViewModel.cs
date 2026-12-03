@@ -96,6 +96,12 @@ public partial class SearchPageViewModel : ObservableObject
     /// <summary>语言下拉可选项：由最近一次（未按语言过滤的）搜索结果聚合而来。</summary>
     public ObservableCollection<string> AvailableLanguages { get; } = new();
 
+    // ───────── 生命周期筛选维度（片372·P-327 第二刀；主源＝MainViewModel.CurrentLifecycleFilter）─────────
+
+    /// <summary>当前生效的生命周期过滤副本（主界面下拉直选后下发，语言下拉同款传播形）。
+    /// 空字符串表示不过滤；四值之一＝该档；Unlabeled 哨兵＝只看未标注。</summary>
+    [ObservableProperty] private string _currentLifecycle = string.Empty;
+
     // ───────── 「类型」多选（本地文件检索式片段，见 FileKindQuery）─────────
 
     /// <summary>
@@ -289,6 +295,9 @@ public partial class SearchPageViewModel : ObservableObject
             // 语言闸门筛光）。合并/SQL 两侧也已豁免 File 类型，这里是让条件根本不进查询。
             Language = CurrentSource == "file" || string.IsNullOrEmpty(CurrentLanguage)
                 ? null : CurrentLanguage,
+            // 生命周期（片372·P-327 第二刀）：面向所有真入库条目，⛔「file 源豁免」（与语言不同）；
+            // 实时源虚拟行由 SearchService 合并侧后过滤排除（Id=0 永不匹配）。
+            Lifecycle = string.IsNullOrEmpty(CurrentLifecycle) ? null : CurrentLifecycle,
             Tags = Main.HasGlobalTagFilters ? Main.GlobalTagFilters.Select(t => t.Name).ToArray() : null,
             FileQueryFragments = FileQueryFragments.Count > 0 ? FileQueryFragments : null,
         };
@@ -485,6 +494,9 @@ public partial class SearchPageViewModel : ObservableObject
                 Sort = CurrentSort,
                 TypeFilter = source,
                 IncludeHidden = ShowHidden,
+                // 生命周期下拉直选（片372·P-327 第二刀）：浏览态与关键词态同收窄（主源 Main，
+                // 页面副本由下拉 handler 下发）。language/health 不进这条腿＝既有缺口，非本刀债。
+                Lifecycle = string.IsNullOrEmpty(CurrentLifecycle) ? null : CurrentLifecycle,
                 Limit = 100,
             };
             var items = _repo is not null
@@ -554,6 +566,8 @@ public partial class SearchPageViewModel : ObservableObject
     partial void OnCurrentSortChanged(string value) { _ = SearchAsync(); }
 
     partial void OnCurrentLanguageChanged(string value) { _ = SearchAsync(); }
+
+    partial void OnCurrentLifecycleChanged(string value) { _ = SearchAsync(); }
 
     /// <summary>解析条目主语言（仅 GitHubStar）。供语言下拉聚合。</summary>
     private static string? TryGetLanguage(Item it) => StarMark.Abstractions.GitHubStarExtra.LanguageOf(it);

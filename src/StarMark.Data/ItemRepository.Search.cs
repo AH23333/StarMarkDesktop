@@ -70,6 +70,7 @@ public sealed partial class ItemRepository
               AND (@date_from IS NULL OR i.updated_at >= @date_from)
               AND (@lang IS NULL OR i.type = 'file'
                    OR trim(json_extract({ExtraJsonGuard.Safe("i.extra_json")}, '$.Language')) COLLATE NOCASE = trim(@lang))
+              AND (@lc IS NULL OR i.lifecycle = @lc OR (@lc_unl = 1 AND i.lifecycle IS NULL))
               AND (@include_hidden = 1 OR i.hidden = 0)"
             + BuildTagClause(filter.Tags, "i");
 
@@ -125,6 +126,11 @@ public sealed partial class ItemRepository
         cmd.Parameters.AddWithValue("@stars_min", (object?)filter.StarsMin ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@date_from", (object?)filter.DateFrom ?? DBNull.Value);
         cmd.Parameters.AddWithValue("@lang", (object?)filter.Language ?? DBNull.Value);
+        // 生命周期过滤（片372·P-327 第二刀）：四值臂＝等值；Unlabeled 哨兵＝IS NULL 档（@lc_unl 旗标）。
+        // Unlabeled 时 @lc 照绑哨兵串（非 NULL）——谓词第一臂 @lc IS NULL 若为真会整臂放行，
+        // 「未标注」就过滤了个寂寞；哨兵串白名单不收（等值臂恒 false），只走 IS NULL 臂。
+        cmd.Parameters.AddWithValue("@lc", (object?)filter.Lifecycle ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("@lc_unl", filter.Lifecycle == LifecycleState.Unlabeled ? 1 : 0);
         cmd.Parameters.AddWithValue("@include_hidden", filter.IncludeHidden ? 1 : 0);
         BindTagParams(cmd, filter.Tags);
 

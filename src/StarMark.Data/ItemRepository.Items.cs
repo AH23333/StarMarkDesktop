@@ -131,6 +131,14 @@ public sealed partial class ItemRepository
             // 「全部来源」视图下选一档＝只看该档的 star（与语言下拉行为一致）；枚举值经参数
             // ⛔ SQL 字面量（口径同计数四桶那条）。
             where.Add("(i.type = 'githubstar' AND i.health = @health)");
+        if (filter.Lifecycle is not null)
+            // 生命周期过滤（片372·P-327 第二刀）：⛔ type 闸门——lifecycle 面向所有真入库条目
+            //（片371 裁决：本地文件/书签同样可标，非 star 专属维度），「全部来源」视图下选一档
+            // ＝只看该档的全部条目。Unlabeled 哨兵＝「全新（未标注）」档＝IS NULL（四值恒非
+            // null，NULL 即没标过）；值经参数 ⛔ SQL 字面量（口径同上两条）。
+            where.Add(filter.Lifecycle == LifecycleState.Unlabeled
+                ? "i.lifecycle IS NULL"
+                : "i.lifecycle = @lifecycle");
 
         // 标签过滤：AND 语义（必须同时具备全部标签）。
         // 原实现用 `JOIN + t.name IN (...) + GROUP BY` 实际是 OR —— 多选标签时结果反而变多，
@@ -189,6 +197,8 @@ public sealed partial class ItemRepository
             cmd.Parameters.AddWithValue("@lang", filter.Language);
         if (filter.HealthFilter.HasValue)
             cmd.Parameters.AddWithValue("@health", (int)filter.HealthFilter.Value);
+        if (filter.Lifecycle is not null && filter.Lifecycle != LifecycleState.Unlabeled)
+            cmd.Parameters.AddWithValue("@lifecycle", filter.Lifecycle);
         BindTagParams(cmd, filter.TagFilters);
 
         var items = new List<Item>();

@@ -31,6 +31,7 @@ public class MainBarNameKeyGateTests
         "SortCombo=top.sortLabel",
         "LanguageCombo=top.searchLangLabel",
         "HealthCombo=top.healthFilterLabel",
+        "LifecycleCombo=top.lifecycleFilterLabel",
     };
 
     /// <summary>
@@ -58,6 +59,8 @@ public class MainBarNameKeyGateTests
     /// 可访问名必须挂键——「？」与「⚙」两颗 emoji 从此退役。</para>
     /// <para>片353 再添 HealthCombo：健康过滤下拉与语言下拉同族（同样一颗 ComboBox），
     /// 名字同样走键（top.healthFilterLabel）——颗数 8→9。</para>
+    /// <para>片372·P-327 第二刀再添 LifecycleCombo：生命周期过滤下拉与前两颗同族
+    /// （top.lifecycleFilterLabel）——颗数 9→10。</para>
     /// </summary>
     [Fact]
     public void TheSixCensusedControlsEachCarryTheirOwnNameKey()
@@ -73,7 +76,7 @@ public class MainBarNameKeyGateTests
             Assert.True(block.Contains("i18n:LocText.NameKey=\"" + key + "\""),
                 $"{name} 没挂上 {key}——屏幕普查里它又是一颗念不出名字的裸控件");
         }
-        Assert.Equal(9, Regex.Matches(xaml, "i18n:LocText\\.NameKey=\"").Count);
+        Assert.Equal(10, Regex.Matches(xaml, "i18n:LocText\\.NameKey=\"").Count);
     }
 
     /// <summary>
@@ -81,12 +84,13 @@ public class MainBarNameKeyGateTests
     /// 辅助技术读的是<b>当下语言</b>那一列，缺一门就是那一门语言的用户念出空白。
     /// 片341 起名单再添 top.settingsTip：设置那颗从 emoji ⚙ 换 FontIcon，名字与悬停说明都指着它。
     /// 片353 起名单再添 top.healthFilterLabel：健康下拉的可访问名与悬停说明同键（LanguageCombo 同式）。
+    /// 片372 起名单再添 top.lifecycleFilterLabel：生命周期下拉同式（三颗过滤下拉一族一式）。
     /// </summary>
     [Fact]
     public void TheNewNameKeysAreTrilingual()
     {
         var table = SourceGate.ReadRepoFile(Table);
-        foreach (var key in new[] { "top.themeLabel", "top.sortLabel", "top.kindFilterLabel", "top.searchLangLabel", "top.settingsTip", "top.healthFilterLabel" })
+        foreach (var key in new[] { "top.themeLabel", "top.sortLabel", "top.kindFilterLabel", "top.searchLangLabel", "top.settingsTip", "top.healthFilterLabel", "top.lifecycleFilterLabel" })
         {
             var at = table.IndexOf("new Entry(\"" + key + "\",", StringComparison.Ordinal);
             Assert.True(at >= 0, "表里找不到 " + key);

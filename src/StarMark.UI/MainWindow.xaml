@@ -204,6 +204,17 @@
                       ItemTemplate="{StaticResource LocOptionTemplate}"
                       SelectionChanged="HealthCombo_SelectionChanged"/>
 
+            <!-- 生命周期筛选（片372·P-327 第二刀）：按用户标注（研究过/在用/已归档/已放弃/全新）筛条目；
+                 全部 = 不过滤。六档选项写死在 code-behind（LifecycleOptions），同「数据项＋模板」口径。
+                 与语言/健康不同：lifecycle 面向所有真入库条目（片371 裁决），⛔ file 源禁用、⛔ type 闸门。 -->
+            <ComboBox x:Name="LifecycleCombo" MinWidth="108" FontSize="12" SelectedIndex="0"
+                      i18n:LocText.PlaceholderKey="lifecycle.filter.all"
+                      i18n:LocText.ToolTipKey="lifecycle.filter.tip"
+                      i18n:LocText.NameKey="top.lifecycleFilterLabel"
+                      ItemsSource="{x:Bind LifecycleOptions, Mode=OneTime}"
+                      ItemTemplate="{StaticResource LocOptionTemplate}"
+                      SelectionChanged="LifecycleCombo_SelectionChanged"/>
+
             <CheckBox x:Name="ShowHiddenCheck" i18n:LocText.Key="top.showHidden" Click="ShowHidden_Click" FontSize="12" VerticalAlignment="Center"/>
         </StackPanel>
 

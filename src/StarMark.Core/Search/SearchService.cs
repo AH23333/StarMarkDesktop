@@ -43,6 +43,8 @@ public sealed class SearchService
                     // Tag/Type/Hidden，漏了 Language → 「选了标签 + 选了语言」的空关键词浏览里语言静默失效
                     //（GetAllAsync 本就支持 BrowseFilter.Language，这里只是没把值传进去）。
                     Language = filter.Language,
+                    // 生命周期同族（片372·P-327 第二刀）：持久化全局工具栏控件，浏览态同样收窄。
+                    Lifecycle = filter.Lifecycle,
                     Sort = filter.Sort ?? "recent",
                     Limit = filter.MaxResults,
                 }, ct);
@@ -144,6 +146,19 @@ public sealed class SearchService
         {
             merged = merged.Where(i => i.Type == ItemType.File
                                        || string.Equals(GetLanguage(i), filter.Language, StringComparison.OrdinalIgnoreCase))
+                           .ToList();
+        }
+
+        // 生命周期筛选（片372·P-327 第二刀）：SQL 侧已过滤已入库条目；此处兜底核对实时源
+        // （Everything/Ditto）返回的虚拟行——它们不在库、无 lifecycle。与语言不同（⛔ File 豁免）：
+        // lifecycle 面向所有真入库条目，虚拟行一律不该进——四值臂它们恒不匹配（自动排除）；
+        // Unlabeled 臂按「未标注」语义本会误放虚拟行（它们确实没标过），故 Id > 0 再钉一道：
+        // 虚拟行 Id=0，永远进不来。
+        if (!string.IsNullOrEmpty(filter.Lifecycle))
+        {
+            merged = merged.Where(i => filter.Lifecycle == LifecycleState.Unlabeled
+                                       ? i.Id > 0 && i.Lifecycle is null
+                                       : i.Lifecycle == filter.Lifecycle)
                            .ToList();
         }
 

@@ -581,4 +581,12 @@ public sealed class BrowseFilter
     /// 语义＝「按巡检分型筛选 star」，SQL 侧带 type 闸门（同 <see cref="Language"/> 那条的理由——
     /// 「全部来源」视图下选一档＝只看该档的 star，而不是把非 star 行也卷进来）。</summary>
     public StarHealth? HealthFilter { get; init; }
+
+    /// <summary>生命周期过滤（items.lifecycle，片372·P-327 第二刀：主界面生命周期下拉直选）。
+    /// null 表示不过滤；<see cref="LifecycleState"/> 四值之一＝只看该档；
+    /// <see cref="LifecycleState.Unlabeled"/> 哨兵＝只看未标注（IS NULL）。
+    /// ⛔ type 闸门（与 <see cref="Language"/>/<see cref="HealthFilter"/> 不同）：lifecycle
+    /// 面向所有真入库条目（片371 裁决——本地文件/书签同样可标），「全部来源」视图下选一档
+    /// ＝只看该档的全部条目，而非 star 专属维度。</summary>
+    public string? Lifecycle { get; init; }
 }
