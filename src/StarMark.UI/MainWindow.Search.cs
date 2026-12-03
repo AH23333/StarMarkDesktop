@@ -365,6 +365,27 @@ public sealed partial class MainWindow
         if (ContentFrame?.Content is SearchPage sp) sp.ViewModel.CurrentLifecycle = lc ?? string.Empty;
     }
 
+    // ───────── 对比研究（片374·P-328 第二刀 ㉛）：工具栏字面与入口 ─────────
+
+    /// <summary>
+    /// 工具栏「对比」的字面随在篮数走：0→<c>compare.button</c>、&gt;0→<c>compare.buttonCount</c>
+    /// （FileKindButton 双键先例 <c>kind.button</c>/<c>kind.buttonCount</c>）。主人在这里（code-behind），
+    /// ⛔ XAML 挂静态键——换语言那一刻静态键重贴会盖掉带值那句。<see cref="LocText.SetKey"/> 挂上键，
+    /// 换语言轮得到它重贴（带着当时的在篮数）。
+    /// </summary>
+    private void RefreshCompareButton()
+    {
+        // XAML 解析期（ctor 里订阅后初贴）可能早于元素就绪；null 一律静默跳过（HealthCombo 同款护栏）。
+        if (CompareButton is null) return;
+        var count = ViewModel.Compare.Count;
+        if (count == 0) LocText.SetKey(CompareButton, "compare.button");
+        else LocText.SetKey(CompareButton, "compare.buttonCount", count);
+    }
+
+    /// <summary>工具栏「对比」：打开并排对比卡（业务与回执全在 <see cref="CompareActions"/>）。</summary>
+    private void CompareButton_Click(object sender, RoutedEventArgs e)
+        => _ = CompareActions.ShowAsync();
+
     private string CurrentSortTag()
         => SortCombo.SelectedItem is LocOption option && option.Value is string tag ? tag : "recent";
 }

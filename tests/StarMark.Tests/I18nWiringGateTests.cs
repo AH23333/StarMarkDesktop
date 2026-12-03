@@ -821,8 +821,11 @@ public sealed class I18nWiringGateTests
         // 片372·P-327 第二刀（生命周期过滤卡）：+1 占位键（LifecycleCombo 的 lifecycle.filter.all）＝4 → 5；
         //   +1 悬停键（lifecycle.filter.tip）＝13 → 14。正文键同样不动——六档选项的字住在
         //   LifecycleOptions 的 LocOption.T 里（「数据项＋模板」，同健康下拉那条口径）。
+        // 片374·P-328 第二刀（对比研究工具栏）：+1 悬停键（CompareButton 的 compare.tip）＝14 → 15。
+        //   正文键不动——字面随在篮数走（0→「对比」、>0→「对比 (N)」），主人住在 code-behind 的
+        //   RefreshCompareButton（FileKindButton 双键先例），XAML 挂静态键换语言那一刻会盖掉带值那句。
         Assert.Equal(28, Count(xaml, "i18n:LocText.Key=\""));
-        Assert.Equal(14, Count(xaml, "i18n:LocText.ToolTipKey=\""));
+        Assert.Equal(15, Count(xaml, "i18n:LocText.ToolTipKey=\""));
         Assert.Equal(5, Count(xaml, "i18n:LocText.PlaceholderKey=\""));
         Assert.Equal(1, Count(xaml, "xmlns:i18n="));
 

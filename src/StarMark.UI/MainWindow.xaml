@@ -215,6 +215,15 @@
                       ItemTemplate="{StaticResource LocOptionTemplate}"
                       SelectionChanged="LifecycleCombo_SelectionChanged"/>
 
+            <!-- 对比研究（片374·P-328 第二刀 ㉛）：打开并排对比卡（卡片菜单把候选攒进选择篮，上限 4；
+                 语言/活跃度/license/星数四行读数并排）。字面随在篮数走（0→「对比」、>0→「对比 (N)」）：
+                 主人住在 code-behind（RefreshCompareButton，FileKindButton 双键先例），⛔ 这里挂静态键——
+                 换语言那一刻静态键重贴会盖掉带值那句。 -->
+            <Button x:Name="CompareButton" FontSize="14" Padding="12,6" VerticalAlignment="Center"
+                    i18n:LocText.ToolTipKey="compare.tip"
+                    i18n:LocText.NameKey="top.compareLabel"
+                    Click="CompareButton_Click"/>
+
             <CheckBox x:Name="ShowHiddenCheck" i18n:LocText.Key="top.showHidden" Click="ShowHidden_Click" FontSize="12" VerticalAlignment="Center"/>
         </StackPanel>
 

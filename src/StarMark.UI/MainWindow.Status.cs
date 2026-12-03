@@ -277,4 +277,14 @@ public sealed partial class MainWindow
     /// </summary>
     public void ShowReleaseNotice(InfoBarSeverity severity, LocMessage title, int autoCloseMs)
         => ShowInfoBar(severity, title, null, autoCloseMs);
+
+    /// <summary>
+    /// 对比研究回执的落点（片374·P-328 第二刀）：全局通知栏那一行的<b>公开入口</b>，
+    /// 与 <see cref="ShowResearchNotice"/> 同一颗薄包装纪律——卡片菜单跨页面复用
+    /// （加入/移出/篮满三态回执），回执挂在任何一页都会「在别的页点了看不见」——
+    /// 全局这行是唯一永远可见的落点。只做薄包装（severity/标题/自动关闭），
+    /// 内容照旧走「键＋实参进注册项」那一条路（ShowInfoBar 的纪律）。
+    /// </summary>
+    public void ShowCompareNotice(InfoBarSeverity severity, LocMessage title, int autoCloseMs)
+        => ShowInfoBar(severity, title, null, autoCloseMs);
 }

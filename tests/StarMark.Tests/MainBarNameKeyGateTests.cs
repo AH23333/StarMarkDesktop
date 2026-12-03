@@ -32,6 +32,7 @@ public class MainBarNameKeyGateTests
         "LanguageCombo=top.searchLangLabel",
         "HealthCombo=top.healthFilterLabel",
         "LifecycleCombo=top.lifecycleFilterLabel",
+        "CompareButton=top.compareLabel",
     };
 
     /// <summary>
@@ -61,6 +62,7 @@ public class MainBarNameKeyGateTests
     /// 名字同样走键（top.healthFilterLabel）——颗数 8→9。</para>
     /// <para>片372·P-327 第二刀再添 LifecycleCombo：生命周期过滤下拉与前两颗同族
     /// （top.lifecycleFilterLabel）——颗数 9→10。</para>
+    /// <para>片374·P-328 第二刀再添 CompareButton：对比研究工具栏按钮（top.compareLabel）——颗数 10→11。</para>
     /// </summary>
     [Fact]
     public void TheSixCensusedControlsEachCarryTheirOwnNameKey()
@@ -76,7 +78,7 @@ public class MainBarNameKeyGateTests
             Assert.True(block.Contains("i18n:LocText.NameKey=\"" + key + "\""),
                 $"{name} 没挂上 {key}——屏幕普查里它又是一颗念不出名字的裸控件");
         }
-        Assert.Equal(10, Regex.Matches(xaml, "i18n:LocText\\.NameKey=\"").Count);
+        Assert.Equal(11, Regex.Matches(xaml, "i18n:LocText\\.NameKey=\"").Count);
     }
 
     /// <summary>
@@ -85,12 +87,13 @@ public class MainBarNameKeyGateTests
     /// 片341 起名单再添 top.settingsTip：设置那颗从 emoji ⚙ 换 FontIcon，名字与悬停说明都指着它。
     /// 片353 起名单再添 top.healthFilterLabel：健康下拉的可访问名与悬停说明同键（LanguageCombo 同式）。
     /// 片372 起名单再添 top.lifecycleFilterLabel：生命周期下拉同式（三颗过滤下拉一族一式）。
+    /// 片374 起名单再添 top.compareLabel：对比研究按钮同式（名字走键、字面走 code-behind 双键）。
     /// </summary>
     [Fact]
     public void TheNewNameKeysAreTrilingual()
     {
         var table = SourceGate.ReadRepoFile(Table);
-        foreach (var key in new[] { "top.themeLabel", "top.sortLabel", "top.kindFilterLabel", "top.searchLangLabel", "top.settingsTip", "top.healthFilterLabel", "top.lifecycleFilterLabel" })
+        foreach (var key in new[] { "top.themeLabel", "top.sortLabel", "top.kindFilterLabel", "top.searchLangLabel", "top.settingsTip", "top.healthFilterLabel", "top.lifecycleFilterLabel", "top.compareLabel" })
         {
             var at = table.IndexOf("new Entry(\"" + key + "\",", StringComparison.Ordinal);
             Assert.True(at >= 0, "表里找不到 " + key);

@@ -106,6 +106,40 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnCurrentLifecycleFilterChanged(string? value) => LifecycleFilterChanged?.Invoke();
 
+    // ────── 对比研究选择篮（片374·P-328 第二刀：㉛「对比研究」的对比面出口）──────
+
+    /// <summary>对比研究的选择篮：卡片菜单一颗颗挑进来的待对比条目（加入顺序）。
+    /// 逻辑住 <see cref="CompareBasket"/>（Abstractions 可测），这里只持有那唯一一份选择态。</summary>
+    public CompareBasket Compare { get; } = new();
+
+    /// <summary>选择篮变化（加入/移出/清空）。工具栏「对比」按钮订阅后刷字，对比面订阅后重建列。</summary>
+    public event Action? CompareSelectionChanged;
+
+    /// <summary>翻转一颗条目的在篮状态（卡片菜单「加入/移出对比」）。篮满拒绝＝篮不动也照样广播——
+    /// 回执要说「满了」这件事本身也是状态变化的一种说法（按钮字不变，通知栏那句话在变）。</summary>
+    public CompareToggleResult ToggleCompare(long id)
+    {
+        var result = Compare.Toggle(id);
+        CompareSelectionChanged?.Invoke();
+        return result;
+    }
+
+    /// <summary>移出一颗（对比面列头的 ✕）。</summary>
+    public void RemoveCompare(long id)
+    {
+        if (!Compare.Contains(id)) return;
+        Compare.Remove(id);
+        CompareSelectionChanged?.Invoke();
+    }
+
+    /// <summary>清空选择篮（对比面的「清空对比」）。</summary>
+    public void ClearCompare()
+    {
+        if (Compare.Count == 0) return;
+        Compare.Clear();
+        CompareSelectionChanged?.Invoke();
+    }
+
     public MainViewModel(SearchService searchService, IItemRepository repository)
     {
         _searchService = searchService;

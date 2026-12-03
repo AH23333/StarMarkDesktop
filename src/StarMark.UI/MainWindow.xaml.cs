@@ -97,6 +97,11 @@ public sealed partial class MainWindow : Window
         _ = ViewModel.LoadCountsAsync();
         _ = LoadStarLanguagesAsync();   // 语言下拉只显示 star 中真实存在的语言
 
+        // 对比研究（片374·P-328 第二刀 ㉛）：在篮数一变就重贴工具栏字面（0→「对比」、>0→「对比 (N)」），
+        // 这里先贴一次初值。卡片菜单翻转／对比面 ✕／「清空对比」都经 CompareSelectionChanged 汇到这里。
+        ViewModel.CompareSelectionChanged += RefreshCompareButton;
+        RefreshCompareButton();
+
         // 托盘常驻 + 全局热键
         if (_settings.LoadEnableTray()) CreateTray();
         AppWindow.Closing += OnAppWindowClosing;

@@ -180,6 +180,24 @@ public sealed partial class ItemCard : UserControl
         if (ViewModel is { } vm) await Helpers.IssueBookmarkActions.ManageAsync(XamlRoot, vm);
     }
 
+    // ────────── 对比研究（片374·P-328 第二刀 ㉛）：菜单 toggle 两 handler ──────────
+
+    /// <summary>菜单打开那一刻按在篮状态现贴 toggle 字（「加入对比」/「移出对比」）——
+    /// 在篮状态在两次开菜单之间随时会变（工具栏清空、对比面 ✕ 移除），静态字必然撒谎；
+    /// 也 ⛔ 绑定：那要在 ViewModel 上另养一份「在篮」镜像（篮的主人只有 MainViewModel 一份）。</summary>
+    private void MenuFlyout_Opening(object sender, object e)
+    {
+        if (ViewModel is not { } vm || CompareMenuItem is null) return;
+        var inBasket = App.Services.GetRequiredService<MainViewModel>().Compare.Contains(vm.Id);
+        CompareMenuItem.Text = Locale.T(inBasket ? "compare.remove" : "compare.add");
+    }
+
+    /// <summary>「加入/移出对比」：翻转与三态回执全在 CompareActions（篮满＝Warning 回执，篮不动）。</summary>
+    private void Menu_Compare(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) Helpers.CompareActions.Toggle(vm);
+    }
+
     // ────────── 生命周期标注（片371·P-327 ㉚「生命周期状态机」）：「标记为」子菜单五项 ──────────
 
     private async void Menu_LifecycleStudied(object sender, RoutedEventArgs e)

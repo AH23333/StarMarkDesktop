@@ -1519,6 +1519,29 @@ public static class UiStrings
             "Filter items by lifecycle mark (studied / in use / archived / dropped / unmarked)",
             "ライフサイクルのマークで絞り込む（研究済み／使用中／アーカイブ済み／断念／未設定）"),
         new Entry("top.lifecycleFilterLabel", "生命周期筛选", "Lifecycle filter", "ライフサイクルフィルター"),
+        // 对比研究（片374·P-328 第二刀：㉛「对比研究」的对比面）：选择篮的菜单字（Opening 时按在篮状态现贴）、
+        // 工具栏按钮的字（0 颗用光杆键、有货用带数键——FileKindButton 的 kind.button/buttonCount 同款双键）、
+        // 通知栏回执三态（加入带在篮数、移出、篮满）、对比面的行标与提示。
+        new Entry("compare.add", "加入对比", "Add to compare", "比較に追加"),
+        new Entry("compare.remove", "移出对比", "Remove from compare", "比較から外す"),
+        new Entry("compare.button", "对比", "Compare", "比較"),
+        new Entry("compare.buttonCount", "对比 · {0}", "Compare · {0}", "比較 · {0}"),
+        new Entry("compare.tip", "打开并排对比卡（卡片菜单「加入对比」攒候选）",
+            "Open the side-by-side compare view (gather candidates via the card menu)",
+            "並列比較カードを開く（カードのメニュー「比較に追加」で候補を集める）"),
+        new Entry("top.compareLabel", "对比", "Compare", "比較"),
+        new Entry("compare.title", "对比研究", "Compare", "比較"),
+        new Entry("compare.added", "已加入对比（{0}/4）", "Added to compare ({0}/4)", "比較に追加しました（{0}/4）"),
+        new Entry("compare.removed", "已移出对比", "Removed from compare", "比較から外しました"),
+        new Entry("compare.full", "对比已满（最多 4 项）", "Compare is full (max 4)", "比較は満杯です（最大 4 件）"),
+        new Entry("compare.hint", "至少选两项再对比（卡片菜单「加入对比」攒候选）",
+            "Pick at least two items first (gather candidates via the card menu)",
+            "まず 2 つ以上選んでください（カードのメニュー「比較に追加」で候補を集める）"),
+        new Entry("compare.row.language", "语言", "Language", "言語"),
+        new Entry("compare.row.activity", "活跃度", "Activity", "活動度"),
+        new Entry("compare.row.license", "许可证", "License", "ライセンス"),
+        new Entry("compare.row.stars", "星数", "Stars", "スター数"),
+        new Entry("compare.clear", "清空对比", "Clear compare", "比較をクリア"),
         // 「那张图的文件不在了」一族（批次 WI-2y，P-172 第五行＋灰路同批收回）：事实半句一颗、宿主骨架各一颗。
         // 骨架按各语言自己的句法排——{0} 是完整从句，硬套中文属格位在日英会散架（那正是豁免被收回的理由）。
         new Entry("clip.miss.clause", "文件已不在本机", "the file is no longer on this device", "ファイルがこの PC 上に存在しません"),
