@@ -2085,6 +2085,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：docs/待决策事项.md（P-325 结案块＋谱乙⑥ 落标全落）＋两账本节。
 - 下一刀候选：检索纵深续向——⑤搜索债主线（大刀）或丑组小刀（㉙/㉚）；谱⑱「今日 star 摘要」组件为组件族候选。
 
+## 二百五十三、片370：P-326 新立即结（⑤「描述/topics 进全文索引」一刀收口・topics 全量进 FTS）：判据＝探面发现债已大半自愈（description 早已在拼接口径・topics 前 10 颗经标签路径已进 FTS——真缺口＝Take(10) 截断〔GitHub topics 上限 20 颗〕）＋索引面与展示面两面分离（展示面标签维持 Take(10)・索引面全量追加进 searchText・映射层 ⛔ 动・重复进索引无害）＋存量行零迁移（同步每轮 upsert 整写自愈・stale 不重写）
+- 接线：ItemRepository.cs 的 UpsertOne 拼接处加 GitHubStar 臂——读 GitHubStarExtra.TryReadJson(item.ExtraJson)?.Topics 全量追加进 searchText（在 CJK 展开之前）；展示面标签路径（GitHubSource 的 Take(10)）不动。
+- 测试须知：TopicIndexTests 是真库测（temp db＋EnsureSchema＋UpsertAsync）——星行构造形照 ForgottenStarTests 模板；第 15 颗可搜＝Take(10) 之外命中即证索引面全量；description 回归钉守住⑤另一半。
+- 验证：build 0 警告 0 错误；定向首轮 3/3 绿（零修红）；全量首轮 7948/7948（p370-full.trx・新基线＝7945＋3）；docgates 34/34；census 只 A 0 只 B 0；count 326/326・325 结/1 开 VERDICT OK（P-326 新立即结）。
+- 档：ItemRepository.cs（拼接处 GitHubStar 臂）＋NEW TopicIndexTests.cs＋docs/待决策事项.md（P-326 块＋谱乙⑤ 落标全落）＋两账本节。
+- 下一刀候选：检索纵深续向——丑组小刀（㉙/㉚/㉛）或谱⑱「今日 star 摘要」组件（组件族候选・数据锚已备）。
+
 
 
 

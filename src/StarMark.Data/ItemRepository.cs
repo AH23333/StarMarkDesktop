@@ -111,7 +111,18 @@ public sealed partial class ItemRepository : IItemRepository
         searchText.Append(item.Title).Append(' ');
         if (!string.IsNullOrEmpty(item.Description)) searchText.Append(item.Description).Append(' ');
         if (!string.IsNullOrEmpty(item.Notes)) searchText.Append(item.Notes).Append(' ');
-        if (item.Tags.Count > 0) searchText.Append(string.Join(' ', item.Tags));
+        if (item.Tags.Count > 0) searchText.Append(string.Join(' ', item.Tags)).Append(' ');
+        // topics 全量进索引（片370·P-326·⑤「描述/topics 进全文索引」收尾）：展示面标签只取前 10
+        // （映射层 Take(10)——条目卡不爆），索引面必须全量——GitHub topics 上限 20，第 11+ 个
+        // 只在这里进 FTS 才搜得到。与前 10 经标签路径重复进索引无害（倒排索引重复 token 不改变
+        // 匹配语义）。存量行零迁移：GitHub 同步每轮 upsert 冲突臂整写＝这行拼接每轮重算自愈
+        // （stale 失联行不重写——标灰低价值，不为它开迁移）。
+        if (item.Type == ItemType.GitHubStar && !string.IsNullOrEmpty(item.ExtraJson))
+        {
+            var topics = GitHubStarExtra.TryReadJson(item.ExtraJson)?.Topics;
+            if (topics is { Count: > 0 })
+                searchText.Append(string.Join(' ', topics)).Append(' ');
+        }
         // CJK 展开：unicode61 把连续中文视为单个 token，不展开则中文子串查询全部落空。
         // 详见 CjkTokenizer 类注释。只影响索引列，不影响任何展示文本。
         item.SearchText = StarMark.Abstractions.Text.CjkTokenizer.ExpandForIndex(searchText.ToString());
