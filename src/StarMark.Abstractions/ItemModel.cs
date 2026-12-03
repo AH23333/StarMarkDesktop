@@ -269,6 +269,31 @@ public sealed class GitHubStarMeta
     /// 照片321 前置探测先例真机补一轮）——归并判据按「不知道」跳过，⛔ 假装无上游。
     /// </summary>
     public string? ParentFullName { get; set; }
+
+    /// <summary>
+    /// license 的 SPDX 标识（㉛对比研究·P-328 第一刀）：payload 的 <c>license.spdx_id</c>（MIT/Apache-2.0
+    /// 那类标准标识）。null＝repo 没给（无 license 或 payload 缺格）。<b>原样保留</b>：GitHub 对无标准
+    /// license 的 repo 回 <c>"NOASSERTION"</c>、对自定义 license 也可能回别的占位串——<b>映射层不裁</b>，
+    /// 显示取舍归 <see cref="LicenseDisplay"/>（数据忠实与显示取舍分层）。
+    /// </summary>
+    public string? LicenseSpdxId { get; set; }
+
+    /// <summary>
+    /// license 的显示名（㉛对比研究·P-328 第一刀）：payload 的 <c>license.name</c>——SPDX 是
+    /// NOASSERTION 时的退化显示腿（「Other」这类零信息名也在这层裁掉）。
+    /// </summary>
+    public string? LicenseName { get; set; }
+
+    /// <summary>
+    /// license 的显示串（㉛对比研究·P-328 第一刀）：<see cref="LicenseSpdxId"/> 优先（跳
+    /// <c>NOASSERTION</c> 占位），退化 <see cref="LicenseName"/>（跳「Other」零信息名），两腿全空回
+    /// 空串＝卡片那行整行收掉。<b>取舍住数据模型层</b>（Abstractions 可测），⛔ 搬进 UI——
+    /// UI 只负责拿串与显隐门。
+    /// </summary>
+    public string LicenseDisplay
+        => LicenseSpdxId is { Length: > 0 } spdx && spdx != "NOASSERTION" ? spdx
+         : LicenseName is { Length: > 0 } name && name != "Other" ? name
+         : string.Empty;
 }
 
 /// <summary>书签来源元信息。对应原扩展 <c>BookmarkMeta</c>。</summary>

@@ -2106,6 +2106,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：ItemModel.cs/IItemRepository.cs/IItemSource.cs/ItemRepository.Items.cs/ItemRepository.Search.cs/SearchService.cs/MainViewModel.cs/FolderTreePageViewModel.cs/SearchPageViewModel.cs/MainWindow.xaml/MainWindow.Search.cs/UiStrings.cs＋NEW LifecycleFilterTests.cs/LifecycleGateTests.cs＋I18nWiringGateTests.cs/MainBarNameKeyGateTests.cs/CalcWordGateTests.cs＋docs/待决策事项.md（P-327 块两刀全落结案形＋谱丑㉚ 落标＋四颗历史指针换散形）＋报告 **§七百六十**＋本节。
 - 下一刀候选：检索纵深续向（㉛对比研究〔缺 license 数据面＝数据＋UI 双新刀〕/㉙版本锚定笔记）；谱⑰＝庚开工链/谱⑱「今日 star 摘要」组件候选（lifecycle 数据锚已备）。
 
+## 二百五十六、片373：P-328 ㉛「对比研究」第一刀（license 数据面全链）：判据＝真缺口定位（对比卡三根腿〔语言/活跃度/license〕前两根全在库，license 全库零捕获——starred payload 自带 license 引用、映射层此前被丢・fork/parent 的 P-319 同款「payload 自带被丢」族）＋meta 形而非 v18 列（license 是显示读数不是查询键——对比卡并排显示不做 license 过滤/排序；extra_json 通道零 schema 改动零备份改动〔ExportItemsAsync 整带 extra_json〕）＋两腿一属性分层（LicenseSpdxId＋LicenseName 原样落 meta；显示取舍 LicenseDisplay 住数据模型层〔Abstractions 可测・⛔ 搬进 UI〕）＋映射层不裁・显示层裁（GitHub 对无标准 license 的 repo 回 spdx_id="NOASSERTION"——映射层原样透传〔裁在映射层＝丢原文〕；LicenseDisplay 取舍＝SPDX 优先〔跳 NOASSERTION〕→退化 name〔跳「Other」零信息名〕→空串〔卡片行整行收掉〕）＋SPDX 标识不加词不翻译（MIT/Apache-2.0 是法定名词——零 i18n 新键零门钉抬）＋卡片显示宿主＝Stars 行同款淡色行（构造时算好缓存、绑定路径不重解 extra_json；首见快照与 license 合成一次 TryRead）＋存量行回填口径（upsert 冲突臂整写 extra_json——starred 列表再变那轮起随行带；304 轮零条不回填——同 PushedAt/Fork 既有口径）
+- 接线：payload 自带字段收编套路——ApiModel 加引用腿（snake_case 反序列化自动收）→ meta 两腿透传（空串归 null 口径同 ParentFullName）→ 显示取舍住模型层（LicenseDisplay 计算属性）→ 卡片 VM ctor 一次解析双读数缓存（口径同 _firstSeenStars）→ XAML bind＋显隐门成对；LicenseGateTests 的分层反钉三连（取舍不许在 UI 第二份〔NOASSERTION/Other 反钉〕＋映射层无显示取舍〔MethodBody 反钉〕＋TryRead 计数＝1〔getter 重解当场红〕）。
+- 测试须知：LicenseDisplay 单测住 GitHubSourceTests（meta 是映射产物，同族归档）；LicenseGateTests 是 SourceGate（Markup 非 SourceGate 成员——XAML 直接 ReadRepoFile，各类自带私有 helper 才是 Markup）；Code() 抹注释后禁项断言才准（注释里引用 NOASSERTION 讲为什么不算违规——#123 口径）。
+- 验证：build 0 警告 0 错误；定向首轮 36/36 绿零修红；全量首轮 7988/7988 绿零修红（新基线＝7975＋13）・p373-full.trx。
+- 档：GitHubClient.cs/ItemModel.cs/GitHubSource.cs/ItemCardViewModel.cs/ItemCard.xaml＋GitHubSourceTests.cs 扩＋NEW LicenseGateTests.cs＋docs/待决策事项.md（P-328 块新立〔第一刀立账・进行中〕＋谱丑㉛ 落标）＋报告 **§七百六十一**＋本节。
+- 下一刀候选：P-328 第二刀（并排对比卡 UI——多选交互模型＋对比视图另片）或㉙版本锚定笔记；谱⑱「今日 star 摘要」组件候选。
+
 
 
 

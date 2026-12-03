@@ -26,6 +26,11 @@ public partial class ItemCardViewModel : ObservableObject
     /// 的判据与句子在 <see cref="StarFirstSeen.DescribeDelta"/>——⛔ 在这里第二份。</summary>
     private readonly long? _firstSeenStars;
 
+    /// <summary>license 显示串（㉛对比研究·P-328 第一刀）：构造时随首见快照同一次 TryRead 解出
+    /// （取舍住 <see cref="GitHubStarMeta.LicenseDisplay"/>——⛔ 在这里第二份），绑定路径上
+    /// 不再解 extra_json。空串＝没 license／非星行／坏 JSON，卡片那行整行收掉。</summary>
+    private readonly string _licenseText;
+
     public long Id => _item.Id;
 
     /// <summary>标题格。✅P-199（他裁 (A)）：新写的行不再把「图片」兜底冻进 <c>items.title</c>；
@@ -507,6 +512,14 @@ public partial class ItemCardViewModel : ObservableObject
     public bool HasStars => ItemCardPolicy.ShowsTimeAndStarsLines(IsTrendingRepo, IsRssCandidate) && StarsCount is long s && s > 0;
     public string StarsText => HasStars && StarsCount is long s ? $"★ {NumberText.Grouped(s)}" : string.Empty;
 
+    /// <summary>license 行的显隐门（㉛对比研究·P-328 第一刀）：构造时算好的显示串非空才显示——
+    /// 没 license／非星行／坏 JSON 整行收掉，口径同 <see cref="HasStars"/>（构造算好，绑定不重解）。</summary>
+    public bool HasLicense => _licenseText.Length > 0;
+
+    /// <summary>license 行的显示串（㉛对比研究·P-328 第一刀）：SPDX 标识原文（MIT/Apache-2.0），
+    /// 串本身不加词不翻译——标识是法定名词，词表里没有它的位置。</summary>
+    public string LicenseText => _licenseText;
+
     /// <summary>星数行的首见对比 tooltip（片313·P-314 第六刀）：<see cref="StarFirstSeen.DescribeDelta"/>
     /// 判据的唯一消费者——Δ≠0 才有话（Δ=0 时星数行本身就是全部事实），缺快照/缺现值回 null＝不给。
     /// 口径同 <see cref="ActivityBadgeText"/>：卡片住在绑定行里，念的是当下语言。</summary>
@@ -532,8 +545,12 @@ public partial class ItemCardViewModel : ObservableObject
         _subtitleMessage = ClipboardEntry.SubtitleMessageOf(item);
         // 活跃度画像：构造时现算一档（TryRead 对非 star 行回 null→Unknown，别的卡型零负担）。
         Activity = RepoActivityProfile.Classify(item, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
-        // 首见快照（片313·P-314 第六刀）：同一次构造里把锚读出来，绑定路径上不再解 extra_json。
-        _firstSeenStars = GitHubStarExtra.TryRead(item)?.FirstSeenStars;
+        // 首见快照（片313·P-314 第六刀）＋license 显示串（㉛对比研究·P-328 第一刀）：同一次构造里
+        // 把 extra_json 解一遍、两颗读数一起带出，绑定路径上不再解（TryRead 对非星行回 null，
+        // license 取舍住 GitHubStarMeta.LicenseDisplay——⛔ 在这里第二份）。
+        var starMeta = GitHubStarExtra.TryRead(item);
+        _firstSeenStars = starMeta?.FirstSeenStars;
+        _licenseText = starMeta?.LicenseDisplay ?? string.Empty;
     }
 
     public void SetHidden(bool value) => IsHidden = value;

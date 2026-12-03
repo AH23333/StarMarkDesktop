@@ -27,7 +27,9 @@ public sealed class GitHubSourceTests
         List<string>? topics = null,
         string? ownerLogin = "octocat",
         bool fork = false,
-        string? parentFullName = null) => new()
+        string? parentFullName = null,
+        string? licenseSpdxId = null,
+        string? licenseName = null) => new()
     {
         Id = id,
         FullName = fullName,
@@ -44,6 +46,14 @@ public sealed class GitHubSourceTests
         // ⑮卫生体检（P-319 第一刀）：fork 位与上游引用的映射腿。
         Fork = fork,
         Parent = parentFullName is null ? null : new GitHubRepoParentApiModel { FullName = parentFullName },
+        // ㉛对比研究（P-328 第一刀）：license 引用的映射腿。
+        License = licenseSpdxId is null && licenseName is null ? null
+            : new GitHubLicenseApiModel
+            {
+                Key = licenseSpdxId ?? string.Empty,
+                SpdxId = licenseSpdxId ?? string.Empty,
+                Name = licenseName ?? string.Empty,
+            },
     };
 
     private const long Now = 1_700_000_000;
@@ -214,5 +224,69 @@ public sealed class GitHubSourceTests
         var item = GitHubSource.MapToItem(Repo(), Now);
         Assert.Contains("\"Fork\":false", item.ExtraJson);
         Assert.Contains("\"ParentFullName\":null", item.ExtraJson);
+    }
+
+    // ==================== ㉛对比研究（P-328 第一刀）：license 映射腿与显示取舍 ====================
+
+    [Fact]
+    public void MapToItem_LicenseCarriedIntoMeta()
+    {
+        // license 两腿（spdx＋name）都要过映射层进 extra_json——此前在映射层被丢，
+        // ㉛对比卡的三根腿（语言/活跃度/license）里唯一没落库的一根。
+        var item = GitHubSource.MapToItem(Repo(licenseSpdxId: "MIT", licenseName: "MIT License"), Now);
+        Assert.Contains("\"LicenseSpdxId\":\"MIT\"", item.ExtraJson);
+        Assert.Contains("\"LicenseName\":\"MIT License\"", item.ExtraJson);
+    }
+
+    [Fact]
+    public void MapToItem_NullLicenseStaysNullInMeta()
+    {
+        // repo 没给 license（无 license 或 payload 缺格）：两腿 null 落库，⛔ 空串假充有值
+        // ——口径同 ParentFullName 的「没给只有 null 一种形状」。
+        var item = GitHubSource.MapToItem(Repo(licenseSpdxId: null, licenseName: null), Now);
+        Assert.Contains("\"LicenseSpdxId\":null", item.ExtraJson);
+        Assert.Contains("\"LicenseName\":null", item.ExtraJson);
+    }
+
+    [Fact]
+    public void MapToItem_NoAssertionSpdxKeptRaw()
+    {
+        // GitHub 对无标准 license 的 repo 回 spdx_id="NOASSERTION"：映射层原样保留
+        // （数据忠实），显示取舍归 LicenseDisplay——两层不许混（裁在映射层＝丢原文）。
+        var item = GitHubSource.MapToItem(Repo(licenseSpdxId: "NOASSERTION", licenseName: "Other"), Now);
+        Assert.Contains("\"LicenseSpdxId\":\"NOASSERTION\"", item.ExtraJson);
+        Assert.Contains("\"LicenseName\":\"Other\"", item.ExtraJson);
+    }
+
+    [Fact]
+    public void LicenseDisplay_PrefersSpdxId()
+    {
+        // 显示首选 SPDX 标识（MIT 那类法定名词）：name 只是 NOASSERTION 时的退化腿。
+        var meta = new GitHubStarMeta { LicenseSpdxId = "Apache-2.0", LicenseName = "Apache License 2.0" };
+        Assert.Equal("Apache-2.0", meta.LicenseDisplay);
+    }
+
+    [Fact]
+    public void LicenseDisplay_NoAssertionFallsBackToName()
+    {
+        // SPDX 是 NOASSERTION 占位（自定义 license）：退到 name——有话就说，不整行吞掉。
+        var meta = new GitHubStarMeta { LicenseSpdxId = "NOASSERTION", LicenseName = "Custom EULA" };
+        Assert.Equal("Custom EULA", meta.LicenseDisplay);
+    }
+
+    [Fact]
+    public void LicenseDisplay_OtherNameIsZeroInformation_Empty()
+    {
+        // 「Other」是 GitHub 对 NOASSERTION 的零信息兜底名：说了等于没说，显示层裁掉。
+        var meta = new GitHubStarMeta { LicenseSpdxId = "NOASSERTION", LicenseName = "Other" };
+        Assert.Equal(string.Empty, meta.LicenseDisplay);
+    }
+
+    [Fact]
+    public void LicenseDisplay_MissingLegsEmpty()
+    {
+        // 两腿全缺（无 license／非星行／坏 JSON 一族）：空串＝卡片那行整行收掉。
+        Assert.Equal(string.Empty, new GitHubStarMeta().LicenseDisplay);
+        Assert.Equal(string.Empty, new GitHubStarMeta { LicenseSpdxId = "", LicenseName = "" }.LicenseDisplay);
     }
 }

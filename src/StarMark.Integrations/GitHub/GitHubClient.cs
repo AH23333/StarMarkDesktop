@@ -852,6 +852,25 @@ public sealed class GitHubStarApiModel
     /// 补拉（单仓查询带 parent），这条腿只是「payload 万一给了就白拿」的顺手腿。
     /// </summary>
     public GitHubRepoParentApiModel? Parent { get; set; }
+
+    /// <summary>
+    /// license 对象（㉛对比研究·P-328 第一刀）：starred 列表 repo 对象自带、此前在映射层被丢——
+    /// 对比卡的「选型场景」三根腿（语言/活跃度/license）里唯一没落库的一根。null＝repo 没给
+    /// （没 license 或 payload 缺格），由映射层原样透传为 meta 的两根 null 腿。
+    /// </summary>
+    public GitHubLicenseApiModel? License { get; set; }
+}
+
+/// <summary>
+/// starred 列表 repo 对象里内嵌的 license 引用（㉛对比研究·P-328 第一刀）：只留显示要用的
+/// 三根腿——spdx_id 是显示首选（MIT/Apache-2.0 那类标准标识），name 是 NOASSERTION 时的
+/// 退化腿，key 与显示无关不收。GitHub 对无标准 license 的 repo 回 spdx_id="NOASSERTION"。
+/// </summary>
+public sealed class GitHubLicenseApiModel
+{
+    public string Key { get; set; } = string.Empty;
+    public string SpdxId { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
 }
 
 /// <summary>

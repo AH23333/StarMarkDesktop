@@ -208,6 +208,10 @@ public sealed class GitHubSource : IItemSource, IAsyncDisposable
             Fork = repo.Fork,
             // 空串归 null：meta 里「上游缺」只有一种形状（null），不许空串混进来假充有值。
             ParentFullName = repo.Fork && (parentOverride ?? parentName) is { Length: > 0 } effective ? effective : null,
+            // ㉛对比研究·P-328 第一刀：license 两腿透传——spdx 原样（含 NOASSERTION 占位，显示层裁）、
+            // name 作退化显示腿。空串归 null：口径同 ParentFullName，「没给」只有 null 一种形状。
+            LicenseSpdxId = repo.License?.SpdxId is { Length: > 0 } spdx ? spdx : null,
+            LicenseName = repo.License?.Name is { Length: > 0 } licenseName ? licenseName : null,
         };
 
         var ownerLogin = meta.Owner;

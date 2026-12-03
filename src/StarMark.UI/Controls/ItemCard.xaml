@@ -243,6 +243,12 @@
                        ToolTipService.ToolTip="{x:Bind ViewModel.StarsFirstSeenTip, Mode=OneWay}"
                        Visibility="{x:Bind ViewModel.HasStars, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
 
+            <!-- License（㉛对比研究·P-328 第一刀）：meta 里带回来的 SPDX 标识（MIT/Apache-2.0），
+                 选型场景的三根腿之一；构造时算好显隐，没 license 的行整行收掉 -->
+            <TextBlock Text="{x:Bind ViewModel.LicenseText, Mode=OneWay}" FontSize="11"
+                       Style="{StaticResource MutedText}" Margin="0,2,0,0"
+                       Visibility="{x:Bind ViewModel.HasLicense, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+
             <!-- 笔记行 -->
             <TextBlock Text="{x:Bind ViewModel.Notes, Mode=OneWay}" FontSize="11"
                        Foreground="{ThemeResource SystemFillColorCautionBrush}"
