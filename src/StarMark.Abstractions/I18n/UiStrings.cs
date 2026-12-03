@@ -414,6 +414,11 @@ public static class UiStrings
         new Entry("settings.data.listHtmlLabel", "网页清单（.html）", "Web page list (.html)", "Web ページ一覧（.html）"),
         new Entry("settings.data.listExported", "已导出清单：{0}", "Exported star list: {0}", "一覧を書き出しました：{0}"),
         new Entry("settings.data.listExportFailed", "导出失败：{0}", "Export failed: {0}", "書き出しに失敗しました：{0}"),
+        // ⑬导入引擎异常三键（片364·P-323 第三刀）：导入 fail-fast 的三张脸——认不出的档/版本太新/条目损坏。
+        // 与 ⑬导入面（谱上互通族）不同族：这里是 ㉝ 交换档自己的读侧（放得回）。
+        new Entry("settings.data.exchangeImportNotOurs", "这不是一份 StarMark 交换档。", "This is not a StarMark exchange file.", "StarMark の交換ファイルではありません。"),
+        new Entry("settings.data.exchangeImportBadVersion", "交换档版本 {0} 本应用还不认（当前只认 v1）。", "This exchange file is version {0}, which this app does not understand yet (v1 only).", "交換ファイルのバージョン {0} は本アプリでは未対応です（現時点では v1 のみ）。"),
+        new Entry("settings.data.exchangeImportCorrupt", "交换档第 {0} 条损坏——整档没有导入（先修档）。", "Entry {0} in the exchange file is corrupt — nothing was imported (fix the file first).", "交換ファイルの {0} 番目が壊れています——何も取り込まれていません（先にファイルを修復してください）。"),
         new Entry("settings.data.deleteTip",
             "只删这一份导出文件，数据库本身不动；点下去会先确认一次，并说明这一份删掉之后有什么后果。",
             "Deletes this one exported file and nothing in the database. It asks for confirmation first and says what you lose by deleting it.", "この書き出しファイルを一つ消すだけで、データベース本体は動きません。押すと確認が一度あり、これを消すと何が起きるか説明します。"),

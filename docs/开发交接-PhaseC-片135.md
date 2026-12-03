@@ -2043,6 +2043,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：StarListExporter.cs（ExportHtmlAsync＋重构）＋SettingsPage.xaml/SettingsPage.xaml.cs/SettingsPage.Backup.cs＋App.xaml.cs＋UiStrings.cs（6 键）＋tests 三档（ListExportUiGateTests 新 5 例・StarListExporterTests 推 12 例・BackupWordGateTests 推门）＋docs/待决策事项.md（P-324 结案块＋谱⑪ 全落标）＋两账本节。
 - 下一刀候选：P-323 收口评估（⑬导入器是否本 P 范围——互通族另一向・或另立 P 项）或 P-310 命令面板余下（命令集扩充/最近使用排序/模糊匹配）。
 
+## 二百四十七、片364：P-323 第三刀㉝交换格式导入引擎——读侧半刀（收口评估裁决「导入器归本 P」・不出界面）：判据＝收口评估（谱㉝「换机器数据不丢」没有读侧断头；契约 v1 出手不可撤回，读侧是最强验证〔round-trip〕；谱⑬＝外部源导入不同族）＋已有行跳过保本地（死照不覆盖活行——UpsertOne 冲突臂整写 extra_json・跳过幂等无害）＋校验 fail-fast（坏 JSON/非本格式同臂・版本带号・损坏带序号・校验圈在落库前〔All-or-Nothing〕）＋ExtraJson 重建（StarredAt/Language 放回——「最近 star」排序才活着；FullName/Owner/Repo 从 title 拆 Split('/', 2)；SyncedAt=导入拍〔P-34B 首见口径〕）＋标签走 SetItemTagsAsync（RETURNING id 回填）＋时刻原样带回
+- 接线：StarExchangeService.ImportAsync(json)→ExchangeImportResult(Imported, Skipped)：Deserialize<ExchangeEnvelope>（JsonOptions）→NotOurs/BadVersion/Corrupt 三校验臂（BackupFormatException・LocMessage 键 exchangeImportNotOurs/BadVersion/Corrupt）→known 集（两族 GetAllAsync・IncludeHidden・全量）→校验圈（TryParseType 认串不认数・sourceId 缺拒）→未见行 ToItem 重建（meta 序列化回 ExtraJson）→UpsertAsync＋逐行 SetItemTagsAsync。
+- 测试须知：round-trip 用第二座真库（SecondDbAsync helper）＝「换机器」最小仿真；目标库种行 ⛔ 用绑死第一库的 SeedAndGetAsync（片364 首轮红即此坑——种错库 skip 判据全空）；TitleTruncation 门抓 `.Title[..]` 切片形——拆 owner/repo 用 Split('/', 2)，⛔ 标题切片。
+- 验证：build 0 警告 0 错误；定向首轮 1 红（种错库）→修后 113/113；全量首轮 1 红（TitleTruncation 门）→修后全量 7928/7928（p364-full.trx・新基线＝7922＋6）；docgates 34/34；census 只 A 0 只 B 0；count 324/324・319 结/5 开 VERDICT OK。
+- 档：StarExchangeService.cs（ImportAsync＋ExchangeImportResult＋TryParseType＋ToItem）＋UiStrings.cs（3 键三语）＋tests/StarExchangeTests.cs（推至 13 例）＋docs/待决策事项.md（P-323 第三刀段＋题行改平＋谱㉝ 落标更新）＋两账本节。
+- 下一刀候选：P-323 第四刀（导入入口——备份卡「导入交换档…」按钮：FileOpenPicker＋提权兜底＋回执 Imported/Skipped・收口 P-323 全链）。
+
 
 
 

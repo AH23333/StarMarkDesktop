@@ -11,9 +11,11 @@ using StarMark.Data;
 namespace StarMark.Tests;
 
 /// <summary>
-/// 片360·P-323 第一刀（㉝交换格式引擎）的真库行为：星族两型收录面（在册 star／纪念行／隐藏行）、
-/// 非星行排除、坏 extra_json 容错、null 字段缺席形（WhenWritingNull）、信封头与 camelCase 契约。
-/// 引擎只产 JSON 文本，本组全链不触文件系统与网络。
+/// 片360·P-323 第一刀＋片364·第三刀（㉝交换格式引擎・导出与导入）的真库行为：
+/// 导出面——星族两型收录面（在册 star／纪念行／隐藏行）、非星行排除、坏 extra_json 容错、
+/// null 字段缺席形（WhenWritingNull）、信封头与 camelCase 契约；
+/// 导入面——round-trip 换库保真、已有行跳过（本机活数据不被死照覆盖）、
+/// 拿错档/版本太新/条目损坏 fail-fast（All-or-Nothing）。全链不触文件系统与网络。
 /// </summary>
 public sealed class StarExchangeTests : System.IDisposable
 {
@@ -211,5 +213,178 @@ public sealed class StarExchangeTests : System.IDisposable
         // 头字段在文本侧也是 camelCase——格式契约钉在 JsonPropertyName 上，与仓内备份档（PascalCase）刻意区分。
         Assert.Contains("\"format\": \"starmark-exchange\"", json);
         Assert.Contains("\"version\": 1", json);
+    }
+
+    // ───────────────────────────────────────────────────────────────
+    // 片364·P-323 第三刀：导入（读侧）。导出是「拿得走」，导入是「放得回」——
+    // 换机器场景（同应用新实例读回交换档）没有读侧就断头。
+    // ───────────────────────────────────────────────────────────────
+
+    /// <summary>round-trip 用第二座真库：导入的目标不是导出的源，「换机器」的最小仿真。</summary>
+    private static async Task<(ItemRepository Repo, StarExchangeService Service)> SecondDbAsync(string dbPath)
+    {
+        var factory = new DbConnectionFactory(dbPath);
+        new MigrationRunner(factory).EnsureSchema();
+        var repo = new ItemRepository(factory);
+        return (repo, new StarExchangeService(repo));
+    }
+
+    [Fact]
+    public async Task Import_RoundTrip_IntoFreshDb_PreservesEverything()
+    {
+        // 源库：在册 star（标签/笔记/starredAt）＋纪念行——㉝ 的动机本体全带回来
+        var seeded = await SeedAndGetAsync(StarRow(101, "owner/repo", MetaJson("owner/repo", starredAt: 100, language: "C#"), notes: "我的笔记"));
+        await _repo.SetItemTagsAsync(seeded.Id, new[] { "dotnet", "工具" }, CancellationToken.None);
+        await SeedAndGetAsync(StarRow(102, "new/repo", MetaJson("new/repo", starredAt: 999), notes: null));
+        await _repo.UpsertAsync(new[]
+        {
+            new Item
+            {
+                Type = ItemType.StarMemorial, Source = ItemSources.GitHub, SourceId = "repo-900",
+                Title = "gone/repo", Subtitle = "gone/repo", Uri = "https://github.com/gone/repo",
+                ExtraJson = MetaJson("gone/repo", starredAt: 555), Notes = "墓志",
+                CreatedAt = 10, UpdatedAt = 20, SyncedAt = 10,
+            },
+        }, CancellationToken.None);
+        var json = await _service.ExportAsync(CancellationToken.None);
+
+        var dbPath2 = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"starmark_exchange2_{System.Guid.NewGuid():N}.db");
+        try
+        {
+            var (repo2, service2) = await SecondDbAsync(dbPath2);
+            var result = await service2.ImportAsync(json, CancellationToken.None);
+
+            // 三行全新落库、零跳过（换机器场景：新库本来就一行都没有）
+            Assert.Equal(new StarExchangeService.ExchangeImportResult(3, 0), result);
+            var all = await repo2.GetAllAsync(new BrowseFilter { IncludeHidden = true, Limit = int.MaxValue }, CancellationToken.None);
+            Assert.Equal(3, all.Count);
+
+            var star = all.Single(i => i.SourceId == "repo-101");
+            Assert.Equal(ItemType.GitHubStar, star.Type);
+            Assert.Equal("owner/repo", star.Title);
+            Assert.Equal("https://github.com/owner/repo", star.Uri);
+            Assert.Equal("我的笔记", star.Notes);
+            Assert.Equal(new[] { "dotnet", "工具" }, star.Tags);   // 标签真落 tags 表（SetItemTagsAsync 那条腿）
+            var meta = GitHubStarExtra.TryReadJson(star.ExtraJson)!;
+            Assert.Equal(100, meta.StarredAt);                     // starredAt 放回 extra_json——「最近 star」排序才活着
+            Assert.Equal("C#", meta.Language);
+            Assert.Equal(100, star.CreatedAt);                     // 档里的时刻原样带回来（时间线是用户数据）
+            Assert.Equal(200, star.UpdatedAt);
+
+            var memorial = all.Single(i => i.SourceId == "repo-900");
+            Assert.Equal(ItemType.StarMemorial, memorial.Type);    // 纪念行的 type 回来还是纪念行，不会被 GitHubStar 化
+            Assert.Equal("墓志", memorial.Notes);
+
+            // starredAt 重建后「最近 star」排序活着：new/repo（999）在 owner/repo（100）前
+            var sorted = await repo2.GetAllAsync(new BrowseFilter { TypeFilter = "githubstar", IncludeHidden = true, Limit = int.MaxValue, Sort = "starred" }, CancellationToken.None);
+            Assert.True(sorted[0].SourceId == "repo-102" && sorted[1].SourceId == "repo-101",
+                "starredAt 没放回 extra_json 的话，这里全库退 updated_at 排序");
+        }
+        finally
+        {
+            try { System.IO.File.Delete(dbPath2); } catch { }
+        }
+    }
+
+    [Fact]
+    public async Task Import_ExistingRows_SkippedLocalIntact()
+    {
+        // 档源库：带着一行旧照（导出那拍的笔记与标签）
+        var archiveSide = await SeedAndGetAsync(StarRow(101, "owner/repo", MetaJson("owner/repo"), notes: "档里旧照笔记"));
+        await _repo.SetItemTagsAsync(archiveSide.Id, new[] { "档里旧标签" }, CancellationToken.None);
+        var json = await _service.ExportAsync(CancellationToken.None);
+
+        var dbPath2 = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"starmark_exchange2_{System.Guid.NewGuid():N}.db");
+        try
+        {
+            // 本机（目标库）：同一颗业务键已是活数据——笔记与标签都是导入前就有的
+            var (repo2, service2) = await SecondDbAsync(dbPath2);
+            await repo2.UpsertAsync(new[] { StarRow(101, "owner/repo", MetaJson("owner/repo"), notes: "本机活笔记") }, CancellationToken.None);
+            var localRow = (await repo2.GetAllAsync(new BrowseFilter { IncludeHidden = true, Limit = int.MaxValue }, CancellationToken.None))
+                .Single(i => i.SourceId == "repo-101");
+            await repo2.SetItemTagsAsync(localRow.Id, new[] { "本机活标签" }, CancellationToken.None);
+
+            var result = await service2.ImportAsync(json, CancellationToken.None);
+
+            // 已有行跳过（本机是活的，档是死照——覆盖＝活数据被旧值冲掉）、新行零条
+            Assert.Equal(new StarExchangeService.ExchangeImportResult(0, 1), result);
+            var star = (await repo2.GetAllAsync(new BrowseFilter { IncludeHidden = true, Limit = int.MaxValue }, CancellationToken.None))
+                .Single(i => i.SourceId == "repo-101");
+            Assert.Equal("本机活笔记", star.Notes);       // 本机行没被死照覆盖
+            Assert.Equal(new[] { "本机活标签" }, star.Tags);
+        }
+        finally
+        {
+            try { System.IO.File.Delete(dbPath2); } catch { }
+        }
+    }
+
+    [Fact]
+    public async Task Import_NotOurFormat_Rejected()
+    {
+        var json = "{\"format\": \"someone-elses\", \"version\": 1, \"exportedAt\": 1, \"items\": []}";
+
+        var ex = await Assert.ThrowsAsync<StarMark.Core.Backup.BackupFormatException>(
+            () => _service.ImportAsync(json, CancellationToken.None));
+
+        // 先认这是不是我们的档，再谈其余字段——拿错档（备份档/别人的格式）一眼可辨
+        Assert.Contains("不是", ex.Reason.Render());
+    }
+
+    [Fact]
+    public async Task Import_FutureVersion_Rejected()
+    {
+        var json = await _service.ExportAsync(CancellationToken.None);
+        var env = JsonSerializer.Deserialize<ExchangeEnvelope>(json)!;
+        env.Version = 2;
+        var future = JsonSerializer.Serialize(env);
+
+        var ex = await Assert.ThrowsAsync<StarMark.Core.Backup.BackupFormatException>(
+            () => _service.ImportAsync(future, CancellationToken.None));
+
+        // 版本带进消息：用户看得到「档是 v2」而不是一句空话
+        Assert.Contains("2", ex.Reason.Render());
+    }
+
+    [Fact]
+    public async Task Import_CorruptRow_AllOrNothing()
+    {
+        // 档里一颗好行在前、一条坏行在后（type 越族）——坏行在校验圈就抛，连好行也不落
+        await SeedAndGetAsync(StarRow(101, "owner/repo", MetaJson("owner/repo")));
+        var json = await _service.ExportAsync(CancellationToken.None);
+        var env = JsonSerializer.Deserialize<ExchangeEnvelope>(json)!;
+        env.Items.Add(new ExchangeItem
+        {
+            Type = "bookmark",   // v1 只收星族两型——这行是坏的
+            Source = "chrome", SourceId = "bm-1", Title = "x",
+            Tags = new System.Collections.Generic.List<string>(),
+        });
+        var bad = JsonSerializer.Serialize(env);
+
+        var dbPath2 = System.IO.Path.Combine(System.IO.Path.GetTempPath(), $"starmark_exchange2_{System.Guid.NewGuid():N}.db");
+        try
+        {
+            var (repo2, service2) = await SecondDbAsync(dbPath2);
+            var ex = await Assert.ThrowsAsync<StarMark.Core.Backup.BackupFormatException>(
+                () => service2.ImportAsync(bad, CancellationToken.None));
+
+            // 序号带进消息（第几条坏说得出）；目标库一条都没写——半份导入会让人以为都回来了
+            Assert.Contains("2", ex.Reason.Render());
+            var count = (await repo2.GetAllAsync(new BrowseFilter { IncludeHidden = true, Limit = int.MaxValue }, CancellationToken.None)).Count;
+            Assert.Equal(0, count);
+        }
+        finally
+        {
+            try { System.IO.File.Delete(dbPath2); } catch { }
+        }
+    }
+
+    [Fact]
+    public async Task Import_BrokenJson_RejectedAsNotOurs()
+    {
+        // 坏 JSON 与「不是我们的格式」同一张脸：用户拿错档时不需要区分这两种成因
+        var ex = await Assert.ThrowsAsync<StarMark.Core.Backup.BackupFormatException>(
+            () => _service.ImportAsync("{bad json", CancellationToken.None));
+        Assert.Contains("不是", ex.Reason.Render());
     }
 }
