@@ -67,26 +67,10 @@ public sealed partial class ActivityItemViewModel : ObservableObject
     /// <summary>三色归类：绿(增)/红(删)/黄(改)。着色只认这一层。</summary>
     public ActivityChange Change { get; }
 
-    /// <summary>身份→那颗键：⛔ 交念出来的字（<c>Change</c> 那颗三色判据也只认身份，⛔ 认句子）。</summary>
-    private static LocMessage KindMessageOf(ActivityKind k) => k switch
-    {
-        ActivityKind.StarAdd => LocMessage.Of("activity.kind.starAdd"),
-        ActivityKind.StarRemove => LocMessage.Of("activity.kind.starRemove"),
-        ActivityKind.BookmarkAdd => LocMessage.Of("activity.kind.bookmarkAdd"),
-        ActivityKind.BookmarkRemove => LocMessage.Of("activity.kind.bookmarkRemove"),
-        ActivityKind.FileAdd => LocMessage.Of("activity.kind.fileAdd"),
-        ActivityKind.FileRemove => LocMessage.Of("activity.kind.fileRemove"),
-        ActivityKind.ClipAdd => LocMessage.Of("activity.kind.clipAdd"),
-        ActivityKind.ClipRemove => LocMessage.Of("activity.kind.clipRemove"),
-        ActivityKind.ItemAdd => LocMessage.Of("activity.kind.itemAdd"),
-        ActivityKind.ItemModify => LocMessage.Of("activity.kind.itemModify"),
-        // 引擎发现事件（片305·P-313 第二刀）：release 观察器入账的「发布了新版本」——
-        // 显式交键（⛔ 落进 `_ =>` 兜底：那颗念的是「删除条目」，这一档不是删除）。
-        ActivityKind.ReleaseSeen => LocMessage.Of("activity.kind.releaseSeen"),
-        // 改名侦测（片353·P-309 第三刀）：巡检探针带回来的「仓库已改名」。显式交键，理由同上：⛔ 落 `_ =>`。
-        ActivityKind.RepoRenamed => LocMessage.Of("activity.kind.repoRenamed"),
-        _ => LocMessage.Of("activity.kind.itemDelete"),
-    };
+    /// <summary>身份→那颗键：⛔ 交念出来的字（<c>Change</c> 那颗三色判据也只认身份，⛔ 认句子）。
+    /// 映射的唯一主人是 <see cref="ActivityKindText"/>（片378·P-332 收成一处：活动页与每周 digest
+    /// 念同一批事件名——两处各写一份 switch 就会「同一颗事件两个名字」），这里只是取件。</summary>
+    private static LocMessage KindMessageOf(ActivityKind k) => ActivityKindText.MessageOf(k);
 
     /// <summary>换语言那一刻由宿主逐行调用：⛔ 换那颗键（身份没变），只把"念出来的那一行"重新通知一遍。
     /// <para><b>两颗都要通知</b>：那一行上有两句会念的话（事件名与相对时间），只报一颗＝换语言后同一行半中半英。</para></summary>

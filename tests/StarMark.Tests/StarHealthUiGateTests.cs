@@ -228,10 +228,13 @@ public sealed class StarHealthUiGateTests
         var auditor = CodeOf(AuditorCs);
         Assert.Contains("ActivityKind.RepoRenamed", auditor);
         Assert.Contains("await _repository.LogActivityAsync(", auditor);
-        // 显示侧两臂都点名：事件名走表（⛔ 落 _ => 那颗「删除条目」），三色归类归中性灰
+        // 显示侧两臂都点名：三色归类仍在行模型（本页面的职务）；
+        // 事件名那臂片378 起搬进 ActivityKindText（映射唯一主人——周报与活动页念同一批事件名），
+        // RepoRenamed 显式交键不落兜底，指针跟着指新家
         var activityVm = CodeOf(ActivityVm);
-        Assert.Contains("ActivityKind.RepoRenamed => LocMessage.Of(\"activity.kind.repoRenamed\")", activityVm);
         Assert.Contains("ActivityKind.RepoRenamed => ActivityChange.Neutral", activityVm);
+        var kindText = Code(ReadRepoFile("src/StarMark.Abstractions/I18n/ActivityKindText.cs"));
+        Assert.Contains("ActivityKind.RepoRenamed => LocMessage.Of(\"activity.kind.repoRenamed\")", kindText);
         // 事件名那颗键三语都在
         Assert.True(UiStrings.TryGet("activity.kind.repoRenamed", out var entry), "表里没有 activity.kind.repoRenamed");
         Assert.False(string.IsNullOrWhiteSpace(entry.Zh), "activity.kind.repoRenamed 的中文列是空的");

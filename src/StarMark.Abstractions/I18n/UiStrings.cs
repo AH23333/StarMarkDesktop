@@ -1430,6 +1430,26 @@ public static class UiStrings
         new Entry("gist.sign.secret", "私密", "secret", "シークレット"),
         // 设置页清单卡的说明句（gist 是顶层代码片段收藏——与 star 仓库宇宙分家的一句话）。
         new Entry("gist.card.note", "收藏顶层 gist 代码片段（不挂任何仓库）", "Bookmark top-level gists (not attached to any repository)", "リポジトリに紐付かないトップレベルの gist をブックマーク"),
+        // ── 每周 digest（片378·P-332·谱⑲）：本地生成周报（本周动态＋新增＋重温推荐）导出 markdown ──
+        // 词面跟随 UI 语言——与清单导出（P-324）那颗「语言中性」裁决刻意分岔：清单是分享物（读者语言不可知，
+        // 预设了语言就是半句外语），digest 是私人周报（读者＝作者自己，跟着界面语言走才是「我的东西」）。
+        // digest.weekly 一键三用：命令面板行名＋窗标题＋保存框文件类型标签——同一颗动作同一句话
+        // （CommandPaletteCommands「命令名全复用现有键」口径）。
+        new Entry("digest.weekly", "每周 digest", "Weekly digest", "週次ダイジェスト"),
+        // 三节标题带计数（{0}）：节里的行数是生成那一刻的事实，跟着句子走。
+        new Entry("digest.section.activity", "本周动态（{0} 条）", "This week's activity ({0})", "今週の動き（{0} 件）"),
+        new Entry("digest.section.new", "本周新增（{0} 颗）", "New stars this week ({0})", "今週の追加スター（{0} 件）"),
+        new Entry("digest.section.revisit", "重温推荐（{0} 颗）", "Worth revisiting ({0})", "再訪のおすすめ（{0} 件）"),
+        // 三节各自的空态：空节照常落成（结构稳定），只是那一行念「没有」——导出这件事不该因「这周没动静」失败。
+        new Entry("digest.empty.activity", "这一周没有活动", "No activity this week", "今週の活動はありません"),
+        new Entry("digest.empty.new", "这一周没有新收藏", "No new stars this week", "今週の新しいスターはありません"),
+        new Entry("digest.empty.revisit", "库里还没有 star", "No stars in the library yet", "ライブラリにまだスターがありません"),
+        // 导出按钮与回执两键（回执带 {0}：路径/异常消息是数据 ⇒ 走实参，✅P-178 口径）。
+        new Entry("digest.export", "导出 markdown", "Export markdown", "markdown を書き出す"),
+        new Entry("digest.exported", "已导出到 {0}", "Exported to {0}", "{0} に書き出しました"),
+        new Entry("digest.exportFailed", "导出失败：{0}", "Export failed: {0}", "書き出しに失敗しました：{0}"),
+        // 页脚出处句：周报落进文件后没有应用在旁边，谁生成的写在纸上。
+        new Entry("digest.footer", "由 StarMark 本地生成", "Generated locally by StarMark", "StarMark がローカルで生成"),
         new Entry("card.menu.sendTo", "发送到桌面 · 快捷启动", "Send to desktop · Quick launch", "デスクトップへ送る · クイック起動"),
         new Entry("card.menu.focus", "开始专注这一项", "Focus on this item", "この項目に集中する"),
         new Entry("card.tip.pinned", "已置顶", "Pinned", "ピン留め済み"),

@@ -50,6 +50,10 @@ public static class CommandPaletteCommands
         // 组件面板那一族的开关动作：键面「显示/隐藏全部组件」自明——menuShowAll/menuHideAll 那两颗
         // 长在菜单语境里（「全部显示」在面板孤行上丢了「显示什么」），⛔ 借它们的脸。
         new("widget.menuToggleAll", "\uE7B7"),  // 与顶栏组件菜单那颗同一动作（E7B7=Show·眼）
+        // ── 每周 digest（片378·P-332·谱⑲）：本地生成周报（本周动态＋新增＋重温推荐）导出 markdown ──
+        // 周报是私人动作（读者＝作者自己），入口住命令面板即可（「每周看一眼库里发生了什么」
+        // 不是某个页面的职务——它横跨活动/星列表/遗忘序三张脸）。
+        new("digest.weekly", "\uE9D9"),         // 命令面板行名＝窗标题＝保存框类型标签，同一颗键（E9D9=CalendarAgenda）
     };
 
     /// <summary>

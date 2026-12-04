@@ -47,8 +47,8 @@ public sealed class StarListExporter
         sb.Append("# GitHub Stars (").Append(live.Count).Append(')').AppendLine();
         foreach (var star in live)
         {
-            sb.Append("- [").Append(EscapeLinkText(star.Title)).Append("](").Append(star.Uri).Append(')');
-            var description = SanitizeDescription(star.Subtitle);
+            sb.Append("- [").Append(MarkdownText.EscapeLinkText(star.Title)).Append("](").Append(star.Uri).Append(')');
+            var description = MarkdownText.SanitizeDescription(star.Subtitle);
             if (description.Length > 0)
                 sb.Append(" — ").Append(description);
             sb.AppendLine();
@@ -88,11 +88,11 @@ public sealed class StarListExporter
           .Append("<ul>").AppendLine();
         foreach (var star in live)
         {
-            sb.Append("<li><a href=\"").Append(EscapeHtml(star.Uri)).Append("\">")
-              .Append(EscapeHtml(star.Title)).Append("</a>");
-            var description = SanitizeDescription(star.Subtitle);
+            sb.Append("<li><a href=\"").Append(MarkdownText.EscapeHtml(star.Uri)).Append("\">")
+              .Append(MarkdownText.EscapeHtml(star.Title)).Append("</a>");
+            var description = MarkdownText.SanitizeDescription(star.Subtitle);
             if (description.Length > 0)
-                sb.Append(" <span class=\"desc\">— ").Append(EscapeHtml(description)).Append("</span>");
+                sb.Append(" <span class=\"desc\">— ").Append(MarkdownText.EscapeHtml(description)).Append("</span>");
             sb.Append("</li>").AppendLine();
         }
         sb.Append("</ul>").AppendLine()
@@ -117,18 +117,4 @@ public sealed class StarListExporter
         }, ct);
         return stars.Where(s => !s.Stale).ToList();
     }
-
-    /// <summary>HTML 文本转义：description/title 里的 <c>&lt;script&gt;</c> 不转义＝注入与渲染破坏（清单是发出去给人打开的文件）；<c>&amp;</c> 必须第一个换（先换别的会把它造出来）。</summary>
-    private static string EscapeHtml(string text)
-        => text.Replace("&", "&amp;").Replace("<", "&lt;")
-               .Replace(">", "&gt;").Replace("\"", "&quot;");
-
-    /// <summary>链接文本转义：title 里的 <c>[</c>/<c>]</c> 会截断 markdown 链接文本（<c>]</c> 是文本段的结束符）——前置反斜杠挡掉。</summary>
-    private static string EscapeLinkText(string text)
-        => text.Replace("[", "\\[").Replace("]", "\\]");
-
-    /// <summary>描述清洗：换行折成空格（列表项里的换行会把一条 star 劈成两条列表项）＋方括号转义（描述里链接形文本不该变成真链接）。</summary>
-    private static string SanitizeDescription(string subtitle)
-        => subtitle.Trim().Replace("\r", " ").Replace("\n", " ")
-            .Replace("[", "\\[").Replace("]", "\\]");
 }

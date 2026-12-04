@@ -33,7 +33,8 @@ public sealed class CommandPaletteGateTests
     /// 片346·P-318 第二刀起入列：gist.palette（顶层 gist 收藏——入口住命令面板，面在 GistBookmarkActions）；
     /// 片351·P-312 第三刀起入列：nav.research（研究队列页——与侧栏同一颗键与图标）；
     /// 片366·P-310 第三刀起入列：tray.boards/tray.boardsNew（画板续上/新开——托盘两入口的同一对面孔）＋
-    /// widget.menuToggleAll（组件面板开关——键面自明，menuShowAll 那两颗在面板孤行上丢了语境）。</summary>
+    /// widget.menuToggleAll（组件面板开关——键面自明，menuShowAll 那两颗在面板孤行上丢了语境）；
+    /// 片378·P-332 谱⑲起入列：digest.weekly（每周 digest——本地生成周报导出 markdown，面在 WeeklyDigestActions）。</summary>
     private static readonly string[] CommandKeys =
     [
         "nav.tree", "nav.tags", "nav.activity", "nav.research", "nav.hidden", "nav.snapshot",
@@ -41,6 +42,7 @@ public sealed class CommandPaletteGateTests
         "tray.settings", "top.sync", "top.themeLabel",
         "gist.palette",
         "tray.boards", "tray.boardsNew", "widget.menuToggleAll",
+        "digest.weekly",
     ];
 
     /// <summary>面板自身那三颗键（占位/空结果/提示行）。</summary>
@@ -105,7 +107,7 @@ public sealed class CommandPaletteGateTests
         Assert.Contains("OpenSettingsPage();", body);
         Assert.Contains("_ = DoSyncAsync();", body);
         Assert.Contains("CycleTheme();", body);
-        // 十二颗命令逐颗有 case：少一颗＝那颗命令点下去没反应（静默失败）
+        // 十七颗命令逐颗有 case：少一颗＝那颗命令点下去没反应（静默失败）
         foreach (var key in CommandKeys)
             Assert.Contains("case \"" + key + "\":", body);
         // 执行器里没有 default 兜底动作：认不出的键就该什么都不做（注册表唯一出处保证不会发生）

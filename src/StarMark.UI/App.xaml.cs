@@ -150,6 +150,9 @@ public partial class App : Application
         // ㉝交换档导出引擎（P-323·片361）：读 IItemRepository 产可交换 JSON，设置页备份卡「导出交换档」那条路。
         services.AddSingleton<StarMark.Core.Exchange.StarExchangeService>();
         services.AddSingleton<StarMark.Core.Exchange.StarListExporter>();
+        // ⑲每周 digest 引擎（P-332·片378·谱⑲）：读 IItemRepository 产周报 markdown，
+        // 命令面板「每周 digest」那条路（预览与导出同一扇窗）。
+        services.AddSingleton<StarMark.Core.Exchange.WeeklyDigestExporter>();
         // AI 通道网关（批次 A）。单例：它持有两个 HttpClient，按窗口创建会攒出连接池；
         // 批次 B 的批量整理也从这里取同一个实例，配置与"能不能用"的判定只此一份。
         services.AddSingleton<StarMark.Integrations.Ai.AiGateway>();

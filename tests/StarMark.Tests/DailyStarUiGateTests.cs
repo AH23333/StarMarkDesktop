@@ -184,10 +184,17 @@ public sealed class DailyStarUiGateTests
                  {
                      "widget.kind.dailyStar",       // WidgetDescriptor 描述符行
                      "widget.dailystar.empty",      // VM 空态
-                     "widget.dailystar.neverOpened", // 卡 VM 证据行·从未打开档
-                     "widget.dailystar.lastOpenedAt", // 卡 VM 证据行·上次打开档
                  })
             Assert.Equal(1, Count(corpus, "\"" + key + "\""));
+        // 证据行两颗（片378·P-332 谱⑲起恰两次）：卡 VM 那一处＋每周 digest 重温推荐那一处——
+        // 「上次打开 {相对}／从未打开过」是关于 star 的通用事实句（同一事实同一句话，⛔ 另立 digest 版措辞），
+        // 两处消费一颗键，改一处两处齐换正是收成一颗的用处
+        foreach (var key in new[]
+                 {
+                     "widget.dailystar.lastOpenedAt", // 证据行·上次打开档（卡 VM＋digest 重温推荐）
+                     "widget.dailystar.neverOpened",  // 证据行·从未打开档（卡 VM＋digest 重温推荐）
+                 })
+            Assert.Equal(2, Count(corpus, "\"" + key + "\""));
     }
 
     [Fact]

@@ -126,6 +126,9 @@ public sealed partial class MainWindow
             case "tray.boardsNew": _ = OpenBoardsWindowAsync(resumeLast: false); break;
             // 组件面板开关（片366）：与顶栏组件菜单那颗同一动作同一键——面板行名自明（「显示/隐藏全部组件」）。
             case "widget.menuToggleAll": _ = _widgetManager.ToggleAllAsync(); break;
+            // 每周 digest（片378·P-332·谱⑲）：交回 Helper 那条唯一路（预览＋导出同一扇窗）——
+            // 命令面板行名与窗标题同一颗键（digest.weekly），入口一颗面一颗。
+            case "digest.weekly": _ = WeeklyDigestActions.ShowAsync(RootGrid.XamlRoot); break;
         }
     }
 

@@ -1,0 +1,26 @@
+#nullable enable
+namespace StarMark.Core.Exchange;
+
+/// <summary>
+/// markdown／HTML 导出族的公共格式规则（片378·P-332 谱⑲收成一处）：链接文本转义、描述清洗、
+/// HTML 特殊字符转义。从前这三颗住 <see cref="StarListExporter"/> 的 private 面，每周 digest
+/// （<see cref="WeeklyDigestExporter"/>）要转义同一批符号——格式规则是「markdown 这门格式」的规矩，
+/// 不是哪个导出器的私事：两处各写一份就会改一份漏一份（同一个 <c>]</c> 两套转义法）。
+/// <para>行为与原三颗逐字相同（片362/片363 的转义语义原样搬进来），StarListExporter 的测试罩着这次搬家。</para>
+/// </summary>
+public static class MarkdownText
+{
+    /// <summary>HTML 文本转义：description/title 里的 <c>&lt;script&gt;</c> 不转义＝注入与渲染破坏（清单是发出去给人打开的文件）；<c>&amp;</c> 必须第一个换（先换别的会把它造出来）。</summary>
+    public static string EscapeHtml(string text)
+        => text.Replace("&", "&amp;").Replace("<", "&lt;")
+               .Replace(">", "&gt;").Replace("\"", "&quot;");
+
+    /// <summary>链接文本转义：title 里的 <c>[</c>/<c>]</c> 会截断 markdown 链接文本（<c>]</c> 是文本段的结束符）——前置反斜杠挡掉。</summary>
+    public static string EscapeLinkText(string text)
+        => text.Replace("[", "\\[").Replace("]", "\\]");
+
+    /// <summary>描述清洗：换行折成空格（列表项里的换行会把一条 star 劈成两条列表项）＋方括号转义（描述里链接形文本不该变成真链接）。</summary>
+    public static string SanitizeDescription(string subtitle)
+        => subtitle.Trim().Replace("\r", " ").Replace("\n", " ")
+            .Replace("[", "\\[").Replace("]", "\\]");
+}

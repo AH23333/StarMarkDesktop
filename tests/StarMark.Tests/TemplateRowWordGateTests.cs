@@ -96,16 +96,24 @@ public sealed class TemplateRowWordGateTests : IDisposable
     /// <summary>
     /// <b>13 档事件名一颗键一个主人</b>：那张 switch 只认身份（<c>ActivityKind</c>）交出键，
     /// 全仓⛔ 第二处写死"新增书签"那一类中文（表里那 13 行是唯一出处）。
+    /// <para>片378·P-332 谱⑲起那张 switch 的家从行模型搬进 <c>ActivityKindText</c>（Abstractions）——
+    /// 每周 digest（Core 生成器）与活动页念同一批事件名，两处各写一份 switch 就是「同一颗事件两个名字」；
+    /// 搬家后行模型只是取件（<c>ActivityKindText.MessageOf</c>），13 臂计数跟着指新家，
+    /// 「一颗键一个主人」那半边（语料恰一次）不动——键的 asker 仍只此一位。</para>
     /// </summary>
     [Fact]
     public void EveryActivityKindHasOneKeyAndNoSecondVoice()
     {
         var act = CodeOf(ActVm);
+        var map = Code(ReadRepoFile("src/StarMark.Abstractions/I18n/ActivityKindText.cs"));
         // 13 档点名＋那颗 `_ =>` 兜底＝13 处；两处计数<b>相等</b>才算"每一档都交键"（⛔ 一处交字面量、一处交键）。
-        // （片353·P-309 第三刀：12→13，RepoRenamed 进列。）
-        Assert.Equal(13, Count(act, "=> LocMessage.Of(\"activity.kind."));
-        Assert.Equal(13, Count(act, "LocMessage.Of(\"activity.kind."));
+        // （片353·P-309 第三刀：12→13，RepoRenamed 进列；片378·P-332：switch 搬家，计数指新家。）
+        Assert.Equal(13, Count(map, "=> LocMessage.Of(\"activity.kind."));
+        Assert.Equal(13, Count(map, "LocMessage.Of(\"activity.kind."));
         Assert.Equal(13, KindKeys.Length);
+        // 行模型只取件不复制映射（复制回来＝同一颗事件两个名字的漂移口子）
+        Assert.Equal(1, Count(act, "ActivityKindText.MessageOf(k)"));
+        Assert.Equal(0, Count(act, "=> LocMessage.Of(\"activity.kind."));
         foreach (var key in KindKeys)
             Assert.Equal(1, Count(AskedCorpus(), @"""" + key + @""""));
         // 汉字⛔ 再出现在行模型这一侧（"收藏 Star"从前就住在这里）
