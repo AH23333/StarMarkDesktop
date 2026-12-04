@@ -2170,6 +2170,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：NEW ReadmeSnapshot.cs/NEW ReadmeArchive.cs/IItemRepository.cs/NEW ItemRepository.ReadmeSnapshots.cs/MigrationRunner.cs/Schema.sql/GitHubClient.cs/NEW ReadmeArchiver.cs/ItemCardViewModel.cs/ItemCard.xaml/ItemCard.xaml.cs/NEW ReadmeSnapshotActions.cs/MainWindow.Status.cs/UiStrings.cs/App.xaml.cs＋NEW ReadmeSnapshotTests.cs（17 例真库）/NEW ReadmeSnapshotUiGateTests.cs（13 例门）＋LifecycleGateTests.cs/StaleBookmarkGateTests.cs/VersionNoteUiGateTests.cs/ReleaseNoteTests.cs（CurrentVersion 四钉 18→19）＋docs/待决策事项.md（P-335 块新立〔第一刀立账・进行中〕＋谱丑㉖ 第一刀落标）＋报告 §七百六十九＋本节。
 - 下一刀候选：P-335 第二刀＝备份基建联动（BackupContainer 带 readme-archive 前缀——㉖ 谱行「与备份基建联动」的兑现）；顺位㉗摘抄关联（剪贴板/画板基建联动）→㉜AI 摘要；真机余项（片380：流式 wrap 像素证据＋视觉终判＋chip 检测换法）随用户腾屏。
 
+## 二百六十五、片382：片380 真机余项补验全清（零代码改动・纯验证收尾）——chips 检测换法＋流式 wrap 像素证据＋双帧视觉终判＋P-333 五改像素终判
+- 接线：零代码改动；App 起后 UIA 手法＝NavTagsItem SelectionItemPattern.Select 进标签页・NavTreeItem 回主页；chips 检测换法＝枚举 ControlType.Text 取「#」前缀字面（FormattedName 模板）＋TreeWalker ControlViewWalker 上溯父 Button 拿矩形——旧法按按钮 UIA Name「#」前缀 0 颗（WinUI Button 不从 StackPanel 内容推导 Name）；离屏 chip（ScrollViewer 视口外）BoundingRectangle＝Infinity——统计须剔除（874 颗中 573 颗离屏）。
+- 测试须知：真机验证脚本全 ASCII 无 CJK 字面量（PS 5.1）；UIA 布局数据不受窗口遮挡影响（像素截图受——腾屏拍像素、不腾屏先拿 UIA）；vstrip 像素带扫描在工具栏底色不均时噪声大（firstBrightY 不可靠）——对齐证据用 UIA 矩形全等＋截图视觉终判，像素带只留原始档备查。
+- 验证：①wrap 像素证据：视口 301 颗 21 行・每行 11~17 颗不等・chip 宽 46~204px・92 种宽・行内间距全等 6.0px（Spacing=6）・行距全等 30px——四列等宽格「恒 4 颗/1 种宽」双证伪；②chips 换法 874/874 全数拿到；③标签云视觉终判「明显的流式布局・宽度自适应内容・行高一致・行间距均匀」过；④P-333 五改像素终判：修正后二进制真机复量五颗 Y=178 H=40 全等落同一轴＋toolbar 视觉终判「高度一致・边缘大致对齐・观感协调」过。
+- 档：docs/待决策事项.md（P-333 续案补验注＋P-334 状态行补验注＋真机余项补验行）＋报告 §七百七十＋本节；证据 bin/WI37C/tag380-*2* 族（chips2/wrap2-stats/tags2/toolbar2-crop/uia2/两帧 vision json）。
+- 下一刀候选：P-335 第二刀＝备份基建联动；顺位㉗摘抄关联→㉜AI 摘要。
+
 
 
 
