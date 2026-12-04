@@ -60,6 +60,17 @@ public interface IItemRepository
     /// </summary>
     Task<bool> RemoveTagAsync(long itemId, string tagName, CancellationToken ct);
 
+    /// <summary>
+    /// 批量清理「只有一个条目」的标签（片380·标签页「清理单条目标签」那颗按钮的唯一写入出口）。
+    /// 靶子口径与 <see cref="GetAllTagsAsync"/> 的显示计数完全同尺——非隐藏条目计数为 1 的那批
+    /// （用户在标签云里看到「1」的每一颗）。命中即摘掉该标签的<b>全部</b> <c>item_tags</c> 关联
+    /// （含隐藏条目上的残留——只摘可见半边会让隐藏关联把标签以「计数 0」的幽灵形态留在云里）；
+    /// 只删关联、不删 <c>tags</c> 行，与 <see cref="RemoveTagAsync"/> 同口径（孤儿由 INNER JOIN 挡掉）。
+    /// 一次事务里完成摘关联、受影响条目重建 <c>search_text</c>、清 <c>auto_tagged</c>，返回摘掉的标签名
+    /// （没有靶子时返回空表、不广播）。
+    /// </summary>
+    Task<IReadOnlyList<string>> PruneSingleItemTagsAsync(CancellationToken ct);
+
     /// <summary>笔记。</summary>
     Task<string?> GetNoteAsync(long itemId, CancellationToken ct);
 

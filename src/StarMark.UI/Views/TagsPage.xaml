@@ -55,14 +55,21 @@
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel>
+                <!-- 清理单条目标签（片380）：只在有靶子时出现（与筛选条「无筛选即折叠」同款纪律）。
+                     破坏性动作，入口只是「问一句」——真正的删除在确认弹窗之后（见 PruneSingleItemTags_Click）。 -->
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,0,0,10"
+                            Visibility="{x:Bind ViewModel.HasSingleItemTags, Mode=OneWay, Converter={StaticResource BoolToVis}}">
+                    <Button Style="{StaticResource SecondaryButton}" Padding="10,4"
+                            i18n:LocText.Key="tags.prune.button" Click="PruneSingleItemTags_Click"/>
+                </StackPanel>
+
                 <!-- 标签云：常显，可连续多选（对齐扩展侧栏 tag 列表）。
-                     选中标签后不隐藏；顶部筛选条同步显示已选。 -->
+                     选中标签后不隐藏；顶部筛选条同步显示已选。
+                     流式换行（片380）：每颗 chip 按内容自适应宽、排满一行自动换行——取代原先
+                     钉死四列的等宽格尺（短标签也占四分之一行宽，几百颗标签把页面拖成巨长）。 -->
                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Tags, Mode=OneWay}">
                     <ItemsRepeater.Layout>
-                        <UniformGridLayout Orientation="Horizontal"
-                                           MaximumRowsOrColumns="4"
-                                           MinColumnSpacing="6" MinRowSpacing="6"
-                                           ItemsStretch="None"/>
+                        <controls:TagCloudWrapLayout Spacing="6"/>
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="viewModels:TagItemViewModel">

@@ -2791,6 +2791,15 @@ public static class UiStrings
         new Entry("filter.tagClear", "清除", "Clear", "解除"),
         new Entry("filter.tagClearAll", "清除全部标签筛选", "Clear all tag filters", "すべてのタグフィルターを解除"),
 
+        // ===== 标签页「清理单条目标签」（片380）=====
+        new Entry("tags.prune.button", "清理单条目标签…", "Clean up single-item tags…", "1件だけのタグを整理…"),
+        new Entry("tags.prune.confirmTitle", "清理单条目标签", "Clean up single-item tags", "1件だけのタグを整理"),
+        new Entry("tags.prune.confirmBody",
+            "将把 {0} 个只有一个条目的标签从各自条目上摘掉（条目本身保留）。此操作不可撤销，确定继续吗？",
+            "This will detach {0} tag(s) that sit on only one item (the items themselves stay). This cannot be undone — continue?",
+            "{0} 個のタグ（1つの項目にしか付いていないもの）を各項目から外します（項目自体は残ります）。この操作は取り消せません。続けますか？"),
+        new Entry("tags.prune.primary", "清理", "Clean up", "整理"),
+
 
         // ===== 「健康与诊断」那一栏的正文（批次 WI-2e）=====
         new Entry("settings.health.eyeRestTitle", "护眼 · 休息提醒", "Eye comfort · break reminders", "目の保護 · 休息の知らせ"),

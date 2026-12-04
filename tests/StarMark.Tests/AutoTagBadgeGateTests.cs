@@ -129,14 +129,18 @@ public sealed class AutoTagBadgeGateTests
         var core = MethodBody(tags,
             "private async Task<TagItemsOutcome> TagItemsCoreAsync(IReadOnlyList<ItemTagAssignment> assignments, CancellationToken ct, bool logActivity, bool markAutoTagged)");
         Assert.Contains("markAutoTagged ? 1 : 0", core);
-        // 手动路径各清各的位（同一事务）：编辑器保存、chip 加、chip 摘——三处同一句
-        Assert.Equal(3, Count(tags, "UPDATE items SET auto_tagged = 0 WHERE id = @id;"));
+        // 手动路径各清各的位（同一事务）：编辑器保存、chip 加、chip 摘、批量清理单条目标签——四处同一句
+        // 片380 起＝4：「清理单条目标签」（PruneSingleItemTagsAsync）也是手动路径——
+        // 命中条目的标签被用户摘掉，来源位随之清 0，「自动」徽标不再冒充用户口径。
+        Assert.Equal(4, Count(tags, "UPDATE items SET auto_tagged = 0 WHERE id = @id;"));
         Assert.Contains("auto_tagged = 0", MethodBody(tags,
             "public async Task<TagEditResult> SetItemTagsAsync(long itemId, IReadOnlyList<string> desired, CancellationToken ct = default)"));
         Assert.Contains("auto_tagged = 0", MethodBody(tags,
             "public async Task<bool> AddTagAsync(long itemId, string tagName, CancellationToken ct)"));
         Assert.Contains("auto_tagged = 0", MethodBody(tags,
             "public async Task<bool> RemoveTagAsync(long itemId, string tagName, CancellationToken ct)"));
+        Assert.Contains("auto_tagged = 0", MethodBody(tags,
+            "public async Task<IReadOnlyList<string>> PruneSingleItemTagsAsync(CancellationToken ct)"));
         // 批量摘：整批分块一句话（口径同核心的置位）
         var untag = MethodBody(tags,
             "public async Task<int> UntagItemsAsync(IReadOnlyList<ItemTagAssignment> removals, CancellationToken ct)");

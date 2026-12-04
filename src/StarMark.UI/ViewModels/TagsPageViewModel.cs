@@ -1,5 +1,7 @@
 #nullable enable
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using StarMark.Abstractions;
@@ -16,6 +18,15 @@ public partial class TagsPageViewModel : ObservableObject
 
     [ObservableProperty] private bool _isLoading = true;
     [ObservableProperty] private LocMessage? _emptyHint;
+
+    /// <summary>只有一个条目的标签颗数（片380）：计数与 <c>GetAllTagsAsync</c> 的显示计数同尺，
+    /// 「清理单条目标签」那颗按钮的可见性与确认弹窗的实参都从这一颗来。</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasSingleItemTags))]
+    private int _singleItemTagCount;
+
+    /// <summary>有没有可清理的单条目标签：按钮只在有靶子时出现（与筛选条「无筛选即折叠」同款纪律）。</summary>
+    public bool HasSingleItemTags => SingleItemTagCount > 0;
 
     public ObservableCollection<TagItemViewModel> Tags { get; } = new();
 
@@ -61,6 +72,7 @@ public partial class TagsPageViewModel : ObservableObject
             var tagList = await _repository.GetAllTagsAsync(CancellationToken.None);
             foreach (var (name, count) in tagList)
                 Tags.Add(new TagItemViewModel(name, count));
+            SingleItemTagCount = Tags.Count(t => t.Count == 1);
             EmptyHint = Tags.Count == 0 ? LocMessage.Of("page.tags.empty") : null;
             // 载入后按当前全局筛选标记选中态（例如他页已选标签，回到标签页应高亮）。
             RefreshSelection();
@@ -103,6 +115,17 @@ public partial class TagsPageViewModel : ObservableObject
         foreach (var tag in Tags)
             tag.IsSelected = tag.Name == tagName;
         return Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// 清理「只有一个条目」的标签（片380）：委托仓储一次事务摘掉全部命中关联，摘到东西才重载云
+    /// （云重载顺带重算 <see cref="SingleItemTagCount"/>——按钮随之消失）。返回摘掉的标签名供调用方汇报。
+    /// </summary>
+    public async Task<IReadOnlyList<string>> PruneSingleItemTagsAsync(CancellationToken ct)
+    {
+        var pruned = await _repository.PruneSingleItemTagsAsync(ct);
+        if (pruned.Count > 0) await LoadAsync();
+        return pruned;
     }
 }
 

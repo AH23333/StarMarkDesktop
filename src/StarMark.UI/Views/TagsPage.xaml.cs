@@ -1,9 +1,11 @@
 #nullable enable
+using System.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using StarMark.Abstractions.I18n;
 using StarMark.UI.Helpers;
 using StarMark.UI.ViewModels;
 
@@ -78,6 +80,23 @@ public sealed partial class TagsPage : Page
     private void ClearFilters_Click(object sender, RoutedEventArgs e)
     {
         DispatcherQueue.GetForCurrentThread()?.TryEnqueue(() => _ = ViewModel.ClearFiltersCommand.ExecuteAsync(null));
+    }
+
+    /// <summary>「清理单条目标签」入口（片380）：先过确认弹窗，确认了才动库——破坏性动作
+    /// （命中的标签从各自条目上摘掉、不可撤销），入口本身只负责「问」；去重键防连点开两颗确认窗。
+    /// 摘完云由 <c>PruneSingleItemTagsAsync</c> 内部重载（清理按钮随靶子清零自行消失）。</summary>
+    private async void PruneSingleItemTags_Click(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel.SingleItemTagCount == 0) return;
+        var confirmed = await CenteredDialog.ConfirmAsync(
+            LocMessage.Of("tags.prune.confirmTitle"),
+            LocMessage.Of("tags.prune.confirmBody", ViewModel.SingleItemTagCount),
+            LocMessage.Of("tags.prune.primary"),
+            LocMessage.Of("dialog.cancel"),
+            App.MainWindow,
+            "tags.prune.confirm");
+        if (!confirmed) return;
+        await ViewModel.PruneSingleItemTagsAsync(CancellationToken.None);
     }
 
     private void Card_OpenRequested(object sender, long itemId)

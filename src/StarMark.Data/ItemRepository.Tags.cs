@@ -598,6 +598,72 @@ public sealed partial class ItemRepository
     }
 
     /// <summary>
+    /// 批量清理「只有一个条目」的标签（片380）。语义与口径详见接口注释
+    /// （<see cref="StarMark.Abstractions.IItemRepository.PruneSingleItemTagsAsync"/>）。
+    /// </summary>
+    public async Task<IReadOnlyList<string>> PruneSingleItemTagsAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var tx = conn.BeginImmediate();
+
+        // ① 选靶：非隐藏计数 == 1——与 GetAllTagsAsync 显示的计数同一把尺（云里看到「1」的才算），
+        //    连「条目全被隐藏但关联还在」的 0 计数幽灵都不碰：那些等用户自己显隐处理，不混进这一刀。
+        var tagIds = new List<long>();
+        var names = new List<string>();
+        using (var select = conn.CreateCommand())
+        {
+            select.CommandText = @"
+                SELECT t.id, t.name
+                FROM tags t
+                JOIN item_tags it ON it.tag_id = t.id
+                LEFT JOIN items i ON i.id = it.item_id AND i.hidden = 0
+                GROUP BY t.id
+                HAVING COUNT(i.id) = 1
+                ORDER BY t.name;";
+            await using var reader = await select.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+            {
+                tagIds.Add(reader.GetInt64(0));
+                names.Add(reader.GetString(1));
+            }
+        }
+        if (tagIds.Count == 0) return Array.Empty<string>();   // 没靶子：不发写语句、不广播（幂等口径同 P-40）
+
+        // ② 受影响条目（含隐藏条目上的关联——一并摘，否则隐藏关联把标签以「计数 0」幽灵留在云里）
+        var affected = new List<long>();
+        foreach (var chunk in Chunks(tagIds))
+        {
+            using var read = conn.CreateCommand();
+            read.CommandText = $"SELECT DISTINCT it.item_id FROM item_tags it WHERE it.tag_id IN ({InParams(chunk, read, "pr")});";
+            await using var reader = await read.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct)) affected.Add(reader.GetInt64(0));
+        }
+        var itemIds = affected.Distinct().ToList();
+
+        // ③ 摘关联（tags 行保留——全库从不删 tags 行，孤儿由 GetAllTagsAsync 的 INNER JOIN 挡掉）
+        foreach (var chunk in Chunks(tagIds))
+        {
+            using var del = conn.CreateCommand();
+            del.CommandText = $"DELETE FROM item_tags WHERE tag_id IN ({InParams(chunk, del, "pd")});";
+            await del.ExecuteNonQueryAsync(ct);
+        }
+
+        // ④ 受影响条目逐个收尾：重建 search_text（标签词随之从索引移除）＋ 清 auto_tagged（标签被用户动过）
+        foreach (var itemId in itemIds)
+        {
+            await RebuildSearchTextAsync(conn, itemId, ct);
+            using var clearFlag = conn.CreateCommand();
+            clearFlag.CommandText = "UPDATE items SET auto_tagged = 0 WHERE id = @id;";
+            clearFlag.Parameters.AddWithValue("@id", itemId);
+            await clearFlag.ExecuteNonQueryAsync(ct);
+        }
+
+        await tx.CommitAsync(ct);
+        DataChangeHub.Notify(DataChangeKind.Items);   // 标签云/各页 chips/搜索索引都靠这条刷新
+        return names;
+    }
+
+    /// <summary>
     /// 标签编辑器的唯一写入出口：读现状 → 算差集 → 一次事务里删/建/关联 → 重建索引一次 → 记一笔活动 → 通知一次。
     /// <para>
     /// <b>search_text 只在最终状态下重建一次</b>是这里比逐条调用更重要的差别：
