@@ -136,16 +136,19 @@ public sealed class ResearchPageUiGateTests
         Assert.Contains("await LoadAsync();", toggle);
     }
 
-    // ────────── 节 E：一颗键一个主人（语料里恰好问一次，表自己不算） ──────────
+    // ────────── 节 E：一颗键一个主人，共享有几处就问几处（语料里恰两次，表自己不算） ──────────
 
     [Fact]
-    public void FamilyKeys_AskedExactlyOnceInTheSourceCorpus()
+    public void FamilyKeys_AreSharedByThePageAndTheProgressWidgetInTheCorpus()
     {
-        // 语料⛔ 把表自己算进来（否则「这一行没人问」会被表里那一行自己满足＝仪器骗人，规则 #95/#102）
+        // 语料⛔ 把表自己算进来（否则「这一行没人问」会被表里那一行自己满足＝仪器骗人，规则 #95/#102）。
+        // 片351 立门时恰一次（只有研究页问）；片377·P-331 起是共享键——研究队列进度组件
+        // （ResearchProgressWidgetViewModel）复用同一句（同一句话同一语义，组件是第二主人，
+        // 同 nav.research 三处问的先例）⇒ 每颗恰两次。
         var corpus = string.Join("\n", ReadRepoUnder("src")
             .Where(f => !f.RelativePath.EndsWith("UiStrings.cs", StringComparison.Ordinal))
             .Select(f => f.Text));
         foreach (var key in FamilyKeys)
-            Assert.Equal(1, Count(corpus, "\"" + key + "\""));
+            Assert.Equal(2, Count(corpus, "\"" + key + "\""));
     }
 }

@@ -76,6 +76,8 @@ public sealed class WidgetContentFactory
         // 组件批次 ⑱（片376·P-330 谱⑱头牌）：今日 star 摘要——每天翻一颗被遗忘的 star。
         // 单卡摘要形（非格族列表形），与今日速览同为自定义控件；翻牌选法与日锚见 DailyStarWidgetViewModel
         factory.Register(WidgetKind.DailyStar, w => new DailyStarWidget(w));
+        // 组件批次 ⑱（续・片377·P-331）：研究队列进度——研究页那份进度的桌面摘要（纯进度卡，工作台在研究页）
+        factory.Register(WidgetKind.ResearchProgress, w => new ResearchProgressWidget(w));
         return factory;
     }
 }

@@ -2134,6 +2134,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：WidgetStorage.cs/WidgetDescriptor.cs/WidgetReclaimPolicy.cs/IItemRepository.cs/ItemRepository.Items.cs/UiStrings.cs＋NEW DailyStarWidgetViewModel.cs/NEW DailyStarWidget.xaml/NEW DailyStarWidget.xaml.cs＋WidgetContentFactory.cs＋ForgottenStarTests.cs（扩 8 例＋原 5 例并舱）/NEW DailyStarUiGateTests.cs＋WidgetFactoryGateTests.cs/WidgetReclaimPolicyTests.cs/StaleBookmarkGateTests.cs/AutoTagBadgeGateTests.cs/RepoActivityUiGateTests.cs/I18nWiringGateTests.cs/LocaleSubscriptionPairGateTests.cs＋docs/待决策事项.md（P-330 块新立＋谱辛⑱ 头牌落标）＋报告 §七百六十四＋本节。
 - 下一刀候选：谱辛⑱ 余组件（release 提醒组件〔P-313 已落〕/研究队列进度组件）或⑲每周 digest；丑组余㉖离线快照/㉗摘抄关联/㉜AI 摘要。
 
+## 二百六十、片377：P-331 谱⑱「研究队列进度」组件一刀全链：判据＝纯进度摘要卡非格族（研究页是工作台〔入队/勾选/行链接〕，组件只报进度——进度行＋进度条＋去研究页按钮＋空态；自定义控件・Glance/DailyStar 同判据）＋零新读腿（读面＝研究页那条引擎腿 GetResearchTodosAsync〔含已完成——P-312 读面拍板原话「队列进度要数『研究过了』的」〕・总颗数＝清单长・已研究颗数＝LocalItemState.IsDone 现算・⛔ 显示「下一颗待研究」——数据模型无 due 无「下一个」语义〔P-312 终裁 due 不默认〕不发明排序语义）＋零 per-instance 状态（无日锚无草稿・widgets.json 零新字段零迁移・回收表点名 Reclaimable）＋进度行/空态复用 page.research.*（同一句话同一语义不另立——研究页念的就是这一句・组件是第二主人〔同 nav.research 三处问的共享键先例〕・i18n 只 2 新键）＋去研究页＝唤主窗并路由（Present(false) 先把主窗带回眼前〔组件窗在主窗之外〕＋NavigateTo("research") 走侧栏同一条路由——组件不自己渲染工作台）＋数据变更跟刷（DataChangeReloader——入队〔star 卡右键〕与勾选完成都走 UpsertLocalItemAsync 广播）＋换语言＝整卡重贴（显示串现算读出口・Locale.Changed 订阅 PasteCard 重贴〔不重建组件〕）
+- 接线：组件装配五处同步照旧（WidgetKind 枚举＋WidgetDescriptor＋WidgetReclaimPolicy 点名＋WidgetContentFactory.Register＋UiStrings widget.kind.*——门＝WidgetFactoryGate 冻结表＋WidgetReclaimPolicy 名单）；本片零新渲染 SELECT——列面货币门家族三门（StaleBookmark/AutoTagBadge/RepoActivityUi）不触发；共享键抬门先例——复用既有键时恰一次门要抬「恰 N 次」并把方法名跟语义走（page.research.* 1→2・改名 FamilyKeys_AreSharedByThePageAndTheProgressWidgetInTheCorpus）；TRX 差集核账取 UnitTest 的 name 属性（testName 属性取不到名）。
+- 测试须知：全量 1 红与改动面零交集时先单独复跑该类验飘（PinStoreTests.MutateLoadsChangesAndSavesInOneTrip 单独 9/9 绿＝文件 IO 飘・复跑全量即平）；改名测试方法前先查 src 内 TestPointer 引用（TestPointerGate 只扫 src）；共享键复用前必读两门——恰一次门（要抬）与空态族门（Contains 不拦・但 watched 行数与 RowSlots 断言要过一遍）；⛔ PS 5.1 Add-Content 写 CJK（本批报告一节实测未坏但规程照旧——一律 edit 工具）。
+- 验证：build 首过 0 警告 0 错误；定向首轮 222/222 绿（p377-t1.trx）；全量首轮 8049 中 1 红（PinStore 飘）・p377-full.trx→复跑 8049/8049 绿（新基线＝8042＋7）・p377-full2.trx；TRX name 差集：＋8−1 净＋7 零丢片。
+- 档：WidgetStorage.cs/WidgetDescriptor.cs/WidgetReclaimPolicy.cs/UiStrings.cs＋NEW ResearchProgressWidgetViewModel.cs/NEW ResearchProgressWidget.xaml/NEW ResearchProgressWidget.xaml.cs＋WidgetContentFactory.cs＋NEW ResearchProgressUiGateTests.cs＋WidgetFactoryGateTests.cs/WidgetReclaimPolicyTests.cs/I18nWiringGateTests.cs/LocaleSubscriptionPairGateTests.cs/ResearchPageUiGateTests.cs＋docs/待决策事项.md（P-331 块新立＋谱辛⑱ 落标〔release 组件补标・⑱整组落定〕）＋报告 §七百六十五＋本节。
+- 下一刀候选：⑲每周 digest（本地生成周报导出 markdown）；丑组余㉖离线快照/㉗摘抄关联/㉜AI 摘要。
+
 
 
 

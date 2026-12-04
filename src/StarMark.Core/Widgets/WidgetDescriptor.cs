@@ -204,5 +204,12 @@ public sealed class WidgetRegistry
         // forgotten 序（最久未打开在前），日锚（widgets.json 的 DailyStarPick）定当天那颗。
         yield return new WidgetDescriptor(
             WidgetKind.DailyStar, "widget.kind.dailyStar", "⭐", 300, 340);
+
+        // ── 组件批次 ⑱（续）：研究队列进度（片377·P-331）──
+        // 纯进度摘要卡：研究页是工作台，组件只报进度（进度行＋进度条＋去研究页按钮＋空态）。
+        // 读腿零新增——GetResearchTodosAsync（含已完成）现成，计数 LocalItemState.IsDone 现算；
+        // 进度行/空态复用 page.research.*（同一句话同一语义，研究页那句就是这一句）。
+        yield return new WidgetDescriptor(
+            WidgetKind.ResearchProgress, "widget.kind.researchProgress", "🔬", 300, 260);
     }
 }

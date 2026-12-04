@@ -42,7 +42,7 @@ public sealed class WidgetReclaimPolicyTests
         }
     }
 
-    /// <summary>已经核实"没有独有输入"的那八类——这份名单改动了就是要动用户能看到的行为。</summary>
+    /// <summary>已经核实"没有独有输入"的那十一类——这份名单改动了就是要动用户能看到的行为。</summary>
     [Fact]
     public void TheseKindsWereAuditedAsReclaimable()
     {
@@ -55,6 +55,7 @@ public sealed class WidgetReclaimPolicyTests
             WidgetKind.Pinned, WidgetKind.Glance, WidgetKind.WorldClock, WidgetKind.SystemMonitor,
             WidgetKind.Release,   // 片350·⑰：只读清单从库现算（ReleaseSeen 事件流），窗口里没有独有输入
             WidgetKind.DailyStar, // 片376·⑱：只读单卡从库现算，日锚落 widgets.json（重建后还是同一颗）
+            WidgetKind.ResearchProgress, // 片377·⑱：只读进度从库现算，无 per-instance 状态（widgets.json 零新字段）
         }, reclaimable);
     }
 

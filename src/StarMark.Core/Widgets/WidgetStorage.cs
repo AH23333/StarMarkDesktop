@@ -29,6 +29,7 @@ public enum WidgetKind
     SystemMonitor = 16, // 系统监控：CPU/内存/网速实时读数（仅在有可见实例时采样）
     Release = 17,       // Release 提醒：观察器入账的 ReleaseSeen 事件流（⑰ 桌面组件化星流・片350・P-313 第五刀）
     DailyStar = 18,     // 今日 star 摘要：每天翻一颗被遗忘的 star（⑱ 桌面组件化 star 流・片376・P-330 头牌）
+    ResearchProgress = 19, // 研究队列进度：研究页那份进度的桌面摘要（⑱ 桌面组件化 star 流・片377・P-331）
 }
 
 /// <summary>

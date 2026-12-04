@@ -99,11 +99,13 @@ public sealed class LocaleSubscriptionPairGateTests
         // （挂 1＝Show／摘 1＝Closed，<b>多出一整档</b>）→ <b>63|27|36|18</b>。
         // ✅P-330（片376）给今日 star 摘要组件（DailyStarWidget.xaml.cs）挂了一组成对手臂
         // （挂 1＝构造／摘 1＝Unloaded，<b>多出一整档</b>）→ <b>65|28|37|19</b>。
+        // ✅P-331（片377）给研究队列进度组件（ResearchProgressWidget.xaml.cs）挂了一组成对手臂
+        // （挂 1＝构造／摘 1＝Unloaded，<b>多出一整档</b>）→ <b>67|29|38|20</b>。
         // ⚠ 这几串都是<b>现读</b>（Actual 那一份），⛔ 预测。
         // ⚠ 这颗闸门⛔ 在本族的定向过滤器里 ⇒ 只要动了订阅手臂，收口必须跑全量（上一批就是这么静默漏过一次，
         // 名册 288 第④条）。四串合成<b>一条</b>断言：红了就把"该是多少"与"现在是多少"两边整串一起报出来，
         // ⛔ 撞一次改一次（那要重编四回）。
-        Assert.Equal("65|28|37|19",
+        Assert.Equal("67|29|38|20",
             $"{pts.Count}|{pts.Count(p => p.Sign == "+")}|{pts.Count(p => p.Sign == "-")}|{pts.Select(p => p.File).Distinct().Count()}");
         Assert.All(pts, p => Assert.True(p.Sign is "+" or "-", "符号只可能是这两颗之一"));
     }

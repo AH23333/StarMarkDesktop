@@ -3485,6 +3485,11 @@ public static class UiStrings
         new Entry("widget.dailystar.neverOpened", "从未打开过", "Never opened", "一度も開いたことがありません"),
         new Entry("widget.dailystar.lastOpenedAt", "上次打开 {0}", "Last opened {0}", "最後に開いたのは {0}"),
         new Entry("widget.dailystar.open", "打开", "Open", "開く"),
+        // ===== 组件批次 ⑱（续・片377·P-331）：研究队列进度组件的名字与去研究页按钮 =====
+        // 进度行/空态 ⛔ 另立——复用 page.research.progress/page.research.empty（同一句话同一语义，
+        // 研究页念的就是这一句；组件是第二主人，同 nav.research 三处问的共享键先例）。
+        new Entry("widget.kind.researchProgress", "研究队列进度", "Research queue progress", "研究キューの進捗"),
+        new Entry("widget.researchprogress.open", "去研究页", "Open the research page", "研究ページへ"),
         new Entry("widget.pomo.taskHint", "这一轮在做什么？（可留空）", "What are you doing this round? (optional)", "今回やること（空欄可）"),
         new Entry("widget.pomo.stop", "停止", "Stop", "停止"),
         new Entry("widget.pomo.focus", "专注", "Focus", "フォーカス"),
