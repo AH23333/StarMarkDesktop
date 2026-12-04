@@ -187,7 +187,7 @@ public sealed partial class SettingsPage
                 : null;
             if (written is not null)
             {
-                // 那一行的六颗读数各是一句独立的话（外层句子留五颗可选槽，没出现的那一档交 null＝格式化时那一格自己变空）；
+                // 那一行的七颗读数各是一句独立的话（外层句子留七颗可选槽，没出现的那一档交 null＝格式化时那一格自己变空）；
                 // 字节数与路径都是<b>数据</b> ⇒ 走实参（✅P-178 口径，⛔ 抄进句子）。
                 ViewModel.BackupStatus = LocMessage.Of(
                     "settings.data.backup.exportedWith", written.Path, written.ItemCount,
@@ -209,6 +209,11 @@ public sealed partial class SettingsPage
                             StarMark.Abstractions.Clipboard.ClipAssets.DescribeBytes(written.DropFileBytes),
                             written.MissingDrops > 0 ? LocMessage.Of("settings.data.backup.exportedDropsMissing", written.MissingDrops) : null,
                             written.FailedDrops > 0 ? LocMessage.Of("settings.data.backup.exportedDropsFailed", written.FailedDrops) : null)
+                        : null,
+                    // README 快照那一族又是一颗槽（片383）：「仓库没了也翻得到」的那份原文，并进哪一族都说不清。
+                    written.Readmes > 0
+                        ? LocMessage.Of("settings.data.backup.exportedReadmes", written.Readmes,
+                            StarMark.Abstractions.Clipboard.ClipAssets.DescribeBytes(written.ReadmeBytes))
                         : null);
             }
             else
@@ -580,13 +585,24 @@ public sealed partial class SettingsPage
             var clipCount = BackupContainer.CountClipEntries(source);
             var boardCount = BackupContainer.CountBoardEntries(source);
             var dropCount = BackupContainer.CountDropEntries(source);
+            var readmeCount = BackupContainer.CountReadmeEntries(source);
             var boardsNote = boardCount > 0 ? LocMessage.Of("settings.data.backup.carriesBoards", boardCount) : null;
             var dropsNote = dropCount > 0 ? LocMessage.Of("settings.data.backup.carriesDrops", dropCount) : null;
+            var readmesNote = readmeCount > 0 ? LocMessage.Of("settings.data.backup.carriesReadmes", readmeCount) : null;
+            // 三族"还带 N 件"各起各的句、哪一族没带就不占行。三元叠到第三层就读不动了（片383 起四族），
+            // 改按"有话说的那几族"顺次叠——Stack 对 null 尾巴自动收起，没有一族时整段只剩图片那一句。
+            var families = new List<LocMessage>();
+            if (boardsNote is not null) families.Add(boardsNote);
+            if (dropsNote is not null) families.Add(dropsNote);
+            if (readmesNote is not null) families.Add(readmesNote);
+            LocMessage? familiesNote = families.Count > 0 ? families[0] : null;
+            for (var i = 1; i < families.Count; i++)
+                familiesNote = Stack(familiesNote!, families[i]);
             var attachmentsNote = Stack(
                 clipCount > 0
                     ? LocMessage.Of("settings.data.backup.carriesImages", clipCount)
                     : LocMessage.Of("settings.data.backup.noImages"),
-                boardsNote is null ? dropsNote : Stack(boardsNote, dropsNote));
+                familiesNote);
             var guideBlock = Stack(
                 LocMessage.Of("settings.data.backup.mergeLine"),
                 Stack(LocMessage.Of("settings.data.backup.replaceLine"), LocMessage.Of("settings.data.backup.snapshotLine")));

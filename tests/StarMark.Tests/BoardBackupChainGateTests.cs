@@ -69,10 +69,10 @@ public sealed class BoardBackupChainGateTests : IDisposable
         const string manifest = """{"app":"StarMark","version":4,"checksum":"deadbeef"}""";
         var package = PackagePath("carry.zip");
 
-        var (clips, clipBytes, boards, boardBytes, drops, dropBytes) = await BackupContainer.WriteAsync(
+        var (clips, clipBytes, boards, boardBytes, drops, dropBytes, readmes, readmeBytes) = await BackupContainer.WriteAsync(
             package, manifest, Array.Empty<string>(),
             new[] { BoardPolicy.SceneFileName(id1), BoardPolicy.SceneFileName(id2) },
-            Array.Empty<string>(), CancellationToken.None);
+            Array.Empty<string>(), Array.Empty<string>(), CancellationToken.None);
 
         Assert.Equal(0, clips);
         Assert.Equal(2, boards);
@@ -80,6 +80,8 @@ public sealed class BoardBackupChainGateTests : IDisposable
         Assert.True(clipBytes == 0);
         Assert.Equal(0, drops);                 // 片292：drops 那一族零条时恒零，与前两族互不串味
         Assert.Equal(0, dropBytes);
+        Assert.Equal(0, readmes);               // 片383：readme 那一族同理，零条时恒零
+        Assert.Equal(0, readmeBytes);
 
         using var zip = ZipFile.OpenRead(package);
         Assert.Equal(manifest, new StreamReader(zip.GetEntry(BackupContainer.ManifestEntryName)!.Open()).ReadToEnd());
@@ -108,7 +110,7 @@ public sealed class BoardBackupChainGateTests : IDisposable
         _mine.Add(tmp);
 
         var package = PackagePath("cleaned.zip");
-        var (_, _, boards, _, _, _) = await BackupContainer.WriteAsync(package, "{}",
+        var (_, _, boards, _, _, _, readmes, _) = await BackupContainer.WriteAsync(package, "{}",
             Array.Empty<string>(),
             new[]
             {
@@ -116,9 +118,10 @@ public sealed class BoardBackupChainGateTests : IDisposable
                 BoardPolicy.BackupFileName(id),
                 BoardPolicy.SceneFileName(id) + BoardPolicy.SceneTempSuffix,
                 "not-a-scene.txt",
-            }, Array.Empty<string>(), CancellationToken.None);
+            }, Array.Empty<string>(), Array.Empty<string>(), CancellationToken.None);
 
         Assert.Equal(1, boards);
+        Assert.Equal(0, readmes);
         using var zip = ZipFile.OpenRead(package);
         var names = zip.Entries.Select(e => e.FullName).ToList();
         Assert.Equal(2, names.Count);        // 清单 + 那块板
@@ -135,9 +138,9 @@ public sealed class BoardBackupChainGateTests : IDisposable
         PutScene(here);
         // 那颗档压根没造（正被删掉／同步工具抽走的形状）
         var package = PackagePath("partial.zip");
-        var (_, _, boards, _, _, _) = await BackupContainer.WriteAsync(package, "{}", Array.Empty<string>(),
+        var (_, _, boards, _, _, _, _, _) = await BackupContainer.WriteAsync(package, "{}", Array.Empty<string>(),
             new[] { BoardPolicy.SceneFileName(here), BoardPolicy.SceneFileName(gone) },
-            Array.Empty<string>(), CancellationToken.None);
+            Array.Empty<string>(), Array.Empty<string>(), CancellationToken.None);
 
         Assert.Equal(1, boards);
         Assert.Equal(1, BackupContainer.CountBoardEntries(package));
@@ -241,10 +244,11 @@ public sealed class BoardBackupChainGateTests : IDisposable
         PutScene(id);
         var boardsOnly = PackagePath("boards-only.zip");
         await BackupContainer.WriteAsync(boardsOnly, "{}", Array.Empty<string>(),
-            new[] { BoardPolicy.SceneFileName(id) }, Array.Empty<string>(), CancellationToken.None);
+            new[] { BoardPolicy.SceneFileName(id) }, Array.Empty<string>(), Array.Empty<string>(), CancellationToken.None);
 
         Assert.Equal(1, BackupContainer.CountBoardEntries(boardsOnly));
         Assert.Equal(0, BackupContainer.CountClipEntries(boardsOnly));
+        Assert.Equal(0, BackupContainer.CountReadmeEntries(boardsOnly));   // 片383：只带板的包对 readme 那一族报 0
         // 那块板得先从盘上没了，这一发才量得到"包里那块写回来了"（⛔ 改：本机已有＝skipped，另一格已经证过那一档）
         File.Delete(BoardPolicy.ScenePath(id));
         var (written, skipped, _, carried, opened) = await BackupContainer.ExtractBoardsAsync(boardsOnly, CancellationToken.None);
@@ -292,7 +296,8 @@ public sealed class BoardBackupChainGateTests : IDisposable
         Assert.Equal(1, SourceGate.Count(export, "AgreeExtensionWithContent"));
         // 片292 起多一族：drops 目录里有认领件时同样要把载体判成"带附件"——漏了它，第一次拖过文件的机器
         // 导出的就是"叫 .zip 的纯清单"（或反过来），与上面画板那族同一条坏法。
-        Assert.Contains("var carries = names.Count > 0 || sceneNames.Count > 0 || dropNames.Count > 0;", export, StringComparison.Ordinal);
+        // 片383 再多一族：readme 档库里有认领份时同理——第一次归档过 README 的机器导出的就是"叫 .json 的 zip"。
+        Assert.Contains("var carries = names.Count > 0 || sceneNames.Count > 0 || dropNames.Count > 0 || readmeNames.Count > 0;", export, StringComparison.Ordinal);
         Assert.DoesNotContain("carriesImages", svc, StringComparison.Ordinal);
 
         // §坑23 那句"别加新键"落到盘上：全库不许出现第二颗"带不带画板"的开关
@@ -308,8 +313,9 @@ public sealed class BoardBackupChainGateTests : IDisposable
     {
         var table = SourceGate.ReadRepoFile("src/StarMark.Abstractions/I18n/UiStrings.cs");
         // 外层句子多出来的那颗槽必须真有槽位（写了一半＝那一档的话永远念不出来）。
-        // 片292 起多一颗 {6}＝拖入文件那一族的段（与画板／图片各自一颗槽，⛔ 并成"附件 N 个"）。
-        Assert.Contains("settings.data.backup.exportedWith\", \"已导出备份到：{0}（条目 {1} 条{2}{3}{4}{5}{6}）",
+        // 片292 起多一颗 {6}＝拖入文件那一族的段；片383 起再多一颗 {7}＝README 快照那一族的段
+        //（与画板／图片／拖入文件各自一颗槽，⛔ 并成"附件 N 个"）。
+        Assert.Contains("settings.data.backup.exportedWith\", \"已导出备份到：{0}（条目 {1} 条{2}{3}{4}{5}{6}{7}）",
             table, StringComparison.Ordinal);
         foreach (var head in new[] { "restoredMerge\", \"已合并恢复 {0} 条条目。{1}{2}{3}",
                                      "restoredReplace\", \"已覆盖恢复 {0} 条条目。{1}{2}{3}" })

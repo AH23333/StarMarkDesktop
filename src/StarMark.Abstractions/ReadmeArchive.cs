@@ -37,6 +37,33 @@ public static class ReadmeArchive
     public static string Folder => FolderOverride ?? Path.Combine(Clipboard.ClipAssets.DefaultStorageRoot, FolderName);
 
     /// <summary>
+    /// 单份快照的体积上限（片383·恢复侧的防御线）。20 MB 与图片那一族同值而<b>各住各处</b>：
+    /// 拉取侧（GitHub raw）不设这道线——那半边是我们与服务器之间的对话，不是不可信输入；
+    /// 恢复侧面对的是<b>任意构造的备份包</b>，这颗线挡的是伪造包那一路（真 README 是文本，
+    /// 远在这条线下方）。超线的份按「没动」如实报数，⛔ 静默吞掉。
+    /// </summary>
+    public const long MaxFileBytes = 20L * 1024 * 1024;
+
+    /// <summary>半途件的后缀（恢复侧先写它再同卷改名，与画板那条原子性同族）。</summary>
+    public const string TempSuffix = ".tmp";
+
+    /// <summary>
+    /// 这颗名字是不是档库里我们自己的形状：ASCII 数字串＋<c>.md</c>（Ordinal，大小写敏感——
+    /// <see cref="PathFor"/> 只产这个形状）。恢复侧拿它当第一道闸：带目录的、带 <c>..</c> 的、
+    /// <c>.tmp</c> 的、扩展名大小写不对的一概不认——包里的条目名是不可信输入。
+    /// </summary>
+    public static bool IsArchiveFileName(string? name)
+    {
+        if (name is null) return false;
+        if (!name.EndsWith(Extension, StringComparison.Ordinal)) return false;
+        var digits = name.Length - Extension.Length;
+        if (digits == 0) return false;
+        for (var i = 0; i < digits; i++)
+            if (name[i] < '0' || name[i] > '9') return false;
+        return true;
+    }
+
+    /// <summary>
     /// 条目 id → 档的绝对路径：<c>{档库}\{条目 id}.md</c>。档名只含条目 id（long 的十进制——
     /// 我们自己的库写出的数字，无路径注入面，不像 clip 名来自用户可改的备份文本还要验字符集）。
     /// <para>

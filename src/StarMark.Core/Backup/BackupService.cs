@@ -117,11 +117,12 @@ public sealed class BackupService
         var (names, missing, plannedFailed) = ClipboardImageStore.PlanBackup(env.Payload.Items);
         var (dropNames, dropMissing, dropPlannedFailed) = ClipboardDropFileStore.PlanBackup(env.Payload.Items);
         var sceneNames = PlanBoardScenes();
+        var readmeNames = PlanReadmeArchives(env.Payload.Items);
         var json = SerializeEnvelope(env);
         // 载体跟着内容走这件事从此<b>一次判定</b>而不是两遍：改前那句 <c>names.Count > 0</c> 在两处各问一次，
         // 片146 加进画板这一族后，任何一处漏改都会写出一颗"叫 .json 的 zip"或"叫 .zip 的纯清单"——
         // 而这两个坏法档头那句注释已经各自定性过一次。
-        var carries = names.Count > 0 || sceneNames.Count > 0 || dropNames.Count > 0;
+        var carries = names.Count > 0 || sceneNames.Count > 0 || dropNames.Count > 0 || readmeNames.Count > 0;
         var target = AgreeExtensionWithContent(path, carries);
         if (!carries)
         {
@@ -139,17 +140,19 @@ public sealed class BackupService
                 throw;
             }
             return new BackupExport(target, env.Payload.Items.Count, 0, 0, 0, 0, missing, plannedFailed,
-                0, 0, dropMissing, dropPlannedFailed);
+                0, 0, dropMissing, dropPlannedFailed, 0, 0L);
         }
         try
         {
-            var (carried, carriedBytes, boards, boardBytes, dropCarried, dropCarriedBytes) =
-                await BackupContainer.WriteAsync(target, json, names, sceneNames, dropNames, ct);
+            var (carried, carriedBytes, boards, boardBytes, dropCarried, dropCarriedBytes, readmes, readmeBytes) =
+                await BackupContainer.WriteAsync(target, json, names, sceneNames, dropNames, readmeNames, ct);
             // 计划要带、结果没进包的那些（此刻正被别的程序独占、或刚被删掉）并进"没能带上"这一档：
             // 报出去的张数与字节都只算真在包里的，两个数说的是同一份东西。drops 那一族同一口径（片292）。
+            // README 快照那一族（片383）不设 missing/failed 那一对——与画板同口径：盘上有档就带、
+            // 带不上的那刻还在用户盘上，回执只报真进了包的数。
             return new BackupExport(target, env.Payload.Items.Count, carried, carriedBytes, boards, boardBytes, missing,
                 plannedFailed + names.Count - carried, dropCarried, dropCarriedBytes,
-                dropMissing, dropPlannedFailed + dropNames.Count - dropCarried);
+                dropMissing, dropPlannedFailed + dropNames.Count - dropCarried, readmes, readmeBytes);
         }
         catch (OperationCanceledException)
         {
@@ -210,14 +213,56 @@ public sealed class BackupService
     }
 
     /// <summary>
+    /// 档库那棵 <c>readme-archive\</c> 里有几份快照该跟这一份走（片383·P-335 ㉖ 第二刀＝README 离线快照与备份基建联动）。
+    /// <para>按<b>载荷条目</b>认领而不按行、也不按类型：档名是条目 id（<see cref="ReadmeArchive.PathFor"/>），
+    /// 「这一份备份里有这条条目、盘上又有它的快照」就是该带的全部理由——memorial 条目的档同样带
+    /// （「仓库没了也翻得到」正是 404 那一档存在的理由）。孤儿档（id 不在载荷里）不进包：
+    /// 它的主人这次不跟着走，带过去只会变成换机后的另一颗孤儿。</para>
+    /// <para>档库的<b>行</b>（star_readme_snapshots）刻意不进备份载荷：轮转查询条目驱动，没行的排最前
+    /// 全量重拉自愈，UI 与菜单全读盘不读行——行不随包走对用户完全无感（侦查定案）。</para>
+    /// <para>那棵目录整个盘不起来＝这一份不带快照并留一行痕：导出这一路⛔ 因为一棵子目录失败而整份失败。
+    /// 序按档名逐字节排（⛔ 用枚举顺序当判据——那颗数要能被别人复算）。</para>
+    /// </summary>
+    private static IReadOnlyList<string> PlanReadmeArchives(IReadOnlyList<Item> items)
+    {
+        try
+        {
+            var ids = new HashSet<long>();
+            foreach (var it in items)
+                if (it.Id > 0) ids.Add(it.Id);
+            if (ids.Count == 0) return Array.Empty<string>();
+            var folder = ReadmeArchive.Folder;
+            if (!Directory.Exists(folder)) return Array.Empty<string>();
+            var list = new List<string>();
+            foreach (var file in Directory.EnumerateFiles(folder))
+            {
+                var name = Path.GetFileName(file);
+                if (!ReadmeArchive.IsArchiveFileName(name)) continue;
+                if (long.TryParse(name[..^ReadmeArchive.Extension.Length], NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+                    && ids.Contains(id))
+                    list.Add(name);
+            }
+            list.Sort(StringComparer.Ordinal);
+            return list;
+        }
+        catch (Exception ex)
+        {
+            StarLog.Warn("备份导出：README 快照档库盘不起来（这一份就不带快照）：" + ex.GetType().Name + " " + ex.Message);
+            return Array.Empty<string>();
+        }
+    }
+
+    /// <summary>
     /// 一次带附件导出的事实：实际写到哪儿、装了多少条、带了几张图／多少字节、带了几块板／多少字节、几张没带上。
     /// <para>画板那两颗数<b>单独成对</b>而⛔ 并进图片那一对：那两族是不同的东西，一句"带了 7 个附件"
-    /// 会把"三块板四张图"说成一件用户没法核对的事。拖入文件那一对（片292）同理——它连内容都不是同一族。</para>
+    /// 会把"三块板四张图"说成一件用户没法核对的事。拖入文件那一对（片292）同理——它连内容都不是同一族。
+    /// README 快照那一对（片383）同理——档库里那份「仓库没了也翻得到」的原文。</para>
     /// </summary>
     public sealed record BackupExport(
         string Path, int ItemCount, int ClipImages, long ClipImageBytes,
         int Boards, long BoardBytes, int MissingImages, int FailedImages,
-        int DropFiles, long DropFileBytes, int MissingDrops, int FailedDrops);
+        int DropFiles, long DropFileBytes, int MissingDrops, int FailedDrops,
+        int Readmes, long ReadmeBytes);
 
     /// <summary>
     /// 写<b>不带附件</b>的备份（恢复前快照、每日自动件、以及"开关关着导出的那一份"）。
@@ -368,6 +413,15 @@ public sealed class BackupService
         {
             var p = env.Payload;
 
+            // README 快照的钥匙先拍下来（片383）：包里档名是「导出那条机器上的条目 id」，而下面的导入会把
+            // <see cref="Item.Id"/> 原地换成本机的新号（UpsertAsync 按 (source, source_id) 认身份）——
+            // 导入前不拍、导入后就读不回旧号了。重复旧号只认第一颗（手改的包才有这形状）。
+            var readmeClaim = new List<(long OldId, Item Item)>();
+            var readmeClaimedIds = new HashSet<long>();
+            foreach (var it in p.Items)
+                if (it.Id > 0 && readmeClaimedIds.Add(it.Id))
+                    readmeClaim.Add((it.Id, it));
+
             if (mode == RestoreMode.Replace)
             {
                 await _repo.ClearItemTagLinksAsync(ct);
@@ -375,6 +429,11 @@ public sealed class BackupService
             }
 
             await _repo.ImportItemsAsync(p.Items, ct);
+            // 拍下的旧号对上刚落库的新号：包里的档名靠这张表才知道该落在本机哪条条目身上
+            // （行 id 跨机不保真，档跟条目走——BackupRepository 类注那句「id 不能用作关联依据」的正件）。
+            var readmeIdRemap = new Dictionary<long, long>();
+            foreach (var claim in readmeClaim)
+                readmeIdRemap[claim.OldId] = claim.Item.Id;
             // P-9（计数诚实性）：用户状态/关联改回传**实命中数**，RestoreResult 与日志都按实命中说话——
             // 旧口径把「0 命中」也报成「已恢复 N 条」，跨归一规则版本的老备份（键漂移）静默丢笔记无人知。
             // 告警只在「实命中 < 提供数」时落日志；根因修（还原侧也 Normalize 匹配键）是 (B)，动语义须另议。
@@ -417,6 +476,12 @@ public sealed class BackupService
             var drops = attachmentSourcePath is null
                 ? (Written: 0, Skipped: 0, Failed: 0, PackageEntries: 0, RowsWithoutFiles: 0, Opened: true)
                 : await ExtractDropFilesAsync(p.Items, attachmentSourcePath, ct);
+
+            // README 快照那一族（片383）与 drops 同一拍、同一条"条目落库之后才解"的规矩：
+            // 档名要按「旧 id → 导入后的新 id」重映射落盘，而新号只有导入完才存在。
+            var readmes = attachmentSourcePath is null
+                ? (Written: 0, Skipped: 0, Failed: 0, Carried: 0, Opened: true)
+                : await BackupContainer.ExtractReadmesAsync(attachmentSourcePath, readmeIdRemap, ct);
 
             // 还原走的是批量 DELETE + INSERT（绕开 ItemRepository 各写方法的 Notify），
 
@@ -479,12 +544,22 @@ public sealed class BackupService
                     ? LocMessage.Of("settings.data.backup.dropManifestOnly", drops.RowsWithoutFiles)
                     : (LocMessage?)null;
 
+            // README 快照那一句（片383）也只按<b>这份包里到底带没带</b>来说：没带就一句不提
+            // （那是对包内容的断言，包里没那一族就没资格说）。带了就把三个数分开报——
+            // "本机已有的没动"与"写不进"必须分得开，否则用户分不清"原文都回来了"与"一份也没回来"。
+            var readmeNote = readmes.Carried > 0
+                ? LocMessage.Of("settings.data.backup.restoredReadmes",
+                    readmes.Carried, readmes.Written,
+                    readmes.Skipped > 0 ? LocMessage.Of("settings.data.backup.restoredReadmesSkipped", readmes.Skipped) : null,
+                    readmes.Failed > 0 ? LocMessage.Of("settings.data.backup.restoredReadmesFailed", readmes.Failed) : null)
+                : (LocMessage?)null;
+
             return new RestoreResult
             {
                 Success = true,
                 Message = LocMessage.Of(
                     mode == RestoreMode.Replace ? "settings.data.backup.restoredReplace" : "settings.data.backup.restoredMerge",
-                    p.Items.Count, widgetsNote, clipImageNote, boardsNote, dropNote),
+                    p.Items.Count, widgetsNote, clipImageNote, boardsNote, dropNote, readmeNote),
                 SnapshotPath = snapshotPath,
                 ItemsRestored = p.Items.Count,
                 // P-9：按实命中数汇报，0 命中不再冒充「已恢复」
@@ -501,6 +576,9 @@ public sealed class BackupService
                 DropFilesRestored = drops.Written,
                 DropFilesSkipped = drops.Skipped,
                 DropFilesFailed = drops.Failed,
+                ReadmesRestored = readmes.Written,
+                ReadmesSkipped = readmes.Skipped,
+                ReadmesFailed = readmes.Failed,
             };
         }
         catch (OperationCanceledException)

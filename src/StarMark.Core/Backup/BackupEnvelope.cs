@@ -134,6 +134,15 @@ public sealed class RestoreResult
 
     /// <summary>写不进的件数（磁盘、权限）。与"跳过"必须分开报。</summary>
     public int DropFilesFailed { get; init; }
+
+    /// <summary>从包里解回快照档库的 README 快照份数（片383；三颗数分开报与图片那一族同一口径）。</summary>
+    public int ReadmesRestored { get; init; }
+
+    /// <summary>没动的份数：本机已有同名的份（⛔ 覆盖）与「那份不属于这份备份的任何条目」（不在重映射里）都算在这里。</summary>
+    public int ReadmesSkipped { get; init; }
+
+    /// <summary>写不进的份数（磁盘、权限）。与"没动"必须分开报。</summary>
+    public int ReadmesFailed { get; init; }
 }
 
 /// <summary>

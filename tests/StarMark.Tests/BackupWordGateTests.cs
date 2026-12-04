@@ -317,7 +317,10 @@ public sealed class BackupWordGateTests : IDisposable
                 LocMessage.Of("settings.data.backup.restoredBoards", 2, 1, 1,
                     LocMessage.Of("settings.data.backup.restoredBoardsFailed", 1)),
                 // 片292 起又多一颗槽＝拖入文件那一族的话（与画板那颗同一条理由：进了表就得进这棵证人树）。
-                LocMessage.Of("settings.data.backup.dropCarried", 7, 5, null, null, null)),
+                LocMessage.Of("settings.data.backup.dropCarried", 7, 5, null, null, null),
+                // 片383 起再多一颗槽＝README 快照那一族的话（同一条理由：进了表就得进这棵证人树）。
+                LocMessage.Of("settings.data.backup.restoredReadmes", 4, 3,
+                    LocMessage.Of("settings.data.backup.restoredReadmesSkipped", 1), null)),
             "C:\\snap.zip");
 
         var languages = new[] { AppLanguage.Chinese, AppLanguage.English, AppLanguage.Japanese };

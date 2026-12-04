@@ -111,11 +111,11 @@ public sealed class ClipboardBackupAttachmentGateTests
         // 决议写的是 zip(store)。这里钉"每一处建条目都显式写了 NoCompression"：
         // 漏一处就退化成默认 Optimal——功能一样、看不出来，只是导出变成一场 CPU 活。
         // 片146 起包里有两族附件（clip/ 与 boards/），建条目的地方因此是三处：漏写第三颗＝那块板被 deflate 一遍，
-        // 而那颗⛔ 报错，只是导出变慢。片292 起又多一族（drops/），所以是四处——同一条坏法。
+        // 而那颗⛔ 报错，只是导出变慢。片292 起又多一族（drops/），片383 再多一族（readme-archive/）——同一条坏法。
         var write = MethodBody(ReadRepoFile(Container),
-            "public static async Task<(int Clips, long ClipBytes, int Boards, long BoardBytes, int Drops, long DropBytes)> WriteAsync");
-        Assert.Equal(4, Count(write, "CompressionLevel.NoCompression"));   // 清单一条 + 三族附件各一条
-        Assert.Equal(4, Count(write, "CreateEntry"));                       // 建条目的地方只有这四处，没有第四张清单
+            "public static async Task<(int Clips, long ClipBytes, int Boards, long BoardBytes, int Drops, long DropBytes, int Readmes, long ReadmeBytes)> WriteAsync");
+        Assert.Equal(5, Count(write, "CompressionLevel.NoCompression"));   // 清单一条 + 四族附件各一条
+        Assert.Equal(5, Count(write, "CreateEntry"));                       // 建条目的地方只有这五处，没有第五张清单
         Assert.DoesNotContain("CompressionLevel.Optimal", ReadRepoFile(Container));
         Assert.DoesNotContain("CompressionLevel.Fastest", ReadRepoFile(Container));
     }

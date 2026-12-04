@@ -2177,6 +2177,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：docs/待决策事项.md（P-333 续案补验注＋P-334 状态行补验注＋真机余项补验行）＋报告 §七百七十＋本节；证据 bin/WI37C/tag380-*2* 族（chips2/wrap2-stats/tags2/toolbar2-crop/uia2/两帧 vision json）。
 - 下一刀候选：P-335 第二刀＝备份基建联动；顺位㉗摘抄关联→㉜AI 摘要。
 
+## 二百六十六、片383：P-335 ㉖「离线快照资料馆」第二刀（备份基建联动）＝P-335 收口（㉖ 整组收口）：判据＝货随包走、账不随包（包带 readme-archive/{item_id}.md 一族 zip 条目；star_readme_snapshots 行不进包——行是轮转账本，换机观察器自重攒、档在轮转自续账）＋导出按载荷条目认领（id>0＋档名形状闸＋ids.Contains 三判据；不限类型——memorial 条目的档也带；孤儿档与 .tmp 不进包；清单元数据字节恒定＝不带 readme 的包与旧版逐字节一致）＋恢复三闸（形状闸 IsArchiveFileName〔Ordinal 手扫 ASCII 数字＋小写 .md——天然挡穿越/子目录/.tmp/大小写〕＋单份 20MB＝ReadmeArchive.MaxFileBytes 自有常量〔挡伪造包；拉取侧无线是与服务器对话的口径差〕＋本机已有同 id 档不覆盖；tmp＋同卷 Move 原子写）＋旧 id→新 id 重映射（导入前拍 readmeClaim 去重名单→导入后建 remap 解包落档；Replace 清库后 AUTOINCREMENT 保证新号必不撞旧号；号不在映射＝skipped）＋回执 arm 序号 {0}items{1}widgets{2}clip{3}boards{4}drops{5}readme（没带就一句不提＝对包内容断言）＋i18n 五新键三语走族闸自守（66 键名单不加——新键由 ReadmeBackupChainTests 自己点名）＋三键改臂（restoredMerge/restoredReplace {4}→{5}・exportedWith {6}→{7}）
+- 接线：ReadmeArchive 加 MaxFileBytes/TempSuffix/IsArchiveFileName（档头常量只此一份）；BackupContainer 加 ReadmePrefix（"readme-archive/"——与档库名同串各住各处）＋WriteAsync 8 元组（加 readmeFileNames 参数＋readme 写入段）＋ExtractReadmesAsync（三闸＋idRemap）＋CountReadmeEntries；BackupService 导出臂 PlanReadmeArchives 认领、恢复臂拍 claim→导入→建 remap→Extract→readmeNote（Carried>0 才报）→RestoreResult 三字段（ReadmesRestored/ReadmesSkipped/ReadmesFailed）；SettingsPage.Backup 确认弹窗 CountReadmeEntries＋families 列表循环叠句（保 Stack( 计数 9——闸⑧）＋exportedWith 第 8 实参。
+- 测试须知：**留跑的 App 锁输出 DLL**（MSB3027/MSB3021 纯文件锁非编译错——build 前先关 App；用户授权 App 可随时起/关，测毕起新版续攒档）；**SourceGate 锚签名＝守门命门**（WriteAsync 6→8 元组后，锚旧签名的 store 闸〔ClipboardBackupAttachmentGateTests〕命中归零当场红——方法签名动了守门要先跟上：五族世 5 CreateEntry/5 NoCompression）；**源闸断言串按实码抄**（ExtractReadmesAsync 内 ReadmeArchive 引用是全限定形，断言写简写形不命中）；**导入流取新号**（validate→快照→拍 readmeClaim→〔Replace 清库〕→ImportItemsAsync 原地改 Id→建 remap→Extract 族——env.Payload.Items[0].Id 在 RestoreAsync 之后即新号，测试取 newId 用此）；**WriteAsync 调用方全改**（5 处：BackupService 1＋BoardBackupChainGateTests 4——丢弃返回值那处也要改）。
+- 验证：build 0 警告 0 错误（首轮 App 锁 DLL・关后全绿）；定向 39/39 绿；全量首轮 8110 中 1 红＝store 闸锚旧签名・修后全量 8110/8110 绿＝新基线 8102＋8（wi37c-383.trx・4m09s）；App 测毕起新版续攒档。
+- 档：ReadmeArchive.cs＋BackupContainer.cs＋BackupService.cs＋BackupEnvelope.cs＋UiStrings.cs＋SettingsPage.Backup.cs＋NEW ReadmeBackupChainTests.cs（8 例）＋BoardBackupChainGateTests.cs＋BackupWordGateTests.cs＋ClipboardBackupAttachmentGateTests.cs＋docs/待决策事项.md（P-335 翻牌结案＋谱丑㉖ 注记改口）＋报告 §七百七十一＋本节。
+- 下一刀候选：㉗摘抄关联（研究某项目时复制的关键代码片段自动挂条目——剪贴板/画板基建联动）→㉜AI 摘要（P-257 同源等额度）。
+
 
 
 

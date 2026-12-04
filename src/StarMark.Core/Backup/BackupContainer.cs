@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.IO.Compression;
 using System.Threading;
@@ -55,6 +56,16 @@ public static class BackupContainer
     /// 两族条目互不吃到对方，认前缀的地方全部按整颗 <c>drops/</c> 判。
     /// </summary>
     public const string DropPrefix = "drops/";
+
+    /// <summary>
+    /// README 快照那一条前缀（片383·P-335 ㉖ 第二刀）。与 <see cref="DropPrefix"/> 同住第一层、各认各的整颗——
+    /// 两族条目互不吃到对方，认前缀的地方全部按整颗 <c>readme-archive/</c> 判。
+    /// <para>⚠ 与 <see cref="StarMark.Abstractions.ReadmeArchive.FolderName"/> <b>同串而各住各处</b>是有意的
+    /// （<see cref="BoardsPrefix"/> 同一条理由）：盘上那棵目录叫什么归快照那一族，包里那一条前缀叫什么归备份这一族。
+    /// 包里的条目名是<b>导出那条机器上的条目 id</b>——行 id 跨机不保真（v12 的 AUTOINCREMENT 只发不复用），
+    /// 恢复按「旧 id → 导入后本机 id」重映射落盘（<see cref="ExtractReadmesAsync"/>）。</para>
+    /// </summary>
+    public const string ReadmePrefix = "readme-archive/";
 
     /// <summary>单条附件的体积上限：与采集侧同一道线（<see cref="ClipboardPolicy.MaxImageBytes"/>）。</summary>
     public const long MaxEntryBytes = ClipboardPolicy.MaxImageBytes;
@@ -112,19 +123,21 @@ public static class BackupContainer
 
     /// <summary>
     /// 写出<b>带附件</b>的备份：清单 + 逐张 <c>clip/&lt;name&gt;</c> + 逐块 <c>boards/&lt;档名&gt;</c> + 逐件
-    /// <c>drops/&lt;name&gt;</c>（都不压缩）。交回<b>真进了包</b>的几族条数与字节（以写完之后那份文件为准，
-    /// 而不是以"计划带几张"为准）。
+    /// <c>drops/&lt;name&gt;</c> + 逐份 <c>readme-archive/&lt;条目id&gt;.md</c>（都不压缩）。交回<b>真进了包</b>
+    /// 的几族条数与字节（以写完之后那份文件为准，而不是以"计划带几张"为准）。
     /// <para>原子性沿用导出侧一贯做法：先写 <c>*.tmp</c> 再同卷改名。半份 zip 留在磁盘上只会让人
     /// 以为"备份成功了"——而 zip 没有"条目不全"这种可见信号，读它的人只看到一份能打开的包。</para>
     /// <para>某一张读不到（被占用/被删）只意味着那一张不进包：笔记、标签、组件数据才是不可重建的部分。
-    /// 画板那一族同理——那块板还在用户盘上，只是这一次没跟过去。拖入文件那一族也同理（片292）。</para>
+    /// 画板那一族同理——那块板还在用户盘上，只是这一次没跟过去。拖入文件那一族也同理（片292）。
+    /// README 快照那一族也同理（片383）：档还在档库里，只是这一次没跟上。</para>
     /// <para><paramref name="sceneFileNames"/> 里的每一颗都先过 <see cref="StarMark.Core.Boards.BoardPolicy.IsSceneFileName"/>：
-    /// <c>.bak</c> 与 <c>*.tmp</c> 不进包（退路那份归退路，半途那一颗根本不算一块板），名字过不了形状判据的一颗也不进。</para>
+    /// <c>.bak</c> 与 <c>*.tmp</c> 不进包（退路那份归退路，半途那一颗根本不算一块板），名字过不了形状判据的一颗也不进。
+    /// <paramref name="readmeFileNames"/> 同理先过 <see cref="StarMark.Abstractions.ReadmeArchive.IsArchiveFileName"/>。</para>
     /// </summary>
-    public static async Task<(int Clips, long ClipBytes, int Boards, long BoardBytes, int Drops, long DropBytes)> WriteAsync(
+    public static async Task<(int Clips, long ClipBytes, int Boards, long BoardBytes, int Drops, long DropBytes, int Readmes, long ReadmeBytes)> WriteAsync(
         string path, string manifestJson,
         IReadOnlyList<string> clipNames, IReadOnlyList<string> sceneFileNames,
-        IReadOnlyList<string> dropNames, CancellationToken ct)
+        IReadOnlyList<string> dropNames, IReadOnlyList<string> readmeFileNames, CancellationToken ct)
     {
         var temp = path + ".tmp";
         var dir = Path.GetDirectoryName(path);
@@ -168,11 +181,22 @@ public static class BackupContainer
                     await using var es = entry.Open();
                     await source.CopyToAsync(es, ct);
                 }
+                foreach (var name in readmeFileNames)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    // 与前三族同一条规矩：先开流、后建条目——带不走的份不留零字节成员在包里冒充"这份有"（片383）。
+                    if (!StarMark.Abstractions.ReadmeArchive.IsArchiveFileName(name)) continue;
+                    await using var source = TryOpenReadmeForPackage(name);
+                    if (source is null) continue;
+                    var entry = zip.CreateEntry(ReadmePrefix + name, CompressionLevel.NoCompression);
+                    await using var es = entry.Open();
+                    await source.CopyToAsync(es, ct);
+                }
             }
             File.Move(temp, path, overwrite: true);
-            var (clips, clipBytes, boards, boardBytes, drops, dropBytes)
-                = ReadBackStats(path, clipNames.Count, sceneFileNames.Count, dropNames.Count);
-            return (clips, clipBytes, boards, boardBytes, drops, dropBytes);
+            var (clips, clipBytes, boards, boardBytes, drops, dropBytes, readmes, readmeBytes)
+                = ReadBackStats(path, clipNames.Count, sceneFileNames.Count, dropNames.Count, readmeFileNames.Count);
+            return (clips, clipBytes, boards, boardBytes, drops, dropBytes, readmes, readmeBytes);
         }
         catch
         {
@@ -192,30 +216,43 @@ public static class BackupContainer
         catch (Exception) { return null; }
     }
 
+    /// <summary>那份 README 快照（读不到＝不进包：被人攥着、刚被删掉、或那棵目录被搬走）。⛔ 抛（片383）。</summary>
+    private static Stream? TryOpenReadmeForPackage(string name)
+    {
+        try
+        {
+            var full = Path.Combine(StarMark.Abstractions.ReadmeArchive.Folder, name);
+            return File.Exists(full) ? File.Open(full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite) : null;
+        }
+        catch (Exception) { return null; }
+    }
+
     /// <summary>
-    /// 写完之后再从<b>那份文件本身</b>数一次几族附件（条数与字节）。三个 <paramref name="planned"/> 只在重读失败时兜底。
+    /// 写完之后再从<b>那份文件本身</b>数一次几族附件（条数与字节）。四个 <paramref name="planned"/> 只在重读失败时兜底。
     /// <para>为什么不直接报"计划几张就是几张"：报出去的数字要说的是"这个包里到底有什么"，
-    /// 用户拿它判断"换机之后图、板、拖入的文件到底跟没跟过去"。</para>
+    /// 用户拿它判断"换机之后图、板、拖入的文件、README 快照到底跟没跟过去"。</para>
     /// </summary>
-    private static (int Clips, long ClipBytes, int Boards, long BoardBytes, int Drops, long DropBytes) ReadBackStats(
-        string path, int plannedClips, int plannedBoards, int plannedDrops)
+    private static (int Clips, long ClipBytes, int Boards, long BoardBytes, int Drops, long DropBytes, int Readmes, long ReadmeBytes) ReadBackStats(
+        string path, int plannedClips, int plannedBoards, int plannedDrops, int plannedReadmes)
     {
         try
         {
             using var zip = ZipFile.OpenRead(path);
             var clips = 0;
             var drops = 0;
-            long clipBytes = 0, boardBytes = 0, dropBytes = 0;
+            var readmes = 0;
+            long clipBytes = 0, boardBytes = 0, dropBytes = 0, readmeBytes = 0;
             var boards = 0;
             foreach (var e in zip.Entries)
             {
                 if (e.FullName.StartsWith(ClipPrefix, StringComparison.Ordinal)) { clips++; clipBytes += e.Length; }
                 else if (e.FullName.StartsWith(BoardsPrefix, StringComparison.Ordinal)) { boards++; boardBytes += e.Length; }
                 else if (e.FullName.StartsWith(DropPrefix, StringComparison.Ordinal)) { drops++; dropBytes += e.Length; }
+                else if (e.FullName.StartsWith(ReadmePrefix, StringComparison.Ordinal)) { readmes++; readmeBytes += e.Length; }
             }
-            return (clips, clipBytes, boards, boardBytes, drops, dropBytes);
+            return (clips, clipBytes, boards, boardBytes, drops, dropBytes, readmes, readmeBytes);
         }
-        catch (Exception) { return (plannedClips, 0L, plannedBoards, 0L, plannedDrops, 0L); }   // 刚写完就读不出只是计数不准，不该让导出失败
+        catch (Exception) { return (plannedClips, 0L, plannedBoards, 0L, plannedDrops, 0L, plannedReadmes, 0L); }   // 刚写完就读不出只是计数不准，不该让导出失败
     }
 
     /// <summary>
@@ -399,14 +436,94 @@ public static class BackupContainer
         return (written, skipped, failed, carried, opened);
     }
 
+    /// <summary>
+    /// 把包里的 <c>readme-archive/</c> 条目写回快照档库（<b>恢复</b>用，片383·P-335 ㉖ 第二刀）。
+    /// 返回 (写回, 没动, 写不进, 包里几份, 包开没开成)。
+    /// <para><paramref name="idRemap"/>＝「包里的条目 id（导出那条机器上的）→ 导入之后本机的新 id」：
+    /// 行 id 在导出/导入之间<b>不保真</b>（UpsertAsync 按 (source, source_id) 认身份，v12 的 AUTOINCREMENT
+    /// 只发不复用），所以档名不能照抄——照抄＝写到一颗没人认领的号码上，那份快照从此谁也打不开。
+    /// 号码不在映射里＝这份备份的条目不认领它（skipped）。</para>
+    /// <para>包里的内容是外部输入，三道闸与 <see cref="ExtractBoardsAsync"/> 同构：①档名过
+    /// <see cref="StarMark.Abstractions.ReadmeArchive.IsArchiveFileName"/>（ASCII 数字＋<c>.md</c>，
+    /// 天然挡住带目录、<c>..</c> 与 <c>.tmp</c> 的一切形状）；②单份体积超过
+    /// <see cref="StarMark.Abstractions.ReadmeArchive.MaxFileBytes"/>（20 MB——真 README 是文本，远在
+    /// 下方；这颗线挡的是伪造包）；③本机已有同名的份<b>⛔ 覆盖</b>（与图片/画板/拖入文件同一裁决：
+    /// 用户自己放回来的那份不该被旧备份顶掉）。</para>
+    /// <para>写出去走 <c>*.tmp</c>＋同卷改名（<see cref="StarMark.Abstractions.ReadmeArchive.TempSuffix"/>）：
+    /// 半份快照留在盘上＝用户点开「查看 README」看到半截原文。</para>
+    /// </summary>
+    public static async Task<(int Written, int Skipped, int Failed, int Carried, bool Opened)>
+        ExtractReadmesAsync(string path, IReadOnlyDictionary<long, long> idRemap, CancellationToken ct)
+    {
+        if (!IsContainer(path) || idRemap.Count == 0) return (0, 0, 0, 0, true);
+        int written = 0, skipped = 0, failed = 0, carried = 0;
+        var opened = false;
+        try
+        {
+            using var zip = ZipFile.OpenRead(path);
+            opened = true;                                      // 打开成功了才有资格说"这份包里没带快照"
+            foreach (var entry in zip.Entries)
+            {
+                ct.ThrowIfCancellationRequested();
+                if (!entry.FullName.StartsWith(ReadmePrefix, StringComparison.Ordinal)) continue;
+                var name = entry.FullName[ReadmePrefix.Length..];
+                carried++;
+                long newId;
+                if (!StarMark.Abstractions.ReadmeArchive.IsArchiveFileName(name)
+                    || !long.TryParse(name[..^StarMark.Abstractions.ReadmeArchive.Extension.Length],
+                        NumberStyles.None, CultureInfo.InvariantCulture, out var oldId)
+                    || !idRemap.TryGetValue(oldId, out newId)
+                    || entry.Length > StarMark.Abstractions.ReadmeArchive.MaxFileBytes)
+                { skipped++; continue; }
+                var target = StarMark.Abstractions.ReadmeArchive.PathFor(newId);
+                if (File.Exists(target)) { skipped++; continue; }       // 本机已有的份不动
+                byte[] bytes;
+                try
+                {
+                    await using var es = entry.Open();
+                    using var buffer = new MemoryStream();
+                    await es.CopyToAsync(buffer, ct);
+                    bytes = buffer.ToArray();
+                }
+                catch (Exception ex)
+                {
+                    StarLog.Warn($"备份恢复：解出一份 README 快照时出错（{name}）：{ex.GetType().Name} {ex.Message}");
+                    failed++;
+                    continue;
+                }
+                try
+                {
+                    Directory.CreateDirectory(StarMark.Abstractions.ReadmeArchive.Folder);
+                    var temp = target + StarMark.Abstractions.ReadmeArchive.TempSuffix;
+                    await File.WriteAllBytesAsync(temp, bytes, ct);
+                    File.Move(temp, target, overwrite: true);
+                    written++;
+                }
+                catch (Exception ex)
+                {
+                    StarLog.Warn($"备份恢复：README 快照写不回盘（{name}）：{ex.GetType().Name} {ex.Message}");
+                    failed++;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            StarLog.Error("备份恢复：README 快照附件包打不开（条目本体已按无附件处理）", ex);
+        }
+        return (written, skipped, failed, carried, opened);
+    }
+
     /// <summary>这个载体里带了几张图片本体（0＝没带；<c>.json</c> 恒 0）。只读目录区，不解压。</summary>
-    public static int CountClipEntries(string path) => IsContainer(path) ? ReadBackStats(path, 0, 0, 0).Clips : 0;
+    public static int CountClipEntries(string path) => IsContainer(path) ? ReadBackStats(path, 0, 0, 0, 0).Clips : 0;
 
     /// <summary>这个载体里带了几块画板（0＝没带；<c>.json</c> 恒 0）。与上面那颗同一条路：只读目录区。</summary>
-    public static int CountBoardEntries(string path) => IsContainer(path) ? ReadBackStats(path, 0, 0, 0).Boards : 0;
+    public static int CountBoardEntries(string path) => IsContainer(path) ? ReadBackStats(path, 0, 0, 0, 0).Boards : 0;
 
     /// <summary>这个载体里带了几件拖入文件（0＝没带；<c>.json</c> 恒 0）。与上面两颗同一条路：只读目录区（片292）。</summary>
-    public static int CountDropEntries(string path) => IsContainer(path) ? ReadBackStats(path, 0, 0, 0).Drops : 0;
+    public static int CountDropEntries(string path) => IsContainer(path) ? ReadBackStats(path, 0, 0, 0, 0).Drops : 0;
+
+    /// <summary>这个载体里带了几份 README 快照（0＝没带；<c>.json</c> 恒 0）。与上面三颗同一条路：只读目录区（片383）。</summary>
+    public static int CountReadmeEntries(string path) => IsContainer(path) ? ReadBackStats(path, 0, 0, 0, 0).Readmes : 0;
 
     private static void TryDeleteTemp(string path)
     {
