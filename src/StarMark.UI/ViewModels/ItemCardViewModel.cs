@@ -179,6 +179,15 @@ public partial class ItemCardViewModel : ObservableObject
     /// </summary>
     public bool CanExcerpts => Id > 0 && !IsLauncherMode;
 
+    /// <summary>
+    /// 「AI 摘要」的判据（片385·P-337 ㉜）：<b>所有真入库行</b>给这个入口——总结问的是
+    /// 「这颗条目是干嘛的」，不限 star（书签/文件的「这干嘛的」同样问得通；谱丑㉜的
+    /// 「这项目干嘛的」是最高频场景但不是唯一场景）；虚拟行（热榜候选 Id=0）与启动器
+    /// 模式没有行可读（同 <see cref="CanExcerpts"/> 族的镜像判据）。未配 AI 照常给入口：
+    /// 点开是「还没配好」的回执，不是把菜单项藏掉。
+    /// </summary>
+    public bool CanAiSummary => Id > 0 && !IsLauncherMode;
+
     public string HideMenuText => IsHidden ? Locale.T("card.hide.show") : Locale.T("card.hide.hide");
     public string PinMenuText => IsPinned ? Locale.T("card.pin.unpin") : Locale.T("card.pin.pin");
 

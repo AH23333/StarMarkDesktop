@@ -142,6 +142,16 @@ public sealed class AiClassifyService
         return verdict;
     }
 
+    /// <summary>
+    /// 预算闸拦下时给用户的那句话（§20.2）。Tripping＝刚越线（要能解释「为什么突然不行了」），
+    /// Blocked＝熔断位亮着（等用户手动恢复）。批量整理与 AI 摘要（片385·P-337）共用同一道闸，
+    /// 这句话也只许有这一份——两处各写一遍就是「同一道闸两种说法」的起点（WI-61b2 那颗分岔的形状）。
+    /// </summary>
+    public static LocMessage BudgetBlockMessage(AiBudgetVerdict verdict)
+        => verdict.State == AiBudgetState.Tripping
+            ? LocMessage.Of("settings.ai.service.budgetTripped", NumberText.Grouped(verdict.Used))
+            : LocMessage.Of("settings.ai.service.budgetBlocked", LocMessage.Of("settings.ai.unpause"));
+
     /// <summary>面板的一次完整读（窗口合计 + 功能/模型分布）。null＝账本没接线（老调用方没注入仓储）。</summary>
     public async Task<AiUsageSnapshot?> UsageSnapshotAsync(CancellationToken ct = default)
     {
@@ -192,10 +202,7 @@ public sealed class AiClassifyService
     {
         var budget = await BudgetVerdictAsync(ct);
         if (!budget.AllowsCall)
-            return new OrganiseOutcome(ClassifyPlan.Empty, 0, 0, 0, 0, 0, 0, 0, 0,
-                budget.State == AiBudgetState.Tripping
-                    ? LocMessage.Of("settings.ai.service.budgetTripped", NumberText.Grouped(budget.Used))
-                    : LocMessage.Of("settings.ai.service.budgetBlocked", LocMessage.Of("settings.ai.unpause")));
+            return new OrganiseOutcome(ClassifyPlan.Empty, 0, 0, 0, 0, 0, 0, 0, 0, BudgetBlockMessage(budget));
 
         var settings = _store.LoadAiSettings();
         if (settings.Problem() is { } bad)

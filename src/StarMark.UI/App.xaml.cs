@@ -159,7 +159,10 @@ public partial class App : Application
         // §20.1 用量账本：一张 ai_usage 表、一个写入口（AiClassifyService 的检查点回调）。
         // 注册在分类服务之前，构造顺序不成问题（容器按请求顺序现起）。
         services.AddSingleton<IAiUsageRepository, StarMark.Data.AiUsageRepository>();
-        services.AddSingleton<StarMark.UI.Services.AiClassifyService>();
+         services.AddSingleton<StarMark.UI.Services.AiClassifyService>();
+         // ㉜AI 摘要（P-337·片385）：一句话「这项目/条目是干嘛的」——预算闸复用 AiClassifyService
+         // 那一道（§20.2 唯一入口），用量入 feature="summary" 同一本账（§20.1）。
+         services.AddSingleton<StarMark.UI.Services.AiSummaryService>();
 
         // 内置剪贴板历史：单例持有监听窗口与去重闸门。开关默认关 ⇒ 本会话绝不 TryStart（零读取、零落盘）。
         services.AddSingleton(sp => new StarMark.Integrations.Clipboard.ClipboardWatcher(

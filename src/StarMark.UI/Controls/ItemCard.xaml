@@ -108,6 +108,14 @@
                      「菜单里有、点了没反应」）。 -->
                 <MenuFlyoutItem local:LocText.Key="card.menu.excerpt" Click="Menu_Excerpt"
                                 Visibility="{x:Bind ViewModel.CanExcerpts, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                <!-- 「AI 摘要」（片385·P-337 ㉜）：一句话「这项目/条目是干嘛的」——预算闸/通道判定/
+                     README 快照喂给模型/用量入账全在 AiSummaryService（走 AiGateway 主模型——生成类
+                     任务不降级），宿主与回执全在 AiSummaryActions（自包含规矩：卡片十余处复用，
+                     走页面事件必有某处「菜单里有、点了没反应」）。所有真入库行可问（CanAiSummary——
+                     不限 star：书签/文件的「这干嘛的」同样问得通）；未配 AI 照常给入口——点开是
+                     「还没配好」的回执（AiSettings.Problem 唯一判据，⛔ 菜单里散写配置判据把入口藏掉）。 -->
+                <MenuFlyoutItem local:LocText.Key="card.menu.aiSummary" Click="Menu_AiSummary"
+                                Visibility="{x:Bind ViewModel.CanAiSummary, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                 <!-- 「标记为」生命周期子菜单（片371·P-327 ㉚「生命周期状态机」）：研究过/在用/归档/放弃
                      四值＋清除标注（回「全新」缺省）。所有真入库行可标（不限 star——书签/文件同样有
                      「研究过/放弃」，谱丑组「条目纵深」原文）；判据同置顶/笔记档（ShowsLibraryActions）。

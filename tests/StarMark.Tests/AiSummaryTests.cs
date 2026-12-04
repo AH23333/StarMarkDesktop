@@ -1,0 +1,225 @@
+#nullable enable
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+using StarMark.Abstractions.Ai;
+using StarMark.Abstractions.I18n;
+using StarMark.Core.Ai;
+using Xunit;
+
+namespace StarMark.Tests;
+
+/// <summary>
+/// ㉜AI 摘要（片385·P-337）里<b>不需要模型</b>的那一半：提示词（答复语言点名・字段裁剪・README
+/// 摘录收口）与编排（截断升帽・可重试退避・致命即停・空正文算失败・异常收口）。
+/// 调用以委托注入（界面给 AiGateway，这里给假答复——<see cref="AiClassifyTests"/> 同一条缝）。
+/// <para>服务面（预算闸/通道判定/用量入账）的接线由 <c>AiSummaryUiGateTests</c> 按源码守门
+/// （测试工程不引用 StarMark.UI，构造不了那一侧）。</para>
+/// </summary>
+public sealed class AiSummaryTests
+{
+    private static SummaryInput Input(
+        long id = 7, string title = "star desktop", string? description = "A desktop bookmarks app",
+        string? readme = "# StarMark\nDesktop bookmarks with AI.") => new(
+        id, title, "https://github.com/a/star-desktop", description, readme, AppLanguage.Chinese);
+
+    /// <summary>假通道：按序吐出预置的答复，把每一发请求都记下来（帽/超时/提示词的断言全靠它）。</summary>
+    private sealed class FakeCall
+    {
+        private readonly Queue<AiReply> _replies;
+        public List<AiRequest> Requests { get; } = new();
+        public FakeCall(params AiReply[] replies) => _replies = new Queue<AiReply>(replies);
+        public Task<AiReply> Invoke(AiRequest request)
+        {
+            Requests.Add(request);
+            return Task.FromResult(_replies.Count > 0
+                ? _replies.Dequeue()
+                : throw new InvalidOperationException("测试里没料到还有这一发"));
+        }
+    }
+
+    // ────────── 提示词 ──────────
+
+    [Theory]
+    [InlineData(AppLanguage.Chinese, "简体中文")]
+    [InlineData(AppLanguage.English, "English")]
+    [InlineData(AppLanguage.Japanese, "日本語")]
+    public void SystemPromptNamesTheAnswerLanguageInItsOwnScript(AppLanguage language, string selfName)
+    {
+        var prompt = SummaryPrompt.System(language);
+        // 答复语言跟界面走（摘要是念给人读的一句话）：用语言自己的写法点名——
+        // 模型认得「简体中文」远胜 "Chinese"（AppLanguages.SelfName 的存在理由）。
+        Assert.Contains("Reply in " + selfName + ".", prompt);
+        // 一两句话的纪律写进提示词：不写，模型就爱铺陈。
+        Assert.Contains("one or two plain sentences", prompt);
+    }
+
+    [Fact]
+    public void UserPromptCarriesTheFieldsAndSkipsTheEmptyOnes()
+    {
+        var full = SummaryPrompt.User(Input());
+        Assert.Contains("Title: star desktop", full);
+        Assert.Contains("Uri: https://github.com/a/star-desktop", full);
+        Assert.Contains("Description: A desktop bookmarks app", full);
+        Assert.Contains("README excerpt (offline snapshot):", full);
+        Assert.Contains("# StarMark", full);
+
+        // 空白字段整段不发：占一行「Description:」只会教模型把空槽当「没有描述」这件事本身答出来
+        var thin = SummaryPrompt.User(Input(description: "   ", readme: null));
+        Assert.DoesNotContain("Description:", thin);
+        Assert.DoesNotContain("README", thin);
+    }
+
+    [Fact]
+    public void ReadmeExcerptIsCappedAndBlankNormalized()
+    {
+        // 空白（含纯空格）→ null（＝「没有快照」那条路）
+        Assert.Null(SummaryPrompt.TrimReadme(null));
+        Assert.Null(SummaryPrompt.TrimReadme("   "));
+        // 没超长原样返回（不许多长出省略号）
+        Assert.Equal("# Hi", SummaryPrompt.TrimReadme("# Hi"));
+        // 超长截到上限并补省略号：省略号是给模型看的诚实（「后面还有」，不截是把它当全文）
+        var capped = SummaryPrompt.TrimReadme(new string('字', SummaryPrompt.MaxReadmeChars + 700));
+        Assert.EndsWith("…", capped);
+        Assert.True(capped!.Length <= SummaryPrompt.MaxReadmeChars + 1, "截完的长度要留在上限（＋省略号）内");
+    }
+
+    // ────────── 编排：一发成 ──────────
+
+    [Fact]
+    public async Task HappyPathReturnsTrimmedTextWithUsageAndFloorCap()
+    {
+        var usage = new AiUsage(120, 40, false);
+        var call = new FakeCall(AiReply.Success("  一句话总结。  ", usage));
+
+        var outcome = await SummaryRunner.SummarizeAsync(Input(), call.Invoke, CancellationToken.None,
+            timeoutSeconds: 77);
+
+        Assert.True(outcome.Ok);
+        Assert.Equal("一句话总结。", outcome.Text);
+        Assert.Null(outcome.Error);
+        Assert.Equal(1, outcome.Attempts);
+        Assert.Same(usage, outcome.Usage);
+
+        var request = call.Requests.Single();
+        // 首发的帽站在 ClassifyRunner.MinBatchMaxTokens 地板上（P-298 甲：思考型模型把帽全花在推理上
+        // 正文零字；帽是天花板不是成本）——数字引用那边，一处不改两处跟着动
+        Assert.Equal(ClassifyRunner.MinBatchMaxTokens, request.MaxTokens);
+        Assert.Equal(77, request.TimeoutSeconds);
+        Assert.Contains("简体中文", request.SystemPrompt);
+        Assert.Contains("star desktop", request.UserPrompt);
+    }
+
+    [Fact]
+    public async Task TruncatedReplyRaisesCapOnceAndCombinesUsage()
+    {
+        var first = new AiUsage(100, 50, false);
+        var second = new AiUsage(200, 80, true);
+        var call = new FakeCall(
+            new AiReply(false, null, AiFailureKind.Truncated, Usage: first),
+            AiReply.Success("升帽后答出的那句话", second));
+
+        var outcome = await SummaryRunner.SummarizeAsync(Input(), call.Invoke, CancellationToken.None);
+
+        Assert.True(outcome.Ok);
+        Assert.Equal(2, outcome.Attempts);
+        // P-300：升帽才是换墙的高度；两发的总账并一笔——撞墙那一发已花的真账不许在救回之后消失
+        Assert.Equal(2, call.Requests.Count);
+        Assert.Equal(ClassifyRunner.MaxBatchMaxTokens, call.Requests[1].MaxTokens);
+        var spent = outcome.Usage!;
+        Assert.Equal(300, spent.InputTokens);
+        Assert.Equal(130, spent.OutputTokens);
+        Assert.True(spent.Estimated);
+    }
+
+    [Fact]
+    public async Task TruncatedAtTheCapStopsInsteadOfLooping()
+    {
+        var call = new FakeCall(
+            new AiReply(false, null, AiFailureKind.Truncated),
+            new AiReply(false, null, AiFailureKind.Truncated));
+
+        var outcome = await SummaryRunner.SummarizeAsync(Input(), call.Invoke, CancellationToken.None);
+
+        // 帽已到天花板再撞还是 Truncated ⇒ 收口：同帽再发是再撞同一堵墙
+        Assert.False(outcome.Ok);
+        Assert.Equal(AiFailureKind.Truncated, outcome.Failure);
+        Assert.Equal(2, outcome.Attempts);
+        Assert.Equal(2, call.Requests.Count);
+    }
+
+    [Fact]
+    public async Task RetryableFailureBacksOffThenSucceeds()
+    {
+        var call = new FakeCall(
+            AiReply.Fail(AiFailureKind.Unreachable),
+            AiReply.Success("重试后答出的那句话"));
+        var waits = new List<TimeSpan>();
+
+        var outcome = await SummaryRunner.SummarizeAsync(Input(), call.Invoke, CancellationToken.None,
+            wait: (delay, _) => { waits.Add(delay); return Task.CompletedTask; });
+
+        Assert.True(outcome.Ok);
+        Assert.Equal(2, outcome.Attempts);
+        // 退避档引用 ClassifyRunner（P-297 的定值只有一份）
+        Assert.Equal(TimeSpan.FromSeconds(ClassifyRunner.FirstRetryDelaySeconds), waits.Single());
+    }
+
+    [Fact]
+    public async Task RetryAfterHeaderIsClampedToTheClassifyCeiling()
+    {
+        var call = new FakeCall(
+            AiReply.Fail(AiFailureKind.RateLimited, retryAfterSeconds: 600),
+            AiReply.Success("好"));
+        var waits = new List<TimeSpan>();
+
+        var outcome = await SummaryRunner.SummarizeAsync(Input(), call.Invoke, CancellationToken.None,
+            wait: (delay, _) => { waits.Add(delay); return Task.CompletedTask; });
+
+        // 服务说「十分钟后再来」不等于「用户愿意等」：夹到 MaxRetryAfterSeconds（ClassifyRunner 同款）
+        Assert.True(outcome.Ok);
+        Assert.Equal(TimeSpan.FromSeconds(ClassifyRunner.MaxRetryAfterSeconds), waits.Single());
+    }
+
+    [Fact]
+    public async Task FatalFailureDoesNotRetry()
+    {
+        var call = new FakeCall(AiReply.Fail(AiFailureKind.Unauthorized));
+
+        var outcome = await SummaryRunner.SummarizeAsync(Input(), call.Invoke, CancellationToken.None);
+
+        // 致命型（Key 被拒）即停：重试只是把同一堵墙再撞两遍
+        Assert.False(outcome.Ok);
+        Assert.Single(call.Requests);
+        Assert.Equal(AiFailureKind.Unauthorized, outcome.Failure);
+        Assert.Equal("ai.failure.unauthorized", outcome.Error?.Key);
+    }
+
+    [Fact]
+    public async Task BlankAnswerIsAFailureNotAnEmptySuccess()
+    {
+        var call = new FakeCall(AiReply.Success("   "));
+
+        var outcome = await SummaryRunner.SummarizeAsync(Input(), call.Invoke, CancellationToken.None);
+
+        // 答了但正文一个字不剩：「总结：」吊着一个空回执比一句「没给出内容」更让人摸不着头脑
+        Assert.False(outcome.Ok);
+        Assert.Equal("ai.summary.blank", outcome.Error?.Key);
+        Assert.Equal(AiFailureKind.BadResponse, outcome.Failure);
+    }
+
+    [Fact]
+    public async Task CallExceptionBecomesAFailedOutcome()
+    {
+        Task<AiReply> Boom(AiRequest _) => throw new InvalidOperationException("boom");
+
+        var outcome = await SummaryRunner.SummarizeAsync(Input(), Boom, CancellationToken.None);
+
+        // 没料到的异常收成一句话，而不是把弹窗晾在「正在总结…」上
+        Assert.False(outcome.Ok);
+        Assert.Equal("ai.summary.failed", outcome.Error?.Key);
+        Assert.Equal(1, outcome.Attempts);
+    }
+}

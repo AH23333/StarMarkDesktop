@@ -1321,6 +1321,14 @@ public static class UiStrings
         new Entry("ai.run.aborted",
             "第 {0} 批起没有再问：{1}",
             "Batches from #{0} on were not asked: {1}", "{0} バッチ目以降は問い合わせしませんでした：{1}"),
+        // ㉜AI 摘要（片385·P-337）：卡片右键「AI 摘要」的面与回执（标题/进度/没配好/失败/空正文）。
+        // 答复语言跟界面走（摘要是念给人读的一句话，不是 P-210 那族数据词）；未配 AI 照常给入口——
+        // 点开是「还没配好」的回执，不是把菜单项藏掉。
+        new Entry("ai.summary.title", "AI 摘要：{0}", "AI summary: {0}", "AI 要約：{0}"),
+        new Entry("ai.summary.working", "正在总结…", "Summarizing…", "要約しています…"),
+        new Entry("ai.summary.blocked", "AI 还没有配好：{0}", "AI is not set up: {0}", "AI が未設定です：{0}"),
+        new Entry("ai.summary.failed", "总结没有成：{0}", "Summarizing failed: {0}", "要約できませんでした：{0}"),
+        new Entry("ai.summary.blank", "模型没有给出内容", "The model returned no text", "モデルが本文を返しませんでした"),
         new Entry("ai.parse.nothingReadable",
             "答复里既没有 JSON，也没有可读的「编号: 标签」行（模型可能只回了自然语言）",
             "The reply has neither JSON nor a readable “number: tag” line (the model may have answered in prose only)", "回答には JSON も、読める「番号: タグ」行も有りません（モデルが自然言語だけで返した可能性があります）"),
@@ -1600,6 +1608,7 @@ public static class UiStrings
         // 键名 excerpt.*（不挂 card.*）——摘抄是条目的资料纵深，将来详情页/命令面板复用同一面时
         // 不必连键名一起搬（vnote.* 同款裁决）。回执内联在摘抄面（管理面开着窗，反馈要在眼前）。
         new Entry("card.menu.excerpt", "摘抄", "Excerpts", "抜粋"),
+        new Entry("card.menu.aiSummary", "AI 摘要", "AI summary", "AI 要約"),
         new Entry("excerpt.list.title", "{0} 的摘抄", "Excerpts for {0}", "{0} の抜粋"),
         new Entry("excerpt.list.empty", "还没有摘抄。复制一段代码，回来点「从剪贴板贴入」。",
             "No excerpts yet. Copy a snippet, then come back and paste it.",
