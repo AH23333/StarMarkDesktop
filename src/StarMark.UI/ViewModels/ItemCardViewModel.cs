@@ -171,6 +171,14 @@ public partial class ItemCardViewModel : ObservableObject
     /// </summary>
     public bool CanReadmeSnapshot => Id > 0 && Type == ItemType.GitHubStar && !IsLauncherMode;
 
+    /// <summary>
+    /// 「摘抄」的判据（片384·P-336 ㉗「摘抄关联」）：<b>所有真入库行</b>给这个入口——摘抄挂
+    /// 主库行（item_excerpts.item_id），不限 star（书签/文件同样值得挂摘抄：研究时复制的
+    /// 关键片段，研究对象不只是 repo——谱丑㉗原文）；虚拟行（热榜候选 Id=0）与启动器模式
+    /// 没有行可挂（同 <see cref="CanEnqueueResearch"/> 族的镜像判据，但放宽了类型那段）。
+    /// </summary>
+    public bool CanExcerpts => Id > 0 && !IsLauncherMode;
+
     public string HideMenuText => IsHidden ? Locale.T("card.hide.show") : Locale.T("card.hide.hide");
     public string PinMenuText => IsPinned ? Locale.T("card.pin.unpin") : Locale.T("card.pin.pin");
 

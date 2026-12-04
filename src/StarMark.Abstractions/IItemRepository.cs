@@ -398,6 +398,26 @@ public interface IItemRepository
     Task<string?> GetReleaseBaselineTagAsync(long itemId, CancellationToken ct = default);
 
     /// <summary>
+    /// 挂一段摘抄（片384·P-336 ㉗「摘抄关联」）：插入 <c>item_excerpts</c> 一行，返回新行的
+    /// 自增 id（AUTOINCREMENT——删除后不复用，清单按「新挂的在前」排）。⓪ 空内容/超线
+    /// （<see cref="ExcerptPolicy.MaxChars"/>）由摘抄面守住，这一层只管存；无 UNIQUE——
+    /// 同条目几段像的就几段（重复拦截是摘抄面的判据）。
+    /// </summary>
+    Task<long> AddItemExcerptAsync(long itemId, string content, long createdAt, CancellationToken ct = default);
+
+    /// <summary>
+    /// 一颗条目的摘抄清单（片384·P-336 ㉗），按 id 降序——新挂的在前（用户回来翻自己刚贴的
+    /// 那段不用翻到底）。挂空的 item_id 返回空清单（残留行按活条目查不见＝无害）。
+    /// </summary>
+    Task<IReadOnlyList<ItemExcerpt>> GetItemExcerptsAsync(long itemId, CancellationToken ct = default);
+
+    /// <summary>
+    /// 删一段摘抄（片384·P-336 ㉗）。双键（item_id＋id）——只凭 id 删会把别的条目的同名段
+    /// 一起带走。返回是否真删掉一行——没挂过就删＝false（幂等答案）。
+    /// </summary>
+    Task<bool> RemoveItemExcerptAsync(long itemId, long excerptId, CancellationToken ct = default);
+
+    /// <summary>
     /// 列出<b>所有</b>图片行的文件名与缺失标记，供启动对账（§3-Q6 三分类）使用。
     /// <para>实现必须无行数窗口：借一个带 limit 的查询来对账，窗口外的行会被当成"没人认领的文件"，
     /// 于是本来完好的目录被报成一堆孤儿。也只需文件名——把正文捞进来是白付的内存。</para>

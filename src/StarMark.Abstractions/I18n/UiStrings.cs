@@ -1596,6 +1596,24 @@ public static class UiStrings
         new Entry("readme.snapshot.openFailed", "「{0}」的快照已存好，但这次没打开成（这台机器可能没有能开 .md 的程序；快照不会丢）",
             "The snapshot for “{0}” is saved, but it didn't open (this device may have no app for .md files; the snapshot is safe).",
             "「{0}」のスナップショットは保存済みですが、開けませんでした（.md を開けるアプリがない可能性があります。スナップショットは失われません）。"),
+        // 摘抄（片384·P-336 ㉗「摘抄关联」）：卡片右键「摘抄」的入口、管理面（贴入/清单/回执）。
+        // 键名 excerpt.*（不挂 card.*）——摘抄是条目的资料纵深，将来详情页/命令面板复用同一面时
+        // 不必连键名一起搬（vnote.* 同款裁决）。回执内联在摘抄面（管理面开着窗，反馈要在眼前）。
+        new Entry("card.menu.excerpt", "摘抄", "Excerpts", "抜粋"),
+        new Entry("excerpt.list.title", "{0} 的摘抄", "Excerpts for {0}", "{0} の抜粋"),
+        new Entry("excerpt.list.empty", "还没有摘抄。复制一段代码，回来点「从剪贴板贴入」。",
+            "No excerpts yet. Copy a snippet, then come back and paste it.",
+            "まだ抜粋がありません。コードをコピーしてから「クリップボードから貼り付け」を押してください。"),
+        new Entry("excerpt.list.paste", "从剪贴板贴入", "Paste from clipboard", "クリップボードから貼り付け"),
+        new Entry("excerpt.list.added", "已挂上（共 {0} 段）", "Attached ({0} in total)", "付けました（計 {0} 件）"),
+        new Entry("excerpt.list.duplicate", "这段已经挂过了", "This snippet is already attached", "この断片はすでに付けられています"),
+        new Entry("excerpt.list.tooLong", "这段太长——摘抄上限 {0} 字，截一段再贴",
+            // 英文列走 label 形（名词在数字前）：「capped at {0} characters」正是 P-217 那颗
+            // 「1 characters」病形（RssPluralGateTests 的 Tight 尺），片48/109 收的就是它。
+            "Too long — the character cap is {0}; trim it first",
+            "長すぎます——抜粋は {0} 字までです。切り詰めてから貼り付けてください"),
+        new Entry("excerpt.list.clipboardEmpty", "剪贴板里没有文本", "No text on the clipboard", "クリップボードにテキストがありません"),
+        new Entry("excerpt.list.copied", "已复制", "Copied", "コピーしました"),
         // 「那张图的文件不在了」一族（批次 WI-2y，P-172 第五行＋灰路同批收回）：事实半句一颗、宿主骨架各一颗。
         // 骨架按各语言自己的句法排——{0} 是完整从句，硬套中文属格位在日英会散架（那正是豁免被收回的理由）。
         new Entry("clip.miss.clause", "文件已不在本机", "the file is no longer on this device", "ファイルがこの PC 上に存在しません"),

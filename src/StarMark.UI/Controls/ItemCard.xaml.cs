@@ -212,6 +212,13 @@ public sealed partial class ItemCard : UserControl
         if (ViewModel is { } vm) await Helpers.ReadmeSnapshotActions.OpenOrFetchAsync(vm);
     }
 
+    /// <summary>「摘抄」（片384·P-336 ㉗「摘抄关联」）：打开这颗条目的摘抄管理面，
+    /// 业务与回执全在 ExcerptActions。</summary>
+    private async void Menu_Excerpt(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await Helpers.ExcerptActions.ManageAsync(XamlRoot, vm);
+    }
+
     // ────────── 生命周期标注（片371·P-327 ㉚「生命周期状态机」）：「标记为」子菜单五项 ──────────
 
     private async void Menu_LifecycleStudied(object sender, RoutedEventArgs e)

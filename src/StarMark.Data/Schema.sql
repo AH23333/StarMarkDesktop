@@ -327,3 +327,23 @@ CREATE TABLE IF NOT EXISTS star_readme_snapshots (
     etag         TEXT,                              -- 上一轮回执的 ETag 原文（NULL＝下一轮全量问）
     fetched_at   INTEGER NOT NULL                   -- Unix 秒（最近一次问到答案那一刻＝轮转锚）
 );
+
+-- ============================================================
+-- 摘抄（片384·P-336 ㉗「摘抄关联」，schema v20）
+-- 研究某项目时复制的关键代码片段挂条目：一行＝一段挂上来的
+-- 摘抄。id 自增主键（AUTOINCREMENT——删除后不复用：清单按
+-- 「新挂的在前」排，id 复用会让删过的位置看起来倒插）；无
+-- UNIQUE——同一颗条目挂几段像的就几段（重复拦截是摘抄面的
+-- 判据，这一层只管存）；无外键、同步 upsert 不碰这张表
+-- （墓碑/基线/收藏/release_notes 同族口径）；条目删除后残留
+-- 行无害（读侧只对活条目查，id 不复用）。created_at＝Unix 秒
+-- （挂上那一刻——用户贴的动作时刻）。FTS 不进（search_text 是
+-- 条目自己的检索面，摘抄全文进 FTS 等第二刀拍口径）。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS item_excerpts (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,  -- 自增主键（删除后不复用）
+    item_id     INTEGER NOT NULL,                   -- items.id（挂哪颗条目）
+    content     TEXT NOT NULL,                      -- 摘抄正文（贴入的代码片段原文）
+    created_at  INTEGER NOT NULL                    -- Unix 秒（挂上那一刻）
+);
+CREATE INDEX IF NOT EXISTS idx_item_excerpts_item ON item_excerpts(item_id, id DESC);

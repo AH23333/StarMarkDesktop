@@ -204,7 +204,7 @@ public sealed class ReadmeSnapshotUiGateTests
         var migration = CodeOf(MigrationSource);
         // 注册行与版本号：少写一步 v19，旧库升级就少这张表（EnsureSchema 之后第一条快照 SQL 就崩）。
         Assert.Contains("if (version < 19) MigrateV19(conn);", migration);
-        Assert.Contains("public const int CurrentVersion = 19;", migration);
+        Assert.Contains("public const int CurrentVersion = 20;", migration);
 
         // Schema.sql 出生 DDL 与 MigrateV19 两处正文同句（item_id 主键＝幂等锚）——
         // 新库走 Schema.sql、旧库走 MigrateV19，两处的口径必须是同一句。

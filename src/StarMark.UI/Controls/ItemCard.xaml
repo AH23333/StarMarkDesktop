@@ -101,6 +101,13 @@
                      走页面事件必有某处「菜单里有、点了没反应」）。 -->
                 <MenuFlyoutItem local:LocText.Key="card.menu.readmeSnapshot" Click="Menu_ReadmeSnapshot"
                                 Visibility="{x:Bind ViewModel.CanReadmeSnapshot, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                <!-- 「摘抄」（片384·P-336 ㉗「摘抄关联」）：研究时复制的关键代码片段挂条目——
+                     从剪贴板贴入/复制回/删除全在摘抄面。所有真入库行可挂（CanExcerpts——不限 star：
+                     书签/文件同样值得挂摘抄，虚拟行与启动器模式没有行可挂）；管理面与回执全在
+                     ExcerptActions（自包含规矩：卡片十余处复用，走页面事件必有某处
+                     「菜单里有、点了没反应」）。 -->
+                <MenuFlyoutItem local:LocText.Key="card.menu.excerpt" Click="Menu_Excerpt"
+                                Visibility="{x:Bind ViewModel.CanExcerpts, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                 <!-- 「标记为」生命周期子菜单（片371·P-327 ㉚「生命周期状态机」）：研究过/在用/归档/放弃
                      四值＋清除标注（回「全新」缺省）。所有真入库行可标（不限 star——书签/文件同样有
                      「研究过/放弃」，谱丑组「条目纵深」原文）；判据同置顶/笔记档（ShowsLibraryActions）。

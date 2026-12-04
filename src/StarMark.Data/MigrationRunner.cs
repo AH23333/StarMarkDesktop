@@ -49,6 +49,7 @@ public sealed class MigrationRunner
         if (version < 17) MigrateV17(conn);
         if (version < 18) MigrateV18(conn);
         if (version < 19) MigrateV19(conn);
+        if (version < 20) MigrateV20(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -56,7 +57,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 19;
+    public const int CurrentVersion = 20;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -534,6 +535,28 @@ public sealed class MigrationRunner
                 etag         TEXT,
                 fetched_at   INTEGER NOT NULL
             );";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v20：item_excerpts（片384·P-336 ㉗「摘抄关联」）。研究某项目时复制的关键代码片段挂条目：
+    /// 一行＝一段摘抄。id 自增主键（AUTOINCREMENT——删除后不复用，清单按「新挂的在前」排）；
+    /// 无 UNIQUE（同条目多段摘抄按时间排，重复拦截是摘抄面的判据，这一层只管存）；无外键、
+    /// 同步 upsert 不碰（墓碑/基线/收藏/release_notes 同族口径）；条目删除后残留行无害
+    /// （读侧只对活条目查，id 不复用）。<c>CREATE TABLE IF NOT EXISTS</c> 自带幂等
+    /// （口径同 <see cref="MigrateV18"/>；新库随 Schema.sql 出生已带，此处空过）。
+    /// </summary>
+    private static void MigrateV20(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS item_excerpts (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                item_id     INTEGER NOT NULL,
+                content     TEXT NOT NULL,
+                created_at  INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_item_excerpts_item ON item_excerpts(item_id, id DESC);";
         cmd.ExecuteNonQuery();
     }
 
