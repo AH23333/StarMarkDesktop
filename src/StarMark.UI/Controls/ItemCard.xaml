@@ -94,6 +94,13 @@
                      「菜单里有、点了没反应」）。 -->
                 <MenuFlyoutItem local:LocText.Key="card.menu.versionNotes" Click="Menu_VersionNotes"
                                 Visibility="{x:Bind ViewModel.CanVersionNotes, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
+                <!-- 「离线快照」（片381·P-335 ㉖「离线快照资料馆」）：把这颗 star 的 README 攒一份
+                     离线档——GitHub 挂了/仓库没了也翻得到（404 也不怕：旧档不抹）。判据只认真入库的
+                     star 行（CanReadmeSnapshot，研究队列镜像——档按条目 id 落，虚拟行没有行可落档）；
+                     开档/按需拉取/回执全在 ReadmeSnapshotActions（自包含规矩：卡片十余处复用，
+                     走页面事件必有某处「菜单里有、点了没反应」）。 -->
+                <MenuFlyoutItem local:LocText.Key="card.menu.readmeSnapshot" Click="Menu_ReadmeSnapshot"
+                                Visibility="{x:Bind ViewModel.CanReadmeSnapshot, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                 <!-- 「标记为」生命周期子菜单（片371·P-327 ㉚「生命周期状态机」）：研究过/在用/归档/放弃
                      四值＋清除标注（回「全新」缺省）。所有真入库行可标（不限 star——书签/文件同样有
                      「研究过/放弃」，谱丑组「条目纵深」原文）；判据同置顶/笔记档（ShowsLibraryActions）。

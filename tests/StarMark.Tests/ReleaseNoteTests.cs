@@ -149,6 +149,9 @@ public sealed class ReleaseNoteTests : System.IDisposable
 
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT value FROM sync_state WHERE key = 'schema_version';";
-        Assert.Equal("18", (await cmd.ExecuteScalarAsync())?.ToString());
+        // 片381·P-335 起 CurrentVersion＝19（star_readme_snapshots・㉖「离线快照资料馆」的表）——
+        // 这颗钉子钉的是「新库出生时的 schema_version 必须等于迁移链的 CurrentVersion」，
+        // 货币值随发版走（v18 的建表断言上一行不动）。
+        Assert.Equal("19", (await cmd.ExecuteScalarAsync())?.ToString());
     }
 }

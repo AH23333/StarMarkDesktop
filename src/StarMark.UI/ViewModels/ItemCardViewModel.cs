@@ -164,6 +164,13 @@ public partial class ItemCardViewModel : ObservableObject
     /// </summary>
     public bool CanVersionNotes => Id > 0 && Type == ItemType.GitHubStar && !IsLauncherMode;
 
+    /// <summary>
+    /// 「离线快照」的判据（片381·P-335 ㉖「离线快照资料馆」）：只有<b>真入库</b>的 GitHub star 行
+    /// 给这个入口——快照按条目 id 落档（ReadmeArchive.PathFor(Id)），虚拟行（热榜候选 Id=0）与
+    /// 启动器模式没有行可落档（同 <see cref="CanEnqueueResearch"/> 族的镜像判据）。
+    /// </summary>
+    public bool CanReadmeSnapshot => Id > 0 && Type == ItemType.GitHubStar && !IsLauncherMode;
+
     public string HideMenuText => IsHidden ? Locale.T("card.hide.show") : Locale.T("card.hide.hide");
     public string PinMenuText => IsPinned ? Locale.T("card.pin.unpin") : Locale.T("card.pin.pin");
 

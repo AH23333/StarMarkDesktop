@@ -48,6 +48,7 @@ public sealed class MigrationRunner
         if (version < 16) MigrateV16(conn);
         if (version < 17) MigrateV17(conn);
         if (version < 18) MigrateV18(conn);
+        if (version < 19) MigrateV19(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -55,7 +56,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 18;
+    public const int CurrentVersion = 19;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -509,6 +510,29 @@ public sealed class MigrationRunner
                 note        TEXT NOT NULL,
                 updated_at  INTEGER NOT NULL,
                 UNIQUE(item_id, tag)
+            );";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v19：star_readme_snapshots（片381·P-335 ㉖「离线快照资料馆」第一刀）。README 离线快照的
+    /// <b>行</b>（档的状态账）：一颗条目最多一行＝幂等锚。内容本体在盘上（ReadmeArchive 档库），
+    /// 这里只记三件事——盘上档的字节数（0＝问过、当时没有 README）、ETag 缓存锚（If-None-Match
+    /// 原文）、fetched_at 轮转锚（「最久没拉的先拉」）。行住独立表而非 extra_json（基线/墓碑同族
+    /// 口径——extra_json 每轮同步被 upsert 整体重写，放那儿活不过一轮）。无外键、同步 upsert
+    /// 不碰这张表；条目删除后残留行无害（读侧只对活条目 JOIN，id 不复用）。
+    /// <c>CREATE TABLE IF NOT EXISTS</c> 自带幂等（口径同 <see cref="MigrateV18"/>；
+    /// 新库随 Schema.sql 出生已带，此处空过）。
+    /// </summary>
+    private static void MigrateV19(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS star_readme_snapshots (
+                item_id      INTEGER PRIMARY KEY,
+                byte_length  INTEGER NOT NULL,
+                etag         TEXT,
+                fetched_at   INTEGER NOT NULL
             );";
         cmd.ExecuteNonQuery();
     }

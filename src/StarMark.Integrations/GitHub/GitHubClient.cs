@@ -423,6 +423,65 @@ public sealed class GitHubClient : IDisposable
     }
 
     /// <summary>
+    /// README 离线快照拉取：<c>GET /repos/{owner}/{repo}/readme</c>（片381·P-335 ㉖「离线快照资料馆」
+    /// 第一刀：引擎刀）。四态回执、<b>任何 HTTP 状态都不抛</b>（口径同 <see cref="GetLatestReleaseAsync"/>
+    /// ——快照是后台轮转不是用户动作）；网络层异常照常上抛，由快照器按行收编成
+    /// <see cref="ReadmeFetchStatus.Unavailable"/>。
+    /// <para>
+    /// 请求头带 <c>Accept: application/vnd.github.raw+json</c>——raw 形回执的 body 就是 README
+    /// 文件字节（base64 JSON 信封那形要多一跳解码且配额同价），<see cref="ReadmeFetchResult.Content"/>
+    /// 原样交回调用方落盘，不做解码重编码（README 可能带 BOM/非 UTF-8 编码，字节直存零损耗）。
+    /// </para>
+    /// <para>
+    /// <b>为什么按 owner/repo 而不按 repo id</b>（与 <see cref="ProbeRepoAsync"/>/
+    /// <see cref="GetLatestReleaseAsync"/> 的 <c>/repositories/{id}</c> 前缀不同）：README 端点文档
+    /// 只立 <c>/repos/{owner}/{repo}</c> 形，<c>/repositories/{id}/readme</c> 未经文档实证——
+    /// ⛔ 拿未实证的端点形状当引擎地基。全名取自 extra_json 的 meta（每轮同步刷过，最鲜）；
+    /// 仓库在两次同步之间改名的那一窗，按旧名问会 404＝记零长行/触摸旧档，下一轮同步刷了新名
+    /// 自愈（README 档的时效以同步节拍为底，诚实记着）。owner/repo 过
+    /// <see cref="GitHubRepoId.Normalize"/>（外部串拼进 REST 路径的安全边界，
+    /// 同 <see cref="GetRepoParentAsync"/> 先例）。
+    /// </para>
+    /// <para>
+    /// <b>条件请求臂</b>（口径同 <see cref="GetLatestReleaseAsync"/>）：<paramref name="ifNoneMatch"/>
+    /// 非空时带 <c>If-None-Match</c>，命中 304 零配额回 <see cref="ReadmeFetchStatus.NotModified"/>
+    /// ——README「自上轮以来没变」是轮转轮询的常态，这条臂是省配额主力。回执（200/404）带 ETag
+    /// 时经 <see cref="ReadmeFetchResult.Etag"/> 交回调用方落表（锚住快照表跨轮持久）。
+    /// <b>空体 200＝半截回执</b>按 Unavailable 收（README 至少一字节，空体不是「问到了」——
+    /// 口径同 GetLatestReleaseAsync 的 tag 缺失守卫；也不采集它的 ETag：缓了它＝坏形状被 304
+    /// 永远遮住）。
+    /// </para>
+    /// </summary>
+    public async Task<ReadmeFetchResult> GetReadmeAsync(string fullName, string? ifNoneMatch, CancellationToken ct)
+    {
+        var repo = GitHubRepoId.Normalize(fullName);
+        if (repo is null || !IsConfigured)
+            return new ReadmeFetchResult(ReadmeFetchStatus.Unavailable, null);
+
+        using var req = new HttpRequestMessage(HttpMethod.Get, $"{ApiBase}/repos/{repo}/readme");
+        // raw 形回执：README 原文直接做 body（见方法注），base64 JSON 信封那形多一跳解码。
+        req.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github.raw+json"));
+        // 条件请求：带上一轮的 ETag 问「变没变」——命中 304 零配额。
+        if (!string.IsNullOrEmpty(ifNoneMatch))
+            req.Headers.IfNoneMatch.Add(new EntityTagHeaderValue(ifNoneMatch));
+        using var resp = await SendCoreAsync(req, ct);
+        if (resp.StatusCode == HttpStatusCode.NotModified)
+            return new ReadmeFetchResult(ReadmeFetchStatus.NotModified, null);
+        if (resp.IsSuccessStatusCode)
+        {
+            var bytes = await resp.Content.ReadAsByteArrayAsync(ct);
+            // 空体 200＝半截回执（README 至少一字节）：按「说不清」收，且不缓存它的 ETag
+            // （缓了＝坏形状被 304 永远遮住，下一轮还是这副坏形状）。
+            return bytes.Length == 0
+                ? new ReadmeFetchResult(ReadmeFetchStatus.Unavailable, null)
+                : new ReadmeFetchResult(ReadmeFetchStatus.Ok, bytes, resp.Headers.ETag?.Tag);
+        }
+        return resp.StatusCode == HttpStatusCode.NotFound
+            ? new ReadmeFetchResult(ReadmeFetchStatus.NotFound, null, resp.Headers.ETag?.Tag)
+            : new ReadmeFetchResult(ReadmeFetchStatus.Unavailable, null);
+    }
+
+    /// <summary>
     /// 单颗 issue/PR 的元数据查询：<c>GET /repos/{owner}/{repo}/issues/{number}</c>（片317·P-317
     /// 第一刀：㉘ issue 收藏·引擎刀）。三态回执、<b>任何 HTTP 状态都不抛</b>（口径同
     /// <see cref="ProbeRepoAsync"/>）；网络层异常照常上抛，由调用方收编成

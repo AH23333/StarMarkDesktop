@@ -290,6 +290,39 @@ public interface IItemRepository
     Task TouchReleaseBaselineCheckedAtAsync(long itemId, long checkedAt, CancellationToken ct = default);
 
     /// <summary>
+    /// 取一批 README 离线快照候选（片381·P-335 ㉖「离线快照资料馆」第一刀）：<b>在册</b>（stale=0）的
+    /// GitHub star 行，按「没拉过的先（id 序稳定）、拉过的按 fetched_at 最久优先」轮转，只取
+    /// <paramref name="limit"/> 颗——快照预算封顶在调用方，轮转公平在 SQL 里（口径同
+    /// <see cref="GetReleaseWatchRowsAsync"/>）。失联行不进候选（档库收「还 star 着的」，
+    /// 失联行归 ① 巡检管生死）。作用域写进实现 SQL。
+    /// </summary>
+    Task<IReadOnlyList<ReadmeSnapshotRow>> GetReadmeSnapshotRowsAsync(int limit, CancellationToken ct = default);
+
+    /// <summary>
+    /// 取单颗的快照拉取读模型（片381·P-335）：菜单「离线快照」按需单发
+    /// （<c>ReadmeArchiver.FetchOneAsync</c>）用——档不在时当场拉一发，走与轮转同一条
+    /// per-row 路径（缓存锚/轮转锚共用）。行不在（刚被同步删掉/虚拟行）返回 null。
+    /// </summary>
+    Task<ReadmeSnapshotRow?> GetReadmeSnapshotRowAsync(long itemId, CancellationToken ct = default);
+
+    /// <summary>
+    /// 落/刷一颗快照行（片381·P-335）：upsert <c>star_readme_snapshots</c> 一行——问到答案
+    /// （200 档已落盘，或 404 当时没有 README）的那一刻就写（fetched_at 是轮转公平的锚，
+    /// 不写＝这颗永远排最前面白吃预算）；「没问成」（Unavailable）由调用方不调这条来守住。
+    /// <paramref name="byteLength"/>＝盘上那份档的字节数（200＝实长，404＝0）；
+    /// <paramref name="etag"/>＝回执的 ETag 缓存锚（回执没给就传 null——下一轮全量问）。
+    /// </summary>
+    Task SetReadmeSnapshotAsync(long itemId, long byteLength, string? etag, long fetchedAt, CancellationToken ct = default);
+
+    /// <summary>
+    /// 只刷一颗快照行的轮转锚（片381·P-335）：304 命中（档按 ETag 语义原样有效不动）与
+    /// 「档在盘上时的 404」（旧档不抹、状态不动，只推进轮转）都走这条——SET 清单里只有
+    /// fetched_at 一列（口径同 <see cref="TouchReleaseBaselineCheckedAtAsync"/>：多一列就是
+    /// 把「没变」/「旧档还在」的语义写穿）。
+    /// </summary>
+    Task TouchReadmeSnapshotFetchedAtAsync(long itemId, long fetchedAt, CancellationToken ct = default);
+
+    /// <summary>
     /// 落/刷一条 issue 收藏（片317·P-317 第一刀：㉘ issue 收藏）：upsert <c>issue_bookmarks</c> 一行
     /// ——业务键 (item_id, kind, number)，同一颗条目同一 issue 收一次；重复收藏＝幂等刷新
     /// （url/title/state/author 刷新、collected_at 首收那拍不刷——首见语义同 StarFirstSeen「写一次永不改」）。

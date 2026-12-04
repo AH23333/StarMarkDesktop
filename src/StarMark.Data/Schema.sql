@@ -304,3 +304,26 @@ CREATE TABLE IF NOT EXISTS release_notes (
     updated_at  INTEGER NOT NULL,                    -- Unix 秒（最近一次钉/改）
     UNIQUE(item_id, tag)
 );
+
+-- ============================================================
+-- README 离线快照（片381·P-335 ㉖「离线快照资料馆」，schema v19）
+-- 「行是账、档是货」：README 内容本体在盘上（ReadmeArchive 档库，
+-- readme-archive/{条目id}.md——档跟条目走不跟名字走，仓库改名不产生
+-- 孤儿档），这张表只记货的三件事。一行＝一颗在册 star 的快照状态
+-- （item_id 主键＝幂等锚）。byte_length＝盘上档的字节数：0＝问过、
+-- 当时没有 README（404——合法答案）；>0＝档在盘上。etag＝上一轮
+-- 200/404 回执的 ETag 原文（含引号回传＝If-None-Match 原文；NULL＝
+-- 没问过/回执没给＝下一轮全量问）。fetched_at＝Unix 秒轮转锚
+-- （「最久没拉的先拉」，几千颗 star 每轮只拉预算内的一小撮，全部
+-- 轮到只是时间问题）。行住独立表而非 extra_json（基线/墓碑同族
+-- 口径——extra_json 每轮同步被 upsert 整体重写）；无外键、同步
+-- upsert 不碰这张表；条目删除后残留行无害（读侧只对活条目 JOIN，
+-- id 不复用）。「档在不在」最终以盘为准：用户手删档后行会短暂说谎，
+-- 快照器发请求前以盘上事实盖掉缓存锚（档不在＝不带 ETag 全量重拉）。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS star_readme_snapshots (
+    item_id      INTEGER PRIMARY KEY,               -- items.id（一颗条目最多一行＝幂等锚）
+    byte_length  INTEGER NOT NULL,                  -- 盘上档的字节数（0＝问过、当时没有 README）
+    etag         TEXT,                              -- 上一轮回执的 ETag 原文（NULL＝下一轮全量问）
+    fetched_at   INTEGER NOT NULL                   -- Unix 秒（最近一次问到答案那一刻＝轮转锚）
+);

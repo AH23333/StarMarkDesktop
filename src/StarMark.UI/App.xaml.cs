@@ -258,6 +258,13 @@ public partial class App : Application
         services.AddSingleton(sp => new StarMark.Core.Sync.ReleaseAuditor(
             sp.GetRequiredService<IItemRepository>(),
             () => sp.GetRequiredService<StarMark.Integrations.GitHub.GitHubClient>()));
+        // README 离线快照器（片381·P-335 ㉖「离线快照资料馆」第一刀：引擎刀）：每颗在册 star 的
+        // README 攒一份离线档（ReadmeArchive 档库＋star_readme_snapshots 行 v19），
+        // 「star 变成攒下的资料库」——GitHub 挂了/仓库没了也翻得到（404 也不怕：旧档不抹）。
+        // 客户端经工厂取容器里那唯一一颗（口径同上面巡检器/观察器那条）。
+        services.AddSingleton(sp => new StarMark.Core.Sync.ReadmeArchiver(
+            sp.GetRequiredService<IItemRepository>(),
+            () => sp.GetRequiredService<StarMark.Integrations.GitHub.GitHubClient>()));
         // 研究队列（片302·P-312）：star 一键变「研究 {repo}」待办的入队服务（统一条目模型＋extra_json 研究链，
         // 队列不是新表）；界面刀出按钮时从这里取。
         services.AddSingleton<StarMark.Core.Widgets.ResearchQueueService>();
@@ -545,6 +552,26 @@ public partial class App : Application
                         Microsoft.UI.Xaml.Controls.InfoBarSeverity.Informational, notice, 8000);
                 });
             };
+
+            // 3.2h README 离线快照（片381·P-335 ㉖「离线快照资料馆」第一刀：引擎＋卡片菜单）。
+            // 触发口径与观察器（3.2f）同构的双触发：①同步完成后——同步面最鲜，新 star 当轮就进
+            // 快照候选；②启动延迟一发——覆盖上一版二进制留下的从没拉过的存量。但两臂都比
+            // release 观察器再错开一档（ReadmeArchiver.StaggerDelay＝6 分钟：同步/巡检同拍、
+            // release +3、README +6——四家不挤同一拍，5000/时是全窗预算，拉平比挤尖省心；
+            // 快照是耐心轮转，晚几分钟零损失）。预算 50/轮在快照器里封顶（API 限额治理的
+            // 第三颗闸），候选按「最久没拉的先拉」轮转（fetched_at 锚），每颗带 ETag 缓存锚问
+            // （304 零配额——「没变化」是常态）；「档不在＝不带锚全量重拉」的自愈在快照器里
+            // （盘上事实盖掉行缓存锚）。菜单「离线快照」的按需单发（FetchOneAsync）走同一颗
+            // 单例——档不在当场拉，不等轮转。async void 形订阅同上：RunAsync 除入口取消外
+            // 不抛（内部收编一切）。
+            var readmeArchiver = Services.GetRequiredService<StarMark.Core.Sync.ReadmeArchiver>();
+            Services.GetRequiredService<StarMark.Core.Sync.SyncCoordinator>().SyncCompleted
+                += async _ => { await Task.Delay(StarMark.Core.Sync.ReadmeArchiver.StaggerDelay); await readmeArchiver.RunAsync(CancellationToken.None); };
+            _ = Task.Run(async () =>
+            {
+                await Task.Delay(TimeSpan.FromSeconds(30) + StarMark.Core.Sync.ReadmeArchiver.StaggerDelay).ConfigureAwait(false);
+                await readmeArchiver.RunAsync(CancellationToken.None).ConfigureAwait(false);
+            });
 
             // 3.3 护眼 / 休息提醒（默认关）：开着才挂那张 15 秒的节拍表。表挂在主窗的 DispatcherQueue 上，
             // 所以必须在主窗建好之后起（与剪贴板监听同一条顺序理由）。

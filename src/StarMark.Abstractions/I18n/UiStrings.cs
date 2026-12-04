@@ -1576,6 +1576,19 @@ public static class UiStrings
         new Entry("vnote.list.added", "已钉到 {0}", "Pinned to {0}", "{0} にピン留めしました"),
         new Entry("vnote.list.refreshed", "已更新 {0} 的笔记", "Updated the note on {0}", "{0} のメモを更新しました"),
         new Entry("vnote.list.badInput", "版本与笔记都填上再钉", "Fill in both the tag and the note first", "タグとメモを両方入力してからピン留めしてください"),
+        // 离线快照（片381·P-335 ㉖「离线快照资料馆」）：star 卡右键「离线快照」的入口与按需回执。
+        // 键名 readme.*（不挂 card.*）——快照是 repo 的资料纵深，将来详情页/命令面板复用同一面时
+        // 不必连键名一起搬（vnote.* 同款裁决）。开成的那一发 ⛔ 另报一句——档在编辑器里自己打开就是回执。
+        new Entry("card.menu.readmeSnapshot", "离线快照", "Offline snapshot", "オフラインスナップショット"),
+        new Entry("readme.snapshot.noReadme", "「{0}」没有 README（或仓库已不在），没有可存的资料",
+            "“{0}” has no README (or the repo is gone); there is nothing to archive.",
+            "「{0}」に README がありません（またはリポジトリが既にありません）。保存できる資料はありません。"),
+        new Entry("readme.snapshot.failed", "「{0}」的离线快照这次没拿到（网络或配额不合，稍后同步会再试）",
+            "Couldn't fetch the offline snapshot for “{0}” this time (network or quota; the next sync will retry).",
+            "「{0}」のオフラインスナップショットを今回は取得できませんでした（ネットワークまたはクォータ。次回同期で再試行します）。"),
+        new Entry("readme.snapshot.openFailed", "「{0}」的快照已存好，但这次没打开成（这台机器可能没有能开 .md 的程序；快照不会丢）",
+            "The snapshot for “{0}” is saved, but it didn't open (this device may have no app for .md files; the snapshot is safe).",
+            "「{0}」のスナップショットは保存済みですが、開けませんでした（.md を開けるアプリがない可能性があります。スナップショットは失われません）。"),
         // 「那张图的文件不在了」一族（批次 WI-2y，P-172 第五行＋灰路同批收回）：事实半句一颗、宿主骨架各一颗。
         // 骨架按各语言自己的句法排——{0} 是完整从句，硬套中文属格位在日英会散架（那正是豁免被收回的理由）。
         new Entry("clip.miss.clause", "文件已不在本机", "the file is no longer on this device", "ファイルがこの PC 上に存在しません"),
