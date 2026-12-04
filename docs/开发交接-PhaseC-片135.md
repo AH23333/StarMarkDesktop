@@ -2148,6 +2148,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：NEW WeeklyDigestExporter.cs/NEW MarkdownText.cs/NEW ActivityKindText.cs/NEW WeeklyDigestActions.cs＋StarListExporter.cs/ActivityItemViewModel.cs/CommandPaletteCommands.cs/MainWindow.CommandPalette.cs/App.xaml.cs/UiStrings.cs＋NEW WeeklyDigestExporterTests.cs/NEW WeeklyDigestUiGateTests.cs＋TemplateRowWordGateTests.cs/StarHealthUiGateTests.cs/DailyStarUiGateTests.cs/CommandPaletteGateTests.cs＋docs/待决策事项.md（P-332 块新立＋谱辛⑲ 落标〔辛组整组落定〕）＋报告 §七百六十六＋本节。
 - 下一刀候选：丑组余㉖离线快照/㉗摘抄关联/㉜AI 摘要（辛组已整组落定）。
 
+## 二百六十二、片379：P-333 类型筛选钮二改「照筛选 chip 同形＋ctor 初贴」：判据＝正身有二而非一（一改只抬字号＝修错了面——真机复测原话「还是不明显」；UIA 实锤：闭态字面从没人初贴〔ApplyFileKinds 只挂 FileKind_Changed/FileKind_Clear_Click・启动＝一颗空白钮——同排 CompareButton 有 RefreshCompareButton ctor 初贴先例〕＋平钮形态混在三颗下拉 chip 排里）＋chip 同形（Grid 两列：FileKindLabel 12 号〔三颗下拉同号〕＋右缘 ▾ FontIcon・MinWidth 108〔健康/生命周期同号〕＋HorizontalContentAlignment Stretch）＋字面宿主＝内层 FileKindLabel 而非钮本体（Content 单值——挂钮本体会把 ▾ 图标顶掉；钮本体保留 ToolTipKey/NameKey 双键・MainBarNameKey 名单零动）＋▾ 码位＝E70D（真机像素实锤：E70E 顶点朝上＝ChevronUp——视觉模型两读「朝上」＋逐像素倾倒上窄下宽；对照组「语言」下拉自带 chevron 上宽下窄＝朝下；本仓 WidgetWindow.Chrome.cs「E70D 展开/E70E 收起」・WidgetWindow.Menu.cs「E70E ChevronUp」既有用法为证——E70D＝下、E70E＝上，与流行记忆相反）
+- 接线：ApplyFileKinds 的守卫与 SetKey 随宿主搬家一起改（FileKindButton→FileKindLabel——守卫留旧名＝空白钮换了个静默法）；ctor 初贴贴在 RefreshCompareButton 之后（两颗「随值变字面」的钮同一段落同款先贴）；钮本体的 ToolTipKey/NameKey 不随内容重塑丢（XAML 重塑只动 Content 与尺寸属性）。
+- 测试须知：**Segoe 码位坑**——E70D＝ChevronDown、E70E＝ChevronUp（与流行记忆相反）：本仓 WidgetWindow.Chrome.cs/WidgetWindow.Menu.cs 既有用法是第一真值，视觉模型读箭头方向可信（两读皆中），像素倾倒定谳（阈值背景亮度+22・逐行打 span：上宽下窄＝∨）；**build 被运行中实例锁 DLL**＝MSB3021/3027 纯文件锁（零代码错）——先关旧实例再 build，用户在场先问；真机验证三件套＝UIA（AutomationId 找元素・Current.Name 读字面）＋像素倾倒（形状级）＋视觉模型（整排协调性终判）。
+- 验证：build 首过 0 警告 0 错误（首轮旧实例锁 DLL・关后全绿）；定向四门 114/114 绿（kind2-gates.trx）；全量 8062/8062 绿（kind2-full.trx・门改名不改名数基线不动）；E70D 勘误后门 3/3（kind2-e70d.trx）＋全量复跑 8062/8062 绿（kind2-final.trx）；真机三重：UIA＋像素＋视觉模型全过。
+- 档：MainWindow.xaml/MainWindow.xaml.cs/MainWindow.Search.cs/TopBarButtonUniformGateTests.cs＋docs/待决策事项.md（P-333 块新立）＋报告 §七百六十七＋本节。
+- 下一刀候选：用户拍板标签页三向（四列限制→动态布局＋单条目标签删减）先行；丑组余㉖离线快照/㉗摘抄关联/㉜AI 摘要照旧排队。
+
 
 
 

@@ -140,8 +140,23 @@
             <!-- 类型多选：只给本地文件用，翻成 Everything 检索式（不进搜索框，见 FileKindQuery） -->
             <!-- 这颗按钮的字面<b>只有 MainWindow.Search.cs 一个主人</b>：它随"选中了几个类型"变
                  （"类型筛选 · N"），标记上挂静态键＝换语言那一刻把带值的句子盖回光杆那句（#295）。 -->
-            <Button x:Name="FileKindButton" FontSize="14" Padding="12,6"
+            <!-- 形状＝「语言：全部」那排筛选 chip（用户裁决二改）：一改只抬了字号（14 号＋12,6 与工具栏齐平），
+                 真机实测「还是不明显」——正身有二：闭态字面从没人初贴（启动＝一颗空白钮）＋平钮形态
+                 混在下拉 chip 排里。二改照 chip 的形补齐：12 号字＋右缘 ▾（E70D）＋MinWidth 108
+                 （健康/生命周期同号）；初贴在主窗 ctor（ApplyFileKinds，RefreshCompareButton 同款）。 -->
+            <!-- ▾＝E70D ChevronDown（⚠ E70E 是 ChevronUp——本仓三处既有用法为证：
+                 WidgetWindow.Chrome.cs 438「E70D 展开/E70E 收起」、WidgetWindow.Menu.cs 209「E70E ChevronUp」；
+                 真机像素实锤 E70E 画出来顶点朝上）。 -->
+            <Button x:Name="FileKindButton" MinWidth="108" Padding="12,6" HorizontalContentAlignment="Stretch"
                     i18n:LocText.ToolTipKey="kind.buttonTip" i18n:LocText.NameKey="top.kindFilterLabel">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock x:Name="FileKindLabel" FontSize="12" VerticalAlignment="Center"/>
+                    <FontIcon Grid.Column="1" Glyph="&#xE70D;" FontSize="12" VerticalAlignment="Center"/>
+                </Grid>
                 <Button.Flyout>
                     <Flyout>
                         <StackPanel Spacing="4" MinWidth="176">

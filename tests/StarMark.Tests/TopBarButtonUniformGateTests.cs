@@ -11,7 +11,11 @@ namespace StarMark.Tests;
 /// （同步＝文字钮・主题/组件＝FontIcon・？/⚙＝裸字符），⚙ 在不同系统/字体渲染大小不一，
 /// <c>TopBarButtons</c> 又缺垂直居中。</para>
 /// <para>用户拍板形状＝全部统一为图标钮（FontIcon 14 号＋SecondaryButton＋tooltip 补语义）；
-/// 「文件类型/过滤条件按钮太小不显眼」＝<c>FileKindButton</c> 完全同规格（14 号＋12,6 边距）。</para>
+/// 「文件类型/过滤条件按钮太小不显眼」一改＝<c>FileKindButton</c> 14 号＋12,6 与工具栏齐平（片341）。</para>
+/// <para>真机实测「还是不明显」→ 二改（用户裁决）：那颗钮的字面宿主搬进 chip 内容
+/// （<c>FileKindLabel</c> 12 号＋右缘 ▾ E70D＋MinWidth 108＝「语言：全部」那排筛选下拉同规格），
+/// 且主窗 ctor 必须<b>初贴</b>（<c>ApplyFileKinds()</c>）——一改正身有二：
+/// 闭态字面从没人初贴（启动＝空白钮）＋平钮形态混在下拉 chip 排里。</para>
 /// <para>可访问名与悬停说明双挂键由 <c>MainBarNameKeyGateTests</c> 钉着（八颗）；
 /// 这里钉<b>视觉形状</b>那一半：五钮同形、emoji 退役、整排居中。</para>
 /// </summary>
@@ -71,19 +75,38 @@ public sealed class TopBarButtonUniformGateTests
     }
 
     /// <summary>
-    /// ③FileKindButton 完全同规格（用户裁决）：从前 12 号字＋8,4 边距混在 14 号工具栏里
-    /// （「文件类型/过滤条件按钮太小不显眼」）——14 号＋12,6 边距与整排齐平。
+    /// ③FileKindButton 照筛选 chip 的形（用户裁决二改）：一改只抬字号（14 号＋12,6）真机实测
+    /// 「还是不明显」——正身有二：闭态字面从没人初贴（启动＝一颗空白钮，只有勾选才有字）、
+    /// 平钮形态混在「语言：全部」那排下拉 chip 里。这里钉四件事：chip 头部规格（MinWidth 108
+    /// ＝健康/生命周期同号）、字面宿主＝内层 <c>FileKindLabel</c>（12 号）、右缘 ▾（E70D）、
+    /// 主窗 ctor 初贴（<c>ApplyFileKinds()</c> 在 <c>RefreshCompareButton()</c> 之后）。
     /// </summary>
     [Fact]
-    public void TheFileKindButtonMatchesTheToolbarScale()
+    public void TheFileKindButtonMatchesTheFilterComboChips()
     {
         var xaml = SourceGate.ReadRepoFile(MainXaml);
         var at = xaml.IndexOf("x:Name=\"FileKindButton\"", StringComparison.Ordinal);
         Assert.True(at >= 0, "FileKindButton 不见了（改名或搬走，判据要跟上）");
         var open = xaml.LastIndexOf("<Button", at, StringComparison.Ordinal);
+        // 头部＝按钮开标签那一截：chip 最小宽 108 与健康/生命周期下拉同号（真机「还是不明显」二改）。
         var head = xaml[open..(xaml.IndexOf(">", open, StringComparison.Ordinal) + 1)];
-
-        Assert.Contains("FontSize=\"14\"", head);
+        Assert.Contains("MinWidth=\"108\"", head);
         Assert.Contains("Padding=\"12,6\"", head);
+        Assert.Contains("HorizontalContentAlignment=\"Stretch\"", head);
+
+        // 内容区＝开标签到 <Button.Flyout> 之间：字面宿主必须是内层 FileKindLabel（12 号）＋右缘 ▾。
+        var content = xaml[open..xaml.IndexOf("<Button.Flyout>", at, StringComparison.Ordinal)];
+        Assert.Contains("x:Name=\"FileKindLabel\"", content);
+        Assert.Contains("FontSize=\"12\"", content);
+        Assert.Contains("&#xE70D;", content);   // ChevronDown：与「语言：全部」那排下拉同一颗展开箭头
+                                                                // ⚠ 不是 E70E——那是 ChevronUp（真机像素实锤＋本仓
+                                                                // WidgetWindow.Chrome/Menu 既有用法为证），码位记反会朝上。
+
+        // 初贴：闭态字面「类型筛选」得有人贴——只靠勾选事件触发＝启动空白钮（一改的真机实锤）。
+        var mainCs = SourceGate.ReadRepoFile("src/StarMark.UI/MainWindow.xaml.cs");
+        var refreshAt = mainCs.IndexOf("RefreshCompareButton();", StringComparison.Ordinal);
+        var applyAt = mainCs.IndexOf("ApplyFileKinds();", StringComparison.Ordinal);
+        Assert.True(applyAt > refreshAt && refreshAt >= 0,
+            "主窗 ctor 必须在 RefreshCompareButton() 之后补 ApplyFileKinds() 初贴，否则启动＝一颗空白钮");
     }
 }

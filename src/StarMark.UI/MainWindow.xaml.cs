@@ -102,6 +102,10 @@ public sealed partial class MainWindow : Window
         ViewModel.CompareSelectionChanged += RefreshCompareButton;
         RefreshCompareButton();
 
+        // 类型筛选钮同理（真机实锤二改）：闭态字面「类型筛选」从没人初贴——启动即一颗空白钮，
+        // 只有勾选/清空触发 FileKind_Changed 才有字。这里先贴一次初值，RefreshCompareButton 同款。
+        ApplyFileKinds();
+
         // 托盘常驻 + 全局热键
         if (_settings.LoadEnableTray()) CreateTray();
         AppWindow.Closing += OnAppWindowClosing;

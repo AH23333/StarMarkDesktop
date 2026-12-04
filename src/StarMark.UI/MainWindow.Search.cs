@@ -201,11 +201,12 @@ public sealed partial class MainWindow
 
     private void ApplyFileKinds()
     {
-        if (_suppressFileKindEvents || FileKindButton == null) return;
+        if (_suppressFileKindEvents || FileKindLabel == null) return;
         var kinds = CurrentFileKinds();
         // 交键而不是交字：这句随"选中了几个类型"变，XAML 里挂静态键＝换语言那一刻盖掉带值那句（#295）。
-        if (kinds.Count == 0) LocText.SetKey(FileKindButton, "kind.button");
-        else LocText.SetKey(FileKindButton, "kind.buttonCount", kinds.Count);
+        // 宿主＝按钮内层的 FileKindLabel（二改把字面搬进 chip：钮本体挂键会连 ▾ 图标一起被字面顶掉）。
+        if (kinds.Count == 0) LocText.SetKey(FileKindLabel, "kind.button");
+        else LocText.SetKey(FileKindLabel, "kind.buttonCount", kinds.Count);
         // 只下发给搜索页：书签/Star 没有扩展名与体积概念，类型筛选对它们无意义。
         if (ContentFrame?.Content is SearchPage sp) sp.ViewModel.SetFileKinds(kinds);
     }
