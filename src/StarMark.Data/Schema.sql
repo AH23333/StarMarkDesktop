@@ -282,3 +282,25 @@ CREATE TABLE IF NOT EXISTS gist_bookmarks (
     updated_at   INTEGER,                            -- GitHub updated_at（Unix 秒・现况读数；回执没给＝NULL）
     collected_at INTEGER NOT NULL                    -- Unix 秒（首收那拍，重复收藏不刷）
 );
+
+-- ============================================================
+-- 版本锚定笔记（片375·P-329 ㉙「版本锚定笔记」，schema v18）
+-- 钉在 (条目, 版本 tag) 上的用户手写笔记：「v2.0 架构值得学」
+-- 钉在版本上。一行＝一条笔记。业务键 (item_id, tag)：同一颗条目
+-- 同一版本一条，重钉＝更新（updated_at 刷新——用户手写数据没有
+-- 首见语义，改了就是改了）。锚是 tag 字符串而非基线行外键：
+-- star_release_baselines 一颗条目只有一行、随轮转被整写覆盖，
+-- 而笔记要活过覆盖（v2.0 的笔记在基线轮到 v3.0 之后还得在）。
+-- tag 与基线的 tag 同源（GitHub release 回执的 tag_name 原文），
+-- 但两表互不引用：基线是巡检侧的现况（轮转覆盖），笔记是用户侧
+-- 的沉淀（只增删于用户之手）。无外键、同步 upsert 不碰这张表
+-- （墓碑/基线/收藏同族口径）；条目删除后残留行无害（id 不复用，
+-- 读侧按活条目查）。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS release_notes (
+    item_id     INTEGER NOT NULL,                    -- items.id（挂哪颗 repo 条目）
+    tag         TEXT NOT NULL,                       -- 钉住的版本 tag（GitHub tag_name 原文，如 'v2.0'）
+    note        TEXT NOT NULL,                       -- 笔记正文（用户手写）
+    updated_at  INTEGER NOT NULL,                    -- Unix 秒（最近一次钉/改）
+    UNIQUE(item_id, tag)
+);

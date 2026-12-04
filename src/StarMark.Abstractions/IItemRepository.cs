@@ -327,6 +327,33 @@ public interface IItemRepository
     Task<bool> RemoveGistBookmarkAsync(string gistId, CancellationToken ct = default);
 
     /// <summary>
+    /// 落/改一条版本锚定笔记（片375·P-329 ㉙「版本锚定笔记」）：upsert <c>release_notes</c> 一行
+    /// ——业务键 (item_id, tag)，同一颗条目同一版本一条；重钉＝更新（note/updated_at 刷新——
+    /// 用户手写数据没有首见语义，改了就是改了，改的时刻就是这行的时刻）。
+    /// </summary>
+    Task UpsertReleaseNoteAsync(ReleaseNote note, CancellationToken ct = default);
+
+    /// <summary>
+    /// 一颗条目的版本锚定笔记清单（片375·P-329），按 updated_at 降序——最近动的在最前
+    /// （用户回来看自己刚写的那条不用翻）。挂空的 item_id 返回空清单（残留行按活条目查不见＝无害）。
+    /// </summary>
+    Task<IReadOnlyList<ReleaseNote>> GetReleaseNotesAsync(long itemId, CancellationToken ct = default);
+
+    /// <summary>
+    /// 删一条版本锚定笔记（片375·P-329）。返回是否真删掉一行——没钉过就删＝false（幂等答案，
+    /// 调用方拿它对用户说「已删」还是「本来就没有」）。
+    /// </summary>
+    Task<bool> RemoveReleaseNoteAsync(long itemId, string tag, CancellationToken ct = default);
+
+    /// <summary>
+    /// 读一颗条目的 release 基线 tag（片375·P-329）：版本笔记输入框的预填候选——「现在最新的
+    /// 版本是哪个」巡检已经问过（star_release_baselines），开管理面前读它一次，用户不必手打。
+    /// 没查过（无行）或查过但当时没有 release（tag 空串）都返回 null＝没有可预填的候选（诚实空，
+    /// 不拿猜测值硬凑）。
+    /// </summary>
+    Task<string?> GetReleaseBaselineTagAsync(long itemId, CancellationToken ct = default);
+
+    /// <summary>
     /// 列出<b>所有</b>图片行的文件名与缺失标记，供启动对账（§3-Q6 三分类）使用。
     /// <para>实现必须无行数窗口：借一个带 limit 的查询来对账，窗口外的行会被当成"没人认领的文件"，
     /// 于是本来完好的目录被报成一堆孤儿。也只需文件名——把正文捞进来是白付的内存。</para>

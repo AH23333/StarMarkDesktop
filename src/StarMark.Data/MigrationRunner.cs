@@ -47,6 +47,7 @@ public sealed class MigrationRunner
         if (version < 15) MigrateV15(conn);
         if (version < 16) MigrateV16(conn);
         if (version < 17) MigrateV17(conn);
+        if (version < 18) MigrateV18(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -54,7 +55,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 17;
+    public const int CurrentVersion = 18;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -487,6 +488,28 @@ public sealed class MigrationRunner
         if (ColumnExists(conn, "items", "lifecycle")) return;
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "ALTER TABLE items ADD COLUMN lifecycle TEXT;";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v18：release_notes（片375·P-329 ㉙「版本锚定笔记」）。钉在 (条目, 版本 tag) 上的用户手写
+    /// 笔记——「v2.0 架构值得学」钉在版本上。业务键 (item_id, tag)：同一颗条目同一版本一条，
+    /// 重钉＝更新（updated_at 刷新——用户手写数据没有首见语义）。锚是 tag 字符串而非基线行外键
+    /// （基线一颗条目一行随轮转被整写覆盖，笔记要活过覆盖）。无外键（墓碑/基线/收藏同族：同步
+    /// upsert 不碰、条目删除后残留行无害）。<c>CREATE TABLE IF NOT EXISTS</c> 自带幂等
+    /// （口径同 <see cref="MigrateV9"/>；新库随 Schema.sql 出生已带，此处空过）。
+    /// </summary>
+    private static void MigrateV18(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS release_notes (
+                item_id     INTEGER NOT NULL,
+                tag         TEXT NOT NULL,
+                note        TEXT NOT NULL,
+                updated_at  INTEGER NOT NULL,
+                UNIQUE(item_id, tag)
+            );";
         cmd.ExecuteNonQuery();
     }
 

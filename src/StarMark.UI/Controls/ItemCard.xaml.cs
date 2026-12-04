@@ -198,6 +198,13 @@ public sealed partial class ItemCard : UserControl
         if (ViewModel is { } vm) Helpers.CompareActions.Toggle(vm);
     }
 
+    /// <summary>「版本笔记」（片375·P-329 ㉙「版本锚定笔记」）：打开这颗 repo 的笔记管理面，
+    /// 业务与回执全在 VersionNoteActions。</summary>
+    private async void Menu_VersionNotes(object sender, RoutedEventArgs e)
+    {
+        if (ViewModel is { } vm) await Helpers.VersionNoteActions.ManageAsync(XamlRoot, vm);
+    }
+
     // ────────── 生命周期标注（片371·P-327 ㉚「生命周期状态机」）：「标记为」子菜单五项 ──────────
 
     private async void Menu_LifecycleStudied(object sender, RoutedEventArgs e)

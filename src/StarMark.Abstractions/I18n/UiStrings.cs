@@ -1542,6 +1542,20 @@ public static class UiStrings
         new Entry("compare.row.license", "许可证", "License", "ライセンス"),
         new Entry("compare.row.stars", "星数", "Stars", "スター数"),
         new Entry("compare.clear", "清空对比", "Clear compare", "比較をクリア"),
+        // 版本锚定笔记（片375·P-329 ㉙「版本锚定笔记」）：star 卡右键「版本笔记」的入口、
+        // 管理面（清单/钉上区/回执）。键名 vnote.*（不挂 card.*）——笔记是 repo 的资料纵深，
+        // 将来详情页/命令面板复用同一面时不必连键名一起搬（issue.* 同款裁决）。
+        new Entry("card.menu.versionNotes", "版本笔记", "Version notes", "バージョンメモ"),
+        new Entry("vnote.list.title", "{0} 的版本笔记", "Version notes for {0}", "{0} のバージョンメモ"),
+        new Entry("vnote.list.empty", "还没钉过笔记。把「这个版本值得学什么」钉在版本 tag 上。",
+            "No pinned notes yet. Pin what's worth learning onto a release tag.",
+            "まだメモがありません。このバージョンの学ぶべき点をタグにピン留めしてください。"),
+        new Entry("vnote.list.tagHint", "版本 tag（如 v2.0）", "Release tag (e.g. v2.0)", "リリースタグ（例: v2.0）"),
+        new Entry("vnote.list.noteHint", "笔记（如「架构值得学」）", "Note (e.g. \"architecture worth learning\")", "メモ（例「アーキテクチャが参考になる」）"),
+        new Entry("vnote.list.add", "钉上", "Pin", "ピン留め"),
+        new Entry("vnote.list.added", "已钉到 {0}", "Pinned to {0}", "{0} にピン留めしました"),
+        new Entry("vnote.list.refreshed", "已更新 {0} 的笔记", "Updated the note on {0}", "{0} のメモを更新しました"),
+        new Entry("vnote.list.badInput", "版本与笔记都填上再钉", "Fill in both the tag and the note first", "タグとメモを両方入力してからピン留めしてください"),
         // 「那张图的文件不在了」一族（批次 WI-2y，P-172 第五行＋灰路同批收回）：事实半句一颗、宿主骨架各一颗。
         // 骨架按各语言自己的句法排——{0} 是完整从句，硬套中文属格位在日英会散架（那正是豁免被收回的理由）。
         new Entry("clip.miss.clause", "文件已不在本机", "the file is no longer on this device", "ファイルがこの PC 上に存在しません"),
