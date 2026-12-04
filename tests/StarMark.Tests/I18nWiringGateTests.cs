@@ -949,7 +949,8 @@ public sealed class I18nWiringGateTests
         var all = string.Join("\n", widgets.Select(f => Markup(f.Text)));
         // 47：批次 WI-67 片9c 第四刀把「快捷启动可以拖」那句提示挂上标记（代码只在提权会话里换它，走同一颗门）。
         // ⚠ 音乐那两句<b>没</b>挂上去——那一行写的是当前曲目，代码要写同一颗属性（见下面那颗成对闸门）。
-        Assert.Equal(47, Count(all, "i18n:LocText.Key=\""));
+        // 片376（P-330）＋2＝49：今日 star 摘要组件（DailyStarWidget.xaml）的顶签与打开按钮两颗静态键。
+        Assert.Equal(49, Count(all, "i18n:LocText.Key=\""));
         // 20 而不是 22：批次 WI-2n 收掉两颗<b>随状态变</b>的提示条（播放/暂停、置顶/取消置顶）。
         // 它们在标记上挂静态键＝给同一颗按钮开第二个主人（代码那句带状态的会被静态那句盖掉），
         // 改由代码交键；判据见 <see cref="AWiredElementNeverGetsItsPropertyWrittenFromCodeToo"/>。
@@ -1423,6 +1424,7 @@ public sealed class I18nWiringGateTests
             "src/StarMark.UI/Views/CalcWidget.xaml.cs",
             "src/StarMark.UI/Views/CanvasToolbarWindow.xaml.cs",
             "src/StarMark.UI/Views/CountdownWidget.xaml.cs",
+            "src/StarMark.UI/Views/DailyStarWidget.xaml.cs",
             "src/StarMark.UI/Views/FolderTreePage.xaml.cs",
             "src/StarMark.UI/Views/GlanceWidget.xaml.cs",
             "src/StarMark.UI/Views/ItemGridWidget.xaml.cs",

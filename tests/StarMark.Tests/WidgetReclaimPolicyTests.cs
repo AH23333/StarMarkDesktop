@@ -54,6 +54,7 @@ public sealed class WidgetReclaimPolicyTests
             WidgetKind.Clock, WidgetKind.TagGrid, WidgetKind.Clipboard, WidgetKind.Activity,
             WidgetKind.Pinned, WidgetKind.Glance, WidgetKind.WorldClock, WidgetKind.SystemMonitor,
             WidgetKind.Release,   // 片350·⑰：只读清单从库现算（ReleaseSeen 事件流），窗口里没有独有输入
+            WidgetKind.DailyStar, // 片376·⑱：只读单卡从库现算，日锚落 widgets.json（重建后还是同一颗）
         }, reclaimable);
     }
 

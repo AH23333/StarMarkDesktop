@@ -180,8 +180,10 @@ public sealed class RepoActivityUiGateTests
         // 那一页的僵尸小签就退回「无信号」口径——同一颗仓两页念出两句话（分家）。
         // 片329·P-320 起＝7：规则作用域读（GetRuleScopeItemsAsync）也把 release 信号带上——
         // 僵尸判据将来进规则条件的那条腿，缺列就是「规则眼里没有 release」的第二套口径。
+        // 片376·P-330 起＝8：今日 star 摘要候选读（GetForgottenStarsAsync）也是渲染面
+        // （失联行照样翻牌——巡检分型在卡上自己说，缺列就是「翻牌眼里没有 release」）。
         var itemsSql = ReadRepoFile("src/StarMark.Data/ItemRepository.Items.cs");
-        Assert.Equal(7, itemsSql.Split('\n').Count(l => l.Contains("AS latest_release_at")));
+        Assert.Equal(8, itemsSql.Split('\n').Count(l => l.Contains("AS latest_release_at")));
         var searchSql = ReadRepoFile("src/StarMark.Data/ItemRepository.Search.cs");
         Assert.Equal(1, searchSql.Split('\n').Count(l => l.Contains("AS latest_release_at")));
         // MapItem 防御式水合：没带第 20 列的读路径落 null 不炸（口径同 18/19 两列）

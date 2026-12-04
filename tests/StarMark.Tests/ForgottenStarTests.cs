@@ -1,6 +1,7 @@
 #nullable enable
 using System.Threading;
 using System.Threading.Tasks;
+using Microsoft.Data.Sqlite;
 using Xunit;
 using StarMark.Abstractions;
 using StarMark.Data;
@@ -12,8 +13,10 @@ namespace StarMark.Tests;
 /// <see cref="ItemRepository.TouchOpenedAsync"/> 埋点写面（只刷 last_opened_at・不碰 updated_at・
 /// 零行命中静默），与浏览/搜索两腿的 <c>forgotten</c> 排序同名臂（NULL＝从未打开排最前→
 /// 最久未打开优先；置顶永远在前；两腿同档必须同序）。
-/// <para>last_opened_at 刻意不进 <see cref="Item"/> 水合面：它是排序侧数据（排序档现读现用），
-/// 读列用裸 SQL——不为一颗排序锚给全库读写面添一列搬运。</para>
+/// <para>片376·P-330 谱⑱头牌「今日 star 摘要」・引擎刀同舱：新增
+/// <see cref="ItemRepository.GetForgottenStarsAsync"/> 候选清单——纯遗忘序（同刻 updated_at
+/// 久者优先・id 兜底）、非 star 行与隐藏行不在候选、翻牌序刻意不带置顶、
+/// <c>last_opened_at</c> 原值随行带出（Item 刻意不水合那一列——排序侧数据不进读写面）。</para>
 /// </summary>
 public sealed class ForgottenStarTests : System.IDisposable
 {
@@ -31,15 +34,7 @@ public sealed class ForgottenStarTests : System.IDisposable
 
     public void Dispose() { try { System.IO.File.Delete(_dbPath); } catch { } }
 
-    private object? Scalar(string sql)
-    {
-        using var conn = _factory.Open();
-        using var cmd = conn.CreateCommand();
-        cmd.CommandText = sql;
-        return cmd.ExecuteScalar();
-    }
-
-    /// <summary>三兄弟：A 从未打开、B 打开得早（100）、C 打开得晚（900）。</summary>
+    /// <summary>三兄弟：A 从未打开、B 打开得早（100）、C 打开得晚（900）——P-325 排序臂的老班底。</summary>
     private static Item StarRow(long repoId, string title)
         => new()
         {
@@ -53,6 +48,39 @@ public sealed class ForgottenStarTests : System.IDisposable
             UpdatedAt = 500,
             SyncedAt = 1,
         };
+
+    private Task<long> AddStarAsync(string repo, string title = "仓库")
+        => _repo.RecordItemAsync(new Item
+        {
+            Type = ItemType.GitHubStar,
+            Source = ItemSources.GitHub,
+            SourceId = repo,
+            Title = title,
+            Uri = "https://github.com/" + repo,
+        }, CancellationToken.None);
+
+    /// <summary>测试里造不出任意 updated_at（RecordItemAsync 一律 now）——直接 UPDATE 那一列。</summary>
+    private void RawUpdate(string sql, params (string Name, object Value)[] args)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        foreach (var (name, value) in args)
+            cmd.Parameters.AddWithValue(name, value);
+        cmd.ExecuteNonQuery();
+    }
+
+    private object? Scalar(string sql)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = sql;
+        return cmd.ExecuteScalar();
+    }
+
+    // ============================================================
+    // 节 A・P-325 埋点写面（TouchOpenedAsync——只刷列・零行静默）
+    // ============================================================
 
     [Fact]
     public async Task TouchOpened_WritesColumn_AndLeavesUpdatedAtAlone()
@@ -71,6 +99,10 @@ public sealed class ForgottenStarTests : System.IDisposable
         // 打开路径 fire-and-forget：行刚被同步删掉时埋点不许抛——零行命中是常态不是错。
         await _repo.TouchOpenedAsync(999999, 4242, CancellationToken.None);
     }
+
+    // ============================================================
+    // 节 B・P-325 浏览/搜索两腿的 forgotten 同名臂（置顶照旧最硬・两腿同序）
+    // ============================================================
 
     [Fact]
     public async Task ForgottenSort_NeverOpenedFirst_ThenLongestUnopened()
@@ -124,5 +156,128 @@ public sealed class ForgottenStarTests : System.IDisposable
         Assert.Equal(
             System.Linq.Enumerable.Select(browse, r => r.Title),
             System.Linq.Enumerable.Select(search.Items, r => r.Title));
+    }
+
+    // ============================================================
+    // 节 C・P-330 候选序（纯遗忘序——从未打开最前，与浏览 forgotten 档同判据）
+    // ============================================================
+
+    [Fact]
+    public async Task EmptyLibrary_YieldsNoCandidates()
+    {
+        Assert.Empty(await _repo.GetForgottenStarsAsync(CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task NeverOpened_SortsFirst_AndCarriesRawNull()
+    {
+        var opened = await AddStarAsync("a/opened");
+        await AddStarAsync("b/fresh");
+        await _repo.TouchOpenedAsync(opened, 5000, CancellationToken.None);
+
+        var stars = await _repo.GetForgottenStarsAsync(CancellationToken.None);
+        Assert.Equal(2, stars.Count);
+        // 从未打开（NULL）＝最被遗忘，排最前；last_opened_at 原值随行带出（Item 不水合那一列）
+        Assert.Equal("b/fresh", stars[0].Item.SourceId);
+        Assert.Null(stars[0].LastOpenedAt);
+        Assert.Equal("a/opened", stars[1].Item.SourceId);
+        Assert.Equal(5000L, stars[1].LastOpenedAt);
+    }
+
+    [Fact]
+    public async Task AmongOpened_OldestOpensFirst()
+    {
+        var older = await AddStarAsync("a/older");
+        var newer = await AddStarAsync("b/newer");
+        await _repo.TouchOpenedAsync(older, 1000, CancellationToken.None);
+        await _repo.TouchOpenedAsync(newer, 9000, CancellationToken.None);
+
+        var stars = await _repo.GetForgottenStarsAsync(CancellationToken.None);
+        Assert.Equal("a/older", stars[0].Item.SourceId);
+        Assert.Equal("b/newer", stars[1].Item.SourceId);
+    }
+
+    [Fact]
+    public async Task SameOpenedAt_OlderUpdatedAtFirst()
+    {
+        // 同刻（含「都是从未打开」）按 updated_at 久者优先——沉得越深捞得越先（口径与浏览档一致）。
+        var deep = await AddStarAsync("a/deep");
+        var shallow = await AddStarAsync("b/shallow");
+        RawUpdate("UPDATE items SET updated_at = @deep WHERE id = @deepId;",
+            ("@deep", 100L), ("@deepId", deep));
+        RawUpdate("UPDATE items SET updated_at = @shallow WHERE id = @shallowId;",
+            ("@shallow", 900L), ("@shallowId", shallow));
+
+        var stars = await _repo.GetForgottenStarsAsync(CancellationToken.None);
+        Assert.Equal("a/deep", stars[0].Item.SourceId);
+        Assert.Equal("b/shallow", stars[1].Item.SourceId);
+    }
+
+    // ============================================================
+    // 节 D・候选边界（只翻 star・不翻藏起来的・翻牌序不带置顶）
+    // ============================================================
+
+    [Fact]
+    public async Task NonStarRows_AreNotCandidates()
+    {
+        // 翻牌只翻 star（谱⑱原文「star 流」）——书签/文件/剪贴板行不该被翻出来。
+        await AddStarAsync("a/star");
+        await _repo.RecordItemAsync(new Item
+        {
+            Type = ItemType.Bookmark, Source = "browser", SourceId = "bm1",
+            Title = "书签", Uri = "https://example.com",
+        }, CancellationToken.None);
+
+        var stars = await _repo.GetForgottenStarsAsync(CancellationToken.None);
+        var row = Assert.Single(stars);
+        Assert.Equal("a/star", row.Item.SourceId);
+    }
+
+    [Fact]
+    public async Task HiddenRows_AreNotCandidates()
+    {
+        // 用户藏了就是不想被翻牌（口径同规则作用域 GetRuleScopeItemsAsync）。
+        var id = await AddStarAsync("a/star");
+        RawUpdate("UPDATE items SET hidden = 1 WHERE id = @id;", ("@id", id));
+
+        Assert.Empty(await _repo.GetForgottenStarsAsync(CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task PinnedStar_DoesNotJumpAhead()
+    {
+        // 翻牌序与浏览 forgotten 档的刻意分岔：浏览档带 pinned DESC（置顶排前是浏览语境），
+        // 翻牌语境里常来常往恰恰是「被遗忘」的反证——置顶且刚打开过的照旧沉底。
+        var pinned = await AddStarAsync("a/pinned");
+        var forgotten = await AddStarAsync("b/forgotten");
+        await _repo.TouchOpenedAsync(pinned, 9000, CancellationToken.None);
+        RawUpdate("UPDATE items SET pinned = 1 WHERE id = @id;", ("@id", pinned));
+
+        var stars = await _repo.GetForgottenStarsAsync(CancellationToken.None);
+        Assert.Equal("b/forgotten", stars[0].Item.SourceId);
+        Assert.Equal("a/pinned", stars[1].Item.SourceId);
+    }
+
+    // ============================================================
+    // 节 E・与打开埋点的联动（翻过即沉底——轮转的引擎）
+    // ============================================================
+
+    [Fact]
+    public async Task TouchOpened_MovesThatStarToTheBack()
+    {
+        var first = await AddStarAsync("a/first");
+        var second = await AddStarAsync("b/second");
+        await _repo.TouchOpenedAsync(first, 1000, CancellationToken.None);
+        await _repo.TouchOpenedAsync(second, 2000, CancellationToken.None);
+
+        var before = await _repo.GetForgottenStarsAsync(CancellationToken.None);
+        Assert.Equal("a/first", before[0].Item.SourceId);
+
+        // 打开 a/first：它成了「刚打开过的」＝最不被遗忘，沉底；b/second 顶上。
+        await _repo.TouchOpenedAsync(first, 9500, CancellationToken.None);
+        var after = await _repo.GetForgottenStarsAsync(CancellationToken.None);
+        Assert.Equal("b/second", after[0].Item.SourceId);
+        Assert.Equal("a/first", after[1].Item.SourceId);
+        Assert.Equal(9500L, after[1].LastOpenedAt);
     }
 }

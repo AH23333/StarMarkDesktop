@@ -3476,6 +3476,15 @@ public static class UiStrings
         // 行上的事件名/相对时间复用 activity.kind.releaseSeen 那一族键，这里只落本格自己的两句。
         new Entry("widget.kind.release", "Release 提醒", "Release alerts", "リリース通知"),
         new Entry("widget.release.empty", "还没有 star 的项目发布新版本", "No starred project has published a new release yet", "スターしたプロジェクトからの新リリースはまだありません"),
+        // ===== 组件批次 ⑱（片376·P-330 谱⑱头牌）：「今日 star 摘要」的名字、顶签、证据行与按钮 =====
+        // 「上次打开 {0}」的实参是 DateTimeText.Relative 现成的四档相对时间（刚刚／x 分钟前／x 小时前／x 天前），
+        // 日期格式唯一主人不变；「从未打开过」单独立键——空值是值得单独说的那类事实，不是「0 分钟前」。
+        new Entry("widget.kind.dailyStar", "今日 star 摘要", "Daily star digest", "今日のスター摘要"),
+        new Entry("widget.dailystar.flipTagline", "今日翻牌 · 一颗久未造访的 star", "Today's pick — a star you haven't visited in a while", "今日の一枚・しばらく訪れていないスター"),
+        new Entry("widget.dailystar.empty", "还没有收藏的 star，等第一颗进来再翻牌", "No stars collected yet — the daily pick starts with your first one", "スターはまだありません。最初の 1 つから毎日めくります"),
+        new Entry("widget.dailystar.neverOpened", "从未打开过", "Never opened", "一度も開いたことがありません"),
+        new Entry("widget.dailystar.lastOpenedAt", "上次打开 {0}", "Last opened {0}", "最後に開いたのは {0}"),
+        new Entry("widget.dailystar.open", "打开", "Open", "開く"),
         new Entry("widget.pomo.taskHint", "这一轮在做什么？（可留空）", "What are you doing this round? (optional)", "今回やること（空欄可）"),
         new Entry("widget.pomo.stop", "停止", "Stop", "停止"),
         new Entry("widget.pomo.focus", "专注", "Focus", "フォーカス"),

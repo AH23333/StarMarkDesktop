@@ -107,9 +107,10 @@ public sealed class AutoTagBadgeGateTests
     [Fact]
     public void RenderingReads_CarryTheFlagColumn_DefensiveHydration()
     {
-        // 渲染用的 SELECT（Items 七处＋Search 一处）都把第 21 号位带上：少一处，那一页的
+        // 渲染用的 SELECT（Items 八处＋Search 一处）都把第 21 号位带上：少一处，那一页的
         // 「自动」徽标就退回「没有」口径——同一颗仓两页念出两句话（分家）。
-        Assert.Equal(7, ReadRepoFile(ItemsSql).Split('\n').Count(l => l.Contains("i.auto_tagged")));
+        // 片376·P-330 起 Items＝8：今日 star 摘要候选读（GetForgottenStarsAsync）也是渲染面。
+        Assert.Equal(8, ReadRepoFile(ItemsSql).Split('\n').Count(l => l.Contains("i.auto_tagged")));
         Assert.Equal(1, ReadRepoFile(SearchSql).Split('\n').Count(l => l.Contains("i.auto_tagged")));
         // MapItem 防御式水合：没带第 21 列的读路径落 false 不炸（口径同 18/19/20 三列）
         var map = CodeOf(Mapper);

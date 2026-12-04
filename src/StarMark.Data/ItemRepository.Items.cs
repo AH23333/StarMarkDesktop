@@ -209,6 +209,50 @@ public sealed partial class ItemRepository
     }
 
     /// <summary>
+    /// 「被遗忘的 star」候选清单（⑱・片376·P-330「今日 star 摘要」的数据面）：
+    /// 全库 <c>githubstar</c> 行按 forgotten 序——从未打开（NULL 归 0）最前、最久未打开次之、
+    /// 同刻按 updated_at 久者优先，与 <see cref="GetAllAsync"/> 的 <c>forgotten</c> 档同判据。
+    /// 每行把 <c>last_opened_at</c> 原值带在渲染列面之后（第 23 号位）——
+    /// <see cref="Item"/> 不水合那一列，而「上次打开」那句证据行要现值。
+    /// <para>⚠️ 与浏览 forgotten 档有一处<b>刻意分岔</b>：浏览档带 <c>pinned DESC</c>（置顶排前
+    /// 是浏览语境），翻牌语境里常来常往恰恰是「被遗忘」的反证，这里不带它——候选序就是纯遗忘序。</para>
+    /// <para>无 LIMIT：翻牌的选法是「第 N 天取第 N 颗」（见组件 VM），候选必须全量才轮得起来；
+    /// star 库是几百到几千行的量级，一次读回可承受。隐藏行不在候选（口径同规则作用域）。</para>
+    /// </summary>
+    public async Task<IReadOnlyList<ForgottenStar>> GetForgottenStarsAsync(CancellationToken ct = default)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // 列面（0–22 号位）与 GetAllAsync 的渲染 SELECT 逐字一致——MapItem 按序水合，列序漂一格整页错位；
+        // 23 号位是本腿独有的 last_opened_at（MapItem 不读它，这里自己读）。
+        cmd.CommandText = @"
+            SELECT i.id, i.type, i.source, i.source_id, i.title, i.subtitle, i.uri,
+                   i.description, i.stars_count, i.file_size, i.created_at, i.updated_at,
+                   i.synced_at, i.extra_json, i.hidden, i.pinned, i.notes,
+                   (SELECT GROUP_CONCAT(t2.name, char(31)) FROM item_tags it2
+                    JOIN tags t2 ON t2.id = it2.tag_id
+                    WHERE it2.item_id = i.id) AS tag_names,
+                   i.stale,
+                   i.health,
+                   (SELECT CAST(strftime('%s', b.published_at) AS INTEGER)
+                    FROM star_release_baselines b WHERE b.item_id = i.id) AS latest_release_at,
+                   i.auto_tagged,
+                   i.lifecycle,
+                   i.last_opened_at
+            FROM items i
+            WHERE i.hidden = 0 AND i.type = 'githubstar'
+            ORDER BY COALESCE(i.last_opened_at, 0) ASC, i.updated_at ASC, i.id ASC;";
+        var stars = new List<ForgottenStar>();
+        await using var reader = await cmd.ExecuteReaderAsync(ct);
+        while (await reader.ReadAsync(ct))
+        {
+            var item = MapItem(reader);
+            stars.Add(new ForgottenStar(item, reader.IsDBNull(23) ? null : reader.GetInt64(23)));
+        }
+        return stars;
+    }
+
+    /// <summary>
     /// 打开埋点（片368·P-325）：只刷 <c>last_opened_at</c> 一列——不碰 updated_at、不 Notify、不记活动，
     /// 三个「不」的理由见 <see cref="IItemRepository.TouchOpenedAsync"/>。行不存在（刚被同步删掉）
     /// 时 UPDATE 命中零行，静默返回——打开路径 fire-and-forget，这里不许抛。

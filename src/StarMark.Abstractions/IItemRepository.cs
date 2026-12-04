@@ -497,6 +497,17 @@ public interface IItemRepository
     Task TouchOpenedAsync(long id, long openedAtUnix, CancellationToken ct = default);
 
     /// <summary>
+    /// 读「被遗忘的 star」候选清单（⑱・片376·P-330「今日 star 摘要」组件的数据面）：
+    /// 全库 <c>githubstar</c> 行按 forgotten 序排——<b>从未打开（NULL 归 0）最前、最久未打开次之</b>，
+    /// 同刻按 updated_at 久者优先，口径与浏览模式 <c>forgotten</c> 档逐字一致（两腿同档必须同序）。
+    /// <para>每行同时带出 <c>last_opened_at</c>（<see cref="Item"/> 不水合这一列——它此前是纯排序列）：
+    /// 「上次打开多久了」那句证据行要现值；NULL＝从未打开，调用方自己说那句话。</para>
+    /// <para>隐藏行不在候选里（用户藏了就是不想被翻牌，口径同规则作用域 <see cref="GetRuleScopeItemsAsync"/>）。
+    /// 失联行<b>在</b>候选里——「翻一颗被遗忘的」本来就该翻到失联的（巡检分型在卡上自己说）。</para>
+    /// </summary>
+    Task<IReadOnlyList<ForgottenStar>> GetForgottenStarsAsync(CancellationToken ct = default);
+
+    /// <summary>
     /// 写条目的生命周期标注（<c>items.lifecycle</c>＝<paramref name="lifecycle"/>）——㉚「生命周期
     /// 状态机」的写面（片371·P-327），唯一调用方＝条目卡菜单「标记为」。
     /// <para>值域白名单 <see cref="LifecycleState.All"/> 四值（studied/using/archived/dropped）在写面
@@ -587,6 +598,13 @@ public sealed record TagEditResult(bool Changed, int Added, int Removed, IReadOn
 
 /// <summary>"给这个条目追加这些标签"。<see cref="IItemRepository.TagItemsAsync"/> 的入参。</summary>
 public sealed record ItemTagAssignment(long ItemId, IReadOnlyList<string> Tags);
+
+/// <summary>
+/// 「被遗忘的 star」候选清单的一行（⑱・片376·P-330）：<see cref="IItemRepository.GetForgottenStarsAsync"/> 的返回元素。
+/// <see cref="LastOpenedAt"/> 是 <c>items.last_opened_at</c> 的原值——<see cref="Item"/> 不水合那一列
+/// （它此前只当排序键用），「上次打开」那句证据行要现值；null＝从未打开。
+/// </summary>
+public sealed record ForgottenStar(Item Item, long? LastOpenedAt);
 
 /// <summary>批量打标签（留档出口）的结果：变动条目数＋这次<b>真的新挂上</b>的差集。
 /// <see cref="IItemRepository.TagItemsRecordedAsync"/> 的返回值。</summary>

@@ -73,6 +73,9 @@ public sealed class WidgetContentFactory
         factory.Register(WidgetKind.SystemMonitor, w => new SystemMonitorWidget(w.Config, w.Manager));
         // 组件批次 ⑰（片350·P-313 第五刀）：Release 提醒——复用条目格控件，按 kind 过滤的 ReleaseSeen 事件流
         factory.Register(WidgetKind.Release, w => new ItemGridWidget(ItemGridMode.Release, w));
+        // 组件批次 ⑱（片376·P-330 谱⑱头牌）：今日 star 摘要——每天翻一颗被遗忘的 star。
+        // 单卡摘要形（非格族列表形），与今日速览同为自定义控件；翻牌选法与日锚见 DailyStarWidgetViewModel
+        factory.Register(WidgetKind.DailyStar, w => new DailyStarWidget(w));
         return factory;
     }
 }

@@ -28,6 +28,23 @@ public enum WidgetKind
     Focus = 15,      // 番茄钟：可自定义时长的专注/休息循环，可带本轮任务名（第一版不做统计）
     SystemMonitor = 16, // 系统监控：CPU/内存/网速实时读数（仅在有可见实例时采样）
     Release = 17,       // Release 提醒：观察器入账的 ReleaseSeen 事件流（⑰ 桌面组件化星流・片350・P-313 第五刀）
+    DailyStar = 18,     // 今日 star 摘要：每天翻一颗被遗忘的 star（⑱ 桌面组件化 star 流・片376・P-330 头牌）
+}
+
+/// <summary>
+/// 「今日 star 摘要」组件（⑱・片376·P-330）的<b>日锚</b>：今天翻到的是哪一颗。
+/// 只在「换天第一次装载」时写——当天内重复装载/数据广播一律复用已锚的那颗，
+/// 「打开它」刷新 last_opened_at 引发的重排序不会把当天这张牌翻走（每天翻一颗＝当天不许翻第二颗）。
+/// <para><see cref="Day"/> 用 <see cref="DateOnly.DayNumber"/>（本地日），<see cref="ItemId"/> 是行还在库里时的 id。
+/// 行被删/换天 ⇒ 组件重选一颗并覆写这一份（残值无害）。</para>
+/// </summary>
+public sealed class DailyStarPick
+{
+    /// <summary>锚定的那天（DateOnly.DayNumber，本地日）。换天即失效重选。</summary>
+    public int Day { get; set; }
+
+    /// <summary>那天翻到的条目 id。</summary>
+    public long ItemId { get; set; }
 }
 
 /// <summary>计算器历史带的一行：算式原文 + 当次算出的答案（答案只作显示，重新计算以引擎为准）。</summary>
@@ -204,6 +221,14 @@ public sealed class WidgetInstanceConfig
     /// <summary>收起为胶囊时的停靠位 Y（物理像素）。</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? CapsuleY { get; set; }
+
+    /// <summary>
+    /// 今日 star 摘要（⑱・片376·P-330）的日锚（今天翻到的那一颗）。null＝这台实例还没翻过牌。
+    /// 可空、向后兼容：旧实例缺该字段反序列化为 null ⇒ 首次装载现选，零迁移。
+    /// <b>按实例存</b>：两颗摘要组件各翻各的牌（Todos/Notes 同判据——「删掉组件时这一份跟着走」）。
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DailyStarPick? DailyStar { get; set; }
 }
 
 /// <summary>每实例外观覆盖（任一字段为 null 即回退到全局设置）。</summary>

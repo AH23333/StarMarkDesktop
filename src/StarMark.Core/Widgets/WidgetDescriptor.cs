@@ -198,5 +198,11 @@ public sealed class WidgetRegistry
         // 复用最近活动格的查询/增量对齐/换语言机制（详见 ItemGridWidget 家族注释）。
         yield return new WidgetDescriptor(
             WidgetKind.Release, "widget.kind.release", "🚀", 300, 400);
+
+        // ── 组件批次 ⑱：今日 star 摘要（片376·P-330 谱⑱头牌）──
+        // 「每天翻一颗被遗忘的」：单卡摘要形（非格族列表形）——候选＝全库 star 按
+        // forgotten 序（最久未打开在前），日锚（widgets.json 的 DailyStarPick）定当天那颗。
+        yield return new WidgetDescriptor(
+            WidgetKind.DailyStar, "widget.kind.dailyStar", "⭐", 300, 340);
     }
 }
