@@ -88,9 +88,17 @@ public sealed class TopBarButtonUniformGateTests
         var at = xaml.IndexOf("x:Name=\"FileKindButton\"", StringComparison.Ordinal);
         Assert.True(at >= 0, "FileKindButton 不见了（改名或搬走，判据要跟上）");
         var open = xaml.LastIndexOf("<Button", at, StringComparison.Ordinal);
-        // 头部＝按钮开标签那一截：chip 最小宽 108 与健康/生命周期下拉同号（真机「还是不明显」二改）。
+        // 头部＝按钮开标签那一截：chip 最小宽 108 与健康/生命周期下拉同号（真机「还是不明显」二改）；
+        // 身高 40 与 chip 那排 ComboBox 实测等高（三改：二改后用户实测「样式还是不一样」——
+        // 量差是 chip 40px vs 钮 30px，高矮差 10px＋Y 偏 6px 全是这颗漏项，DPI 100% 直读）；
+        // 居中 Center（四改 Top 锚被真机证伪：加了纹丝不动——整排居中轴 Y≈120〔Sources/
+        // Compare/Check 实测全在轴上〕，chip 却被它默认样式的 VerticalAlignment=Top
+        // 〔WinUI generic.xaml:34605〕锚到 96 比轴线高 4px，chip 才是歪的。五改＝
+        // chip 四颗＋本钮一律显式 Center，40 高的盒全落同一根轴）。
         var head = xaml[open..(xaml.IndexOf(">", open, StringComparison.Ordinal) + 1)];
         Assert.Contains("MinWidth=\"108\"", head);
+        Assert.Contains("MinHeight=\"40\"", head);
+        Assert.Contains("VerticalAlignment=\"Center\"", head);
         Assert.Contains("Padding=\"12,6\"", head);
         Assert.Contains("HorizontalContentAlignment=\"Stretch\"", head);
 
@@ -108,5 +116,17 @@ public sealed class TopBarButtonUniformGateTests
         var applyAt = mainCs.IndexOf("ApplyFileKinds();", StringComparison.Ordinal);
         Assert.True(applyAt > refreshAt && refreshAt >= 0,
             "主窗 ctor 必须在 RefreshCompareButton() 之后补 ApplyFileKinds() 初贴，否则启动＝一颗空白钮");
+
+        // 五改对偶面：chip 四颗也得显式 Center——它们套的默认样式自带 VerticalAlignment=Top
+        // （WinUI generic.xaml:34605），不覆盖就把 40 高的盒锚到全排轴线外 4px
+        // （真机 UIA 实测：chip Y=96 vs 轴 Y≈120，Sources/Compare/Check 全在轴上）。
+        foreach (var chip in new[] { "SortCombo", "LanguageCombo", "HealthCombo", "LifecycleCombo" })
+        {
+            var cat = xaml.IndexOf("x:Name=\"" + chip + "\"", StringComparison.Ordinal);
+            Assert.True(cat >= 0, chip + " 不见了（改名或搬走，判据要跟上）");
+            var copen = xaml.LastIndexOf("<ComboBox", cat, StringComparison.Ordinal);
+            var chead = xaml[copen..(xaml.IndexOf(">", copen, StringComparison.Ordinal) + 1)];
+            Assert.Contains("VerticalAlignment=\"Center\"", chead);
+        }
     }
 }

@@ -106,7 +106,7 @@
             <!-- 排序档位：措辞住在表里，身份（recent／starred／…）住在 SortOptions 那一份清单里。
                  ⛔ 不在这里列 <ComboBoxItem>：闭着的那一格显示的是选中那一刻从 Content 抄走的快照，
                  换语言时它不会跟着改口（批次 WI-2c 治的就是这一处）。 -->
-            <ComboBox x:Name="SortCombo" MinWidth="90" SelectedIndex="0"
+            <ComboBox x:Name="SortCombo" MinWidth="90" SelectedIndex="0" VerticalAlignment="Center"
                       i18n:LocText.NameKey="top.sortLabel"
                       SelectionChanged="SortCombo_SelectionChanged"
                       ItemsSource="{x:Bind SortOptions, Mode=OneTime}"
@@ -141,13 +141,22 @@
             <!-- 这颗按钮的字面<b>只有 MainWindow.Search.cs 一个主人</b>：它随"选中了几个类型"变
                  （"类型筛选 · N"），标记上挂静态键＝换语言那一刻把带值的句子盖回光杆那句（#295）。 -->
             <!-- 形状＝「语言：全部」那排筛选 chip（用户裁决二改）：一改只抬了字号（14 号＋12,6 与工具栏齐平），
-                 真机实测「还是不明显」——正身有二：闭态字面从没人初贴（启动＝一颗空白钮）＋平钮形态
-                 混在下拉 chip 排里。二改照 chip 的形补齐：12 号字＋右缘 ▾（E70D）＋MinWidth 108
-                 （健康/生命周期同号）；初贴在主窗 ctor（ApplyFileKinds，RefreshCompareButton 同款）。 -->
+                  真机实测「还是不明显」——正身有二：闭态字面从没人初贴（启动＝一颗空白钮）＋平钮形态
+                  混在下拉 chip 排里。二改照 chip 的形补齐：12 号字＋右缘 ▾（E70D）＋MinWidth 108
+                  （健康/生命周期同号）；初贴在主窗 ctor（ApplyFileKinds，RefreshCompareButton 同款）。
+                  三改（用户实测「样式还是不一样」）补<b>身高</b>：chip 那排 ComboBox 实测 40px
+                  （WinAppSDK 默认样，app 无覆盖），钮只有 30——高矮差 10px＋Y 偏 6px 全是这颗漏项，
+                  MinHeight 40 对齐（二改只对了字号/▾/MinWidth，没人量过高度）。
+                  四改试 Top 锚（想跟 chip 默认样式的 Top 同顶）——真机 UIA 实测钮纹丝不动：整排
+                  居中轴在 Y≈120（Sources/Compare/Check 实测全在这根轴上），chip 却被它默认样式的
+                  VerticalAlignment=Top（WinUI generic.xaml:34605）锚到 96——比全排轴线高 4px，
+                  <b>chip 四颗才是歪的</b>。五改＝chip 四颗＋本钮一律显式 Center：40 高的盒全落
+                  同一根轴，谁也不歪（真机 UIA 复量：五颗 Y=100 H=40 全等）。 -->
             <!-- ▾＝E70D ChevronDown（⚠ E70E 是 ChevronUp——本仓三处既有用法为证：
-                 WidgetWindow.Chrome.cs 438「E70D 展开/E70E 收起」、WidgetWindow.Menu.cs 209「E70E ChevronUp」；
-                 真机像素实锤 E70E 画出来顶点朝上）。 -->
-            <Button x:Name="FileKindButton" MinWidth="108" Padding="12,6" HorizontalContentAlignment="Stretch"
+                  WidgetWindow.Chrome.cs 438「E70D 展开/E70E 收起」、WidgetWindow.Menu.cs 209「E70E ChevronUp」；
+                  真机像素实锤 E70E 画出来顶点朝上）。 -->
+            <Button x:Name="FileKindButton" MinWidth="108" MinHeight="40" Padding="12,6"
+                    VerticalAlignment="Center" HorizontalContentAlignment="Stretch"
                     i18n:LocText.ToolTipKey="kind.buttonTip" i18n:LocText.NameKey="top.kindFilterLabel">
                 <Grid>
                     <Grid.ColumnDefinitions>
@@ -201,7 +210,7 @@
             <!-- 语言筛选：常态显示（对齐扩展工具栏），选项由搜索页结果聚合；全部 = 不过滤。
                  「数据项＋模板」（批次 WI-38）：闭着的那一格显示的是选中那一刻抄走的快照，
                  只有格子里那颗 TextBlock 自己带键，换语言才轮得到它重贴（坑表 #272／#275）。 -->
-            <ComboBox x:Name="LanguageCombo" MinWidth="116" FontSize="12"
+            <ComboBox x:Name="LanguageCombo" MinWidth="116" FontSize="12" VerticalAlignment="Center"
                       i18n:LocText.PlaceholderKey="searchLang.placeholder"
                       i18n:LocText.ToolTipKey="searchLang.tip"
                       i18n:LocText.NameKey="top.searchLangLabel"
@@ -211,7 +220,7 @@
             <!-- 健康筛选（片353·P-309 第三刀）：按巡检分型筛 Star；全部 = 不过滤。五档选项写死在
                  code-behind（HealthOptions），同「数据项＋模板」口径：格子里的文字由 LocOptionTemplate
                  贴键，换语言轮得到它重贴。语义与语言下拉同族（star 专属维度，SQL 侧带 type 闸门）。 -->
-            <ComboBox x:Name="HealthCombo" MinWidth="108" FontSize="12" SelectedIndex="0"
+            <ComboBox x:Name="HealthCombo" MinWidth="108" FontSize="12" SelectedIndex="0" VerticalAlignment="Center"
                       i18n:LocText.PlaceholderKey="health.filter.all"
                       i18n:LocText.ToolTipKey="health.filter.tip"
                       i18n:LocText.NameKey="top.healthFilterLabel"
@@ -222,7 +231,7 @@
             <!-- 生命周期筛选（片372·P-327 第二刀）：按用户标注（研究过/在用/已归档/已放弃/全新）筛条目；
                  全部 = 不过滤。六档选项写死在 code-behind（LifecycleOptions），同「数据项＋模板」口径。
                  与语言/健康不同：lifecycle 面向所有真入库条目（片371 裁决），⛔ file 源禁用、⛔ type 闸门。 -->
-            <ComboBox x:Name="LifecycleCombo" MinWidth="108" FontSize="12" SelectedIndex="0"
+            <ComboBox x:Name="LifecycleCombo" MinWidth="108" FontSize="12" SelectedIndex="0" VerticalAlignment="Center"
                       i18n:LocText.PlaceholderKey="lifecycle.filter.all"
                       i18n:LocText.ToolTipKey="lifecycle.filter.tip"
                       i18n:LocText.NameKey="top.lifecycleFilterLabel"

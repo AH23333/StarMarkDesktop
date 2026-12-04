@@ -2155,6 +2155,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：MainWindow.xaml/MainWindow.xaml.cs/MainWindow.Search.cs/TopBarButtonUniformGateTests.cs＋docs/待决策事项.md（P-333 块新立）＋报告 §七百六十七＋本节。
 - 下一刀候选：用户拍板标签页三向（四列限制→动态布局＋单条目标签删减）先行；丑组余㉖离线快照/㉗摘抄关联/㉜AI 摘要照旧排队。
 
+## 二百六十三、片380：P-334 标签页三向改造「流式标签云＋清理单条目标签」（内含 P-333 三改～五改续案）：判据＝两用户裁决合一（①删减升级成功能：清理单条目标签按钮＋确认弹窗先问后删；②UniformGridLayout 四列→流式 wrap——格子等宽＝短标签被撑满/长标签被挤压）＋Prune 口径（靶子＝非隐藏计数恰 1〔与 GetAllTagsAsync 云显示同尺〕；命中摘全部关联〔含隐藏残留——防「计数 0」幽灵〕；只删 item_tags 不删 tags 行；零计数幽灵不碰；空靶不广播〔P-40 幂等口径〕）＋流式布局自写 NonvirtualizingLayout（工具箱无现成 WrapPanel〔只引 CommunityToolkit.Mvvm〕・标签云几百颗量级非虚拟化无代价；Measure/Arrange 共用 Compute・行首永不换・Spacing 依赖属性 6.0＋置变即 InvalidateMeasure）＋活动不记清理（RemoveTagAsync〔chip ✕〕先例不记 ActivityKind——SetItemTagsAsync 才记 ItemModify）＋四键三语（tags.prune.button/confirmTitle/confirmBody〔颗数占位〕/primary）
+- 接线：TagsPage 布局链＝ScrollViewer→StackPanel→〔清理按钮条〔右对齐・BoolToVis・HasSingleItemTags〕→ItemsRepeater（TagCloudWrapLayout・Spacing 6）〕；Prune 走 TagsPageViewModel 委托（SingleItemTagCount＋HasSingleItemTags〔NotifyPropertyChangedFor〕）；确认弹窗＝CenteredDialog.ConfirmAsync（取消/清理双钮居中・先问后删）；item_tags 分块 DELETE（SQLite 变量上限）＋RebuildSearchTextAsync＋清 auto_tagged 位→Notify。
+- P-333 续案（三改～五改）：用户插话「类型筛选按钮样式还是不一样」——正身＝身高＋垂直锚（二改只对字号/▾/MinWidth，没人量过高度）：三改补身高（chip 那排 ComboBox 40 vs 钮 30——MinHeight 40）；四改 Top 锚证伪（钮加 Top 纹丝不动——WinUI 内建 DefaultComboBoxStyle 默认样式自带 VerticalAlignment=Top〔SDK 包内模板・非仓内档〕，整排居中轴 Y≈120〔Sources/Compare/Check 全在轴上〕，chip 被默认样式锚到 96 比轴线高 4px——**chip 四颗才是歪的**，模板实读证 chrome 填满元素本体）；五改正解＝chip 四颗（SortCombo/LanguageCombo/HealthCombo/LifecycleCombo）＋FileKindButton 一律显式 VerticalAlignment=Center——真机 UIA 复量五颗 Y=100 H=40 全等落同一轴；门③ Center 断言＋chip 四颗对偶断言防回潮。
+- 测试须知：**UIA 布局数据不受窗口遮挡影响**（屏被全屏游戏盖住时 UIA 照量，像素截图才被挡——本片续案全靠 UIA 完成正身）；**WinUI 默认样式是隐形布局变量**——ComboBox 的内建 DefaultComboBoxStyle 自带 VerticalAlignment=Top＋ComboBoxPadding/ComboBoxMinHeight，app 侧无覆盖时全按它走（SDK 包内模板・非仓内档）；chip 按钮 UIA Name 不以「#」开头——标签云逐颗探测先 dump 全按钮名看实际格式再量；CenteredDialog 的 UIA 窗型是 Pane 不是 Window（搜 Pane 才抓得到）；PS 探窗脚本 ⛔ CJK 字面量（PS 5.1 读无 BOM UTF-8＝乱码）——按钮按 x 序定位。
+- 验证：build 0 警告 0 错误（多轮）；定向 109/109 绿（tag380-gates.trx——含修掉 XAML 注释里 UniformGridLayout 字面量自咬）；全量 8072/8072 绿＝新基线 8062＋10（tag380-final2.trx；首轮一次偶发 WidgetStorageCacheTests 隔离复跑即过）；P-333 续案：门 3/3（kind5-gates.trx）＋全量 8072/8072（tag380-final3.trx）＋真机 UIA 五颗全等（Y=100 H=40）；真机部分验证：清理按钮找到（真库实有单条目标签）＋确认弹窗全过（实数「将把 643 个只有一个条目的标签…」＋取消/清理双钮居中・取消位关闭回主窗）；余项待补：chips 逐颗检测、每行颗数/宽度方差证流式 wrap、视觉终判（用户腾屏后做）。
+- 档：IItemRepository.cs/ItemRepository.Tags.cs/NEW Controls/TagCloudWrapLayout.cs/TagsPage.xaml/TagsPage.xaml.cs/TagsPageViewModel.cs/UiStrings.cs/NEW PruneSingleItemTagsTests.cs/NEW TagCloudWrapGateTests.cs/AutoTagBadgeGateTests.cs/SyncWriteTxnGateTests.cs/MainWindow.xaml/TopBarButtonUniformGateTests.cs（P-333 三改～五改）＋docs/待决策事项.md（P-334 块新立＋P-333 追加续案）＋报告 §七百六十八＋本节。
+- 下一刀候选：真机余项补验（流式 wrap 像素证据＋视觉终判＋chip 检测换法）随用户腾屏；丑组余㉖离线快照/㉗摘抄关联/㉜AI 摘要照旧排队。
+
 
 
 
