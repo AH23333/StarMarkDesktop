@@ -22,9 +22,12 @@ public sealed partial class TagsPage : Page
         // 空态那句由 VM 交「键＋实参」，本页只负责贴（换语言的重贴归 LocText 那份名单，⛔ 再造一位主人）。
         ViewModel.PropertyChanged += OnEmptyHintChanged;
         ApplyEmptyHint();
-        ViewModel.LoadCommand.Execute(null);
+        // 坑 #1198：动云（Clear 给活着的 ItemsRepeater 发 Reset）必须躲开它正在量/排的那一拍——
+        // 导航切换、主题应用、弹窗收尾时同步 Clear 会被原生侧回 E_FAIL（COMException 0x80004005）。
+        // 与 chip 那三面同款纪律（坑 #36 族）：重载一律延迟到 UI 消息队列末尾。
+        DispatcherQueue.GetForCurrentThread()?.TryEnqueue(() => ViewModel.LoadCommand.Execute(null));
         // 主题切换后重载标签云，让按主题明度计算的标签颜色随之刷新
-        ActualThemeChanged += (_, _) => ViewModel.LoadCommand.Execute(null);
+        ActualThemeChanged += (_, _) => DispatcherQueue.GetForCurrentThread()?.TryEnqueue(() => ViewModel.LoadCommand.Execute(null));
     }
 
     private void OnEmptyHintChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
@@ -51,7 +54,7 @@ public sealed partial class TagsPage : Page
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
-        ViewModel.LoadCommand.Execute(null);
+        DispatcherQueue.GetForCurrentThread()?.TryEnqueue(() => ViewModel.LoadCommand.Execute(null));
         if (e.Parameter is string tag && !string.IsNullOrWhiteSpace(tag))
         {
             _ = ViewModel.FilterByTagAsync(tag);
@@ -96,7 +99,8 @@ public sealed partial class TagsPage : Page
             App.MainWindow,
             "tags.prune.confirm");
         if (!confirmed) return;
-        await ViewModel.PruneSingleItemTagsAsync(CancellationToken.None);
+        // 坑 #1198 同族：确认窗收尾那一拍布局还在抖，摘完标签的重载同样走队列尾。
+        DispatcherQueue.GetForCurrentThread()?.TryEnqueue(() => _ = ViewModel.PruneSingleItemTagsAsync(CancellationToken.None));
     }
 
     private void Card_OpenRequested(object sender, long itemId)
@@ -132,12 +136,12 @@ public sealed partial class TagsPage : Page
     private void Card_TagRemoveRequested(object? sender, (ViewModels.ItemCardViewModel VM, string Tag) e)
     {
         ItemCardActions.RemoveTag(this.XamlRoot, e.VM, e.Tag);
-        ViewModel.LoadCommand.Execute(null);
+        DispatcherQueue.GetForCurrentThread()?.TryEnqueue(() => ViewModel.LoadCommand.Execute(null));
     }
 
     private void Card_TagAddRequested(object? sender, ViewModels.ItemCardViewModel vm)
     {
         ItemCardActions.AddTag(this.XamlRoot, vm);
-        ViewModel.LoadCommand.Execute(null);
+        DispatcherQueue.GetForCurrentThread()?.TryEnqueue(() => ViewModel.LoadCommand.Execute(null));
     }
 }

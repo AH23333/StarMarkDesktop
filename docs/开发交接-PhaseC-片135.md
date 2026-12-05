@@ -2287,6 +2287,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警 0 错（2m58s）；定向 6/6 绿（WidgetStorageMutateTests）；全量 8261/8261 绿（wi37c-399fix.trx・9m7s）；生产码零改动・无新例无改名（全量总数不动）。
 - 下一刀候选：查 bug 循环续探（第一轮扫面无恙：TODO/FIXME 零真命中・sync-over-async 两处均档注有意形〔BoardSceneIndex 线程池串行闸・App 启动迁移阻塞〕・async void 全为 WinUI 事件 handler 惯例）。
 
+## 二百八十三、片400：修批——真机日志双杀的「标签云重载 Reset 撞上正在量/排的 ItemsRepeater」收敛（坑 #1198）：StarLog 两轮命中（starmark-20261127／starmark-20261205 跨版本复现・每次两条 1ms 内＝同一颗异常两个观察者〔全局 handler＋AsyncRelayCommand.AwaitAndThrowIfFailed〕）＝TagsPageViewModel.LoadAsync 里 Tags.Clear() 抛 COMException 0x80004005——栈形 ObservableCollection.OnCollectionChanged → ABI.NotifyCollectionChangedEventHandler.NativeDelegateWrapper.Invoke（Reset 经 WinRT 封送递进原生 ItemsRepeater，被正在量/排的那一拍回 E_FAIL）；两次现场都在导航/主题/弹窗收尾的布局抖动窗口内（12/05 那次前台页=tags 连续卡顿告警、紧邻主题/语言切换）；且 Clear 原在 try 外＝异常一抛 IsLoading 永卡 true、标签云已清空（全局拦截兜住进程但页面停在坏态）。修法＝坑 #36 族产线验证过的「延迟到 UI 消息队列末尾」一次点名包齐动云链上全部七个触发点＋LoadAsync 里 Tags.Clear() 挪进 try（残路万一再 E_FAIL 降级成「加载失败」那行＋finally 复位 IsLoading）。
+- 接线：src\StarMark.UI\Views\TagsPage.xaml.cs（五处 LoadCommand.Execute〔构造/主题切换/OnNavigatedTo/卡片摘标签后/卡片加标签后〕＋prune 确认流全延迟）＋src\StarMark.UI\ViewModels\TagsPageViewModel.cs（Clear 挪进 try）＋src\StarMark.UI\MainWindow.Search.cs（RefreshCurrentPageForData 的 TagsPage 臂延迟）＋tests\StarMark.Tests\TagCloudReloadDeferralGateTests.cs（NEW・4 例）＋坑表 #1198（踩坑记录.md 档尾）＋报告 §七百八十八＋本节。
+- 测试须知：**动 ItemsRepeater 挂的集合先问「这一拍它正在量/排吗」**（导航切换/主题应用/弹窗收尾都是重入窗口——修法是延迟到队列尾，⛔ catch 掉 E_FAIL 当修完）；**单例 VM＋每次导航新建的页＝动同一颗集合的入口比静态读码看到的多**（构造/OnNavigatedTo/主题切换/卡片操作/prune 确认流/数据变更广播一次点名包齐，⛔ 只包撞过的让雷搬家）；**集合改动挪进 try 是坏态止血不是根因修复**（防 IsLoading 永卡＋异常直冲全局拦截，两件配套做）；**测试工程不引用 StarMark.UI**（改 UI 生产码要单独 build UI 工程——全量 build 只编 tests 引用链）。
+- 验证：build 0 警 0 错（tests 2m43s＋UI 1m09s）；定向 57/57 绿（wi37c-400-targeted.trx・TagCloudReloadDeferral 4＋TagChipDeferral＋TagCloudWrap＋EmptyHintWord 四族）；docgates 26/26（docgates_400.trx）；全量 8265/8265 绿＝新基线 8261＋4（wi37c-400.trx・5m47s）；census A18/B18 零差；count 337/337（marked 336/unmarked 1）。
+- 下一刀候选：查 bug 循环续探（真机日志 ERROR 双例归因收口；后续＝WARN 级聚类〔卡顿告警系统性梳理〕・旧档 11/27 前 ERROR 扫面・真机 dump 目录清点）。
+
 
 
 

@@ -51,7 +51,7 @@ public sealed partial class MainWindow
         switch (ContentFrame?.Content)
         {
             case FolderTreePage ftp: _ = ftp.ViewModel.LoadCommand.ExecuteAsync(null); break;
-            case TagsPage tp: tp.ViewModel.LoadCommand.Execute(null); break;
+            case TagsPage tp: DispatcherQueue.TryEnqueue(() => tp.ViewModel.LoadCommand.Execute(null)); break;   // 坑 #1198：动云延迟到队列尾
             case HiddenPage hp: hp.ViewModel.LoadCommand.Execute(null); break;
             case ActivityPage ap: ap.ViewModel.LoadCommand.Execute(null); break;
         }

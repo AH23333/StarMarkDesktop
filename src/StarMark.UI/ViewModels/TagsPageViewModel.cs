@@ -66,9 +66,11 @@ public partial class TagsPageViewModel : ObservableObject
     private async Task LoadAsync()
     {
         IsLoading = true;
-        Tags.Clear();
         try
         {
+            // 坑 #1198：这颗 Clear 会给活着的 ItemsRepeater 发 Reset——挪进 try，
+            // 万一原生侧回 E_FAIL（重入那一拍），降级成「加载失败」那行，而不是把 IsLoading 永卡在 true。
+            Tags.Clear();
             var tagList = await _repository.GetAllTagsAsync(CancellationToken.None);
             foreach (var (name, count) in tagList)
                 Tags.Add(new TagItemViewModel(name, count));
