@@ -14,7 +14,7 @@ namespace StarMark.Tests;
 /// summary_caches（片393·P-337 ㉜ 第四刀「总结缓存」）的仓储腿与 schema 面行为：读/写
 /// 往返、重复写整行覆盖、缺行＝null（诚实空）、无外键残留行存得住。指纹本身是纯函数
 /// （<c>AiSummaryTests</c> 那一侧钉），这里只钉「行」这一层。
-/// <para>CurrentVersion 货币钉另有六处门（本片抬 20→21），本档只钉表自己。</para>
+/// <para>CurrentVersion 货币钉另有七处门（片395 抬 21→22），本档只钉表自己。</para>
 /// </summary>
 public sealed class SummaryCacheTests : IDisposable
 {
@@ -92,7 +92,7 @@ public sealed class SummaryCacheTests : IDisposable
     }
 
     [Fact]
-    public async Task FreshDbBirthsTheTableAndVersionAdvancesTo21()
+    public async Task FreshDbBirthsTheTableAndVersionAdvancesTo22()
     {
         using var conn = _factory.Open();
         using var table = conn.CreateCommand();
@@ -101,7 +101,7 @@ public sealed class SummaryCacheTests : IDisposable
 
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT value FROM sync_state WHERE key = 'schema_version';";
-        // 片393·P-337 起 CurrentVersion＝21（summary_caches・㉜「总结缓存」的表）
-        Assert.Equal("21", (await cmd.ExecuteScalarAsync())?.ToString());
+        // 片395·P-337 起 CurrentVersion＝22（ai_chat_turns・㉜「问答历史跨会话」的表）
+        Assert.Equal("22", (await cmd.ExecuteScalarAsync())?.ToString());
     }
 }

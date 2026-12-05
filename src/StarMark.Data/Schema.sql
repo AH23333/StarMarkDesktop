@@ -366,3 +366,23 @@ CREATE TABLE IF NOT EXISTS summary_caches (
     material_key TEXT NOT NULL,                     -- 材料指纹（System＋User 提示全文的 SHA-256 十六进制）
     generated_at INTEGER NOT NULL                   -- Unix 秒（生成那一刻）
 );
+
+-- ============================================================
+-- 问答历史（片395·P-337 ㉜「问答历史跨会话」第五刀，schema v22）
+-- AI 问答成了的轮一行一对（question＋answer）：关窗即散＝研究
+-- 脉络断——这颗刀让对话跨会话活着（开窗全量回放）。失败轮不落
+-- 库（与「只有成了的轮才进上下文」同一口径——半截对话存下来只
+-- 会教模型接着编）。id 自增主键（AUTOINCREMENT——删除后不复用，
+-- 回放按时间序读）；无 UNIQUE（同一问可以再问——追问不是重复
+-- 拦截面）；无外键、同步 upsert 不碰（墓碑/基线/摘抄同族口径）；
+-- 条目删除后残留行无害（读侧只对活条目查，id 不复用）。FTS 不
+-- 进（对话不是检索面）；总结缓存另一张表（开场白不是对话轮）。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS ai_chat_turns (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,  -- 自增主键（删除后不复用——回放按时间序）
+    item_id     INTEGER NOT NULL,                   -- items.id（哪颗条目的对话）
+    question    TEXT NOT NULL,                      -- 用户那一问（原文）
+    answer      TEXT NOT NULL,                      -- 模型那一答（成了的那句原文）
+    created_at  INTEGER NOT NULL                    -- Unix 秒（落轮那一刻）
+);
+CREATE INDEX IF NOT EXISTS idx_ai_chat_turns_item ON ai_chat_turns(item_id, id);

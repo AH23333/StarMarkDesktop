@@ -15,10 +15,14 @@ using StarMark.UI.ViewModels;
 namespace StarMark.UI.Helpers;
 
 /// <summary>
-/// 「AI 摘要/问答」的宿主与回执（片385·P-337 ㉜ 第一刀／片386 第二刀／片393 第四刀「总结缓存」）：条目卡右键 →
+/// 「AI 摘要/问答」的宿主与回执（片385·P-337 ㉜ 第一刀／片386 第二刀／片393 第四刀「总结缓存」／
+/// 片395 第五刀「问答历史跨会话」）：条目卡右键 →
 /// 一句话「这项目/条目是干嘛的」（开场白）＋输入行追问（README 问答・多轮）。
 /// <para>开场白带缓存（片393）：材料指纹对上直接端旧句（零 token），附「重新总结」钮；
 /// 对不上照走生成路，句脸不变。</para>
+/// <para><b>问答历史跨会话（片395 第五刀）</b>：成了的轮落库（ai_chat_turns），开窗全量回放
+/// （id 升序＝时间序）并接回上下文——关窗不再是研究脉络的断点；「清空对话」删行（记录
+/// 不能只进不出）。开场白总结不是对话轮：缓存是另一张表，清空对话不动它。</para>
 /// <para>宿主＝<see cref="CenteredDialog.ShowContentAsync"/>（摘抄/版本笔记先例：卡片发的弹窗一律
 /// 外部居中窗口——按主题着色・可拖动・dedupeKey 防重；⛔ ContentDialog，那是设置页上下文的宿主）。
 /// 对话流（问题半粗一行＋答话可选中可复制）随新消息滚到底——新答话落在视口外＝白答。</para>
@@ -65,18 +69,25 @@ public static class AiSummaryActions
             VerticalAlignment = VerticalAlignment.Stretch,
         };
 
-        // 输入行：问框＋「提问」。占位提示走 LocText 名单（它是标签不是值——名单重贴的射程内）。
+        // 输入行：问框＋「提问」＋「清空对话」。占位提示走 LocText 名单（它是标签不是值——名单重贴的射程内）。
         var box = new TextBox { IsEnabled = false, HorizontalAlignment = HorizontalAlignment.Stretch };
         LocText.SetPlaceholderKey(box, "ai.summary.askHint", Array.Empty<object?>());
         var send = new Button { IsEnabled = false, MinWidth = 68, CornerRadius = new CornerRadius(6) };
         LocText.SetMessage(send, LocMessage.Of("ai.summary.send"));
+        // 「清空对话」（片395·P-337 ㉜ 第五刀「问答历史跨会话」）：记录不能只进不出——
+        // 删库里的轮＋移除已显示的轮气泡＋清上下文。开场白不是对话轮，总结缓存另一张表不动。
+        var clear = new Button { IsEnabled = false, MinWidth = 68, CornerRadius = new CornerRadius(6) };
+        LocText.SetMessage(clear, LocMessage.Of("ai.summary.clearChat"));
         var inputRow = new Grid { ColumnSpacing = 8, Margin = new Thickness(0, 10, 0, 0) };
         inputRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         inputRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        inputRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         Grid.SetColumn(box, 0);
         Grid.SetColumn(send, 1);
+        Grid.SetColumn(clear, 2);
         inputRow.Children.Add(box);
         inputRow.Children.Add(send);
+        inputRow.Children.Add(clear);
 
         // 两行布局：对话流占满中间（被窗口尺寸夹住），输入行钉底——问再长也挤不掉输入行。
         var content = new Grid();
@@ -99,6 +110,10 @@ public static class AiSummaryActions
         var busy = true;                    // 重入闸：首发总结没落地前不许问（总结是这轮对话的开场白）
         var summaryText = (string?)null;
         var turns = new List<ChatTurn>();
+        // 轮气泡（片395·P-337 ㉜ 第五刀「问答历史跨会话」）：问＋答成对入列，含失败轮的
+        // 气泡——「清空对话」是「把这段对话收走」，成没成都收；只有成了的轮才进 turns/落库。
+        // clear 的 enabled 也据此判（没轮可清＝按了也是空转）。
+        var turnBubbles = new List<UIElement>();
 
         TextBlock Bubble(string text, bool question)
         {
@@ -142,6 +157,7 @@ public static class AiSummaryActions
             busy = !enabled;
             box.IsEnabled = enabled;
             send.IsEnabled = enabled;
+            clear.IsEnabled = enabled && turnBubbles.Count > 0;
             if (enabled) box.Focus(FocusState.Programmatic);
         }
 
@@ -203,7 +219,8 @@ public static class AiSummaryActions
             SetInputEnabled(false);
             box.Text = string.Empty;
 
-            transcript.Children.Add(Bubble(question, question: true));
+            var qBubble = Bubble(question, question: true);
+            transcript.Children.Add(qBubble);
             var pending = PendingRow("ai.summary.thinking");
             transcript.Children.Add(pending);
             ScrollToEnd();
@@ -223,12 +240,20 @@ public static class AiSummaryActions
 
             // 窗口中途被关掉也只是更新一块已离线的元素，无害。
             transcript.Children.Remove(pending);
-            transcript.Children.Add(Bubble(
+            var aBubble = Bubble(
                 outcome.Ok ? outcome.Text! : outcome.Error?.Render() ?? Locale.T("ai.summary.blank"),
-                question: false));
+                question: false);
+            transcript.Children.Add(aBubble);
+            turnBubbles.Add(qBubble);
+            turnBubbles.Add(aBubble);
             // 只有成了的轮才进上下文：失败轮的半截对话喂回模型只会教它接着编。
+            // 成了＝落库（片395·P-337 ㉜ 第五刀「问答历史跨会话」）：问答历史跨会话——
+            // 服务腿吞尽非取消异常，写不动也只是这轮活不到下次开窗，⛔ 把刚答成的一轮带翻。
             if (outcome.Ok)
+            {
                 turns.Add(new ChatTurn(question, outcome.Text!));
+                await service.SaveTurnAsync(vm.Id, question, outcome.Text!, CancellationToken.None);
+            }
             ScrollToEnd();
             SetInputEnabled(true);
         }
@@ -237,6 +262,21 @@ public static class AiSummaryActions
         box.KeyDown += async (_, e) =>
         {
             if (e.Key == Windows.System.VirtualKey.Enter) { e.Handled = true; await AskAsync(); }
+        };
+
+        // 「清空对话」（片395·P-337 ㉜ 第五刀「问答历史跨会话」）：删库行（服务腿吞尽非取消
+        // 异常）＋移除轮气泡＋清上下文。busy 闸挡清空中途再清；开场白总结不是对话轮——
+        // 它的气泡不在 turnBubbles 里，总结缓存那张表也不动。
+        clear.Click += async (_, _) =>
+        {
+            if (busy || turnBubbles.Count == 0) return;
+            SetInputEnabled(false);
+            foreach (var bubble in turnBubbles)
+                transcript.Children.Remove(bubble);
+            turnBubbles.Clear();
+            turns.Clear();
+            await service.ClearTurnsAsync(vm.Id, CancellationToken.None);
+            SetInputEnabled(true);
         };
 
         // 开场白＝一句话总结（进度→结果两段式）。缓存命中（片393·P-337 ㉜ 第四刀「总结缓存」）
@@ -256,6 +296,21 @@ public static class AiSummaryActions
             summaryText = serving.Outcome.Text;
         if (serving.FromCache)
             AddRegenerateRow();
+
+        // 问答历史回放（片395·P-337 ㉜ 第五刀「问答历史跨会话」）：成了的轮上次已落库，
+        // 开窗全量回放（服务腿按 id 升序端＝时间序，对话从上往下读）；回放轮同时进 turns
+        // ＝跨会话的上下文自动接上（喂给模型的那部分由提示词侧的帽管，这一层不截）。
+        var history = await service.LoadTurnsAsync(vm.Id, CancellationToken.None);
+        foreach (var turn in history)
+        {
+            var q = Bubble(turn.Question, question: true);
+            var a = Bubble(turn.Answer, question: false);
+            transcript.Children.Add(q);
+            transcript.Children.Add(a);
+            turnBubbles.Add(q);
+            turnBubbles.Add(a);
+            turns.Add(new ChatTurn(turn.Question, turn.Answer));
+        }
         ScrollToEnd();
         SetInputEnabled(true);
 

@@ -433,6 +433,25 @@ public interface IItemRepository
         CancellationToken ct = default);
 
     /// <summary>
+    /// 读一颗条目的问答历史（片395·P-337 ㉜ 第五刀「问答历史跨会话」）：成了的轮全量
+    /// id 升序（时间序——对话从上往下读）。没问过＝空表（诚实空）。
+    /// </summary>
+    Task<IReadOnlyList<AiChatTurn>> GetItemChatTurnsAsync(long itemId, CancellationToken ct = default);
+
+    /// <summary>
+    /// 落一轮成了的问答（片395·P-337 ㉜ 第五刀「问答历史跨会话」）：一问一答成对入库
+    /// （失败轮不落库——与「只有成了的轮才进上下文」同一口径）。返回新行自增 id。
+    /// </summary>
+    Task<long> AddItemChatTurnAsync(long itemId, string question, string answer, long createdAt,
+        CancellationToken ct = default);
+
+    /// <summary>
+    /// 清空一颗条目的问答历史（片395·P-337 ㉜ 第五刀「问答历史跨会话」）：
+    /// 「清空对话」钮的库侧——只删这颗条目的行。返回删除行数（没问过＝0，幂等答案）。
+    /// </summary>
+    Task<int> ClearItemChatTurnsAsync(long itemId, CancellationToken ct = default);
+
+    /// <summary>
     /// 列出<b>所有</b>图片行的文件名与缺失标记，供启动对账（§3-Q6 三分类）使用。
     /// <para>实现必须无行数窗口：借一个带 limit 的查询来对账，窗口外的行会被当成"没人认领的文件"，
     /// 于是本来完好的目录被报成一堆孤儿。也只需文件名——把正文捞进来是白付的内存。</para>

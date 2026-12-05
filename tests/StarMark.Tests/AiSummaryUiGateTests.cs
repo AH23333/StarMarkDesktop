@@ -20,7 +20,8 @@ namespace StarMark.Tests;
 /// 三颗新键・提示词帽钉・服务三闸一处・输入行接线・失败轮不进上下文）；节 H＝摘抄面联动
 /// （片387·P-337 第三刀＝㉗/㉜ 合流点：摘抄帽钉・仓储读腿・顺风车纪律・两条腿同一条 SummaryInput）；
 /// 节 I＝总结缓存（片393·P-337 ㉜ 第四刀：指纹＝System＋User 提示全文 SHA-256・命中零 token
-/// 零预算・「重新总结」钮只跟命中开场）。</para>
+/// 零预算・「重新总结」钮只跟命中开场）；节 J＝问答历史跨会话（片395·P-337 ㉜ 第五刀：
+/// 成了的轮落 ai_chat_turns・开窗全量回放接回上下文・「清空对话」删行・失败轮不落库）。</para>
 /// <para>⚠ 提示词/升帽/退避/空正文的<b>行为级</b>断言由 <c>AiSummaryTests</c> 在假通道上钉
 /// （片385・11 例＋片386・6 例＋片387・3 例）；本档钉词表与接线这一侧。</para>
 /// </summary>
@@ -377,5 +378,55 @@ public sealed class AiSummaryUiGateTests
         Assert.Contains("serving.FromCache", actions);
         Assert.Contains("bypassCache: true", actions);
         Assert.Contains("serving.Outcome.Ok", actions);
+    }
+
+    // ────────── 节 J：问答历史跨会话（片395·P-337 ㉜ 第五刀） ──────────
+
+    [Fact]
+    public void History_ClearChatKeyInTheTableInThreeLanguages()
+        => AssertThreeLanguages("ai.summary.clearChat");
+
+    [Fact]
+    public void History_ServiceThreeLegsSwallowTheirOwnFailures()
+    {
+        var service = CodeOf(ServiceSource);
+        // 三腿全在服务（落/读/清一处一个主人）：仓储腿点名＋服务腿点名都在
+        Assert.Contains("LoadTurnsAsync", service);
+        Assert.Contains("SaveTurnAsync", service);
+        Assert.Contains("ClearTurnsAsync", service);
+        Assert.Contains("GetItemChatTurnsAsync", service);
+        Assert.Contains("AddItemChatTurnAsync", service);
+        Assert.Contains("ClearItemChatTurnsAsync", service);
+        // 顺风车纪律（短语活在 Warn 代码字符串里）：读不动＝按没有历史处理、写不动＝这轮
+        // 只活在本会话里、清不动＝行还在库里下次开窗照回放——历史 ⛔ 把问答整个带翻
+        Assert.Contains("按没有历史处理", service);
+        Assert.Contains("这轮只活在本会话里", service);
+        Assert.Contains("行还在库里，下次开窗照回放", service);
+    }
+
+    [Fact]
+    public void History_DialogReplaysSavedTurnsBackIntoTheContext()
+    {
+        var actions = CodeOf(ActionsSource);
+        // 开窗全量回放：成了的轮上次已落库，回放轮同时进 turns＝跨会话的上下文自动接上
+        // （帽在提示词侧，这一层不截）
+        Assert.Contains("LoadTurnsAsync(vm.Id", actions);
+        Assert.Contains("turns.Add(new ChatTurn(turn.Question, turn.Answer))", actions);
+        // 新轮成了才落库（失败轮不落库——与「只有成了的轮才进上下文」同一口径）
+        Assert.Contains("SaveTurnAsync(vm.Id", actions);
+    }
+
+    [Fact]
+    public void History_ClearChatWiredAsThirdColumn_BusyGate_BubblesTrackedForTheSweep()
+    {
+        var actions = CodeOf(ActionsSource);
+        // 「清空对话」第三列：记录不能只进不出——删库行＋移除轮气泡＋清上下文
+        Assert.Contains(Quoted("ai.summary.clearChat"), actions);
+        Assert.Contains("ClearTurnsAsync(vm.Id", actions);
+        Assert.Contains("turnBubbles", actions);
+        // clear 的 enabled 据轮气泡判（没轮可清＝按了也是空转）
+        Assert.Contains("clear.IsEnabled = enabled && turnBubbles.Count > 0", actions);
+        // busy 闸挡清空中途再清（与提问共用同一道闸）
+        Assert.Contains("if (busy || turnBubbles.Count == 0) return;", actions);
     }
 }

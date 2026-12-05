@@ -146,12 +146,12 @@ public sealed class LifecycleGateTests
         Assert.Contains("lifecycle       TEXT", schema);   // 建表尾带列（新库轨道）
 
         var runner = Code(ReadRepoFile(RunnerCs));
-        // 片393·P-337 起 CurrentVersion＝21（summary_caches・㉜「总结缓存」的表；
-        // 上一版 20＝item_excerpts・片384·P-336 ㉗；再上一版 19＝star_readme_snapshots・
-        // 片381·P-335 ㉖）——这颗钉子钉的是
+        // 片395·P-337 起 CurrentVersion＝22（ai_chat_turns・㉜「问答历史跨会话」的表；
+        // 上一版 21＝summary_caches・片393·P-337 ㉜；再上一版 20＝item_excerpts・
+        // 片384·P-336 ㉗）——这颗钉子钉的是
         // 「发版的 CurrentVersion 必须真的带着 v17 这列」，货币值随发版走
         // （StaleBookmarkGateTests 同款惯例）。
-        Assert.Contains("public const int CurrentVersion = 21", runner);
+        Assert.Contains("public const int CurrentVersion = 22", runner);
         Assert.Contains("if (version < 17) MigrateV17(conn)", runner);   // 调度行（退库轨道）
         var body = MethodBody(runner, "private static void MigrateV17(Microsoft.Data.Sqlite.SqliteConnection conn)");
         Assert.Contains("ColumnExists(conn, \"items\", \"lifecycle\")", body);   // 幂等守卫：没它第二次启动直接炸库

@@ -51,6 +51,7 @@ public sealed class MigrationRunner
         if (version < 19) MigrateV19(conn);
         if (version < 20) MigrateV20(conn);
         if (version < 21) MigrateV21(conn);
+        if (version < 22) MigrateV22(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -58,7 +59,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 21;
+    public const int CurrentVersion = 22;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -585,6 +586,30 @@ public sealed class MigrationRunner
                 material_key TEXT NOT NULL,
                 generated_at INTEGER NOT NULL
             );";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v22：ai_chat_turns（片395·P-337 ㉜「问答历史跨会话」第五刀）。AI 问答成了的轮一行一对
+    /// （question＋answer）：开窗全量回放（id 升序＝时间序），关窗不再是研究脉络的断点。失败轮
+    /// 不落库（与「只有成了的轮才进上下文」同一口径）；无 UNIQUE（同一问可以再问——追问不是
+    /// 重复拦截面）；无外键、同步 upsert 不碰；条目删除后残留行无害（读侧只对活条目查，
+    /// id 不复用）。FTS 不进（对话不是检索面）；总结缓存另一张表（开场白不是对话轮）。
+    /// <c>CREATE TABLE IF NOT EXISTS</c> 自带幂等（口径同 <see cref="MigrateV21"/>；
+    /// 新库随 Schema.sql 出生已带，此处空过）。
+    /// </summary>
+    private static void MigrateV22(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS ai_chat_turns (
+                id          INTEGER PRIMARY KEY AUTOINCREMENT,
+                item_id     INTEGER NOT NULL,
+                question    TEXT NOT NULL,
+                answer      TEXT NOT NULL,
+                created_at  INTEGER NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_ai_chat_turns_item ON ai_chat_turns(item_id, id);";
         cmd.ExecuteNonQuery();
     }
 

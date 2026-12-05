@@ -15,9 +15,14 @@ namespace StarMark.UI.Services;
 
 /// <summary>
 /// ㉜AI 摘要/问答（片385·P-337 第一刀／片386 第二刀／片387 第三刀「摘抄面联动」／
-/// 片393 第四刀「总结缓存」）的落地服务：
+/// 片393 第四刀「总结缓存」／片395 第五刀「问答历史跨会话」）的落地服务：
 /// 预算闸 → 通道判定 → 读 README 快照摘录＋摘抄段 → <see cref="SummaryRunner"/>（一句话总结／问答一轮）
 /// → 用量入账——两条腿走同一条路（<see cref="RunAsync"/>，三道闸一个主人）。
+/// <para><b>问答历史跨会话（片395 第五刀）</b>：成了的问答轮落 ai_chat_turns（一问一答成对；
+/// 失败轮不落库——与「只有成了的轮才进上下文」同一口径），开窗全量回放（id 升序＝时间序）
+/// 并接回上下文；「清空对话」删行。落/读/清三腿全在本服务
+/// （<see cref="SaveTurnAsync"/>／<see cref="LoadTurnsAsync"/>／<see cref="ClearTurnsAsync"/>），
+/// 内部吞尽非取消异常——历史是顺风车，⛔ 把问答整个带翻。</para>
 /// <para><b>摘抄面联动（㉗/㉜ 合流点）</b>：条目挂着的摘抄段（item_excerpts——用户研究这颗时
 /// 自己抄下来的那句）经 <see cref="IItemRepository.GetItemExcerptsAsync"/> 读出来进材料——
 /// README 是仓库的自述，摘抄是<b>用户为什么存这颗</b>的第一手证据。读不动＝按没有处理
@@ -205,6 +210,79 @@ public sealed class AiSummaryService
         catch (Exception ex)
         {
             StarLog.Warn($"[AI 摘要] 条 {input.Id} 的总结缓存写不动（按没有缓存处理）：{ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// 读一颗条目的问答历史（片395·P-337 ㉜ 第五刀「问答历史跨会话」）：成了的轮全量
+    /// id 升序（时间序——对话从上往下读）。没问过＝空表（诚实空）。读不动＝空表并记一句
+    /// （按没有历史处理——历史是顺风车，⛔ 把问答整个带翻）。
+    /// </summary>
+    public async Task<IReadOnlyList<AiChatTurn>> LoadTurnsAsync(long itemId, CancellationToken ct = default)
+    {
+        if (_items is null)
+            return Array.Empty<AiChatTurn>();
+        try
+        {
+            return await _items.GetItemChatTurnsAsync(itemId, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            StarLog.Warn($"[AI 问答] 条 {itemId} 的问答历史读不动（按没有历史处理）：{ex.Message}");
+            return Array.Empty<AiChatTurn>();
+        }
+    }
+
+    /// <summary>
+    /// 落一轮成了的问答（片395·P-337 ㉜ 第五刀「问答历史跨会话」）：一问一答成对入库
+    /// （失败轮不落库——与「只有成了的轮才进上下文」同一口径）。返回新行自增 id；
+    /// 写不动＝0 并记一句（这轮只活在本会话里——历史是顺风车，⛔ 把刚答成的一轮带翻）。
+    /// </summary>
+    public async Task<long> SaveTurnAsync(long itemId, string question, string answer, CancellationToken ct = default)
+    {
+        if (_items is null)
+            return 0;
+        try
+        {
+            return await _items.AddItemChatTurnAsync(itemId, question, answer,
+                DateTimeOffset.UtcNow.ToUnixTimeSeconds(), ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            StarLog.Warn($"[AI 问答] 条 {itemId} 的问答历史写不动（这轮只活在本会话里）：{ex.Message}");
+            return 0;
+        }
+    }
+
+    /// <summary>
+    /// 清空一颗条目的问答历史（片395·P-337 ㉜ 第五刀「问答历史跨会话」）：「清空对话」钮
+    /// 的服务腿——记录不能只进不出。返回删除行数；清不动＝0 并记一句（行还在库里，下次
+    /// 开窗照回放——总比「按钮看着生效了、行却一个没少」诚实）。
+    /// </summary>
+    public async Task<int> ClearTurnsAsync(long itemId, CancellationToken ct = default)
+    {
+        if (_items is null)
+            return 0;
+        try
+        {
+            return await _items.ClearItemChatTurnsAsync(itemId, ct);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            StarLog.Warn($"[AI 问答] 条 {itemId} 的问答历史清不动（行还在库里，下次开窗照回放）：{ex.Message}");
+            return 0;
         }
     }
 
