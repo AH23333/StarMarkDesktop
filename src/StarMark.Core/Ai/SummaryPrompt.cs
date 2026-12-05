@@ -15,6 +15,9 @@ namespace StarMark.Core.Ai;
 /// （<see cref="AppLanguages.SelfName"/> 用它自己的写法——模型认得「简体中文」远胜 "Chinese"）。</para>
 /// <para>README 离线快照（片381·P-335）在这一刀兑现：快照存在就摘一段喂给模型——
 /// 「这项目干嘛的」答得准不准，全靠仓库自己写的第一手原文。</para>
+/// <para>摘抄面联动（片387·P-337 第三刀＝㉗/㉜ 合流点）：条目挂着的摘抄段
+/// （item_excerpts——用户研究这颗时自己抄下来的那句）也进材料——README 是仓库的自述，
+/// 摘抄是<b>用户为什么存这颗</b>的第一手证据，两句合起来「干嘛的」才答得全。</para>
 /// </summary>
 public static class SummaryPrompt
 {
@@ -28,15 +31,24 @@ public static class SummaryPrompt
     /// <summary>描述上限。描述常是抓来的 README 首段，与摘录重复的那部分留给摘录本身。</summary>
     public const int MaxDescriptionChars = 1200;
 
+    /// <summary>进提示词的摘抄段数上限（片387·P-337 第三刀「摘抄面联动」）：item_excerpts 新挂的在前，
+    /// 只取最近的几段——老摘抄让位给新摘抄（与往轮同一取舍：再长是把 token 烧在模型读不完的旧账上）。</summary>
+    public const int MaxExcerpts = 3;
+
+    /// <summary>单段摘抄进提示词的字符上限（片387·P-337 第三刀）：摘抄面存时可到 1 万字符
+    /// （ExcerptPolicy.MaxChars——存的是用户复制的原文，不裁不改），进提示词再截一层并补省略号。</summary>
+    public const int MaxExcerptChars = 1000;
+
     /// <summary>问题上限（片386·P-337 第二刀「README 问答」）：用户手滑粘一整段进问框，超长截断。</summary>
     public const int MaxQuestionChars = 2000;
 
     /// <summary>进提示词的往轮上限：老问题让位给新问题——再长是把 token 烧在模型读不完的旧账上。</summary>
     public const int MaxHistoryTurns = 4;
 
-    /// <summary>单轮问/答（以及开场总结）进提示词的字符上限。三颗帽合预算：字段（≈500+1200）＋README 6000
-    /// ＋总结 1200＋往轮 4×(1200+1200)＋问题 2000 ≈ 20 900，稳在 <see cref="AiRequest.MaxPromptChars"/>
-    /// 24000 的窗内——本地小模型窗口有限，超窗的表现是「它开始编」，比报错更难发现。</summary>
+    /// <summary>单轮问/答（以及开场总结）进提示词的字符上限。合预算（片387 收口后）：字段（≈500+1200）
+    /// ＋摘抄 3×1000＋README 6000＋总结 1200＋往轮 4×(1200+1200)＋问题 2000 ≈ 23 600，
+    /// 稳在 <see cref="AiRequest.MaxPromptChars"/> 24000 的窗内——本地小模型窗口有限，
+    /// 超窗的表现是「它开始编」，比报错更难发现。</summary>
     public const int MaxHistoryChars = 1200;
 
     /// <summary>
@@ -66,9 +78,31 @@ public static class SummaryPrompt
             lines.Add("Uri: " + input.Uri.Trim());
         if (!string.IsNullOrWhiteSpace(input.Description))
             lines.Add("Description: " + TextTrim.Ellipsize(input.Description.Trim(), MaxDescriptionChars));
+        AddExcerpts(lines, input.Excerpts);
         if (input.ReadmeExcerpt is { } readme)
             lines.Add("README excerpt (offline snapshot):\n" + readme);
         return lines;
+    }
+
+    /// <summary>摘抄那一节（片387·P-337 第三刀「摘抄面联动」＝㉗/㉜ 合流点）：条目挂着的摘抄段
+    /// （新挂的在前）按 <see cref="MaxExcerpts"/> 取最近几段、每段截到 <see cref="MaxExcerptChars"/>。
+    /// 空白段跳过、一段不剩整节不发——空节只占一行教模型把「没有摘抄」当答案的一部分念出来。</summary>
+    private static void AddExcerpts(List<string> lines, IReadOnlyList<string>? excerpts)
+    {
+        if (excerpts is null || excerpts.Count == 0)
+            return;
+        var pieces = new List<string>();
+        for (var i = 0; i < excerpts.Count && i < MaxExcerpts; i++)
+        {
+            var piece = (excerpts[i] ?? string.Empty).Trim();
+            if (piece.Length > 0)
+                pieces.Add(TextTrim.Ellipsize(piece, MaxExcerptChars));
+        }
+        if (pieces.Count == 0)
+            return;
+        lines.Add("Saved excerpts (user clippings):");
+        for (var i = 0; i < pieces.Count; i++)
+            lines.Add("Excerpt " + (i + 1).ToString() + ": " + pieces[i]);
     }
 
     /// <summary>

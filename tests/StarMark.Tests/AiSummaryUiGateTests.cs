@@ -17,9 +17,10 @@ namespace StarMark.Tests;
 /// README 快照经 ReadmeArchive 落点读・答复语言跟界面走）；节 D＝编排面（帽的地板与天花板引用
 /// ClassifyRunner 的定值・韧性分界引用 AiFailures）；节 E＝对话框宿主（外部居中窗・dedupeKey・
 /// 进度→结果两段式・一次性界面）；节 F＝DI 注册；节 G＝问答面（片386·P-337 第二刀「README 问答」：
-/// 三颗新键・提示词帽钉・服务三闸一处・输入行接线・失败轮不进上下文）。</para>
+/// 三颗新键・提示词帽钉・服务三闸一处・输入行接线・失败轮不进上下文）；节 H＝摘抄面联动
+/// （片387·P-337 第三刀＝㉗/㉜ 合流点：摘抄帽钉・仓储读腿・顺风车纪律・两条腿同一条 SummaryInput）。</para>
 /// <para>⚠ 提示词/升帽/退避/空正文的<b>行为级</b>断言由 <c>AiSummaryTests</c> 在假通道上钉
-/// （片385・11 例＋片386・6 例）；本档钉词表与接线这一侧。</para>
+/// （片385・11 例＋片386・6 例＋片387・3 例）；本档钉词表与接线这一侧。</para>
 /// </summary>
 public sealed class AiSummaryUiGateTests
 {
@@ -293,5 +294,45 @@ public sealed class AiSummaryUiGateTests
         Assert.Contains("ChangeView", actions);
         // 「正在想…」是问答那一侧的进度字（与开场白的「正在总结…」分工）
         Assert.Contains(Quoted("ai.summary.thinking"), actions);
+    }
+
+    // ────────── 节 H：摘抄面联动（片387·P-337 第三刀＝㉗/㉜ 合流点） ──────────
+
+    [Fact]
+    public void ExcerptLink_PromptCapsPinned_ExcerptSectionLivesInFields()
+    {
+        // 两颗帽是身份级裁决（与 MaxPromptChars 24000 那道窗合预算 ≈ 23 600），挪动要先过账本
+        Assert.Equal(3, SummaryPrompt.MaxExcerpts);
+        Assert.Equal(1000, SummaryPrompt.MaxExcerptChars);
+        var prompt = CodeOf(PromptSource);
+        // 摘抄节长在 Fields 里（总结与问答共用那块）：两处各拼一遍就是「帽只有一处跟着动」的起点
+        Assert.Contains("AddExcerpts(lines, input.Excerpts)", prompt);
+        Assert.Contains("Saved excerpts (user clippings)", prompt);
+        Assert.Contains("MaxExcerpts", prompt);
+        Assert.Contains("MaxExcerptChars", prompt);
+    }
+
+    [Fact]
+    public void ExcerptLink_ServiceReadsClippingsViaRepository_FailureIsAFreeRide()
+    {
+        var service = CodeOf(ServiceSource);
+        // ㉗/㉜ 合流：摘抄经仓储读腿进材料（IItemRepository.GetItemExcerptsAsync——新挂的在前）
+        Assert.Contains("GetItemExcerptsAsync", service);
+        Assert.Contains("IItemRepository? items", service);
+        // 读不动＝按没有摘抄处理：摘抄与 README 快照同款顺风车，⛔ 把摘要整个带翻
+        Assert.Contains("按没有摘抄处理", service);
+    }
+
+    [Fact]
+    public void ExcerptLink_BothLegsCarryTheClippingsThroughTheSharedSummaryInput()
+    {
+        var runner = CodeOf(RunnerSource);
+        var service = CodeOf(ServiceSource);
+        // Excerpts 是 SummaryInput 的一格（喂给模型的最小事实面扩一格——不是第三种消息形状）
+        Assert.Contains("IReadOnlyList<string>? Excerpts = null", runner);
+        // 两条腿（总结/问答）走同一条 RunAsync：摘抄喂进 SummaryInput 只此一处
+        Assert.Contains("ReadExcerptsAsync(id, ct)", service);
+        // 每段截断只此一份（TextTrim.Ellipsize＋MaxExcerptChars 同一处——帽是身份级裁决）
+        Assert.Contains("TextTrim.Ellipsize(piece, MaxExcerptChars)", CodeOf(PromptSource));
     }
 }

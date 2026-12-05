@@ -10,8 +10,10 @@ using StarMark.Abstractions.I18n;
 namespace StarMark.Core.Ai;
 
 /// <summary>
-/// 一次摘要的输入。<b>喂给模型的最小事实面</b>：标题（主证据）＋Uri＋描述＋README 离线快照摘录
-/// （片381·P-335 的兑现点——快照在就带着问，答得准全靠第一手原文）＋界面语言（答复跟界面走）。
+/// 一次摘要的输入。<b>喂给模型的最小事实面</b>：标题（主证据）＋Uri＋描述＋摘抄段
+/// （片387·P-337 第三刀「摘抄面联动」＝㉗/㉜ 合流点：item_excerpts 新挂的在前，用户为什么存这颗
+/// 的第一手证据）＋README 离线快照摘录（片381·P-335 的兑现点——快照在就带着问，答得准全靠
+/// 第一手原文）＋界面语言（答复跟界面走）。
 /// </summary>
 /// <param name="Id">条目 id。不进提示词——只用于日志与回执里指认是哪一条。</param>
 public sealed record SummaryInput(
@@ -20,6 +22,7 @@ public sealed record SummaryInput(
     string? Uri = null,
     string? Description = null,
     string? ReadmeExcerpt = null,
+    IReadOnlyList<string>? Excerpts = null,
     AppLanguage Language = AppLanguage.Chinese);
 
 /// <summary>问答面（片386·P-337 第二刀）已完成的一轮对话：问题＋答话。只有成了的轮才进上下文

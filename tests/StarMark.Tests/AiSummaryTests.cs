@@ -22,8 +22,9 @@ public sealed class AiSummaryTests
 {
     private static SummaryInput Input(
         long id = 7, string title = "star desktop", string? description = "A desktop bookmarks app",
-        string? readme = "# StarMark\nDesktop bookmarks with AI.") => new(
-        id, title, "https://github.com/a/star-desktop", description, readme, AppLanguage.Chinese);
+        string? readme = "# StarMark\nDesktop bookmarks with AI.",
+        IReadOnlyList<string>? excerpts = null) => new(
+        id, title, "https://github.com/a/star-desktop", description, readme, excerpts, AppLanguage.Chinese);
 
     /// <summary>假通道：按序吐出预置的答复，把每一发请求都记下来（帽/超时/提示词的断言全靠它）。</summary>
     private sealed class FakeCall
@@ -324,5 +325,59 @@ public sealed class AiSummaryTests
         Assert.True(outcome.Ok);
         Assert.Equal(2, outcome.Attempts);
         Assert.Equal(ClassifyRunner.MaxBatchMaxTokens, call.Requests[1].MaxTokens);
+    }
+
+    // ────────── 摘抄面联动（片387·P-337 第三刀＝㉗/㉜ 合流点） ──────────
+
+    [Fact]
+    public void UserPromptCarriesSavedExcerpts_SkipsBlankPieces_OmitsTheSectionWhenNone()
+    {
+        var prompt = SummaryPrompt.User(Input(excerpts: new[] { "var x = 1;", "  ", "支持离线快照" }));
+        // 摘抄进材料（㉗/㉜ 合流）：README 是仓库的自述，摘抄是用户为什么存这颗的第一手证据
+        Assert.Contains("Saved excerpts (user clippings):", prompt);
+        Assert.Contains("Excerpt 1: var x = 1;", prompt);
+        // 空白段跳过：空段不占编号也不占行（空段占一行只会教模型把「没有摘抄」当答案的一部分念出来）
+        Assert.DoesNotContain("Excerpt 3:", prompt);
+        Assert.Contains("Excerpt 2: 支持离线快照", prompt);
+
+        // 没挂摘抄（null/空表）＝整节不发（空节整段不发的纪律与字段同款）
+        Assert.DoesNotContain("Saved excerpts", SummaryPrompt.User(Input(excerpts: null)));
+        Assert.DoesNotContain("Saved excerpts", SummaryPrompt.User(Input(excerpts: Array.Empty<string>())));
+    }
+
+    [Fact]
+    public void UserPromptCapsExcerptCountAndPieceLength()
+    {
+        var many = Enumerable.Range(0, 8).Select(i => "摘抄" + i).ToArray();
+        var prompt = SummaryPrompt.User(Input(excerpts: many));
+        // 超段数帽只留最近的 MaxExcerpts 段（新挂的在前——老摘抄让位给新摘抄，与往轮同一取舍）
+        Assert.DoesNotContain("Excerpt 4:", prompt);
+        Assert.Contains("Excerpt 1: 摘抄0", prompt);
+        Assert.Contains("Excerpt 3: 摘抄2", prompt);
+
+        // 单段超长截到 MaxExcerptChars 并补省略号（摘抄面存时可到 1 万字符，进提示词再截一层）
+        var longPiece = new string('码', SummaryPrompt.MaxExcerptChars + 500);
+        var capped = SummaryPrompt.User(Input(excerpts: new[] { longPiece }));
+        var line = capped.Split('\n').Single(l => l.StartsWith("Excerpt 1: ", StringComparison.Ordinal));
+        Assert.EndsWith("…", line);
+        Assert.True(line.Length <= "Excerpt 1: ".Length + SummaryPrompt.MaxExcerptChars + 1,
+            "截完的长度要留在上限（＋省略号）内");
+    }
+
+    [Fact]
+    public async Task AskAlsoCarriesSavedExcerpts_SameFieldsSameRoad()
+    {
+        var call = new FakeCall(AiReply.Success("答"));
+        var input = Input(excerpts: new[] { "var x = 1;" });
+
+        await SummaryRunner.AskAsync(input, null, Array.Empty<ChatTurn>(), "q", call.Invoke, CancellationToken.None);
+
+        // 合流是两条腿都通：问答的材料也带摘抄（Fields 共用——摘抄只在 Fields 里拼一遍）
+        var request = call.Requests.Single();
+        Assert.Contains("Saved excerpts (user clippings):", request.UserPrompt);
+        Assert.Contains("Excerpt 1: var x = 1;", request.UserPrompt);
+
+        await SummaryRunner.SummarizeAsync(input, call.Invoke, CancellationToken.None);
+        Assert.Contains("Saved excerpts (user clippings):", call.Requests[1].UserPrompt);
     }
 }

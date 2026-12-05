@@ -2205,6 +2205,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：SummaryPrompt.cs＋SummaryRunner.cs＋AiSummaryService.cs＋AiSummaryActions.cs＋UiStrings.cs＋AiSummaryTests.cs（6 新例）＋AiSummaryUiGateTests.cs（4 新例・节 G）＋docs/待决策事项.md（P-337 块补第二刀＋谱丑㉜ 注记改口）＋报告 §七百七十四＋本节。
 - 下一刀候选：P-337 余刀＝总结缓存（失效联动 P-335 快照）/摘抄面联动（㉗/㉜ 合流点）/问答历史跨会话（关窗即散——有需求再拍）；P-336 余刀＝「自动挂」/摘抄进 FTS/画板联动/摘抄进备份包。
 
+## 二百七十、片387：P-337 ㉜「AI 摘要」第三刀（摘抄面联动＝㉗/㉜ 合流点）：条目挂着的摘抄段（item_excerpts——用户研究这颗时自己抄下来的那句）进摘要/问答的材料。判据＝摘抄段经仓储读腿进材料（IItemRepository.GetItemExcerptsAsync・新挂的在前——README 是仓库的自述，摘抄是用户为什么存这颗的第一手证据，两句合起来「干嘛的」才答得全）＋帽＝MaxExcerpts=3×MaxExcerptChars=1000（超段数帽只取最近 3 段〔老摘抄让位给新摘抄——与往轮同一取舍〕；单段存时可到 1 万字符〔ExcerptPolicy.MaxChars〕，进提示词再截一层并补省略号；合预算≈23 600 稳在 AiRequest.MaxPromptChars 24 000 窗内——本地小模型超窗的表现是「它开始编」）＋空白段跳过・一段不剩整节不发（与字段同纪律）＋摘抄节长在 Fields 里（总结与问答两条腿自动都带——两处各拼一遍就是「帽只有一处跟着动」的起点）＋读不动＝按没有摘抄处理＋Warn（与 README 快照同款顺风车 ⛔ 把摘要整个带翻）＋⛔ 新 i18n 键（摘抄段是喂模型的数据不是屏幕字，RssPlural 冻结候选数 94 不动）
+- 接线：SummaryPrompt.cs（MaxExcerpts=3/MaxExcerptChars=1000 常量＋AddExcerpts(lines, input.Excerpts) 节〔空白跳过・超段数帽取最近・TextTrim.Ellipsize(piece, MaxExcerptChars)〕长在 Fields 里〔Description 后・README 前〕＋MaxHistoryChars 预算注改口 ≈23 600）＋SummaryRunner.cs（SummaryInput 加 IReadOnlyList<string>? Excerpts = null 格〔位在 ReadmeExcerpt 与 Language 之间——既有位式构造要跟着改〕）＋AiSummaryService.cs（构造加 IItemRepository? items = null〔DI 单例自动注入〕＋私有 ReadExcerptsAsync〔仓储读腿・OperationCanceled 透传・其他异常→null＋Warn「按没有摘抄处理」〕＋RunAsync 里 await ReadExcerptsAsync(id, ct) 喂进 SummaryInput・using System.Linq）；AiSummaryActions 零改动（摘抄服务侧自读，宿主不掺和）。
+- 测试须知：**SourceGate Code() 剥 /// 注释**——断言只能落在代码面（预算句写在注释里＝门扫不到，这是片387 首轮两红之一）；**空白段跳过后重编号**（pieces 收完再编号——DoesNotContain("Excerpt 2:") 这种按「原下标」写的断言会红，跳段后编号是「保留段」的连续号）；**SummaryInput 位式构造**（record 插参后第六位变 Excerpts——测试 helper 的位式 new(...) 与服务的位式构造都要跟）；**摘抄段是数据不是屏幕字**（⛔ 为它加 i18n 键——RssPlural 两尺射程外，候选数 94 不动）。
+- 验证：build 0 警告 0 错误；首轮定向 2 红（皆测试侧笔误：注释里的预算句被 Code() 剥掉＋空白段重编号后 DoesNotContain 写反）；改后定向 41/41 绿（AiSummaryTests 20＋AiSummaryUiGateTests 21・aiSummary387.trx）；全量 8171/8171 绿＝新基线 8165＋6（wi37c-387.trx・6m23s）。
+- 档：SummaryPrompt.cs＋SummaryRunner.cs＋AiSummaryService.cs＋AiSummaryTests.cs（3 新例）＋AiSummaryUiGateTests.cs（3 新例・节 H＋类头注记）＋docs/待决策事项.md（P-337 块补第三刀＋谱丑㉜ 改口）＋报告 §七百七十五＋本节。
+- 下一刀候选：P-337 余刀＝总结缓存（失效联动 P-335 快照）/问答历史跨会话（有需求再拍）；P-336 余刀＝「自动挂」/摘抄进 FTS/画板联动/摘抄进备份包。
+
 
 
 

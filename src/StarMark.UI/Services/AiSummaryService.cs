@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using StarMark.Abstractions;
@@ -13,9 +14,13 @@ using StarMark.UI.Helpers;
 namespace StarMark.UI.Services;
 
 /// <summary>
-/// ㉜AI 摘要/问答（片385·P-337 第一刀／片386 第二刀）的落地服务：预算闸 → 通道判定 → 读 README 快照
-/// 摘录 → <see cref="SummaryRunner"/>（一句话总结／问答一轮）→ 用量入账——两条腿走同一条路
-/// （<see cref="RunAsync"/>，三道闸一个主人）。
+/// ㉜AI 摘要/问答（片385·P-337 第一刀／片386 第二刀／片387 第三刀「摘抄面联动」）的落地服务：
+/// 预算闸 → 通道判定 → 读 README 快照摘录＋摘抄段 → <see cref="SummaryRunner"/>（一句话总结／问答一轮）
+/// → 用量入账——两条腿走同一条路（<see cref="RunAsync"/>，三道闸一个主人）。
+/// <para><b>摘抄面联动（㉗/㉜ 合流点）</b>：条目挂着的摘抄段（item_excerpts——用户研究这颗时
+/// 自己抄下来的那句）经 <see cref="IItemRepository.GetItemExcerptsAsync"/> 读出来进材料——
+/// README 是仓库的自述，摘抄是<b>用户为什么存这颗</b>的第一手证据。读不动＝按没有处理
+/// （与 README 快照同款顺风车，⛔ 把摘要整个带翻）。</para>
 /// <para><b>预算闸复用 <see cref="AiClassifyService.BudgetVerdictAsync"/></b>（§20.2 唯一入口：
 /// 判额与拉闸只许发生在一处，摘要与整理共用同一本预算，不另开第二道闸）；拦截那句话也出自
 /// 同一份（<see cref="AiClassifyService.BudgetBlockMessage"/>——两处各写一遍就是
@@ -36,14 +41,17 @@ public sealed class AiSummaryService
     private readonly SettingsStore _store;
     private readonly StarMark.Integrations.Ai.AiGateway _gateway;
     private readonly IAiUsageRepository? _usage;
+    private readonly IItemRepository? _items;
 
     public AiSummaryService(AiClassifyService classify, SettingsStore store,
-        StarMark.Integrations.Ai.AiGateway gateway, IAiUsageRepository? usage = null)
+        StarMark.Integrations.Ai.AiGateway gateway, IAiUsageRepository? usage = null,
+        IItemRepository? items = null)
     {
         _classify = classify;
         _store = store;
         _gateway = gateway;
         _usage = usage;
+        _items = items;
     }
 
     /// <summary>
@@ -102,6 +110,9 @@ public sealed class AiSummaryService
             string.IsNullOrWhiteSpace(uri) ? null : uri.Trim(),
             string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
             ReadReadmeExcerpt(id),
+            // 摘抄面联动（㉗/㉜ 合流点）：条目挂着的摘抄段进材料——README 是仓库的自述，
+            // 摘抄是用户为什么存这颗的第一手证据。读不动＝null（按没有摘抄处理）。
+            await ReadExcerptsAsync(id, ct),
             // 答复语言跟界面走（谱丑㉜「这项目干嘛的」是念给人读的一句话，不是 P-210 那族数据词）
             Locale.Current), settings);
 
@@ -131,6 +142,37 @@ public sealed class AiSummaryService
         catch (Exception ex)
         {
             StarLog.Warn($"[AI 摘要] 条 {id} 的 README 快照读不动（按没有快照处理）：{ex.Message}");
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 读这颗条目挂着的摘抄段（片387·P-337 第三刀「摘抄面联动」＝㉗/㉜ 合流点）：
+    /// <see cref="IItemRepository.GetItemExcerptsAsync"/> 新挂的在前，提示词侧
+    /// （<see cref="SummaryPrompt.MaxExcerpts"/>）只取最近几段。没挂＝null、读不动＝null 并记一句——
+    /// 与 README 快照同款顺风车：摘抄带不进来就按没有摘抄答，⛔ 让它把摘要整个带翻。
+    /// </summary>
+    private async Task<IReadOnlyList<string>?> ReadExcerptsAsync(long id, CancellationToken ct)
+    {
+        if (_items is null)
+            return null;
+        try
+        {
+            var rows = await _items.GetItemExcerptsAsync(id, ct);
+            if (rows.Count == 0)
+                return null;
+            var contents = new List<string>(rows.Count);
+            foreach (var row in rows)
+                contents.Add(row.Content);
+            return contents;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            StarLog.Warn($"[AI 摘要] 条 {id} 的摘抄读不动（按没有摘抄处理）：{ex.Message}");
             return null;
         }
     }
