@@ -2245,6 +2245,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警告 0 错误；定向 219/219 绿（392-gates.trx）；全量首轮 1 红（SyncWriteTxnGateTests 31→33 按惯例补注记改口・重建后绿）；全量 8207/8207 绿＝新基线 8200＋7（wi37c-392.trx・6m21s）。
 - 下一刀候选：P-337 余刀＝总结缓存（失效联动 P-335 快照）/问答历史跨会话；P-336 余刀＝画板联动（板↔条目归属未拍）；谱丑顺位待拍。
 
+## 二百七十六、片393：P-337 余刀「总结缓存」——一句话总结落 summary_caches 卫星表（v21・第 10 张同族表）：失效键＝材料指纹（SummaryPrompt.MaterialKey＝System＋User 提示全文 SHA-256——片385 预记「失效口径＝快照变更」的超集：字段/摘抄/README 摘录/答复语言/提示模板任一变即失效）；命中零 token 零预算（TryServeCachedAsync 在预算闸之前——没发模型就没有「这一发烧多少」可言）；只缓存总结腿（问答每轮是新生成物，缓存它＝把「问过什么」也当材料的一部分，账对不上）；「重新总结」钮只跟命中开场（bypassCache 照发模型・成了照写缓存・指纹与句永远成对）；不进备份包（可再生物：换机/换模型/改提示词都该重生成不该还原）
+- 接线：Schema.sql（尾表 summary_caches：item_id PK・summary・material_key・generated_at）＋MigrationRunner.cs（MigrateV21＋注册行＋CurrentVersion=21）＋NEW ItemSummaryCache.cs（模型四格）＋NEW ItemRepository.SummaryCache.cs（partial 两腿 GetItemSummaryCacheAsync/PutItemSummaryCacheAsync・单语句 upsert 不开事务〔SetReadmeSnapshot 先例——写事务清单 33 不动〕）＋IItemRepository.cs（两腿）＋SummaryPrompt.cs（MaterialKey 纯函数）＋NEW SummaryServing.cs（record(Outcome, FromCache)）＋AiSummaryService.cs（BuildInputAsync 抽出——总结/问答/指纹共用一份 SummaryInput；SummarizeAsync 带 bypassCache 参；WriteCacheAsync 顺风车——读/写失败只 Warn「按没有缓存处理」；AskAsync 同路改签名）＋AiSummaryActions.cs（命中即显＋AddRegenerateRow 局部函数——重新总结钮成后不回钮）＋UiStrings.cs（ai.summary.regenerate 三语・RssPlural 候选 94 不动）＋SummaryCacheTests.cs（NEW 4 例真库：往返/缺行 null・整行覆盖指纹成对・无外键孤行存得住・新库 v21）＋AiSummaryTests.cs（＋2 例：指纹稳定小写 hex64・逐边失效含语言）＋AiSummaryUiGateTests.cs（节 I＋4 例）＋CurrentVersion 货币钉七处抬 20→21（LifecycleGate/StaleBookmarkGate/VersionNoteUiGate 节E/ReleaseNoteTests/ReadmeSnapshotUiGateTests/ExcerptUiGateTests/ExcerptTests）＋待决策事项.md（P-337 块补片393 三节＋状态行＋谱丑㉜ 四刀已落＋标题行）＋报告 §七百八十一＋本节。
+- 测试须知：**CurrentVersion 货币钉排查用窄正则**（schema_version' -A3 | rg 'Equal\("'——宽正则 Equal\(20 会被 Equal(2000 一族淹了针，本刀第七处 ExcerptTests 的钉就是首轮全量的红才捞出来的）；**给自己的方法起 System 这名＝欠雷**（XML cref 与方法体内命名空间解析两处都会撞——cref 带参消歧、方法体改 using 短名）；**新增 BeginImmediate 必回写 SyncWriteTxnGateTests 写事务清单**（本刀零笔・清单 33 不动）；MigrationRunnerTests 走符号不抬钉。
+- 验证：build 0 警告 0 错误（两起编译错同上）；定向 155/155 绿（393-gates.trx・34s）；全量首轮 1 红＝ExcerptTests 第七钉漏改（上述窄正则教训）→修后全量 8217/8217 绿＝新基线 8207＋10（wi37c-393.trx・4m13s）。
+- 下一刀候选：P-337 余刀＝问答历史跨会话（关窗即散——谱丑没点名，有需求再拍）；P-336 余刀＝画板联动（板↔条目归属未拍）；谱丑顺位待拍。
+
 
 
 

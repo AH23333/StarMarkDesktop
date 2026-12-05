@@ -50,6 +50,7 @@ public sealed class MigrationRunner
         if (version < 18) MigrateV18(conn);
         if (version < 19) MigrateV19(conn);
         if (version < 20) MigrateV20(conn);
+        if (version < 21) MigrateV21(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -57,7 +58,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 20;
+    public const int CurrentVersion = 21;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -561,6 +562,29 @@ public sealed class MigrationRunner
                 created_at  INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_item_excerpts_item ON item_excerpts(item_id, id DESC);";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v21：summary_caches（片393·P-337 ㉜「总结缓存」第四刀）。AI 摘要那句话的缓存行——
+    /// 一颗条目最多一行（item_id 主键＝幂等锚）。材料指纹（material_key）对得上＝缓存有效
+    /// （命中零 token——「重复开窗白问一遍」正是这颗刀要省的那笔），对不上＝重生成并整行覆盖。
+    /// 行住独立表而非 extra_json（快照/墓碑同族口径——extra_json 每轮同步被 upsert 整体重写，
+    /// 放那儿活不过一轮）。无外键、同步 upsert 不碰；条目删除后残留行无害（读侧只对活条目查
+    /// ＋指纹对不上不认，id 不复用）。不进备份包（可再生物：换机/换模型/改提示词，旧句都该
+    /// 重新生成而不是被还原回来）。<c>CREATE TABLE IF NOT EXISTS</c> 自带幂等
+    /// （口径同 <see cref="MigrateV20"/>；新库随 Schema.sql 出生已带，此处空过）。
+    /// </summary>
+    private static void MigrateV21(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS summary_caches (
+                item_id      INTEGER PRIMARY KEY,
+                summary      TEXT NOT NULL,
+                material_key TEXT NOT NULL,
+                generated_at INTEGER NOT NULL
+            );";
         cmd.ExecuteNonQuery();
     }
 

@@ -18,7 +18,9 @@ namespace StarMark.Tests;
 /// ClassifyRunner 的定值・韧性分界引用 AiFailures）；节 E＝对话框宿主（外部居中窗・dedupeKey・
 /// 进度→结果两段式・一次性界面）；节 F＝DI 注册；节 G＝问答面（片386·P-337 第二刀「README 问答」：
 /// 三颗新键・提示词帽钉・服务三闸一处・输入行接线・失败轮不进上下文）；节 H＝摘抄面联动
-/// （片387·P-337 第三刀＝㉗/㉜ 合流点：摘抄帽钉・仓储读腿・顺风车纪律・两条腿同一条 SummaryInput）。</para>
+/// （片387·P-337 第三刀＝㉗/㉜ 合流点：摘抄帽钉・仓储读腿・顺风车纪律・两条腿同一条 SummaryInput）；
+/// 节 I＝总结缓存（片393·P-337 ㉜ 第四刀：指纹＝System＋User 提示全文 SHA-256・命中零 token
+/// 零预算・「重新总结」钮只跟命中开场）。</para>
 /// <para>⚠ 提示词/升帽/退避/空正文的<b>行为级</b>断言由 <c>AiSummaryTests</c> 在假通道上钉
 /// （片385・11 例＋片386・6 例＋片387・3 例）；本档钉词表与接线这一侧。</para>
 /// </summary>
@@ -334,5 +336,46 @@ public sealed class AiSummaryUiGateTests
         Assert.Contains("ReadExcerptsAsync(id, ct)", service);
         // 每段截断只此一份（TextTrim.Ellipsize＋MaxExcerptChars 同一处——帽是身份级裁决）
         Assert.Contains("TextTrim.Ellipsize(piece, MaxExcerptChars)", CodeOf(PromptSource));
+    }
+
+    // ────────── 节 I：总结缓存（片393·P-337 ㉜ 第四刀） ──────────
+
+    [Fact]
+    public void Cache_RegenerateKeyInTheTableInThreeLanguages()
+        => AssertThreeLanguages("ai.summary.regenerate");
+
+    [Fact]
+    public void Cache_MaterialKeyIsTheSystemPlusUserSha256()
+    {
+        var prompt = CodeOf(PromptSource);
+        // 指纹＝System＋User 提示全文的 SHA-256：材料/语言/提示模板任一变即失效——切法只此一份
+        Assert.Contains("public static string MaterialKey", prompt);
+        Assert.Contains("SHA256", prompt);
+    }
+
+    [Fact]
+    public void Cache_ServiceChecksFingerprintBeforeSpending_WritesOnSuccess_OnlySummaryCaches()
+    {
+        var service = CodeOf(ServiceSource);
+        // 命中路在生成路之前：指纹对上直接端旧句（零 token 零预算——BudgetVerdictAsync 在后面那条路上）
+        Assert.Contains("TryServeCachedAsync(input, ct)", service);
+        Assert.Contains("GetItemSummaryCacheAsync", service);
+        Assert.Contains("PutItemSummaryCacheAsync", service);
+        Assert.Contains("SummaryPrompt.MaterialKey(input)", service);
+        // 顺风车纪律：读/写缓存都按没有缓存处理，⛔ 把摘要整个带翻
+        Assert.Contains("按没有缓存处理", service);
+        // 「重新总结」那条路（跳过命中判定照发模型，成了照写缓存）
+        Assert.Contains("bypassCache", service);
+    }
+
+    [Fact]
+    public void Cache_DialogServesTheHitInstantly_RegenerateWiredAfterACacheHit()
+    {
+        var actions = CodeOf(ActionsSource);
+        // 命中即显（零等待零 token）；「重新总结」钮只跟缓存命中的那次开场
+        Assert.Contains(Quoted("ai.summary.regenerate"), actions);
+        Assert.Contains("serving.FromCache", actions);
+        Assert.Contains("bypassCache: true", actions);
+        Assert.Contains("serving.Outcome.Ok", actions);
     }
 }

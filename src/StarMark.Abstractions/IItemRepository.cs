@@ -418,6 +418,21 @@ public interface IItemRepository
     Task<bool> RemoveItemExcerptAsync(long itemId, long excerptId, CancellationToken ct = default);
 
     /// <summary>
+    /// 读一颗条目的总结缓存行（片393·P-337 ㉜ 第四刀「总结缓存」）。没总结过（无行）返回
+    /// null（诚实空）。行在但材料指纹对不上由调用方（AiSummaryService）判＝没缓存——这一层
+    /// 只管把行原样端出来。
+    /// </summary>
+    Task<ItemSummaryCache?> GetItemSummaryCacheAsync(long itemId, CancellationToken ct = default);
+
+    /// <summary>
+    /// 落/刷一颗条目的总结缓存（片393·P-337 ㉜ 第四刀「总结缓存」）：upsert summary_caches
+    /// 一行——一句话总结生成成功那一刻就写。重复总结/重新总结＝整行覆盖：材料指纹与那句话
+    /// 永远成对（旧指纹配新句＝缓存说自己有效、端出来的却是按旧材料算的话）。
+    /// </summary>
+    Task PutItemSummaryCacheAsync(long itemId, string summary, string materialKey, long generatedAt,
+        CancellationToken ct = default);
+
+    /// <summary>
     /// 列出<b>所有</b>图片行的文件名与缺失标记，供启动对账（§3-Q6 三分类）使用。
     /// <para>实现必须无行数窗口：借一个带 limit 的查询来对账，窗口外的行会被当成"没人认领的文件"，
     /// 于是本来完好的目录被报成一堆孤儿。也只需文件名——把正文捞进来是白付的内存。</para>

@@ -380,4 +380,33 @@ public sealed class AiSummaryTests
         await SummaryRunner.SummarizeAsync(input, call.Invoke, CancellationToken.None);
         Assert.Contains("Saved excerpts (user clippings):", call.Requests[1].UserPrompt);
     }
+
+    // ────────── 材料指纹（片393·P-337 ㉜ 第四刀「总结缓存」） ──────────
+
+    [Fact]
+    public void MaterialKeyIsStableLowercaseHexOfSha256()
+    {
+        var key = SummaryPrompt.MaterialKey(Input());
+        // SHA-256 小写十六进制 64 字符：指纹是存库的身份锚，形状漂移＝旧缓存整批误判
+        Assert.Equal(64, key.Length);
+        Assert.All(key, c => Assert.True((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'),
+            "指纹只许是小写十六进制：" + key));
+        // 纯函数：同一份材料两次算，指纹一致（指纹不稳定＝缓存永远命不中）
+        Assert.Equal(key, SummaryPrompt.MaterialKey(Input()));
+    }
+
+    [Fact]
+    public void MaterialKeyFollowsEveryEdgeThatChangesTheAnswer()
+    {
+        var key = SummaryPrompt.MaterialKey(Input());
+        // 字段/摘抄/README——哪一头变了都是另一份材料，旧总结按新材料念就是不诚实
+        Assert.NotEqual(key, SummaryPrompt.MaterialKey(Input(title: "star desktop 2")));
+        Assert.NotEqual(key, SummaryPrompt.MaterialKey(Input(description: "A CLI app")));
+        Assert.NotEqual(key, SummaryPrompt.MaterialKey(Input(readme: "# StarMark\nCLI.")));
+        Assert.NotEqual(key, SummaryPrompt.MaterialKey(Input(excerpts: new[] { "Console.WriteLine();" })));
+        // 同一份材料换答复语言＝另一句总结（同一材料的中/日文总结是两句话，指纹跟着语言走）
+        var chinese = SummaryPrompt.MaterialKey(Input());
+        var japanese = SummaryPrompt.MaterialKey(Input() with { Language = AppLanguage.Japanese });
+        Assert.NotEqual(chinese, japanese);
+    }
 }

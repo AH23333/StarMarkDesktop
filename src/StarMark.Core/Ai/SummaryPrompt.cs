@@ -1,6 +1,8 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Security.Cryptography;
+using System.Text;
 using StarMark.Abstractions;
 using StarMark.Abstractions.I18n;
 
@@ -155,5 +157,23 @@ public static class SummaryPrompt
     {
         var text = readme?.Trim();
         return string.IsNullOrEmpty(text) ? null : TextTrim.Ellipsize(text, MaxReadmeChars);
+    }
+
+    /// <summary>
+    /// 材料指纹（片393·P-337 ㉜ 第四刀「总结缓存」）：这份材料此刻该配哪句总结的身份锚——
+    /// <see cref="System(AppLanguage)"/>＋<see cref="User(SummaryInput)"/> 提示全文的
+    /// SHA-256（小写十六进制 64 字符）。
+    /// 指纹覆盖「会换答案」的全集：字段/摘抄/README 摘录（材料本体）、答复语言（同一材料
+    /// 换语言是两句不同的总结）、提示模板本身（改提示词＝旧总结按新口径已不可信，全量失效
+    /// 一次是诚实代价）。纯函数：同一份材料两次算必同值（指纹不稳定＝缓存永远命不中）。
+    /// </summary>
+    public static string MaterialKey(SummaryInput input)
+    {
+        var bytes = Encoding.UTF8.GetBytes(System(input.Language) + "\u0000" + User(input));
+        var hash = SHA256.HashData(bytes);
+        var hex = new StringBuilder(hash.Length * 2);
+        foreach (var b in hash)
+            hex.Append(b.ToString("x2"));
+        return hex.ToString();
     }
 }

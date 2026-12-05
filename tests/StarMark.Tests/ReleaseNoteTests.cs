@@ -149,9 +149,9 @@ public sealed class ReleaseNoteTests : System.IDisposable
 
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT value FROM sync_state WHERE key = 'schema_version';";
-        // 片384·P-336 起 CurrentVersion＝20（item_excerpts・㉗「摘抄关联」的表）——
+        // 片393·P-337 起 CurrentVersion＝21（summary_caches・㉜「总结缓存」的表）——
         // 这颗钉子钉的是「新库出生时的 schema_version 必须等于迁移链的 CurrentVersion」，
         // 货币值随发版走（v18 的建表断言上一行不动）。
-        Assert.Equal("20", (await cmd.ExecuteScalarAsync())?.ToString());
+        Assert.Equal("21", (await cmd.ExecuteScalarAsync())?.ToString());
     }
 }

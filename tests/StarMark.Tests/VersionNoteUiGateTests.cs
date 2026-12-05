@@ -187,10 +187,10 @@ public sealed class VersionNoteUiGateTests
     {
         var migration = CodeOf(MigrationSource);
         // 注册行与版本号：少写一步 v18，旧库升级就少这张表（EnsureSchema 之后第一条笔记 SQL 就崩）。
-        // 片384·P-336 起 CurrentVersion＝20（item_excerpts・㉗「摘抄关联」的表；
+        // 片393·P-337 起 CurrentVersion＝21（summary_caches・㉜「总结缓存」的表；
         // v18 双轨断言不动，货币值随发版走）。
         Assert.Contains("if (version < 18) MigrateV18(conn);", migration);
-        Assert.Contains("public const int CurrentVersion = 20;", migration);
+        Assert.Contains("public const int CurrentVersion = 21;", migration);
 
         // Schema.sql 出生 DDL 与 MigrateV18 两处正文同句（业务键 UNIQUE(item_id, tag)）——
         // 新库走 Schema.sql、旧库走 MigrateV18，两处的口径必须是同一句。

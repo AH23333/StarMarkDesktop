@@ -347,3 +347,22 @@ CREATE TABLE IF NOT EXISTS item_excerpts (
     created_at  INTEGER NOT NULL                    -- Unix 秒（挂上那一刻）
 );
 CREATE INDEX IF NOT EXISTS idx_item_excerpts_item ON item_excerpts(item_id, id DESC);
+
+-- ============================================================
+-- 总结缓存（片393·P-337 ㉜「总结缓存」，schema v21）
+-- AI 摘要那句话的缓存行：一颗条目最多一行（item_id 主键＝
+-- 幂等锚）。材料指纹（material_key——System＋User 提示全文
+-- 的 SHA-256）对得上＝缓存有效（命中零 token），对不上＝重
+-- 生成并整行覆盖。行住独立表而非 extra_json（快照/墓碑同族
+-- 口径——extra_json 每轮同步被 upsert 整体重写，放那儿活
+-- 不过一轮）；无外键、同步 upsert 不碰这张表；条目删除后残
+-- 留行无害（读侧只对活条目查＋指纹对不上不认，id 不复用）。
+-- 不进备份包（可再生物：换台机器/换模型/改提示词，旧句都
+-- 该重新生成而不是被还原回来）。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS summary_caches (
+    item_id      INTEGER PRIMARY KEY,               -- items.id（一颗条目最多一行＝幂等锚）
+    summary      TEXT NOT NULL,                     -- 那句一句话总结（念给人读的原文）
+    material_key TEXT NOT NULL,                     -- 材料指纹（System＋User 提示全文的 SHA-256 十六进制）
+    generated_at INTEGER NOT NULL                   -- Unix 秒（生成那一刻）
+);

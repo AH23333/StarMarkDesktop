@@ -1332,6 +1332,7 @@ public static class UiStrings
         new Entry("ai.summary.askHint", "问点什么，回车发送…", "Ask something and press Enter…", "何か質問して Enter を押す…"),
         new Entry("ai.summary.send", "提问", "Ask", "質問"),
         new Entry("ai.summary.thinking", "正在想…", "Thinking…", "考えています…"),
+        new Entry("ai.summary.regenerate", "重新总结", "Summarize again", "もう一度要約"),
         new Entry("ai.parse.nothingReadable",
             "答复里既没有 JSON，也没有可读的「编号: 标签」行（模型可能只回了自然语言）",
             "The reply has neither JSON nor a readable “number: tag” line (the model may have answered in prose only)", "回答には JSON も、読める「番号: タグ」行も有りません（モデルが自然言語だけで返した可能性があります）"),
