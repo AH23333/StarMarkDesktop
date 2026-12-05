@@ -922,6 +922,14 @@ public sealed class BackupServiceTests : IDisposable
 
         public Task ClearGistBookmarksAsync(CancellationToken ct) => Task.CompletedTask;
 
+        public Task<IReadOnlyList<AiChatTurnRecord>> ExportAiChatTurnsAsync(CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<AiChatTurnRecord>>(Array.Empty<AiChatTurnRecord>());
+
+        public Task<long> ImportAiChatTurnsAsync(IReadOnlyList<AiChatTurnRecord> turns, CancellationToken ct)
+            => Task.FromResult(0L);
+
+        public Task ClearAiChatTurnsAsync(CancellationToken ct) => Task.CompletedTask;
+
         public Task ReindexAllSearchTextAsync(CancellationToken ct) => Task.CompletedTask;
         public Task ClearItemsAsync(CancellationToken ct) => Task.CompletedTask;
         public Task ClearItemTagLinksAsync(CancellationToken ct) => Task.CompletedTask;
@@ -1665,5 +1673,188 @@ public sealed class BackupServiceTests : IDisposable
         }
         var gists = await dst.Items.GetGistBookmarksAsync(CancellationToken.None);
         Assert.Equal("ok99", Assert.Single(gists).GistId);
+    }
+
+    [Fact]
+    public async Task ExportAndRestore_RoundTripsChatTurnsAndSkipsOrphanRows()
+    {
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "ct1", "问答宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.AddItemChatTurnAsync(item.Id, "这个库怎么初始化？", "跑 migrate.sh 就行。", now, CancellationToken.None);
+        await src.Items.AddItemChatTurnAsync(item.Id, "支持哪些数据库？", "只支持 SQLite。", now + 5, CancellationToken.None);
+        // 孤儿行（主人 id 不存在）：JOIN items 不上——主人不跟着走就别带（同摘抄/收藏口径）
+        using (var conn = src.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "INSERT INTO ai_chat_turns (item_id, question, answer, created_at) VALUES (999999, '孤儿问', '孤儿答', 1)";
+            cmd.ExecuteNonQuery();
+        }
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        Assert.NotNull(env.Payload.AiChatTurns);                            // 有轮＝节在
+        Assert.Equal(2, env.Payload.AiChatTurns!.Count);                    // 孤儿行没进载荷
+        Assert.Equal("这个库怎么初始化？", env.Payload.AiChatTurns[0].Question);   // 载荷序确定性：行 id 升序在前
+        Assert.Equal("支持哪些数据库？", env.Payload.AiChatTurns[1].Question);
+
+        var dst = Seed(_db2);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(2, rr.AiChatTurnsRestored);
+        var restored = Assert.Single(await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None));
+        var turns = await dst.Items.GetItemChatTurnsAsync(restored.Id, CancellationToken.None);
+        Assert.Equal(2, turns.Count);
+        // 回放序（id 升序＝时间序）跨机不乱：载荷序落库、新自增 id 按同一顺序发放
+        Assert.Equal("这个库怎么初始化？", turns[0].Question);
+        Assert.Equal("跑 migrate.sh 就行。", turns[0].Answer);
+        Assert.Equal(now, turns[0].CreatedAt);                              // 落轮时刻跨机存续
+        Assert.Equal("支持哪些数据库？", turns[1].Question);
+        Assert.Equal("只支持 SQLite。", turns[1].Answer);
+        Assert.Equal(now + 5, turns[1].CreatedAt);
+    }
+
+    [Fact]
+    public async Task Restore_Merge_SameBackupTwice_DoesNotDuplicateChatTurns()
+    {
+        // 同一份备份 Merge 重跑是文档口径的常规操作：NOT EXISTS 挡下——轮不翻倍，
+        // 第二遍仍报命中（挡下也算「对上了」——P-9 含幂等命中）。
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "ct2", "幂等宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.AddItemChatTurnAsync(item.Id, "重跑不翻倍？", "不翻倍。", now, CancellationToken.None);
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr1 = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+        var rr2 = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr1.Success);
+        Assert.True(rr2.Success);
+        Assert.Equal(1, rr1.AiChatTurnsRestored);
+        Assert.Equal(1, rr2.AiChatTurnsRestored);                           // 重跑仍报命中（挡下＝对上了）
+        using (var conn = dst.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM ai_chat_turns";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));         // 两半原文＋落轮时刻全同：不翻倍
+        }
+    }
+
+    [Fact]
+    public async Task Restore_Merge_LocalTurnsStay_SnapshotDoesNotOverwriteLiveChat()
+    {
+        // 冲突裁决＝本地已在挡下：问答历史是用户研究记录（非可再生物），本地已有的同轮原样留下
+        // （⛔ 被旧快照挤掉），挡下也算「对上了」（P-9）；备份之后本地新问的轮照留。
+        var src = Seed(_db1);
+        var s = await UpsertAsync(src.Items, "test", "keep10", "备份宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.AddItemChatTurnAsync(s.Id, "它能导出吗？", "能，走备份包。", now, CancellationToken.None);
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var d = await UpsertAsync(dst.Items, "test", "keep10", "本机宿主");
+        // 本地已有同一轮（两半原文＋落轮时刻全同）＋备份之后本地新问的一轮
+        await dst.Items.AddItemChatTurnAsync(d.Id, "它能导出吗？", "能，走备份包。", now, CancellationToken.None);
+        await dst.Items.AddItemChatTurnAsync(d.Id, "备份之后新问的？", "照留。", now + 100, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.AiChatTurnsRestored);                            // 挡下＝对上了
+        var turns = await dst.Items.GetItemChatTurnsAsync(d.Id, CancellationToken.None);
+        Assert.Equal(2, turns.Count);                                       // 不翻倍：本地两轮原样留下
+        Assert.Equal("它能导出吗？", turns[0].Question);
+        Assert.Equal("备份之后新问的？", turns[1].Question);                  // 本地新轮不被旧快照挤掉
+    }
+
+    [Fact]
+    public async Task Restore_Replace_ClearsExistingChatTurnsBeforeImport()
+    {
+        // Replace＝精确还原：本机旧问答必须清掉。ai_chat_turns 无外键——ClearItemsAsync 不级联
+        // 清它，不显式清就给精确还原留孤儿行。活条目查询看不出孤儿行，数表才钉得住。
+        var src = Seed(_db1);
+        var s = await UpsertAsync(src.Items, "test", "s10", "备份条目");
+        const long now = 1_800_000_000L;
+        await src.Items.AddItemChatTurnAsync(s.Id, "备份里的问", "备份里的答", now, CancellationToken.None);
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var d = await UpsertAsync(dst.Items, "test", "d10", "本机条目");
+        await dst.Items.AddItemChatTurnAsync(d.Id, "本机旧问", "本机旧答", now - 50, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Replace, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.AiChatTurnsRestored);
+        using (var conn = dst.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM ai_chat_turns";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));         // 本机旧轮的行不在表里（⛔ 孤儿残留）
+        }
+    }
+
+    [Fact]
+    public async Task Export_WithoutChatTurns_OmitsSection_OldEnvelopeShapeIntact()
+    {
+        // 没问过：节 null＋WhenWritingNull——整节不出现在档里，与老版本（没有这一节）的
+        // 序列化形状一致，老档校验和照验照过（与摘抄/收藏同一条兼容路，⛔ 空表形状）。
+        var src = Seed(_db1);
+        await UpsertAsync(src.Items, "test", "n10", "没问过的条目");
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var text = await File.ReadAllTextAsync(file);
+        Assert.DoesNotContain("\"aiChatTurns\"", text);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);   // 校验和照验照过
+        Assert.Null(env.Payload.AiChatTurns);
+    }
+
+    [Fact]
+    public async Task Restore_CountsOnlyMatchedChatTurns_AndDropsMalformedRows()
+    {
+        // P-9 计数诚实性：载荷里混进「没主人」的轮（另一套归一规则版本的备份常态）——
+        // 对不上条目的不计入 AiChatTurnsRestored（0 命中不冒充「已恢复」）；空问/空答的
+        // 半壳行在校验节就被剔除（成了的轮两半都在——半壳行挂回去也是一轮回放不出来的轮）。
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "p9t", "计数宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.AddItemChatTurnAsync(item.Id, "对得上的问", "对得上的答", now, CancellationToken.None);
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        Assert.NotNull(env.Payload.AiChatTurns);
+        env.Payload.AiChatTurns!.Add(new AiChatTurnRecord("test", "ghost", "没主人的问", "没主人的答", 1L));
+        env.Payload.AiChatTurns.Add(new AiChatTurnRecord("test", "p9t", "", "空问的半壳", 1L));       // 空问：校验节剔除
+        env.Payload.AiChatTurns.Add(new AiChatTurnRecord("test", "p9t", "空答的半壳", "  ", 1L));      // 空答：校验节剔除
+        env.Checksum = BackupService.ComputeChecksum(env.Payload);          // 手改载荷要重算（internal 可调）
+
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.AiChatTurnsRestored);                            // 4 条手改后只剩 1 条业务键有效且对上
+        using (var conn = dst.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM ai_chat_turns";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));         // ghost 没对上条目：没落行
+        }
     }
 }

@@ -649,6 +649,112 @@ public sealed class BackupRepository : IBackupRepository
         return Task.CompletedTask;
     }
 
+    public Task<IReadOnlyList<AiChatTurnRecord>> ExportAiChatTurnsAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // 孤儿行（条目已删）JOIN 不上就没行：主人不跟着走就别带——与摘抄/issue 收藏认领同一口径（片396·P-337）。
+        // 序＝条目业务键＋行 id 升序：确定性保校验和；行 id 不随包走，但相对序保得住——
+        // 导入按载荷序落库、新自增 id 按同一顺序发放，回放序（id 升序＝时间序）跨机不乱。
+        cmd.CommandText = @"
+            SELECT i.source, IFNULL(i.source_id, ''), t.question, t.answer, t.created_at
+            FROM ai_chat_turns t
+            JOIN items i ON i.id = t.item_id
+            ORDER BY i.source ASC, IFNULL(i.source_id, '') ASC, t.id ASC;";
+        var list = new List<AiChatTurnRecord>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            ct.ThrowIfCancellationRequested();
+            list.Add(new AiChatTurnRecord(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetString(3),
+                reader.GetInt64(4)));
+        }
+        return Task.FromResult<IReadOnlyList<AiChatTurnRecord>>(list);
+    }
+
+    // P-9(B)（片396·P-337）：@sid 与 ImportUserStateAsync/ImportIssueBookmarksAsync 同一把尺子——
+    // 先跑 UriNormalizer.Normalize 再匹配，跨归一规则版本的老备份不再静默 0 行。
+    // P-9（计数诚实性）：回传「对上了」的条数——含 NOT EXISTS 幂等挡下的（同一份备份 Merge 重跑
+    // 是文档口径的常规操作）；只有条目没对上的才不计入，0 命中不冒充「已恢复」。
+    public Task<long> ImportAiChatTurnsAsync(IReadOnlyList<AiChatTurnRecord> turns, CancellationToken ct)
+    {
+        if (turns.Count == 0) return Task.FromResult(0L);
+        using var conn = _factory.Open();
+        using var tx = conn.BeginImmediate();
+        using var cmd = conn.CreateCommand();
+        // 本地已在挡下：问答历史是用户研究记录（非可再生物），本地已有的同轮原样留下——
+        // 重跑同一份备份不翻倍，备份之后本地新问的轮不被旧快照挤掉。
+        // 「同一轮」＝两半原文＋落轮时刻全同（表无 UNIQUE——同一问可以再问，但再问的轮时刻必不同）。
+        cmd.CommandText = @"
+            INSERT INTO ai_chat_turns (item_id, question, answer, created_at)
+            SELECT i.id, @question, @answer, @createdAt
+              FROM items i
+             WHERE i.source = @src AND IFNULL(i.source_id, '') = @sid
+               AND NOT EXISTS (SELECT 1 FROM ai_chat_turns x
+                               WHERE x.item_id = i.id AND x.question = @question
+                                 AND x.answer = @answer AND x.created_at = @createdAt);";
+        using var probe = conn.CreateCommand();
+        // 0 插入有两种来历：同轮已在（挡下＝对上了）或条目没对上（P-9 要数的）。一次 EXISTS 分开：
+        // probe 与 INSERT 用同一颗归一后的键——两把尺子不一致会把「其实对上了」误判成失配。
+        probe.CommandText = @"
+            SELECT EXISTS(SELECT 1 FROM items i
+                            JOIN ai_chat_turns x ON x.item_id = i.id
+                           WHERE i.source = @src AND IFNULL(i.source_id, '') = @sid
+                             AND x.question = @question AND x.answer = @answer
+                             AND x.created_at = @createdAt);";
+        var pSrc = cmd.Parameters.Add("@src", SqliteType.Text);
+        var pSid = cmd.Parameters.Add("@sid", SqliteType.Text);
+        var pQuestion = cmd.Parameters.Add("@question", SqliteType.Text);
+        var pAnswer = cmd.Parameters.Add("@answer", SqliteType.Text);
+        var pCreatedAt = cmd.Parameters.Add("@createdAt", SqliteType.Integer);
+        var qSrc = probe.Parameters.Add("@src", SqliteType.Text);
+        var qSid = probe.Parameters.Add("@sid", SqliteType.Text);
+        var qQuestion = probe.Parameters.Add("@question", SqliteType.Text);
+        var qAnswer = probe.Parameters.Add("@answer", SqliteType.Text);
+        var qCreatedAt = probe.Parameters.Add("@createdAt", SqliteType.Integer);
+        long resolved = 0;
+
+        foreach (var t in turns)
+        {
+            // 事务内逐行查取消（片212·P-36）：抛出去由 using tx 回滚这一段，已过的行不留半截事务。
+            ct.ThrowIfCancellationRequested();
+            var sid = UriNormalizer.Normalize(t.SourceId);
+            pSrc.Value = t.Source;
+            pSid.Value = sid;
+            pQuestion.Value = t.Question;
+            pAnswer.Value = t.Answer;
+            pCreatedAt.Value = t.CreatedAt;
+            if (cmd.ExecuteNonQuery() > 0)
+            {
+                resolved++;
+                continue;
+            }
+            qSrc.Value = t.Source;
+            qSid.Value = sid;
+            qQuestion.Value = t.Question;
+            qAnswer.Value = t.Answer;
+            qCreatedAt.Value = t.CreatedAt;
+            if (Convert.ToInt64(probe.ExecuteScalar()) == 1L) resolved++;
+        }
+        tx.Commit();
+        return Task.FromResult(resolved);
+    }
+
+    public Task ClearAiChatTurnsAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // ai_chat_turns 无外键：ClearItemsAsync 不级联清它——Replace 的「精确还原」要显式走这一步（片396），
+        // 否则旧问答以孤儿行留库、导入后新旧两代并存。
+        cmd.CommandText = "DELETE FROM ai_chat_turns;";
+        cmd.ExecuteNonQuery();
+        return Task.CompletedTask;
+    }
+
     public Task ReindexAllSearchTextAsync(CancellationToken ct)
     {
         // 还原收尾做「全表」search_text 重算 + FTS rebuild，复用迁移里的同一口径（单一真源）。

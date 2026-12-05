@@ -93,6 +93,7 @@ public sealed class BackupService
         var releaseNotes = await _repo.ExportReleaseNotesAsync(ct);
         var issueBookmarks = await _repo.ExportIssueBookmarksAsync(ct);
         var gistBookmarks = await _repo.ExportGistBookmarksAsync(ct);
+        var aiChatTurns = await _repo.ExportAiChatTurnsAsync(ct);
         var env = new BackupEnvelope
         {
             ExportedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
@@ -111,6 +112,8 @@ public sealed class BackupService
                 IssueBookmarks = issueBookmarks.Count > 0 ? new List<IssueBookmarkRecord>(issueBookmarks) : null,
                 // gist 收藏（片394·P-318 余刀）：同一条可空节路——没收藏写 null（⛔ 空表）。
                 GistBookmarks = gistBookmarks.Count > 0 ? new List<GistBookmarkRecord>(gistBookmarks) : null,
+                // 问答历史（片396·P-337 ㉜ 余刀）：同一条可空节路——没问过写 null（⛔ 空表）。
+                AiChatTurns = aiChatTurns.Count > 0 ? new List<AiChatTurnRecord>(aiChatTurns) : null,
                 WidgetsJson = ReadWidgetsJson(),
             },
         };
@@ -435,7 +438,14 @@ public sealed class BackupService
             // 导入前不拍、导入后就读不回旧号了。重复旧号只认第一颗（手改的包才有这形状）。
             var readmeClaim = new List<(long OldId, Item Item)>();
             var readmeClaimedIds = new HashSet<long>();
-            foreach (var it in p.Items)
+        // 问答历史（片396·P-337 ㉜）：可空节同摘抄——老备份没有这一节是常态（null），有节才清形：
+        // null 元素/缺业务键/空问/空答的行剔除（成了的轮两半都在——半壳行挂回去也只是一轮
+        // 回放不出来的轮，「什么算一轮值得存的问答」由落库侧守住，这里守住不为空壳建行）。
+        p.AiChatTurns?.RemoveAll(t => t is null || string.IsNullOrWhiteSpace(t.Source)
+            || string.IsNullOrWhiteSpace(t.SourceId) || string.IsNullOrWhiteSpace(t.Question)
+            || string.IsNullOrWhiteSpace(t.Answer));
+
+        foreach (var it in p.Items)
                 if (it.Id > 0 && readmeClaimedIds.Add(it.Id))
                     readmeClaim.Add((it.Id, it));
 
@@ -454,6 +464,9 @@ public sealed class BackupService
                 // gist 收藏（片394·P-318 余刀）：无条目挂靠没有孤儿那一说，但 Replace＝精确还原——
                 // 不清的话备份之后新收的 gist 在「还原到备份时刻」之后仍留在库里。
                 await _repo.ClearGistBookmarksAsync(ct);
+                // 问答历史（片396·P-337 ㉜ 余刀）：ai_chat_turns 无外键不级联——Replace 显式清，
+                // 否则旧问答以孤儿行留库、导入后新旧两代并存。
+                await _repo.ClearAiChatTurnsAsync(ct);
             }
 
             await _repo.ImportItemsAsync(p.Items, ct);
@@ -500,6 +513,14 @@ public sealed class BackupService
                 gistBookmarksProvided = gistBookmarks.Count;
                 gistBookmarksHit = await _repo.ImportGistBookmarksAsync(gistBookmarks, ct);
             }
+            // 问答历史（片396·P-337 ㉜ 余刀）：可空节同摘抄——老备份没有这一节是常态，有节才挂。
+            long aiChatTurnsHit = 0;
+            var aiChatTurnsProvided = 0;
+            if (p.AiChatTurns is { } aiChatTurns)
+            {
+                aiChatTurnsProvided = aiChatTurns.Count;
+                aiChatTurnsHit = await _repo.ImportAiChatTurnsAsync(aiChatTurns, ct);
+            }
             if (userStatesHit < p.UserState.Count)
                 StarLog.Warn($"还原告警（P-9）：{p.UserState.Count - userStatesHit} 条用户状态（隐藏/置顶/笔记）没对上任何条目——备份可能来自另一套归一规则版本");
             if (linksHit < p.ItemTags.Count)
@@ -512,6 +533,8 @@ public sealed class BackupService
                 StarLog.Warn($"还原告警（P-9）：{issueBookmarksProvided - issueBookmarksHit} 条 issue 收藏没对上任何条目——备份可能来自另一套归一规则版本");
             if (gistBookmarksHit < gistBookmarksProvided)
                 StarLog.Warn($"还原告警（P-9）：{gistBookmarksProvided - gistBookmarksHit} 条 gist 收藏没落回库——备份载荷可能畸形");
+            if (aiChatTurnsHit < aiChatTurnsProvided)
+                StarLog.Warn($"还原告警（P-9）：{aiChatTurnsProvided - aiChatTurnsHit} 轮问答历史没对上任何条目——备份可能来自另一套归一规则版本");
 
             // 所有导入落库后做一次「全表」search_text 重算 + FTS rebuild（复用迁移里的同一口径）。
             // 覆盖两类缺失：① 导出条目不带 Tags，按标签词的全文检索需要把标签名烘进 search_text；
@@ -651,6 +674,7 @@ public sealed class BackupService
                 ReleaseNotesRestored = (int)Math.Min(releaseNotesHit, int.MaxValue),
                 IssueBookmarksRestored = (int)Math.Min(issueBookmarksHit, int.MaxValue),
                 GistBookmarksRestored = (int)Math.Min(gistBookmarksHit, int.MaxValue),
+                AiChatTurnsRestored = (int)Math.Min(aiChatTurnsHit, int.MaxValue),
             };
         }
         catch (OperationCanceledException)

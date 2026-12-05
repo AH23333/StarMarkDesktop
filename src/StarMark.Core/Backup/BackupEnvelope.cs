@@ -103,6 +103,14 @@ public sealed class BackupPayload
     public List<GistBookmarkRecord>? GistBookmarks { get; set; }
 
     /// <summary>
+    /// 条目挂着的 AI 问答历史（片396·P-337 ㉜ 余刀「问答历史进备份包」）。可空节同摘抄：
+    /// 没问过时是 <c>null</c>，<c>WhenWritingNull</c> 整节略去——老备份档里没有这一节读进来
+    /// 也是 <c>null</c>，校验和重算的载荷形状与落盘那一刻逐字节同形（同一条兼容路，⛔ 空表形状）。
+    /// </summary>
+    [JsonPropertyName("aiChatTurns")]
+    public List<AiChatTurnRecord>? AiChatTurns { get; set; }
+
+    /// <summary>
     /// <c>widgets.json</c> 原文。里面存着用户手写的待办与随记，
     /// 即使将来格式变更读不懂，原文留着也不会丢。
     /// </summary>
@@ -188,6 +196,9 @@ public sealed class RestoreResult
 
     /// <summary>从包里落回库的 gist 收藏条数（片394·P-318 余刀）。按实命中数汇报（P-9 口径）：本地已在挡下的也算「对上了」，0 命中不冒充「已恢复」。</summary>
     public int GistBookmarksRestored { get; init; }
+
+    /// <summary>从包里挂回条目的问答历史轮数（片396·P-337 ㉜ 余刀）。按实命中数汇报（P-9 口径）：本地已在挡下的也算「对上了」，0 命中不冒充「已恢复」。</summary>
+    public int AiChatTurnsRestored { get; init; }
 }
 
 /// <summary>

@@ -2263,6 +2263,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警告 0 错误；定向 145/145 绿（AiChatTurn/AiSummaryUiGate/AiSummary/SummaryCache/货币钉八类）；全量 8232/8232 绿＝新基线 8223＋9（wi37c-395.trx・11m55s）。
 - 下一刀候选：P-337 余刀＝问答历史进备份包（用户研究记录非可再生物该随备份走——照摘抄片384→备份片388 分刀先例）；P-336 余刀＝画板联动（板↔条目归属未拍）；谱丑顺位待拍。
 
+## 二百七十九、片396：P-337 余刀「问答历史进备份包」——问答历史随备份包走，㉜ 整组收口（P-337 结案）：aiChatTurns 可空节（有轮才装箱・WhenWritingNull 整节不出现＝老档形状兼容；不 bump CurrentVersion——片388/389/394 同条兼容路）；业务表达＝(Source, SourceId)＋Question/Answer/CreatedAt 五格（行 id 与条目 id 跨机不保真——BackupRepository 类注约定；两半原文＋落轮时刻一起构成「同一轮」的完整身份）；载荷序＝条目业务键＋行 id 升序（行 id 不随包走，但相对序保得住——导入按载荷序落库・新自增 id 按同一顺序发放，回放序〔id 升序＝时间序〕跨机不乱）；孤儿行不进载荷（JOIN items——主人不跟着走就别带）；冲突裁决＝本地已在 NOT EXISTS 挡下（两半原文＋落轮时刻全同——问答历史非可再生物・本地同轮原样留下・重跑幂等〔挡下也计「对上了」＝P-9〕・备份后本地新问照留・同一问可再问〔表无 UNIQUE〕再问的轮时刻必不同不撞挡下键）；probe 分「挡下」与「条目没对上」两态；Replace 显式清表（ai_chat_turns 无外键不级联）；ValidatePayload 剔行（null／缺业务键／空问／空答——成了的轮两半都在，半壳行挂回去也是一轮回放不出来的轮）；RestoreResult 新计数 AiChatTurnsRestored（restore 消息不提＝无新 i18n 键）
+- 接线：BackupContracts.cs（AiChatTurnRecord record＋IBackupRepository 三腿）＋BackupEnvelope.cs（aiChatTurns 可空节＋AiChatTurnsRestored 计数）＋BackupRepository.cs（ExportAiChatTurnsAsync：JOIN items 孤儿不进载荷・序＝条目业务键＋行 id 升序／ImportAiChatTurnsAsync：BeginImmediate＋NOT EXISTS 全同键挡下＋probe 两态＋UriNormalizer.Normalize／ClearAiChatTurnsAsync）＋BackupService.cs（ExportAsync 装箱〔没问过写 null ⛔ 空表〕／Replace 分支 Clear／导入块＋P-9 Warn／ValidatePayload 剔行／结果计数）＋BackupServiceTests.cs（6 新例＋CancelStubRepo 三桩腿）＋SyncWriteTxnGateTests.cs（写事务清单 35→36——ImportAiChatTurnsAsync 一笔 BeginImmediate〔坑表 #1174 先例〕）＋待决策事项.md（P-337 块余刀三节＋状态行结案＋谱丑㉜ 改口）＋报告 §七百八十四＋本节。
+- 测试须知：**挡下键＝两半原文＋落轮时刻三元全同**（表无 UNIQUE 是「同一问可再问」的许可，但再问的轮 CreatedAt 必不同——挡下键带 CreatedAt 才既保幂等重跑又不误挡真再问）；**载荷序就是回放序**（行 id 不随包走，ImportAiChatTurnsAsync 按载荷序逐行 INSERT、新自增 id 按同一顺序发放——回放按 id ASC 读，故 ExportAiChatTurnsAsync 的 ORDER BY 行 id ASC 不许改）；**回放序断言在 BackupServiceTests 往返例里**（两轮问答回放序跨机不乱——round-trip 钉）；**写事务清单 35→36 已回写**（片395 零笔不动、本刀一笔——新增 BeginImmediate 必回写清单的惯例第三次兑现）。
+- 验证：build 0 警 0 错误；定向 61/61 绿（396-gates.trx・BackupServiceTests＋SyncWriteTxnGateTests 全类）；全量 8238/8238 绿＝新基线 8232＋6（wi37c-396.trx）；docgates 26/26；census A18/B18 零差；count 337/337。
+- 下一刀候选：P-336 余刀＝画板联动（板↔条目归属未拍）；谱丑顺位待拍（P-308/P-336 两颗开档在账）。
+
 
 
 

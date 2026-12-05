@@ -65,6 +65,19 @@ public sealed record GistBookmarkRecord(
     string GistId, string Url, string? Description, string? Owner, bool IsPublic,
     List<string> FileNames, long? UpdatedAt, long CollectedAt);
 
+/// <summary>
+/// 一轮挂回条目的问答（片396·P-337 ㉜ 余刀「问答历史进备份包」）：ai_chat_turns 的一行以
+/// <c>(Source, SourceId)</c> 表达——行 id 与条目 id 跨机都不保真（<c>BackupRepository</c> 类注的约定），
+/// 挂哪颗条目由业务键说。<c>Question/Answer</c> 是成了的那轮原文两半（失败轮不落库，载荷里
+/// 自然也没有它）；<c>CreatedAt</c> 保留落轮那一刻——它与两半原文一起构成「同一轮」的完整身份，
+/// 也是重跑幂等的挡下判据（<see cref="IBackupRepository.ImportAiChatTurnsAsync"/>）。
+/// <para>载荷序＝条目业务键＋行 id 升序：行 id 不随包走，但<b>相对序</b>保得住——导入按载荷序
+/// 逐行落库，新的自增 id 按同一顺序发放，回放序（id 升序＝时间序）跨机不乱。</para>
+/// <para>冲突裁决＝<b>本地已在挡下</b>：问答历史是用户研究记录（非可再生物），本地已有的同轮
+/// 原样留下——重跑同一份备份不翻倍，本地备份之后新问的轮不会被旧快照挤掉。</para>
+/// </summary>
+public sealed record AiChatTurnRecord(string Source, string SourceId, string Question, string Answer, long CreatedAt);
+
 /// <summary>恢复策略。</summary>
 public enum RestoreMode
 {
@@ -168,6 +181,24 @@ public interface IBackupRepository
 
     /// <summary>清空全部 gist 收藏（Replace 模式）。Replace＝精确还原：不清的话备份之后新收的 gist 在「还原到备份时刻」之后仍留在库里。</summary>
     Task ClearGistBookmarksAsync(CancellationToken ct);
+
+    /// <summary>
+    /// 导出条目挂着的问答历史（片396·P-337 ㉜ 余刀「问答历史进备份包」）。只带活条目的行：
+    /// 孤儿行（条目已删）JOIN 不上就没行——「主人不跟着走就别带」与摘抄/issue 收藏认领同一口径。
+    /// </summary>
+    Task<IReadOnlyList<AiChatTurnRecord>> ExportAiChatTurnsAsync(CancellationToken ct);
+
+    /// <summary>
+    /// 把问答历史挂回条目（按 (source, source_id) 匹配条目；同条目同问同答同落轮时刻由
+    /// NOT EXISTS 幂等挡下）。冲突裁决＝<b>本地已在挡下</b>：问答历史是用户研究记录（非可再生物），
+    /// 本地已有的同轮原样留下——重跑同一份备份不翻倍，备份之后本地新问的轮不被旧快照挤掉。
+    /// 回传「对上了」的条数——含挡下的（同一份备份 Merge 重跑是文档口径的常规操作）；
+    /// 小于提供数＝有轮没对上任何条目（P-9）。
+    /// </summary>
+    Task<long> ImportAiChatTurnsAsync(IReadOnlyList<AiChatTurnRecord> turns, CancellationToken ct);
+
+    /// <summary>清空全部问答历史（Replace 模式）。ai_chat_turns 无外键——<see cref="ClearItemsAsync"/> 不级联清它，不显式清就给精确还原留孤儿行。</summary>
+    Task ClearAiChatTurnsAsync(CancellationToken ct);
 
     /// <summary>
     /// 还原收尾：全表重算 <c>search_text</c> 并对 FTS5 rebuild。既把标签名补进带标签行的全文索引
