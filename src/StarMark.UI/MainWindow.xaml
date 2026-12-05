@@ -144,18 +144,18 @@
                   真机实测「还是不明显」——正身有二：闭态字面从没人初贴（启动＝一颗空白钮）＋平钮形态
                   混在下拉 chip 排里。二改照 chip 的形补齐：12 号字＋右缘 ▾（E70D）＋MinWidth 108
                   （健康/生命周期同号）；初贴在主窗 ctor（ApplyFileKinds，RefreshCompareButton 同款）。
-                  三改（用户实测「样式还是不一样」）补<b>身高</b>：chip 那排 ComboBox 实测 40px
-                  （WinAppSDK 默认样，app 无覆盖），钮只有 30——高矮差 10px＋Y 偏 6px 全是这颗漏项，
-                  MinHeight 40 对齐（二改只对了字号/▾/MinWidth，没人量过高度）。
-                  四改试 Top 锚（想跟 chip 默认样式的 Top 同顶）——真机 UIA 实测钮纹丝不动：整排
-                  居中轴在 Y≈120（Sources/Compare/Check 实测全在这根轴上），chip 却被它默认样式的
-                  VerticalAlignment=Top（WinUI generic.xaml:34605）锚到 96——比全排轴线高 4px，
-                  <b>chip 四颗才是歪的</b>。五改＝chip 四颗＋本钮一律显式 Center：40 高的盒全落
-                  同一根轴，谁也不歪（真机 UIA 复量：五颗 Y=100 H=40 全等）。 -->
+                  三改（用户实测「样式还是不一样」）补<b>身高</b>：UIA 量 chip 元素 40px vs 钮 30——MinHeight 40；
+                  四改 Top 锚证伪（钮加 Top 纹丝不动——整排居中轴 Y≈120，chip 被默认样式锚到 96 才是歪的）；
+                  五改＝chip 四颗＋本钮一律显式 Center：UIA <b>元素框</b>五颗 Y=100 H=40 全等落同一轴。
+                  六改（片391・用户实锤「又比『语言：全部』大了」）：前五次量的全是元素框——Button
+                  涂满整个元素，ComboBox（WinAppSDK 2.4 默认模板）元素 40 但 chrome 只画中间 32（上下
+                  各 4px 透明边），可见盒实差 8px（像素扫描：钮 y=20..60・chip 四颗 y=24..56；片382
+                  那次「像素终判」也是元素框口径——4px 透明边漏检）。六改正身＝MinHeight 40→32：
+                  钮可见盒缩到 32，Center 在 40 高的排里正好叠进 chip 的可见带（像素复量五颗全等）。 -->
             <!-- ▾＝E70D ChevronDown（⚠ E70E 是 ChevronUp——本仓三处既有用法为证：
                   WidgetWindow.Chrome.cs 438「E70D 展开/E70E 收起」、WidgetWindow.Menu.cs 209「E70E ChevronUp」；
                   真机像素实锤 E70E 画出来顶点朝上）。 -->
-            <Button x:Name="FileKindButton" MinWidth="108" MinHeight="40" Padding="12,6"
+            <Button x:Name="FileKindButton" MinWidth="108" MinHeight="32" Padding="12,6"
                     VerticalAlignment="Center" HorizontalContentAlignment="Stretch"
                     i18n:LocText.ToolTipKey="kind.buttonTip" i18n:LocText.NameKey="top.kindFilterLabel">
                 <Grid>

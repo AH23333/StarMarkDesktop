@@ -16,9 +16,14 @@ namespace StarMark.Tests;
 /// （<c>FileKindLabel</c> 12 号＋右缘 ▾ E70D＋MinWidth 108＝「语言：全部」那排筛选下拉同规格），
 /// 且主窗 ctor 必须<b>初贴</b>（<c>ApplyFileKinds()</c>）——一改正身有二：
 /// 闭态字面从没人初贴（启动＝空白钮）＋平钮形态混在下拉 chip 排里。</para>
-/// <para>可访问名与悬停说明双挂键由 <c>MainBarNameKeyGateTests</c> 钉着（八颗）；
-/// 这里钉<b>视觉形状</b>那一半：五钮同形、emoji 退役、整排居中。</para>
-/// </summary>
+    /// <para>可访问名与悬停说明双挂键由 <c>MainBarNameKeyGateTests</c> 钉着（八颗）；
+    /// 这里钉<b>视觉形状</b>那一半：五钮同形、emoji 退役、整排居中。</para>
+    /// <para>六改（片391・用户实锤「又比『语言：全部』大了」）：三改的 <c>MinHeight</c> 40 对的是
+    /// UIA <b>元素框</b>——WinAppSDK 2.4 的 ComboBox 元素 40 高但 chrome 只画中间 32（上下各 4px
+    /// 透明边），Button 涂满整个元素 ⇒ 可见盒 40 vs 32 实差 8px（像素扫描实锤：钮 y=20..60・
+    /// chip 四颗 y=24..56；片382 那次「像素终判」也是元素框口径，4px 透明边漏检）。六改＝
+    /// <c>MinHeight</c> 40→32：钮可见盒缩到 32，Center 在 40 高的排里正好叠进 chip 的可见带。</para>
+    /// </summary>
 public sealed class TopBarButtonUniformGateTests
 {
     private const string MainXaml = "src/StarMark.UI/MainWindow.xaml";
@@ -89,15 +94,17 @@ public sealed class TopBarButtonUniformGateTests
         Assert.True(at >= 0, "FileKindButton 不见了（改名或搬走，判据要跟上）");
         var open = xaml.LastIndexOf("<Button", at, StringComparison.Ordinal);
         // 头部＝按钮开标签那一截：chip 最小宽 108 与健康/生命周期下拉同号（真机「还是不明显」二改）；
-        // 身高 40 与 chip 那排 ComboBox 实测等高（三改：二改后用户实测「样式还是不一样」——
-        // 量差是 chip 40px vs 钮 30px，高矮差 10px＋Y 偏 6px 全是这颗漏项，DPI 100% 直读）；
+        // 身高 32＝chip 模板实画的<b>可见盒</b>高（六改：三改的 MinHeight 40 对的是 UIA 元素框——
+        // WinAppSDK 2.4 的 ComboBox 元素 40 但 chrome 只画中间 32〔上下各 4px 透明边〕，钮涂满
+        // 整个元素 ⇒ 可见盒 40 vs 32 差 8px〔用户实锤「又比语言全部大了」〕；钮缩到 32＋Center
+        // 在 40 高的排里正好叠进 chip 的可见带——像素复量五颗可见盒全等 y=24..56 H=32）；
         // 居中 Center（四改 Top 锚被真机证伪：加了纹丝不动——整排居中轴 Y≈120〔Sources/
         // Compare/Check 实测全在轴上〕，chip 却被它默认样式的 VerticalAlignment=Top
         // 〔WinUI generic.xaml:34605〕锚到 96 比轴线高 4px，chip 才是歪的。五改＝
-        // chip 四颗＋本钮一律显式 Center，40 高的盒全落同一根轴）。
+        // chip 四颗＋本钮一律显式 Center）。
         var head = xaml[open..(xaml.IndexOf(">", open, StringComparison.Ordinal) + 1)];
         Assert.Contains("MinWidth=\"108\"", head);
-        Assert.Contains("MinHeight=\"40\"", head);
+        Assert.Contains("MinHeight=\"32\"", head);
         Assert.Contains("VerticalAlignment=\"Center\"", head);
         Assert.Contains("Padding=\"12,6\"", head);
         Assert.Contains("HorizontalContentAlignment=\"Stretch\"", head);

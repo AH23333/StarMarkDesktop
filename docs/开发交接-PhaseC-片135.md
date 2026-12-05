@@ -2233,6 +2233,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：ClipboardExcerpt.cs＋ClipboardWatcher.cs＋ExcerptActions.cs＋App.xaml.cs＋UiStrings.cs＋ExcerptAutoTests.cs（新・10 例）＋ExcerptAutoUiGateTests.cs（新・8 例）＋ExcerptUiGateTests.cs（贴入门改口）＋docs/待决策事项.md（P-336 块补片390 三节＋状态行＋谱丑㉗ 改口）＋报告 §七百七十八＋本节。
 - 下一刀候选：P-336 余刀＝摘抄进 FTS（search_text 口径另拍）/画板联动（板↔条目归属未拍）；P-337 余刀＝总结缓存（失效联动 P-335 快照）/问答历史跨会话。
 
+## 二百七十四、片391：P-333 六改「类型筛选钮又比『语言：全部』大了」——正身＝五改那轮「全等」全是 UIA 元素框口径，可见盒从没人量过：WinAppSDK 2.4 的 ComboBox 默认模板元素 40 高但 chrome 只画中间 32（上下各 4px 透明边），Button 模板涂满整个元素——像素扫描实锤：钮可见盒 y=20..60（40px）vs chip 四颗 y=24..56（32px），实差 8px（片382 补验注那轮「像素终判」也是 UIA 复量＋视觉模型粗判「大致对齐」，4px 透明边漏检——用户肉眼是对的）。判据＝MinHeight 40→32（钮可见盒缩到 32・Center 在 40 高的排里正好叠进 chip 的可见带）＋XAML 注释六改段 12 行保行数（活档五颗 MainWindow.xaml 行号指针不挪位——167 那颗正指着 E70D 行）＋门③ 断言改口 32（TopBarButtonUniformGateTests）＋类 doc 补六改变迁史
+- 接线：MainWindow.xaml（FileKindButton MinHeight 40→32＋saga 注释段重写为含六改——行数一比一保平，活档那颗指着 E70D 行的行号指针原行原位）＋TopBarButtonUniformGateTests.cs（TheFileKindButtonMatchesTheFilterComboChips 断言 MinHeight 32＋行内注与类 doc 六改段）＋待决策事项.md（P-333 块追加六改续案行）＋报告 §七百七十九＋本节。
+- 测试须知：**UIA 元素框≠可见盒**（ComboBox 默认模板元素 40 高但 chrome 只画中间 32——上下各 4px 透明边；Button 涂满整个元素；对齐类终判必须像素扫描可见盒，UIA H/Y 全等不代表看起来等高——片382 那轮视觉模型粗判也漏检）；**XAML 注释改写保行数**（活档行号指针只认「目标行非空」——加行会把指针挪到别的内容上，census 门抓不住〔只抓空行〕但指针就 silently 指错内容了；一比一保行数最稳）；**PrintWindow 直捕**（PW_RENDERFULLCONTENT=2 遮挡也能拍——屏上另窗盖着目标窗时 CopyFromScreen 拍到的是前景窗，PrintWindow 拍的是目标窗本体）；**像素扫描法**（对控件中心列做 y 扫描记亮度跃迁——顶/底边框各是一次 32→53/48→32 跃迁，可见盒上下界即得出）。
+- 验证：build 0 警告 0 错误；定向门 3/3 绿（kind6-gates.trx）；修后像素复量五颗可见盒全等 y=21..53・H=32（钮/chip/排序/健康/生命周期五颗同带同高）；全量 8200/8200 绿＝基线不动（wi37c-391.trx・8m18s）。
+- 下一刀候选：P-336 余刀＝摘抄进 FTS（search_text 口径另拍）/画板联动（板↔条目归属未拍）；P-337 余刀＝总结缓存（失效联动 P-335 快照）/问答历史跨会话。
+
 
 
 
