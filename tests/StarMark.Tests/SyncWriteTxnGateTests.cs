@@ -185,7 +185,11 @@ public sealed class SyncWriteTxnGateTests : IDisposable
         // 片389·P-329 起＝31：版本笔记进备份包的批量挂回（BackupRepository.ImportReleaseNotesAsync）
         // 也是写事务——upsert 逐行裁决（较新者胜）也要么整体可见要么整体不见，
         // 与摘抄/标签关联的批量挂回同一把 IMMEDIATE 锁语义。
-        Assert.Equal(31, immediate);                   // 31 处写事务全部走 IMMEDIATE
+        // 片392·P-336 起＝33：摘抄进 FTS 的挂/删两笔（ItemRepository.Excerpts.cs 的
+        // AddItemExcerptAsync 与 RemoveItemExcerptAsync）——INSERT/DELETE 与该条目 search_text
+        // 重建同事务：半截（挂了行索引没词/删了行索引还留着词）就是「明明删了还搜得到」，
+        // 与加标签的挂接+重建（AddTagAsync）同一把 IMMEDIATE 锁语义。
+        Assert.Equal(33, immediate);                   // 33 处写事务全部走 IMMEDIATE
         Assert.Equal(1, literal);                      // 裸 BEGIN 只有一个出处
         Assert.Equal(0, providerTxn);                  // provider 事务类型不再出现
         Assert.Equal(0, enlisted);                     // 连接级事务：命令自动入伍，逐条挂 Transaction 的旧簿记全删

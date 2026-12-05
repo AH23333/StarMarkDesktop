@@ -211,6 +211,20 @@ public sealed partial class ItemRepository
         if (!string.IsNullOrEmpty(item.Description)) raw.Append(item.Description).Append(' ');
         if (!string.IsNullOrEmpty(item.Notes)) raw.Append(item.Notes).Append(' ');
         if (item.Tags is { Count: > 0 }) raw.Append(string.Join(' ', item.Tags));
+        // 既有摘抄全文续进新 search_text（片392·P-336 余刀）：本方法冲突臂整写 search_text，
+        // 不带的话待办/随记 re-save 会把挂在条目上的摘抄 token 从索引抹掉——摘抄无同步
+        // 自愈臂（本地条目不同步，抹了永不回来）。新条目（无旧行）子查询落空＝空过。
+        using (var readExcerpts = conn.CreateCommand())
+        {
+            readExcerpts.CommandText = @"
+                SELECT GROUP_CONCAT(content, ' ') FROM item_excerpts
+                WHERE item_id = (SELECT id FROM items
+                                 WHERE source = @esource AND source_id = @esid LIMIT 1);";
+            readExcerpts.Parameters.AddWithValue("@esource", item.Source);
+            readExcerpts.Parameters.AddWithValue("@esid", item.SourceId);
+            if (await readExcerpts.ExecuteScalarAsync(ct) is string oldExcerpts && oldExcerpts.Length > 0)
+                raw.Append(' ').Append(oldExcerpts);
+        }
         var searchText = StarMark.Abstractions.Text.CjkTokenizer.ExpandForIndex(raw.ToString());
         cmd.CommandText = @"
             INSERT INTO items (type, source, source_id, title, subtitle, uri,

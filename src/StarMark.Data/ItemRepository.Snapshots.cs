@@ -66,7 +66,9 @@ public sealed partial class ItemRepository
             {
                 var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 // search_text 直接在此拼全（title+description+notes+tags 并 CJK 展开），
-                // 与 UpsertOne / RebuildSearchTextAsync 的口径一致，故插入后无需再逐行重建。
+                // 与 UpsertOne / RebuildSearchTextAsync 的口径一致（摘抄除外，片392 注：
+                // 本路径删旧插新、行 id 全换，旧摘抄成孤儿行不跟随——实例快照本就不含
+                // 摘抄，新行无从带起），故插入后无需再逐行重建。
                 var raw = new StringBuilder();
                 raw.Append(item.Title).Append(' ');
                 if (!string.IsNullOrEmpty(item.Description)) raw.Append(item.Description).Append(' ');

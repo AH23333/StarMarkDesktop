@@ -2239,6 +2239,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警告 0 错误；定向门 3/3 绿（kind6-gates.trx）；修后像素复量五颗可见盒全等 y=21..53・H=32（钮/chip/排序/健康/生命周期五颗同带同高）；全量 8200/8200 绿＝基线不动（wi37c-391.trx・8m18s）。
 - 下一刀候选：P-336 余刀＝摘抄进 FTS（search_text 口径另拍）/画板联动（板↔条目归属未拍）；P-337 余刀＝总结缓存（失效联动 P-335 快照）/问答历史跨会话。
 
+## 二百七十五、片392：P-336 余刀「摘抄进 FTS」——摘抄全文进 search_text 第五段（无截断帽・CJK 展开照走），挂/删同事务重建该条目 search_text（挂上即进索引・删掉即出索引・孤儿行口径下重建查无行照常提交——存面不因 FTS 面收窄）；探面新捞两颗雷——①摘抄读取住在 WriteSearchTextAsync 内部（⛔ 调用方传参：单行重建/批量打标/SetItemTags/notes 四路汇这个写口，漏传一路就把摘抄 token 从索引静默抹掉，而摘抄没有同步自愈臂——手动/书签条目不同步，抹了永不回来；走 idx_item_excerpts_item 索引）；②UpsertLocalItemAsync 冲突臂整写 search_text（待办/随记 re-save 每次保存会把挂着的摘抄 token 抹一次——按 (source, source_id) 子查询续接）；再同步臂（UpsertOne・D4 同款）与全表重算（RebuildSearchTextAndIndex——备份还原收尾「先导摘抄后全表重算」）两路同带；实例快照还原（ReplaceLocalItemsForInstanceAsync）删旧插新 id 全换＝旧摘抄成孤儿不跟随（有意・注释口径改口防误「修」）；topics 口径裂缝维持片370 现状不翻（本刀只保摘抄三路全带、不扩 topics 的面）
+- 接线：ItemRepository.Excerpts.cs（AddItemExcerptAsync/RemoveItemExcerptAsync 各加 BeginImmediate 事务＋RebuildSearchTextAsync 同事务重建・类 doc 收编 FTS）＋ItemRepository.Tags.cs（WriteSearchTextAsync 内读摘抄拼第五段・RebuildSearchTextAsync/写口 doc 补）＋ItemRepository.cs（UpsertOne existing 读旧值加摘抄 GROUP_CONCAT 列＋拼接段）＋ItemRepository.Local.cs（UpsertLocalItemAsync 摘抄续接）＋MigrationRunner.cs（RebuildSearchTextAndIndex SELECT 摘抄 GROUP_CONCAT 子查询）＋ItemRepository.Snapshots.cs（实例快照注释口径）＋ExcerptTests.cs（节 C 6 例：挂上即搜含 CJK/删掉即不搜/再同步不抹/加标签改笔记不抹/批量打标不抹/本地 re-save 不抹）＋BackupServiceTests.cs（RestoreKeepsExcerptsSearchable 还原后可搜＝全表重算路径端到端）＋SyncWriteTxnGateTests.cs（写事务清单 31→33・挂/删摘抄两笔与 AddTagAsync 同一把 IMMEDIATE 锁语义）＋待决策事项.md（P-336 块补片392 三节＋状态行＋谱丑㉗ 四刀已落＋标题行）＋报告 §七百八十＋本节。
+- 测试须知：**search_text 整写路径要枚举全**（rg ExpandForIndex 一把抓拼接点——本刀共六处：UpsertOne/WriteSearchTextAsync/UpsertLocalItemAsync/Snapshots 内联/全表重算/剪贴板收口，前五处是写口、剪贴板走 RebuildSearchTextAsync 自动带）；**新增 BeginImmediate 必回写 SyncWriteTxnGateTests 写事务清单**（片240 落刀没回写被全量网捞出来的先例——坑表 #1174）；**EnsureSchema 先 Schema.sql 后迁移**＝旧库升级路径的重算也能引用新表（item_excerpts 必在）；**StarMark.Data 无 InternalsVisibleTo**（全表重算例走 BackupService 还原真路径端到端，不直呼 internal）。
+- 验证：build 0 警告 0 错误；定向 219/219 绿（392-gates.trx）；全量首轮 1 红（SyncWriteTxnGateTests 31→33 按惯例补注记改口・重建后绿）；全量 8207/8207 绿＝新基线 8200＋7（wi37c-392.trx・6m21s）。
+- 下一刀候选：P-337 余刀＝总结缓存（失效联动 P-335 快照）/问答历史跨会话；P-336 余刀＝画板联动（板↔条目归属未拍）；谱丑顺位待拍。
+
 
 
 

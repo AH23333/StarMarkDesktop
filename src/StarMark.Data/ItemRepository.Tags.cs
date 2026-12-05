@@ -894,7 +894,8 @@ public sealed partial class ItemRepository
 
     /// <summary>
     /// 依据 items 行当前的 title/description/notes 与关联标签，用 <c>CjkTokenizer.ExpandForIndex</c> 重建 search_text。
-    /// 与 <c>UpsertOne</c> 的拼接口径一致（title + description + notes + tags），确保中文/加删标签后全文检索不失效。
+    /// 与 <c>UpsertOne</c> 的拼接口径一致（title + description + notes + tags + 摘抄全文——片392 起摘抄也进），
+    /// 确保中文/加删标签/挂删摘抄后全文检索不失效。
     /// 传入的连接若正处事务中，命令自动 enlist（与既有 <c>AddTagAsync</c> 内建命令同行为）。
     /// </summary>
     private static async Task RebuildSearchTextAsync(SqliteConnection conn, long itemId, CancellationToken ct)
@@ -928,7 +929,13 @@ public sealed partial class ItemRepository
     /// <summary>
     /// 拼出并写入某条目的 search_text。<b>拆成"算"与"写"两半是给批量路径用的</b>：
     /// 那边一次把整批的标题/描述/标签读回来了，再按条目各读一遍就等于把省下的往返又加回去。
-    /// 拼接口径仍是唯一一份（title + description + notes + tags，再过 CJK 展开）。
+    /// 拼接口径仍是唯一一份（title + description + notes + tags + 摘抄全文，再过 CJK 展开）。
+    /// <para>
+    /// 片392·P-336 余刀：摘抄段<b>在这读而不是由调用方传</b>——单行重建/批量打标/SetItemTags/
+    /// notes 各路径都汇到这，改成参数就会有调用方漏传、把摘抄 token 从索引静默抹掉，而摘抄没有
+    /// 同步自愈臂（手动/书签条目不同步，抹了永不回来）。走 idx_item_excerpts_item 索引，
+    /// 多数条目零摘抄＝索引探一趟即回。
+    /// </para>
     /// </summary>
     private static async Task WriteSearchTextAsync(
         SqliteConnection conn, long itemId, string? title, string? description, string? notes,
@@ -939,6 +946,13 @@ public sealed partial class ItemRepository
         if (!string.IsNullOrEmpty(description)) raw.Append(description).Append(' ');
         if (!string.IsNullOrEmpty(notes)) raw.Append(notes).Append(' ');
         if (tags.Count > 0) raw.Append(string.Join(' ', tags));
+        using (var readExcerpts = conn.CreateCommand())
+        {
+            readExcerpts.CommandText = "SELECT GROUP_CONCAT(content, ' ') FROM item_excerpts WHERE item_id = @id;";
+            readExcerpts.Parameters.AddWithValue("@id", itemId);
+            if (await readExcerpts.ExecuteScalarAsync(ct) is string excerpts && excerpts.Length > 0)
+                raw.Append(' ').Append(excerpts);
+        }
         var expanded = StarMark.Abstractions.Text.CjkTokenizer.ExpandForIndex(raw.ToString());
 
         using var upd = conn.CreateCommand();

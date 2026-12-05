@@ -108,6 +108,30 @@ public sealed class BackupServiceTests : IDisposable
         Assert.Contains("重要", tags);
     }
 
+    /// <summary>
+    /// 片392·P-336 余刀「摘抄进 FTS」：还原收尾走 ReindexAllSearchTextAsync 全表重算——
+    /// 摘抄 token 必须在重算口径里，否则还原后摘抄永远搜不到（摘抄无同步自愈臂：
+    /// 手动/书签条目不同步，抹了永不回来）。导出→还原端到端钉死这条链。
+    /// </summary>
+    [Fact]
+    public async Task RestoreKeepsExcerptsSearchable_FullRebuildIncludesExcerptTokens()
+    {
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "ex1", "摘抄还原标题");
+        await src.Items.AddItemExcerptAsync(item.Id, "rebuildproof 独有词", 1000, CancellationToken.None);
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+        Assert.True(rr.Success);
+
+        var hit = await dst.Items.SearchAsync("rebuildproof", new SearchFilter { MaxResults = 10 }, CancellationToken.None);
+        Assert.Single(hit.Items);
+    }
+
     [Fact]
     public async Task ImportItems_SlicesAcross200BatchBoundary()
     {

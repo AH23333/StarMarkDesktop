@@ -136,4 +136,133 @@ public sealed class ExcerptTests : System.IDisposable
         // 货币值随发版走（v18 的建表断言上一行不动）。
         Assert.Equal("20", (await cmd.ExecuteScalarAsync())?.ToString());
     }
+
+    // ============================================================
+    // 节 C·摘抄进 FTS（片392·P-336 余刀）：挂上即搜得到（含中文子串）、
+    // 删掉即搜不到、再同步/加标签/批量打标不把摘抄 token 从索引抹掉
+    // ============================================================
+
+    private async Task<Item> UpsertBookmarkAsync(string sourceId, string title)
+    {
+        var item = new Item
+        {
+            Type = ItemType.Bookmark,
+            Source = "test",
+            SourceId = sourceId,
+            Title = title,
+            Uri = "https://example.com/" + sourceId,
+            CreatedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+        };
+        await _repo.UpsertAsync(new[] { item }, CancellationToken.None);
+        return item;
+    }
+
+    [Fact]
+    public async Task ExcerptEntersFts_OnAdd_CjkSubstringHits()
+    {
+        var item = await UpsertBookmarkAsync("c1", "标题不含关键词");
+        var decoy = await UpsertBookmarkAsync("c2", "对照条目");
+        await _repo.AddItemExcerptAsync(item.Id, "研究时贴的：异步取消令牌传播", 1000, CancellationToken.None);
+
+        // 挂上即进索引：中文摘抄子串可搜（ExpandForIndex 生效），且只命中挂了摘抄的那条
+        var hit = await _repo.SearchAsync("取消令牌", new SearchFilter { MaxResults = 10 }, CancellationToken.None);
+        Assert.Equal(item.Id, Assert.Single(hit.Items).Id);
+        Assert.NotEqual(decoy.Id, item.Id);
+    }
+
+    [Fact]
+    public async Task ExcerptLeavesFts_OnRemove()
+    {
+        var item = await UpsertBookmarkAsync("r1", "标题");
+        var id = await _repo.AddItemExcerptAsync(item.Id, "orphankiller 独有词", 1000, CancellationToken.None);
+
+        Assert.Single((await _repo.SearchAsync("orphankiller", new SearchFilter { MaxResults = 10 }, CancellationToken.None)).Items);
+        Assert.True(await _repo.RemoveItemExcerptAsync(item.Id, id, CancellationToken.None));
+        Assert.Empty((await _repo.SearchAsync("orphankiller", new SearchFilter { MaxResults = 10 }, CancellationToken.None)).Items);
+    }
+
+    [Fact]
+    public async Task ExcerptSurvivesResync_UpsertKeepsExcerptTokens()
+    {
+        // D4 同款回归：UpsertOne 的 search_text 是整写——不带既有摘抄的话每轮同步
+        // 把摘抄 token 从索引抹掉，而摘抄没有自愈臂（手动/书签条目不同步，抹了永不回来）。
+        var item = await UpsertBookmarkAsync("u1", "初版标题");
+        await _repo.AddItemExcerptAsync(item.Id, "resyncproof 独有词", 1000, CancellationToken.None);
+
+        var synced = new Item
+        {
+            Type = ItemType.Bookmark,
+            Source = "test",
+            SourceId = "u1",
+            Title = "二版标题",
+            Uri = "https://example.com/u1",
+            CreatedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+        };
+        await _repo.UpsertAsync(new[] { synced }, CancellationToken.None);
+
+        var hit = await _repo.SearchAsync("resyncproof", new SearchFilter { MaxResults = 10 }, CancellationToken.None);
+        Assert.Equal(item.Id, Assert.Single(hit.Items).Id);
+    }
+
+    [Fact]
+    public async Task ExcerptSurvivesTagAndNoteEdits_RebuildKeepsExcerptTokens()
+    {
+        // 单行重建（RebuildSearchTextAsync→WriteSearchTextAsync）被加标签/改笔记共用——
+        // 片392 起摘抄段在 WriteSearchTextAsync 内部自读，任何走重建的路径都不许抹掉它。
+        var item = await UpsertBookmarkAsync("t1", "标题");
+        await _repo.AddItemExcerptAsync(item.Id, "tagaddproof 独有词", 1000, CancellationToken.None);
+
+        await _repo.AddTagAsync(item.Id, "新标签", CancellationToken.None);
+        Assert.Single((await _repo.SearchAsync("tagaddproof", new SearchFilter { MaxResults = 10 }, CancellationToken.None)).Items);
+
+        await _repo.SetNoteAsync(item.Id, "改一记", CancellationToken.None);
+        Assert.Single((await _repo.SearchAsync("tagaddproof", new SearchFilter { MaxResults = 10 }, CancellationToken.None)).Items);
+    }
+
+    [Fact]
+    public async Task ExcerptSurvivesBulkTagging_BatchPathKeepsExcerptTokens()
+    {
+        // 批量打标（TagItemsAsync）「算与写拆半」直调 WriteSearchTextAsync——摘抄若由
+        // 调用方传参，批量路径漏传就会静默抹掉；写口内部自读后此处钉死批量路径。
+        var item = await UpsertBookmarkAsync("b1", "标题");
+        await _repo.AddItemExcerptAsync(item.Id, "bulkproof 独有词", 1000, CancellationToken.None);
+
+        var changed = await _repo.TagItemsAsync(new[]
+        {
+            new ItemTagAssignment(item.Id, new[] { "批量标签" }),
+        }, CancellationToken.None);
+        Assert.Equal(1, changed);
+
+        Assert.Single((await _repo.SearchAsync("bulkproof", new SearchFilter { MaxResults = 10 }, CancellationToken.None)).Items);
+    }
+
+    [Fact]
+    public async Task ExcerptSurvivesLocalItemReSave_UpsertLocalItemKeepsExcerptTokens()
+    {
+        // 待办/随记 re-save（UpsertLocalItemAsync）冲突臂整写 search_text——不带既有摘抄的话
+        // 挂在本地条目上的摘抄 token 每次保存被抹一次；本地条目不同步，永不自愈（片392 钉）。
+        var item = new Item
+        {
+            Type = ItemType.Note,
+            Source = ItemSources.Local,
+            SourceId = "todo1",
+            Title = "本地随记",
+            CreatedAt = 1,
+        };
+        await _repo.UpsertLocalItemAsync(item, CancellationToken.None);
+        await _repo.AddItemExcerptAsync(item.Id, "localresaveproof 独有词", 1000, CancellationToken.None);
+
+        var reSaved = new Item
+        {
+            Type = ItemType.Note,
+            Source = ItemSources.Local,
+            SourceId = "todo1",
+            Title = "本地随记改",
+            CreatedAt = 1,
+            UpdatedAt = 2,
+        };
+        await _repo.UpsertLocalItemAsync(reSaved, CancellationToken.None);
+
+        Assert.Single((await _repo.SearchAsync("localresaveproof", new SearchFilter { MaxResults = 10 }, CancellationToken.None)).Items);
+    }
 }

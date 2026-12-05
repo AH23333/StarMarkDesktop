@@ -122,6 +122,8 @@ public sealed class MigrationRunner
         var rows = new List<(long Id, string Text)>();
         using (var sel = conn.CreateCommand())
         {
+            // 摘抄全文进重算口径（片392·P-336 余刀）：备份还原收尾走这里，不带的话
+            // 还原后摘抄永远搜不到——摘抄没有同步自愈臂（手动/书签条目不同步，抹了永不回来）。
             sel.CommandText = @"
                 SELECT i.id,
                        COALESCE(i.title, '') || ' ' ||
@@ -129,7 +131,9 @@ public sealed class MigrationRunner
                        COALESCE(i.notes, '') || ' ' ||
                        COALESCE((SELECT GROUP_CONCAT(t.name, ' ') FROM item_tags it
                                  JOIN tags t ON t.id = it.tag_id
-                                 WHERE it.item_id = i.id), '')
+                                 WHERE it.item_id = i.id), '') || ' ' ||
+                       COALESCE((SELECT GROUP_CONCAT(content, ' ') FROM item_excerpts
+                                 WHERE item_id = i.id), '')
                 FROM items i;";
             using var reader = sel.ExecuteReader();
             while (reader.Read())

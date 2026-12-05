@@ -76,6 +76,7 @@ public sealed partial class ItemRepository : IItemRepository
         // 用户状态（hidden / pinned / notes）是本地编辑，源侧同步不应覆盖。
         // 先读旧值合并进 item：既保住状态，又让 search_text 计算包含用户笔记。
         string? oldExtraJson = null;
+        string? oldExcerptText = null;
         using (var existing = conn.CreateCommand())
         {
             existing.CommandText = @"
@@ -83,7 +84,9 @@ public sealed partial class ItemRepository : IItemRepository
                        COALESCE((SELECT GROUP_CONCAT(t.name, char(31))
                                  FROM item_tags it JOIN tags t ON t.id = it.tag_id
                                  WHERE it.item_id = items.id), ''),
-                       extra_json
+                       extra_json,
+                       COALESCE((SELECT GROUP_CONCAT(content, ' ') FROM item_excerpts
+                                 WHERE item_id = items.id), '')
                 FROM items
                 WHERE source = @src AND source_id = @sid LIMIT 1;";
             existing.Parameters.AddWithValue("@src", item.Source);
@@ -103,6 +106,7 @@ public sealed partial class ItemRepository : IItemRepository
                     if (!string.IsNullOrEmpty(dbTagsRaw))
                         item.Tags.AddRange(dbTagsRaw.Split(new[] { (char)31 }, StringSplitOptions.RemoveEmptyEntries));
                 }
+                oldExcerptText = reader.IsDBNull(5) ? null : reader.GetString(5);
             }
         }
 
@@ -123,6 +127,10 @@ public sealed partial class ItemRepository : IItemRepository
             if (topics is { Count: > 0 })
                 searchText.Append(string.Join(' ', topics)).Append(' ');
         }
+        // 摘抄进 FTS（片392·P-336 余刀）：既有摘抄全文带进新 search_text——这里不带的话
+        // 每轮同步整写会把摘抄 token 从索引抹掉，而摘抄没有自愈臂（手动/书签条目不同步，
+        // 抹了永不回来）。与标签的 D4 合并、topics 的重算同款教训：库里的旧检索面在这一拍续上。
+        if (!string.IsNullOrEmpty(oldExcerptText)) searchText.Append(oldExcerptText).Append(' ');
         // CJK 展开：unicode61 把连续中文视为单个 token，不展开则中文子串查询全部落空。
         // 详见 CjkTokenizer 类注释。只影响索引列，不影响任何展示文本。
         item.SearchText = StarMark.Abstractions.Text.CjkTokenizer.ExpandForIndex(searchText.ToString());
