@@ -85,15 +85,23 @@ public sealed class BackupService
 
     public async Task<BackupEnvelope> ExportAsync(CancellationToken ct = default)
     {
+        var items = await _repo.ExportItemsAsync(ct);
+        var userState = await _repo.ExportUserStateAsync(ct);
+        var tags = await _repo.ExportTagsAsync(ct);
+        var itemTags = await _repo.ExportItemTagLinksAsync(ct);
+        var excerpts = await _repo.ExportExcerptsAsync(ct);
         var env = new BackupEnvelope
         {
             ExportedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
             Payload = new BackupPayload
             {
-                Items = new List<Item>(await _repo.ExportItemsAsync(ct)),
-                UserState = new List<UserStateRecord>(await _repo.ExportUserStateAsync(ct)),
-                Tags = new List<TagRecord>(await _repo.ExportTagsAsync(ct)),
-                ItemTags = new List<ItemTagLink>(await _repo.ExportItemTagLinksAsync(ct)),
+                Items = new List<Item>(items),
+                UserState = new List<UserStateRecord>(userState),
+                Tags = new List<TagRecord>(tags),
+                ItemTags = new List<ItemTagLink>(itemTags),
+                // 摘抄（片388·P-336 ㉗ 余刀）：没挂摘抄写 null（⛔ 空表）——WhenWritingNull 时整节不出现，
+                // 载荷形状与老版本逐字节同形，老档校验和照验照过。
+                Excerpts = excerpts.Count > 0 ? new List<ExcerptRecord>(excerpts) : null,
                 WidgetsJson = ReadWidgetsJson(),
             },
         };
@@ -426,6 +434,9 @@ public sealed class BackupService
             {
                 await _repo.ClearItemTagLinksAsync(ct);
                 await _repo.ClearItemsAsync(ct);
+                // item_excerpts 无外键（ClearItemsAsync 不级联）：Replace 的「精确还原」要显式清摘抄，
+                // 否则旧摘抄以孤儿行留库、导入后新旧两代并存（片388·P-336 ㉗ 余刀）。
+                await _repo.ClearItemExcerptsAsync(ct);
             }
 
             await _repo.ImportItemsAsync(p.Items, ct);
@@ -440,10 +451,20 @@ public sealed class BackupService
             long userStatesHit = await _repo.ImportUserStateAsync(p.UserState, ct);
             await _repo.ImportTagsAsync(p.Tags, ct);
             long linksHit = await _repo.ImportItemTagLinksAsync(p.ItemTags, ct);
+            // 摘抄（片388·P-336 ㉗ 余刀）：可空节——老备份没有这一节是常态，有节才挂。
+            long excerptsHit = 0;
+            var excerptsProvided = 0;
+            if (p.Excerpts is { } excerpts)
+            {
+                excerptsProvided = excerpts.Count;
+                excerptsHit = await _repo.ImportExcerptsAsync(excerpts, ct);
+            }
             if (userStatesHit < p.UserState.Count)
                 StarLog.Warn($"还原告警（P-9）：{p.UserState.Count - userStatesHit} 条用户状态（隐藏/置顶/笔记）没对上任何条目——备份可能来自另一套归一规则版本");
             if (linksHit < p.ItemTags.Count)
                 StarLog.Warn($"还原告警（P-9）：{p.ItemTags.Count - linksHit} 条条目-标签关联没对上任何条目/标签——备份可能来自另一套归一规则版本");
+            if (excerptsHit < excerptsProvided)
+                StarLog.Warn($"还原告警（P-9）：{excerptsProvided - excerptsHit} 条摘抄没对上任何条目——备份可能来自另一套归一规则版本");
 
             // 所有导入落库后做一次「全表」search_text 重算 + FTS rebuild（复用迁移里的同一口径）。
             // 覆盖两类缺失：① 导出条目不带 Tags，按标签词的全文检索需要把标签名烘进 search_text；
@@ -579,6 +600,7 @@ public sealed class BackupService
                 ReadmesRestored = readmes.Written,
                 ReadmesSkipped = readmes.Skipped,
                 ReadmesFailed = readmes.Failed,
+                ExcerptsRestored = (int)Math.Min(excerptsHit, int.MaxValue),
             };
         }
         catch (OperationCanceledException)
@@ -911,6 +933,10 @@ public sealed class BackupService
         p.UserState.RemoveAll(s => s is null || string.IsNullOrWhiteSpace(s.Source) || string.IsNullOrWhiteSpace(s.SourceId));
         p.Tags.RemoveAll(t => t is null || string.IsNullOrWhiteSpace(t.Name));
         p.ItemTags.RemoveAll(l => l is null || string.IsNullOrWhiteSpace(l.Source) || string.IsNullOrWhiteSpace(l.SourceId) || string.IsNullOrWhiteSpace(l.TagName));
+        // 摘抄（片388）：可空节——老备份没有这一节是常态（null），有节才清形：
+        // null 元素/缺业务键/空正文的行剔除（空正文挂回去了也只是一行看不见的行）。
+        p.Excerpts?.RemoveAll(e => e is null || string.IsNullOrWhiteSpace(e.Source)
+            || string.IsNullOrWhiteSpace(e.SourceId) || string.IsNullOrWhiteSpace(e.Content));
 
         foreach (var it in p.Items)
         {

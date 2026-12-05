@@ -23,6 +23,15 @@ public sealed record TagRecord(string Name, string? Color, string? ExtraJson);
 /// <summary>条目—标签关联，以 <c>(Source, SourceId, TagName)</c> 表达。</summary>
 public sealed record ItemTagLink(string Source, string SourceId, string TagName);
 
+/// <summary>
+/// 一条挂回条目的摘抄（片388·P-336 ㉗ 余刀「摘抄进备份包」）：item_excerpts 的一行以
+/// <c>(Source, SourceId)</c> 表达——行 id 与条目 id 跨机都不保真（<c>BackupRepository</c> 类注的约定），
+/// 挂哪颗条目由业务键说。
+/// <para><c>CreatedAt</c> 保留挂上那一刻：条目重挂后新行 id 按载荷序重建，挂抄时刻是那份清单里
+/// 唯一不随导入漂的「它是什么时候抄的」。</para>
+/// </summary>
+public sealed record ExcerptRecord(string Source, string SourceId, string Content, long CreatedAt);
+
 /// <summary>恢复策略。</summary>
 public enum RestoreMode
 {
@@ -60,6 +69,22 @@ public interface IBackupRepository
 
     /// <summary>重建条目—标签关联。Merge 模式为「追加」，Replace 模式需先调 ClearItemTagLinksAsync。回传「对上了」的关联数——含关联已在的（幂等重跑不算失配）；小于提供数＝有条目/标签没对上（P-9）。</summary>
     Task<long> ImportItemTagLinksAsync(IReadOnlyList<ItemTagLink> links, CancellationToken ct);
+
+    /// <summary>
+    /// 导出条目挂着的摘抄（片388·P-336 ㉗ 余刀「摘抄进备份包」）。只带活条目的行：
+    /// 孤儿行（条目已删）JOIN 不上就没行——「主人不跟着走就别带」与 README 快照认领同一口径。
+    /// </summary>
+    Task<IReadOnlyList<ExcerptRecord>> ExportExcerptsAsync(CancellationToken ct);
+
+    /// <summary>
+    /// 把摘抄挂回条目（按 (source, source_id) 匹配；同条目同正文由 NOT EXISTS 幂等挡下——
+    /// 重复拦截是摘抄面的判据，这里只管挂）。回传「对上了」的条数——含幂等挡下的
+    /// （同一份备份 Merge 重跑是文档口径的常规操作）；小于提供数＝有摘抄没对上任何条目（P-9）。
+    /// </summary>
+    Task<long> ImportExcerptsAsync(IReadOnlyList<ExcerptRecord> excerpts, CancellationToken ct);
+
+    /// <summary>清空全部摘抄（Replace 模式）。item_excerpts 无外键——<see cref="ClearItemsAsync"/> 不级联清它，不显式清就给精确还原留孤儿行。</summary>
+    Task ClearItemExcerptsAsync(CancellationToken ct);
 
     /// <summary>
     /// 还原收尾：全表重算 <c>search_text</c> 并对 FTS5 rebuild。既把标签名补进带标签行的全文索引

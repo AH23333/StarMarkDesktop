@@ -866,6 +866,14 @@ public sealed class BackupServiceTests : IDisposable
         public Task<long> ImportItemTagLinksAsync(IReadOnlyList<ItemTagLink> links, CancellationToken ct)
             => Task.FromResult(0L);
 
+        public Task<IReadOnlyList<ExcerptRecord>> ExportExcerptsAsync(CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<ExcerptRecord>>(Array.Empty<ExcerptRecord>());
+
+        public Task<long> ImportExcerptsAsync(IReadOnlyList<ExcerptRecord> excerpts, CancellationToken ct)
+            => Task.FromResult(0L);
+
+        public Task ClearItemExcerptsAsync(CancellationToken ct) => Task.CompletedTask;
+
         public Task ReindexAllSearchTextAsync(CancellationToken ct) => Task.CompletedTask;
         public Task ClearItemsAsync(CancellationToken ct) => Task.CompletedTask;
         public Task ClearItemTagLinksAsync(CancellationToken ct) => Task.CompletedTask;
@@ -939,5 +947,155 @@ public sealed class BackupServiceTests : IDisposable
         Assert.True(File.Exists(rr.SnapshotPath!));
         Assert.Equal("settings.data.backup.cancelledMid", rr.Message!.Key);
         Assert.Equal(rr.SnapshotPath, rr.Message.Args![0]);   // 句子里递的就是那颗回滚入口
+    }
+
+    // ── 摘抄进备份包（片388·P-336 ㉗ 余刀）────────────────────────────────
+    // 判据：Excerpts 节可空（没挂摘抄＝null＝序列化整节不出现，老档形状不动）；
+    // 关联走 (source, source_id) 业务键（行 id 跨机不保真）；Merge 重跑幂等；
+    // Replace 显式清表（item_excerpts 无外键，ClearItemsAsync 不级联清它）。
+
+    [Fact]
+    public async Task ExportAndRestore_RoundTripsExcerptsAndSkipsOrphanRows()
+    {
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "e1", "摘抄宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.AddItemExcerptAsync(item.Id, "var x = 1;", now, CancellationToken.None);
+        await src.Items.AddItemExcerptAsync(item.Id, "第二段摘抄", now + 5, CancellationToken.None);
+        // 孤儿行（主人 id 不存在）：JOIN items 不上——主人不跟着走就别带（README 快照认领同口径）
+        using (var conn = src.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "INSERT INTO item_excerpts(item_id, content, created_at) VALUES (999999, '孤儿摘抄', 1)";
+            cmd.ExecuteNonQuery();
+        }
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        Assert.NotNull(env.Payload.Excerpts);                        // 有摘抄＝节在
+        Assert.Equal(2, env.Payload.Excerpts!.Count);                // 孤儿行没进载荷
+
+        var dst = Seed(_db2);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(2, rr.ExcerptsRestored);
+        var restored = Assert.Single(await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None));
+        var excerpts = await dst.Items.GetItemExcerptsAsync(restored.Id, CancellationToken.None);
+        Assert.Equal(2, excerpts.Count);
+        Assert.Equal("第二段摘抄", excerpts[0].Content);              // 新挂的在前（载荷序→行 id 序跨机存续）
+        Assert.Equal("var x = 1;", excerpts[1].Content);
+        Assert.Equal(now + 5, excerpts[0].CreatedAt);                // 挂抄时刻跨机存续
+    }
+
+    [Fact]
+    public async Task Restore_Merge_SameBackupTwice_DoesNotDuplicateExcerpts()
+    {
+        // 同一份备份 Merge 重跑是文档口径的常规操作：NOT EXISTS 同条目同正文挡下——摘抄不翻倍，
+        // 第二遍 ExcerptsRestored 仍报 1（幂等挡下的也算「对上了」——P-9 含幂等命中）。
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "e2", "幂等宿主");
+        await src.Items.AddItemExcerptAsync(item.Id, "重跑不翻倍", 1_800_000_000L, CancellationToken.None);
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr1 = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+        var rr2 = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr1.Success);
+        Assert.True(rr2.Success);
+        Assert.Equal(1, rr1.ExcerptsRestored);
+        Assert.Equal(1, rr2.ExcerptsRestored);
+
+        var restored = Assert.Single(await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None));
+        Assert.Single(await dst.Items.GetItemExcerptsAsync(restored.Id, CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task Restore_Replace_ClearsExistingExcerptsBeforeImport()
+    {
+        // Replace＝精确还原：本机旧摘抄必须清掉。item_excerpts 无外键——ClearItemsAsync 不级联清它，
+        // 不显式走 ClearItemExcerptsAsync 的话旧摘抄以孤儿行留库、导入后新旧两代并存。
+        // 活条目查询看不出孤儿行，数表才钉得住这颗。
+        var src = Seed(_db1);
+        var s = await UpsertAsync(src.Items, "test", "s1", "备份条目");
+        await src.Items.AddItemExcerptAsync(s.Id, "备份摘抄", 1_800_000_000L, CancellationToken.None);
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var d = await UpsertAsync(dst.Items, "test", "d1", "本机条目");
+        await dst.Items.AddItemExcerptAsync(d.Id, "本机旧摘抄", 1_700_000_000L, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Replace, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.ExcerptsRestored);
+        var restored = Assert.Single(await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None));
+        Assert.Equal("s1", restored.SourceId);                       // 只剩备份那份
+        var excerpts = await dst.Items.GetItemExcerptsAsync(restored.Id, CancellationToken.None);
+        Assert.Single(excerpts);
+        Assert.Equal("备份摘抄", excerpts[0].Content);
+        using (var conn = dst.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM item_excerpts";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));  // 旧摘抄的行不在表里（⛔ 孤儿残留）
+        }
+    }
+
+    [Fact]
+    public async Task Export_WithoutExcerpts_OmitsSection_OldEnvelopeShapeIntact()
+    {
+        // 没挂摘抄：Excerpts=null＋WhenWritingNull——整节不出现在档里，与老版本（没有这一节）
+        // 的序列化形状一致，老档校验和照验照过（Lifecycle 同一条兼容路，⛔ 空表形状）。
+        var src = Seed(_db1);
+        await UpsertAsync(src.Items, "test", "n1", "没挂摘抄的条目");
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        Assert.DoesNotContain("\"excerpts\"", await File.ReadAllTextAsync(file));
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);   // 校验和照验照过
+        Assert.Null(env.Payload.Excerpts);
+    }
+
+    [Fact]
+    public async Task Restore_CountsOnlyMatchedExcerpts_AndDropsMalformedRows()
+    {
+        // P-9 计数诚实性：载荷里混进「没主人」的摘抄（另一套归一规则版本的备份常态）——
+        // 对不上条目的不计入 ExcerptsRestored（0 命中不冒充「已恢复」）；空正文的行在
+        // 校验节就被剔除（挂回去了也只是一行看不见的行）。
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "p9", "计数宿主");
+        await src.Items.AddItemExcerptAsync(item.Id, "对得上的摘抄", 1_800_000_000L, CancellationToken.None);
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        env.Payload.Excerpts!.Add(new ExcerptRecord("test", "ghost", "没主人的摘抄", 1L));
+        env.Payload.Excerpts.Add(new ExcerptRecord("test", "p9", "   ", 1L));   // 空正文：校验节剔除
+        env.Checksum = BackupService.ComputeChecksum(env.Payload);               // 手改载荷要重算（internal 可调）
+
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.ExcerptsRestored);                       // 2 条业务键有效，1 条对上
+        var restored = Assert.Single(await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None));
+        var excerpts = await dst.Items.GetItemExcerptsAsync(restored.Id, CancellationToken.None);
+        Assert.Single(excerpts);
+        Assert.Equal("对得上的摘抄", excerpts[0].Content);           // 空正文那行没被挂上
     }
 }

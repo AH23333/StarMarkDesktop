@@ -110,6 +110,30 @@ public sealed class BackupRepository : IBackupRepository
         return Task.FromResult<IReadOnlyList<ItemTagLink>>(list);
     }
 
+    public Task<IReadOnlyList<ExcerptRecord>> ExportExcerptsAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // 孤儿行（条目已删）JOIN 不上就没行：主人不跟着走就别带——与 README 快照认领同一口径（片388·P-336）。
+        // 序＝rowid（挂抄先后）：恢复侧按载荷序重建行 id，挂抄顺序跨机存续。
+        cmd.CommandText = @"
+            SELECT i.source, IFNULL(i.source_id, ''), e.content, e.created_at
+            FROM item_excerpts e
+            JOIN items i ON i.id = e.item_id;";
+        var list = new List<ExcerptRecord>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            ct.ThrowIfCancellationRequested();
+            list.Add(new ExcerptRecord(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.IsDBNull(2) ? string.Empty : reader.GetString(2),
+                reader.GetInt64(3)));
+        }
+        return Task.FromResult<IReadOnlyList<ExcerptRecord>>(list);
+    }
+
     // ==================== 导入 ====================
 
     public async Task ImportItemsAsync(IReadOnlyList<Item> items, CancellationToken ct)
@@ -252,6 +276,74 @@ public sealed class BackupRepository : IBackupRepository
         }
         tx.Commit();
         return Task.FromResult(resolved);
+    }
+
+    // P-9(B)（片388·P-336）：@sid 与 ImportUserStateAsync/ImportItemTagLinksAsync 同一把尺子——先跑
+    // UriNormalizer.Normalize 再匹配，跨归一规则版本的老备份不再静默 0 行。
+    // P-9（计数诚实性）：回传「对上了」的条数——含 NOT EXISTS 幂等挡下的（同一份备份 Merge 重跑
+    // 是文档口径的常规操作）；只有条目没对上的才不计入，0 命中不冒充「已恢复」。
+    public Task<long> ImportExcerptsAsync(IReadOnlyList<ExcerptRecord> excerpts, CancellationToken ct)
+    {
+        if (excerpts.Count == 0) return Task.FromResult(0L);
+        using var conn = _factory.Open();
+        using var tx = conn.BeginImmediate();
+        using var cmd = conn.CreateCommand();
+        // 同条目同正文幂等挡下：重复拦截是摘抄面的判据，这一层只管挂——重跑同一份备份不翻倍。
+        cmd.CommandText = @"
+            INSERT INTO item_excerpts(item_id, content, created_at)
+            SELECT i.id, @content, @created
+              FROM items i
+             WHERE i.source = @src AND IFNULL(i.source_id, '') = @sid
+               AND NOT EXISTS (SELECT 1 FROM item_excerpts x WHERE x.item_id = i.id AND x.content = @content);";
+        using var probe = conn.CreateCommand();
+        // 0 插入有两种来历：同条目同正文已在（幂等重跑）或条目没对上（P-9 要数的）。一次 EXISTS 分开：
+        // probe 与 INSERT 用同一颗归一后的键——两把尺子不一致会把「其实对上了」误判成失配。
+        probe.CommandText = @"
+            SELECT EXISTS(SELECT 1 FROM items i
+                           JOIN item_excerpts x ON x.item_id = i.id
+                          WHERE i.source = @src AND IFNULL(i.source_id, '') = @sid AND x.content = @content);";
+        var pSrc = cmd.Parameters.Add("@src", SqliteType.Text);
+        var pSid = cmd.Parameters.Add("@sid", SqliteType.Text);
+        var pContent = cmd.Parameters.Add("@content", SqliteType.Text);
+        var pCreated = cmd.Parameters.Add("@created", SqliteType.Integer);
+        var qSrc = probe.Parameters.Add("@src", SqliteType.Text);
+        var qSid = probe.Parameters.Add("@sid", SqliteType.Text);
+        var qContent = probe.Parameters.Add("@content", SqliteType.Text);
+        long resolved = 0;
+
+        foreach (var e in excerpts)
+        {
+            // 事务内逐行查取消（片212·P-36）：抛出去由 using tx 回滚这一段，已过的行不留半截事务。
+            ct.ThrowIfCancellationRequested();
+            if (string.IsNullOrWhiteSpace(e.Content)) continue;
+            var sid = UriNormalizer.Normalize(e.SourceId);
+            pSrc.Value = e.Source;
+            pSid.Value = sid;
+            pContent.Value = e.Content;
+            pCreated.Value = e.CreatedAt;
+            if (cmd.ExecuteNonQuery() > 0)
+            {
+                resolved++;
+                continue;
+            }
+            qSrc.Value = e.Source;
+            qSid.Value = sid;
+            qContent.Value = e.Content;
+            if (Convert.ToInt64(probe.ExecuteScalar()) == 1L) resolved++;
+        }
+        tx.Commit();
+        return Task.FromResult(resolved);
+    }
+
+    public Task ClearItemExcerptsAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // item_excerpts 无外键：ClearItemsAsync 不级联清它——Replace 的「精确还原」要显式走这一步，
+        // 否则旧摘抄以孤儿行留在库里，导入后新旧两代并存。
+        cmd.CommandText = "DELETE FROM item_excerpts;";
+        cmd.ExecuteNonQuery();
+        return Task.CompletedTask;
     }
 
     public Task ReindexAllSearchTextAsync(CancellationToken ct)

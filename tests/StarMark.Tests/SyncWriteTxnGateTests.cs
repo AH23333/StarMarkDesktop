@@ -179,7 +179,10 @@ public sealed class SyncWriteTxnGateTests : IDisposable
         // UPDATE 不删行，但翻型这步要么整体可见要么整体不见，与同卡那颗硬清（23 号位）同一把锁语义。
         // 片380 起＝29：标签页「清理单条目标签」的批量摘关联（PruneSingleItemTagsAsync，
         // ItemRepository.Tags.cs）也是写事务——选靶/摘关联/重建索引/清来源位要么整体可见要么整体不见。
-        Assert.Equal(29, immediate);                   // 29 处写事务全部走 IMMEDIATE
+        // 片388·P-336 起＝30：摘抄进备份包的批量挂回（BackupRepository.ImportExcerptsAsync）也是
+        // 写事务——一份备份几十段摘抄逐行 INSERT，一轮一连接一事务要么整体可见要么整体不见，
+        // 与同文件里标签关联的批量挂回（ImportItemTagLinksAsync）同一把 IMMEDIATE 锁语义。
+        Assert.Equal(30, immediate);                   // 30 处写事务全部走 IMMEDIATE
         Assert.Equal(1, literal);                      // 裸 BEGIN 只有一个出处
         Assert.Equal(0, providerTxn);                  // provider 事务类型不再出现
         Assert.Equal(0, enlisted);                     // 连接级事务：命令自动入伍，逐条挂 Transaction 的旧簿记全删

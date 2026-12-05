@@ -70,6 +70,15 @@ public sealed class BackupPayload
     public List<ItemTagLink> ItemTags { get; set; } = new();
 
     /// <summary>
+    /// 条目挂着的摘抄（片388·P-336 ㉗ 余刀「摘抄进备份包」）。<b>刻意可空而非空表初始值</b>：
+    /// 没挂摘抄时是 <c>null</c>，序列化被 <c>WhenWritingNull</c> 整节略去——老备份档里没有这一节
+    /// 读进来也是 <c>null</c>，校验和重算的载荷形状与落盘那一刻逐字节同形（<c>UserStateRecord.Lifecycle</c>
+    /// 同一条兼容路：字段缺席≠空表，空表会改写规范序列化形状、把老档全打成「校验和不符」）。
+    /// </summary>
+    [JsonPropertyName("excerpts")]
+    public List<ExcerptRecord>? Excerpts { get; set; }
+
+    /// <summary>
     /// <c>widgets.json</c> 原文。里面存着用户手写的待办与随记，
     /// 即使将来格式变更读不懂，原文留着也不会丢。
     /// </summary>
@@ -143,6 +152,9 @@ public sealed class RestoreResult
 
     /// <summary>写不进的份数（磁盘、权限）。与"没动"必须分开报。</summary>
     public int ReadmesFailed { get; init; }
+
+    /// <summary>从包里挂回条目的摘抄条数（片388·P-336 ㉗ 余刀）。按实命中数汇报（P-9 口径）：幂等重跑挡下的也算「对上了」，0 命中不冒充「已恢复」。</summary>
+    public int ExcerptsRestored { get; init; }
 }
 
 /// <summary>

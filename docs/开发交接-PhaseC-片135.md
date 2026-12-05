@@ -2212,6 +2212,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 档：SummaryPrompt.cs＋SummaryRunner.cs＋AiSummaryService.cs＋AiSummaryTests.cs（3 新例）＋AiSummaryUiGateTests.cs（3 新例・节 H＋类头注记）＋docs/待决策事项.md（P-337 块补第三刀＋谱丑㉜ 改口）＋报告 §七百七十五＋本节。
 - 下一刀候选：P-337 余刀＝总结缓存（失效联动 P-335 快照）/问答历史跨会话（有需求再拍）；P-336 余刀＝「自动挂」/摘抄进 FTS/画板联动/摘抄进备份包。
 
+## 二百七十一、片388：P-336 ㉗「摘抄关联」第二刀（摘抄进备份包）：item_excerpts 的摘抄行随备份包走——换机不丢。判据＝Excerpts 节可空、⛔ 空表（没挂摘抄写 null——WhenWritingNull 整节不出现，载荷形状与老版本〔没有这一节〕逐字节一致，老档校验和照验照过；不 bump CurrentVersion——Lifecycle 同条兼容路：读侧前向拒绝上限，加节不动上限）＋关联走 (source, source_id) 业务键（行 id 跨机不保真〔AUTOINCREMENT 各库各号〕，恢复侧按载荷序重建行 id——挂抄顺序跨机存续；导入前 UriNormalizer.Normalize〔P-9(B) 同尺——跨归一规则版本的老备份不再静默 0 行〕）＋幂等＝同条目同正文 NOT EXISTS 挡下（同一份备份 Merge 重跑是文档口径的常规操作，重跑不翻倍；幂等挡下的也算「对上了」——P-9 含幂等命中）＋孤儿行不进载荷（JOIN items——主人不跟着走就别带，README 快照认领同口径；Replace 显式清表〔item_excerpts 无外键，ClearItemsAsync 不级联清它——不清的话旧摘抄以孤儿行留库、导入后新旧两代并存〕）＋restore 消息不提摘抄（与 tags 同类——静默恢复＋P-9 log Warn，⛔ 新 i18n 键，RssPlural 冻结候选数 94 不动）
+- 接线：BackupContracts.cs（NEW ExcerptRecord〔Source/SourceId/Content/CreatedAt·业务键形〕＋IBackupRepository 三腿：ExportExcerptsAsync/ImportExcerptsAsync 返命中数〔含幂等挡下〕/ClearItemExcerptsAsync）＋BackupEnvelope.cs（BackupPayload.Excerpts 可空节〔JsonPropertyName "excerpts"〕＋RestoreResult.ExcerptsRestored）＋BackupRepository.cs（导出 JOIN items・序＝rowid；导入 INSERT…SELECT＋NOT EXISTS 同条目同正文＋probe 分「幂等挡下」vs「没对上」＋UriNormalizer 先行〔P-9(B)〕；清表 DELETE FROM item_excerpts）＋BackupService.cs（ExportAsync 填节〔>0 才装箱・否则 null〕＋RestoreAsync：可空节有才挂＋P-9 Warn 三连＋Replace 分支 ClearItemExcerptsAsync＋结果 ExcerptsRestored；ValidatePayload 的 Excerpts?.RemoveAll 剔 null/缺业务键/空正文行——⛔ 把 Excerpts 加进 null 拒绝检查〔老备份没有这一节是常态〕）。
+- 测试须知：**接口加腿要补假件**（IBackupRepository 加三腿——BackupServiceTests 的 CancelStubRepo 同步补齐，漏了编译期就红）；**写事务清单闸**（SyncWriteTxnGateTests 钉全 src 的 BeginImmediate 计数——新加写事务〔ImportExcerptsAsync〕要按惯例补注记行并改口计数 29→30）；**--no-build 前先重建**（改完测源不重建就 --no-build 跑＝旧 dll 报旧红——本刀踩过）；**表级对账才钉得住孤儿**（活条目查询看不出已删条目的残留行——数表 SELECT COUNT(*) 才钉得住 Replace 清表那颗）。
+- 验证：build 0 警告 0 错误；定向 84/84 绿（wi37c-388-dir.trx）；全量首轮 1 红（写事务清单 29→30——正当第 30 处补注记改口）；全量 8176/8176 绿＝新基线 8171＋5（wi37c-388.trx・4m43s）。
+- 档：BackupContracts.cs＋BackupEnvelope.cs＋BackupRepository.cs＋BackupService.cs＋BackupServiceTests.cs（5 新例＋CancelStubRepo 三腿）＋SyncWriteTxnGateTests.cs＋docs/待决策事项.md（P-336 块补第二刀＋谱丑㉗ 改口）＋报告 §七百七十六＋本节。
+- 下一刀候选：P-336 余刀＝「自动挂」（剪贴板监听联动）/摘抄进 FTS/画板联动・release_notes 进备份包（有需求再拍）；P-337 余刀＝总结缓存（失效联动 P-335 快照）/问答历史跨会话。
+
 
 
 
