@@ -90,6 +90,7 @@ public sealed class BackupService
         var tags = await _repo.ExportTagsAsync(ct);
         var itemTags = await _repo.ExportItemTagLinksAsync(ct);
         var excerpts = await _repo.ExportExcerptsAsync(ct);
+        var releaseNotes = await _repo.ExportReleaseNotesAsync(ct);
         var env = new BackupEnvelope
         {
             ExportedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
@@ -102,6 +103,8 @@ public sealed class BackupService
                 // 摘抄（片388·P-336 ㉗ 余刀）：没挂摘抄写 null（⛔ 空表）——WhenWritingNull 时整节不出现，
                 // 载荷形状与老版本逐字节同形，老档校验和照验照过。
                 Excerpts = excerpts.Count > 0 ? new List<ExcerptRecord>(excerpts) : null,
+                // 版本笔记（片389·P-329 ㉙ 余刀）：同一条可空节路——没钉笔记写 null（⛔ 空表）。
+                ReleaseNotes = releaseNotes.Count > 0 ? new List<ReleaseNoteRecord>(releaseNotes) : null,
                 WidgetsJson = ReadWidgetsJson(),
             },
         };
@@ -437,6 +440,8 @@ public sealed class BackupService
                 // item_excerpts 无外键（ClearItemsAsync 不级联）：Replace 的「精确还原」要显式清摘抄，
                 // 否则旧摘抄以孤儿行留库、导入后新旧两代并存（片388·P-336 ㉗ 余刀）。
                 await _repo.ClearItemExcerptsAsync(ct);
+                // release_notes 同族（无外键・不级联）：Replace 显式清版本笔记（片389·P-329 ㉙ 余刀）。
+                await _repo.ClearReleaseNotesAsync(ct);
             }
 
             await _repo.ImportItemsAsync(p.Items, ct);
@@ -459,12 +464,22 @@ public sealed class BackupService
                 excerptsProvided = excerpts.Count;
                 excerptsHit = await _repo.ImportExcerptsAsync(excerpts, ct);
             }
+            // 版本笔记（片389·P-329 ㉙ 余刀）：可空节同摘抄——老备份没有这一节是常态，有节才挂。
+            long releaseNotesHit = 0;
+            var releaseNotesProvided = 0;
+            if (p.ReleaseNotes is { } releaseNotes)
+            {
+                releaseNotesProvided = releaseNotes.Count;
+                releaseNotesHit = await _repo.ImportReleaseNotesAsync(releaseNotes, ct);
+            }
             if (userStatesHit < p.UserState.Count)
                 StarLog.Warn($"还原告警（P-9）：{p.UserState.Count - userStatesHit} 条用户状态（隐藏/置顶/笔记）没对上任何条目——备份可能来自另一套归一规则版本");
             if (linksHit < p.ItemTags.Count)
                 StarLog.Warn($"还原告警（P-9）：{p.ItemTags.Count - linksHit} 条条目-标签关联没对上任何条目/标签——备份可能来自另一套归一规则版本");
             if (excerptsHit < excerptsProvided)
                 StarLog.Warn($"还原告警（P-9）：{excerptsProvided - excerptsHit} 条摘抄没对上任何条目——备份可能来自另一套归一规则版本");
+            if (releaseNotesHit < releaseNotesProvided)
+                StarLog.Warn($"还原告警（P-9）：{releaseNotesProvided - releaseNotesHit} 条版本笔记没对上任何条目——备份可能来自另一套归一规则版本");
 
             // 所有导入落库后做一次「全表」search_text 重算 + FTS rebuild（复用迁移里的同一口径）。
             // 覆盖两类缺失：① 导出条目不带 Tags，按标签词的全文检索需要把标签名烘进 search_text；
@@ -601,6 +616,7 @@ public sealed class BackupService
                 ReadmesSkipped = readmes.Skipped,
                 ReadmesFailed = readmes.Failed,
                 ExcerptsRestored = (int)Math.Min(excerptsHit, int.MaxValue),
+                ReleaseNotesRestored = (int)Math.Min(releaseNotesHit, int.MaxValue),
             };
         }
         catch (OperationCanceledException)
@@ -937,6 +953,12 @@ public sealed class BackupService
         // null 元素/缺业务键/空正文的行剔除（空正文挂回去了也只是一行看不见的行）。
         p.Excerpts?.RemoveAll(e => e is null || string.IsNullOrWhiteSpace(e.Source)
             || string.IsNullOrWhiteSpace(e.SourceId) || string.IsNullOrWhiteSpace(e.Content));
+        // 版本笔记（片389）：可空节同摘抄——老备份没有这一节是常态（null），有节才清形：
+        // null 元素/缺业务键/空 tag/空正文的行剔除（空笔记钉回去了也是一行看不见的行——
+        // 「什么算一条值得钉的笔记」由 UI 面守住，这里守住不为空壳建行）。
+        p.ReleaseNotes?.RemoveAll(n => n is null || string.IsNullOrWhiteSpace(n.Source)
+            || string.IsNullOrWhiteSpace(n.SourceId) || string.IsNullOrWhiteSpace(n.Tag)
+            || string.IsNullOrWhiteSpace(n.Note));
 
         foreach (var it in p.Items)
         {

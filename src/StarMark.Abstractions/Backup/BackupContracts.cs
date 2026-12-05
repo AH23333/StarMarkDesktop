@@ -32,6 +32,15 @@ public sealed record ItemTagLink(string Source, string SourceId, string TagName)
 /// </summary>
 public sealed record ExcerptRecord(string Source, string SourceId, string Content, long CreatedAt);
 
+/// <summary>
+/// 一条版本锚定笔记（片389·P-329 ㉙ 余刀「版本笔记进备份包」）：release_notes 的一行以
+/// <c>(Source, SourceId, Tag)</c> 表达——行挂哪颗条目由业务键说（跨机行 id 不保真，
+/// <c>BackupRepository</c> 类注的约定），锚是 tag 字符串（与表同口径：tag 与基线同源但两表互不引用）。
+/// <para><c>UpdatedAt</c> 保留最近一次钉/改的时刻：Merge 的冲突裁决靠它——<b>较新者胜</b>
+/// （旧备份不盖本地后来的手写）。</para>
+/// </summary>
+public sealed record ReleaseNoteRecord(string Source, string SourceId, string Tag, string Note, long UpdatedAt);
+
 /// <summary>恢复策略。</summary>
 public enum RestoreMode
 {
@@ -85,6 +94,22 @@ public interface IBackupRepository
 
     /// <summary>清空全部摘抄（Replace 模式）。item_excerpts 无外键——<see cref="ClearItemsAsync"/> 不级联清它，不显式清就给精确还原留孤儿行。</summary>
     Task ClearItemExcerptsAsync(CancellationToken ct);
+
+    /// <summary>
+    /// 导出条目钉着的版本锚定笔记（片389·P-329 ㉙ 余刀）。只带活条目的行：
+    /// 孤儿行（条目已删）JOIN 不上就没行——「主人不跟着走就别带」与摘抄/README 快照认领同一口径。
+    /// </summary>
+    Task<IReadOnlyList<ReleaseNoteRecord>> ExportReleaseNotesAsync(CancellationToken ct);
+
+    /// <summary>
+    /// 把版本笔记挂回条目（按 (source, source_id, tag) 匹配）。冲突裁决＝<b>较新者胜</b>：
+    /// 备份的 <c>UpdatedAt</c> 比本地新才覆盖（重跑同一份备份幂等不抖动；旧备份不盖本地后来的手写）。
+    /// 回传「对上了」的条数——含被本地较新笔记挡下的；小于提供数＝有笔记没对上任何条目（P-9）。
+    /// </summary>
+    Task<long> ImportReleaseNotesAsync(IReadOnlyList<ReleaseNoteRecord> notes, CancellationToken ct);
+
+    /// <summary>清空全部版本笔记（Replace 模式）。release_notes 无外键——<see cref="ClearItemsAsync"/> 不级联清它，不显式清就给精确还原留孤儿行。</summary>
+    Task ClearReleaseNotesAsync(CancellationToken ct);
 
     /// <summary>
     /// 还原收尾：全表重算 <c>search_text</c> 并对 FTS5 rebuild。既把标签名补进带标签行的全文索引

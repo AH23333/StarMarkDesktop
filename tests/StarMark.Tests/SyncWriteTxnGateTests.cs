@@ -182,7 +182,10 @@ public sealed class SyncWriteTxnGateTests : IDisposable
         // 片388·P-336 起＝30：摘抄进备份包的批量挂回（BackupRepository.ImportExcerptsAsync）也是
         // 写事务——一份备份几十段摘抄逐行 INSERT，一轮一连接一事务要么整体可见要么整体不见，
         // 与同文件里标签关联的批量挂回（ImportItemTagLinksAsync）同一把 IMMEDIATE 锁语义。
-        Assert.Equal(30, immediate);                   // 30 处写事务全部走 IMMEDIATE
+        // 片389·P-329 起＝31：版本笔记进备份包的批量挂回（BackupRepository.ImportReleaseNotesAsync）
+        // 也是写事务——upsert 逐行裁决（较新者胜）也要么整体可见要么整体不见，
+        // 与摘抄/标签关联的批量挂回同一把 IMMEDIATE 锁语义。
+        Assert.Equal(31, immediate);                   // 31 处写事务全部走 IMMEDIATE
         Assert.Equal(1, literal);                      // 裸 BEGIN 只有一个出处
         Assert.Equal(0, providerTxn);                  // provider 事务类型不再出现
         Assert.Equal(0, enlisted);                     // 连接级事务：命令自动入伍，逐条挂 Transaction 的旧簿记全删

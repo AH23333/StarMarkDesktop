@@ -79,6 +79,14 @@ public sealed class BackupPayload
     public List<ExcerptRecord>? Excerpts { get; set; }
 
     /// <summary>
+    /// 条目钉着的版本锚定笔记（片389·P-329 ㉙ 余刀「版本笔记进备份包」）。可空节同摘抄：
+    /// 没钉笔记时是 <c>null</c>，<c>WhenWritingNull</c> 整节略去——老备份档里没有这一节读进来
+    /// 也是 <c>null</c>，校验和重算的载荷形状与落盘那一刻逐字节同形（同一条兼容路，⛔ 空表形状）。
+    /// </summary>
+    [JsonPropertyName("releaseNotes")]
+    public List<ReleaseNoteRecord>? ReleaseNotes { get; set; }
+
+    /// <summary>
     /// <c>widgets.json</c> 原文。里面存着用户手写的待办与随记，
     /// 即使将来格式变更读不懂，原文留着也不会丢。
     /// </summary>
@@ -155,6 +163,9 @@ public sealed class RestoreResult
 
     /// <summary>从包里挂回条目的摘抄条数（片388·P-336 ㉗ 余刀）。按实命中数汇报（P-9 口径）：幂等重跑挡下的也算「对上了」，0 命中不冒充「已恢复」。</summary>
     public int ExcerptsRestored { get; init; }
+
+    /// <summary>从包里挂回条目的版本锚定笔记条数（片389·P-329 ㉙ 余刀）。按实命中数汇报（P-9 口径）：被本地较新笔记挡下的也算「对上了」，0 命中不冒充「已恢复」。</summary>
+    public int ReleaseNotesRestored { get; init; }
 }
 
 /// <summary>

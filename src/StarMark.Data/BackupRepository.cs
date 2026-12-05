@@ -134,6 +134,32 @@ public sealed class BackupRepository : IBackupRepository
         return Task.FromResult<IReadOnlyList<ExcerptRecord>>(list);
     }
 
+    public Task<IReadOnlyList<ReleaseNoteRecord>> ExportReleaseNotesAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // 孤儿行（条目已删）JOIN 不上就没行：主人不跟着走就别带——与摘抄/README 快照认领同一口径（片389）。
+        // 序＝updated_at 降序＋tag 兜底：与清单读腿（GetReleaseNotesAsync）同一排序——确定性保校验和与重跑可比。
+        cmd.CommandText = @"
+            SELECT i.source, IFNULL(i.source_id, ''), r.tag, r.note, r.updated_at
+            FROM release_notes r
+            JOIN items i ON i.id = r.item_id
+            ORDER BY r.updated_at DESC, r.tag ASC;";
+        var list = new List<ReleaseNoteRecord>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            ct.ThrowIfCancellationRequested();
+            list.Add(new ReleaseNoteRecord(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.IsDBNull(3) ? string.Empty : reader.GetString(3),
+                reader.GetInt64(4)));
+        }
+        return Task.FromResult<IReadOnlyList<ReleaseNoteRecord>>(list);
+    }
+
     // ==================== 导入 ====================
 
     public async Task ImportItemsAsync(IReadOnlyList<Item> items, CancellationToken ct)
@@ -342,6 +368,81 @@ public sealed class BackupRepository : IBackupRepository
         // item_excerpts 无外键：ClearItemsAsync 不级联清它——Replace 的「精确还原」要显式走这一步，
         // 否则旧摘抄以孤儿行留在库里，导入后新旧两代并存。
         cmd.CommandText = "DELETE FROM item_excerpts;";
+        cmd.ExecuteNonQuery();
+        return Task.CompletedTask;
+    }
+
+    // P-9(B)（片389·P-329）：@sid 与 ImportUserStateAsync/ImportExcerptsAsync 同一把尺子——
+    // 先跑 UriNormalizer.Normalize 再匹配，跨归一规则版本的老备份不再静默 0 行。
+    // P-9（计数诚实性）：回传「对上了」的条数——含被本地较新笔记挡下的（较新者胜是 Merge 的
+    // 文档口径）；只有条目没对上的才不计入，0 命中不冒充「已恢复」。
+    public Task<long> ImportReleaseNotesAsync(IReadOnlyList<ReleaseNoteRecord> notes, CancellationToken ct)
+    {
+        if (notes.Count == 0) return Task.FromResult(0L);
+        using var conn = _factory.Open();
+        using var tx = conn.BeginImmediate();
+        using var cmd = conn.CreateCommand();
+        // upsert（UNIQUE(item_id, tag) 同表）：DO UPDATE 的 WHERE ＝ 较新者胜——备份比本地新才覆盖
+        // （重跑同一份备份幂等不抖动；旧备份不盖本地后来的手写）。INSERT…SELECT 带 WHERE 子句＝
+        // SQLite 对 UPSERT+SELECT 解析歧义的要求（SELECT 有真实 WHERE 即满足）。
+        cmd.CommandText = @"
+            INSERT INTO release_notes (item_id, tag, note, updated_at)
+            SELECT i.id, @tag, @note, @updated
+              FROM items i
+             WHERE i.source = @src AND IFNULL(i.source_id, '') = @sid
+            ON CONFLICT(item_id, tag) DO UPDATE SET
+                note = excluded.note,
+                updated_at = excluded.updated_at
+             WHERE excluded.updated_at > release_notes.updated_at;";
+        using var probe = conn.CreateCommand();
+        // 0 行有两种来历：同键已在且本地较新（挡下＝对上了）或条目没对上（P-9 要数的）。
+        // 一次 EXISTS 分开：probe 与 INSERT 用同一颗归一后的键——两把尺子不一致会把「其实对上了」误判成失配。
+        probe.CommandText = @"
+            SELECT EXISTS(SELECT 1 FROM items i
+                           JOIN release_notes r ON r.item_id = i.id
+                          WHERE i.source = @src AND IFNULL(i.source_id, '') = @sid AND r.tag = @tag);";
+        var pSrc = cmd.Parameters.Add("@src", SqliteType.Text);
+        var pSid = cmd.Parameters.Add("@sid", SqliteType.Text);
+        var pTag = cmd.Parameters.Add("@tag", SqliteType.Text);
+        var pNote = cmd.Parameters.Add("@note", SqliteType.Text);
+        var pUpdated = cmd.Parameters.Add("@updated", SqliteType.Integer);
+        var qSrc = probe.Parameters.Add("@src", SqliteType.Text);
+        var qSid = probe.Parameters.Add("@sid", SqliteType.Text);
+        var qTag = probe.Parameters.Add("@tag", SqliteType.Text);
+        long resolved = 0;
+
+        foreach (var n in notes)
+        {
+            // 事务内逐行查取消（片212·P-36）：抛出去由 using tx 回滚这一段，已过的行不留半截事务。
+            ct.ThrowIfCancellationRequested();
+            if (string.IsNullOrWhiteSpace(n.Tag) || string.IsNullOrWhiteSpace(n.Note)) continue;
+            var sid = UriNormalizer.Normalize(n.SourceId);
+            pSrc.Value = n.Source;
+            pSid.Value = sid;
+            pTag.Value = n.Tag;
+            pNote.Value = n.Note;
+            pUpdated.Value = n.UpdatedAt;
+            if (cmd.ExecuteNonQuery() > 0)
+            {
+                resolved++;
+                continue;
+            }
+            qSrc.Value = n.Source;
+            qSid.Value = sid;
+            qTag.Value = n.Tag;
+            if (Convert.ToInt64(probe.ExecuteScalar()) == 1L) resolved++;
+        }
+        tx.Commit();
+        return Task.FromResult(resolved);
+    }
+
+    public Task ClearReleaseNotesAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // release_notes 无外键：ClearItemsAsync 不级联清它——Replace 的「精确还原」要显式走这一步（片389），
+        // 否则旧笔记以孤儿行留在库里，导入后新旧两代并存。
+        cmd.CommandText = "DELETE FROM release_notes;";
         cmd.ExecuteNonQuery();
         return Task.CompletedTask;
     }

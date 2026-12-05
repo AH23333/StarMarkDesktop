@@ -874,6 +874,14 @@ public sealed class BackupServiceTests : IDisposable
 
         public Task ClearItemExcerptsAsync(CancellationToken ct) => Task.CompletedTask;
 
+        public Task<IReadOnlyList<ReleaseNoteRecord>> ExportReleaseNotesAsync(CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<ReleaseNoteRecord>>(Array.Empty<ReleaseNoteRecord>());
+
+        public Task<long> ImportReleaseNotesAsync(IReadOnlyList<ReleaseNoteRecord> notes, CancellationToken ct)
+            => Task.FromResult(0L);
+
+        public Task ClearReleaseNotesAsync(CancellationToken ct) => Task.CompletedTask;
+
         public Task ReindexAllSearchTextAsync(CancellationToken ct) => Task.CompletedTask;
         public Task ClearItemsAsync(CancellationToken ct) => Task.CompletedTask;
         public Task ClearItemTagLinksAsync(CancellationToken ct) => Task.CompletedTask;
@@ -1097,5 +1105,207 @@ public sealed class BackupServiceTests : IDisposable
         var excerpts = await dst.Items.GetItemExcerptsAsync(restored.Id, CancellationToken.None);
         Assert.Single(excerpts);
         Assert.Equal("对得上的摘抄", excerpts[0].Content);           // 空正文那行没被挂上
+    }
+
+    // ── 版本笔记进备份包（片389·P-329 ㉙ 余刀）────────────────────────────
+    // 判据：ReleaseNotes 节可空（同摘抄——老档形状不动）；关联走 (source, source_id, tag)
+    // 业务键；冲突裁决＝较新者胜（旧备份不盖本地新笔记・重跑同份备份幂等不抖动）；
+    // Replace 显式清表（release_notes 无外键，ClearItemsAsync 不级联清它）。
+
+    [Fact]
+    public async Task ExportAndRestore_RoundTripsReleaseNotesAndSkipsOrphanRows()
+    {
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "rn1", "版本笔记宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.UpsertReleaseNoteAsync(new ReleaseNote { ItemId = item.Id, Tag = "v1.0", Note = "首版笔记", UpdatedAt = now }, CancellationToken.None);
+        await src.Items.UpsertReleaseNoteAsync(new ReleaseNote { ItemId = item.Id, Tag = "v2.0", Note = "架构值得学", UpdatedAt = now + 10 }, CancellationToken.None);
+        // 孤儿行（主人 id 不存在）：JOIN items 不上——主人不跟着走就别带
+        using (var conn = src.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "INSERT INTO release_notes (item_id, tag, note, updated_at) VALUES (999999, 'vX', '孤儿笔记', 1)";
+            cmd.ExecuteNonQuery();
+        }
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        Assert.NotNull(env.Payload.ReleaseNotes);                       // 有笔记＝节在
+        Assert.Equal(2, env.Payload.ReleaseNotes!.Count);               // 孤儿行没进载荷
+
+        var dst = Seed(_db2);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(2, rr.ReleaseNotesRestored);
+        var restored = Assert.Single(await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None));
+        var notes = await dst.Items.GetReleaseNotesAsync(restored.Id, CancellationToken.None);
+        Assert.Equal(2, notes.Count);
+        Assert.Equal("v2.0", notes[0].Tag);                             // updated_at 降序（最近动的在最前）
+        Assert.Equal("架构值得学", notes[0].Note);
+        Assert.Equal(now + 10, notes[0].UpdatedAt);                     // 钉/改时刻跨机存续
+        Assert.Equal("v1.0", notes[1].Tag);
+        Assert.Equal("首版笔记", notes[1].Note);
+    }
+
+    [Fact]
+    public async Task Restore_Merge_NewerSideWinsOnReleaseNoteConflicts()
+    {
+        // Merge 冲突裁决＝较新者胜：本地比备份新的笔记留下（旧备份不盖本地后来的手写——
+        // 盖掉＝一次「找回旧笔记」顺手弄丢今天刚写的那条）；备份比本地新的才覆盖。
+        // 两个方向各一颗条目钉死，第三颗条目＝备份带本地没有的笔记（纯增量腿）。
+        var src = Seed(_db1);
+        var keepLocal = await UpsertAsync(src.Items, "test", "keep", "本地较新宿主");
+        var takeBackup = await UpsertAsync(src.Items, "test", "take", "备份较新宿主");
+        var freshRow = await UpsertAsync(src.Items, "test", "fresh", "本地没有宿主");
+        // 源库（备份）：keep＝1000（旧）・take＝2000（新）・fresh＝1500（本地没有）
+        await src.Items.UpsertReleaseNoteAsync(new ReleaseNote { ItemId = keepLocal.Id, Tag = "v1", Note = "备份旧文", UpdatedAt = 1000 }, CancellationToken.None);
+        await src.Items.UpsertReleaseNoteAsync(new ReleaseNote { ItemId = takeBackup.Id, Tag = "v1", Note = "备份新文", UpdatedAt = 2000 }, CancellationToken.None);
+        await src.Items.UpsertReleaseNoteAsync(new ReleaseNote { ItemId = freshRow.Id, Tag = "v1", Note = "增量笔记", UpdatedAt = 1500 }, CancellationToken.None);
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var dKeep = await UpsertAsync(dst.Items, "test", "keep", "本地较新宿主");
+        var dTake = await UpsertAsync(dst.Items, "test", "take", "备份较新宿主");
+        // 本地既有笔记：keep＝3000（比备份新・要留下）・take＝1000（比备份旧・要被覆盖）
+        await dst.Items.UpsertReleaseNoteAsync(new ReleaseNote { ItemId = dKeep.Id, Tag = "v1", Note = "本地今天刚写", UpdatedAt = 3000 }, CancellationToken.None);
+        await dst.Items.UpsertReleaseNoteAsync(new ReleaseNote { ItemId = dTake.Id, Tag = "v1", Note = "本地旧文", UpdatedAt = 1000 }, CancellationToken.None);
+
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(3, rr.ReleaseNotesRestored);                       // 三条全对上（含被本地较新挡下的）
+        var kept = await dst.Items.GetReleaseNotesAsync(dKeep.Id, CancellationToken.None);
+        Assert.Single(kept);
+        Assert.Equal("本地今天刚写", kept[0].Note);                     // 本地较新留下——旧备份没盖掉
+        Assert.Equal(3000, kept[0].UpdatedAt);
+        var taken = await dst.Items.GetReleaseNotesAsync(dTake.Id, CancellationToken.None);
+        Assert.Single(taken);
+        Assert.Equal("备份新文", taken[0].Note);                        // 备份较新覆盖本地旧文
+        Assert.Equal(2000, taken[0].UpdatedAt);
+        var all = await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None);
+        Assert.Equal(3, all.Count);
+        var fresh = Assert.Single(all, i => i.SourceId == "fresh");
+        var added = await dst.Items.GetReleaseNotesAsync(fresh.Id, CancellationToken.None);
+        Assert.Single(added);
+        Assert.Equal("增量笔记", added[0].Note);                        // 本地没有的笔记纯增量进账
+    }
+
+    [Fact]
+    public async Task Restore_Merge_SameBackupTwice_IsStableForReleaseNotes()
+    {
+        // 同一份备份 Merge 重跑：upsert 幂等不抖动（条数不变・内容不变），命中两遍都报
+        // （被本地同刻笔记挡下的也算「对上了」——P-9 含挡下命中）。
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "rn2", "重跑宿主");
+        await src.Items.UpsertReleaseNoteAsync(new ReleaseNote { ItemId = item.Id, Tag = "v3.0", Note = "重跑不翻倍", UpdatedAt = 1_800_000_000L }, CancellationToken.None);
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr1 = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+        var rr2 = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr1.Success);
+        Assert.True(rr2.Success);
+        Assert.Equal(1, rr1.ReleaseNotesRestored);
+        Assert.Equal(1, rr2.ReleaseNotesRestored);                     // 重跑仍报命中（挡下＝对上了）
+
+        var restored = Assert.Single(await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None));
+        var notes = await dst.Items.GetReleaseNotesAsync(restored.Id, CancellationToken.None);
+        Assert.Single(notes);                                          // UNIQUE(item_id, tag)＋upsert：不翻倍
+        Assert.Equal("重跑不翻倍", notes[0].Note);
+    }
+
+    [Fact]
+    public async Task Restore_Replace_ClearsExistingReleaseNotesBeforeImport()
+    {
+        // Replace＝精确还原：本机旧笔记必须清掉。release_notes 无外键——ClearItemsAsync 不级联清它，
+        // 不显式走 ClearReleaseNotesAsync 的话旧笔记以孤儿行留库、导入后新旧两代并存。
+        // 活条目查询看不出孤儿行，数表才钉得住这颗。
+        var src = Seed(_db1);
+        var s = await UpsertAsync(src.Items, "test", "s2", "备份条目");
+        await src.Items.UpsertReleaseNoteAsync(new ReleaseNote { ItemId = s.Id, Tag = "v5.0", Note = "备份笔记", UpdatedAt = 1_800_000_000L }, CancellationToken.None);
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var d = await UpsertAsync(dst.Items, "test", "d2", "本机条目");
+        await dst.Items.UpsertReleaseNoteAsync(new ReleaseNote { ItemId = d.Id, Tag = "v9.9", Note = "本机旧笔记", UpdatedAt = 1_700_000_000L }, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Replace, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.ReleaseNotesRestored);
+        var restored = Assert.Single(await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None));
+        Assert.Equal("s2", restored.SourceId);                         // 只剩备份那份
+        var notes = await dst.Items.GetReleaseNotesAsync(restored.Id, CancellationToken.None);
+        Assert.Single(notes);
+        Assert.Equal("备份笔记", notes[0].Note);
+        using (var conn = dst.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM release_notes";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));    // 旧笔记的行不在表里（⛔ 孤儿残留）
+        }
+    }
+
+    [Fact]
+    public async Task Export_WithoutReleaseNotes_OmitsSection_OldEnvelopeShapeIntact()
+    {
+        // 没钉笔记：ReleaseNotes=null＋WhenWritingNull——整节不出现在档里，与老版本（没有这一节）
+        // 的序列化形状一致，老档校验和照验照过（与摘抄同一条兼容路，⛔ 空表形状）。
+        var src = Seed(_db1);
+        await UpsertAsync(src.Items, "test", "n2", "没钉笔记的条目");
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        Assert.DoesNotContain("\"releaseNotes\"", await File.ReadAllTextAsync(file));
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);   // 校验和照验照过
+        Assert.Null(env.Payload.ReleaseNotes);
+    }
+
+    [Fact]
+    public async Task Restore_CountsOnlyReleaseNotesMatchingAnItem_AndDropsMalformedRows()
+    {
+        // P-9 计数诚实性：载荷里混进「没主人」的笔记（另一套归一规则版本的备份常态）——
+        // 对不上条目的不计入 ReleaseNotesRestored（0 命中不冒充「已恢复」）；空正文/空 tag
+        // 的行在校验节就被剔除（空壳钉回去了也是一行看不见的行）。
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "p9n", "计数宿主");
+        await src.Items.UpsertReleaseNoteAsync(new ReleaseNote { ItemId = item.Id, Tag = "v7.0", Note = "对得上的笔记", UpdatedAt = 1_800_000_000L }, CancellationToken.None);
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        env.Payload.ReleaseNotes!.Add(new ReleaseNoteRecord("test", "ghost", "v1.0", "没主人的笔记", 1L));
+        env.Payload.ReleaseNotes.Add(new ReleaseNoteRecord("test", "p9n", "v8.0", "   ", 1L));   // 空正文：校验节剔除
+        env.Payload.ReleaseNotes.Add(new ReleaseNoteRecord("test", "p9n", "  ", "空 tag 也剔", 1L));   // 空 tag：校验节剔除
+        env.Checksum = BackupService.ComputeChecksum(env.Payload);       // 手改载荷要重算（internal 可调）
+
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.ReleaseNotesRestored);                     // 4 条手改后只剩 1 条业务键有效且对上
+        var restored = Assert.Single(await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None));
+        var notes = await dst.Items.GetReleaseNotesAsync(restored.Id, CancellationToken.None);
+        Assert.Single(notes);
+        Assert.Equal("对得上的笔记", notes[0].Note);                    // 空壳行没被钉上
     }
 }
