@@ -285,6 +285,27 @@ public sealed class ClipboardWatcher : IDisposable
     private int _imageMaxEntries = ClipboardPolicy.DefaultImageMaxEntries;
 
     /// <summary>
+    /// 自动摘抄的臂（片390·P-336 余刀「自动挂」）：当前研究条目的 id，0＝没收拢。
+    /// 单焦点——研究谁就挂谁，摘抄管理面那颗「自动摘抄」开关是唯一的收拢/放开处；
+    /// 换一颗条目收拢＝顶掉上一颗（最后令生效）。易失：进程内易失、Stop 收回（关剪贴板历史
+    /// ＝研究臂跟着收——臂这条腿是监听管道的搭车客，管道停了臂没有独立存在的意义）。
+    /// </summary>
+    private long _autoExcerptItemId;
+
+    /// <summary>自动摘抄的臂：当前研究条目 id（0＝没收拢）。volatile long——UI 线程收拢、线程池读。</summary>
+    public long AutoExcerptItemId
+    {
+        get => Volatile.Read(ref _autoExcerptItemId);
+        set => Volatile.Write(ref _autoExcerptItemId, value);
+    }
+
+    /// <summary>
+    /// 一帧文本自动挂上摘抄后发（线程池上发——<c>ReadLoopAsync</c> 的轮次里）。
+    /// 实参＝(条目 id, 条目标题)。订阅方（App）自己回 UI 线程；主窗不在就只留日志。
+    /// </summary>
+    public event System.Action<long, string>? AutoExcerptAttached;
+
+    /// <summary>
     /// 文本/文件那一路的保留上限（§4：默认 500，设置页可改）。
     /// <para><b>写入口就夹住</b>（<see cref="ClipboardPolicy.ClampTextMaxEntries"/>）：设置页给的是用户手打的数字，
     /// 夹在读取侧等于"0 或负数也能存进去，只是用的时候再说"——而 0 会让轮转每记一条删一条。</para>
@@ -358,6 +379,10 @@ public sealed class ClipboardWatcher : IDisposable
     {
         // 先置停用位：让在途那一轮在下一句检查就收手，不再落库。
         _stopped = true;
+        // 自动摘抄的臂跟着收回（片390）：臂是监听管道的搭车客，管道停了臂没有独立存在的意义——
+        // 「关掉剪贴板历史＝停自动摘抄」是最保守也最好解释的一种关法（静默保留臂会在重新开启后
+        // 突然继续挂摘抄，用户早忘了自己收拢过）。
+        AutoExcerptItemId = 0;
         // 先把句柄摘走再销毁：DestroyWindow 会同步送回 WM_DESTROY，若此时 _hwnd 仍是它自己，
         // 派发路径会再 DestroyWindow 一次（同一句柄二次销毁）；摘零后 WM_DESTROY 分支的
         // 句柄比对自然失败，重入在结构上不可能发生。
@@ -471,6 +496,37 @@ public sealed class ClipboardWatcher : IDisposable
                             at.ToUnixTimeMilliseconds(), TextMaxEntries, CancellationToken.None).ConfigureAwait(false);
                     // 只记标题（首行、已折控制符），正文绝不进日志——日志会把历史变成明文副本的第二份。
                     if (item is not null) StarLog.Info($"剪贴板历史已记录：{item.Title}");
+
+                    // 自动摘抄（片390·P-336 余刀）：只在历史记上那一帧之后问臂——回声/突发重复/
+                    // 过短/敏感形状/暂停/停用全由历史路先挡（「历史没记上的，摘抄也不挂」，
+                    // 一道闸门两本账共用）。文本帧才问（文件清单/图片帧 ClipboardExcerpt 自己
+                    // 会按格式拒，这里少一次空跑）。文件帧 raw 非空但 format 是 files——挂不上的。
+                    var excerptTarget = AutoExcerptItemId;
+                    if (excerptTarget > 0 && image is null && raw is not null)
+                    {
+                        var outcome = await ClipboardExcerpt.AttachAsync(
+                            _repo, excerptTarget, raw, format,
+                            DateTimeOffset.UtcNow.ToUnixTimeSeconds(), CancellationToken.None).ConfigureAwait(false);
+                        switch (outcome)
+                        {
+                            case ExcerptAttachOutcome.Attached:
+                                var host = await _repo.GetByIdAsync(excerptTarget, CancellationToken.None).ConfigureAwait(false);
+                                StarLog.Info($"[摘抄] 自动挂上（条目 {excerptTarget}）");
+                                AutoExcerptAttached?.Invoke(excerptTarget, host?.Title ?? "");
+                                break;
+                            case ExcerptAttachOutcome.SkippedTargetMissing:
+                                {
+                                    // 研究对象没了＝臂收回（下一次不再问；管理面那颗开关下次打开会照实显示没收拢）。
+                                    AutoExcerptItemId = 0;
+                                    StarLog.Info($"[摘抄] 自动摘抄的目标条目已不在，臂收回（原目标 {excerptTarget}）");
+                                    break;
+                                }
+                            case ExcerptAttachOutcome.SkippedTooLong:
+                                StarLog.Info("[摘抄] 自动摘抄拒收：这一段超过摘抄上限");
+                                break;
+                            // 重复＝一段挂过就够（常态，不刷日志）；策略门/非文本帧＝历史路已记过它自己的话。
+                        }
+                    }
                 }
                 finally { _writeGate.Release(); }
             }

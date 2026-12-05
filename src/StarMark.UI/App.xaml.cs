@@ -424,6 +424,30 @@ public partial class App : Application
                 StarLog.Error("剪贴板历史启动失败（不影响其它功能）", cex);
             }
 
+            // 3.1c 自动摘抄回执（片390·P-336 余刀）：监听管道在后台线程挂上摘抄后，主窗给一条短通知
+            // （「已自动摘抄 → {条目标题}」）。事件在线程池上发（ReadLoopAsync 的轮次），回 UI 线程
+            // 靠 DispatcherQueue；主窗不在（还没建起来/正在退出）就只留 watcher 那边的日志——
+            // 通知是顺手的事，摘抄本身在库里。
+            try
+            {
+                var watcherForExcerpt = Services.GetRequiredService<StarMark.Integrations.Clipboard.ClipboardWatcher>();
+                watcherForExcerpt.AutoExcerptAttached += (_, title) =>
+                {
+                    var window = MainWindow;
+                    if (window is null) return;
+                    // ⛔ `_ = TryEnqueue(...)`：lambda 参数 `_`（long——事件签名那格）会遮蔽
+                    // discard（本档 485 行注释记过同一坑），赋值就成了 bool→long。返回值本就
+                    // 只是「排上了没」，排不上＝主窗在退出，日志那行已经在 watcher 侧。
+                    window.DispatcherQueue.TryEnqueue(() =>
+                        MainWindow?.ShowSnapshotNotice(Microsoft.UI.Xaml.Controls.InfoBarSeverity.Success,
+                            LocMessage.Of("excerpt.auto.attached", title), 4000));
+                };
+            }
+            catch (Exception aex)
+            {
+                StarLog.Error("自动摘抄回执订阅失败（不影响摘抄本身，只影响通知）", aex);
+            }
+
             // 3.2b 剪贴板图片对账（§4：默认开、<b>不设关</b>——安全护栏留一个"可以关掉不看"的口子就没护栏了）。
             // 放在池线程、并让出首屏那几秒：它要读一次目录、最多改几条标记，
             // 而这些写恰好会与首屏的读抢那把库写锁（"启动后 1.5–3 秒 UI 冻结"正在被量，别再给它添一份）。

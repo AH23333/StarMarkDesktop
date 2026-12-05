@@ -129,10 +129,13 @@ public sealed class ExcerptUiGateTests
         Assert.Contains("Clipboard.GetContent()", actions);
         Assert.Contains("StandardDataFormats.Text", actions);
         Assert.Contains("GetTextAsync()", actions);
-        // 分口径钉死：剪贴板基建的后台监听（ClipboardWatcher/AddClipboardFormatListener/
-        // ClipboardNative）是 Integrations 那条 Win32 管道，管实时监听——摘抄面是用户令的
-        // 前台读，两条管道 ⛔ 在这一层混用（「自动挂」等下一刀拍口径）。
-        Assert.DoesNotContain("ClipboardWatcher", actions);
+        // 分口径钉死（片390 改口）：贴入仍是用户令的 WinRT 前台读——watcher 管道（读帧/落历史）
+        // ⛔ 出现在贴入法体。「自动摘抄」开关（片390·P-336 余刀落地）是另一件事：那条路收/放的是
+        // watcher 上的臂（long），引用 ClipboardWatcher 正当——闸门收窄到贴入法体＝两条口径各守各的门。
+        var pasteBody = MethodBody(actions, "async Task PasteFromClipboardAsync");
+        Assert.DoesNotContain("ClipboardWatcher", pasteBody);
+        Assert.DoesNotContain("ClipboardNative", pasteBody);
+        // Win32 原生监听那两样在整份 Helper 里仍然一颗都不许有：开关路收臂不是自己开监听窗。
         Assert.DoesNotContain("AddClipboardFormatListener", actions);
         Assert.DoesNotContain("ClipboardNative", actions);
     }

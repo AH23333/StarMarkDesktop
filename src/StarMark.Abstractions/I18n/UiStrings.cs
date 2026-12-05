@@ -1626,6 +1626,19 @@ public static class UiStrings
             "長すぎます——抜粋は {0} 字までです。切り詰めてから貼り付けてください"),
         new Entry("excerpt.list.clipboardEmpty", "剪贴板里没有文本", "No text on the clipboard", "クリップボードにテキストがありません"),
         new Entry("excerpt.list.copied", "已复制", "Copied", "コピーしました"),
+        // 自动摘抄（片390·P-336 余刀「自动挂」）：摘抄管理面那颗「复制时自动摘抄」开关
+        // ＋回执三态（收拢/未开历史/放开）＋挂上后的主窗短通知一颗。
+        new Entry("excerpt.auto.label", "复制时自动摘抄", "Auto-capture copied text", "コピーで自動抜粋"),
+        new Entry("excerpt.auto.hint", "开着时：别处复制的文本会自动挂到这颗（一次只跟一颗；需要剪贴板历史开着）",
+            "While on, text copied elsewhere attaches to this item (one item at a time; clipboard history must be on)",
+            "オンの間、他でコピーしたテキストがこの項目に自動で付きます（一度に一つ。クリップボード履歴のオンが必要）"),
+        new Entry("excerpt.auto.armed", "已开——复制的文本会自动挂到这颗",
+            "On — copied text will attach to this item", "オン——コピーしたテキストがこの項目に付きます"),
+        new Entry("excerpt.auto.historyOff", "剪贴板历史没开——自动摘抄要它开着才生效（设置 → 剪贴板）",
+            "Clipboard history is off — auto-capture needs it on (Settings → Clipboard)",
+            "クリップボード履歴がオフです。自動抜粋にはオンが必要です（設定 → クリップボード）"),
+        new Entry("excerpt.auto.disarmed", "已关自动摘抄", "Auto-capture off", "自動抜粋オフ"),
+        new Entry("excerpt.auto.attached", "已自动摘抄 → {0}", "Auto-captured → {0}", "自動抜粋しました → {0}"),
         // 「那张图的文件不在了」一族（批次 WI-2y，P-172 第五行＋灰路同批收回）：事实半句一颗、宿主骨架各一颗。
         // 骨架按各语言自己的句法排——{0} 是完整从句，硬套中文属格位在日英会散架（那正是豁免被收回的理由）。
         new Entry("clip.miss.clause", "文件已不在本机", "the file is no longer on this device", "ファイルがこの PC 上に存在しません"),

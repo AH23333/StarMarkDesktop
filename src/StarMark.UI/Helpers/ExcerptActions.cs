@@ -24,8 +24,9 @@ namespace StarMark.UI.Helpers;
 /// ItemRepository.Excerpts.cs・schema v20）。</para>
 /// <para>读剪贴板走 <b>WinRT 前台口径</b>（<c>Clipboard.GetContent()</c>——用户点「贴入」令读一次）：
 /// 剪贴板基建的后台监听（ClipboardWatcher 的 AddClipboardFormatListener）是 Integrations 那条
-/// Win32 管道，管实时监听；这里是用户令的前台读，两口径不混。「自动挂」（监听管道联动）等下一刀
-/// 拍口径，本刀只有手贴。</para>
+/// Win32 管道，管实时监听；这里是用户令的前台读，两口径不混。「自动挂」（片390·P-336 余刀）已由
+/// 监听管道联动落地：本面那颗「复制时自动摘抄」开关收拢 watcher 的臂（单焦点），别处复制的文本
+/// 在历史记上那一帧之后自动挂到这颗条目（<c>ClipboardExcerpt</c> 裁决链——闸门与本面手贴同一套）。</para>
 /// </summary>
 public static class ExcerptActions
 {
@@ -75,6 +76,40 @@ public static class ExcerptActions
             receipt.Visibility = Visibility.Visible;
         }
         void Show(LocMessage message) => ShowText(message.Render());
+
+        // 自动摘抄开关（片390·P-336 余刀「自动挂」）：收拢/放开 watcher 那条臂——
+        // 「正在研究谁」的上下文就是这颗开关：开着＝这颗条目是当前研究焦点（单焦点，
+        // 再开另一颗＝顶掉这一颗，最后令生效）。初始态照臂现值贴（另一颗面板开着也能对得上）。
+        var watcher = App.Services.GetRequiredService<StarMark.Integrations.Clipboard.ClipboardWatcher>();
+        var autoToggle = new CheckBox
+        {
+            Content = Locale.T("excerpt.auto.label"),
+            IsChecked = watcher.AutoExcerptItemId == vm.Id,
+        };
+        var autoHint = new TextBlock
+        {
+            FontSize = 11, Opacity = 0.65, TextWrapping = TextWrapping.Wrap,
+            Text = Locale.T("excerpt.auto.hint"),
+        };
+        autoToggle.Checked += (_, _) => ArmAutoExcerpt();
+        autoToggle.Unchecked += (_, _) => DisarmAutoExcerpt();
+
+        void ArmAutoExcerpt()
+        {
+            watcher.AutoExcerptItemId = vm.Id;
+            // 剪贴板历史没开＝臂收拢了但这一轮挂不上（监听窗口不存在）。照实说——
+            // ⛔ 静默替用户开历史（那是隐私功能的开关，只能用户自己在设置页开）。
+            Show(watcher.IsRunning
+                ? LocMessage.Of("excerpt.auto.armed")
+                : LocMessage.Of("excerpt.auto.historyOff"));
+        }
+
+        void DisarmAutoExcerpt()
+        {
+            // 只收自己那颗的臂：臂在别的条目上时这里不动它（单焦点换人是 Checked 那边的事）。
+            if (watcher.AutoExcerptItemId == vm.Id) watcher.AutoExcerptItemId = 0;
+            Show(LocMessage.Of("excerpt.auto.disarmed"));
+        }
 
         async Task RefreshAsync()
         {
@@ -156,6 +191,8 @@ public static class ExcerptActions
         pasteButton.Click += async (_, _) => await PasteFromClipboardAsync();
 
         var content = new StackPanel { Spacing = 10 };
+        content.Children.Add(autoToggle);
+        content.Children.Add(autoHint);
         content.Children.Add(pasteButton);
         content.Children.Add(new ScrollViewer
         {
