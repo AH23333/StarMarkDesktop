@@ -121,7 +121,7 @@ public sealed class AiChatTurnTests : IDisposable
     }
 
     [Fact]
-    public async Task FreshDbBirthsTheTableAndVersionAdvancesTo22()
+    public async Task FreshDbBirthsTheTableAndVersionAdvancesTo23()
     {
         using var conn = _factory.Open();
         using var table = conn.CreateCommand();
@@ -130,7 +130,9 @@ public sealed class AiChatTurnTests : IDisposable
 
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT value FROM sync_state WHERE key = 'schema_version';";
-        // 片395·P-337 起 CurrentVersion＝22（ai_chat_turns・㉜「问答历史跨会话」的表）
-        Assert.Equal("22", (await cmd.ExecuteScalarAsync())?.ToString());
+        // 片397·P-336 起 CurrentVersion＝23（item_boards・㉗「画板联动」的表）——
+        // 这颗钉子钉的是「新库出生时的 schema_version 必须等于迁移链的 CurrentVersion」，
+        // 货币值随发版走（ai_chat_turns 的建表断言上一行不动）。
+        Assert.Equal("23", (await cmd.ExecuteScalarAsync())?.ToString());
     }
 }

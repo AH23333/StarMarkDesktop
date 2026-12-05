@@ -1641,6 +1641,20 @@ public static class UiStrings
             "クリップボード履歴がオフです。自動抜粋にはオンが必要です（設定 → クリップボード）"),
         new Entry("excerpt.auto.disarmed", "已关自动摘抄", "Auto-capture off", "自動抜粋オフ"),
         new Entry("excerpt.auto.attached", "已自动摘抄 → {0}", "Auto-captured → {0}", "自動抜粋しました → {0}"),
+        // 画板（片397·P-336 ㉗「画板联动」）：卡片右键「画板」的入口、挂联面（清单/新起一块/打开/解除）。
+        // 键名 board.*（不挂 card.*）——挂联是条目的资料纵深，将来详情页/命令面板复用同一面时
+        // 不必连键名一起搬（excerpt.*/vnote.* 同款裁决）。回执内联在挂联面（管理面开着窗，反馈要在眼前）。
+        // 英文列避开 RssPluralGate 的 Tight 形（「{N}＋复数词」紧跟）：「Boards for {0}」是
+        // 「Excerpts for {0}」的先例形，「Attached ({0} in total)」照抄摘抄那句已过闸的形状。
+        new Entry("card.menu.boards", "画板", "Boards", "ボード"),
+        new Entry("board.list.title", "{0} 的画板", "Boards for {0}", "{0} のボード"),
+        new Entry("board.list.empty", "还没有挂板。点「新起一块」，起的板会挂到这颗条目。",
+            "No boards yet. Start a new one and it attaches to this item.",
+            "ボードはまだありません。「新しいボードを作る」とこの項目に付きます。"),
+        new Entry("board.list.new", "新起一块", "Start a new board", "新しいボードを作る"),
+        new Entry("board.list.added", "已挂上（共 {0} 块）", "Attached ({0} in total)", "付けました（計 {0} 枚）"),
+        new Entry("board.row.open", "打开", "Open", "開く"),
+        new Entry("board.row.missing", "盘上没有这块板", "This board is not on disk", "このボードはディスク上にありません"),
         // 「那张图的文件不在了」一族（批次 WI-2y，P-172 第五行＋灰路同批收回）：事实半句一颗、宿主骨架各一颗。
         // 骨架按各语言自己的句法排——{0} 是完整从句，硬套中文属格位在日英会散架（那正是豁免被收回的理由）。
         new Entry("clip.miss.clause", "文件已不在本机", "the file is no longer on this device", "ファイルがこの PC 上に存在しません"),

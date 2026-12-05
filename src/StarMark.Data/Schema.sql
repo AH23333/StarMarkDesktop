@@ -386,3 +386,23 @@ CREATE TABLE IF NOT EXISTS ai_chat_turns (
     created_at  INTEGER NOT NULL                    -- Unix 秒（落轮那一刻）
 );
 CREATE INDEX IF NOT EXISTS idx_ai_chat_turns_item ON ai_chat_turns(item_id, id);
+
+-- ============================================================
+-- 条目画板（片397·P-336 ㉗「画板联动」第五刀，schema v23）
+-- 板↔条目归属：研究某颗条目时画的板挂回这颗条目——映射一行＝
+-- 「这块板是研究那颗条目时画的」。UNIQUE(item_id, scene_id)＝
+-- 幂等锚（同一块板重复挂同一颗条目不翻倍——INSERT OR IGNORE
+-- 挡下）；无自增 id（双键本身就是身份——解除按双键删，清单
+-- 序靠 created_at）；无外键、同步 upsert 不碰（墓碑/摘抄/问答
+-- 历史同族口径）；条目删除后残留行无害（读侧只对活条目查）；
+-- 板档删掉后残留行无害（面里照实说「盘上没有这块板」，只给
+-- 解除不给打开）。FTS 不进（板自己的字已在板那颗 items 行里
+-- ——BoardSceneIndex 那条路；这张表只管归属导航）。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS item_boards (
+    item_id    INTEGER NOT NULL,                   -- items.id（挂哪颗条目）
+    scene_id   TEXT    NOT NULL,                   -- 板 id（BoardPolicy.NewSceneId 的形状＝板档档名）
+    created_at INTEGER NOT NULL,                   -- Unix 秒（挂上那一刻）
+    UNIQUE(item_id, scene_id)
+);
+CREATE INDEX IF NOT EXISTS idx_item_boards_item ON item_boards(item_id, created_at);

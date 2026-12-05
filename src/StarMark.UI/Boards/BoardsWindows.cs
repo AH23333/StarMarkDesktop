@@ -60,10 +60,34 @@ public static class BoardsWindows
                 return;
             }
         }
+        if (sceneId is null)
+        {
+            // 新起那一档走同一条路（OpenNewSceneAsync）：两份「new BoardWindow＋OpenNewAsync＋Activate」
+            // ＝第二个主人——条目挂板那一头要的那颗 id 交不回，正是要堵的那类分叉。
+            await OpenNewSceneAsync();
+            return;
+        }
         var win = new BoardWindow();
-        if (sceneId is null) await win.OpenNewAsync();
-        else await win.OpenSceneAsync(sceneId);
+        await win.OpenSceneAsync(sceneId);
         win.Activate();
+    }
+
+    /// <summary>
+    /// 新起一块并交回那颗板 id（片397·P-336 ㉗ 第五刀「条目画板」）：<b>「起一块新板并知道它是谁」
+    /// 的唯一入口</b>——条目挂联（ItemBoardActions「新起一块」）要走它：<c>OpenSceneAsync</c> 交回
+    /// void，预造一颗 id 传进去再自己记账＝映射与画布各说各话（窗缺档静默新起时用的是它自己
+    /// 构造里那颗 id，调用方手里那颗谁也对不上）。这一头把窗真正开出来的那颗
+    /// <see cref="BoardWindow.BoardId"/> 原样交回，挂联存的就是画布上那块板。
+    /// <para>与 <see cref="OpenSceneAsync"/>(null) 同一条路（新起⛔ 参加去重：每一拍都该是一块
+    /// 新板）；交回的 id 形状由 <see cref="BoardWindow"/> 构造里那次 <c>BoardPolicy.NewSceneId</c>
+    /// 定好——这一颗只做传递，⛔ 自己另造 id。</para>
+    /// </summary>
+    public static async Task<string> OpenNewSceneAsync()
+    {
+        var win = new BoardWindow();
+        await win.OpenNewAsync();
+        win.Activate();
+        return win.BoardId;
     }
 
     /// <summary>

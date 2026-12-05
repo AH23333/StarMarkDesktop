@@ -245,7 +245,10 @@ public sealed class BoardAppearanceGateTests
         Assert.True(open.IndexOf("FirstOrDefault", StringComparison.Ordinal)
                     < open.IndexOf("new BoardWindow()", StringComparison.Ordinal),
             "去重排在造窗之后＝第二扇已经起来了才想起去查");
-        Assert.Contains("if (sceneId is null) await win.OpenNewAsync();", open, StringComparison.Ordinal);
+        // 片397·P-336 起：新起那一臂走 OpenNewSceneAsync（「起一块新板并知道它是谁」的唯一
+        // 入口——条目挂联那一头要真开窗的那颗 id）；null 分支⛔ 再自己另起一份造窗代码
+        // （两份「new BoardWindow＋OpenNewAsync＋Activate」＝第二个主人）。
+        Assert.Contains("await OpenNewSceneAsync();", open, StringComparison.Ordinal);
     }
 
     // ─────────────── ⑥ 片209：P-291 装载路补钉（片206 修了行为、当批未立闸） ───────────────

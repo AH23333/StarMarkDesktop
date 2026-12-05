@@ -131,10 +131,10 @@ public sealed class ExcerptTests : System.IDisposable
 
         using var cmd = conn.CreateCommand();
         cmd.CommandText = "SELECT value FROM sync_state WHERE key = 'schema_version';";
-        // 片395·P-337 起 CurrentVersion＝22（ai_chat_turns・㉜「问答历史跨会话」的表）——
+        // 片397·P-336 起 CurrentVersion＝23（item_boards・㉗「画板联动」的表）——
         // 这颗钉子钉的是「新库出生时的 schema_version 必须等于迁移链的 CurrentVersion」，
         // 货币值随发版走（v20 的建表/索引断言上一行不动）。
-        Assert.Equal("22", (await cmd.ExecuteScalarAsync())?.ToString());
+        Assert.Equal("23", (await cmd.ExecuteScalarAsync())?.ToString());
     }
 
     // ============================================================

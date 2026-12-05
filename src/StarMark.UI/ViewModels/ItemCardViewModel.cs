@@ -188,6 +188,14 @@ public partial class ItemCardViewModel : ObservableObject
     /// </summary>
     public bool CanAiSummary => Id > 0 && !IsLauncherMode;
 
+    /// <summary>
+    /// 「画板」的判据（片397·P-336 ㉗「画板联动」）：<b>所有真入库行</b>给这个入口——挂联
+    /// 挂主库行（item_boards.item_id），不限 star（书签/文件研究时画的板同样有处可挂；
+    /// 板自己的那颗 items 行由 BoardSceneIndex 那条路负责，这里只管归属导航）；虚拟行
+    /// （热榜候选 Id=0）与启动器模式没有行可挂（同 <see cref="CanExcerpts"/> 族的镜像判据）。
+    /// </summary>
+    public bool CanBoards => Id > 0 && !IsLauncherMode;
+
     public string HideMenuText => IsHidden ? Locale.T("card.hide.show") : Locale.T("card.hide.hide");
     public string PinMenuText => IsPinned ? Locale.T("card.pin.unpin") : Locale.T("card.pin.pin");
 

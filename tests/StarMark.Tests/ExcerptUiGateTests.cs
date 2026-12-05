@@ -210,9 +210,9 @@ public sealed class ExcerptUiGateTests
         var migration = CodeOf(MigrationSource);
         // 注册行与版本号：少写一步 v20，旧库升级就少这张表（EnsureSchema 之后第一条摘抄 SQL 就崩）。
         Assert.Contains("if (version < 20) MigrateV20(conn);", migration);
-        // 片395·P-337 起 CurrentVersion＝22（ai_chat_turns・㉜「问答历史跨会话」的表）——
+        // 片397·P-336 起 CurrentVersion＝23（item_boards・㉗「画板联动」的表）——
         // 货币值随发版走（v20 双轨断言不动）。
-        Assert.Contains("public const int CurrentVersion = 22;", migration);
+        Assert.Contains("public const int CurrentVersion = 23;", migration);
 
         // Schema.sql 出生 DDL 与 MigrateV20 两处正文同句（AUTOINCREMENT——id 删除后不复用，
         // 清单序靠它）＋(item_id, id DESC) 索引——新库走 Schema.sql、旧库走 MigrateV20，

@@ -52,6 +52,7 @@ public sealed class MigrationRunner
         if (version < 20) MigrateV20(conn);
         if (version < 21) MigrateV21(conn);
         if (version < 22) MigrateV22(conn);
+        if (version < 23) MigrateV23(conn);
 
         // 只在真正向前迁移后才推进版本号。若库里存的版本已高于本二进制（应用降级：
         // 新版建库后回退到旧版），无条件写回 CurrentVersion 会把 schema_version 倒拨，
@@ -59,7 +60,7 @@ public sealed class MigrationRunner
         if (version < CurrentVersion) WriteSchemaVersion(conn, CurrentVersion);
     }
 
-    public const int CurrentVersion = 22;
+    public const int CurrentVersion = 23;
 
     private static int ReadSchemaVersion(Microsoft.Data.Sqlite.SqliteConnection conn)
     {
@@ -610,6 +611,30 @@ public sealed class MigrationRunner
                 created_at  INTEGER NOT NULL
             );
             CREATE INDEX IF NOT EXISTS idx_ai_chat_turns_item ON ai_chat_turns(item_id, id);";
+        cmd.ExecuteNonQuery();
+    }
+
+    /// <summary>
+    /// v23：item_boards（片397·P-336 ㉗ 第五刀「条目画板」）。板↔条目归属的映射行——
+    /// 「这块板是研究那颗条目时画的」。UNIQUE(item_id, scene_id)＝幂等锚（同一块板重复
+    /// 挂同一颗条目被 INSERT OR IGNORE 挡下）；无自增 id（双键本身就是身份——解除按双键
+    /// 删，清单序靠 created_at）；无外键、同步 upsert 不碰；条目删除后残留行无害
+    /// （读侧只对活条目查）；板档删掉后残留行无害（面里照实说「盘上没有这块板」，只给
+    /// 解除不给打开）。FTS 不进（板自己的字已在板那颗 items 行里——BoardSceneIndex 那条
+    /// 路；这张表只管归属导航）。<c>CREATE TABLE IF NOT EXISTS</c> 自带幂等
+    /// （口径同 <see cref="MigrateV22"/>；新库随 Schema.sql 出生已带，此处空过）。
+    /// </summary>
+    private static void MigrateV23(Microsoft.Data.Sqlite.SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = @"
+            CREATE TABLE IF NOT EXISTS item_boards (
+                item_id    INTEGER NOT NULL,
+                scene_id   TEXT    NOT NULL,
+                created_at INTEGER NOT NULL,
+                UNIQUE(item_id, scene_id)
+            );
+            CREATE INDEX IF NOT EXISTS idx_item_boards_item ON item_boards(item_id, created_at);";
         cmd.ExecuteNonQuery();
     }
 

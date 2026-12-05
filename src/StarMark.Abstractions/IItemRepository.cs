@@ -452,6 +452,29 @@ public interface IItemRepository
     Task<int> ClearItemChatTurnsAsync(long itemId, CancellationToken ct = default);
 
     /// <summary>
+    /// 挂一块板到条目（片397·P-336 ㉗ 第五刀「画板联动」）：item_boards 插一行。
+    /// UNIQUE(item_id, scene_id)＝幂等锚——同一块板重复挂同一颗条目被 INSERT OR
+    /// IGNORE 挡下（清单不翻倍）。scene_id 的形状由起窗那条路
+    /// （BoardsWindows.OpenNewSceneAsync 交回的板 id）交给它的那一刻就定好，这一层只管存。
+    /// </summary>
+    Task AddItemBoardAsync(long itemId, string sceneId, long createdAt, CancellationToken ct = default);
+
+    /// <summary>
+    /// 一颗条目挂着的板（片397·P-336 ㉗ 第五刀「画板联动」），按挂上时间降序——
+    /// 新挂的在前（回来翻自己刚起的那块不用翻到底；摘抄清单同款理由）。
+    /// 没挂过＝空清单（诚实空）。
+    /// </summary>
+    Task<IReadOnlyList<ItemBoard>> GetItemBoardsAsync(long itemId, CancellationToken ct = default);
+
+    /// <summary>
+    /// 解除一条挂联（片397·P-336 ㉗ 第五刀「画板联动」）。双键（item_id＋scene_id）——
+    /// 只凭 scene_id 删会把别的条目对同一块板的挂联一起带走。返回是否真删掉一行——
+    /// 没挂过就删＝false（幂等答案）。板档与板那颗 items 行都不动：解除的是「归属」，
+    /// 不是板本身。
+    /// </summary>
+    Task<bool> RemoveItemBoardAsync(long itemId, string sceneId, CancellationToken ct = default);
+
+    /// <summary>
     /// 列出<b>所有</b>图片行的文件名与缺失标记，供启动对账（§3-Q6 三分类）使用。
     /// <para>实现必须无行数窗口：借一个带 limit 的查询来对账，窗口外的行会被当成"没人认领的文件"，
     /// 于是本来完好的目录被报成一堆孤儿。也只需文件名——把正文捞进来是白付的内存。</para>
