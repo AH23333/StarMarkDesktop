@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Data.Sqlite;
@@ -447,6 +448,207 @@ public sealed class BackupRepository : IBackupRepository
         return Task.CompletedTask;
     }
 
+    public Task<IReadOnlyList<IssueBookmarkRecord>> ExportIssueBookmarksAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // 孤儿行（条目已删）JOIN 不上就没行：主人不跟着走就别带——与摘抄/版本笔记认领同一口径（片394·P-317）。
+        // 序＝条目业务键＋kind＋number：确定性保校验和与重跑可比。
+        cmd.CommandText = @"
+            SELECT i.source, IFNULL(i.source_id, ''), b.kind, b.number, b.url, b.title, b.state, b.author, b.collected_at
+            FROM issue_bookmarks b
+            JOIN items i ON i.id = b.item_id
+            ORDER BY i.source ASC, IFNULL(i.source_id, '') ASC, b.kind ASC, b.number ASC;";
+        var list = new List<IssueBookmarkRecord>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            ct.ThrowIfCancellationRequested();
+            list.Add(new IssueBookmarkRecord(
+                reader.GetString(0),
+                reader.GetString(1),
+                reader.GetString(2),
+                reader.GetInt64(3),
+                reader.IsDBNull(4) ? string.Empty : reader.GetString(4),
+                reader.IsDBNull(5) ? string.Empty : reader.GetString(5),
+                reader.IsDBNull(6) ? string.Empty : reader.GetString(6),
+                reader.IsDBNull(7) ? null : reader.GetString(7),
+                reader.GetInt64(8)));
+        }
+        return Task.FromResult<IReadOnlyList<IssueBookmarkRecord>>(list);
+    }
+
+    // P-9(B)（片394·P-317）：@sid 与 ImportUserStateAsync/ImportExcerptsAsync 同一把尺子——
+    // 先跑 UriNormalizer.Normalize 再匹配，跨归一规则版本的老备份不再静默 0 行。
+    // P-9（计数诚实性）：回传「对上了」的条数——含 NOT EXISTS 幂等挡下的（同一份备份 Merge 重跑
+    // 是文档口径的常规操作）；只有条目没对上的才不计入，0 命中不冒充「已恢复」。
+    public Task<long> ImportIssueBookmarksAsync(IReadOnlyList<IssueBookmarkRecord> bookmarks, CancellationToken ct)
+    {
+        if (bookmarks.Count == 0) return Task.FromResult(0L);
+        using var conn = _factory.Open();
+        using var tx = conn.BeginImmediate();
+        using var cmd = conn.CreateCommand();
+        // 本地已在挡下：收藏的现况刷新要新鲜数据（引擎的幂等刷新走 live API），备份是冻结快照、
+        // 快照不刷现况——重跑同一份备份不翻倍，本地（live）不被快照盖旧。
+        cmd.CommandText = @"
+            INSERT INTO issue_bookmarks (item_id, kind, number, url, title, state, author, collected_at)
+            SELECT i.id, @kind, @number, @url, @title, @state, @author, @collectedAt
+              FROM items i
+             WHERE i.source = @src AND IFNULL(i.source_id, '') = @sid
+               AND NOT EXISTS (SELECT 1 FROM issue_bookmarks x
+                                WHERE x.item_id = i.id AND x.kind = @kind AND x.number = @number);";
+        using var probe = conn.CreateCommand();
+        // 0 插入有两种来历：同键收藏已在（挡下＝对上了）或条目没对上（P-9 要数的）。一次 EXISTS 分开：
+        // probe 与 INSERT 用同一颗归一后的键——两把尺子不一致会把「其实对上了」误判成失配。
+        probe.CommandText = @"
+            SELECT EXISTS(SELECT 1 FROM items i
+                            JOIN issue_bookmarks x ON x.item_id = i.id
+                           WHERE i.source = @src AND IFNULL(i.source_id, '') = @sid
+                             AND x.kind = @kind AND x.number = @number);";
+        var pSrc = cmd.Parameters.Add("@src", SqliteType.Text);
+        var pSid = cmd.Parameters.Add("@sid", SqliteType.Text);
+        var pKind = cmd.Parameters.Add("@kind", SqliteType.Text);
+        var pNumber = cmd.Parameters.Add("@number", SqliteType.Integer);
+        var pUrl = cmd.Parameters.Add("@url", SqliteType.Text);
+        var pTitle = cmd.Parameters.Add("@title", SqliteType.Text);
+        var pState = cmd.Parameters.Add("@state", SqliteType.Text);
+        var pAuthor = cmd.Parameters.Add("@author", SqliteType.Text);
+        var pCollectedAt = cmd.Parameters.Add("@collectedAt", SqliteType.Integer);
+        var qSrc = probe.Parameters.Add("@src", SqliteType.Text);
+        var qSid = probe.Parameters.Add("@sid", SqliteType.Text);
+        var qKind = probe.Parameters.Add("@kind", SqliteType.Text);
+        var qNumber = probe.Parameters.Add("@number", SqliteType.Integer);
+        long resolved = 0;
+
+        foreach (var b in bookmarks)
+        {
+            // 事务内逐行查取消（片212·P-36）：抛出去由 using tx 回滚这一段，已过的行不留半截事务。
+            ct.ThrowIfCancellationRequested();
+            var sid = UriNormalizer.Normalize(b.SourceId);
+            pSrc.Value = b.Source;
+            pSid.Value = sid;
+            pKind.Value = b.Kind;
+            pNumber.Value = b.Number;
+            pUrl.Value = b.Url;
+            pTitle.Value = b.Title;
+            pState.Value = b.State;
+            // author 可为 null（GitHub 没给＝诚实空）：显式 DBNull 表示 SQL NULL（口径同 ItemRepository.Issues）。
+            pAuthor.Value = (object?)b.Author ?? DBNull.Value;
+            pCollectedAt.Value = b.CollectedAt;
+            if (cmd.ExecuteNonQuery() > 0)
+            {
+                resolved++;
+                continue;
+            }
+            qSrc.Value = b.Source;
+            qSid.Value = sid;
+            qKind.Value = b.Kind;
+            qNumber.Value = b.Number;
+            if (Convert.ToInt64(probe.ExecuteScalar()) == 1L) resolved++;
+        }
+        tx.Commit();
+        return Task.FromResult(resolved);
+    }
+
+    public Task ClearIssueBookmarksAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // issue_bookmarks 无外键：ClearItemsAsync 不级联清它——Replace 的「精确还原」要显式走这一步（片394），
+        // 否则旧收藏以孤儿行留在库里，导入后新旧两代并存。
+        cmd.CommandText = "DELETE FROM issue_bookmarks;";
+        cmd.ExecuteNonQuery();
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<GistBookmarkRecord>> ExportGistBookmarksAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // 序＝首收降序＋gist_id 兜底：与清单读腿（GetGistBookmarksAsync）同一排序——确定性保校验和与重跑可比。
+        cmd.CommandText = @"
+            SELECT gist_id, url, description, owner, is_public, file_names, updated_at, collected_at
+            FROM gist_bookmarks
+            ORDER BY collected_at DESC, gist_id ASC;";
+        var list = new List<GistBookmarkRecord>();
+        using var reader = cmd.ExecuteReader();
+        while (reader.Read())
+        {
+            ct.ThrowIfCancellationRequested();
+            list.Add(new GistBookmarkRecord(
+                reader.GetString(0),
+                reader.IsDBNull(1) ? string.Empty : reader.GetString(1),
+                reader.IsDBNull(2) ? null : reader.GetString(2),
+                reader.IsDBNull(3) ? null : reader.GetString(3),
+                reader.GetInt64(4) != 0,
+                DeserializeGistFileNames(reader.IsDBNull(5) ? "[]" : reader.GetString(5)),
+                reader.IsDBNull(6) ? null : reader.GetInt64(6),
+                reader.GetInt64(7)));
+        }
+        return Task.FromResult<IReadOnlyList<GistBookmarkRecord>>(list);
+    }
+
+    // P-9（计数诚实性）：回传「对上了」的条数——含 NOT EXISTS 幂等挡下的；gist_id 就是全部身份，
+    // 「对不上」只有一种来历（手改载荷撞出重复键——业务键唯一，正常载荷恒插进）。
+    public Task<long> ImportGistBookmarksAsync(IReadOnlyList<GistBookmarkRecord> bookmarks, CancellationToken ct)
+    {
+        if (bookmarks.Count == 0) return Task.FromResult(0L);
+        using var conn = _factory.Open();
+        using var tx = conn.BeginImmediate();
+        using var cmd = conn.CreateCommand();
+        // 本地已在挡下：同 issue 收藏——快照不刷现况，重跑同一份备份不翻倍。
+        cmd.CommandText = @"
+            INSERT INTO gist_bookmarks (gist_id, url, description, owner, is_public, file_names, updated_at, collected_at)
+            SELECT @gistId, @url, @description, @owner, @isPublic, @fileNames, @updatedAt, @collectedAt
+             WHERE NOT EXISTS (SELECT 1 FROM gist_bookmarks x WHERE x.gist_id = @gistId);";
+        using var probe = conn.CreateCommand();
+        probe.CommandText = "SELECT EXISTS(SELECT 1 FROM gist_bookmarks WHERE gist_id = @gistId);";
+        var pGistId = cmd.Parameters.Add("@gistId", SqliteType.Text);
+        var pUrl = cmd.Parameters.Add("@url", SqliteType.Text);
+        var pDescription = cmd.Parameters.Add("@description", SqliteType.Text);
+        var pOwner = cmd.Parameters.Add("@owner", SqliteType.Text);
+        var pIsPublic = cmd.Parameters.Add("@isPublic", SqliteType.Integer);
+        var pFileNames = cmd.Parameters.Add("@fileNames", SqliteType.Text);
+        var pUpdatedAt = cmd.Parameters.Add("@updatedAt", SqliteType.Integer);
+        var pCollectedAt = cmd.Parameters.Add("@collectedAt", SqliteType.Integer);
+        var qGistId = probe.Parameters.Add("@gistId", SqliteType.Text);
+        long resolved = 0;
+
+        foreach (var b in bookmarks)
+        {
+            // 事务内逐行查取消（片212·P-36）：抛出去由 using tx 回滚这一段，已过的行不留半截事务。
+            ct.ThrowIfCancellationRequested();
+            pGistId.Value = b.GistId;
+            pUrl.Value = b.Url;
+            // description/owner/updated_at 可空＝诚实空：显式 DBNull 表示 SQL NULL（口径同 ItemRepository.Gists）。
+            pDescription.Value = (object?)b.Description ?? DBNull.Value;
+            pOwner.Value = (object?)b.Owner ?? DBNull.Value;
+            pIsPublic.Value = b.IsPublic ? 1L : 0L;
+            pFileNames.Value = JsonSerializer.Serialize(b.FileNames);
+            pUpdatedAt.Value = (object?)b.UpdatedAt ?? DBNull.Value;
+            pCollectedAt.Value = b.CollectedAt;
+            if (cmd.ExecuteNonQuery() > 0)
+            {
+                resolved++;
+                continue;
+            }
+            qGistId.Value = b.GistId;
+            if (Convert.ToInt64(probe.ExecuteScalar()) == 1L) resolved++;
+        }
+        tx.Commit();
+        return Task.FromResult(resolved);
+    }
+
+    public Task ClearGistBookmarksAsync(CancellationToken ct)
+    {
+        using var conn = _factory.Open();
+        using var cmd = conn.CreateCommand();
+        // Replace＝精确还原：不清的话备份之后新收的 gist 在「还原到备份时刻」之后仍留在库里（片394）。
+        cmd.CommandText = "DELETE FROM gist_bookmarks;";
+        cmd.ExecuteNonQuery();
+        return Task.CompletedTask;
+    }
+
     public Task ReindexAllSearchTextAsync(CancellationToken ct)
     {
         // 还原收尾做「全表」search_text 重算 + FTS rebuild，复用迁移里的同一口径（单一真源）。
@@ -486,6 +688,26 @@ public sealed class BackupRepository : IBackupRepository
     }
 
     // ==================== 内部 ====================
+
+    /// <summary>
+    /// gist file_names 列 → 文件名集合（片394）。坏 JSON＝空集合防御式收（⛔ 抛——导出这一路
+    /// 不该被一段坏 JSON 掀翻；空集合是「哪些文件」读数的诚实降级）。与
+    /// <c>ItemRepository.Gists</c> 的读腿同一口径（序列化住在写入者身边，读侧各自防御式收）。
+    /// </summary>
+    private static List<string> DeserializeGistFileNames(string json)
+    {
+        try
+        {
+            var parsed = JsonSerializer.Deserialize<List<string>>(json);
+            if (parsed is null) return new List<string>();
+            parsed.RemoveAll(string.IsNullOrEmpty);
+            return parsed;
+        }
+        catch (JsonException)
+        {
+            return new List<string>();
+        }
+    }
 
     private static IReadOnlyList<Item> Slice(IReadOnlyList<Item> source, int offset, int count)
     {

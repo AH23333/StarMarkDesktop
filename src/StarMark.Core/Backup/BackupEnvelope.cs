@@ -87,6 +87,22 @@ public sealed class BackupPayload
     public List<ReleaseNoteRecord>? ReleaseNotes { get; set; }
 
     /// <summary>
+    /// 条目挂着的 issue/PR/discussion 收藏（片394·P-317 ㉘ 余刀「issue 收藏进备份包」）。可空节同摘抄：
+    /// 没收藏时是 <c>null</c>，<c>WhenWritingNull</c> 整节略去——老备份档里没有这一节读进来
+    /// 也是 <c>null</c>，校验和重算的载荷形状与落盘那一刻逐字节同形（同一条兼容路，⛔ 空表形状）。
+    /// </summary>
+    [JsonPropertyName("issueBookmarks")]
+    public List<IssueBookmarkRecord>? IssueBookmarks { get; set; }
+
+    /// <summary>
+    /// 全部 gist 收藏（片394·P-318 余刀「gist 收藏进备份包」）。可空节同摘抄：没收藏时是 <c>null</c>，
+    /// <c>WhenWritingNull</c> 整节略去——老备份档里没有这一节读进来也是 <c>null</c>，
+    /// 校验和重算的载荷形状与落盘那一刻逐字节同形（同一条兼容路，⛔ 空表形状）。
+    /// </summary>
+    [JsonPropertyName("gistBookmarks")]
+    public List<GistBookmarkRecord>? GistBookmarks { get; set; }
+
+    /// <summary>
     /// <c>widgets.json</c> 原文。里面存着用户手写的待办与随记，
     /// 即使将来格式变更读不懂，原文留着也不会丢。
     /// </summary>
@@ -166,6 +182,12 @@ public sealed class RestoreResult
 
     /// <summary>从包里挂回条目的版本锚定笔记条数（片389·P-329 ㉙ 余刀）。按实命中数汇报（P-9 口径）：被本地较新笔记挡下的也算「对上了」，0 命中不冒充「已恢复」。</summary>
     public int ReleaseNotesRestored { get; init; }
+
+    /// <summary>从包里挂回条目的 issue/PR/discussion 收藏条数（片394·P-317 ㉘ 余刀）。按实命中数汇报（P-9 口径）：本地已在挡下的也算「对上了」，0 命中不冒充「已恢复」。</summary>
+    public int IssueBookmarksRestored { get; init; }
+
+    /// <summary>从包里落回库的 gist 收藏条数（片394·P-318 余刀）。按实命中数汇报（P-9 口径）：本地已在挡下的也算「对上了」，0 命中不冒充「已恢复」。</summary>
+    public int GistBookmarksRestored { get; init; }
 }
 
 /// <summary>

@@ -189,7 +189,11 @@ public sealed class SyncWriteTxnGateTests : IDisposable
         // AddItemExcerptAsync 与 RemoveItemExcerptAsync）——INSERT/DELETE 与该条目 search_text
         // 重建同事务：半截（挂了行索引没词/删了行索引还留着词）就是「明明删了还搜得到」，
         // 与加标签的挂接+重建（AddTagAsync）同一把 IMMEDIATE 锁语义。
-        Assert.Equal(33, immediate);                   // 33 处写事务全部走 IMMEDIATE
+        // 片394·P-317/P-318 起＝35：issue/gist 收藏进备份包的批量挂回（BackupRepository 的
+        // ImportIssueBookmarksAsync 与 ImportGistBookmarksAsync）也是写事务——一份备份几十条收藏
+        // 逐行 INSERT，一轮一连接一事务要么整体可见要么整体不见，与摘抄/版本笔记/标签关联的
+        // 批量挂回同一把 IMMEDIATE 锁语义。
+        Assert.Equal(35, immediate);                   // 35 处写事务全部走 IMMEDIATE
         Assert.Equal(1, literal);                      // 裸 BEGIN 只有一个出处
         Assert.Equal(0, providerTxn);                  // provider 事务类型不再出现
         Assert.Equal(0, enlisted);                     // 连接级事务：命令自动入伍，逐条挂 Transaction 的旧簿记全删

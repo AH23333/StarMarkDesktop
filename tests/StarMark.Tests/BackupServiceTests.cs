@@ -906,6 +906,22 @@ public sealed class BackupServiceTests : IDisposable
 
         public Task ClearReleaseNotesAsync(CancellationToken ct) => Task.CompletedTask;
 
+        public Task<IReadOnlyList<IssueBookmarkRecord>> ExportIssueBookmarksAsync(CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<IssueBookmarkRecord>>(Array.Empty<IssueBookmarkRecord>());
+
+        public Task<long> ImportIssueBookmarksAsync(IReadOnlyList<IssueBookmarkRecord> bookmarks, CancellationToken ct)
+            => Task.FromResult(0L);
+
+        public Task ClearIssueBookmarksAsync(CancellationToken ct) => Task.CompletedTask;
+
+        public Task<IReadOnlyList<GistBookmarkRecord>> ExportGistBookmarksAsync(CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<GistBookmarkRecord>>(Array.Empty<GistBookmarkRecord>());
+
+        public Task<long> ImportGistBookmarksAsync(IReadOnlyList<GistBookmarkRecord> bookmarks, CancellationToken ct)
+            => Task.FromResult(0L);
+
+        public Task ClearGistBookmarksAsync(CancellationToken ct) => Task.CompletedTask;
+
         public Task ReindexAllSearchTextAsync(CancellationToken ct) => Task.CompletedTask;
         public Task ClearItemsAsync(CancellationToken ct) => Task.CompletedTask;
         public Task ClearItemTagLinksAsync(CancellationToken ct) => Task.CompletedTask;
@@ -1331,5 +1347,323 @@ public sealed class BackupServiceTests : IDisposable
         var notes = await dst.Items.GetReleaseNotesAsync(restored.Id, CancellationToken.None);
         Assert.Single(notes);
         Assert.Equal("对得上的笔记", notes[0].Note);                    // 空壳行没被钉上
+    }
+
+    // ── issue/gist 收藏进备份包（片394·㉘族余刀：P-317 ㉘ issue 收藏・P-318 gist 收藏）──
+    // 判据：两节可空（同摘抄——老档形状不动）；issue 关联走 (source, source_id) 业务键＋
+    // kind 存库短名＋编号四元组（行 id 跨机不保真），gist 业务键 gist_id 单列（顶层实体）；
+    // 冲突裁决＝本地已在挡下（快照不刷现况——要刷新走「再收一次」）；Merge 重跑幂等；
+    // Replace 显式清两表（issue_bookmarks 无外键不级联・gist 不清则「还原到备份时刻」不精确）。
+
+    [Fact]
+    public async Task ExportAndRestore_RoundTripsIssueAndGistBookmarksAndSkipsOrphanRows()
+    {
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "ib1", "收藏宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.AddIssueBookmarkAsync(new IssueBookmark
+        {
+            ItemId = item.Id, Kind = IssueBookmarkKind.Issue, Number = 101,
+            Url = "https://github.com/o/r/issues/101", Title = "收藏的 issue",
+            State = "open", Author = "someone", CollectedAt = now,
+        }, CancellationToken.None);
+        await src.Items.AddIssueBookmarkAsync(new IssueBookmark
+        {
+            ItemId = item.Id, Kind = IssueBookmarkKind.PullRequest, Number = 7,
+            Url = "https://github.com/o/r/pull/7", Title = "收藏的 PR",
+            State = "merged", Author = null, CollectedAt = now + 5,
+        }, CancellationToken.None);
+        // 孤儿行（主人 id 不存在）：JOIN items 不上——主人不跟着走就别带（同摘抄/版本笔记口径）
+        using (var conn = src.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "INSERT INTO issue_bookmarks (item_id, kind, number, url, title, state, author, collected_at) VALUES (999999, 'issue', 1, 'https://github.com/o/r/issues/1', '孤儿收藏', 'open', NULL, 1)";
+            cmd.ExecuteNonQuery();
+        }
+        await src.Items.AddGistBookmarkAsync(new GistBookmark
+        {
+            GistId = "abc123def456", Url = "https://gist.github.com/abc123def456",
+            Description = "常用脚本", Owner = "someone", IsPublic = true,
+            FileNames = new List<string> { "a.cs", "b.md" }, UpdatedAtUnix = now + 2, CollectedAt = now + 10,
+        }, CancellationToken.None);
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        Assert.NotNull(env.Payload.IssueBookmarks);                        // 有收藏＝节在
+        Assert.Equal(2, env.Payload.IssueBookmarks!.Count);                // 孤儿行没进载荷
+        Assert.Equal("issue", env.Payload.IssueBookmarks[0].Kind);         // 载荷序确定性：kind 升序在前
+        Assert.Equal(101L, env.Payload.IssueBookmarks[0].Number);
+        Assert.Equal("pr", env.Payload.IssueBookmarks[1].Kind);            // 存库短名原样走（不从回执猜改判）
+        Assert.Equal(7L, env.Payload.IssueBookmarks[1].Number);
+        Assert.NotNull(env.Payload.GistBookmarks);
+        var payloadGist = Assert.Single(env.Payload.GistBookmarks!);
+        Assert.Equal(new List<string> { "a.cs", "b.md" }, payloadGist.FileNames);   // file_names JSON 数组解析形
+
+        var dst = Seed(_db2);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(2, rr.IssueBookmarksRestored);
+        Assert.Equal(1, rr.GistBookmarksRestored);
+        var restored = Assert.Single(await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None));
+        var bookmarks = await dst.Items.GetIssueBookmarksAsync(restored.Id, CancellationToken.None);
+        Assert.Equal(2, bookmarks.Count);
+        // 编号升序（GitHub 上的自然叙事序）：7(pr) 在前、101(issue) 在后
+        Assert.Equal(7L, bookmarks[0].Number);
+        Assert.Equal(IssueBookmarkKind.PullRequest, bookmarks[0].Kind);
+        Assert.Equal("merged", bookmarks[0].State);                        // PR 规范形状态跨机存续
+        Assert.Null(bookmarks[0].Author);                                  // 诚实空跨机存续
+        Assert.Equal(now + 5, bookmarks[0].CollectedAt);                   // 首收时刻（身世）跨机存续
+        Assert.Equal(101L, bookmarks[1].Number);
+        Assert.Equal(IssueBookmarkKind.Issue, bookmarks[1].Kind);
+        Assert.Equal("收藏的 issue", bookmarks[1].Title);
+        var gists = await dst.Items.GetGistBookmarksAsync(CancellationToken.None);
+        var g = Assert.Single(gists);
+        Assert.Equal("abc123def456", g.GistId);
+        Assert.Equal("常用脚本", g.Description);
+        Assert.True(g.IsPublic);
+        Assert.Equal(new List<string> { "a.cs", "b.md" }, g.FileNames);    // file_names JSON 数组往返
+        Assert.Equal(now + 2, g.UpdatedAtUnix);
+        Assert.Equal(now + 10, g.CollectedAt);
+    }
+
+    [Fact]
+    public async Task Restore_Merge_SameBackupTwice_DoesNotDuplicateBookmarks()
+    {
+        // 同一份备份 Merge 重跑是文档口径的常规操作：NOT EXISTS 挡下——收藏不翻倍，
+        // 第二遍仍报命中（挡下也算「对上了」——P-9 含幂等命中）。
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "ib2", "幂等宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.AddIssueBookmarkAsync(new IssueBookmark
+        {
+            ItemId = item.Id, Kind = IssueBookmarkKind.Issue, Number = 33,
+            Url = "https://github.com/o/r/issues/33", Title = "重跑不翻倍",
+            State = "open", Author = "someone", CollectedAt = now,
+        }, CancellationToken.None);
+        await src.Items.AddGistBookmarkAsync(new GistBookmark
+        {
+            GistId = "aa11", Url = "https://gist.github.com/aa11",
+            Description = "重跑 gist", Owner = null, IsPublic = false,
+            FileNames = new List<string>(), UpdatedAtUnix = null, CollectedAt = now,
+        }, CancellationToken.None);
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr1 = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+        var rr2 = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr1.Success);
+        Assert.True(rr2.Success);
+        Assert.Equal(1, rr1.IssueBookmarksRestored);
+        Assert.Equal(1, rr2.IssueBookmarksRestored);                       // 重跑仍报命中（挡下＝对上了）
+        Assert.Equal(1, rr1.GistBookmarksRestored);
+        Assert.Equal(1, rr2.GistBookmarksRestored);
+
+        var gists = await dst.Items.GetGistBookmarksAsync(CancellationToken.None);
+        var g = Assert.Single(gists);                                      // gist_id 单列唯一：不翻倍
+        Assert.False(g.IsPublic);                                          // secret 臂往返
+        Assert.Null(g.Owner);                                              // 诚实空往返
+        Assert.Null(g.UpdatedAtUnix);
+        using (var conn = dst.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM issue_bookmarks";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));        // 业务键四元组：不翻倍
+        }
+    }
+
+    [Fact]
+    public async Task Restore_Merge_LocalBookmarkStays_SnapshotDoesNotOverwriteLiveState()
+    {
+        // 冲突裁决＝本地已在挡下：收藏的现况刷新要新鲜数据（引擎的幂等刷新走 live API），
+        // 备份是冻结快照——本地已有的同键收藏原样留下（⛔ 被旧快照盖掉），挡下也算「对上了」（P-9）。
+        var src = Seed(_db1);
+        var s = await UpsertAsync(src.Items, "test", "keep9", "备份宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.AddIssueBookmarkAsync(new IssueBookmark
+        {
+            ItemId = s.Id, Kind = IssueBookmarkKind.Issue, Number = 5,
+            Url = "https://github.com/o/r/issues/5", Title = "快照旧标题",
+            State = "open", Author = "a", CollectedAt = now,
+        }, CancellationToken.None);
+        await src.Items.AddGistBookmarkAsync(new GistBookmark
+        {
+            GistId = "gg77", Url = "https://gist.github.com/gg77",
+            Description = "快照旧描述", Owner = "a", IsPublic = true,
+            FileNames = new List<string> { "old.cs" }, UpdatedAtUnix = now, CollectedAt = now,
+        }, CancellationToken.None);
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var d = await UpsertAsync(dst.Items, "test", "keep9", "本机宿主");
+        await dst.Items.AddIssueBookmarkAsync(new IssueBookmark
+        {
+            ItemId = d.Id, Kind = IssueBookmarkKind.Issue, Number = 5,
+            Url = "https://github.com/o/r/issues/5", Title = "本地新标题",
+            State = "closed", Author = "b", CollectedAt = now - 100,
+        }, CancellationToken.None);
+        await dst.Items.AddGistBookmarkAsync(new GistBookmark
+        {
+            GistId = "gg77", Url = "https://gist.github.com/gg77",
+            Description = "本地新描述", Owner = "b", IsPublic = true,
+            FileNames = new List<string> { "new.cs" }, UpdatedAtUnix = now - 100, CollectedAt = now - 100,
+        }, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.IssueBookmarksRestored);                        // 挡下＝对上了
+        Assert.Equal(1, rr.GistBookmarksRestored);
+        var bookmarks = await dst.Items.GetIssueBookmarksAsync(d.Id, CancellationToken.None);
+        Assert.Single(bookmarks);
+        Assert.Equal("本地新标题", bookmarks[0].Title);                     // 本地现况原样留下——旧快照没盖掉
+        Assert.Equal("closed", bookmarks[0].State);
+        Assert.Equal("b", bookmarks[0].Author);
+        Assert.Equal(now - 100, bookmarks[0].CollectedAt);                 // 本地身世（首收时刻）不动
+        var gists = await dst.Items.GetGistBookmarksAsync(CancellationToken.None);
+        var g = Assert.Single(gists);
+        Assert.Equal("本地新描述", g.Description);                          // gist 同裁决：快照不刷现况
+        Assert.Equal("b", g.Owner);
+        Assert.Equal(new List<string> { "new.cs" }, g.FileNames);
+    }
+
+    [Fact]
+    public async Task Restore_Replace_ClearsExistingIssueAndGistBookmarksBeforeImport()
+    {
+        // Replace＝精确还原：本机旧收藏必须清掉。issue_bookmarks 无外键——ClearItemsAsync 不级联
+        // 清它，不显式清就给精确还原留孤儿行；gist 收藏顶层无孤儿那一说，不清的话备份之后
+        // 新收的仍留在「还原到备份时刻」之后。活条目查询看不出 issue 侧的孤儿行，数表才钉得住。
+        var src = Seed(_db1);
+        var s = await UpsertAsync(src.Items, "test", "s9", "备份条目");
+        const long now = 1_800_000_000L;
+        await src.Items.AddIssueBookmarkAsync(new IssueBookmark
+        {
+            ItemId = s.Id, Kind = IssueBookmarkKind.Issue, Number = 9,
+            Url = "https://github.com/o/r/issues/9", Title = "备份收藏",
+            State = "open", Author = "a", CollectedAt = now,
+        }, CancellationToken.None);
+        await src.Items.AddGistBookmarkAsync(new GistBookmark
+        {
+            GistId = "bk9", Url = "https://gist.github.com/bk9",
+            Description = "备份 gist", Owner = "a", IsPublic = true,
+            FileNames = new List<string>(), UpdatedAtUnix = null, CollectedAt = now,
+        }, CancellationToken.None);
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var d = await UpsertAsync(dst.Items, "test", "d9", "本机条目");
+        await dst.Items.AddIssueBookmarkAsync(new IssueBookmark
+        {
+            ItemId = d.Id, Kind = IssueBookmarkKind.Issue, Number = 3,
+            Url = "https://github.com/o/r/issues/3", Title = "本机旧收藏",
+            State = "open", Author = "z", CollectedAt = now - 50,
+        }, CancellationToken.None);
+        await dst.Items.AddGistBookmarkAsync(new GistBookmark
+        {
+            GistId = "local9", Url = "https://gist.github.com/local9",
+            Description = "本机旧 gist", Owner = "z", IsPublic = false,
+            FileNames = new List<string>(), UpdatedAtUnix = null, CollectedAt = now - 50,
+        }, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Replace, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.IssueBookmarksRestored);
+        Assert.Equal(1, rr.GistBookmarksRestored);
+        using (var conn = dst.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM issue_bookmarks";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));        // 本机旧收藏的行不在表里（⛔ 孤儿残留）
+            cmd.CommandText = "SELECT COUNT(*) FROM gist_bookmarks";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));        // 备份之后新收的不留在「还原到备份时刻」之后
+        }
+        var gists = await dst.Items.GetGistBookmarksAsync(CancellationToken.None);
+        Assert.Equal("bk9", Assert.Single(gists).GistId);                  // 只剩备份那份
+    }
+
+    [Fact]
+    public async Task Export_WithoutIssueOrGistBookmarks_OmitsSections_OldEnvelopeShapeIntact()
+    {
+        // 没收藏：两节 null＋WhenWritingNull——整节不出现在档里，与老版本（没有这两节）的
+        // 序列化形状一致，老档校验和照验照过（与摘抄/版本笔记同一条兼容路，⛔ 空表形状）。
+        var src = Seed(_db1);
+        await UpsertAsync(src.Items, "test", "n9", "没收藏的条目");
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var text = await File.ReadAllTextAsync(file);
+        Assert.DoesNotContain("\"issueBookmarks\"", text);
+        Assert.DoesNotContain("\"gistBookmarks\"", text);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);   // 校验和照验照过
+        Assert.Null(env.Payload.IssueBookmarks);
+        Assert.Null(env.Payload.GistBookmarks);
+    }
+
+    [Fact]
+    public async Task Restore_CountsOnlyMatchedBookmarks_AndDropsMalformedRows()
+    {
+        // P-9 计数诚实性：载荷里混进「没主人」的 issue 收藏（另一套归一规则版本的备份常态）——
+        // 对不上条目的不计入 IssueBookmarksRestored（0 命中不冒充「已恢复」）；认不出的 kind/
+        // 非正数编号/空 gist_id 的行在校验节就被剔除（认不出的身份挂回去也是一行认不出的行）。
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "p9k", "计数宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.AddIssueBookmarkAsync(new IssueBookmark
+        {
+            ItemId = item.Id, Kind = IssueBookmarkKind.Issue, Number = 42,
+            Url = "https://github.com/o/r/issues/42", Title = "对得上的收藏",
+            State = "open", Author = "a", CollectedAt = now,
+        }, CancellationToken.None);
+        await src.Items.AddGistBookmarkAsync(new GistBookmark
+        {
+            GistId = "ok99", Url = "https://gist.github.com/ok99",
+            Description = "对得上的 gist", Owner = "a", IsPublic = true,
+            FileNames = new List<string> { "x.py" }, UpdatedAtUnix = null, CollectedAt = now,
+        }, CancellationToken.None);
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        env.Payload.IssueBookmarks!.Add(new IssueBookmarkRecord("test", "ghost", "issue", 43,
+            "https://github.com/o/r/issues/43", "没主人的收藏", "open", null, 1L));
+        env.Payload.IssueBookmarks.Add(new IssueBookmarkRecord("test", "p9k", "weird", 44,
+            "u", "认不出的 kind", "open", null, 1L));                      // kind 不在三个存库短名里：校验节剔除
+        env.Payload.IssueBookmarks.Add(new IssueBookmarkRecord("test", "p9k", "issue", 0,
+            "u", "编号非正数", "open", null, 1L));                          // number≤0：校验节剔除
+        env.Payload.GistBookmarks!.Add(new GistBookmarkRecord("", "u", null, null, true,
+            new List<string>(), null, 1L));                                 // 空 gist_id：校验节剔除
+        env.Checksum = BackupService.ComputeChecksum(env.Payload);          // 手改载荷要重算（internal 可调）
+
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.IssueBookmarksRestored);                        // 3 条手改后只剩 1 条业务键有效且对上
+        Assert.Equal(1, rr.GistBookmarksRestored);
+        using (var conn = dst.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM issue_bookmarks";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));        // ghost 没对上条目：没落行
+            cmd.CommandText = "SELECT COUNT(*) FROM gist_bookmarks";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));        // 空壳行没被落库
+        }
+        var gists = await dst.Items.GetGistBookmarksAsync(CancellationToken.None);
+        Assert.Equal("ok99", Assert.Single(gists).GistId);
     }
 }

@@ -91,6 +91,8 @@ public sealed class BackupService
         var itemTags = await _repo.ExportItemTagLinksAsync(ct);
         var excerpts = await _repo.ExportExcerptsAsync(ct);
         var releaseNotes = await _repo.ExportReleaseNotesAsync(ct);
+        var issueBookmarks = await _repo.ExportIssueBookmarksAsync(ct);
+        var gistBookmarks = await _repo.ExportGistBookmarksAsync(ct);
         var env = new BackupEnvelope
         {
             ExportedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
@@ -105,6 +107,10 @@ public sealed class BackupService
                 Excerpts = excerpts.Count > 0 ? new List<ExcerptRecord>(excerpts) : null,
                 // 版本笔记（片389·P-329 ㉙ 余刀）：同一条可空节路——没钉笔记写 null（⛔ 空表）。
                 ReleaseNotes = releaseNotes.Count > 0 ? new List<ReleaseNoteRecord>(releaseNotes) : null,
+                // issue 收藏（片394·P-317 ㉘ 余刀）：同一条可空节路——没收藏写 null（⛔ 空表）。
+                IssueBookmarks = issueBookmarks.Count > 0 ? new List<IssueBookmarkRecord>(issueBookmarks) : null,
+                // gist 收藏（片394·P-318 余刀）：同一条可空节路——没收藏写 null（⛔ 空表）。
+                GistBookmarks = gistBookmarks.Count > 0 ? new List<GistBookmarkRecord>(gistBookmarks) : null,
                 WidgetsJson = ReadWidgetsJson(),
             },
         };
@@ -442,6 +448,12 @@ public sealed class BackupService
                 await _repo.ClearItemExcerptsAsync(ct);
                 // release_notes 同族（无外键・不级联）：Replace 显式清版本笔记（片389·P-329 ㉙ 余刀）。
                 await _repo.ClearReleaseNotesAsync(ct);
+                // issue 收藏同族（无外键・不级联）：Replace 显式清（片394·P-317 ㉘ 余刀）——
+                // 否则旧收藏以孤儿行留库、导入后新旧两代并存。
+                await _repo.ClearIssueBookmarksAsync(ct);
+                // gist 收藏（片394·P-318 余刀）：无条目挂靠没有孤儿那一说，但 Replace＝精确还原——
+                // 不清的话备份之后新收的 gist 在「还原到备份时刻」之后仍留在库里。
+                await _repo.ClearGistBookmarksAsync(ct);
             }
 
             await _repo.ImportItemsAsync(p.Items, ct);
@@ -472,6 +484,22 @@ public sealed class BackupService
                 releaseNotesProvided = releaseNotes.Count;
                 releaseNotesHit = await _repo.ImportReleaseNotesAsync(releaseNotes, ct);
             }
+            // issue 收藏（片394·P-317 ㉘ 余刀）：可空节同摘抄——老备份没有这一节是常态，有节才挂。
+            long issueBookmarksHit = 0;
+            var issueBookmarksProvided = 0;
+            if (p.IssueBookmarks is { } issueBookmarks)
+            {
+                issueBookmarksProvided = issueBookmarks.Count;
+                issueBookmarksHit = await _repo.ImportIssueBookmarksAsync(issueBookmarks, ct);
+            }
+            // gist 收藏（片394·P-318 余刀）：可空节同摘抄——老备份没有这一节是常态，有节才挂。
+            long gistBookmarksHit = 0;
+            var gistBookmarksProvided = 0;
+            if (p.GistBookmarks is { } gistBookmarks)
+            {
+                gistBookmarksProvided = gistBookmarks.Count;
+                gistBookmarksHit = await _repo.ImportGistBookmarksAsync(gistBookmarks, ct);
+            }
             if (userStatesHit < p.UserState.Count)
                 StarLog.Warn($"还原告警（P-9）：{p.UserState.Count - userStatesHit} 条用户状态（隐藏/置顶/笔记）没对上任何条目——备份可能来自另一套归一规则版本");
             if (linksHit < p.ItemTags.Count)
@@ -480,6 +508,10 @@ public sealed class BackupService
                 StarLog.Warn($"还原告警（P-9）：{excerptsProvided - excerptsHit} 条摘抄没对上任何条目——备份可能来自另一套归一规则版本");
             if (releaseNotesHit < releaseNotesProvided)
                 StarLog.Warn($"还原告警（P-9）：{releaseNotesProvided - releaseNotesHit} 条版本笔记没对上任何条目——备份可能来自另一套归一规则版本");
+            if (issueBookmarksHit < issueBookmarksProvided)
+                StarLog.Warn($"还原告警（P-9）：{issueBookmarksProvided - issueBookmarksHit} 条 issue 收藏没对上任何条目——备份可能来自另一套归一规则版本");
+            if (gistBookmarksHit < gistBookmarksProvided)
+                StarLog.Warn($"还原告警（P-9）：{gistBookmarksProvided - gistBookmarksHit} 条 gist 收藏没落回库——备份载荷可能畸形");
 
             // 所有导入落库后做一次「全表」search_text 重算 + FTS rebuild（复用迁移里的同一口径）。
             // 覆盖两类缺失：① 导出条目不带 Tags，按标签词的全文检索需要把标签名烘进 search_text；
@@ -617,6 +649,8 @@ public sealed class BackupService
                 ReadmesFailed = readmes.Failed,
                 ExcerptsRestored = (int)Math.Min(excerptsHit, int.MaxValue),
                 ReleaseNotesRestored = (int)Math.Min(releaseNotesHit, int.MaxValue),
+                IssueBookmarksRestored = (int)Math.Min(issueBookmarksHit, int.MaxValue),
+                GistBookmarksRestored = (int)Math.Min(gistBookmarksHit, int.MaxValue),
             };
         }
         catch (OperationCanceledException)
@@ -959,6 +993,47 @@ public sealed class BackupService
         p.ReleaseNotes?.RemoveAll(n => n is null || string.IsNullOrWhiteSpace(n.Source)
             || string.IsNullOrWhiteSpace(n.SourceId) || string.IsNullOrWhiteSpace(n.Tag)
             || string.IsNullOrWhiteSpace(n.Note));
+        // issue 收藏（片394·P-317 ㉘）：可空节同摘抄——老备份没有这一节是常态（null），有节才清形：
+        // null 元素/缺业务键（Source/SourceId/kind 短名不认得/编号非正数）的行剔除。
+        // kind 只认三个存库短名：业务键四元组里的 kind 若是别的文本，行挂回去读侧认不出来（防御式
+        // FromStorage 按近亲收）——「认不出的身份」在这里挡掉好过挂一行看不见的行。
+        if (p.IssueBookmarks is { } issueBookmarks)
+        {
+            issueBookmarks.RemoveAll(b => b is null || string.IsNullOrWhiteSpace(b.Source)
+                || string.IsNullOrWhiteSpace(b.SourceId) || !IsKnownIssueKind(b.Kind) || b.Number <= 0);
+            // 可空字符串归一到安全值（口径同 items 那轮，record init-only 用 with 重建）：
+            // Url/Title/State 缺失＝空串——行仍可点开（url 有值时）/仍显示，比整行丢掉温和；
+            // Author 本就可空。
+            for (var i = 0; i < issueBookmarks.Count; i++)
+            {
+                var b = issueBookmarks[i];
+                if (b.Url is not null && b.Title is not null && b.State is not null) continue;
+                issueBookmarks[i] = b with
+                {
+                    Url = b.Url ?? string.Empty,
+                    Title = b.Title ?? string.Empty,
+                    State = b.State ?? string.Empty,
+                };
+            }
+        }
+        // gist 收藏（片394·P-318）：可空节同摘抄——老备份没有这一节是常态（null），有节才清形：
+        // null 元素/缺业务键（gist_id 空）的行剔除；FileNames 缺失归空表（「哪些文件」读数的诚实空）。
+        if (p.GistBookmarks is { } gistBookmarks)
+        {
+            gistBookmarks.RemoveAll(g => g is null || string.IsNullOrWhiteSpace(g.GistId));
+            for (var i = 0; i < gistBookmarks.Count; i++)
+            {
+                var g = gistBookmarks[i];
+                if (g.FileNames is null)
+                {
+                    gistBookmarks[i] = g with { Url = g.Url ?? string.Empty, FileNames = new List<string>() };
+                    continue;
+                }
+                // 列表本体的元素可清（init-only 只锁属性槽位，不锁列表内容）：空白文件名逐个剔除。
+                g.FileNames.RemoveAll(string.IsNullOrWhiteSpace);
+                if (g.Url is null) gistBookmarks[i] = g with { Url = string.Empty };
+            }
+        }
 
         foreach (var it in p.Items)
         {
@@ -975,6 +1050,15 @@ public sealed class BackupService
         }
         return null;
     }
+
+    /// <summary>
+    /// issue 收藏的 kind 文本是否是三个存库短名之一（片394·P-317 ㉘）。
+    /// <see cref="IssueBookmarkKinds.FromStorage"/> 是防御式读（别的文本按近亲收），验载荷不能用它——
+    /// 那会把「认不出的身份」放行成 issue 行；这里要的是白名单，认不出＝剔除。
+    /// </summary>
+    private static bool IsKnownIssueKind(string? kind)
+        => kind == IssueBookmarkKinds.Issue || kind == IssueBookmarkKinds.PullRequest
+        || kind == IssueBookmarkKinds.Discussion;
 
     private static string? ReadWidgetsJson()
     {

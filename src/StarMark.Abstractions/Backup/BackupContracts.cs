@@ -41,6 +41,30 @@ public sealed record ExcerptRecord(string Source, string SourceId, string Conten
 /// </summary>
 public sealed record ReleaseNoteRecord(string Source, string SourceId, string Tag, string Note, long UpdatedAt);
 
+/// <summary>
+/// 一条挂回条目的 issue/PR/discussion 收藏（片394·P-317 ㉘ 余刀「issue 收藏进备份包」）：issue_bookmarks
+/// 的一行以 <c>(Source, SourceId, Kind, Number)</c> 表达——行挂哪颗条目由业务键说（跨机行 id 不保真，
+/// <c>BackupRepository</c> 类注的约定），<c>Kind</c> 是存库短名（<see cref="IssueBookmarkKinds"/> 的
+/// 'issue'/'pr'/'discussion'——与表同口径，不从回执猜改判）。
+/// <para><c>CollectedAt</c> 保留首收那一刻：首见语义跨机存续（重复收藏不刷身世是表的口径，
+/// 备份恢复不改变它）。Merge 的冲突裁决＝<b>本地已在挡下</b>——收藏的现况刷新要新鲜数据
+/// （引擎的幂等刷新走 live API），备份是冻结快照，快照不刷现况；要刷新走「再收一次」。</para>
+/// </summary>
+public sealed record IssueBookmarkRecord(
+    string Source, string SourceId, string Kind, long Number,
+    string Url, string Title, string State, string? Author, long CollectedAt);
+
+/// <summary>
+/// 一条 gist 收藏（片394·P-318 余刀「gist 收藏进备份包」）：gist_bookmarks 的一行。
+/// gist 是顶层实体（无 repo 宿主可挂），<c>GistId</c> 单列就是全部身份——没有 (Source, SourceId)
+/// 那层挂靠，行自身即是业务键。
+/// <para><c>FileNames</c> 是 file_names 列的 JSON 数组解析形（序列化住在 Data 层写入者身边，
+/// 载荷里交类型化的名字表）。Merge 的冲突裁决＝<b>本地已在挡下</b>（同 issue 收藏：快照不刷现况）。</para>
+/// </summary>
+public sealed record GistBookmarkRecord(
+    string GistId, string Url, string? Description, string? Owner, bool IsPublic,
+    List<string> FileNames, long? UpdatedAt, long CollectedAt);
+
 /// <summary>恢复策略。</summary>
 public enum RestoreMode
 {
@@ -110,6 +134,40 @@ public interface IBackupRepository
 
     /// <summary>清空全部版本笔记（Replace 模式）。release_notes 无外键——<see cref="ClearItemsAsync"/> 不级联清它，不显式清就给精确还原留孤儿行。</summary>
     Task ClearReleaseNotesAsync(CancellationToken ct);
+
+    /// <summary>
+    /// 导出条目挂着的 issue/PR/discussion 收藏（片394·P-317 ㉘ 余刀「issue 收藏进备份包」）。只带活条目的行：
+    /// 孤儿行（条目已删）JOIN 不上就没行——「主人不跟着走就别带」与摘抄/版本笔记认领同一口径。
+    /// </summary>
+    Task<IReadOnlyList<IssueBookmarkRecord>> ExportIssueBookmarksAsync(CancellationToken ct);
+
+    /// <summary>
+    /// 把 issue 收藏挂回条目（按 (source, source_id, kind, number) 匹配）。冲突裁决＝<b>本地已在挡下</b>：
+    /// 收藏的现况刷新要新鲜数据（引擎的幂等刷新走 live API），备份是冻结快照、快照不刷现况——
+    /// 本地已有的同键收藏不动，要刷新走「再收一次」（幂等刷新既有语义）。
+    /// 回传「对上了」的条数——含挡下的（同一份备份 Merge 重跑是文档口径的常规操作）；
+    /// 小于提供数＝有收藏没对上任何条目（P-9）。
+    /// </summary>
+    Task<long> ImportIssueBookmarksAsync(IReadOnlyList<IssueBookmarkRecord> bookmarks, CancellationToken ct);
+
+    /// <summary>清空全部 issue 收藏（Replace 模式）。issue_bookmarks 无外键——<see cref="ClearItemsAsync"/> 不级联清它，不显式清就给精确还原留孤儿行。</summary>
+    Task ClearIssueBookmarksAsync(CancellationToken ct);
+
+    /// <summary>
+    /// 导出全部 gist 收藏（片394·P-318 余刀「gist 收藏进备份包」）。gist 是顶层实体——
+    /// 没有「主人跟着走」那一层，全表即载荷（孤儿概念在这张表上不存在）。
+    /// </summary>
+    Task<IReadOnlyList<GistBookmarkRecord>> ExportGistBookmarksAsync(CancellationToken ct);
+
+    /// <summary>
+    /// 把 gist 收藏落回库（按 gist_id 匹配）。冲突裁决＝<b>本地已在挡下</b>（同 issue 收藏：
+    /// 快照不刷现况，要刷新走「再收一次」）。回传「对上了」的条数——含挡下的；
+    /// 小于提供数＝有收藏没能落库（P-9）。
+    /// </summary>
+    Task<long> ImportGistBookmarksAsync(IReadOnlyList<GistBookmarkRecord> bookmarks, CancellationToken ct);
+
+    /// <summary>清空全部 gist 收藏（Replace 模式）。Replace＝精确还原：不清的话备份之后新收的 gist 在「还原到备份时刻」之后仍留在库里。</summary>
+    Task ClearGistBookmarksAsync(CancellationToken ct);
 
     /// <summary>
     /// 还原收尾：全表重算 <c>search_text</c> 并对 FTS5 rebuild。既把标签名补进带标签行的全文索引

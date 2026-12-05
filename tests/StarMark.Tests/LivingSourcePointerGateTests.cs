@@ -275,8 +275,16 @@ public sealed class LivingSourcePointerGateTests
     /// 双双被压进空行＝真落空（自造自收），按口径<b>删号留锚</b>——③那处留逐字句、④那处只留档名；
     /// 另一颗念 <c>SettingsPage.Hotkeys.cs:273-281</c> 旧区间的号恰随平移落回 <c>OnHookKeyDown</c> 尾部
     /// 非空行＝反撞非空而非修（#1020 族・⛔ 让一颗压在无关正文上的号冒充活着）⇒ 照同一口径删号留锚
-    /// （锚念 <c>OnHookKeyDown</c>／<c>OnHookKeyUp</c> 各交一次 <c>UpdateRecordingText()</c>）
-    /// ⇒ 净账少一颗（19 − 1 ＝ 18）。基线按闸门交回的那颗读数改小・⛔ 手打。</para>
+/// （锚念 <c>OnHookKeyDown</c>／<c>OnHookKeyUp</c> 各交一次 <c>UpdateRecordingText()</c>）
+/// ⇒ 净账少一颗（19 − 1 ＝ 18）。基线按闸门交回的那颗读数改小・⛔ 手打。</para>
+/// <para><b>片394 再对三颗（三落零愈・18 ↔ 18・净±0＝自造自收）・来历＝issue/gist 收藏进备份包插行平移行号</b>：
+/// 本批给 <c>BackupRepository</c> 顶部补一条 using（收藏六腿的 file_names 序列化）⇒ 那颗档整档平移一行。
+/// 差集由只读复称尺对 HEAD 与改后各跑一遍点到名（正本 <c>bin/WI37C/diffcensus394.txt</c>）：
+/// ① 复核表 P-36 行念那颗档导出腿的号被压进空行＝真落空（自造自收），按口径<b>换号重指</b>（导出腿声明现读 31 起）；
+/// ② 另一颗念同档 <c>ImportItemsAsync</c> 的旧号早已漂离真身、被平移顶进空行才现形（#1020 族・⛔ 算修复），
+/// 按口径<b>删号留锚</b>（锚念 <c>public async Task ImportItemsAsync(IReadOnlyList&lt;Item&gt; items, CancellationToken ct)</c>）；
+/// ③ 本段自身插进这颗档又把历史审计注记里那颗念本档咬合自测串的旧号顶进空行（同 #1020 族・⛔ 算修复），
+/// 按口径<b>删号只留档名</b> ⇒ 净颗数照旧 18。</para>
     private const int FallenPointerBaseline = 18;
 
     /// <summary>片88 第二颗棘轮（P-256 ④）：那颗 <see cref="Resolve"/> 对它交回空的「带目录前缀的简写」那一族。

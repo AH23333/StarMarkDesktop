@@ -2251,6 +2251,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警告 0 错误（两起编译错同上）；定向 155/155 绿（393-gates.trx・34s）；全量首轮 1 红＝ExcerptTests 第七钉漏改（上述窄正则教训）→修后全量 8217/8217 绿＝新基线 8207＋10（wi37c-393.trx・4m13s）。
 - 下一刀候选：P-337 余刀＝问答历史跨会话（关窗即散——谱丑没点名，有需求再拍）；P-336 余刀＝画板联动（板↔条目归属未拍）；谱丑顺位待拍。
 
+## 二百七十七、片394：P-317/P-318 ㉘族余刀「issue/gist 收藏进备份包」——两族收藏随备份包走。判据＝两可空节 issueBookmarks/gistBookmarks（有收藏才装箱・WhenWritingNull 整节不出现＝老档形状兼容；不 bump CurrentVersion——片388/389 同条兼容路）；issue 业务键＝(source, source_id, kind, number)・条目关联走 (source, IFNULL(source_id, ''))（IBackupRepository 同款・恢复后行 id 变）；gist 业务键＝gist_id 单列（file_names JSON 原样随包・坏 JSON 读回空表防御式收）；孤儿行不进载荷（issue 腿 JOIN items——主人不跟着走就别带・摘抄/README 快照认领同口径）；确定性排序保校验和（issue＝source/source_id/kind/number・gist＝collected_at 降序＋gist_id 升序）；冲突裁决＝本地已在 NOT EXISTS 挡下（备份是冻结快照 ⛏ 刷现况——收藏现况刷新走「再收一次」・重跑同份备份幂等・挡下也计「对上了」＝P-9）；probe 分「挡下」与「条目没对上」两态；Replace 显式清两表（两表皆无外键不级联）；ValidatePayload 剔行（issue：null／缺业务键／Kind∉三短名〔IsKnownIssueKind 白名单・⛔ 防御式 FromStorage〕／Number≤0・Url/Title/State null 用 with 重建归空串；gist：缺 GistId・FileNames null 归空表〔init-only 腿 ⛏ 原位改写〕・空白文件名剔）；RestoreResult 两计数（restore 消息不提＝无新 i18n 键）
+- 接线：BackupContracts.cs（IssueBookmarkPayload/GistBookmarkPayload 两 record＋六腿）＋BackupEnvelope.cs（payload 两可空节＋RestoreResult 两计数）＋BackupRepository.cs（ExportIssue/ImportIssue/ClearIssue/ExportGist/ImportGist/ClearGist 六腿＋头部 using System.Text.Json＋DeserializeGistFileNames 助手）＋BackupService.cs（ExportAsync 两节装箱〔>0 才装箱〕／Replace 分支两 Clear／导入块两 import＋P-9 Warn×2／ValidatePayload 剔行）＋BackupServiceTests.cs（新 6 例＋CancelStubRepo 六桩腿补齐）＋SyncWriteTxnGateTests.cs（写事务清单 33→35）＋待决策事项.md（P-317 块余刀节＋P-318 块余刀节＋谱丑㉘ 已落注记）＋报告 §七百八十二＋本节。
+- 测试须知：**新增 BeginImmediate 必回写 SyncWriteTxnGateTests 写事务清单**（ImportIssue/ImportGist 两笔——坑表 #1174 先例）；**备份载荷加节三件套**＝可空节（WhenWritingNull・空表 ⛔ 装箱）＋Replace 分支显式 Clear（卫星表无外键不级联）＋导入前 UriNormalizer.Normalize（P-9(B) 同尺）；**ValidatePayload 剔行收口＝record init-only 腿 ⛏ 原位改写**（`??=` 赋值编不过——`with` 重建归置）；**活档指针自造三颗的教训**＝改档顶部 using/插注记段都会整档平移行号——复称尺（census_394.py 对 HEAD 与改后各跑一遍点差集）先定位再按口径分岔处置（号还对着真身→换号重指；号早已漂离真身被巧合压非空→删号留锚/只留档名——本批三颗：换号一颗〔复核表 P-36 那处〕・删号留锚一颗〔ImportItemsAsync〕・只留档名一颗〔历史审计注记念闸门档自测串〕）；**复称尺与门读数对不上时先查自己刚改过的档**（注记段插行把别人指向本档的旧号顶进空行——尺跑在改前、门跑在改后，差的那颗就是自己造的）。
+- 验证：build 0 警告 0 错误；定向 55/55 绿（394-targeted.trx・35s）；全量首轮 1 红＝活档 census 现读 20（上述三颗自造落空）→修后全量 8223/8223 绿＝新基线 8217＋6（wi37c-394r2.trx・7m35s）；三验齐（count 337/337・census A18/B18 零差〔三落零愈・18 持平＝自造自收〕・docgates 26/26）。
+- 下一刀候选：谱丑顺位待拍；P-337 余刀＝问答历史跨会话（关窗即散——谱丑没点名，有需求再拍）；P-336 余刀＝画板联动（板↔条目归属未拍）。
+
+
 
 
 
