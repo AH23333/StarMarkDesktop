@@ -2281,6 +2281,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警 0 错误（1m15s）；定向 70/70 绿（398-gates.trx・BackupServiceTests 61＋SyncWriteTxnGateTests 6＋BackupCancelGateTests 3）；全量 8261/8261 绿＝新基线 8255＋6（wi37c-398.trx）；docgates 26/26；census A18/B18 零差；count 337/337。
 - 下一刀候选：谱丑顺位待拍（P-308 开档在账；P-336/P-337 已双双结案）。
 
+## 二百八十二、片399：修批——WidgetStorageMutateTests 满载全量「随机红」收敛（坑 #1197）：片398 全量首跑 1 红＝TheSecondMutationSeesWhatTheFirstWrote（第二发 Mutate 返 false）——单类复跑 6/6 绿＋全量重跑 8261/8261 绿＝flaky 定性；根因＝杀软/索引器对刚落盘文件的瞬时锁定撞上 WidgetStorage「诚实 false・降级不落盘」挡下路径（P-16 的正确防御）——生产码零改动，红的是把「期望行为断言」写在环境噪声可达路径上的测试（违反「稳定可机检」红线）。修法＝三颗暴露例（TenInstancesChangeInOneReadAndOneWrite／TheSecondMutationSeesWhatTheFirstWrote／FiveNoOpMutationsReadTheDiskOnce——断言写次数两颗＋断言读次数一颗〔降级后重读会让 DiskReads 多计一次〕，⛔ 只修红过的让 flake 搬家）整个场景包进 RunUntilQuiet 有界重试（4 次尝试・只重试 XunitException〔「探针自身崩」与「断言不成立」分流・非 xUnit 异常照抛〕・Thread.Sleep(100) 背压・第 4 次的红 throw; 原样抛——真回归重试也救不回来，gate 回归力不丢）＋场景自含（WriteRaw 起头）保证重跑有意义。
+- 接线：tests\StarMark.Tests\WidgetStorageMutateTests.cs（RunUntilQuiet 助手＋三颗暴露例场景包装＋using System.Threading/Xunit.Sdk）＋坑表 #1197（踩坑记录.md 档尾）＋报告 §七百八十七＋本节。
+- 测试须知：**flaky 定性两步走**（先单类复跑排除确定性回归・再全量重跑排除偶发——⛔ 跳步直接重跑全量〔单类红＝真回归〕）；**生产码防御与测试断言的分界**（瞬时 IO 的诚实 false/降级不落盘是 P-16 的正确行为，测试侧考不变量时要么避开噪声可达路径要么有界重试——绝不改生产防御去迁就测试）；**修 flake 要点名整片暴露面**（同类断言里悬在同一噪声路径上的兄弟例一起修，⛔ 只修红过的让 flake 搬家）；**有界重试的回归力**（只重试 XunitException・末次红原样抛＝真回归照样红，只是慢几秒）。
+- 验证：build 0 警 0 错（2m58s）；定向 6/6 绿（WidgetStorageMutateTests）；全量 8261/8261 绿（wi37c-399fix.trx・9m7s）；生产码零改动・无新例无改名（全量总数不动）。
+- 下一刀候选：查 bug 循环续探（第一轮扫面无恙：TODO/FIXME 零真命中・sync-over-async 两处均档注有意形〔BoardSceneIndex 线程池串行闸・App 启动迁移阻塞〕・async void 全为 WinUI 事件 handler 惯例）。
+
+
 
 
 
