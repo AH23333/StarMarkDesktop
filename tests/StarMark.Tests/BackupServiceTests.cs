@@ -930,6 +930,14 @@ public sealed class BackupServiceTests : IDisposable
 
         public Task ClearAiChatTurnsAsync(CancellationToken ct) => Task.CompletedTask;
 
+        public Task<IReadOnlyList<ItemBoardRecord>> ExportItemBoardsAsync(CancellationToken ct)
+            => Task.FromResult<IReadOnlyList<ItemBoardRecord>>(Array.Empty<ItemBoardRecord>());
+
+        public Task<long> ImportItemBoardsAsync(IReadOnlyList<ItemBoardRecord> boards, CancellationToken ct)
+            => Task.FromResult(0L);
+
+        public Task ClearItemBoardsAsync(CancellationToken ct) => Task.CompletedTask;
+
         public Task ReindexAllSearchTextAsync(CancellationToken ct) => Task.CompletedTask;
         public Task ClearItemsAsync(CancellationToken ct) => Task.CompletedTask;
         public Task ClearItemTagLinksAsync(CancellationToken ct) => Task.CompletedTask;
@@ -1854,6 +1862,206 @@ public sealed class BackupServiceTests : IDisposable
         {
             using var cmd = conn.CreateCommand();
             cmd.CommandText = "SELECT COUNT(*) FROM ai_chat_turns";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));         // ghost 没对上条目：没落行
+        }
+    }
+
+    [Fact]
+    public async Task ExportAndRestore_RoundTripsItemBoardsAndSkipsOrphanRows()
+    {
+        var src = Seed(_db1);
+        var item1 = await UpsertAsync(src.Items, "test", "ib1", "挂联宿主一");
+        var item2 = await UpsertAsync(src.Items, "test", "ib2", "挂联宿主二");
+        const long now = 1_800_000_000L;
+        const string board01 = "b1000000-0000-0000-0000-000000000001";
+        const string board02 = "b1000000-0000-0000-0000-000000000002";
+        // 同一块板（board01）挂两颗条目＋宿主二再挂第二块：归属账三类形状一次钉全
+        await src.Items.AddItemBoardAsync(item1.Id, board01, now, CancellationToken.None);
+        await src.Items.AddItemBoardAsync(item2.Id, board01, now + 10, CancellationToken.None);
+        await src.Items.AddItemBoardAsync(item2.Id, board02, now + 20, CancellationToken.None);
+        // 孤儿行（主人 id 不存在）：JOIN items 不上——主人不跟着走就别带（同摘抄/问答历史口径）
+        using (var conn = src.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "INSERT INTO item_boards (item_id, scene_id, created_at) VALUES (999999, '孤儿板', 1)";
+            cmd.ExecuteNonQuery();
+        }
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        Assert.NotNull(env.Payload.ItemBoards);                              // 有挂联＝节在
+        Assert.Equal(3, env.Payload.ItemBoards!.Count);                      // 孤儿行没进载荷
+        // 载荷序确定性：条目业务键＋scene_id 升序
+        Assert.Equal("ib1", env.Payload.ItemBoards[0].SourceId);
+        Assert.Equal(board01, env.Payload.ItemBoards[0].SceneId);
+        Assert.Equal(now, env.Payload.ItemBoards[0].CreatedAt);              // 挂联时刻跨机存续
+        Assert.Equal("ib2", env.Payload.ItemBoards[1].SourceId);
+        Assert.Equal(board01, env.Payload.ItemBoards[1].SceneId);
+        Assert.Equal("ib2", env.Payload.ItemBoards[2].SourceId);
+        Assert.Equal(board02, env.Payload.ItemBoards[2].SceneId);
+
+        var dst = Seed(_db2);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(3, rr.ItemBoardsRestored);
+        var all = await dst.Items.GetAllAsync(
+            new BrowseFilter { IncludeHidden = true, Limit = 1000 }, CancellationToken.None);
+        var r1 = Assert.Single(all, i => i.SourceId == "ib1");
+        var r2 = Assert.Single(all, i => i.SourceId == "ib2");
+        var boards1 = await dst.Items.GetItemBoardsAsync(r1.Id, CancellationToken.None);
+        var b1 = Assert.Single(boards1);
+        Assert.Equal(board01, b1.SceneId);
+        Assert.Equal(now, b1.CreatedAt);
+        var boards2 = await dst.Items.GetItemBoardsAsync(r2.Id, CancellationToken.None);
+        Assert.Equal(2, boards2.Count);
+        // 清单序（挂上时间降序）：后挂的 board02 在前
+        Assert.Equal(board02, boards2[0].SceneId);
+        Assert.Equal(now + 20, boards2[0].CreatedAt);
+        Assert.Equal(board01, boards2[1].SceneId);
+        Assert.Equal(now + 10, boards2[1].CreatedAt);
+    }
+
+    [Fact]
+    public async Task Restore_Merge_SameBackupTwice_DoesNotDuplicateItemBoards()
+    {
+        // 同一份备份 Merge 重跑是文档口径的常规操作：NOT EXISTS 挡下——挂联不翻倍
+        // （表自己的 UNIQUE(item_id, scene_id) 幂等锚），第二遍仍报命中（挡下也算「对上了」——P-9 含幂等命中）。
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "ib3", "幂等挂联宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.AddItemBoardAsync(item.Id, "b1000000-0000-0000-0000-000000000003", now, CancellationToken.None);
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr1 = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+        var rr2 = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr1.Success);
+        Assert.True(rr2.Success);
+        Assert.Equal(1, rr1.ItemBoardsRestored);
+        Assert.Equal(1, rr2.ItemBoardsRestored);                             // 重跑仍报命中（挡下＝对上了）
+        using (var conn = dst.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM item_boards";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));         // 双键挡下：不翻倍
+        }
+    }
+
+    [Fact]
+    public async Task Restore_Merge_LocalItemBoardsStay_SnapshotDoesNotOverwriteLiveLinks()
+    {
+        // 冲突裁决＝本地已在挡下：挂联是用户的归属记录（非可再生物），本地已有的挂联原样留下
+        // （⛔ 被旧快照挤掉），挡下也算「对上了」（P-9）；备份之后本地新挂的照留。
+        // created_at 不参与挡下键（挂联的身份是双键）：本地先挂的那一刻照留。
+        var src = Seed(_db1);
+        var s = await UpsertAsync(src.Items, "test", "keep30", "备份宿主");
+        const long now = 1_800_000_000L;
+        const string board04 = "b1000000-0000-0000-0000-000000000004";
+        await src.Items.AddItemBoardAsync(s.Id, board04, now, CancellationToken.None);
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var d = await UpsertAsync(dst.Items, "test", "keep30", "本机宿主");
+        // 本地已挂同一块板（created_at 与备份不同——挡下键不含它）＋备份之后本地新挂的一块
+        await dst.Items.AddItemBoardAsync(d.Id, board04, now + 77, CancellationToken.None);
+        await dst.Items.AddItemBoardAsync(d.Id, "b1000000-0000-0000-0000-000000000098", now + 90, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.ItemBoardsRestored);                              // 挡下＝对上了
+        var boards = await dst.Items.GetItemBoardsAsync(d.Id, CancellationToken.None);
+        Assert.Equal(2, boards.Count);                                       // 不翻倍：本地两条挂联原样留下
+        Assert.Equal("b1000000-0000-0000-0000-000000000098", boards[0].SceneId);   // 备份后新挂的没被旧快照挤掉
+        Assert.Equal(board04, boards[1].SceneId);
+        Assert.Equal(now + 77, boards[1].CreatedAt);                         // 本地先挂的那一刻照留
+    }
+
+    [Fact]
+    public async Task Restore_Replace_ClearsExistingItemBoardsBeforeImport()
+    {
+        // Replace＝精确还原：本机旧挂联必须清掉。item_boards 无外键——ClearItemsAsync 不级联
+        // 清它，不显式清就给精确还原留孤儿行。活条目查询看不出孤儿行，数表才钉得住。
+        var src = Seed(_db1);
+        var s = await UpsertAsync(src.Items, "test", "s30", "备份条目");
+        const long now = 1_800_000_000L;
+        await src.Items.AddItemBoardAsync(s.Id, "b1000000-0000-0000-0000-000000000005", now, CancellationToken.None);
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var d = await UpsertAsync(dst.Items, "test", "d30", "本机条目");
+        await dst.Items.AddItemBoardAsync(d.Id, "b1000000-0000-0000-0000-000000000077", now - 50, CancellationToken.None);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Replace, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.ItemBoardsRestored);
+        using (var conn = dst.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM item_boards";
+            Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));         // 本机旧挂联的行不在表里（⛔ 孤儿残留）
+        }
+    }
+
+    [Fact]
+    public async Task Export_WithoutItemBoards_OmitsSection_OldEnvelopeShapeIntact()
+    {
+        // 没挂过：节 null＋WhenWritingNull——整节不出现在档里，与老版本（没有这一节）的
+        // 序列化形状一致，老档校验和照验照过（与摘抄/问答历史同一条兼容路，⛔ 空表形状）。
+        var src = Seed(_db1);
+        await UpsertAsync(src.Items, "test", "n30", "没挂过的条目");
+
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var text = await File.ReadAllTextAsync(file);
+        Assert.DoesNotContain("\"itemBoards\"", text);
+
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);   // 校验和照验照过
+        Assert.Null(env.Payload.ItemBoards);
+    }
+
+    [Fact]
+    public async Task Restore_CountsOnlyMatchedItemBoards_AndDropsMalformedRows()
+    {
+        // P-9 计数诚实性：载荷里混进「没主人」的挂联（另一套归一规则版本的备份常态）——
+        // 对不上条目的不计入 ItemBoardsRestored（0 命中不冒充「已恢复」）；空板 id 的
+        // 空壳行在校验节就被剔除（板 id 空＝那行挂联谁也对不上）。
+        var src = Seed(_db1);
+        var item = await UpsertAsync(src.Items, "test", "p9b", "计数宿主");
+        const long now = 1_800_000_000L;
+        await src.Items.AddItemBoardAsync(item.Id, "b1000000-0000-0000-0000-000000000006", now, CancellationToken.None);
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        await src.Backup.ExportToFileAsync(file, CancellationToken.None);
+
+        var dst = Seed(_db2);
+        var env = await BackupService.ReadAsync(file, CancellationToken.None);
+        Assert.NotNull(env.Payload.ItemBoards);
+        env.Payload.ItemBoards!.Add(new ItemBoardRecord("test", "ghost", "b1000000-0000-0000-0000-000000000009", 1L));
+        env.Payload.ItemBoards.Add(new ItemBoardRecord("test", "p9b", "   ", 1L));      // 空板 id：校验节剔除
+        env.Checksum = BackupService.ComputeChecksum(env.Payload);          // 手改载荷要重算（internal 可调）
+
+        var rr = await dst.Backup.RestoreAsync(env, RestoreMode.Merge, null, CancellationToken.None);
+
+        Assert.True(rr.Success);
+        Assert.Equal(1, rr.ItemBoardsRestored);                              // 3 条手改后只剩 1 条业务键有效且对上
+        using (var conn = dst.Factory.Open())
+        {
+            using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT COUNT(*) FROM item_boards";
             Assert.Equal(1L, Convert.ToInt64(cmd.ExecuteScalar()));         // ghost 没对上条目：没落行
         }
     }

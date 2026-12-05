@@ -94,6 +94,7 @@ public sealed class BackupService
         var issueBookmarks = await _repo.ExportIssueBookmarksAsync(ct);
         var gistBookmarks = await _repo.ExportGistBookmarksAsync(ct);
         var aiChatTurns = await _repo.ExportAiChatTurnsAsync(ct);
+        var itemBoards = await _repo.ExportItemBoardsAsync(ct);
         var env = new BackupEnvelope
         {
             ExportedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
@@ -114,6 +115,8 @@ public sealed class BackupService
                 GistBookmarks = gistBookmarks.Count > 0 ? new List<GistBookmarkRecord>(gistBookmarks) : null,
                 // 问答历史（片396·P-337 ㉜ 余刀）：同一条可空节路——没问过写 null（⛔ 空表）。
                 AiChatTurns = aiChatTurns.Count > 0 ? new List<AiChatTurnRecord>(aiChatTurns) : null,
+                // 画板挂联（片398·P-336 ㉗ 余刀）：同一条可空节路——没挂过写 null（⛔ 空表）。
+                ItemBoards = itemBoards.Count > 0 ? new List<ItemBoardRecord>(itemBoards) : null,
                 WidgetsJson = ReadWidgetsJson(),
             },
         };
@@ -467,6 +470,9 @@ public sealed class BackupService
                 // 问答历史（片396·P-337 ㉜ 余刀）：ai_chat_turns 无外键不级联——Replace 显式清，
                 // 否则旧问答以孤儿行留库、导入后新旧两代并存。
                 await _repo.ClearAiChatTurnsAsync(ct);
+                // 画板挂联（片398·P-336 ㉗ 余刀）：item_boards 无外键不级联——Replace 显式清，
+                // 否则旧挂联以孤儿行留库、导入后新旧两代并存。
+                await _repo.ClearItemBoardsAsync(ct);
             }
 
             await _repo.ImportItemsAsync(p.Items, ct);
@@ -521,6 +527,14 @@ public sealed class BackupService
                 aiChatTurnsProvided = aiChatTurns.Count;
                 aiChatTurnsHit = await _repo.ImportAiChatTurnsAsync(aiChatTurns, ct);
             }
+            // 画板挂联（片398·P-336 ㉗ 余刀）：可空节同摘抄——老备份没有这一节是常态，有节才挂。
+            long itemBoardsHit = 0;
+            var itemBoardsProvided = 0;
+            if (p.ItemBoards is { } itemBoards)
+            {
+                itemBoardsProvided = itemBoards.Count;
+                itemBoardsHit = await _repo.ImportItemBoardsAsync(itemBoards, ct);
+            }
             if (userStatesHit < p.UserState.Count)
                 StarLog.Warn($"还原告警（P-9）：{p.UserState.Count - userStatesHit} 条用户状态（隐藏/置顶/笔记）没对上任何条目——备份可能来自另一套归一规则版本");
             if (linksHit < p.ItemTags.Count)
@@ -535,6 +549,8 @@ public sealed class BackupService
                 StarLog.Warn($"还原告警（P-9）：{gistBookmarksProvided - gistBookmarksHit} 条 gist 收藏没落回库——备份载荷可能畸形");
             if (aiChatTurnsHit < aiChatTurnsProvided)
                 StarLog.Warn($"还原告警（P-9）：{aiChatTurnsProvided - aiChatTurnsHit} 轮问答历史没对上任何条目——备份可能来自另一套归一规则版本");
+            if (itemBoardsHit < itemBoardsProvided)
+                StarLog.Warn($"还原告警（P-9）：{itemBoardsProvided - itemBoardsHit} 条画板挂联没对上任何条目——备份可能来自另一套归一规则版本");
 
             // 所有导入落库后做一次「全表」search_text 重算 + FTS rebuild（复用迁移里的同一口径）。
             // 覆盖两类缺失：① 导出条目不带 Tags，按标签词的全文检索需要把标签名烘进 search_text；
@@ -675,6 +691,7 @@ public sealed class BackupService
                 IssueBookmarksRestored = (int)Math.Min(issueBookmarksHit, int.MaxValue),
                 GistBookmarksRestored = (int)Math.Min(gistBookmarksHit, int.MaxValue),
                 AiChatTurnsRestored = (int)Math.Min(aiChatTurnsHit, int.MaxValue),
+                ItemBoardsRestored = (int)Math.Min(itemBoardsHit, int.MaxValue),
             };
         }
         catch (OperationCanceledException)
@@ -1058,6 +1075,12 @@ public sealed class BackupService
                 if (g.Url is null) gistBookmarks[i] = g with { Url = string.Empty };
             }
         }
+
+        // 画板挂联（片398·P-336 ㉗ 余刀）：可空节同摘抄——老备份没有这一节是常态（null），有节才清形：
+        // null 元素/缺业务键（Source/SourceId/SceneId 任一空白）的行剔除（板 id 空＝那行挂联谁也对不上，
+        // 空壳行挂回去也只是读侧认不出的行）。
+        p.ItemBoards?.RemoveAll(b => b is null || string.IsNullOrWhiteSpace(b.Source)
+            || string.IsNullOrWhiteSpace(b.SourceId) || string.IsNullOrWhiteSpace(b.SceneId));
 
         foreach (var it in p.Items)
         {

@@ -78,6 +78,20 @@ public sealed record GistBookmarkRecord(
 /// </summary>
 public sealed record AiChatTurnRecord(string Source, string SourceId, string Question, string Answer, long CreatedAt);
 
+/// <summary>
+/// 一条条目画板挂联（片398·P-336 ㉗ 余刀「item_boards 进备份包」）：item_boards 的一行以
+/// <c>(Source, SourceId)</c> 表达挂哪颗条目（跨机行 id 与条目 id 都不保真，
+/// <c>BackupRepository</c> 类注的约定）；<c>SceneId</c> 是板 id——同时就是板档档名与板那颗
+/// items 行的 Title，它<b>自己就是业务键</b>，跨机不漂。
+/// <para><c>CreatedAt</c> 保留挂上那一刻：挂联时刻跨机存续（与摘抄/落轮时刻同款）。
+/// 它<b>不参与</b>挡下判据——挂联的身份是双键（条目＋板，表自己的 UNIQUE 口径），
+/// 本地已挂的照留本地那一刻（<see cref="IBackupRepository.ImportItemBoardsAsync"/>）。</para>
+/// <para>板档本体不在这张表上：它走包里的 boards 文件族（<c>PlanBoardScenes</c> 片146）。
+/// 这张表只管「哪块板跟着哪颗条目」那本账——板档与账各走各的节，缺了板档的行读侧
+/// 照实说「盘上没有这块板」，只给解除不给打开（片397 的面口径）。</para>
+/// </summary>
+public sealed record ItemBoardRecord(string Source, string SourceId, string SceneId, long CreatedAt);
+
 /// <summary>恢复策略。</summary>
 public enum RestoreMode
 {
@@ -199,6 +213,25 @@ public interface IBackupRepository
 
     /// <summary>清空全部问答历史（Replace 模式）。ai_chat_turns 无外键——<see cref="ClearItemsAsync"/> 不级联清它，不显式清就给精确还原留孤儿行。</summary>
     Task ClearAiChatTurnsAsync(CancellationToken ct);
+
+    /// <summary>
+    /// 导出条目挂着的画板挂联（片398·P-336 ㉗ 余刀「item_boards 进备份包」）。只带活条目的行：
+    /// 孤儿行（条目已删）JOIN 不上就没行——「主人不跟着走就别带」与摘抄/问答历史认领同一口径。
+    /// </summary>
+    Task<IReadOnlyList<ItemBoardRecord>> ExportItemBoardsAsync(CancellationToken ct);
+
+    /// <summary>
+    /// 把画板挂联挂回条目（按 (source, source_id) 匹配条目；同条目同板由 NOT EXISTS 幂等挡下——
+    /// 挡下键是<b>双键</b>（条目＋scene_id，表自己的 UNIQUE 口径），created_at 不参与：本地已挂的
+    /// 照留本地那一刻）。冲突裁决＝<b>本地已在挡下</b>：挂联是用户的归属记录（非可再生物），
+    /// 重跑同一份备份不翻倍，备份之后本地新挂的不被旧快照挤掉。
+    /// 回传「对上了」的条数——含挡下的（同一份备份 Merge 重跑是文档口径的常规操作）；
+    /// 小于提供数＝有挂联没对上任何条目（P-9）。
+    /// </summary>
+    Task<long> ImportItemBoardsAsync(IReadOnlyList<ItemBoardRecord> boards, CancellationToken ct);
+
+    /// <summary>清空全部画板挂联（Replace 模式）。item_boards 无外键——<see cref="ClearItemsAsync"/> 不级联清它，不显式清就给精确还原留孤儿行。</summary>
+    Task ClearItemBoardsAsync(CancellationToken ct);
 
     /// <summary>
     /// 还原收尾：全表重算 <c>search_text</c> 并对 FTS5 rebuild。既把标签名补进带标签行的全文索引

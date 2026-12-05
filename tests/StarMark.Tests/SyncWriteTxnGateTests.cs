@@ -196,7 +196,10 @@ public sealed class SyncWriteTxnGateTests : IDisposable
         // 片396·P-337 ㉜ 起＝36：问答历史进备份包的批量挂回（BackupRepository.ImportAiChatTurnsAsync）
         // 也是写事务——一份备份几十轮问答逐行 INSERT，一轮一连接一事务要么整体可见要么整体不见，
         // 与摘抄/版本笔记/收藏族的批量挂回同一把 IMMEDIATE 锁语义。
-        Assert.Equal(36, immediate);                   // 36 处写事务全部走 IMMEDIATE
+        // 片398·P-336 ㉗ 起＝37：画板挂联进备份包的批量挂回（BackupRepository.ImportItemBoardsAsync）
+        // 也是写事务——一份备份几十条挂联逐行 INSERT，一轮一连接一事务要么整体可见要么整体不见，
+        // 与摘抄/问答历史/收藏族的批量挂回同一把 IMMEDIATE 锁语义。
+        Assert.Equal(37, immediate);                   // 37 处写事务全部走 IMMEDIATE
         Assert.Equal(1, literal);                      // 裸 BEGIN 只有一个出处
         Assert.Equal(0, providerTxn);                  // provider 事务类型不再出现
         Assert.Equal(0, enlisted);                     // 连接级事务：命令自动入伍，逐条挂 Transaction 的旧簿记全删
