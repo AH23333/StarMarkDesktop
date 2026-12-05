@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using StarMark.Abstractions;
@@ -20,6 +21,10 @@ public sealed record SummaryInput(
     string? Description = null,
     string? ReadmeExcerpt = null,
     AppLanguage Language = AppLanguage.Chinese);
+
+/// <summary>问答面（片386·P-337 第二刀）已完成的一轮对话：问题＋答话。只有成了的轮才进上下文
+/// （失败轮的半截对话喂回模型只会教它接着编）。</summary>
+public sealed record ChatTurn(string Question, string Answer);
 
 /// <summary>一次摘要的结果。</summary>
 /// <param name="Ok">是否拿到了可念的一句话。</param>
@@ -66,6 +71,43 @@ public static class SummaryRunner
             SummaryPrompt.User(input),
             TimeoutSeconds: timeoutSeconds,
             MaxTokens: ClassifyRunner.MinBatchMaxTokens);
+        return await SendAsync(input.Id, request, call, ct, wait);
+    }
+
+    /// <summary>
+    /// 问答一轮（片386·P-337 第二刀「README 问答」）：开场总结＋往轮＋当前问题扁平化进单发提示
+    /// （<see cref="SummaryPrompt.AskUser"/>），韧性规则与总结同一条发回路（<see cref="SendAsync"/>）——
+    /// 升帽/退避/即停的分界只此一份，问答侧另抄一遍就是第二颗分岔。
+    /// </summary>
+    /// <param name="summary">开场的一句话总结（没有＝null：那一行不发，问答照走）。</param>
+    /// <param name="turns">已成的往轮（超 <see cref="SummaryPrompt.MaxHistoryTurns"/> 只留最近的）。</param>
+    /// <param name="question">用户这一轮的问题（空白由调用方守住）。</param>
+    public static async Task<SummaryOutcome> AskAsync(
+        SummaryInput input,
+        string? summary,
+        IReadOnlyList<ChatTurn> turns,
+        string question,
+        Func<AiRequest, Task<AiReply>> call,
+        CancellationToken ct,
+        int timeoutSeconds = ClassifyRunner.DefaultTimeoutSeconds,
+        Func<TimeSpan, CancellationToken, Task>? wait = null)
+    {
+        var request = new AiRequest(
+            SummaryPrompt.AskSystem(input.Language),
+            SummaryPrompt.AskUser(input, summary, turns, question),
+            TimeoutSeconds: timeoutSeconds,
+            MaxTokens: ClassifyRunner.MinBatchMaxTokens);
+        return await SendAsync(input.Id, request, call, ct, wait);
+    }
+
+    /// <summary>总结与问答共用的发回路：升帽・退避・即停・空正文・异常收口全在这一个主人手里。</summary>
+    private static async Task<SummaryOutcome> SendAsync(
+        long id,
+        AiRequest request,
+        Func<AiRequest, Task<AiReply>> call,
+        CancellationToken ct,
+        Func<TimeSpan, CancellationToken, Task>? wait)
+    {
         var attempts = 0;
         AiReply reply;
         AiUsage? spent = null;
@@ -105,7 +147,7 @@ public static class SummaryRunner
             if (reply.Failure == AiFailureKind.Truncated && request.MaxTokens < ClassifyRunner.MaxBatchMaxTokens)
             {
                 // 升帽不退避（P-300 同款）：这不是「来得太快」，是「帽子太小」，隔几秒再发帽子不会自己变高。
-                StarLog.Info($"[AI 摘要] 条 {input.Id} 被 {request.MaxTokens} 输出帽切断零正文，"
+                StarLog.Info($"[AI 摘要] 条 {id} 被 {request.MaxTokens} 输出帽切断零正文，"
                     + $"升帽到 {ClassifyRunner.MaxBatchMaxTokens} 重发");
                 request = request with { MaxTokens = ClassifyRunner.MaxBatchMaxTokens };
                 continue;
@@ -117,7 +159,7 @@ public static class SummaryRunner
                     : (attempts == 1
                         ? ClassifyRunner.FirstRetryDelaySeconds
                         : ClassifyRunner.SecondRetryDelaySeconds);
-                StarLog.Info($"[AI 摘要] 条 {input.Id} 第 {attempts} 次失败（{reply.Failure}），{delaySeconds} 秒后重试");
+                StarLog.Info($"[AI 摘要] 条 {id} 第 {attempts} 次失败（{reply.Failure}），{delaySeconds} 秒后重试");
                 var delay = TimeSpan.FromSeconds(delaySeconds);
                 if (wait is null) await Task.Delay(delay, ct);
                 else await wait(delay, ct);

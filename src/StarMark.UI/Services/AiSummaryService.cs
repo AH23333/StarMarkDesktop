@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
@@ -12,8 +13,9 @@ using StarMark.UI.Helpers;
 namespace StarMark.UI.Services;
 
 /// <summary>
-/// ㉜AI 摘要（片385·P-337）的落地服务：预算闸 → 通道判定 → 读 README 快照摘录 →
-/// <see cref="SummaryRunner"/> 一句话总结 → 用量入账。
+/// ㉜AI 摘要/问答（片385·P-337 第一刀／片386 第二刀）的落地服务：预算闸 → 通道判定 → 读 README 快照
+/// 摘录 → <see cref="SummaryRunner"/>（一句话总结／问答一轮）→ 用量入账——两条腿走同一条路
+/// （<see cref="RunAsync"/>，三道闸一个主人）。
 /// <para><b>预算闸复用 <see cref="AiClassifyService.BudgetVerdictAsync"/></b>（§20.2 唯一入口：
 /// 判额与拉闸只许发生在一处，摘要与整理共用同一本预算，不另开第二道闸）；拦截那句话也出自
 /// 同一份（<see cref="AiClassifyService.BudgetBlockMessage"/>——两处各写一遍就是
@@ -55,6 +57,34 @@ public sealed class AiSummaryService
     /// <param name="description">描述（抓来的 README 首段，可为空）。</param>
     public async Task<SummaryOutcome> SummarizeAsync(long id, string title, string? uri, string? description,
         CancellationToken ct = default)
+        => await RunAsync(id, title, uri, description, ct,
+            (input, settings) => SummaryRunner.SummarizeAsync(input,
+                request => _gateway.CompleteAsync(settings, request, ct),
+                ct,
+                // 与批量整理同一个档位（SettingsStore.Ai 那一格用户自己可调）：本地大模型冷启动慢的机器上，
+                // 「等不到」不该只能等程序改默认值。
+                timeoutSeconds: _store.LoadAiBatchTimeout().Seconds));
+
+    /// <summary>
+    /// 问答一轮（片386·P-337 第二刀「README 问答」）：预算闸/通道判定/用量入账与总结同一条路
+    /// （<see cref="RunAsync"/> 一处），提示词与韧性由 <see cref="SummaryRunner.AskAsync"/> 出。
+    /// 同一颗 feature 进同一本账——问答与总结烧的是同一份月度额度。
+    /// </summary>
+    /// <param name="summary">开场的一句话总结（没有＝null：提示词里那一行不发）。</param>
+    /// <param name="turns">已成的往轮（<see cref="StarMark.Core.Ai.ChatTurn"/>——失败轮由调用方挡在门外）。</param>
+    /// <param name="question">用户这一轮的问题（空白由调用方守住）。</param>
+    public async Task<SummaryOutcome> AskAsync(long id, string title, string? uri, string? description,
+        string? summary, IReadOnlyList<Core.Ai.ChatTurn> turns, string question, CancellationToken ct = default)
+        => await RunAsync(id, title, uri, description, ct,
+            (input, settings) => SummaryRunner.AskAsync(input, summary, turns, question,
+                request => _gateway.CompleteAsync(settings, request, ct),
+                ct,
+                timeoutSeconds: _store.LoadAiBatchTimeout().Seconds));
+
+    /// <summary>总结与问答共用的那条路：<b>预算闸 → 通道判定 → 喂模型 → 用量入账</b>。
+    /// 三道闸收在这一个主人手里（片386）：问答那条腿要是各抄一份，「同一道闸两种说法」当场还魂。</summary>
+    private async Task<SummaryOutcome> RunAsync(long id, string title, string? uri, string? description,
+        CancellationToken ct, Func<SummaryInput, AiSettings, Task<SummaryOutcome>> run)
     {
         // 预算闸（§20.2）：熔断亮着就不发一个包——摘要与整理烧的是同一份月度额度。
         var budget = await _classify.BudgetVerdictAsync(ct);
@@ -67,19 +97,13 @@ public sealed class AiSummaryService
             return new SummaryOutcome(false, null, LocMessage.Of("ai.summary.blocked", bad),
                 Failure: AiFailureKind.NotConfigured);
 
-        var outcome = await SummaryRunner.SummarizeAsync(
-            new SummaryInput(
-                id, title,
-                string.IsNullOrWhiteSpace(uri) ? null : uri.Trim(),
-                string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
-                ReadReadmeExcerpt(id),
-                // 答复语言跟界面走（谱丑㉜「这项目干嘛的」是念给人读的一句话，不是 P-210 那族数据词）
-                Locale.Current),
-            request => _gateway.CompleteAsync(settings, request, ct),
-            ct,
-            // 与批量整理同一个档位（SettingsStore.Ai 那一格用户自己可调）：本地大模型冷启动慢的机器上，
-            // 「等不到」不该只能等程序改默认值。
-            timeoutSeconds: _store.LoadAiBatchTimeout().Seconds);
+        var outcome = await run(new SummaryInput(
+            id, title,
+            string.IsNullOrWhiteSpace(uri) ? null : uri.Trim(),
+            string.IsNullOrWhiteSpace(description) ? null : description.Trim(),
+            ReadReadmeExcerpt(id),
+            // 答复语言跟界面走（谱丑㉜「这项目干嘛的」是念给人读的一句话，不是 P-210 那族数据词）
+            Locale.Current), settings);
 
         // §20.1 计量：与批量整理同一口径——只记"服务真的答过"的（Usage null＝没成行不猜消耗）；
         // 记账不跟取消走（这一发 token 已经花掉，账随 ct 取消就是"花了钱没留账"）。

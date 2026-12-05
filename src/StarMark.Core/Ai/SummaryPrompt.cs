@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using StarMark.Abstractions;
 using StarMark.Abstractions.I18n;
 
@@ -27,6 +28,17 @@ public static class SummaryPrompt
     /// <summary>描述上限。描述常是抓来的 README 首段，与摘录重复的那部分留给摘录本身。</summary>
     public const int MaxDescriptionChars = 1200;
 
+    /// <summary>问题上限（片386·P-337 第二刀「README 问答」）：用户手滑粘一整段进问框，超长截断。</summary>
+    public const int MaxQuestionChars = 2000;
+
+    /// <summary>进提示词的往轮上限：老问题让位给新问题——再长是把 token 烧在模型读不完的旧账上。</summary>
+    public const int MaxHistoryTurns = 4;
+
+    /// <summary>单轮问/答（以及开场总结）进提示词的字符上限。三颗帽合预算：字段（≈500+1200）＋README 6000
+    /// ＋总结 1200＋往轮 4×(1200+1200)＋问题 2000 ≈ 20 900，稳在 <see cref="AiRequest.MaxPromptChars"/>
+    /// 24000 的窗内——本地小模型窗口有限，超窗的表现是「它开始编」，比报错更难发现。</summary>
+    public const int MaxHistoryChars = 1200;
+
     /// <summary>
     /// 系统提示。<b>要钉住三件事</b>：一两句话（「一句话总结」的纪律不写进提示词，模型就爱铺陈）；
     /// 只输出总结本身（⛔「好的，这是您要的总结：」那类开场白）；用 <paramref name="language"/> 答复。
@@ -41,9 +53,12 @@ public static class SummaryPrompt
     /// 用户提示：结构化字段（<c>标签: 值</c> 一行一段——比自然语言拼段更抗长文换行）。
     /// 空白字段整段不发：占一行「Description:」只会教模型把空槽当「没有描述」这件事本身答出来。
     /// </summary>
-    public static string User(SummaryInput input)
+    public static string User(SummaryInput input) => string.Join("\n", Fields(input));
+
+    /// <summary>字段那一块：总结与问答共用（两处各拼一遍就是「Uri 涨了帽只有一处跟着动」的起点）。</summary>
+    private static List<string> Fields(SummaryInput input)
     {
-        var lines = new System.Collections.Generic.List<string>
+        var lines = new List<string>
         {
             "Title: " + TextTrim.Ellipsize(input.Title.Trim(), MaxTitleChars),
         };
@@ -53,8 +68,49 @@ public static class SummaryPrompt
             lines.Add("Description: " + TextTrim.Ellipsize(input.Description.Trim(), MaxDescriptionChars));
         if (input.ReadmeExcerpt is { } readme)
             lines.Add("README excerpt (offline snapshot):\n" + readme);
+        return lines;
+    }
+
+    /// <summary>
+    /// 问答（追问）的系统提示（片386·P-337 第二刀）。与总结同一张脸：⛔ 开场白・⛔ markdown・
+    /// 语言用自己的写法点名。多钉一条<b>诚实纪律</b>：材料里没有的就直说没有——README 问答的答案
+    /// 全靠快照原文，模型编一个「它支持 X」比一句「材料里没写」糟糕得多。
+    /// </summary>
+    public static string AskSystem(AppLanguage language)
+        => "You answer follow-up questions about one saved library entry (often a GitHub repository).\n"
+           + "Use the material given: entry fields, the README excerpt, the earlier summary and answers.\n"
+           + "Answer plainly and to the point. No preamble, no markdown.\n"
+           + "If the material does not contain the answer, say so honestly instead of inventing details.\n"
+           + "Reply in " + AppLanguages.SelfName(language) + ".";
+
+    /// <summary>
+    /// 问答的用户提示：<b>历史扁平化进单发提示</b>（<see cref="AiRequest"/> 只有 System＋User 两格，
+    /// ⛔ 为问答发明第三种消息形状——那要动分类共用的 wire）。字段块＋开场总结＋往轮（超
+    /// <see cref="MaxHistoryTurns"/> 只留最近的）＋当前问题；空段整段不发的纪律与 <see cref="User"/> 同款。
+    /// </summary>
+    public static string AskUser(SummaryInput input, string? summary, IReadOnlyList<ChatTurn> turns, string question)
+    {
+        var lines = Fields(input);
+        var trimmedSummary = TrimHistoryPiece(summary);
+        if (trimmedSummary.Length > 0)
+            lines.Add("Summary: " + trimmedSummary);
+        if (turns.Count > 0)
+        {
+            lines.Add("Earlier questions and answers:");
+            for (var i = Math.Max(0, turns.Count - MaxHistoryTurns); i < turns.Count; i++)
+            {
+                lines.Add("Q: " + TrimHistoryPiece(turns[i].Question));
+                lines.Add("A: " + TrimHistoryPiece(turns[i].Answer));
+            }
+        }
+        lines.Add("Question: " + TextTrim.Ellipsize(question.Trim(), MaxQuestionChars));
         return string.Join("\n", lines);
     }
+
+    /// <summary>往轮问/答与开场总结进提示词的收口：空白→空串（那一行只剩标签，不占上下文）、超长截到
+    /// <see cref="MaxHistoryChars"/> 并补省略号（省略号是给模型看的诚实——「后面还有」，不截是把它当全文）。</summary>
+    private static string TrimHistoryPiece(string? text)
+        => string.IsNullOrWhiteSpace(text) ? string.Empty : TextTrim.Ellipsize(text.Trim(), MaxHistoryChars);
 
     /// <summary>
     /// README 摘录的收口：空白（含纯空格）→ <c>null</c>（＝「没有快照」那条路，提示词里不出现这一段）；

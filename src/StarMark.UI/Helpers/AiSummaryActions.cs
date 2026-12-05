@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
@@ -7,16 +8,20 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using StarMark.Abstractions;
 using StarMark.Abstractions.I18n;
+using StarMark.Core.Ai;
 using StarMark.UI.Services;
 using StarMark.UI.ViewModels;
 
 namespace StarMark.UI.Helpers;
 
 /// <summary>
-/// 「AI 摘要」的宿主与回执（片385·P-337 ㉜）：条目卡右键 → 一句话「这项目/条目是干嘛的」。
+/// 「AI 摘要/问答」的宿主与回执（片385·P-337 ㉜ 第一刀／片386 第二刀）：条目卡右键 →
+/// 一句话「这项目/条目是干嘛的」（开场白）＋输入行追问（README 问答・多轮）。
 /// <para>宿主＝<see cref="CenteredDialog.ShowContentAsync"/>（摘抄/版本笔记先例：卡片发的弹窗一律
 /// 外部居中窗口——按主题着色・可拖动・dedupeKey 防重；⛔ ContentDialog，那是设置页上下文的宿主）。
-/// 进度环「正在总结…」→ 结果两段式：content 引用由调用方持有，窗口开着就能从进度翻成结果。</para>
+/// 对话流（问题半粗一行＋答话可选中可复制）随新消息滚到底——新答话落在视口外＝白答。</para>
+/// <para><b>上下文口径</b>：只有成了的轮才进 <see cref="ChatTurn"/> 上下文（失败轮的半截对话喂回模型
+/// 只会教它接着编）；重入闸（busy）挡住「首发没落地/上一问没答完就再问」。</para>
 /// <para><b>一次性界面 ⛔ <see cref="Locale.Changed"/></b>：开窗那一刻念成品字（关掉重开即新语言句），
 /// 不碰 LocaleSubscriptionPair 分母。未配 AI 时点开给「还没配好」回执（判据只在
 /// <see cref="Abstractions.Ai.AiSettings.Problem"/>，⛔ 在菜单里判配置把入口藏起来——
@@ -25,7 +30,7 @@ namespace StarMark.UI.Helpers;
 public static class AiSummaryActions
 {
     /// <summary>
-    /// 打开这颗条目的 AI 摘要。入口判据（CanAiSummary）已挡住常规入口，这里再问一次是给
+    /// 打开这颗条目的 AI 摘要/问答。入口判据（CanAiSummary）已挡住常规入口，这里再问一次是给
     /// 将来的快捷键/命令面板入口留的护栏——入口多一条，判据不许少一道
     /// （<see cref="ExcerptActions.ManageAsync"/> 同款口径）。
     /// </summary>
@@ -48,27 +53,37 @@ public static class AiSummaryActions
 
     private static async Task ShowAsync(XamlRoot xamlRoot, ItemCardViewModel vm, AiSummaryService service)
     {
-        var ring = new ProgressRing
+        // 对话流：一轮＝问（半粗）＋答（可选中可复制——答话是拿来贴去别处的）。
+        var transcript = new StackPanel { Spacing = 10 };
+        var scroller = new ScrollViewer
         {
-            IsActive = true, Width = 20, Height = 20,
-            VerticalAlignment = VerticalAlignment.Center,
+            Content = transcript,
+            VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            VerticalAlignment = VerticalAlignment.Stretch,
         };
-        var working = new TextBlock
-        {
-            FontSize = 12, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center,
-            Text = Locale.T("ai.summary.working"),
-        };
-        var workingRow = new StackPanel
-        {
-            Orientation = Orientation.Horizontal, Spacing = 8, Children = { ring, working },
-        };
-        var result = new TextBlock
-        {
-            FontSize = 13, TextWrapping = TextWrapping.Wrap,
-            IsTextSelectionEnabled = true,            // 总结是拿来贴去别处的：可选中可复制
-            Visibility = Visibility.Collapsed,
-        };
-        var content = new StackPanel { Spacing = 10, Children = { workingRow, result } };
+
+        // 输入行：问框＋「提问」。占位提示走 LocText 名单（它是标签不是值——名单重贴的射程内）。
+        var box = new TextBox { IsEnabled = false, HorizontalAlignment = HorizontalAlignment.Stretch };
+        LocText.SetPlaceholderKey(box, "ai.summary.askHint", Array.Empty<object?>());
+        var send = new Button { IsEnabled = false, MinWidth = 68, CornerRadius = new CornerRadius(6) };
+        LocText.SetMessage(send, LocMessage.Of("ai.summary.send"));
+        var inputRow = new Grid { ColumnSpacing = 8, Margin = new Thickness(0, 10, 0, 0) };
+        inputRow.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        inputRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        Grid.SetColumn(box, 0);
+        Grid.SetColumn(send, 1);
+        inputRow.Children.Add(box);
+        inputRow.Children.Add(send);
+
+        // 两行布局：对话流占满中间（被窗口尺寸夹住），输入行钉底——问再长也挤不掉输入行。
+        var content = new Grid();
+        content.RowDefinitions.Add(new RowDefinition { Height = new GridLength(1, GridUnitType.Star) });
+        content.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+        Grid.SetRow(scroller, 0);
+        Grid.SetRow(inputRow, 1);
+        content.Children.Add(scroller);
+        content.Children.Add(inputRow);
 
         // 先开窗再算（dedupeKey 防同条目双开）：用户点下去立刻有回响，总结在开着窗的这一路上算完。
         var dialogTask = CenteredDialog.ShowContentAsync(
@@ -76,19 +91,117 @@ public static class AiSummaryActions
             content,
             owner: WindowInterop.ResolveWindow(xamlRoot, App.MainWindow),
             dedupeKey: "aiSummary:" + vm.Id.ToString(),
-            width: 520, height: 220,
+            width: 560, height: 480,
             cancelText: LocMessage.Of("dialog.close"));
+
+        var busy = true;                    // 重入闸：首发总结没落地前不许问（总结是这轮对话的开场白）
+        var summaryText = (string?)null;
+        var turns = new List<ChatTurn>();
+
+        TextBlock Bubble(string text, bool question)
+        {
+            var bubble = new TextBlock
+            {
+                FontSize = 13,
+                TextWrapping = TextWrapping.Wrap,
+                IsTextSelectionEnabled = true,            // 答话/问题是拿来贴去别处的：可选中可复制
+                FontWeight = question
+                    ? Microsoft.UI.Text.FontWeights.SemiBold
+                    : Microsoft.UI.Text.FontWeights.Normal,
+                Opacity = question ? 0.9 : 1.0,
+                Text = text,
+            };
+            return bubble;
+        }
+
+        StackPanel PendingRow(string labelKey)
+        {
+            var ring = new ProgressRing
+            {
+                IsActive = true, Width = 18, Height = 18,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
+            var label = new TextBlock
+            {
+                FontSize = 12, Opacity = 0.7, VerticalAlignment = VerticalAlignment.Center,
+                Text = Locale.T(labelKey),
+            };
+            return new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { ring, label } };
+        }
+
+        void ScrollToEnd()
+        {
+            transcript.UpdateLayout();
+            scroller.ChangeView(null, scroller.ExtentHeight, null);
+        }
+
+        void SetInputEnabled(bool enabled)
+        {
+            busy = !enabled;
+            box.IsEnabled = enabled;
+            send.IsEnabled = enabled;
+            if (enabled) box.Focus(FocusState.Programmatic);
+        }
+
+        async Task AskAsync()
+        {
+            if (busy) return;
+            var question = box.Text.Trim();
+            if (question.Length == 0) return;
+            SetInputEnabled(false);
+            box.Text = string.Empty;
+
+            transcript.Children.Add(Bubble(question, question: true));
+            var pending = PendingRow("ai.summary.thinking");
+            transcript.Children.Add(pending);
+            ScrollToEnd();
+
+            SummaryOutcome outcome;
+            try
+            {
+                outcome = await service.AskAsync(vm.Id, vm.Title, vm.Uri, vm.Description,
+                    summaryText, turns, question, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                // 没料到的异常收成一句话：⛔ 把窗口晾在「正在想…」上，也⛔ 崩掉整个程序（事件处理器里冒泡＝闪退）。
+                StarLog.Error($"AI 问答失败 (id={vm.Id})", ex);
+                outcome = new SummaryOutcome(false, null, LocMessage.Of("ai.summary.failed", ex.Message));
+            }
+
+            // 窗口中途被关掉也只是更新一块已离线的元素，无害。
+            transcript.Children.Remove(pending);
+            transcript.Children.Add(Bubble(
+                outcome.Ok ? outcome.Text! : outcome.Error?.Render() ?? Locale.T("ai.summary.blank"),
+                question: false));
+            // 只有成了的轮才进上下文：失败轮的半截对话喂回模型只会教它接着编。
+            if (outcome.Ok)
+                turns.Add(new ChatTurn(question, outcome.Text!));
+            ScrollToEnd();
+            SetInputEnabled(true);
+        }
+
+        send.Click += async (_, _) => await AskAsync();
+        box.KeyDown += async (_, e) =>
+        {
+            if (e.Key == Windows.System.VirtualKey.Enter) { e.Handled = true; await AskAsync(); }
+        };
+
+        // 开场白＝一句话总结（进度→结果两段式）。
+        var opening = PendingRow("ai.summary.working");
+        transcript.Children.Add(opening);
+        ScrollToEnd();
 
         var outcome = await service.SummarizeAsync(vm.Id, vm.Title, vm.Uri, vm.Description,
             CancellationToken.None);
-
-        // 进度→结果两段式：窗口中途被关掉也只是更新一块已离线的元素，无害。
-        ring.IsActive = false;
-        workingRow.Visibility = Visibility.Collapsed;
-        result.Text = outcome.Ok
-            ? outcome.Text
-            : outcome.Error?.Render() ?? Locale.T("ai.summary.blank");
-        result.Visibility = Visibility.Visible;
+        transcript.Children.Remove(opening);
+        transcript.Children.Add(Bubble(
+            outcome.Ok ? outcome.Text! : outcome.Error?.Render() ?? Locale.T("ai.summary.blank"),
+            question: false));
+        if (outcome.Ok)
+            summaryText = outcome.Text;
+        ScrollToEnd();
+        SetInputEnabled(true);
 
         await dialogTask;
     }

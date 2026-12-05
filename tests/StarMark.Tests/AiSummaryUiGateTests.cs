@@ -16,9 +16,10 @@ namespace StarMark.Tests;
 /// ・拦截句单一出处・通道判定唯一入口・主模型不降级・用量 feature="summary" 同一本账・
 /// README 快照经 ReadmeArchive 落点读・答复语言跟界面走）；节 D＝编排面（帽的地板与天花板引用
 /// ClassifyRunner 的定值・韧性分界引用 AiFailures）；节 E＝对话框宿主（外部居中窗・dedupeKey・
-/// 进度→结果两段式・一次性界面）。</para>
+/// 进度→结果两段式・一次性界面）；节 F＝DI 注册；节 G＝问答面（片386·P-337 第二刀「README 问答」：
+/// 三颗新键・提示词帽钉・服务三闸一处・输入行接线・失败轮不进上下文）。</para>
 /// <para>⚠ 提示词/升帽/退避/空正文的<b>行为级</b>断言由 <c>AiSummaryTests</c> 在假通道上钉
-/// （片385・11 例）；本档钉词表与接线这一侧。</para>
+/// （片385・11 例＋片386・6 例）；本档钉词表与接线这一侧。</para>
 /// </summary>
 public sealed class AiSummaryUiGateTests
 {
@@ -233,5 +234,64 @@ public sealed class AiSummaryUiGateTests
         // 预算闸（BudgetVerdictAsync）会按 Tripping 落熔断位：两次摘要之间共享同一个服务实例
         // 才共享同一道闸——瞬态注册会让每一发各判各的额
         Assert.Contains("AiSummaryService>()", appCs);
+    }
+
+    // ────────── 节 G：问答面（片386·P-337 第二刀「README 问答」） ──────────
+
+    /// <summary>节 G：问答面三颗（占位提示/发送/正在想——逐颗点名）。</summary>
+    private static readonly string[] AskKeys =
+    [
+        "ai.summary.askHint", "ai.summary.send", "ai.summary.thinking",
+    ];
+
+    [Fact]
+    public void Ask_ThreeNewKeysInTheTableInThreeLanguages()
+        => AssertThreeLanguages(AskKeys);
+
+    [Fact]
+    public void Ask_PromptCapsPinned_HistoryFlattenedIntoTheSingleShotPrompt()
+    {
+        // 三颗帽是身份级裁决（与 AiRequest.MaxPromptChars 24000 那道窗合预算），挪动要先过账本
+        Assert.Equal(2000, SummaryPrompt.MaxQuestionChars);
+        Assert.Equal(4, SummaryPrompt.MaxHistoryTurns);
+        Assert.Equal(1200, SummaryPrompt.MaxHistoryChars);
+        var prompt = CodeOf(PromptSource);
+        // 历史扁平化进单发提示（AiRequest 只有 System+User 两格）：⛔ 为问答发明第三种消息形状
+        Assert.Contains("AskSystem", prompt);
+        Assert.Contains("AskUser", prompt);
+        // 诚实纪律钉进系统提示：材料里没有的就直说没有（README 问答的答案全靠快照原文）
+        Assert.Contains("say so honestly", prompt);
+    }
+
+    [Fact]
+    public void Ask_ServiceSharesTheThreeGatesWithSummary_OneRoadOneMaster()
+    {
+        var service = CodeOf(ServiceSource);
+        // 问与总结同一条路：预算闸/通道判定/用量入账收在 RunAsync 一处（两条腿各抄一份，
+        // 「同一道闸两种说法」当场还魂）
+        Assert.Contains("RunAsync", service);
+        Assert.Contains("SummaryRunner.AskAsync", service);
+        // 用量走同一颗 feature 常量：第二刀不另开第二本账（面板/预算/仪表盘三面读同一份）
+        Assert.Contains("UsageFeature", service);
+    }
+
+    [Fact]
+    public void Ask_DialogWiresTheInputRow_EnterToSend_BusyGate_FailedTurnsStayOutOfContext()
+    {
+        var actions = CodeOf(ActionsSource);
+        // 输入行三件：占位提示走 LocText 名单（它是标签不是值——名单重贴的射程内）、发送按钮、回车发送
+        Assert.Contains("LocText.SetPlaceholderKey", actions);
+        Assert.Contains(Quoted("ai.summary.askHint"), actions);
+        Assert.Contains(Quoted("ai.summary.send"), actions);
+        Assert.Contains("VirtualKey.Enter", actions);
+        // 重入闸（busy）：首发总结没落地/上一问没答完不许再问
+        Assert.Contains("busy", actions);
+        // 只有成了的轮才进上下文：失败轮的半截对话喂回模型只会教它接着编
+        Assert.Contains("turns.Add", actions);
+        Assert.Contains("if (outcome.Ok)", actions);
+        // 对话流随新消息滚到底（新答话落在视口外＝白答）
+        Assert.Contains("ChangeView", actions);
+        // 「正在想…」是问答那一侧的进度字（与开场白的「正在总结…」分工）
+        Assert.Contains(Quoted("ai.summary.thinking"), actions);
     }
 }

@@ -222,4 +222,107 @@ public sealed class AiSummaryTests
         Assert.Equal("ai.summary.failed", outcome.Error?.Key);
         Assert.Equal(1, outcome.Attempts);
     }
+
+    // ────────── 问答（片386·P-337 第二刀「README 问答」） ──────────
+
+    [Fact]
+    public void AskSystemNamesTheLanguageAndBansInvention()
+    {
+        var prompt = SummaryPrompt.AskSystem(AppLanguage.Japanese);
+        // 答复语言跟界面走：用语言自己的写法点名（与总结同一张脸）
+        Assert.Contains("Reply in 日本語.", prompt);
+        // 诚实纪律：材料里没有的就直说没有——README 问答的答案全靠快照原文，编一个「它支持 X」
+        // 比一句「材料里没写」糟糕得多
+        Assert.Contains("say so honestly", prompt);
+        // 开场白/markdown 禁令照钉
+        Assert.Contains("No preamble, no markdown", prompt);
+    }
+
+    [Fact]
+    public void AskUserCarriesFieldsSummaryTurnsAndQuestion_SkipsEmptySections()
+    {
+        var turns = new[] { new ChatTurn("支持标签吗？", "支持，还能自动打标。") };
+        var prompt = SummaryPrompt.AskUser(Input(), "一句话总结。", turns, "  它要钱吗？  ");
+        Assert.Contains("Title: star desktop", prompt);
+        Assert.Contains("Summary: 一句话总结。", prompt);
+        Assert.Contains("Earlier questions and answers:", prompt);
+        Assert.Contains("Q: 支持标签吗？", prompt);
+        Assert.Contains("A: 支持，还能自动打标。", prompt);
+        // 问题先 Trim 再进提示词
+        Assert.Contains("Question: 它要钱吗？", prompt);
+
+        // 空段整段不发（与 User 同纪律）：没有总结没有往轮 ⇒ 那两节不出现，问答照走
+        var thin = SummaryPrompt.AskUser(Input(), null, Array.Empty<ChatTurn>(), "要钱吗");
+        Assert.DoesNotContain("Summary:", thin);
+        Assert.DoesNotContain("Earlier", thin);
+        Assert.Contains("Question: 要钱吗", thin);
+    }
+
+    [Fact]
+    public void AskUserKeepsOnlyTheLastTurnsAndCapsEachPiece()
+    {
+        // 超往轮帽只留最近的（老问题让位给新问题——把 token 烧在旧账上不值）
+        var turns = Enumerable.Range(0, 8).Select(i => new ChatTurn("问题" + i, "答" + i)).ToArray();
+        var prompt = SummaryPrompt.AskUser(Input(), null, turns, "q");
+        for (var i = 0; i < turns.Length - SummaryPrompt.MaxHistoryTurns; i++)
+            Assert.DoesNotContain("Q: 问题" + i, prompt);
+        Assert.Contains("Q: 问题" + (turns.Length - SummaryPrompt.MaxHistoryTurns), prompt);
+        Assert.Contains("Q: 问题7", prompt);
+
+        // 单轮问/答超长各截到 MaxHistoryChars 并补省略号（省略号是给模型看的诚实——「后面还有」）
+        var longTurn = new[] { new ChatTurn(new string('问', SummaryPrompt.MaxHistoryChars + 300), "短答") };
+        var capped = SummaryPrompt.AskUser(Input(), null, longTurn, "q");
+        var qLine = capped.Split('\n').First(line => line.StartsWith("Q: ", StringComparison.Ordinal));
+        Assert.EndsWith("…", qLine);
+        Assert.True(qLine.Length <= "Q: ".Length + SummaryPrompt.MaxHistoryChars + 1, "截完的长度要留在上限（＋省略号）内");
+    }
+
+    [Fact]
+    public void AskUserTrimsAndCapsTheQuestion()
+    {
+        var question = "  " + new string('啥', SummaryPrompt.MaxQuestionChars + 100) + "  ";
+        var prompt = SummaryPrompt.AskUser(Input(), null, Array.Empty<ChatTurn>(), question);
+        var line = prompt.Split('\n').Single(l => l.StartsWith("Question: ", StringComparison.Ordinal));
+        // 用户手滑粘一整段进问框：超长截到 MaxQuestionChars 并补省略号，空白先剥掉
+        Assert.EndsWith("…", line);
+        Assert.True(line.Length <= "Question: ".Length + SummaryPrompt.MaxQuestionChars + 1, "截完的长度要留在上限（＋省略号）内");
+    }
+
+    [Fact]
+    public async Task AskHappyPathSendsTheAskPromptAndReturnsText()
+    {
+        var call = new FakeCall(AiReply.Success("  不要钱，MIT 协议。  "));
+
+        var outcome = await SummaryRunner.AskAsync(Input(), "总结", new[] { new ChatTurn("q1", "a1") },
+            "要钱吗", call.Invoke, CancellationToken.None, timeoutSeconds: 66);
+
+        Assert.True(outcome.Ok);
+        Assert.Equal("不要钱，MIT 协议。", outcome.Text);
+        Assert.Equal(1, outcome.Attempts);
+        var request = call.Requests.Single();
+        // 历史扁平化进单发提示（AiRequest 只有 System+User 两格）：总结/往轮/问题都在 UserPrompt 里
+        Assert.Contains("Reply in 简体中文", request.SystemPrompt);
+        Assert.Contains("Summary: 总结", request.UserPrompt);
+        Assert.Contains("Q: q1", request.UserPrompt);
+        Assert.Contains("Question: 要钱吗", request.UserPrompt);
+        // 帽的地板与总结同站（P-298 甲——数字引用 ClassifyRunner，一处不改两处跟着动）
+        Assert.Equal(ClassifyRunner.MinBatchMaxTokens, request.MaxTokens);
+        Assert.Equal(66, request.TimeoutSeconds);
+    }
+
+    [Fact]
+    public async Task AskSharesTheResilientSendLoopWithSummary()
+    {
+        var call = new FakeCall(
+            new AiReply(false, null, AiFailureKind.Truncated, Usage: new AiUsage(10, 5, false)),
+            AiReply.Success("答"));
+
+        var outcome = await SummaryRunner.AskAsync(Input(), null, Array.Empty<ChatTurn>(), "q",
+            call.Invoke, CancellationToken.None);
+
+        // 升帽与总结同一道编排（P-300）：Truncated ⇒ 帽推到天花板立即重发，不退避
+        Assert.True(outcome.Ok);
+        Assert.Equal(2, outcome.Attempts);
+        Assert.Equal(ClassifyRunner.MaxBatchMaxTokens, call.Requests[1].MaxTokens);
+    }
 }
