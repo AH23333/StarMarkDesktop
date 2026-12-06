@@ -2347,6 +2347,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警告 0 错（tests＋UI 双工程）；定向 296/296 绿（split_408a.trx）；全量首跑 8297/8298 红 1（LivingSourcePointer 逮 UpsertOne 签名变更）→锚平移三处→pointer_408b 13/13 绿；全量 8298/8298 绿＝新基线 8292＋6（full_408b.trx・6m44s）。
 - 下一刀候选：用户点名方向；三调用方中 StarExchangeService（fresh 全新增）与 BackupRepository.ImportItemsAsync（还原路径）两处语句式调用不需分家读数——若日后导入面要报「新增几条」，回执现成。
 
+## 二百九十二、发版 v1.0.9——抬号＋发布说明＋打包四颗＋GitHub Release 公开：118 提交一版发齐（主线＝「从收 star 到研究 star」・P-308 谱系片294～408 全收）
+
+- 发版链（先例＝片293・v1.0.8）：①抬号＝Directory.Build.props 1.0.8→1.0.9＋发布说明 docs/发布说明/v1.0.9.md（照 v1.0.8 模板・16 条主角＋7 条已知边界）＝commit e1bc735；②验证＝build 0/0（tests＋UI 双工程）・发版闸门 38/38（release-gates-409.trx）・docgates 26/26（docgates-409.trx）・全量基线 8298/8298 维持（产品码自 6d1b931 起零改动）；③tag v1.0.9＋push main＋tag（38cf849..e1bc735・远端验讫 main＝tag＝e1bc735）；④打包四颗＝zip 83,527,761＋update-manifest.json 103,459（555 颗文件・v1.0.8 时 552）＋sig 72（ECDSA-P256-SHA256）＋setup 59,666,143（sha256 bd48069ef0910a7e37341e6a253d360e78dd2052bd28bba217bb5eaa0aef15ff）；⑤发布＝publish-release.ps1 -Tag v1.0.9（草稿→上传→读回对账→公开）＝https://github.com/AH23333/StarMarkDesktop/releases/tag/v1.0.9——装着的程序下一发检查即可见・更新装完自动弹更新说明卡。
+- 主角清单：star 巡检（死链/改名/归档/留作纪念）・自动标签（启发式＋AI 语义）・AI 摘要与 README 问答・研究队列・变化提醒・活跃度画像・习惯统计・issue/PR/gist/discussion 收藏・摘抄关联・离线快照资料馆・对比研究/生命周期/版本笔记・卫生体检・交换格式导入导出・清单导出・每周 digest・命令面板・内存优化 200+MB・GitHub API 限额治理・同步回执分家。
+- 三账落账：账本 P-337 块尾〔片409 补记〕v1.0.9 已发（账本最尾块＝发版时点最后收口的 P 块・片293 先例同形・零顶漂）＋报告 §七百九十六＋本节。
+- 下一刀候选：用户点名方向。
+
 
 
 
