@@ -2299,6 +2299,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：docs-only 无码改——docgates 26/26 绿（docgates_401.trx）；census A18/B18 零差；count 337/337（marked 336/unmarked 1）；全量基线 8265/8265 不动。
 - 下一刀候选：循环收口待新信号——新版本跑起来后的增量日志（12/06 起）、或用户点名方向。
 
+## 二百八十五、片402：内存优化专项——真机画像（近档 1101 起・跨 114 会话）钉死稳态大头＝WinUI3 成帧链的框架账单：组件首个组合帧均 262.5 WS/161.1 私有 → 点亮后 UI 让出均 426.8/323.8（+164.3/+162.7・114/114 会话全在＝结构性；单会话 203/107 → 342/242＝+139 WS・托管堆恒 3-7 MB・零日志＝应用侧无刀可下），三颗嫌疑人逐一排除（贴图 pins 目录不存在＝零贴图；缩略图 clip 仅 20 档 PNG・缩略图边帽 160px 全解码约 1MB；Everything 在独立子进程〔Everything.exe＋Everything.db 162MB〕——[内存] 里程碑量的是 Process.GetCurrentProcess() 主进程，子进程不进这本账）；修法＝一次性工作集修剪双挂点：启动收尾 90 秒静默期后一刀（ScheduleStartupWorkingSetTrim 一次性 Timer・幂等不叠刀）＋主窗隐藏到托盘一刀（OnAppWindowClosing 托盘分支・AppWindow.Hide() 之后先藏后刀），执行体注线（Core 出口 WorkingSetTrimmer・UI 宿主接 WindowInterop.EmptyWorkingSetForCurrentProcess＝K32EmptyWorkingSet P/Invoke・Core 零 Win32——ThreadCpuMsReader 同款注线模式），⛔ 周期修剪（软缺页抖动）——轮询回路与预算回收永不落这把刀；砍前后读数进 StarLog（[内存门禁] 工作集修剪行・NumberText.Fixed1）供下轮画像对账。
+- 接线：src\StarMark.Core\Performance\MemoryReclaimer.cs（WorkingSetTrimmer 注线口＋TrimWorkingSetOnce〔Interlocked 重入卫兵・未接线说一次・失败不记账・NumberText.Fixed1 记砍前后读数〕＋ScheduleStartupWorkingSetTrim〔一次性 Timer・幂等〕＋LastWorkingSetTrimAt＋ctor 改 internal 供测试）＋src\StarMark.UI\Helpers\WindowInterop.cs（K32EmptyWorkingSet P/Invoke＋EmptyWorkingSetForCurrentProcess〔Process.GetCurrentProcess() 句柄〕）＋src\StarMark.UI\App.xaml.cs（门禁块接线 WorkingSetTrimmer＋启动 90 秒调度）＋src\StarMark.UI\MainWindow.xaml.cs（OnAppWindowClosing 托盘分支 AppWindow.Hide() 之后 TrimWorkingSetOnce）＋tests\StarMark.Tests\MemoryReclaimerWorkingSetTrimTests.cs（NEW・10 例）＋docs\待决策事项.md（MainWindow 构造指针 64→65——插 using 顶行・片224 先例）＋坑表 #1199（踩坑记录.md 档尾）＋报告 §七百八十九＋本节。
+- 测试须知：**改源码插行先跑 census 族**（加一行 using 把 MainWindow 构造从 64 顶到 65＝活档指针落空——docgates 红 25/26 时先查 census 计数 19↔18，探针复刻判据再修指针〔片224 先例〕，⛔ 绕路改判据）；**日志/代码数字格式禁内插孔**（NumberFormatGate 管——走 NumberText.Fixed1/UpTo1）；**满载全量红一片先查机器余量**（full_402b 14 红＝SQLite Error 14＋ERROR_NO_SYSTEM_RESOURCES——内存压力下 testhost IO 失败，定向复跑绿即按坑 #1197 两步法定性瞬态，⛔ 当真回归修）；**测试工程不引用 StarMark.UI**（改 UI 生产码要单独 build UI 工程）；**EmptyWorkingSet 只降物理驻留不动 commit/托管堆**（效果看 [内存门禁] 修剪行的砍前后读数或任务管理器工作集列，⛔ 期待私有字节下降）。
+- 验证：build 0 警 0 错（tests＋UI 两个工程）；新例 10/10 绿（trim_402a.trx）；docgates 26/26（docgates_402b.trx）；census A18/B18 零差；count 337/337（marked 336/unmarked 1）；定向 75/75 绿（retry402_14.trx）；全量 8275/8275 绿＝新基线 8265＋10（full_402c.trx）。
+- 下一刀候选：内存优化续探——下轮真机画像对「工作集修剪」日志行读数（启动收尾与托盘隐藏两刀各砍多少）；候选向量＝Everything 子进程（Everything.db 162MB）・组件窗每颗约 98 MB 私有・wbview2 目录 72 MB；或用户点名方向。
+
 
 
 

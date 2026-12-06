@@ -709,4 +709,21 @@ internal static class WindowInterop
         }, IntPtr.Zero);
         return found;
     }
+
+    /// <summary>把<b>当前进程</b>工作集里的页尽量交还系统（kernel32 的 EmptyWorkingSet 一族，
+    /// 与 <c>SetProcessWorkingSetSize(-1,-1)</c> 同效）。内存优化专项（片402）的唯一杠杆：
+    /// 真机读数稳态工作集 342 MB／托管堆 6 MB，大头是原生侧框架账单，这刀只动物理驻留、
+    /// 不动 commit、不碰托管堆（坑 #1161/#1162 之后 GC 一步压不动的东西也不归它管）。</summary>
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool K32EmptyWorkingSet(IntPtr hProcess);
+
+    /// <summary>
+    /// 执行体入口：<c>MemoryReclaimer.TrimWorkingSetOnce</c> 经注线调用（Core 层保持零 Win32 互操作）。
+    /// ⛔ 只许一次性调用：周期性反复裁会把进程推进软缺页抖动。
+    /// </summary>
+    public static bool EmptyWorkingSetForCurrentProcess()
+    {
+        using var proc = System.Diagnostics.Process.GetCurrentProcess();
+        return K32EmptyWorkingSet(proc.Handle);
+    }
 }

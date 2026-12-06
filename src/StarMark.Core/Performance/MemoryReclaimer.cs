@@ -21,6 +21,11 @@ public interface IMemoryReclaimParticipant
 /// 超预算即触发回收——通知所有注册的参与者（有界缓存等）<see cref="IMemoryReclaimParticipant.Trim"/>（⛔ 强制 GC 已移除——坑 #1161/#1162）。
 /// 任意一步异常都静默吞掉，绝不冒泡到 UI 线程（否则可能演变成未处理异常致应用崩溃）。
 /// </para>
+/// <para>
+/// 片402 起另有一族<b>一次性工作集修剪</b>（<see cref="TrimWorkingSetOnce"/>／<see cref="ScheduleStartupWorkingSetTrim"/>），
+/// 与预算回收互不相干：真机读数（114 会话）稳态工作集 342 MB／托管堆 6 MB，大头是原生侧的框架账单，
+/// 修剪只动物理驻留、只由调用方<b>显式选定</b>的时刻落刀（启动收尾／隐藏到托盘），轮询回路永不触发它。
+/// </para>
 /// </summary>
 public sealed class MemoryReclaimer
 {
@@ -31,6 +36,9 @@ public sealed class MemoryReclaimer
     private readonly object _lock = new();
     private System.Timers.Timer? _timer;
     private int _running;
+    private volatile System.Timers.Timer? _startupTrimTimer;
+    private int _trimmingWorkingSet;
+    private bool _workingSetTrimmerMissingReported;
 
     /// <summary>最近一次测量的进程工作集（MB），供诊断页展示。</summary>
     public double LastWorkingSetMb { get; private set; }
@@ -38,10 +46,24 @@ public sealed class MemoryReclaimer
     /// <summary>上次回收发生的时间；未发生过为 null。</summary>
     public DateTimeOffset? LastReclaimAt { get; private set; }
 
+    /// <summary>最近一次工作集修剪发生的时间；从未修剪为 null。诊断读数：分得清「从未修过」与「修过但已隔很久」。</summary>
+    public DateTimeOffset? LastWorkingSetTrimAt { get; private set; }
+
+    /// <summary>
+    /// 工作集修剪的<b>执行体</b>（宿主接进来：StarMark.UI 的 <c>WindowInterop.EmptyWorkingSetForCurrentProcess</c>）。
+    /// <para>为什么不自己 P/Invoke：Core 层保持零 Win32 互操作（与 <c>StartupProfile.ThreadCpuMsReader</c> 同款注线）。
+    /// null＝宿主没接线，修剪静默跳过（「没接」只说一次，不刷屏）——测试与诊断据此分得清「没有这一刀」与「这一刀没效果」。</para>
+    /// </summary>
+    public Func<bool>? WorkingSetTrimmer { get; set; }
+
     /// <summary>回收发生时触发（诊断用），参数为触发时的工作集 MB。</summary>
     public event Action<double>? Reclaiming;
 
-    private MemoryReclaimer() { }
+    /// <summary>
+    /// 构造器不公开（internal）：DI 照样 new 不出来（激活只认 public 构造器，单例注册不受影响），
+    /// 单测却能直接造实例做状态隔离（Default 单例上的时间戳会跨用例串台）。
+    /// </summary>
+    internal MemoryReclaimer() { }
 
     /// <summary>启动后台监控（幂等）。</summary>
     public void Start(TimeSpan? interval = null)
@@ -115,6 +137,79 @@ public sealed class MemoryReclaimer
         {
             StarLog.Error("内存回收失败", ex);
         }
+    }
+
+    /// <summary>
+    /// 一次性工作集修剪：把进程驻留的物理页尽量交还系统（<c>EmptyWorkingSet</c> 一族）。
+    /// <para>片402 的真机读数把这一刀的边界钉死：稳态工作集 342 MB／私有 242 MB／托管堆 6 MB，
+    /// 大头全在原生侧（首帧→让出之间 +164 MB、114 会话全在＝WinUI3 成帧链的框架账单），强制 GC 已按坑
+    /// #1161/#1162 移除；这把刀<b>只动物理驻留、不动 commit、不碰托管堆</b>，砍掉的是任务管理器里用户看见的那个数。</para>
+    /// <para>⛔ 只许在调用方<b>显式选定</b>的时刻一次性调用（启动收尾／主窗隐藏到托盘）：
+    /// 「每 15 s 修一次」那种周期刀会把进程推进软缺页抖动（被裁掉的页下一拍又被摸回来），
+    /// 轮询回路（<c>OnTick</c>）与预算回收（<c>Trim</c>）都不许接进来——接线闸门在测试里钉着。</para>
+    /// </summary>
+    /// <param name="reason">进日志的原因刻（「启动收尾」「主窗隐藏到托盘」…），只作记账。</param>
+    public void TrimWorkingSetOnce(string reason)
+    {
+        if (Interlocked.Exchange(ref _trimmingWorkingSet, 1) == 1) return;
+        try
+        {
+            var trimmer = WorkingSetTrimmer;
+            if (trimmer is null)
+            {
+                if (!_workingSetTrimmerMissingReported)
+                {
+                    _workingSetTrimmerMissingReported = true;
+                    StarLog.Info("[内存门禁] 工作集修剪跳过：宿主未接执行体（Core 层不许自带 Win32 互操作）");
+                }
+                return;
+            }
+            var before = ReadWorkingSetMb();
+            if (!trimmer())
+            {
+                StarLog.Warn($"[内存门禁] 工作集修剪未完成（{reason}）");
+                return;
+            }
+            var after = ReadWorkingSetMb();
+            LastWorkingSetMb = after;
+            LastWorkingSetTrimAt = DateTimeOffset.Now;
+            StarLog.Info($"[内存门禁] 工作集修剪（{reason}）：工作集 {NumberText.Fixed1(before)} → {NumberText.Fixed1(after)} MB");
+        }
+        catch (Exception ex)
+        {
+            StarLog.Error("工作集修剪失败", ex);
+        }
+        finally
+        {
+            Interlocked.Exchange(ref _trimmingWorkingSet, 0);
+        }
+    }
+
+    /// <summary>
+    /// 启动收尾的一次性修剪：启动翻腾（XAML 解析、JIT、各初始化路径）跑完之后，
+    /// 再等 <paramref name="delay"/> 的静默期落这一刀——启动专用的冷页从此交还系统。
+    /// 幂等：已排上的一刀未落之前，再排不叠第二刀（两把刀只会让任务管理器的数字来回跳）。
+    /// </summary>
+    public void ScheduleStartupWorkingSetTrim(TimeSpan delay)
+    {
+        if (_startupTrimTimer is not null) return;
+        var timer = new System.Timers.Timer(delay.TotalMilliseconds) { AutoReset = false };
+        if (Interlocked.CompareExchange(ref _startupTrimTimer, timer, null) is not null)
+        {
+            // 别人抢先排上了：这把作废，不叠刀。
+            try { timer.Dispose(); } catch { }
+            return;
+        }
+        timer.Elapsed += OnStartupTrimTick;
+        timer.Start();
+    }
+
+    private void OnStartupTrimTick(object? sender, System.Timers.ElapsedEventArgs e)
+    {
+        var timer = _startupTrimTimer;
+        _startupTrimTimer = null;
+        try { timer?.Stop(); timer?.Dispose(); } catch { }
+        TrimWorkingSetOnce("启动收尾");
     }
 
     private void OnTick(object? sender, System.Timers.ElapsedEventArgs e)

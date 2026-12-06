@@ -15,6 +15,7 @@ using StarMark.Abstractions;
 using StarMark.Abstractions.Language;
 using StarMark.Core.Capture;
 using StarMark.Core.Hotkeys;
+using StarMark.Core.Performance;
 using StarMark.Core.Widgets;
 using StarMark.Integrations.SystemTray;
 using StarMark.UI.Helpers;
@@ -290,6 +291,9 @@ public sealed partial class MainWindow : Window
                     // 一辈子只发一次、而用户一次都没看见——记错了账就把唯一的补发机会也烧掉了。
                     _backgroundNoticeShown = true;
                 }
+                // 片402·常驻托盘这一刻落一把工作集修剪——用户最常在此时翻任务管理器。
+                // 只动物理驻留：下次唤回（Present）软缺页取回，一次性代价；⛔ 周期性反复裁＝软缺页抖动。
+                MemoryReclaimer.Default.TrimWorkingSetOnce("主窗隐藏到托盘");
             }
             catch { }
             return;

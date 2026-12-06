@@ -281,7 +281,8 @@ public partial class App : Application
         services.AddSingleton<WidgetStorage>();
         services.AddSingleton<WidgetManager>();
         // 内存门禁（常驻进程按性能模式预算回收）。MemoryReclaimer 设计为静态单例（Default），
-        // 构造器为 private，不能由 DI 直接 new；注册其单例实例，GetRequiredService 才能取到并 Start。
+        // 构造器不公开（internal，DI 照样 new 不出来、单测可造实例做状态隔离），
+        // 注册其单例实例，GetRequiredService 才能取到并 Start。
         services.AddSingleton(MemoryReclaimer.Default);
 
         // 全局快捷键（动作映射 + 冲突允许；见 HotkeyService）
@@ -697,7 +698,17 @@ public partial class App : Application
                 MainWindow?.RefreshPaletteAccelerator();
 
                 // 内存门禁：常驻进程按性能模式预算回收（best-effort，失败不影响启动）
-                try { Services.GetRequiredService<MemoryReclaimer>().Start(); }
+                try
+                {
+                    var reclaimer = Services.GetRequiredService<MemoryReclaimer>();
+                    // 片402·工作集修剪执行体由宿主接进来（Core 层零 Win32 互操作）。真机读数：
+                    // 稳态工作集 342 MB／托管堆 6 MB，大头是原生侧框架账单——这把刀只动物理驻留，不动 commit。
+                    reclaimer.WorkingSetTrimmer = WindowInterop.EmptyWorkingSetForCurrentProcess;
+                    // 启动收尾一刀：给启动翻腾留 90 秒静默期再落（砍前后读数进日志）。
+                    // ⛔ 只许这一刀＋托盘隐藏那一刀：周期性反复裁＝软缺页抖动，轮询回路永不落这把刀。
+                    reclaimer.ScheduleStartupWorkingSetTrim(TimeSpan.FromSeconds(90));
+                    reclaimer.Start();
+                }
                 catch (Exception rex) { StarLog.Error("内存门禁启动失败", rex); }
             }
             catch (Exception ex)
