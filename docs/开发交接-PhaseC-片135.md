@@ -2362,6 +2362,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：PS 5.1 Start-Process -ArgumentList 不给含空格参数自动加引号——含空格 repo 路径须在 ArgumentList 元素内嵌引号（vrp index 两死于 unrecognized arguments 复现）。
 - 下一刀候选：用户点名方向；ItemRepository 样板重构需单独立项（8,298 基线在手）。
 
+## 二百九十四、片412：宣传页 v4 高级化（用户两轮反馈：AI 味太重→要有大厂产品感）＋高清全屏截图（用户离开电脑时授权起窗截屏）——本地 commit 待用户亲验后授权 push
+
+- 页面设计令牌（docs/index.html v4・37,784B）：近黑 #08090a 三层背景（bg-raise #0f1011・hover #131416）＋琥珀金 #f2b53d 单强调色＋绿 #4ade80（发布徽章脉冲点）＋紫微光（hero 左上 5% 点缀）；系统字体栈（Segoe UI/PingFang/雅黑）＋ui-monospace 小节眉；动效白名单＝scroll reveal 一次性淡入（IntersectionObserver・threshold .1・600ms cubic-bezier(.16,1,.3,1)）＋nav 滚动毛玻璃化＋卡片 hover 上浮 2px／鼠标位微光——打字机/marquee/星空/3D tilt/数字滚动全删（用户判「AI 味」源头）；prefers-reduced-motion 全降级；胶片噪点 2.2%（SVG feTurbulence data URI・fixed 全页叠加）。
+- 页面结构：nav（毛玻璃滚动态）→hero（脉冲徽章 v1.0.9＋渐变 H1「所有收藏，一搜即达。」＋白底黑字 CTA＋mono 元信息行＋截图窗口底部渐隐收尾）→数据源五徽标（GitHub Stars/书签/本地文件/剪贴板/RSS）→Bento 六格（统一搜索大卡含静态结果 mock＋金色选中指示条／快捷键 kbd 列表／桌面组件 2×2 迷你卡／收藏中心／剪贴板历史／本地优先）→工作流三步（01 随手唤出/02 输入即搜/03 回车直达・金色 mono 序号＋hairline 顶边）→stats 四数（19/5+/8,300+/100%・tabular-nums）→隐私两栏（check-list＋mono 路径块「网络请求 → (none)」）→FAQ 五条 details 折叠→巨型星标水印 CTA 收尾（720px 淡金 4.5%）→footer（Built with .NET 10·WinUI 3·SQLite FTS5 行）。
+- 截图器械（bin\WI37C\probe_hero.ps1・复用 #1201 前台技法）：SetProcessDPIAware() 前置→settings 备份＋flip MinimizeToTray=false（干净退）→起 Debug exe→UIA 导航（SettingsButton→TabHotkeys）→SW_MAXIMIZE 全屏→Force-Foreground（AttachThreadInput＋GetForegroundWindow 回执）→CopyFromScreen→taskkill WM_CLOSE 干净退（EXIT CLEAN・自带 Everything 随主进程收走）→settings 还原字节对账；**裁剪**：最大化窗口 rect 每边超屏 8px（1936×1216）→按工作区裁 (8,8)→1920×1200 纯净图（本机任务栏自动隐藏・工作区=整屏）→多模态五项验收（设置页＋快捷键页签选中・无窗口外内容・无黑边・内容清晰・无隐私数据）全过→替换 docs/images/screenshot-settings.png（82,562B）。
+- 验收链：页面静态三连（node --check 内联 JS・18 类标签配平・严格 UTF-8 校验无 BOM）；截图多模态五项；docgates 26/26（docgates-412.trx）。
+- AutoGLM 浏览器渲染验证额度耗尽（No credits left）未走通——autoglm CLI 按 GBK 打印 UTF-8 tab 标题乱码系显示伪影非页面问题（meta charset 前 1024B＋全文件严格 UTF-8 双证）；额度恢复后可跑 verify：打开 file:///D:/Visual%20Studio%20Code/Something/StarMarkDesktop/docs/index.html 截图比对。
+- 坑：#1202（全屏截图三件套——SW_MAXIMIZE 窗口 rect 每边超屏 8px 须按工作区裁・自动隐藏任务栏时工作区=整屏・SetProcessDPIAware 须前置防缩放屏降采样）。
+- 下一刀候选：用户回电脑亲验 v4＋新截图（Ctrl+F5 强刷 docs/index.html）→满意则授权 push（本地 commit 已就）收口；不满意单点继续调（色板/字号/区块顺序均可单点改）。
+
 
 
 
