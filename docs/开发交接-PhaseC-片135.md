@@ -2319,6 +2319,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：启动刀 228.3→1.6（会话起约 91 秒）・托盘刀 48.1→1.3（WM_CLOSE 即落）；docgates 26/26（docgates_404.trx）；零码改＝全量基线 8275/8275 不动。
 - 下一刀候选：内存弧线见平台后余下＝画板（WebView2）按需开合生命周期护栏测试（质量加固非减内存）；或用户点名方向。
 
+## 二百八十八、片405：画板 WebView2 生命周期护栏上线（零码改）——按需开合四条边界从 BoardWindow／BoardsWindows 的类注释升进测试（NEW BoardWebView2LifecycleGateTests 6 例），内存优化弧线（片401-405）全收。
+
+- 接线：NEW tests\StarMark.Tests\BoardWebView2LifecycleGateTests.cs（6 例・全走 SourceGate 扫源码）：①引擎挂点唯一（EnsureCoreWebView2Async 全 src\StarMark.UI 抹注释后只 BoardWindow.cs 一处・CreateWithOptionsAsync 同档唯一）②userDataFolder 改道钉死（wbview2 常量全档唯一・OpenAsync 只从 LocalApplicationData 拼它）③关窗即散四件套（BoardsWindows.Remove／Locale.Changed 摘除／_linkNoticeTimer 停／_web.Close）＋构造对子（NewWeb・Closed 挂・名册 Add）④起窗唯一主人（new BoardWindow() 全 UI 树只 BoardsWindows.cs 两处：续上／新起各一）⑤拆窗不重建（OnProcessFailed 先 _tearingDown・_recovering・重建上限三守卫；= NewWeb() 只构造与 RecoverByRecreatingWeb 两处）⑥订阅先摘再挂（OpenAsync 七事件 −= 先于 +=；OnClosed 摘回三颗）。
+- 测试须知：护栏全走 SourceGate（ReadRepoUnder/Code/MethodBody/Count）——测试工程不引用 StarMark.UI 的既定口径；改 BoardWindow／BoardsWindows 结构（改名・搬方法・改订阅形状）会红，红＝守门要先跟上，⛔ 为过门改松判据。
+- 验证：build 0 警 0 错（tests 工程）；定向 6/6 绿（boardlife_405a.trx）；docgates 26/26（docgates_405.trx）；全量 8281/8281 绿＝新基线 8275＋6（full_405.trx）。
+- 下一刀候选：内存优化弧线全收（片401 归因→片402 双挂点→片403 真机读数→片404 回弹基线→片405 生命周期护栏）；候选＝用户点名方向。
+
 
 
 
