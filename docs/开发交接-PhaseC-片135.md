@@ -2326,6 +2326,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警 0 错（tests 工程）；定向 6/6 绿（boardlife_405a.trx）；docgates 26/26（docgates_405.trx）；全量 8281/8281 绿＝新基线 8275＋6（full_405.trx）。
 - 下一刀候选：内存优化弧线全收（片401 归因→片402 双挂点→片403 真机读数→片404 回弹基线→片405 生命周期护栏）；候选＝用户点名方向。
 
+## 二百八十九、片406：修「提权 Everything 僵尸」三面说实话——侧诊断抓到自带 Everything 以管理员常驻两个月（提权宿主 spawn 继承提权・非提权会话读不到其 MainModule → 收走「宁漏勿误」跳过支不计数 → 十几次退出日志低报「已停=0 · 未停=0」＝坏账隐形；CloseOtherEverything 每会话 ERROR「关闭其它 Everything 实例失败（可能无权限，降级继续）」＝同一颗实例第二张脸）；修法三面＝①收走侧 StopOwnedEverything「path is null」分家计数 unverifiable＋日志三字段「已停={stopped} · 未停={missed} · 验不了正身跳过={unverifiable}」②产生侧 EnsureOwnedRunningAsync 拉起前提权自检 WARN（「将继承提权」）③附着侧轮询后 spawned.HasExited 而 IPC 窗口仍在 WARN（附着在一只读不到正身的既有实例）；IsElevated 自 UI 下沉 NEW HostPrivilege.cs（OpenProcessToken＋TokenElevation 单实现位・UI 的 Privilege.cs 只转发・护栏钉 OpenProcessToken 全仓恰一）；warn 不拦——拦了提权会话没本地搜索，真 de-elevation 判为过度工程。
+
+- 接线：src\StarMark.Integrations\HostPrivilege.cs（NEW・提权自检单实现）＋src\StarMark.UI\Helpers\Privilege.cs（IsElevated 改转发 StarMark.Integrations.HostPrivilege.IsElevated()・P/Invoke 全迁走・UI 5 处闸门调用点不动）＋src\StarMark.Integrations\Everything\EverythingQueryQueue.cs（收走分家计数＋产生侧/附着侧两 WARN 三处）＋tests\StarMark.Tests\EverythingElevationHonestyGateTests.cs（NEW・6 例：收走三字段分家计数／产生侧 WARN 先于 spawn／附着侧 WARN／OpenProcessToken 全仓恰一／UI 只转发／单实现位本体）＋坑表 #1200（踩坑记录.md 档尾）＋报告 §七百九十三＋本节。
+- 测试须知：**「宁漏勿误」的跳过支必须有自己的计数**（停了/没停/验不了正身三臂互斥，第三臂不计数＝坏账隐形——日志读起来「什么都没发生」实为「发生了我管不了」）；**提权是继承的**（宿主提权跑一次，spawn 的 Everything 提权常驻，之后所有非提权会话都收不走——非提权读提权进程 MainModule 抛 Win32Exception 是 Windows 设计非 bug）；**日志三字段整数内插合法**（已停={stopped} 整数内插不过 NumberFormatGate——Fixed1/UpTo1 只管小数孔）；**真机退出验证先读用户设置**（坑 #1196 三件套：备份在先→flip_406.py 翻 MinimizeToTray=false 走真退出臂→finally 原字节还原・fc 比对）；**改 UI 生产码须单独 build UI 工程**（测试工程不引用 StarMark.UI——本片 Privilege.cs 改后 UI 工程 1m03s 单独重建）。
+- 验证：build 0 警告 0 错（tests 46.87s＋UI 1m03.38s）；定向 6/6 绿（elevated_406a.trx）；全量 8287/8287 绿＝新基线 8281＋6（full_406.trx・7m28s）；真机端到端全链——清片403 遗留孤儿 Everything（pid 32284・taskkill /F 硬退绕过收走链实证）→设置备份＋翻 false→起 Debug（pid 13432）→拉起自带 Everything pid 33388（非提权・自带路径）→C′ 快照（自带实例接管=True）→优雅 taskkill→Everything 被收走（CLEAN）→日志三字段首次真机落账「已停=1 · 未停=0 · 验不了正身跳过=0」（16:09:55）・产生/附着两 WARN 正确缺席→设置还原逐字节等（68790=68790）→终态无 StarMark・无 Everything。
+- 下一刀候选：用户点名方向；下次起 StarMark 拉起的是非提权 Everything・退出正常收走，若 StarMark 哪天提权跑（如 --resolve-ghost 维护路），日志会先说破「将继承提权」。
+
 
 
 

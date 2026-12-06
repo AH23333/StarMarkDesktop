@@ -1,7 +1,6 @@
 #nullable enable
 using System;
 using System.Diagnostics;
-using System.Runtime.InteropServices;
 
 namespace StarMark.UI.Helpers;
 
@@ -13,31 +12,16 @@ namespace StarMark.UI.Helpers;
 /// <see cref="TryRelaunchSelfElevated"/> 只服务一处——收掉<b>权限比我们高</b>的上次残留进程（普通权限 end 不掉它，
 /// 而它锁着数据目录），见 <c>App.xaml.cs</c> 的 <c>--resolve-ghost</c>。方向区别要说清：那是"对面先提了权"，
 /// 不是"我们主动把权限抬上去"。</para>
+/// <para>提权自检的单实现位（片406 下沉）在 <c>StarMark.Integrations.HostPrivilege</c>：Integrations 拉起自带
+/// Everything 前也要问「宿主提权了吗」——子进程继承令牌，提权会话拉出的实例之后普通会话收不走（坑 #1200）。
+/// 本类的 <see cref="IsElevated"/> 只是 UI 侧旧入口的转发，全仓 OpenProcessToken 只此一份。</para>
 /// </summary>
 public static class Privilege
 {
-    private const uint TOKEN_QUERY = 0x0008;
-    private const int TokenElevation = 20; // TOKEN_INFORMATION_CLASS.TokenElevation
-
-    [DllImport("advapi32.dll", SetLastError = true)]
-    private static extern bool OpenProcessToken(IntPtr processToken, uint access, out IntPtr token);
-
-    [DllImport("advapi32.dll", SetLastError = true)]
-    private static extern bool GetTokenInformation(IntPtr tokenHandle, int infoClass, out uint info, uint infoLength, out uint returned);
-
-    [DllImport("kernel32.dll")] private static extern IntPtr GetCurrentProcess();
-    [DllImport("kernel32.dll", SetLastError = true)] private static extern bool CloseHandle(IntPtr h);
-
-    /// <summary>当前进程是否以管理员（提权）权限运行。用 OpenProcessToken + TokenElevation，避免引 <c>System.Security.Principal.Windows</c> 依赖。</summary>
-    public static bool IsElevated()
-    {
-        if (!OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, out var tok)) return false;
-        try
-        {
-            return GetTokenInformation(tok, TokenElevation, out var elev, sizeof(uint), out _) && elev == 1;
-        }
-        finally { CloseHandle(tok); }
-    }
+    /// <summary>当前进程是否以管理员（提权）权限运行。实现单点在 <c>StarMark.Integrations.HostPrivilege</c>
+    /// （OpenProcessToken + TokenElevation，避免引 <c>System.Security.Principal.Windows</c> 依赖），
+    /// 这里转发——UI 与 Integrations 两侧共用同一把尺，堵死「同一件事两份实现」读出两个答案的坏法。</summary>
+    public static bool IsElevated() => StarMark.Integrations.HostPrivilege.IsElevated();
 
     /// <summary>
     /// 以 <c>runas</c>（触发 UAC）重启当前 exe，<paramref name="extraArgs"/> 用来把"新实例该办的那一件、也只办那一件"

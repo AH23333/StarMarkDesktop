@@ -421,11 +421,18 @@ public sealed class EverythingSource : IItemSource
         // 让自带实例不占系统托盘图标（用户视觉上只有 StarMark 一个应用）：仅改我们掌控的自带 ini。
         SeedOwnedTrayHidden();
 
+        // 坑 #1200 产生侧（拉起前说实话）：本程序提权运行时，这里拉起的自带实例会**继承提权令牌**——
+        // 之后普通会话收走时读不到它的主模块，按「宁漏勿误」只能跳过不杀，它就成了收不走的提权常驻
+        // （2026-10 起实发过一只，常驻两个月，最后靠用户 UAC 提权收尸）。不拦拉起（拦了提权会话就没本地
+        // 搜索），但后果必须在产生那一刻进日志，⛔ 等它成了僵尸再让人对着「已停=0 · 未停=0」猜。
+        System.Diagnostics.Process? spawned = null;
         try
         {
+            if (StarMark.Integrations.HostPrivilege.IsElevated())
+                StarLog.Warn("本会话以提权运行：即将拉起的自带 Everything 将继承提权，之后普通会话按「宁漏勿误」收不走它，会成为提权常驻（坑 #1200）。");
             // -startup：Everything 官方参数，启动后不显示主窗口（仅托盘/后台），且照常创建 IPC 通知窗口。
             // （真机自证：`Everything.exe -startup` 起标准版后 es 能连上并出结果；用 -hidden 则 FindWindow 探不到窗口。）
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            spawned = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
             {
                 FileName = exe,
                 Arguments = "-startup",
@@ -446,6 +453,12 @@ public sealed class EverythingSource : IItemSource
         }
         var up = EverythingInterop.IsRunning();
         if (!up) StarLog.Warn("自带 Everything 已拉起但 FindWindow 仍未探到 IPC 窗口（可能仍在初始化/被安全软件拦/权限不一致）。");
+        else if (spawned is not null && spawned.HasExited)
+            // 坑 #1200 附着侧：全机只许有一颗 Everything IPC 窗口——刚拉起的那只随即退出而窗口仍在，只能是它
+            // 把默认实例让给了某只我们读不到正身的既有进程（典型：提权残留）。本会话的查询实际由那只常驻应答，
+            // 这个事实必须当场说破，⛔ 缩回「已停=0 · 未停=0」的假象背后让人猜。
+            StarLog.Warn("刚拉起的自带 Everything 随即退出而 IPC 窗口仍在：本会话实际附着在一只读不到正身的既有实例上（多半是提权残留，坑 #1200）。");
+        spawned?.Dispose();
         return up;
     }
 
@@ -640,13 +653,16 @@ public sealed class EverythingSource : IItemSource
 
     /// <summary>收走 StarMark 自带的 Everything 进程（本地磁盘搜索开关关掉／应用退出时调用）。
     /// 只按主模块路径精确匹配 <see cref="OwnedExePath"/>：用户自装的 Everything 一概不碰；
-    /// 跨完整性级别读不到主模块的进程无法自证是自带那只，跳过不杀（宁漏勿误）。
+    /// 跨完整性级别读不到主模块的进程无法自证是自带那只，跳过不杀（宁漏勿误）——但计入
+    /// 「验不了正身跳过」如实进日志（坑 #1200 实录：一只提权残留常驻两个月，十几次退出日志
+    /// 全写「已停=0 · 未停=0」，明明有只收不走的常驻在，账面却像什么都没发生）。
     /// 收完作废 <c>IsRunning</c> 的粘性——关掉的正是它探的那颗 IPC 窗口，不清的话状态探询
     /// 短时间内仍报「引擎在跑」。幂等：自带实例不在跑就只作废粘性。</summary>
     public static void StopOwnedEverything()
     {
         var stopped = 0;
         var missed = 0;
+        var unverifiable = 0;
         try
         {
             foreach (var p in System.Diagnostics.Process.GetProcessesByName("Everything"))
@@ -655,7 +671,15 @@ public sealed class EverythingSource : IItemSource
                 {
                     string? path = null;
                     try { path = p.MainModule?.FileName; } catch { }
-                    if (path is null || !string.Equals(path, OwnedExePath, StringComparison.OrdinalIgnoreCase))
+                    if (path is null)
+                    {
+                        // 坑 #1200 收走侧：读不到主模块＝跨完整性级别（普通宿主读不到提权进程的 MainModule）——
+                        // 验不了正身，按宁漏勿误跳过不杀，但⛔ 静默：跳过若不计数，日志就成了「已停=0 · 未停=0」
+                        // 的低报假象（本坑实发：十几次退出全这么报，无人察觉有只收不走的常驻）。
+                        unverifiable++;
+                        continue;
+                    }
+                    if (!string.Equals(path, OwnedExePath, StringComparison.OrdinalIgnoreCase))
                         continue;
                     try { p.Kill(); }
                     catch (Exception ex) { StarLog.Error("结束自带 Everything 进程失败（可能无权限）", ex); missed++; continue; }
@@ -666,7 +690,7 @@ public sealed class EverythingSource : IItemSource
         }
         catch (Exception ex) { StarLog.Error("枚举 Everything 进程失败", ex); }
         EverythingInterop.ForgetRunning();
-        StarLog.Info($"收走自带 Everything：已停={stopped} · 未停={missed}");
+        StarLog.Info($"收走自带 Everything：已停={stopped} · 未停={missed} · 验不了正身跳过={unverifiable}");
     }
 
     /// <summary>删除本地搜索引擎（everything\ + sdk\）：先结束所有 Everything 进程、再卸载进程内映射的 SDK，
