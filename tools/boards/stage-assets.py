@@ -119,7 +119,6 @@ def main():
 
     # 3) 字体：8 族全随；Xiaolai 按主区裁（规则主人＝本脚本，裁决 3）
     pkg_fonts = os.path.join(args.pkg, "fonts")
-    staged = []
     for fam in REQUIRED_FAMILIES:
         src = os.path.join(pkg_fonts, fam)
         dst = os.path.join(out, "fonts", fam)

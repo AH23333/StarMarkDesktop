@@ -2354,6 +2354,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 三账落账：账本 P-337 块尾〔片409 补记〕v1.0.9 已发（账本最尾块＝发版时点最后收口的 P 块・片293 先例同形・零顶漂）＋报告 §七百九十六＋本节。
 - 下一刀候选：用户点名方向。
 
+## 二百九十三、片411：vrp 病理扫描全链跑通（findings 3,466 条判读・真问题 1 条修结）＋宣传页 docs/index.html＋.gitignore 补 .vrp/——commit 8e6f483 已推
+
+- vrp 分步链（vrp run 12-worker 并行索引崩 0xC0000005 后改单独跑）：index（30,749 节点・db 落 D:\cbm-cache\StarMarkDesktop.db）→ etl 144.9 s（facts.db 139,747,128 B 落 .vrp/）→ xcheck（code-atlas 索引不新鲜跳过＝非必需）→ s2（六引擎）→ findings 3,466（dead-code 1,486・similar_to 1,199・token-clone 767・security 6・debug-print 5・swallowed-error 2・unused-variable 1）；findings JSON 正本＝bin\WI37C\vrp-findings.json（3.7 MB）＋各步日志 vrp-{index,etl,xcheck,s2,findings}.log。
+- 判读结论：vulture 1,486 候选抽验 6 条生产码全误报（不跟踪扩展方法语法/多态/跨工程调用——BeginImmediate 38 处调用・TrendingFetcher 构造函数〔DI〕・CaptureLocalItemsAsync〔快照主路〕・FindLayout〔WidgetManager 三分部〕）；克隆类 1,966 条＝ItemRepository 分部类 CRUD 样板同构＝重构候选非 bug（动则单独立项）；security 6＝subprocess 列表形式无 shell 误报；debug-print/swallowed-error＝脚本正常输出/容错解析；真问题 1＝stage-assets.py 死变量 staged（零引用）已删（py_compile 过）。
+- 宣传页＋.vrp ignore＝commit 8e6f483（远端验讫）；GitHub Pages 挂载＝Settings → Pages → Deploy from a branch → main /docs → Save，生效后 https://ah23333.github.io/StarMarkDesktop/（页面零 JS 依赖・图标走相对路径 images/icon-256.png）。
+- 坑：PS 5.1 Start-Process -ArgumentList 不给含空格参数自动加引号——含空格 repo 路径须在 ArgumentList 元素内嵌引号（vrp index 两死于 unrecognized arguments 复现）。
+- 下一刀候选：用户点名方向；ItemRepository 样板重构需单独立项（8,298 基线在手）。
+
 
 
 
