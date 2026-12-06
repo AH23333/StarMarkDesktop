@@ -10,7 +10,8 @@ namespace StarMark.Tests;
 /// 代码建的那一批 <c>Expander</c> 的<b>可访问名</b>（✅P-267 同族・片143）。
 /// <para>形状与来路：⛔ 读码起的手。片142 那把新尺（走桌面 RawView・先问 rect 有限再落盘）逐页现读，
 /// 屏幕上还念不出名字的可交互元素共 <b>33 颗</b>＝「快捷键」页 16 颗＋「桌面工具（组件）」页 17 颗，
-/// 三语各一跑颗数相等。再拿真机探针问它们的身份：<c>class=Microsoft.UI.Xaml.Controls.Expander</c> 而
+/// 三语各一跑颗数相等。片407 分节平铺后复读（probe_407・RawView・AutomationId 匹配）改口
+/// <b>37 颗</b>＝「快捷键」页 20 颗（固定分类改节卡不再折叠・只余组件种类折叠头）＋组件页 17 颗。再拿真机探针问它们的身份：<c>class=Microsoft.UI.Xaml.Controls.Expander</c> 而
 /// <c>ControlType.Button</c>，Header 是两块 TextBlock 拼的（分类名／类型名 ＋ 那颗计数）
 /// ⇒ Expander 的抬头 peer 念不出这种合成体的名字，辅助技术只剩一句「按钮」。</para>
 /// <para>这一格守三件事：①<b>两颗建造处都挂上名</b>（少一处＝那一页整片按钮又念不出）；

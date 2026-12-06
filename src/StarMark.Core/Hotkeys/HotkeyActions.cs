@@ -185,7 +185,7 @@ public static class HotkeyActions
         => IsLayoutAction(action) ? action[LayoutPrefix.Length..] : null;
 
     /// <summary>
-    /// 动作所属的分类<b>身份</b>（设置页按分类折叠成多级菜单，消除扁平长列表的重复感）。
+    /// 动作所属的分类<b>身份</b>（设置页按分类分节渲染：固定分类各成一张节卡，组件种类收进「桌面组件」父卡）。
     /// <para>⚠ 这里交的是 ASCII 身份，<b>不是</b>说给人听的那句话：UI 把返回值同时当分组的字典键与渲染顺序用
     /// （<c>SettingsPage.Hotkeys.cs</c> 里 <c>Dictionary&lt;string, List&lt;HotkeyRow&gt;&gt;</c> 的键），
     /// 一句"换语言"就会让同一批动作跑到另一个组名底下。那句话由 <see cref="CategoryTitleKey"/> 交键，词只住在表里（坑表 #353）。</para>
@@ -194,9 +194,11 @@ public static class HotkeyActions
     /// </summary>
     public static string CategoryOf(string action, IReadOnlyList<WidgetLayout>? layouts = null)
     {
-        if (action is MainToggle or MainShow or MainHide or ClipboardSelector or PaletteToggle) return Category.Main;
-        // 面板命令直达族与 PaletteToggle 同组（片354）：热键栏里面板唤起与命令直达是一族，排一起
-        if (IsPaletteRunAction(action)) return Category.Main;
+        if (action is MainToggle or MainShow or MainHide or ClipboardSelector) return Category.Main;
+        // 命令面板一族自成一类（片407）：面板唤起与命令直达是同一件事的两步——按 Ctrl+K 打开、直达键跳过打开那一步。
+        // 从前这一族（唤起 1 颗 + 直达 17 颗）全寄居在「主界面」里，与主窗三颗混成 22 行，翻那一节先要滚过一屏。
+        if (action is PaletteToggle) return Category.Palette;
+        if (IsPaletteRunAction(action)) return Category.Palette;
         if (action is WidgetsToggleAll or WidgetsShowAll or WidgetsHideAll or WidgetsToggleTopmostAll) return Category.Widgets;
         if (IsScreenAction(action)) return Category.Screen;
         if (IsCanvasAction(action)) return Category.Canvas;
@@ -216,6 +218,8 @@ public static class HotkeyActions
     public static class Category
     {
         public const string Main = "main";
+        /// <summary>命令面板一族（唤起 + 命令直达，片407 从 Main 分家）：热键栏里它们与「打开面板」是同一件事的两步。</summary>
+        public const string Palette = "palette";
         public const string Widgets = "widgets";
         public const string Screen = "screen";
         public const string Canvas = "canvas";
@@ -236,6 +240,7 @@ public static class HotkeyActions
         switch (category)
         {
             case Category.Main: return "hotkey.cat.main";
+            case Category.Palette: return "hotkey.cat.palette";
             case Category.Widgets: return "hotkey.cat.widgets";
             case Category.Screen: return "hotkey.cat.screen";
             case Category.Canvas: return "hotkey.cat.canvas";
@@ -249,12 +254,12 @@ public static class HotkeyActions
         }
     }
 
-    /// <summary>分类的固定展示顺序（主界面 → 组件总控 → 截图 / 贴图 → 各组件 → 布局方案）。交的是<b>身份</b>。</summary>
+    /// <summary>分类的固定展示顺序（主界面 → 命令面板直达 → 组件总控 → 截图 / 贴图 → 各组件 → 布局方案）。交的是<b>身份</b>。</summary>
     public static IReadOnlyList<string> CategoryOrder { get; } = BuildCategoryOrder();
 
     private static List<string> BuildCategoryOrder()
     {
-        var list = new List<string> { Category.Main, Category.Widgets, Category.Screen, Category.Canvas };
+        var list = new List<string> { Category.Main, Category.Palette, Category.Widgets, Category.Screen, Category.Canvas };
         foreach (var k in WidgetStorage.AllKinds) list.Add(Category.Of(k));
         list.Add(Category.Layout);
         return list;

@@ -249,7 +249,8 @@ public sealed class CommandPaletteGateTests
 
     /// <summary>
     /// palette.run 动作族从命令注册表派生（身份＝前缀＋命令键），目录三处（All/CategoryOf/DisplayName）齐登记：
-    /// 命令键即词表键——热键栏那一行的名字由此零另立；分类归 Main 组（与 palette.toggle 同族同组）。
+    /// 命令键即词表键——热键栏那一行的名字由此零另立；分类归 Palette 组（片407 从 Main 分家：
+    /// 唤起与命令直达在热键栏自成「命令面板直达」一节，不再寄居「主界面」）。
     /// </summary>
     [Fact]
     public void PaletteRunActionsAreDerivedFromTheCommandRegistry()
@@ -260,8 +261,8 @@ public sealed class CommandPaletteGateTests
             Assert.Equal("palette.run:" + key, action);
             Assert.True(HotkeyActions.IsPaletteRunAction(action), action + " 没被认成 palette.run 族");
             Assert.Equal(key, HotkeyActions.PaletteCommandOf(action));
-            // 目录三处：分类归 Main（与面板唤起同组）；名字＝命令名本身（三语现成——零新词面键的兑现）
-            Assert.Equal(HotkeyActions.Category.Main, HotkeyActions.CategoryOf(action));
+            // 目录三处：分类归 Palette（片407 分家——唤起与直达同一节）；名字＝命令名本身（三语现成——零新词面键的兑现）
+            Assert.Equal(HotkeyActions.Category.Palette, HotkeyActions.CategoryOf(action));
             Assert.Equal(Locale.T(key), HotkeyActions.DisplayName(action));
         }
         // All() 只在递了命令清单时长出这一族（Core ⛔ 引 UI：清单由调用方递进来）

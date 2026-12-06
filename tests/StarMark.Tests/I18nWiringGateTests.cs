@@ -2187,7 +2187,7 @@ public sealed class I18nWiringGateTests
         Assert.Contains("public static class Category", core, StringComparison.Ordinal);
         // ② 词住在表里：六颗身份各自映射到一颗<b>写字面</b>的键（⛔ 内插——坑表 #349）
         var titleKey = MethodBody(core, "public static string CategoryTitleKey(string category)");
-        foreach (var key in new[] { "hotkey.cat.main", "hotkey.cat.widgets", "hotkey.cat.screen",
+        foreach (var key in new[] { "hotkey.cat.main", "hotkey.cat.palette", "hotkey.cat.widgets", "hotkey.cat.screen",
                                      "hotkey.cat.canvas", "hotkey.cat.layout", "hotkey.cat.other" })
             Assert.Contains("\"" + key + "\"", titleKey, StringComparison.Ordinal);
         Assert.DoesNotContain("$\"hotkey.cat.", titleKey, StringComparison.Ordinal);

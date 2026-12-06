@@ -282,6 +282,22 @@ public sealed class HotkeyBindingTests
         Assert.Equal("hotkey.cat.widgets", HotkeyActions.CategoryTitleKey(HotkeyActions.Category.Widgets));
     }
 
+    /// <summary>
+    /// 命令面板一族自成一类（片407·方案 A）：「主界面」从 22 行瘦回 5 行，唤起 + 命令直达搬进自己的
+    /// 「命令面板直达」节。这一格钉三件事：归属（唤起与直达都进 Palette）、渲染序（紧跟「主界面」之后——
+    /// 节卡的排列次序由它派生）、那句话的键（hotkey.cat.palette——节头念的就是这颗）。
+    /// </summary>
+    [Fact]
+    public void PaletteActionsFormTheirOwnCategoryRightAfterMain()
+    {
+        Assert.Equal(HotkeyActions.Category.Palette, HotkeyActions.CategoryOf(HotkeyActions.PaletteToggle));
+        Assert.Equal(HotkeyActions.Category.Palette, HotkeyActions.CategoryOf(HotkeyActions.PaletteRun("nav.tree")));
+        var order = HotkeyActions.CategoryOrder;
+        Assert.Equal(HotkeyActions.Category.Main, order[0]);
+        Assert.Equal(HotkeyActions.Category.Palette, order[1]);
+        Assert.Equal("hotkey.cat.palette", HotkeyActions.CategoryTitleKey(HotkeyActions.Category.Palette));
+    }
+
     /// <summary>布局被删掉后它的动作还在磁盘上：展示名要说明"已删除"，而不是回显裸 id 或空串。</summary>
     [Fact]
     public void DisplayName_ForMissingLayout_SaysItWasDeleted()

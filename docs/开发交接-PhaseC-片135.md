@@ -2333,6 +2333,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警告 0 错（tests 46.87s＋UI 1m03.38s）；定向 6/6 绿（elevated_406a.trx）；全量 8287/8287 绿＝新基线 8281＋6（full_406.trx・7m28s）；真机端到端全链——清片403 遗留孤儿 Everything（pid 32284・taskkill /F 硬退绕过收走链实证）→设置备份＋翻 false→起 Debug（pid 13432）→拉起自带 Everything pid 33388（非提权・自带路径）→C′ 快照（自带实例接管=True）→优雅 taskkill→Everything 被收走（CLEAN）→日志三字段首次真机落账「已停=1 · 未停=0 · 验不了正身跳过=0」（16:09:55）・产生/附着两 WARN 正确缺席→设置还原逐字节等（68790=68790）→终态无 StarMark・无 Everything。
 - 下一刀候选：用户点名方向；下次起 StarMark 拉起的是非提权 Everything・退出正常收走，若 StarMark 哪天提权跑（如 --resolve-ghost 维护路），日志会先说破「将继承提权」。
 
+## 二百九十、片407：快捷键设置页重构「分节平铺」（方案 A・用户三选一拍板）——双层折叠拆掉：顶栏说明卡横贯全宽，六固定分类各成节卡直接铺行（ColumnFlowPanel 双栏流），命令面板直达自立一类不再寄居「主界面」，组件种类收「桌面组件」父卡折叠 Expander；真机读数＝七节头齐・双栏生效・20 颗组件 Expander 全带名字（组件实 20 类・非设计期估的 12）＋每颗带「（N 项已绑定）」计数头
+
+- 接线：src\StarMark.Core\Hotkeys\HotkeyActions.cs（新 Category.Palette：CategoryOf 拆 PaletteToggle/IsPaletteRunAction→Palette・BuildCategoryOrder 插 Main 后・CategoryTitleKey 加 case）＋src\StarMark.Abstractions\I18n\UiStrings.cs（hotkey.cat.palette＋hotkey.cat.widgetKinds 新键三语・删 settings.hotkeys.mapTitle 表行〔随用法走・⛔ 死键〕・canvas/layout 改词「画布」「布局切换」〔题目撞车改词・键名不动〕）＋src\StarMark.UI\Views\SettingsPage.xaml（TabHotkeys 重构：StackPanel 根・顶栏说明卡横贯全宽＋ColumnFlowPanel 分节区・六节卡 ItemsRepeater x:Name=HotkeySection{Main,Palette,Widgets,Screen,Canvas,Layout}・「桌面组件」父卡 HotkeyWidgetKinds・HotkeySectionLayoutCard 命名 Border）＋src\StarMark.UI\Views\SettingsPage.Hotkeys.cs（BuildHotkeyRows 渲染段重写：六节卡 ItemsSource 复位＋byCat 递行＋布局卡空则 Collapsed・widget 前缀走 BuildCategoryExpander 进 HotkeyWidgetKinds）＋src\StarMark.UI\Helpers\ExpanderTitleName.cs（现读改口 37 颗）。
+- 测试须知：护栏兼容三不动——BuildCategoryExpander 原样保留只服务组件种类（ExpanderNameKeyGateTests 的 MethodBody 锚不变）；.TitleNamed( 全仓计数 2 host 不变；BuildHotkeyRows 签名/钉行全保留。CS8602 教训：非空 x:Name 字段一旦被 is not null 问过，分支汇合后空态降 maybe-null——外层守卫须同时点名两颗字段。题目唯一那把尺（SettingsTaxonomyGateTests 的 NoCardTitleIsDuplicated）跨页同名卡也咬——节头词撞别页卡题按尺改词、⛔ 弱化 gate。真机组件实 20 类非设计期估的 12——注释/docs 口径一律按 20 记；快捷键页 4 颗搜索 ComboBox 带 ExpandCollapsePattern，Expander 计数时须排除。
+- 验证：build 0 警告 0 错（tests＋UI 双工程）；定向 342/342 绿（hotkeys_407a.trx）；题目闸门 8/8 绿（taxonomy_407.trx）；全量 8292/8292 绿＝基线 8287＋5（full_407b.trx・6m32s）；真机 probe_407.ps1 端到端全绿（uia_407.txt 283 元素正本・shot_407.png 多模态交叉验证无布局异常）；WM_CLOSE 干净退（收走自带 Everything 已停=1・日志退出链完整）＋settings 备份回写 68790 字节对账 PASS。
+- 下一刀候选：片408 同步计数（用户点名「star 同步的问题也要记得修」）——UpsertAsync「新增/更新」分家计数＋top.syncDone 报分家数（候选调查已就：IItemRepository 的 UpsertAsync 接口与 Data 层实现・SyncCoordinator 与 StarExchangeService 两个调用点・UiStrings 的 top.syncDone 汇总句）。
+
 
 
 

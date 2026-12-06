@@ -363,7 +363,8 @@ public static class UiStrings
             "⚠ 有未保存的快捷键改动，点击「保存快捷键」后才会生效。",
             "⚠ Some hotkey changes aren't saved yet — they only register once you press “Save hotkeys”.", "⚠ 未保存のショートカットキー変更があります。「ショートカットキーを保存」を押した後で有効になります。"),
         new Entry("settings.hotkeys.retry", "重试注册", "Try registering again", "登録を再試行"),
-        new Entry("settings.hotkeys.mapTitle", "动作 → 快捷键", "Action → hotkey", "アクション → ショートカットキー"),
+        // 片407：mapTitle（「动作 → 快捷键」）随左右两卡的分节平铺一起撤——每张节卡自己有节头，
+        // 那句总标题再也没地方贴；表行跟着用法一起走，⛔ 只删一半留一颗死键。
                 // 这一句换掉了 code-behind 里写死的那句"只保留默认的「Ctrl + Alt + Space（切换主界面）」"：
         // 那句既抄了一处键位（改过键就是假话），又把事实说错了——恢复默认还原的是<b>每一行</b>，
         // 出厂默认里有截图／贴图／穿透／画布那一整批，不是只留主界面那一颗。
@@ -2035,10 +2036,17 @@ public static class UiStrings
         // ——换语言那一刻同一批动作会跑到另一个组名底下（坑表 #353）。身份从此是 ASCII，词只住在这里。
         // ⚠ 组件那一族的分组标题⛔ 在这里另起键：名字的唯一真源是注册表那颗（`widget.kind.*`，托盘与组件窗都读它）。
         new Entry("hotkey.cat.main", "主界面", "Main window", "メイン画面"),
+        // 片407：命令面板一族（唤起 + 17 条命令直达）从「主界面」分家自成一节
+        new Entry("hotkey.cat.palette", "命令面板直达", "Command palette", "コマンドパレット"),
         new Entry("hotkey.cat.widgets", "组件总控", "All widgets", "ウィジェット一括"),
+        // 片407：「桌面组件」父卡的节头——12 类组件各 4 行仍收在各自的折叠 Expander 里，父卡给它们一个共同的家
+        new Entry("hotkey.cat.widgetKinds", "桌面组件", "Desktop widgets", "デスクトップウィジェット"),
         new Entry("hotkey.cat.screen", "截图 / 贴图 / 识字", "Screenshot / pin / OCR", "スクリーンショット／貼り付け／文字起こし"),
-        new Entry("hotkey.cat.canvas", "屏幕画布", "Screen canvas", "画面キャンバス"),
-        new Entry("hotkey.cat.layout", "布局方案", "Layouts", "レイアウト"),
+        // 片407：这两颗从前只在 C# 折叠头上念（设置页题目那把唯一尺扫不到）；分节平铺后浮成节头，
+        // 与「拓展功能」的屏幕画布卡、「桌面工具」的布局方案卡字面相撞——全页题目唯一（SettingsTaxonomyGateTests）
+        // 不认"同名但不同一件事"，节头随行改口：画布节＝画布键位，布局节＝切换布局方案（那一节的行全是「切换布局 · X」）。
+        new Entry("hotkey.cat.canvas", "画布", "Canvas", "キャンバス"),
+        new Entry("hotkey.cat.layout", "布局切换", "Layout switching", "レイアウト切り替え"),
         new Entry("hotkey.cat.other", "其它", "Other", "その他"),
         new Entry("hotkey.cat.boundCount", "（{0} 项已绑定）", "({0} bound)", "（{0} 件バインド済み）"),
         // ===== 画布那五个 partial 的提示句族（批次 WI-45，P-176）=====

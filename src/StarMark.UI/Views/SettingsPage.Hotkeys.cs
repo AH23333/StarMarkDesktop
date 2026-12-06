@@ -71,7 +71,9 @@ public sealed partial class SettingsPage
 
         _layouts = WidgetManager()?.GetLayouts() ?? new List<WidgetLayout>();
         HotkeyRowsItems.Clear();
-        if (HotkeyGroups is not null) HotkeyGroups.Children.Clear();
+        // 分节平铺（片407·方案 A）：「桌面组件」父卡里那批折叠 Expander 每次重建先清空，
+        // 六张固定节卡的 ItemsSource 由下面那一拨按 byCat 重新递（复位也在那一拨里）
+        if (HotkeyWidgetKinds is not null) HotkeyWidgetKinds.Children.Clear();
 
         // 先按动作建行（同时进扁平列表供冲突标注），再按分类分组
         var byCat = new Dictionary<string, List<HotkeyRow>>();
@@ -98,12 +100,40 @@ public sealed partial class SettingsPage
             list.Add(row);
         }
 
-        // 按固定顺序把每个分类渲染为一个可折叠的 Expander（多级菜单），消除扁平长列表的重复感
-        if (HotkeyGroups is not null)
+        // 分节平铺（片407·方案 A）：六个固定分类各自一张节卡直接铺行（XAML 里静态声明，这里只递行；
+        // 行本来就看得见，折叠头只是又一道门）；组件种类仍收进「桌面组件」父卡里的折叠 Expander——
+        // 12 类各 4 行全平铺会淹掉整页，而每类那颗「（N 项已绑定）」计数也只在折叠头上才有省一眼的意义。
+        // ⚠ 守卫同时点名两颗：只查 Main 一颗，编译器对 HotkeyWidgetKinds 的空态停在 76 行那次检查的汇合点，
+        // 133 行的裸解引用会亮 CS8602（非空字段一旦被 `is not null` 问过，空态就不再是"未问＝非空"）
+        if (HotkeySectionMain is not null && HotkeyWidgetKinds is not null)
         {
+            // 先复位：没递到行的节卡⛔ 残留上一次的行（布局被删光就是这一条路），布局卡默认收走
+            HotkeySectionMain.ItemsSource = null;
+            HotkeySectionPalette.ItemsSource = null;
+            HotkeySectionWidgets.ItemsSource = null;
+            HotkeySectionScreen.ItemsSource = null;
+            HotkeySectionCanvas.ItemsSource = null;
+            HotkeySectionLayout.ItemsSource = null;
+            HotkeySectionLayoutCard.Visibility = Visibility.Collapsed;   // 没有布局方案＝空卡，整张收走（空卡＝白占一栏）
+
             foreach (var cat in HotkeyActions.CategoryOrder)
-                if (byCat.TryGetValue(cat, out var rows))
-                    HotkeyGroups.Children.Add(BuildCategoryExpander(cat, rows));
+            {
+                if (!byCat.TryGetValue(cat, out var rows)) continue;
+                if (cat == HotkeyActions.Category.Main) HotkeySectionMain.ItemsSource = rows;
+                else if (cat == HotkeyActions.Category.Palette) HotkeySectionPalette.ItemsSource = rows;
+                else if (cat == HotkeyActions.Category.Widgets) HotkeySectionWidgets.ItemsSource = rows;
+                else if (cat == HotkeyActions.Category.Screen) HotkeySectionScreen.ItemsSource = rows;
+                else if (cat == HotkeyActions.Category.Canvas) HotkeySectionCanvas.ItemsSource = rows;
+                else if (cat == HotkeyActions.Category.Layout)
+                {
+                    HotkeySectionLayout.ItemsSource = rows;
+                    HotkeySectionLayoutCard.Visibility = Visibility.Visible;
+                }
+                // CategoryOrder 里剩下的只有组件种类那一批身份（widget:*）——目录完整性由
+                // HotkeyActions_EveryActionIsFullyRegistered 钉着（每颗动作的分类都⛔ Other），这里⛔ 再编一条兜底
+                else if (cat.StartsWith(HotkeyActions.Category.WidgetPrefix, StringComparison.Ordinal))
+                    HotkeyWidgetKinds.Children.Add(BuildCategoryExpander(cat, rows));
+            }
         }
         RefreshConflictMarks();
         MarkRegistrationFailures();   // 行是新建的，注册失败要在建行时就标出来（否则开页看不到原因）

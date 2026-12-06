@@ -1215,9 +1215,15 @@
             </TabViewItem>
 
             <!-- ============ 快捷键 ============ -->
+            <!-- 片407·方案 A「分节平铺」：原先右卡是一摞 17 个同级折叠头（5 个固定分类 + 12 类组件 + 布局），
+                 全折叠＝「看一眼画布键位」得先点开 5 个折叠头；「主界面」里还混着 17 条命令面板直达（22 行），
+                 左右两卡也失衡（说明卡矮、键位表一长条）。定案：说明卡横贯全宽做顶栏；下面六个固定分类
+                 各成一张节卡直接铺行（行本来就看得见，折叠头只是又一道门）；命令面板直达自成一类
+                 不再寄居「主界面」；12 类组件收进「桌面组件」父卡——全平铺会淹掉整页，每类那颗
+                 「（N 项已绑定）」计数也只在折叠头上才有省一眼的意义。 -->
             <TabViewItem x:Name="TabHotkeys" Tag="hotkeys" i18n:LocText.Key="settings.tab.hotkeys">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,12,0,12">
-                    <controls:ColumnFlowPanel MinColumnWidth="460" MaxColumns="2" ColumnSpacing="14" RowSpacing="12">
+                    <StackPanel Spacing="12">
 
                         <Border Style="{StaticResource Card}">
                             <StackPanel Spacing="10">
@@ -1259,14 +1265,85 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Style="{StaticResource Card}">
-                            <StackPanel Spacing="6">
-                                <TextBlock i18n:LocText.Key="settings.hotkeys.mapTitle" Style="{StaticResource SettingTitle}"/>
-                                <!-- 按分类（主界面 / 组件总控 / 各组件 / 布局方案）折叠成多级结构，消除扁平长列表的重复感 -->
-                                <StackPanel x:Name="HotkeyGroups" Spacing="6"/>
-                            </StackPanel>
-                        </Border>
-                    </controls:ColumnFlowPanel>
+                        <!-- 节头键＝分类那颗 hotkey.cat.*（身份在 Core、词在表，同一颗键两处不出第二份文案）；
+                             布局方案那张卡没有布局时整张收走（空卡＝白占一栏） -->
+                        <controls:ColumnFlowPanel MinColumnWidth="460" MaxColumns="2" ColumnSpacing="14" RowSpacing="12">
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock i18n:LocText.Key="hotkey.cat.main" Style="{StaticResource SettingTitle}"/>
+                                    <ItemsRepeater x:Name="HotkeySectionMain" ItemTemplate="{StaticResource HotkeyRowTemplate}">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Spacing="4"/>
+                                        </ItemsRepeater.Layout>
+                                    </ItemsRepeater>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock i18n:LocText.Key="hotkey.cat.palette" Style="{StaticResource SettingTitle}"/>
+                                    <ItemsRepeater x:Name="HotkeySectionPalette" ItemTemplate="{StaticResource HotkeyRowTemplate}">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Spacing="4"/>
+                                        </ItemsRepeater.Layout>
+                                    </ItemsRepeater>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock i18n:LocText.Key="hotkey.cat.widgets" Style="{StaticResource SettingTitle}"/>
+                                    <ItemsRepeater x:Name="HotkeySectionWidgets" ItemTemplate="{StaticResource HotkeyRowTemplate}">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Spacing="4"/>
+                                        </ItemsRepeater.Layout>
+                                    </ItemsRepeater>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock i18n:LocText.Key="hotkey.cat.screen" Style="{StaticResource SettingTitle}"/>
+                                    <ItemsRepeater x:Name="HotkeySectionScreen" ItemTemplate="{StaticResource HotkeyRowTemplate}">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Spacing="4"/>
+                                        </ItemsRepeater.Layout>
+                                    </ItemsRepeater>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock i18n:LocText.Key="hotkey.cat.canvas" Style="{StaticResource SettingTitle}"/>
+                                    <ItemsRepeater x:Name="HotkeySectionCanvas" ItemTemplate="{StaticResource HotkeyRowTemplate}">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Spacing="4"/>
+                                        </ItemsRepeater.Layout>
+                                    </ItemsRepeater>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- 12 类组件各一颗折叠 Expander（BuildCategoryExpander 仍在 C# 建），这里只给父卡与节头 -->
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock i18n:LocText.Key="hotkey.cat.widgetKinds" Style="{StaticResource SettingTitle}"/>
+                                    <StackPanel x:Name="HotkeyWidgetKinds" Spacing="6"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="HotkeySectionLayoutCard" Style="{StaticResource Card}">
+                                <StackPanel Spacing="6">
+                                    <TextBlock i18n:LocText.Key="hotkey.cat.layout" Style="{StaticResource SettingTitle}"/>
+                                    <ItemsRepeater x:Name="HotkeySectionLayout" ItemTemplate="{StaticResource HotkeyRowTemplate}">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Spacing="4"/>
+                                        </ItemsRepeater.Layout>
+                                    </ItemsRepeater>
+                                </StackPanel>
+                            </Border>
+                        </controls:ColumnFlowPanel>
+                    </StackPanel>
                 </ScrollViewer>
             </TabViewItem>
 
