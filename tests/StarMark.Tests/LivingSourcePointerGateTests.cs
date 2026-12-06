@@ -129,7 +129,7 @@ public sealed class LivingSourcePointerGateTests
             (@"src/StarMark.Data/ItemRepository.Local.cs", @"public async Task<IReadOnlyList<Item>> GetBySourceAsync(string source, ItemType? type = null, int limit = 1000, CancellationToken ct = default)"),
             (@"src/StarMark.Data/ItemRepository.Search.cs", @"public async Task<SearchResult> SearchAsync(string keyword, SearchFilter filter, CancellationToken ct)"),
             (@"src/StarMark.Data/ItemRepository.Tags.cs", @"public async Task<bool> SetPinnedAsync(long itemId, bool pinned, CancellationToken ct)"),
-            (@"src/StarMark.Data/ItemRepository.cs", @"private static async Task UpsertOne(SqliteConnection conn, Item item, CancellationToken ct)"),
+            (@"src/StarMark.Data/ItemRepository.cs", @"private static async Task<bool> UpsertOne(SqliteConnection conn, Item item, CancellationToken ct)"),
             (@"src/StarMark.Integrations/Feed/RssClient.cs", @"internal static string Decode(byte[] bytes, string? httpCharset)"),
             (@"src/StarMark.Integrations/GitHub/GitHubClient.cs", @"application/vnd.github+json"),
             (@"src/StarMark.Integrations/GitHub/GitHubClient.cs", @"public async Task<IReadOnlyList<GitHubStarApiModel>> GetAllStarredAsync(CancellationToken ct)"),

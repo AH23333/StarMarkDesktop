@@ -2340,6 +2340,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警告 0 错（tests＋UI 双工程）；定向 342/342 绿（hotkeys_407a.trx）；题目闸门 8/8 绿（taxonomy_407.trx）；全量 8292/8292 绿＝基线 8287＋5（full_407b.trx・6m32s）；真机 probe_407.ps1 端到端全绿（uia_407.txt 283 元素正本・shot_407.png 多模态交叉验证无布局异常）；WM_CLOSE 干净退（收走自带 Everything 已停=1・日志退出链完整）＋settings 备份回写 68790 字节对账 PASS。
 - 下一刀候选：片408 同步计数（用户点名「star 同步的问题也要记得修」）——UpsertAsync「新增/更新」分家计数＋top.syncDone 报分家数（候选调查已就：IItemRepository 的 UpsertAsync 接口与 Data 层实现・SyncCoordinator 与 StarExchangeService 两个调用点・UiStrings 的 top.syncDone 汇总句）。
 
+## 二百九十一、片408：top.syncDone 分家计数——UpsertAsync「新增/更新」分家回执＋汇总句四槽（片407 用户点名「star 同步的问题也要记得修」）；全量重拉的源每轮把整库再写一遍，旧句「同步完成: {0} 条」念着像每轮新增 N 条——分家后「同步完成: 新增 3 · 更新 2997 · 共 3000 条 · 340ms」才是真话；判据零新 SQL＝UpsertOne 开头那颗 (source, source_id) 存在性读（读到行＝更新臂・没读到＝新增臂），「更新」判「库里已有」不判「内容变了」
+
+- 接线：src\StarMark.Abstractions\IItemRepository.cs（NEW record UpsertResult(Inserted, Updated)＋Total〔接口同档 SearchResult 旁〕・接口签名 Task→Task<UpsertResult>＋doc 改口）＋src\StarMark.Data\ItemRepository.cs（UpsertOne 返回 Task<bool>＝既有行判据・existed 标记・RecordItemAsync/RecordItemsAsync 语句式调用零改动）＋src\StarMark.Data\ItemRepository.Items.cs（UpsertAsync 分家累加返 UpsertResult・空批返 (0,0)）＋src\StarMark.Core\Sync\SyncCoordinator.cs（totalInserted/totalUpdated 跨源累加・SyncSummary 新 TotalInserted/TotalUpdated〔init〕＋TotalUpserted〔=> 两颗之和〕・Message() 第三链四槽 top.syncDone）＋src\StarMark.Abstractions\I18n\UiStrings.cs（top.syncDone 四槽三语「同步完成: 新增 {0} · 更新 {1} · 共 {2} 条 · {3}ms」）＋tests\StarMark.Tests\ItemRepositoryTests.cs（新 5 例：首同步全新增／复拉全更新／混批／空批／同批重复键）＋SyncCoordinatorTests.cs（新 1 例 SyncAll_SplitCounts_FlowIntoSummary）＋I18nWiringGateTests.cs（top.syncDone 锚改四槽）＋LivingSourcePointerGateTests.cs（UpsertOne 锚平移 Task<bool>）＋docs\待决策事项.md（L1042/L1968 两处活档锚同平移）＋报告 §七百九十五。
+- 测试须知：**改公开签名先想 LivingSourcePointer**（RewrittenAnchors 65 颗锚要求「源档＋活档」两头 verbatim——UpsertOne 签名一动三处平移：gate 登记处＋待决策事项两处念处；全量首跑就红＝机制本职，平移后 13/13）；**Task→Task<T> 签名改动爆炸半径极小**（测试里 200+ 处语句式 await 调用零改动——返回值可丢弃；真用返回值的只有 SyncCoordinator 一处，且 `var upsert = await _repository.UpsertAsync(syncable, ct);` 仍含 SyncCheckpointOrderGateTests 的字面锚「await _repository.UpsertAsync(syncable, ct)」——顺序 gate 不用动）；**同批重复业务键第二条计「更新」**（它改的确实是第一条刚落的行——UpsertResult.Total 的 doc 口径）；**syncPartial/syncDoneTruncated 两链维持 TotalPulled**（用户拍板：失败/未拉全链的主读数是故障本身，分家数留给 happy path）；「共」＝TotalUpserted（新增＋更新），与 TotalPulled 只在防御性 local 过滤命中时相差（正常来源不产出 local 条目，实际恒等）。
+- 验证：build 0 警告 0 错（tests＋UI 双工程）；定向 296/296 绿（split_408a.trx）；全量首跑 8297/8298 红 1（LivingSourcePointer 逮 UpsertOne 签名变更）→锚平移三处→pointer_408b 13/13 绿；全量 8298/8298 绿＝新基线 8292＋6（full_408b.trx・6m44s）。
+- 下一刀候选：用户点名方向；三调用方中 StarExchangeService（fresh 全新增）与 BackupRepository.ImportItemsAsync（还原路径）两处语句式调用不需分家读数——若日后导入面要报「新增几条」，回执现成。
+
 
 
 

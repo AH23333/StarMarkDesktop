@@ -21,6 +21,14 @@ public sealed class SearchResult
     public bool HasMore { get; init; }
 }
 
+/// <summary>批量 upsert 的分家回执（片408）：新增＝库里首见的行，更新＝既有行走了冲突臂整写。</summary>
+public sealed record UpsertResult(int Inserted, int Updated)
+{
+    /// <summary>落库总行数＝新增＋更新。同批里重复业务键的第二条计「更新」——它改的确实是
+    /// 第一条刚落的行，与单条 upsert 的幂等语义同口供。</summary>
+    public int Total => Inserted + Updated;
+}
+
 /// <summary>仓储接口。供 ItemRepository 实现，UI/AppService 调用。</summary>
 public interface IItemRepository
 {
@@ -29,8 +37,14 @@ public interface IItemRepository
 
     Task<Item?> GetByIdAsync(long id, CancellationToken ct);
 
-    /// <summary>批量插入/更新条目。同步协调器调用。</summary>
-    Task UpsertAsync(IReadOnlyList<Item> items, CancellationToken ct);
+    /// <summary>
+    /// 批量插入/更新条目。同步协调器调用。回执按「新增/更新」分家计数（片408）：判据＝单条
+    /// upsert 开头那颗 (source, source_id) 存在性读——库里没有＝<b>新增</b>（首见），已有＝<b>更新</b>
+    /// （冲突臂整写，行内容没变也算——用户问的是「这轮进来几条新的」，不是「几行字节变了」）。
+    /// <para>为什么要分家：全量重拉的源每轮把整库再写一遍，只报一颗总数会把「同步完成: 3000 条」
+    /// 念成「这轮新增 3000」——分家后「新增 3 · 更新 2997」才是真话（<c>top.syncDone</c> 从此报得出）。</para>
+    /// </summary>
+    Task<UpsertResult> UpsertAsync(IReadOnlyList<Item> items, CancellationToken ct);
 
     /// <summary>
     /// 把一条「实时源虚拟条目」（Everything 文件结果等：<c>Id=0</c>、查询时从不入库）按 <c>(source, source_id)</c>

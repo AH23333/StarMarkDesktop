@@ -48,19 +48,26 @@ public sealed partial class ItemRepository
         return await reader.ReadAsync(ct) ? MapItem(reader) : null;
     }
 
-    public async Task UpsertAsync(IReadOnlyList<Item> items, CancellationToken ct)
+    public async Task<UpsertResult> UpsertAsync(IReadOnlyList<Item> items, CancellationToken ct)
     {
-        if (items.Count == 0) return;
+        if (items.Count == 0) return new UpsertResult(0, 0);
         using var conn = _factory.Open();
         using var tx = conn.BeginImmediate();
 
+        // 片408 分家计数：判据＝UpsertOne 开头那颗存在性读（读到行＝更新臂、没读到＝新增臂），
+        // 不为计数另发一条 SQL。「新增」说的是「这一批里有几条是库里首见」，不是「内容变了没」——
+        // 全量重拉时行内容照抄也计「更新」，这正是要报给用户的真相（不是每轮都新增 N 条）。
+        var inserted = 0;
+        var updated = 0;
         foreach (var item in items)
         {
-            await UpsertOne(conn, item, ct);
+            if (await UpsertOne(conn, item, ct)) updated++;
+            else inserted++;
         }
 
         await tx.CommitAsync(ct);
         DataChangeHub.Notify(DataChangeKind.Items);   // 主界面/同步写入后，桌面组件要跟着变
+        return new UpsertResult(inserted, updated);
     }
 
     /// <summary>

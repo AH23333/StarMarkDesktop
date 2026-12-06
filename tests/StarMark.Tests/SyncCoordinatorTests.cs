@@ -141,6 +141,36 @@ public sealed class SyncCoordinatorTests : IDisposable
     }
 
     [Fact]
+    public async Task SyncAll_SplitCounts_FlowIntoSummary()
+    {
+        // 片408：UpsertAsync 的分家回执（新增/更新）跨源累加进汇总——首轮全「新增」，
+        // 复拉同批全「更新」；那句 top.syncDone 的四槽读数（新增/更新/共/耗时）从此有数可报。
+        var repo = new ItemRepository(_factory);
+        var source = new FakeSource
+        {
+            SourceId = "fake",
+            DisplayName = "Fake",
+            Result = new[]
+            {
+                new Item { Type = ItemType.Bookmark, Source = "fake", SourceId = "a", Title = "A" },
+                new Item { Type = ItemType.Bookmark, Source = "fake", SourceId = "b", Title = "B" },
+            },
+        };
+        var coordinator = new SyncCoordinator(repo, new[] { source });
+
+        var first = await coordinator.SyncAllAsync(CancellationToken.None);
+        Assert.Equal(2, first.TotalInserted);
+        Assert.Equal(0, first.TotalUpdated);
+        Assert.Equal(2, first.TotalUpserted);
+
+        var second = await coordinator.SyncAllAsync(CancellationToken.None);
+        Assert.Equal(0, second.TotalInserted);
+        Assert.Equal(2, second.TotalUpdated);
+        Assert.Equal(2, second.TotalUpserted);
+        Assert.True(second.Message() is { Key: "top.syncDone" });   // 汇总话仍落「完成」那链
+    }
+
+    [Fact]
     public async Task SyncAll_SourceLocalTimeout_DoesNotAbortBatch()
     {
         // 单源内部超时（HttpClient 的 TaskCanceledException 是 OCE 子类），而顶层 ct 未取消：

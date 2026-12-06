@@ -67,7 +67,11 @@ public sealed partial class ItemRepository : IItemRepository
 
     // ===== 内部辅助 =====
 
-    private static async Task UpsertOne(SqliteConnection conn, Item item, CancellationToken ct)
+    /// <summary>
+    /// 单条 upsert（(source, source_id) 幂等）。返回<b>库里是否已有这行</b>（片408 分家计数的判据）：
+    /// true＝既有行（这一条走「更新」臂），false＝首见（「新增」臂）。
+    /// </summary>
+    private static async Task<bool> UpsertOne(SqliteConnection conn, Item item, CancellationToken ct)
     {
         // URL 归一化：http(s) 源的 source_id 归一为标准形，避免同一资源的不同变体
         // 分裂成多条记录（见扩展对比方案 P1-5）。幂等：非 http(s)（file:// 等）原样返回。
@@ -75,6 +79,7 @@ public sealed partial class ItemRepository : IItemRepository
 
         // 用户状态（hidden / pinned / notes）是本地编辑，源侧同步不应覆盖。
         // 先读旧值合并进 item：既保住状态，又让 search_text 计算包含用户笔记。
+        var existed = false;
         string? oldExtraJson = null;
         string? oldExcerptText = null;
         using (var existing = conn.CreateCommand())
@@ -94,6 +99,7 @@ public sealed partial class ItemRepository : IItemRepository
             await using var reader = await existing.ExecuteReaderAsync(ct);
             if (await reader.ReadAsync(ct))
             {
+                existed = true;
                 item.Hidden = reader.GetInt64(0) != 0;
                 item.Notes = reader.IsDBNull(1) ? null : reader.GetString(1);
                 item.Pinned = !reader.IsDBNull(2) && reader.GetInt64(2) != 0;
@@ -216,6 +222,7 @@ public sealed partial class ItemRepository : IItemRepository
         // 活动流（#51 收束）：本方法（UpsertAsync/UpsertOne）只被后台来源同步、种子与备份还原调用，
         // 一律**不**记活动事件——「最近活动」要反映的是用户主动的增/删/改，而不是后台批量写入刷屏。
         // 用户主动增删改由 UI 交互路径显式调用 LogActivityAsync（ItemAdd/ItemModify/ItemDelete）落库。
+        return existed;
     }
 
 }

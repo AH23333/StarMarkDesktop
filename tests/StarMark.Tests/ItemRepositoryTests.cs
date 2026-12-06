@@ -644,6 +644,93 @@ public sealed class ItemRepositoryTests : IDisposable
         Assert.Equal(500, kept.UpdatedAt);
     }
 
+    // ===== 片408：UpsertAsync 分家计数（新增/更新）——判据＝UpsertOne 开头那颗存在性读 =====
+
+    [Fact]
+    public async Task UpsertAsync_SplitCounts_FirstSyncAllInserted()
+    {
+        var repo = new ItemRepository(_factory);
+        var result = await repo.UpsertAsync(new[]
+        {
+            new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "n1", Title = "首见一" },
+            new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "n2", Title = "首见二" },
+        }, CancellationToken.None);
+
+        Assert.Equal(2, result.Inserted);
+        Assert.Equal(0, result.Updated);
+        Assert.Equal(2, result.Total);
+    }
+
+    [Fact]
+    public async Task UpsertAsync_SplitCounts_ReSyncAllUpdated()
+    {
+        // 全量重拉的主场景：同一批再来一遍——一条都不该计「新增」，这才是那句
+        // 「同步完成」分家后要说出的真话（不是每轮都新增 N 条）。
+        var repo = new ItemRepository(_factory);
+        await repo.UpsertAsync(new[]
+        {
+            new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "n1", Title = "V1" },
+            new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "n2", Title = "V2" },
+        }, CancellationToken.None);
+
+        var second = await repo.UpsertAsync(new[]
+        {
+            new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "n1", Title = "V1" },
+            new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "n2", Title = "V2" },
+        }, CancellationToken.None);
+
+        Assert.Equal(0, second.Inserted);
+        Assert.Equal(2, second.Updated);
+        Assert.Equal(2, second.Total);
+    }
+
+    [Fact]
+    public async Task UpsertAsync_SplitCounts_MixedBatch_KnownAndFresh()
+    {
+        var repo = new ItemRepository(_factory);
+        await repo.UpsertAsync(new[]
+        {
+            new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "old", Title = "既有" },
+        }, CancellationToken.None);
+
+        var mixed = await repo.UpsertAsync(new[]
+        {
+            new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "old", Title = "既有" },
+            new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "new", Title = "新到" },
+        }, CancellationToken.None);
+
+        Assert.Equal(1, mixed.Inserted);
+        Assert.Equal(1, mixed.Updated);
+        Assert.Equal(2, mixed.Total);
+    }
+
+    [Fact]
+    public async Task UpsertAsync_SplitCounts_EmptyList_ReturnsZeroZero()
+    {
+        var repo = new ItemRepository(_factory);
+        var result = await repo.UpsertAsync(Array.Empty<Item>(), CancellationToken.None);
+        Assert.Equal(0, result.Inserted);
+        Assert.Equal(0, result.Updated);
+    }
+
+    [Fact]
+    public async Task UpsertAsync_SplitCounts_DuplicateKeyInBatch_SecondCountsAsUpdate()
+    {
+        // 同批重复业务键：第二条改的是第一条刚落的行——计「更新」（UpsertResult.Total 的 doc 口径）。
+        var repo = new ItemRepository(_factory);
+        var result = await repo.UpsertAsync(new[]
+        {
+            new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "dup", Title = "第一条" },
+            new Item { Type = ItemType.Bookmark, Source = "test", SourceId = "dup", Title = "第二条" },
+        }, CancellationToken.None);
+
+        Assert.Equal(1, result.Inserted);
+        Assert.Equal(1, result.Updated);
+        var all = await repo.GetAllAsync(new BrowseFilter { Limit = 10 }, CancellationToken.None);
+        Assert.Single(all);
+        Assert.Equal("第二条", all[0].Title);
+    }
+
     [Fact]
     public async Task GetAllAsync_SortStarred_OrdersByStarredAtDesc()
     {

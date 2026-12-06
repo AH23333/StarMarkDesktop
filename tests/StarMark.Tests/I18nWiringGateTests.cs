@@ -888,7 +888,8 @@ public sealed class I18nWiringGateTests
     {
         var core = Code(ReadRepoFile(SyncCoordinatorCs));
         var message = MethodBody(core, "public LocMessage Message()");
-        Assert.Contains("LocMessage.Of(\"top.syncDone\", TotalPulled, ElapsedMs)", message, StringComparison.Ordinal);
+        Assert.Contains("LocMessage.Of(\"top.syncDone\", TotalInserted, TotalUpdated, TotalUpserted, ElapsedMs)", message,
+            StringComparison.Ordinal);   // 片408：分家四槽（新增/更新/共/耗时），不再是「总数＋耗时」两槽
         Assert.Contains("LocMessage.Of(\"top.syncPartial\", TotalPulled, FailedCount, ElapsedMs)", message,
             StringComparison.Ordinal);
         Assert.Equal(0, Count(core, "FormatText"));

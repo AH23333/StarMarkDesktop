@@ -63,6 +63,9 @@ public sealed class SyncCoordinator
         var results = new List<SourceSyncResult>();
         var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         StarLog.Info($"同步开始，共 {_sources.Count} 个源");
+        // 片408 分家计数：「这一轮里有几条是库里首见」跨源累加，随汇总交出去（top.syncDone 的四槽读数）。
+        var totalInserted = 0;
+        var totalUpdated = 0;
 
         foreach (var source in _sources)
         {
@@ -93,7 +96,13 @@ public sealed class SyncCoordinator
                     // 正常来源不会产出 local 条目，此处仅作保险，避免未来误覆盖。
                     var syncable = items.Where(i => i.Source != ItemSources.Local).ToList();
                     if (syncable.Count > 0)
-                        await _repository.UpsertAsync(syncable, ct);
+                    {
+                        // 片408：回执分家数（新增/更新）——那句「同步完成」从此报得出「这轮真正进来几条新的」，
+                        // 而不是把全量重拉的整库再念一遍「N 条」。
+                        var upsert = await _repository.UpsertAsync(syncable, ct);
+                        totalInserted += upsert.Inserted;
+                        totalUpdated += upsert.Updated;
+                    }
                 }
                 // 载荷已在库里，才允许源提交自己的检查点（ETag 那一类）。顺序反过来＝崩溃窗口：
                 // ETag 先进库、条目没进 ⇒ 下一轮命中 304 返回零条 ⇒ 那批新数据永不补齐（P-19）。
@@ -220,6 +229,8 @@ public sealed class SyncCoordinator
         {
             StartedAt = now,
             ElapsedMs = sw.ElapsedMilliseconds,
+            TotalInserted = totalInserted,
+            TotalUpdated = totalUpdated,
             Sources = results,
         };
         // 记一次、发一次，界面上谁要读都读同一颗（P-212 走 (B) 的后半：设置页那颗 GitHub 卡也要说得出
@@ -254,6 +265,15 @@ public sealed class SyncSummary
     public List<SourceSyncResult> Sources { get; init; } = new();
 
     public int TotalPulled => Sources.Sum(s => s.PulledCount);
+    /// <summary>这一轮落库的<b>新增</b>几条（片408）：库里首见的行——全量重拉的源每轮绝大多数行
+    /// 走「更新」臂，这颗读数说的才是「这轮真正进来的新东西」。由 <c>UpsertAsync</c> 的分家回执跨源累加。</summary>
+    public int TotalInserted { get; init; }
+    /// <summary>这一轮落库的<b>更新</b>几条（片408）：既有行冲突臂整写。判据是「库里已有」而不是
+    /// 「内容变了」——与那句「同步完成」要回答的问题对齐（用户问的是新的几条，不是几行字节变了）。</summary>
+    public int TotalUpdated { get; init; }
+    /// <summary>落库总行数＝新增＋更新（片408）：<c>top.syncDone</c> 那句「共 N 条」的读数。
+    /// 与 <see cref="TotalPulled"/> 只在防御性 local 过滤命中时可能相差——正常来源不产出 local 条目，实际恒等。</summary>
+    public int TotalUpserted => TotalInserted + TotalUpdated;
     public int FailedCount => Sources.Count(s => !s.Success);
     /// <summary>没参与的源几颗（P-38 (A)）：不可用被跳过的那些——既⛔ 计进失败、也⛔ 与「拉了且成功」
     /// 同形。主窗那张灰卡的判据读的就是它。</summary>
@@ -268,14 +288,16 @@ public sealed class SyncSummary
     /// （批次 WI-2m；口径同 <see cref="LocMessage"/>——在这里先 Render 一次＝外层跟着语言翻、
     /// 这一行留在中文，屏幕上就是半中半英，且换语言那一刻没人重贴）。
     /// <para>P-58 起是三链：失败优先（对不上账最重的那句），没失败但有源没拉全时说清
-    /// 「几个源没拉全」（<c>top.syncDoneTruncated</c>），两样都没有才落回那句「同步完成」。</para>
+    /// 「几个源没拉全」（<c>top.syncDoneTruncated</c>），两样都没有才落回那句「同步完成」。
+    /// 片408 起第三链的读数分家：那句「同步完成」报「新增 X · 更新 Y · 共 Z · 耗时」——
+    /// 全量重拉的源每轮整库重写，只报一颗总数会把「同步完成: 3000 条」念成「这轮新增 3000」。</para>
     /// </summary>
     public LocMessage Message()
         => FailedCount > 0
             ? LocMessage.Of("top.syncPartial", TotalPulled, FailedCount, ElapsedMs)
             : TruncatedCount > 0
                 ? LocMessage.Of("top.syncDoneTruncated", TotalPulled, TruncatedCount, ElapsedMs)
-                : LocMessage.Of("top.syncDone", TotalPulled, ElapsedMs);
+                : LocMessage.Of("top.syncDone", TotalInserted, TotalUpdated, TotalUpserted, ElapsedMs);
 
     /// <summary>
     /// 失败的那几源<b>逐源一行「谁＋为什么」</b>（批次 WI-81，P-212 走 B 那一头）。

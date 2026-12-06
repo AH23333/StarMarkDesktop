@@ -52,7 +52,12 @@ public static class UiStrings
         new Entry("top.statusCancelling", "正在取消同步…", "Cancelling the sync…", "同期をキャンセル中…"),
         new Entry("top.statusSyncing", "同步中...", "Syncing...", "同期中..."),
         new Entry("top.statusFailed", "同步失败: {0}", "Sync failed: {0}", "同期失敗: {0}"),
-        new Entry("top.syncDone", "同步完成: {0} 条 · {1}ms", "Sync done: {0} items · {1}ms", "同期完了: {0} 件 · {1}ms"),
+        // 片408：那句「同步完成」从一颗总数改成「新增/更新」分家读数——全量重拉的源每轮报
+        // 「3000 条」看着像新增 3000，分家后「新增 3 · 更新 2997」才是真话；
+        // 「共」＝落库总行（新增＋更新，UpsertResult.Total 那颗口径）。
+        new Entry("top.syncDone", "同步完成: 新增 {0} · 更新 {1} · 共 {2} 条 · {3}ms",
+            "Sync done: {0} new · {1} updated · {2} items · {3}ms",
+            "同期完了: 新規 {0} · 更新 {1} · 計 {2} 件 · {3}ms"),
         new Entry("top.syncPartial", "同步部分失败: 成功 {0} 条 · 失败 {1} 源 · {2}ms",
             "Sync partially failed: {0} items ok · {1} sources failed · {2}ms",
             "同期は一部失敗：成功 {0} 件 · 失敗 {1} 源 · {2}ms"),
