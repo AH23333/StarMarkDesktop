@@ -66,5 +66,8 @@ test-fix.txt
 # trx 是测试运行的可再生产物（最终读数落在 docs 报告/交接里），不入库；
 # 没这条的话每次跑完测试 git status 就多一行 ?? TestResults/。
 TestResults/
+# vrp（vibe-restruct-pipe）在目标仓留下的运行档（facts.db / 索引 / precheck）：
+# 分析产物可随时重建，不入库；vrp 每次对仓库跑命令都会重新生成 .vrp/。
+.vrp/
 # 图标生成器的肉眼比对图（每次 node scripts/make-app-icon.mjs 都会重写；入库的是那两份 .ico，不是预览）
 assets/app/preview/

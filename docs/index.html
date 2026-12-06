@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StarMark — 把 GitHub Stars 变成研究资产</title>
+<meta name="description" content="StarMark：桌面端统一搜索、收藏中心与常驻工具台。GitHub Stars、书签、本地文件、剪贴板、RSS 一个搜索框全搜到；本地优先，数据全在本机。">
+<link rel="icon" href="images/icon-256.png">
+<style>
+:root{
+  --bg:#0d1117; --bg2:#161b22; --bg3:#1c2333;
+  --fg:#e6edf3; --fg2:#9aa4b2; --line:#2b3245;
+  --gold:#f7b125; --gold2:#ffd66b; --blue:#58a6ff; --green:#3fb950;
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--fg);font-family:"Segoe UI","Microsoft YaHei",-apple-system,sans-serif;line-height:1.7;overflow-x:hidden}
+a{color:var(--blue);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:50;background:rgba(13,17,23,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px;color:var(--fg)}
+.logo img{width:28px;height:28px}
+nav .links{display:flex;gap:22px;font-size:14px;color:var(--fg2)}
+nav .links a{color:var(--fg2)}
+nav .links a:hover{color:var(--fg);text-decoration:none}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 22px;border-radius:10px;font-weight:600;font-size:15px;border:none;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{text-decoration:none;transform:translateY(-2px);box-shadow:0 8px 24px rgba(247,177,37,.25)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),#e8a020);color:#1a1200}
+.btn-ghost{background:transparent;color:var(--fg);border:1px solid var(--line)}
+.btn-ghost:hover{box-shadow:0 8px 24px rgba(88,166,255,.15)}
+.btn-sm{padding:7px 16px;font-size:13.5px}
+
+/* hero */
+header{position:relative;padding:96px 0 80px;text-align:center;background:radial-gradient(ellipse 70% 55% at 50% -10%,rgba(247,177,37,.13),transparent),radial-gradient(ellipse 50% 40% at 80% 20%,rgba(88,166,255,.08),transparent)}
+header .badge{display:inline-block;padding:5px 14px;border:1px solid var(--line);border-radius:99px;font-size:13px;color:var(--gold2);background:var(--bg2);margin-bottom:26px}
+header h1{font-size:52px;line-height:1.25;letter-spacing:-1px}
+header h1 .star{color:var(--gold)}
+header p.sub{max-width:720px;margin:22px auto 0;font-size:18px;color:var(--fg2)}
+header .cta{margin-top:38px;display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+header .meta{margin-top:22px;font-size:13.5px;color:var(--fg2)}
+header img.hero-icon{width:96px;height:96px;margin-bottom:8px;filter:drop-shadow(0 8px 32px rgba(247,177,37,.35))}
+
+/* stats */
+.stats{border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg2)}
+.stats .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:34px 24px;text-align:center}
+.stats b{display:block;font-size:30px;color:var(--gold)}
+.stats span{font-size:13.5px;color:var(--fg2)}
+
+/* sections */
+section{padding:80px 0}
+section h2{font-size:32px;text-align:center;letter-spacing:-.5px}
+section p.tag{text-align:center;color:var(--fg2);margin-top:12px;margin-bottom:52px;font-size:16px}
+.pill{display:inline-block;font-size:12.5px;padding:2px 10px;border-radius:99px;margin-bottom:10px}
+.pill-new{background:rgba(63,185,80,.15);color:var(--green);border:1px solid rgba(63,185,80,.35)}
+.pill-core{background:rgba(88,166,255,.12);color:var(--blue);border:1px solid rgba(88,166,255,.3)}
+
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:26px 24px;transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:#3d4a63}
+.card .ico{font-size:26px}
+.card h3{font-size:17px;margin:10px 0 8px}
+.card p{font-size:14px;color:var(--fg2)}
+.card p b{color:var(--fg);font-weight:600}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;counter-reset:step}
+.step{background:var(--bg2);border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px;position:relative}
+.step::before{counter-increment:step;content:counter(step);position:absolute;top:-16px;left:22px;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#e8a020);color:#1a1200;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:16px}
+.step h3{font-size:16.5px;margin-bottom:8px}
+.step p{font-size:14px;color:var(--fg2)}
+.step code{background:var(--bg3);padding:2px 7px;border-radius:6px;font-size:13px;color:var(--gold2);font-family:Consolas,monospace}
+
+/* quote/why */
+.why{background:var(--bg2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.why .quote{max-width:780px;margin:0 auto;text-align:center;font-size:21px;color:var(--fg)}
+.why .quote em{color:var(--gold);font-style:normal}
+.why .pain{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:44px}
+.why .pain div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 12px;font-size:13.5px;color:var(--fg2);text-align:center}
+.why .pain b{display:block;color:var(--fg);font-size:14px;margin-bottom:4px}
+
+/* security */
+.sec-band{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.sec-band .item{display:flex;align-items:center;gap:10px;background:var(--bg2);border:1px solid var(--line);padding:14px 20px;border-radius:99px;font-size:14px;color:var(--fg2)}
+.sec-band .item b{color:var(--green)}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:48px 0 60px;color:var(--fg2);font-size:14px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:32px}
+footer h4{color:var(--fg);font-size:15px;margin-bottom:12px}
+footer li{list-style:none;margin-bottom:8px}
+footer .note{margin-top:36px;padding-top:24px;border-top:1px solid var(--line);font-size:13px;text-align:center;color:#6b7482}
+
+@media (max-width:900px){
+  .grid,.steps{grid-template-columns:1fr 1fr}
+  .stats .wrap{grid-template-columns:1fr 1fr;gap:26px}
+  .why .pain{grid-template-columns:repeat(2,1fr)}
+  header h1{font-size:36px}
+  footer .cols{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .grid,.steps{grid-template-columns:1fr}
+  nav .links{display:none}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#"><img src="images/icon-256.png" alt="StarMark">StarMark</a>
+    <div class="links">
+      <a href="#features">功能</a>
+      <a href="#research">Star 研究</a>
+      <a href="#widgets">桌面组件</a>
+      <a href="#start">快速上手</a>
+      <a href="https://github.com/AH23333/StarMarkDesktop">GitHub</a>
+    </div>
+    <a class="btn btn-gold btn-sm" href="https://github.com/AH23333/StarMarkDesktop/releases/latest">下载最新版</a>
+  </div>
+</nav>
+
+<header>
+  <div class="wrap">
+    <img class="hero-icon" src="images/icon-256.png" alt="StarMark 图标">
+    <div class="badge">v1.0.9 · 「从收 star 到研究 star」</div>
+    <h1>把 GitHub Stars<br>变成<span class="star">★</span>真正的研究资产</h1>
+    <p class="sub">StarMark 是 Windows 桌面端的统一搜索、收藏中心与常驻工具台——GitHub Stars、浏览器书签、本地文件、剪贴板历史、RSS，一个搜索框全搜到。<b>本地优先</b>：数据全在本机 SQLite，不需要账号，不依赖云。</p>
+    <div class="cta">
+      <a class="btn btn-gold" href="https://github.com/AH23333/StarMarkDesktop/releases/latest">⬇ 下载 StarMark</a>
+      <a class="btn btn-ghost" href="https://github.com/AH23333/StarMarkDesktop">查看源码</a>
+    </div>
+    <div class="meta">Windows 10 19041+ / 11 · x64 · 需要 <a href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank">.NET 10 Desktop Runtime</a> · GPL-3.0</div>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="wrap">
+    <div><b>5+</b><span>统一汇聚的数据源</span></div>
+    <div><b>19</b><span>常驻桌面组件</span></div>
+    <div><b>8300+</b><span>自动化测试全绿</span></div>
+    <div><b>0</b><span>云端依赖 · 数据全在本机</span></div>
+  </div>
+</div>
+
+<section class="why">
+  <div class="wrap">
+    <p class="quote">开发者每天「发现」几十个有用的东西，<br>但<em>没有任何一个工具</em>能把它们统一成一个搜索框。</p>
+    <div class="pain">
+      <div><b>浏览器书签</b>几千条之后没人翻</div>
+      <div><b>GitHub Stars</b>Star 了就忘</div>
+      <div><b>Ditto / ClipX</b>剪贴板只按时间排</div>
+      <div><b>Everything</b>只搜文件名，结果不在库里</div>
+      <div><b>Notion / Obsidian</b>太重，搜索割裂</div>
+    </div>
+  </div>
+</section>
+
+<section id="features">
+  <div class="wrap">
+    <h2>一个搜索框，搜到所有地方</h2>
+    <p class="tag">SQLite FTS5 全文索引 + bm25 排序，CJK 按字切分，毫秒级响应</p>
+    <div class="grid">
+      <div class="card"><div class="ico">🔍</div><h3>跨源统一搜索</h3><p>GitHub Stars、Chrome/Edge 书签、本地文件（Everything 索引）、内置剪贴板历史、待办与随记，<b>一个框同时搜</b>，跨源去重混排。</p></div>
+      <div class="card"><div class="ico">🏷️</div><h3>标签 + 笔记统一</h3><p>任何条目——不论来自哪个源——都能打标签、写笔记、置顶、隐藏；笔记与标签<b>参与全文搜索</b>。</p></div>
+      <div class="card"><div class="ico">✨</div><h3>AI 批量整理</h3><p>本机 <b>Ollama 免 Key</b>或任意 OpenAI 兼容端点；先出分组预览再落库，停止键真能停。</p></div>
+      <div class="card"><div class="ico">📋</div><h3>剪贴板历史</h3><p>文本 + 图片，三层敏感拦截；装了 Ditto 就复用它的历史，没装用内置这一套。</p></div>
+      <div class="card"><div class="ico">🔥</div><h3>GitHub 热榜 / RSS</h3><p>热榜可直接 Star / 取消 Star；RSS 支持文件夹与收藏入库，每天一次增量拉取。</p></div>
+      <div class="card"><div class="ico">💾</div><h3>备份 / 快照</h3><p>数据导出导入、<b>自动备份</b>频率可设；组件布局存成多套快照随时提取。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="research" style="background:radial-gradient(ellipse 60% 50% at 50% 0%,rgba(247,177,37,.06),transparent)">
+  <div class="wrap">
+    <h2>Star 研究全家桶 <span style="font-size:16px;vertical-align:middle">🆕 v1.0.9</span></h2>
+    <p class="tag">从「收 star」到「研究 star」——收藏列表变成完整的研究工作流</p>
+    <div class="grid">
+      <div class="card"><span class="pill pill-new">巡检</span><div class="ico">🩺</div><h3>Star 巡检</h3><p>死链、改名、归档<b>自动探活</b>如实标出；一键清理，或「留作纪念」——笔记标签全程不丢。</p></div>
+      <div class="card"><span class="pill pill-new">自动标签</span><div class="ico">🏷️</div><h3>自动标签</h3><p>主语言、topics、描述关键词三路启发式<b>自动打标</b>；可开 AI 语义分类。你整理过的条目引擎永不碰。</p></div>
+      <div class="card"><span class="pill pill-new">AI</span><div class="ico">💬</div><h3>AI 摘要与问答</h3><p>一句话说清这颗条目是干嘛的，还能基于 README <b>多轮追问</b>；材料没变命中缓存零 token。</p></div>
+      <div class="card"><span class="pill pill-new">队列</span><div class="ico">🔬</div><h3>研究队列</h3><p>任意 star 一键变研究待办，研究页统一收纳，桌面可挂<b>研究进度组件</b>。</p></div>
+      <div class="card"><span class="pill pill-new">提醒</span><div class="ico">🔔</div><h3>变化提醒与画像</h3><p>已 star 项目<b>新 release 通知</b>；活跃、僵尸、沉寂三档画像进健康报告。</p></div>
+      <div class="card"><span class="pill pill-new">收藏</span><div class="ico">📌</div><h3>issue / PR / gist 收藏</h3><p>GitHub 没有 repo 级 star 之外的收藏——<b>这个真缺口</b>现在补上了，四族都能收进 StarMark。</p></div>
+      <div class="card"><span class="pill pill-new">摘抄</span><div class="ico">✂️</div><h3>摘抄关联</h3><p>研究时贴的代码片段挂条目，复制关键代码<b>自动挂</b>到正在研究的条目，全文可搜。</p></div>
+      <div class="card"><span class="pill pill-new">快照</span><div class="ico">📚</div><h3>离线快照资料馆</h3><p>收藏仓库的 README 定期快照进本地档库——star 攒着攒着就成了<b>离线资料库</b>。</p></div>
+      <div class="card"><span class="pill pill-new">互通</span><div class="ico">📤</div><h3>导出与互通</h3><p>星族交换 JSON 导入导出、清单 markdown/HTML 导出、<b>每周 digest</b> 周报一键生成。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="widgets">
+  <div class="wrap">
+    <h2>19 种桌面组件 + 一套屏幕工具</h2>
+    <p class="tag">可拖拽、可吸附、可缩放——「看到的东西」和「要用的东西」本就不该分在两个软件里</p>
+    <div class="grid">
+      <div class="card"><span class="pill pill-core">组件</span><div class="ico">🕒</div><h3>时钟 · 待办 · 随记 · 天气</h3><p>含闹钟、农历今日速览、Open-Meteo 免 Key 天气、番茄钟、世界时钟、倒计时、系统监控、音乐控制。</p></div>
+      <div class="card"><span class="pill pill-core">组件</span><div class="ico">📋</div><h3>剪贴板 · 快捷搜索 · 标签</h3><p>剪贴板历史常驻桌面；快捷搜索回车唤起主窗；把某个标签的结果钉在桌面。</p></div>
+      <div class="card"><span class="pill pill-core">屏幕</span><div class="ico">📸</div><h3>截图 + 标注编辑器</h3><p>Snipaste 式两阶段交互，矩形/箭头/马赛克/文字九种工具，画完可再移动缩放旋转；带 OCR 识字。</p></div>
+      <div class="card"><span class="pill pill-core">屏幕</span><div class="ico">🖼️</div><h3>贴图</h3><p>贴到桌面就地继续编辑，拖动缩放旋转，成组显示/隐藏/穿透。</p></div>
+      <div class="card"><span class="pill pill-core">屏幕</span><div class="ico">🖊️</div><h3>屏幕画布与荧光笔</h3><p>默认穿透、按住即画；矩形/椭圆/箭头图形编辑，幕布压暗，九个全局热键。</p></div>
+      <div class="card"><span class="pill pill-core">底座</span><div class="ico">⌨️</div><h3>热键 + 托盘 + 命令面板</h3><p>全局热键设置页录制即时生效；托盘常驻；<b>Ctrl+K 命令面板</b>十五条命令键盘直达、可改绑。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="start" class="why">
+  <div class="wrap">
+    <h2>三步上手</h2>
+    <p class="tag">约两分钟</p>
+    <div class="steps">
+      <div class="step"><h3>装运行时</h3><p>安装 <a href="https://dotnet.microsoft.com/download/dotnet/10.0" target="_blank">.NET 10 Desktop Runtime</a>（一次性，v1.0.5 起的硬要求）。</p></div>
+      <div class="step"><h3>装 StarMark</h3><p>从 <a href="https://github.com/AH23333/StarMarkDesktop/releases/latest">Releases</a> 下载 <code>setup.exe</code> 双击安装，自动建开始菜单快捷方式。</p></div>
+      <div class="step"><h3>接上数据源</h3><p>设置页填 GitHub Token（只读 starred 列表）→ 点同步；书签、本地文件、剪贴板按需开启。</p></div>
+    </div>
+    <p style="text-align:center;margin-top:28px;font-size:14px;color:var(--fg2)">已装用户升级：设置 →「关于与更新」→「立即更新」，签名校验后事务替换，不用重装。</p>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>更新链是带锁的</h2>
+    <p class="tag">装好之后每次升级都要过这几关，过不去就一个字节都不动</p>
+    <div class="sec-band">
+      <div class="item">🔐 <b>ECDSA P-256 签名</b>清单先验签</div>
+      <div class="item">#️⃣ <b>逐文件 SHA-256</b>核对</div>
+      <div class="item">🔄 <b>事务替换</b>失败自动回滚</div>
+      <div class="item">📦 独立更新器进程</div>
+      <div class="item">🚫 下载 URL 固定模板，不读服务端给的地址</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <h4>StarMark</h4>
+        <p>桌面端统一搜索 · 收藏中心 · 常驻工具台。<br>本地优先：数据全在本机 SQLite（FTS5 全文索引），不需要账号，不依赖云同步。</p>
+      </div>
+      <div>
+        <h4>链接</h4>
+        <ul>
+          <li><a href="https://github.com/AH23333/StarMarkDesktop">GitHub 仓库</a></li>
+          <li><a href="https://github.com/AH23333/StarMarkDesktop/releases">Releases</a></li>
+          <li><a href="https://github.com/AH23333/StarMarkDesktop/blob/main/docs/%E5%8F%91%E5%B8%83%E8%AF%B4%E6%98%8E/v1.0.9.md">v1.0.9 发布说明</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>技术</h4>
+        <ul>
+          <li>.NET 10 · WinUI 3 · SQLite FTS5</li>
+          <li>Windows 10 19041+ / 11 · x64</li>
+          <li>GPL-3.0 · 8300+ 测试全绿</li>
+        </ul>
+      </div>
+    </div>
+    <div class="note">StarMark · GPL-3.0 · 桌面组件的移植出处 <a href="https://github.com/Tianyu199509/DeskBox">DeskBox</a>（派生署名见仓库 LICENSE）</div>
+  </div>
+</footer>
+
+</body>
+</html>
