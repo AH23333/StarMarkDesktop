@@ -2372,6 +2372,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：#1202（全屏截图三件套——SW_MAXIMIZE 窗口 rect 每边超屏 8px 须按工作区裁・自动隐藏任务栏时工作区=整屏・SetProcessDPIAware 须前置防缩放屏降采样）。
 - 下一刀候选：用户回电脑亲验 v4＋新截图（Ctrl+F5 强刷 docs/index.html）→满意则授权 push（本地 commit 已就）收口；不满意单点继续调（色板/字号/区块顺序均可单点改）。
 
+## 二百九十五、片413：宣传页素材扩容（用户问「你只会这一张图吗」）——10 张轮拍隐私准入 3 张入画＋页面 v5 画廊区——本地 commit 待用户亲验后授权 push
+
+- 拍摄器械（bin\WI37C\probe_gallery.ps1）：probe_hero 同骨架（DPI aware＋备份 flip MinimizeToTray＋最大化＋前台抢夺）＋八 tab SelectionItemPattern.Select 轮拍（每 tab 2.4s 渲染稳定）＋Ctrl+K keybd_event(0x11+0x4B) 开命令面板＋UIA ValuePattern 往 PaletteInput 写「设」拍过滤态＋Esc(0x1B) 关；10 张全 1920×1200（shot_g_{general,guide,ai,widgets,extend,data,health,hotkeys,palette,palette_filtered}.png）；EXIT CLEAN＋settings 68,794B 对账 PASS。
+- 隐私准入裁决（多模态逐张＋「真实用户数据⛔」口径）：hotkeys ✓（既有・screenshot-settings.png）・widgets ✓（通用组件名＋开关/滑块/下拉配置）・palette ✓（全应用命令列表：文件夹/标签/动态/研究队列/隐藏/快照/剪贴板/热榜）・general ✗（GitHub Token 掩码字段＋用户名）・extend ✗（用户 RSS 订阅：IT之家/arXiv）・guide/ai/data/health 未入画（账号/路径风险面）。
+- palette 裁剪定界（像素级）：亮像素扫描 x∈[730,1190]——hint 行「↑↓ 选择 · Enter 执行 · Esc 关闭」y=406-419・背景内容 y≥437→面板底 y≈427→裁 (720,72) 480×356（hint 在画・背景不在画）；两次试裁（430 带背景「开启」按钮/378 带背景条）后定界；面板浮层 Margin 0,72・宽 480 居中＝x=720（MainWindow.xaml PaletteOverlay L337-358）。
+- 页面 v5：features/workflow 之间画廊区——「Gallery · 界面一览」eyebrow＋「每一屏，都为效率而生。」＋不对称双列 grid 3fr/2fr（widgets 全屏图 .gwin 窗口 mock〔复用 window-bar/dots〕：palette 裁剪图 .gpal 深底卡 bg#202020 贴面板原生色防四角露馅）＋figcaption 图注＋hover 上浮＋860px 单列。
+- 素材在盘：docs/images/{icon-256,screenshot-settings(82,562B),screenshot-widgets(93,630B),screenshot-palette(7,177B)}.png；静态三连（JS/19 类标签配平含 figure・figcaption/UTF-8 40,171B）＋四图引用在盘全过；docgates 26/26（docgates-413.trx）。
+- 坑：#1203（改环境脚本必须 finally 还原——probe_gallery 首跑 CopyFromScreen 4 参重载不存在崩在首截图，settings flipped＋进程 33376 残留，手工 taskkill＋备份回写救回；老教训「还原写在最前面」同源复现）。
+- 下一刀候选：用户亲验 v5 画廊（Ctrl+F5 强刷）→满意授权 push（含 298c7e6＋片413 commit）收口；guide/ai/data/health 四 tab 素材在 bin\WI37C 备着，若需再入画须先过隐私验收。
+
 
 
 
