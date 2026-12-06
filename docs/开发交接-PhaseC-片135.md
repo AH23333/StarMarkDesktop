@@ -2293,6 +2293,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警 0 错（tests 2m43s＋UI 1m09s）；定向 57/57 绿（wi37c-400-targeted.trx・TagCloudReloadDeferral 4＋TagChipDeferral＋TagCloudWrap＋EmptyHintWord 四族）；docgates 26/26（docgates_400.trx）；全量 8265/8265 绿＝新基线 8261＋4（wi37c-400.trx・5m47s）；census A18/B18 零差；count 337/337（marked 336/unmarked 1）。
 - 下一刀候选：查 bug 循环续探（真机日志 ERROR 双例归因收口；后续＝WARN 级聚类〔卡顿告警系统性梳理〕・旧档 11/27 前 ERROR 扫面・真机 dump 目录清点）。
 
+## 二百八十四、片401：查 bug 循环第五轮扫面收口——全信号源清点零新真 bug（docs-only）：62 档真机日志（starmark-20260915→20261205）ERROR 聚类（E 总 5030・修探针档名截断 bug 后 56 形）全定性五桶——①9 月测试宿主噪声（「源 bad 同步失败: boom」「源 slow 拉取超时」夹具形状・Temp 组件测试档读写・SettingsStore 无服务等＝dev 期跑测的测试宿主写进真机日志目录，9 月下旬 E 千级大户全属此桶，非生产 bug）；②已修历史形状（TagsPageViewModel E_FAIL 十连发〔含 starmark-20261014 六连发〕＝片400 同形已修；语言切换 ReapplyAll 两形状〔0x800F1000 Element already child・0x800710DD 窗已关设标题〕＝坑 #1170 逐颗兜底已修且 RefreshSelectionBox 方法已不存在；媒体会话 0x80070015＝坑 #1172 已降节流 INFO；starmark-20260919 0x8001010E 六十九发＝RunOnUiAsync 封送前旧版）；③设计性 ERROR（关其它 Everything 实例失败降级继续・GitHub 令牌过期提示・首启引导没弹下次再给）；④环境一次性（starmark-20261002 XamlParseException 两发＝dev 期坏构建・媒体读 OOM 一发）；⑤用户环境（桌面 .lnk 拒绝访问）。[卡顿] WARN 聚类＝全部落在组件恢复链（材质挂载/首装样式/显示窗口/首个组合帧提交）1.5~2.5 秒 UI 阻塞且「已阻塞/恢复」成对计数，阻塞期 CPU 多在 UI 线程自身＝渲染布局成本——Low 档让出/UI 队列分块等历史性能片已插桩分块，已知性能性状非新 bug。数据目录清点：dumps 空（0 尸体）；backups 断供自 10-19＝用户关了自动备份（近档巡查逐条 INFO「设置里已关闭，不会落盘」证实——调度器正常・开关关闭连目录都不扫的设计口径兑现）；Updater/readme-archive/clip/wbview2/everything/sdk 皆正常。
+- 探针面：bin\WI37C\logscan_400b~h.py（聚类/验尸/卡顿/目录/备份取证五族・gitignored）——ERROR 聚类键＝TS/Nms/HEX/N/PATH/组件id 占位归一；教训＝探针把档名截成同前缀会让「每形几档」全不可信（logscan_400 的 109 形按截断档名归档失真，logscan_400b 修后 56 形才是真分布）。
+- 测试须知：**ERROR 聚类分拣先修探针自身 bug 再信分布**（两类探针自坑：档名截断成同前缀・needle 前拼「] 」对不上消息段——异常文本在缩进续行上，单行匹配只见消息不见栈）；**近档定性必须回 HEAD 源码对形状**（坑 #1170/#1172 注释里直接引用日志档名与段位——历史修批的注释就是最好的形状账本）；**「没动静」先查开关再怀疑调度**（backups 断供 7 周第一嫌疑是调度坏，巡查日志一句话定性＝用户自己关的）。
+- 验证：docs-only 无码改——docgates 26/26 绿（docgates_401.trx）；census A18/B18 零差；count 337/337（marked 336/unmarked 1）；全量基线 8265/8265 不动。
+- 下一刀候选：循环收口待新信号——新版本跑起来后的增量日志（12/06 起）、或用户点名方向。
+
 
 
 
