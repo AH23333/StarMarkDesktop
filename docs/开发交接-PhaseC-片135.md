@@ -2305,6 +2305,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：build 0 警 0 错（tests＋UI 两个工程）；新例 10/10 绿（trim_402a.trx）；docgates 26/26（docgates_402b.trx）；census A18/B18 零差；count 337/337（marked 336/unmarked 1）；定向 75/75 绿（retry402_14.trx）；全量 8275/8275 绿＝新基线 8265＋10（full_402c.trx）。
 - 下一刀候选：内存优化续探——下轮真机画像对「工作集修剪」日志行读数（启动收尾与托盘隐藏两刀各砍多少）；候选向量＝Everything 子进程（Everything.db 162MB）・组件窗每颗约 98 MB 私有・wbview2 目录 72 MB；或用户点名方向。
 
+## 二百八十六、片403：402 双挂点工作集修剪真机读数落袋（零码改）——启动收尾刀 251.5 → 3.6 MB（会话起约 93 秒如约落）・托盘隐藏刀 56.9 → 1.2 MB（WM_CLOSE 即落），两刀各一次时刻正确，机制闭环；片前量死 §285 下一刀候选三条向量：Everything 活进程 WS 仅 3.2 MB（162MB 是磁盘 db・file-backed 按需分页＝没肉）・wbview2 进程树全属 Windows Search（SearchHost）与电脑管家（StarMark 未在跑）・画板 WebView2 本就按需开合（关窗即拆浏览器树・无常态驻留）。
+
+- 接线：无新接线——纯真机读数片；起的是重建后的 Debug x64 构建（旧 exe 12:31 早于源码终稿 12:55＝陈旧，先重建 UI 工程 1 分 47 秒 0 警 0 误再起）；读数正本 bin\WI37C（gitignored）。
+- 测试须知：真机起窗用 Start-Process；触发托盘隐藏用优雅 taskkill（发 WM_CLOSE・用户 MinimizeToTray＝藏托盘非退出）；读数毕强退测量实例・原机器态不动；修剪行形状＝「[内存门禁] 工作集修剪（{reason}）：工作集 X → Y MB」，reason 两枚：「启动收尾」（90 秒一次性定时）与「主窗隐藏到托盘」。
+- 验证：启动收尾刀 251.5 → 3.6 MB（会话起约 93 秒落）・托盘刀 56.9 → 1.2 MB（关闭即落）；docgates 26/26（docgates_403.trx）；零码改＝全量基线 8275/8275 不动。
+- 下一刀候选：①修剪后回弹归因——启动刀后 80 秒 WS 从 3.6 回弹至 56.9 MB（软缺页回读），采样回读者（更新巡查/健康审计/release.watch 轮询）②托盘驻留长时段 WS 基线采样定回弹终值③回弹若无肉可吃，转画板（WebView2）按需开合生命周期护栏测试；或用户点名方向。
+
 
 
 
