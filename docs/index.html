@@ -310,22 +310,35 @@ kbd.key{
 
 /* ---------- Gallery ---------- */
 .gallery{padding:0 0 110px}
-.gallery-grid{display:grid;grid-template-columns:1.9fr 1fr;gap:24px;margin-top:48px;align-items:start}
+.carousel{position:relative;max-width:1080px;margin:48px auto 0}
+.carousel::before{
+  content:"";position:absolute;left:-10%;right:-10%;top:-16%;bottom:-10%;z-index:-1;
+  background:radial-gradient(ellipse 55% 58% at 50% 42%,rgba(242,181,61,.055),transparent 70%);
+  pointer-events:none;
+}
 .gwin{
+  position:relative;
   border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;
   background:var(--bg-raise);
-  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 20px 60px -20px rgba(0,0,0,.55);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 32px 90px -30px rgba(0,0,0,.65);
   transition:border-color .2s ease;
 }
 .gwin:hover{border-color:rgba(255,255,255,.22)}
 .g-stage{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0a0a0b}
+.g-stage::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:12%;
+  background:linear-gradient(180deg,rgba(8,9,10,0),var(--bg));
+  pointer-events:none;
+}
+.g-stage.no-fade::after{display:none}
 .g-slide{
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   opacity:0;visibility:hidden;
   transition:opacity .45s ease,visibility 0s linear .45s;
 }
 .g-slide.active{opacity:1;visibility:visible;transition:opacity .45s ease}
-.g-ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.g-slide.contain{object-fit:contain}
+.g-ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
 .g-tabs{
   display:flex;gap:2px;padding:3px;
   background:rgba(255,255,255,.04);
@@ -343,17 +356,6 @@ kbd.key{
 .g-tab.active{background:rgba(255,255,255,.09);color:var(--fg)}
 .g-count{font-family:var(--mono);font-size:12px;color:var(--fg-muted);letter-spacing:.08em;flex-shrink:0}
 .g-cap{margin-top:12px;min-height:20px;font-size:13px;color:var(--fg-muted)}
-.gpal-wrap{position:sticky;top:24px}
-.gpal{
-  background:#202020;border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;
-  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 20px 60px -20px rgba(0,0,0,.55);
-  transition:border-color .2s ease;
-}
-.gpal:hover{border-color:rgba(255,255,255,.22)}
-.gpal img{width:100%;display:block}
-.gcap{display:flex;flex-direction:column;gap:3px;margin-top:16px;padding:0 2px}
-.gcap .gt{font-size:14.5px;font-weight:620;letter-spacing:-.01em}
-.gcap .gd{font-size:13px;color:var(--fg-muted)}
 
 /* ---------- Workflow ---------- */
 .workflow{padding:0 0 110px}
@@ -455,8 +457,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
 @media (max-width:860px){
   .nav-links{display:none}
   .bento{grid-template-columns:repeat(2,1fr)}
-  .gallery-grid{grid-template-columns:1fr}
-  .gpal-wrap{position:static}
   .c4,.c3,.c2{grid-column:span 2}
   .sec-grid{grid-template-columns:1fr;gap:40px}
   .stats-row{grid-template-columns:repeat(2,1fr);gap:32px}
@@ -650,47 +650,41 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
       <p class="eyebrow">Gallery &middot; 界面一览</p>
       <h2>每一屏，都为效率而生。</h2>
     </div>
-    <div class="gallery-grid">
-      <div class="carousel reveal" id="galleryCarousel">
-        <div class="gwin">
-          <div class="window-bar">
-            <div class="dots"><i></i><i></i><i></i></div>
-            <span class="window-title" id="gTitle">StarMark &mdash; 设置 &middot; 桌面组件</span>
-          </div>
-          <div class="g-stage">
-            <img class="g-slide active" src="images/screenshot-widgets.png"
-              data-title="StarMark &mdash; 设置 &middot; 桌面组件"
-              data-cap="19 种小组件的加载、磁吸与透明度，一处配齐。"
-              alt="StarMark 桌面组件设置页：组件列表与磁吸、透明度配置" loading="lazy">
-            <img class="g-slide" src="images/screenshot-guide.png"
-              data-title="StarMark &mdash; 设置 &middot; 使用指南"
-              data-cap="从搜索到整理，每个功能都配一步到位的说明。"
-              alt="StarMark 使用指南页：功能说明文档" loading="lazy">
-            <img class="g-slide" src="images/screenshot-settings.png"
-              data-title="StarMark &mdash; 设置 &middot; 快捷键"
-              data-cap="每个功能都有顺手的全局快捷键，手不离键盘。"
-              alt="StarMark 快捷键设置页：全局快捷键列表" loading="lazy">
-          </div>
+    <div class="carousel reveal" id="galleryCarousel">
+      <div class="gwin">
+        <div class="window-bar">
+          <div class="dots"><i></i><i></i><i></i></div>
+          <span class="window-title" id="gTitle">StarMark &mdash; 设置 &middot; 桌面组件</span>
         </div>
-        <div class="g-ctrl">
-          <div class="g-tabs" role="tablist" aria-label="界面轮换">
-            <button class="g-tab active" role="tab" aria-selected="true" type="button">桌面组件</button>
-            <button class="g-tab" role="tab" aria-selected="false" type="button">使用指南</button>
-            <button class="g-tab" role="tab" aria-selected="false" type="button">快捷键</button>
-          </div>
-          <span class="g-count" aria-hidden="true"><span id="gNow">01</span> / <span id="gTotal">03</span></span>
-        </div>
-        <p class="g-cap" id="gCap">19 种小组件的加载、磁吸与透明度，一处配齐。</p>
-      </div>
-      <div class="gpal-wrap reveal" data-d="1">
-        <div class="gpal">
-          <img src="images/screenshot-palette.png" alt="StarMark 命令面板：Ctrl+K 唤出的应用命令列表" loading="lazy">
-        </div>
-        <div class="gcap">
-          <span class="gt">命令面板</span>
-          <span class="gd">Ctrl+K 唤出，键盘直达任何功能。</span>
+        <div class="g-stage">
+          <img class="g-slide active" src="images/screenshot-widgets.png"
+            data-title="StarMark &mdash; 设置 &middot; 桌面组件"
+            data-cap="19 种小组件的加载、磁吸与透明度，一处配齐。"
+            alt="StarMark 桌面组件设置页：组件列表与磁吸、透明度配置" loading="lazy">
+          <img class="g-slide" src="images/screenshot-guide.png"
+            data-title="StarMark &mdash; 设置 &middot; 使用指南"
+            data-cap="从搜索到整理，每个功能都配一步到位的说明。"
+            alt="StarMark 使用指南页：功能说明文档" loading="lazy">
+          <img class="g-slide" src="images/screenshot-settings.png"
+            data-title="StarMark &mdash; 设置 &middot; 快捷键"
+            data-cap="每个功能都有顺手的全局快捷键，手不离键盘。"
+            alt="StarMark 快捷键设置页：全局快捷键列表" loading="lazy">
+          <img class="g-slide contain" src="images/screenshot-palette.png"
+            data-title="StarMark &mdash; 命令面板"
+            data-cap="Ctrl+K 唤出，键盘直达任何功能。"
+            alt="StarMark 命令面板：Ctrl+K 唤出的应用命令列表" loading="lazy">
         </div>
       </div>
+      <div class="g-ctrl">
+        <div class="g-tabs" role="tablist" aria-label="界面轮换">
+          <button class="g-tab active" role="tab" aria-selected="true" type="button">桌面组件</button>
+          <button class="g-tab" role="tab" aria-selected="false" type="button">使用指南</button>
+          <button class="g-tab" role="tab" aria-selected="false" type="button">快捷键</button>
+          <button class="g-tab" role="tab" aria-selected="false" type="button">命令面板</button>
+        </div>
+        <span class="g-count" aria-hidden="true"><span id="gNow">01</span> / <span id="gTotal">04</span></span>
+      </div>
+      <p class="g-cap" id="gCap">19 种小组件的加载、磁吸与透明度，一处配齐。</p>
     </div>
   </div>
 </section>
@@ -860,33 +854,35 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
     });
   });
 
-  var carousel = document.getElementById('galleryCarousel');
-  if (carousel) {
-    var slides = carousel.querySelectorAll('.g-slide');
-    var tabs = carousel.querySelectorAll('.g-tab');
-    var gTitle = document.getElementById('gTitle');
-    var gCap = document.getElementById('gCap');
-    var gNow = document.getElementById('gNow');
-    var gTotal = document.getElementById('gTotal');
-    var gIdx = 0, gTimer = null, gTaken = false;
-    var pad2 = function(n){ return (n < 10 ? '0' : '') + n; };
-    var goSlide = function(i){
-      gIdx = (i + slides.length) % slides.length;
-      for (var k = 0; k < slides.length; k++) {
-        var on = k === gIdx;
-        slides[k].classList.toggle('active', on);
-        slides[k].setAttribute('aria-hidden', on ? 'false' : 'true');
-      }
-      for (var t = 0; t < tabs.length; t++) {
-        var onT = t === gIdx;
-        tabs[t].classList.toggle('active', onT);
-        tabs[t].setAttribute('aria-selected', onT ? 'true' : 'false');
-      }
-      var s = slides[gIdx];
-      if (gTitle) gTitle.textContent = s.getAttribute('data-title') || '';
-      if (gCap) gCap.textContent = s.getAttribute('data-cap') || '';
-      if (gNow) gNow.textContent = pad2(gIdx + 1);
-    };
+    var carousel = document.getElementById('galleryCarousel');
+    if (carousel) {
+      var slides = carousel.querySelectorAll('.g-slide');
+      var tabs = carousel.querySelectorAll('.g-tab');
+      var stage = carousel.querySelector('.g-stage');
+      var gTitle = document.getElementById('gTitle');
+      var gCap = document.getElementById('gCap');
+      var gNow = document.getElementById('gNow');
+      var gTotal = document.getElementById('gTotal');
+      var gIdx = 0, gTimer = null, gTaken = false;
+      var pad2 = function(n){ return (n < 10 ? '0' : '') + n; };
+      var goSlide = function(i){
+        gIdx = (i + slides.length) % slides.length;
+        for (var k = 0; k < slides.length; k++) {
+          var on = k === gIdx;
+          slides[k].classList.toggle('active', on);
+          slides[k].setAttribute('aria-hidden', on ? 'false' : 'true');
+        }
+        for (var t = 0; t < tabs.length; t++) {
+          var onT = t === gIdx;
+          tabs[t].classList.toggle('active', onT);
+          tabs[t].setAttribute('aria-selected', onT ? 'true' : 'false');
+        }
+        var s = slides[gIdx];
+        if (stage) stage.classList.toggle('no-fade', s.classList.contains('contain'));
+        if (gTitle) gTitle.textContent = s.getAttribute('data-title') || '';
+        if (gCap) gCap.textContent = s.getAttribute('data-cap') || '';
+        if (gNow) gNow.textContent = pad2(gIdx + 1);
+      };
     var stopAuto = function(){ if (gTimer) { clearInterval(gTimer); gTimer = null; } };
     var startAuto = function(){
       if (reduced || gTaken) return;

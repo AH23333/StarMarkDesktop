@@ -2390,6 +2390,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：静态三连全过（node --check／20 类标签配平／UTF-8）。⛔ docgates 本轮未跑——用户省电指示「当前没电给你跑」，**来电后补跑 docgates-414**；三账插行/追加位置与片413 同构（该轮 26/26 绿，指针风险同构可控）。
 - 下一刀候选：用户亲验 v6 轮播（Ctrl+F5）→满意授权 push（本地积压 298c7e6＋d9c2c25＋片414）收口；来电补 docgates-414。
 
+## 二百九十七、片415：宣传页画廊 v7 发布会舞台化（用户「底部遮罩＋发布会效果而不是光靠截图」）——demo 主界面拍摄 10 张全绿后被判「透明材质透桌面」⛔全删＋已上线素材透出抽验干净＋页面改版（全宽舞台金色聚光 glow＋底部渐隐遮罩根治底部透出＋palette 特写镜头入轮播第 4 张）——本地 commit 待用户亲验后授权 push
+
+- demo 拍摄链（跑成后弃用）：probe_main.ps1（diag_main_tree UIA 诊断修正——导航项＝ControlType.TabItem 非 ListItem・主题切换走标题栏 ThemeButton 一键・热榜开关 settings TrendingEnabled）——STARMARK_DB_PATH 重定向 demo_env（settings.json 跟 DB 目录走＝真档零接触・干净 settings：MinimizeToTray=false＋FirstRunGuideShown=true）→深色 6 张＋ThemeButton 切浅色验色 True＋浅色 3 张＝10 张 1920×1200・EXIT CLEAN。**用户两轮指出「透明效果会暴露底部信息」→判定⛔**：Mica/Acrylic＝桌面合成层采样（真实壁纸/任务栏/其他窗口），demo 环境只隔离应用数据隔离不了合成层——shot_m_* 10 张全删＋demo_env 回写档（settings 1861B＋widgets.json 迁移）清空；probe_main.ps1/diag_main.ps1 留 bin\WI37C 参考（gitignored）。
+- 已上线素材透出抽验（用户新口径）：screenshot-widgets.png 底部 15%＋窗口背景多模态验讫——全应用自身 UI・无任务栏/壁纸/其他窗口透出 ✓（设置页卡片满铺型 Mica 露出少）。
+- 页面 v7（docs/index.html 44,526B）：画廊全宽舞台化——carousel max-width 1080 居中＋金色聚光 glow（::before z-index:-1・radial-gradient rgba(242,181,61,.055)）＋窗口投影加深；**底部渐隐遮罩**＝.g-stage::after 12% 高 linear-gradient→var(--bg)（发布会渐隐・结构性兜底底部透出＝用户点名的遮罩）＋.no-fade 例外；palette 特写镜头入轮播第 4 张（.g-slide.contain object-fit:contain 深色舞台中央悬浮・JS goSlide 按 contain class 切 no-fade）；gpal-wrap/gpal/gcap 旧双列残留全清；4 tab（桌面组件/使用指南/快捷键/命令面板）＋mono 计数 01/04；860px 移动端残留清理。
+- 验证：静态三连全过（node --check／20 类标签配平／UTF-8 44,526B）＋四图引用在盘。⛔ docgates 未跑（省电指示延续・来电补 docgates-414/415）；⛔ push（一事一授权・积压 298c7e6＋d9c2c25＋91c2932＋片415 待用户亲验）。
+- 坑：#1204（透明材质截图＝桌面合成层泄漏面——demo 数据隔离≠画面隔离・用户说两次的事第一次就该停）。
+- 下一刀候选：用户亲验 v7（Ctrl+F5 强刷 docs/index.html・建议无痕窗防缓存）→满意授权 push 收口；来电补 docgates。
+
 
 
 
