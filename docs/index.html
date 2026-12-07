@@ -166,27 +166,52 @@ h1 .grad{
   position:relative;max-width:920px;margin:0 auto;
   border:1px solid var(--line-strong);border-radius:14px 14px 0 0;overflow:hidden;
   background:var(--bg-raise);
-  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 -20px 90px -30px rgba(242,181,61,.10);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 30px 90px -30px rgba(0,0,0,.55),0 -20px 90px -30px rgba(242,181,61,.10);
   -webkit-mask-image:linear-gradient(180deg,#000 74%,rgba(0,0,0,.45) 90%,rgba(0,0,0,.06));
   mask-image:linear-gradient(180deg,#000 74%,rgba(0,0,0,.45) 90%,rgba(0,0,0,.06));
 }
 .window-bar{
-  display:flex;align-items:center;gap:8px;
-  padding:11px 16px;border-bottom:1px solid var(--line);
+  display:flex;align-items:center;gap:9px;
+  padding:10px 14px;border-bottom:1px solid var(--line);
   background:rgba(255,255,255,.02);
 }
-.dots{display:flex;gap:7px}
-.dots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.09)}
-.window-title{
-  position:absolute;left:50%;transform:translateX(-50%);
+.app-ico{width:16px;height:16px;border-radius:4px;display:block;flex-shrink:0}
+.win-title{
   font-size:12px;color:var(--fg-subtle);font-weight:450;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
+.win-caps{margin-left:auto;display:flex;flex-shrink:0}
+.win-caps i{
+  font-style:normal;width:36px;height:24px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;color:var(--fg-subtle);border-radius:5px;cursor:default;
+  transition:background .15s ease,color .15s ease;
+}
+.win-caps i:hover{background:rgba(255,255,255,.07);color:var(--fg)}
+.win-caps i.wc-close:hover{background:#c42b1c;color:#fff}
 .window-body img{width:100%}
 .hero-visual::after{
   content:"";position:absolute;left:50%;bottom:0;transform:translateX(-50%);
   width:88%;height:110px;
   background:radial-gradient(closest-side,rgba(242,181,61,.09),transparent);
   pointer-events:none;
+}
+.hero-pal{position:absolute;right:5%;bottom:110px;width:min(320px,32%);z-index:2}
+.pal-card{
+  position:relative;border:1px solid rgba(255,255,255,.13);border-radius:14px;overflow:hidden;
+  background:#1d1d20;
+  box-shadow:0 0 0 1px rgba(0,0,0,.45),0 18px 40px -10px rgba(0,0,0,.6),0 70px 130px -40px rgba(0,0,0,.55);
+  transform:perspective(900px) rotateX(5deg) rotateY(-4deg);transform-origin:50% 100%;
+  transition:transform .3s ease;
+}
+.hero-pal:hover .pal-card{transform:perspective(900px) rotateX(2deg) rotateY(-2deg) translateY(-4px)}
+.pal-card img{width:100%;display:block}
+.pal-chip{
+  position:absolute;top:-13px;right:14px;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.05em;
+  color:var(--fg-muted);background:var(--bg-raise);
+  border:1px solid var(--line-strong);border-radius:6px;padding:3px 9px;
+  box-shadow:0 6px 18px rgba(0,0,0,.4);
 }
 
 /* ---------- Sources ---------- */
@@ -320,24 +345,22 @@ kbd.key{
   position:relative;
   border:1px solid var(--line-strong);border-radius:12px;overflow:hidden;
   background:var(--bg-raise);
-  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 32px 90px -30px rgba(0,0,0,.65);
-  transition:border-color .2s ease;
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 14px 36px rgba(0,0,0,.35),0 60px 130px -30px rgba(0,0,0,.7);
+  transition:border-color .2s ease,transform .3s ease;
 }
-.gwin:hover{border-color:rgba(255,255,255,.22)}
+.gwin:hover{border-color:rgba(255,255,255,.22);transform:translateY(-3px)}
 .g-stage{position:relative;aspect-ratio:16/10;overflow:hidden;background:#0a0a0b}
 .g-stage::after{
   content:"";position:absolute;left:0;right:0;bottom:0;height:12%;
   background:linear-gradient(180deg,rgba(8,9,10,0),var(--bg));
   pointer-events:none;
 }
-.g-stage.no-fade::after{display:none}
 .g-slide{
   position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
   opacity:0;visibility:hidden;
   transition:opacity .45s ease,visibility 0s linear .45s;
 }
 .g-slide.active{opacity:1;visibility:visible;transition:opacity .45s ease}
-.g-slide.contain{object-fit:contain}
 .g-ctrl{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px}
 .g-tabs{
   display:flex;gap:2px;padding:3px;
@@ -354,8 +377,79 @@ kbd.key{
 }
 .g-tab:hover{color:var(--fg)}
 .g-tab.active{background:rgba(255,255,255,.09);color:var(--fg)}
-.g-count{font-family:var(--mono);font-size:12px;color:var(--fg-muted);letter-spacing:.08em;flex-shrink:0}
+.g-count{font-family:var(--font-mono);font-size:12px;color:var(--fg-muted);letter-spacing:.08em;flex-shrink:0}
 .g-cap{margin-top:12px;min-height:20px;font-size:13px;color:var(--fg-muted)}
+
+/* ---------- Acrylic ---------- */
+.acrylic{padding:0 0 110px}
+.acrylic-stage{
+  position:relative;margin-top:48px;border-radius:20px;overflow:hidden;
+  border:1px solid var(--line);
+  padding:72px 28px 84px;
+}
+.acrylic-bg{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(640px 420px at 18% 26%,rgba(242,181,61,.26),transparent 62%),
+    radial-gradient(520px 400px at 80% 18%,rgba(129,91,248,.28),transparent 62%),
+    radial-gradient(720px 520px at 62% 88%,rgba(56,132,255,.24),transparent 62%),
+    radial-gradient(420px 320px at 10% 82%,rgba(74,222,128,.12),transparent 62%),
+    #101116;
+}
+.awin{
+  position:relative;width:min(880px,100%);margin:0 auto;
+  border:1px solid rgba(255,255,255,.16);border-radius:14px;overflow:hidden;
+  background:rgba(26,28,34,.55);
+  -webkit-backdrop-filter:blur(26px) saturate(1.5);
+  backdrop-filter:blur(26px) saturate(1.5);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 14px 36px rgba(0,0,0,.35),0 60px 130px -30px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);
+}
+.awin .window-bar{border-bottom:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.03)}
+.awin-body{display:grid;grid-template-columns:168px 1fr}
+.anav{border-right:1px solid rgba(255,255,255,.08);padding:12px 10px;display:flex;flex-direction:column;gap:2px}
+.anav .ai{
+  display:flex;align-items:center;gap:9px;
+  padding:7px 10px;border-radius:7px;
+  font-size:12.5px;color:var(--fg-muted);position:relative;
+}
+.anav .ai svg{width:15px;height:15px;flex-shrink:0;opacity:.75}
+.anav .ai.active{color:var(--fg);background:rgba(255,255,255,.07)}
+.anav .ai.active::before{
+  content:"";position:absolute;left:-10px;top:7px;bottom:7px;width:2.5px;border-radius:2px;background:var(--accent);
+}
+.amain{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.asearch{
+  display:flex;align-items:center;gap:9px;
+  padding:10px 14px;border-radius:9px;
+  background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.12);
+  font-size:13px;color:var(--fg-subtle);
+}
+.asearch svg{width:14px;height:14px;flex-shrink:0}
+.ase-kbd{
+  margin-left:auto;font-family:var(--font-mono);font-size:10.5px;letter-spacing:.05em;
+  color:var(--fg-muted);border:1px solid rgba(255,255,255,.14);border-radius:5px;padding:2px 7px;
+}
+.aresults{display:flex;flex-direction:column;gap:8px}
+.aitem{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 12px;border-radius:9px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);
+}
+.aitem.hl{background:rgba(242,181,61,.10);border-color:rgba(242,181,61,.35)}
+.aitem .fav{width:26px;height:26px;border-radius:7px;flex-shrink:0}
+.f1{background:linear-gradient(135deg,#f2b53d,#c47b1e)}
+.f2{background:linear-gradient(135deg,#8164f8,#5a3ec9)}
+.f3{background:linear-gradient(135deg,#3b82f6,#1e5fd0)}
+.f4{background:linear-gradient(135deg,#4ade80,#1f9d55)}
+.aitem .at{min-width:0;flex:1}
+.aitem .at b{display:block;font-size:13px;font-weight:550;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aitem .at span{display:block;font-size:11.5px;color:var(--fg-muted);margin-top:2px}
+.aitem .tag{
+  flex-shrink:0;font-family:var(--font-mono);font-size:10px;letter-spacing:.05em;
+  color:var(--fg-muted);border:1px solid rgba(255,255,255,.14);border-radius:5px;padding:2px 7px;
+}
+.aitem .star{flex-shrink:0;color:var(--accent)}
+.aitem .star svg{width:13px;height:13px;display:block}
 
 /* ---------- Workflow ---------- */
 .workflow{padding:0 0 110px}
@@ -463,6 +557,10 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
   .steps{grid-template-columns:1fr;gap:28px}
   .hero{padding-top:126px}
   .hero-visual{margin-top:56px}
+  .hero-pal{display:none}
+  .acrylic-stage{padding:36px 14px 44px}
+  .anav{display:none}
+  .awin-body{grid-template-columns:1fr}
   .final .star-bg{width:440px;height:440px}
 }
 </style>
@@ -514,11 +612,18 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
   <div class="hero-visual reveal" data-d="3">
     <div class="window">
       <div class="window-bar">
-        <div class="dots"><i></i><i></i><i></i></div>
-        <span class="window-title">StarMark &mdash; 设置 &middot; 快捷键</span>
+        <img class="app-ico" src="images/icon-256.png" alt="">
+        <span class="win-title">StarMark</span>
+        <span class="win-caps" aria-hidden="true"><i>&#9472;</i><i>&#9634;</i><i class="wc-close">&#10005;</i></span>
       </div>
       <div class="window-body">
         <img src="images/screenshot-settings.png" alt="StarMark 设置页：快捷键管理" loading="lazy">
+      </div>
+    </div>
+    <div class="hero-pal reveal" data-d="3">
+      <span class="pal-chip">Ctrl+K</span>
+      <div class="pal-card">
+        <img src="images/screenshot-palette.png" alt="StarMark 命令面板：Ctrl+K 唤出的应用命令列表" loading="lazy">
       </div>
     </div>
   </div>
@@ -653,8 +758,9 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
     <div class="carousel reveal" id="galleryCarousel">
       <div class="gwin">
         <div class="window-bar">
-          <div class="dots"><i></i><i></i><i></i></div>
-          <span class="window-title" id="gTitle">StarMark &mdash; 设置 &middot; 桌面组件</span>
+          <img class="app-ico" src="images/icon-256.png" alt="">
+          <span class="win-title" id="gTitle">StarMark &mdash; 设置 &middot; 桌面组件</span>
+          <span class="win-caps" aria-hidden="true"><i>&#9472;</i><i>&#9634;</i><i class="wc-close">&#10005;</i></span>
         </div>
         <div class="g-stage">
           <img class="g-slide active" src="images/screenshot-widgets.png"
@@ -669,10 +775,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
             data-title="StarMark &mdash; 设置 &middot; 快捷键"
             data-cap="每个功能都有顺手的全局快捷键，手不离键盘。"
             alt="StarMark 快捷键设置页：全局快捷键列表" loading="lazy">
-          <img class="g-slide contain" src="images/screenshot-palette.png"
-            data-title="StarMark &mdash; 命令面板"
-            data-cap="Ctrl+K 唤出，键盘直达任何功能。"
-            alt="StarMark 命令面板：Ctrl+K 唤出的应用命令列表" loading="lazy">
         </div>
       </div>
       <div class="g-ctrl">
@@ -680,11 +782,68 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
           <button class="g-tab active" role="tab" aria-selected="true" type="button">桌面组件</button>
           <button class="g-tab" role="tab" aria-selected="false" type="button">使用指南</button>
           <button class="g-tab" role="tab" aria-selected="false" type="button">快捷键</button>
-          <button class="g-tab" role="tab" aria-selected="false" type="button">命令面板</button>
         </div>
-        <span class="g-count" aria-hidden="true"><span id="gNow">01</span> / <span id="gTotal">04</span></span>
+        <span class="g-count" aria-hidden="true"><span id="gNow">01</span> / <span id="gTotal">03</span></span>
       </div>
       <p class="g-cap" id="gCap">19 种小组件的加载、磁吸与透明度，一处配齐。</p>
+    </div>
+  </div>
+</section>
+
+<section class="acrylic">
+  <div class="container">
+    <div class="features-head reveal">
+      <p class="eyebrow">Material &middot; 亚克力材质</p>
+      <h2>窗口融进桌面，<br>焦点留在内容。</h2>
+      <p>默认主题的半透明材质实时模糊背后的桌面：窗口在场，却不喧宾夺主。这一屏不是截图，是用代码画出来的。</p>
+    </div>
+    <div class="acrylic-stage reveal" data-d="1">
+      <div class="awin" role="img" aria-label="StarMark 主界面示意：半透明窗口浮在彩色桌面上，左侧是收藏、标签、动态、热榜、剪贴板、RSS 导航，右侧是搜索框与横跨 GitHub、书签、本地文件、剪贴板的统一结果列表">
+        <div class="window-bar">
+          <img class="app-ico" src="images/icon-256.png" alt="">
+          <span class="win-title">StarMark</span>
+          <span class="win-caps" aria-hidden="true"><i>&#9472;</i><i>&#9634;</i><i class="wc-close">&#10005;</i></span>
+        </div>
+        <div class="awin-body">
+          <div class="anav">
+            <span class="ai active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>收藏</span>
+            <span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/></svg>标签</span>
+            <span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 12 7 12 10 5 14 19 17 12 21 12"/></svg>动态</span>
+            <span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg>热榜</span>
+            <span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>剪贴板</span>
+            <span class="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg>RSS</span>
+          </div>
+          <div class="amain">
+            <div class="asearch">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              搜索收藏、文件、剪贴板&hellip;
+              <span class="ase-kbd">Alt Space</span>
+            </div>
+            <div class="aresults">
+              <div class="aitem hl">
+                <span class="fav f1"></span>
+                <span class="at"><b>终端效率工具合集</b><span>GitHub Star &middot; 效率</span></span>
+                <span class="star"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.6l2.7 6.06 6.6.62-4.96 4.4 1.46 6.47L12 16.8l-5.8 3.35 1.46-6.47L2.7 9.28l6.6-.62L12 2.6z"/></svg></span>
+              </div>
+              <div class="aitem">
+                <span class="fav f2"></span>
+                <span class="at"><b>设计灵感 &middot; 落地页参考</b><span>浏览器书签 &middot; 设计</span></span>
+                <span class="tag">书签</span>
+              </div>
+              <div class="aitem">
+                <span class="fav f3"></span>
+                <span class="at"><b>季度复盘方案.pdf</b><span>本地文件 &middot; 文档</span></span>
+                <span class="tag">文件</span>
+              </div>
+              <div class="aitem">
+                <span class="fav f4"></span>
+                <span class="at"><b>API 字段速记</b><span>剪贴板历史 &middot; 3 分钟前</span></span>
+                <span class="tag">剪贴板</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -858,7 +1017,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
     if (carousel) {
       var slides = carousel.querySelectorAll('.g-slide');
       var tabs = carousel.querySelectorAll('.g-tab');
-      var stage = carousel.querySelector('.g-stage');
       var gTitle = document.getElementById('gTitle');
       var gCap = document.getElementById('gCap');
       var gNow = document.getElementById('gNow');
@@ -878,7 +1036,6 @@ footer{border-top:1px solid var(--line);padding:44px 0 52px}
           tabs[t].setAttribute('aria-selected', onT ? 'true' : 'false');
         }
         var s = slides[gIdx];
-        if (stage) stage.classList.toggle('no-fade', s.classList.contains('contain'));
         if (gTitle) gTitle.textContent = s.getAttribute('data-title') || '';
         if (gCap) gCap.textContent = s.getAttribute('data-cap') || '';
         if (gNow) gNow.textContent = pad2(gIdx + 1);

@@ -2399,6 +2399,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：#1204（透明材质截图＝桌面合成层泄漏面——demo 数据隔离≠画面隔离・用户说两次的事第一次就该停）。
 - 下一刀候选：用户亲验 v7（Ctrl+F5 强刷 docs/index.html・建议无痕窗防缓存）→满意授权 push 收口；来电补 docgates。
 
+## 二百九十八、片416：宣传页 v8「mockup 展示效果」（用户两连指引「类似 mockup 制作的效果」＋「带透明效果的主题也要用 mockup 效果，不是光靠截图」）——窗口 chrome Windows 化＋hero 悬浮 palette 卡层叠＋透明主题主界面纯 CSS mockup（亚克力 backdrop-filter 模糊自控渐变＝透明质感零截图零泄漏）——本地 commit 待用户亲验后授权 push
+
+- mockup 三件套：①chrome 全 Windows 化（app-ico＋左标题＋右 ─/▢/✕ caption・✕ 悬停红 #c42b1c・删 macOS dots・hero/画廊/亚克力区统一）；②hero 悬浮命令面板卡（.hero-pal absolute＋.pal-card 三层投影＋perspective 倾斜＋hover 抬起＋Ctrl+K mono 角标・palette 从画廊第 4 slide 撤出归 hero〔画廊回 3 tab・gTotal 03・JS stage/no-fade 清理〕・860px 以下隐藏）；③画廊 .gwin 三层深投影＋hover 上浮。
+- 透明主题 mockup 区（.acrylic・画廊与工作流之间）：.acrylic-stage 渐变舞台（金/紫/蓝/绿四 radial 光斑＝可控"壁纸"）＋.awin 亚克力窗（backdrop-filter blur(26px) saturate(1.5)・rgba(26,28,34,.55) 半透・inset 顶高光）——blur 实时作用在自控渐变上：透明质感可见、零桌面泄漏（#1204 透明 UI 截图禁令的代码化解法）；窗内 CSS 主界面＝anav 六项真实导航（active 金指示条）＋asearch（Alt Space kbd）＋aresults 四行统一结果（hl 选中＋GitHub/书签/文件/剪贴板四源叙事）；.awin role="img" aria-label 整窗语义化；860px anav 隐藏单列。
+- 顺带修：.g-count 引用不存在的 --mono（token 只有 --font-mono）空变量 bug。
+- 验证：静态三连全过（node --check／21 类标签配平／UTF-8 53,817B）＋五图在盘。⛔ docgates（省电延续・来电补 414/415/416）；⛔ push（积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋片416）。
+- 下一刀候选：用户亲验 v8（Ctrl+F5・无痕窗）——重点 hero 层叠构图与亚克力 mockup 质感；满意授权 push；来电补 docgates。
+
 
 
 
