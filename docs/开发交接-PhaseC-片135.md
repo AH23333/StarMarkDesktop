@@ -2431,6 +2431,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 装机版现状：StarMark.UI.dll＝1.0.9+e23c91d（哈希前缀 628A4DD05983C9BC・原版备份 bin/WI37C/hotfix_backup/StarMark.UI.dll.bak）——**装机版仍跑 2.4.0 运行时**（本批升级只在仓里）；装机热修待用户裁决：多 DLL 替换（self-contained WinAppSDK 框架 DLL 全套＋StarMark.UI.dll・备份先行）；若 2.7.0 后仍崩＝等 microsoft-ui-xaml #12919 出货再升＋新 Full dump 比对。
 - ⛔ push（一事一授权・积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋a70186b＋e23c91d＋f3842e2＋本片）。⛔ docgates（省电指示延续・来电补 414/415/416/417/418/419）。
 
+## 三百零二、片420：装机版热修部署 2.7.0（用户裁决「现在热修」）——self-contained 多 DLL 换装：照管线开关本地 publish 平铺 R2R 布局（csproj PublishReadyToRun=true〔Release〕＋RuntimeIdentifier=win-x64＋WindowsAppSDKSelfContained=true）→全树哈希比对（SWAP 322＋NEW 3＋LEFTOVER 1）→备份 322→换装→复验零差异→装机冒烟绿（进程内实证 Xaml 3.3.0.0＋WindowsAppRuntime 2.7 从装机目录加载）
+
+- 布局口径：装机目录＝publish 平铺布局；RID 无关 build 输出直接比＝假清单（native 在 runtimes\ 子树＝NEW 假阳性；marshal.dll/dcompi.dll/DWriteCore.dll/DirectML.dll 等 WinAppSDK 原生 DLL 不带 Microsoft. 前缀＝命名空间正则会漏）——先 `dotnet publish -c Release -r win-x64` 再全树比。
+- 换装读数：SWAP 322（WinAppSDK 2.4.0→2.7.0 全套＋app 层 5 颗 StarMark.dll＋pdb＋exe＋pri＋deps.json；WinRT.Runtime/Microsoft.Windows.SDK.NET/e_sqlite3 两版同货哈希全等不动）＋NEW 3（Microsoft.Asg.SemanticIndex.AiFabric.Compatibility.dll・Microsoft.Windows.AI.Search.Experimental.dll・workloads.cpg.json）＋LEFTOVER 1（starmark-tree.json 装机产物不碰）＋Updater\ 子目录全程不碰（自动更新器独立进程）；换装后全树复验零差异。
+- 装机版现读：StarMark.UI.dll＝1.0.9+7ae8b6c（FileVersion 1.0.9.0・SHA256 B0E97C93B9A97480A15F58BA6195CB5706969BFB61ECF209054994E65206E90F・5124KB R2R）＋WinUI 3.3.0.0＋WindowsAppRuntime 2.7＝**装机版跑的就是 2.7.0 全套**；冒烟绿：12s 存活・会话行 pid=30508 build=2026-12-07 18:21・36 行启动日志全程 INFO（唯一 WARN＝既有热键 1409）・按 PID 收尾。
+- 备份与恢复：换装前 322 颗现装机态备份在 bin/WI37C/hotfix_backup/wi420_2_7_0/（整树拷回＝恢复到 2.4.0 时代装机态）；片418 的单 dll 备份 bin/WI37C/hotfix_backup/StarMark.UI.dll.bak 仍在（v1.0.9 发布版原 dll）。
+- 待办：BoardBridge 重测生成新读数（用户裁决「重测」——bin/WI98 三份实测档被清无法再生，重跑同口径基准产出新档换引用）；若装机版再崩＝WER Full dump 落 %LOCALAPPDATA%\StarMark\dumps（配置已就位待实测）＋等 microsoft-ui-xaml #12919 出货再升。
+- ⛔ push（一事一授权・积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋a70186b＋e23c91d＋f3842e2＋7ae8b6c＋本片）。⛔ docgates（省电指示延续・来电补 414/415/416/417/418/419/420）。
+
 
 
 
