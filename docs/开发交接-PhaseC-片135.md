@@ -2422,6 +2422,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 用户自行截图（口径「窗口化截全屏」・桌面已清：图标关＋壁纸换）；截图交回后换入宣传页真实截图路线（替换 v8 mockup 方向——hero/亚克力区改真图）。
 - ⛔ push（一事一授权・积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋a70186b＋e23c91d＋本片 docs）。⛔ docgates（省电指示延续・来电补 414/415/416/417/418）。
 
+## 三百零一、片419：WinAppSDK 2.7.0 升级止血真机三连崩（用户裁决「升级 2.7.0＋完整验证」）——三崩终局定因＝XAML 原生 ReferenceTracker 生命周期缺陷族（microsoft-ui-xaml PR#12919「排队的删除照 free 还被引用的对象→终结器 Release 踩雷」Draft・未随任何版本出货＝崩2/崩3 签名；dotnet/runtime PR#115921 已在 .NET 10＝非病因；app 托管代码无罪・零订阅修复保留为真实压力修复）——升级＋全量 8301/8303（两红均 HEAD 既有）＋census 19→18 回平＋冒烟绿——装机版热修（多 DLL）待用户裁决
+
+- 三崩谱系：崩1 13:53 coreclr/GC._AddMemoryPressure（片417 零订阅修复＋装机热修）→崩2 14:54 终结器 IObjectReference.Finalize→**崩3 15:16:23 装机热修后仍崩**（dump 24208・0xc000027b・符号化至 microsoft.ui.xaml.dll trackerobjectmanager.cpp:107）＝「修了还崩」逼出第三轮；GitHub 取证（WalkExternalTrackerObjects 六条）：dotnet/runtime PR#115921 非病因（已在 .NET 10 preview5+）→microsoft-ui-xaml PR#12919（2026-12-01 Draft・未出货・原话「its later Release (IObjectReference.Finalize) crashed」＝崩2 签名）＋PR#12970/#12964（XAML 团队 2026-12 集中修 ReferenceTracker 生命周期）＝框架层系统性病灶；三崩均与主题=Light 保存强相关（崩前 1s/9s）；app 零 GC.AddMemoryPressure 调用（grep 实证）。
+- 升级落地：csproj WinAppSDK 2.4.0→2.7.0（2026-11-17 最新稳定・2.5+「Improved cleanup of unreachable native WinUI objects in .NET apps」对症・注释记谱系＋坑 #1206 号）；restore＋Debug build 0 警告 0 错误；输出 Microsoft.UI.Xaml.dll SHA256=0554F662E7ABFBF2472E3EAC4EAB296D15E9A6999EA11842378478E1665749E1＝2.7.0 包 win-x64 二进制全等（旧 2.3.6 不同）；NuGet 解析 microsoft.windowsappsdk.winui 2.7.0；WinUIEx 2.9.3/BuildTools 10.0.26100.4654 不动。
+- 验证读数：全量 8303 项 8301 过 2 红（git stash 验证均 HEAD f3842e2 既有・与升级无关）：①LivingSourcePointer census 19↔18（片417 插行把待决策事项 P-123 清单#4 引的 DragResize.cs:186 顶成空行＝落空＋1→本批换锚 `_snapSpacing = (int)Math.Round(WidgetAppearance.SnapSpacing() * scale);`（现居 ：196）＋BannedPointers 38→39＋RewrittenAnchors 65→66＋定向 13/13 绿＋六类活档门 38/38 绿）；②BoardBridgeShapeGate EverySelfGivenCeilingCitesAReadingThatExists——bin/WI98 三份 readings 实测档不在盘上（bin 清理误伤・全仓无副本・⛔ 再生）＝出处核验红待用户裁决（重测生成新读数或另立口径）。冒烟 2.7.0 绿：12s 存活・pid=29468・36 行启动日志全程 INFO（Light 主题路径＝三崩同场景）・零新 dump・按 PID 强杀收尾。
+- 取证链配套：WER HKCU LocalDumps\StarMark.UI.exe（DumpType=2 Full・%LOCALAPPDATA%\StarMark\dumps・留 5 份・未实测——配置晚于三崩）；Windows createdump 不认 DOTNET_DbgMiniDumpType（字符串不在 coreclr.dll/createdump.exe 里＝app 内设 env 方案在 Windows 不可靠）；三份旧 dump CrashDumps\StarMark.UI.exe.{17532,23896,24208}.dmp 留档勿删；symres.ps1＋tmp\symbols\ 符号化工具链在 bin\WI37C。
+- 装机版现状：StarMark.UI.dll＝1.0.9+e23c91d（哈希前缀 628A4DD05983C9BC・原版备份 bin/WI37C/hotfix_backup/StarMark.UI.dll.bak）——**装机版仍跑 2.4.0 运行时**（本批升级只在仓里）；装机热修待用户裁决：多 DLL 替换（self-contained WinAppSDK 框架 DLL 全套＋StarMark.UI.dll・备份先行）；若 2.7.0 后仍崩＝等 microsoft-ui-xaml #12919 出货再升＋新 Full dump 比对。
+- ⛔ push（一事一授权・积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋a70186b＋e23c91d＋f3842e2＋本片）。⛔ docgates（省电指示延续・来电补 414/415/416/417/418/419）。
+
 
 
 

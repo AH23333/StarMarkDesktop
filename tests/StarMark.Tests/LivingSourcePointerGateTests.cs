@@ -104,9 +104,12 @@ public sealed class LivingSourcePointerGateTests
             (@"BuildInfo.cs", 22, 22),
             (@"PerformanceSettingsPolicy.cs", 18, 24),
             (@"ItemGridWidget.xaml", 66, 66),
+            // ↓ 片419（P-256 ③ 续）：DragResize 那颗号被片417 手势修复的插行顶漂（186 行成了空行），
+            //   待决策事项 P-123 清单#4 那处引用换锚之后，这颗号⛔ 许再被写回活档。
+            (@"WidgetWindow.DragResize.cs", 186, 186),
     };
 
-    /// <summary>改口写进正文的那 65 颗锚：每颗必须<b>正文念得到、它指向的那颗档也读得到</b>。</summary>
+    /// <summary>改口写进正文的那 66 颗锚：每颗必须<b>正文念得到、它指向的那颗档也读得到</b>。</summary>
     private static readonly (string Path, string Anchor)[] RewrittenAnchors =
     {
             (@"src/StarMark.Abstractions/IItemSource.cs", @"public string? ContinuationToken { get; init; }"),
@@ -175,6 +178,8 @@ public sealed class LivingSourcePointerGateTests
             (@"src/StarMark.Core/Performance/PerformanceSettingsPolicy.cs", @"public const int ResourceSaverMaxCacheCount = 128;"),
             (@"src/StarMark.UI/Views/ItemGridWidget.xaml", @"<DataTemplate x:DataType=""vm:ActivityItemViewModel"">"),
             (@"src/StarMark.Core/Widgets/WidgetStorage.cs", @"public static WidgetStoreData Normalize(WidgetStoreData? data, bool firstRun = false)"),
+            // ↓ 片419（P-256 ③）：DragResize 那颗被片417 插行顶漂的号换的那颗锚（待决策事项 P-123 清单#4 那处）。
+            (@"src/StarMark.UI/Views/WidgetWindow.DragResize.cs", @"_snapSpacing = (int)Math.Round(WidgetAppearance.SnapSpacing() * scale);"),
     };
 
     /// <summary>片86 收口时现读的落空残留基线：改前 75 颗 → 改后这颗数。⛔ 是"归零"，是"还剩这一族"的<b>现读证</b>。
@@ -527,7 +532,7 @@ public sealed class LivingSourcePointerGateTests
                     rel + " 又把已定性的那颗号写回来了：" + name + ":" + first
                     + (last != first ? "～" + last : "") + " ⇒ 那正是片86 逐颗定性掉的号，换成正文里那颗逐字锚");
             }
-        Assert.True(BannedPointers.Length == 38 && RewrittenAnchors.Length == 65,
+        Assert.True(BannedPointers.Length == 39 && RewrittenAnchors.Length == 66,
             "两张名单颗数变了（禁项 " + BannedPointers.Length + "・锚 " + RewrittenAnchors.Length
             + "）＝射程或口径动过，先回来重跑那颗尺（bin/WI99/pointer86_r1・bin/WI99/p843_r1）再改这里");
     }

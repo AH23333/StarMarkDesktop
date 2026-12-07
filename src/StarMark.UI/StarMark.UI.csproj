@@ -55,7 +55,12 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.4.0" />
+    <!-- 2.4.0→2.7.0（2026-12-07）：真机三连崩（13:53/14:54/15:16，coreclr trackerobjectmanager.cpp:107
+         GC 遍历 XAML ReferenceTracker 踩悬空指针）根因锁定为 XAML 原生 tracker 生命周期缺陷
+         （microsoft-ui-xaml PR #12919 族，修复未随任何版本出货）。2.7.0 是不依赖未来版本的
+         最佳止血：2.5.4 起有「.NET 应用原生 WinUI 对象清理改进」「主题资源反复解析的资源追踪修复」，
+         2.6.4 起崩溃诊断改进，2.7.0 收尾。坑 #1206。 -->
+    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.26100.4654" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="8.0.1" />
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.3.2" />
