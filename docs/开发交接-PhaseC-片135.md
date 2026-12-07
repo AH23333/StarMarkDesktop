@@ -2440,6 +2440,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 待办：BoardBridge 重测生成新读数（用户裁决「重测」——bin/WI98 三份实测档被清无法再生，重跑同口径基准产出新档换引用）；若装机版再崩＝WER Full dump 落 %LOCALAPPDATA%\StarMark\dumps（配置已就位待实测）＋等 microsoft-ui-xaml #12919 出货再升。
 - ⛔ push（一事一授权・积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋a70186b＋e23c91d＋f3842e2＋7ae8b6c＋本片）。⛔ docgates（省电指示延续・来电补 414/415/416/417/418/419/420）。
 
+## 三百零三、片421：BoardBridge 重测生成新读数（用户裁决「重测生成新读数」）——重建 harness（bin/WI98/cap_421.py・六命令 cal/ladder/close8mib/idle/digest/clean・内置 CDP WebSocket 客户端免第三方依赖・WM_NULL 探针・尺自检 sha）真机重跑同口径基准→新读数五档落 bin/WI98（readings_421_{ladder_192619,8mib_close_192723,idle_toobig_192813,idle_passing_192905,digest_194754}.txt・全 BAD=0）→BoardPolicy.cs 两处 doc 引用换新档（SceneBytesCeilingBytes doc 块四份＋SceneTextDigestMaxChars doc 块一份・8 MiB 常数值⛔ 动）→EverySelfGivenCeilingCitesAReadingThatExists 回绿→Board* 族 1194/1194＋全量 8303/8303——历史读数（片58/59/61：15.1/45.4/86.7/273.6・182/305/631/1769・拒发 577 等）保留为叙事＋片421 复测注记；侦察漏网的第二颗 offender（SceneTextDigestMaxChars・WI99）一并补测换引用（坑 #1207）
+- 现场卫生：测试板 13 颗（档 24 颗含 .bak）＋starmark.db items 行 13 行测后全清（FTS 随触发器自清・用户 7 颗真板完好）；harness 与五档读数正本在 bin/WI98（gitignored）。
+- 装机版现状不变（片420）：1.0.9+7ae8b6c＋WinAppSDK 2.7.0 全套；装机再崩＝WER Full dump 落 %LOCALAPPDATA%\StarMark\dumps（配置已就位待实测）→bin/WI37C/symres.ps1 符号化→等 microsoft-ui-xaml #12919 出货再升；三份旧 dump 勿删。
+- ⛔ push（一事一授权・积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋a70186b＋e23c91d＋f3842e2＋7ae8b6c＋2729c57＋本片）。⛔ docgates（省电指示延续・来电补 414/415/416/417/418/419/420/421）。
+
 
 
 

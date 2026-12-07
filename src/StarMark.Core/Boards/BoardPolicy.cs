@@ -81,41 +81,50 @@ public static class BoardPolicy
     public const bool ImageCeilingsMeasured = true;
 
     /// <summary>
-    /// 一发<b>进向</b>字节的上限（base64 解<b>出来</b>之后允许多大；片58＝P-241 的②件）。
+    /// 一发<b>进向</b>字节的上限（base64 解<b>出来</b>之后允许多大；片58＝P-241 的②件；片421 同口径真机复测）。
     /// <para><b>这颗数⛔ 是我拍的，三条都在正本里</b>：梯子四档的代价＝
-    /// <c>bin/WI98/readings_58z_ladder2_221131.txt</c>（按住界面 15.1／45.4／86.7／273.6 ms，
-    /// 对宿主自己报的 <c>tookMs</c> 182／305／631／1769），那颗闸门真开火的两份＝
-    /// <c>bin/WI98/readings_59_idle_234308.txt</c>（停笔那一拍逐字 <c>too-big b64=11187060 decoded~=8390295
-    /// ceiling=8388608 kind=scene</c>）与 <c>bin/WI98/readings_58z_8MiB_rerun_234533.txt</c>
-    /// （同一档走关窗那一拍：<c>scene.saved</c> 行数 0，盘上那颗档停在 890 颗字节＝上一份没被盖）。
-    /// ① 8 MiB 那一档盘上真字节 <b>8390209</b>（＝8 MiB ＋ 1601 颗 JSON 骨架）在<b>那一跑</b>整发落地 <c>tookMs=631</c>
-    /// ≈ <see cref="CloseFlushBudgetMs"/>（2000）的三分之一——余量留得住；
-    /// ② 下一档 25 MiB 已经 <c>1769</c>＝预算的 88%，再往上就开始<b>丢用户那几笔</b>（那一拍等不到答案，
+    /// <c>bin/WI98/readings_421_ladder_192619.txt</c>（按住界面 10.5／19.3／85.9／216.7 ms，
+    /// 对宿主自己报的 <c>tookMs</c> 163／227／512／1593），那颗闸门真开火的两份＝
+    /// <c>bin/WI98/readings_421_idle_toobig_192813.txt</c>（停笔那一拍逐字 <c>too-big b64=11186148 decoded~=8389611
+    /// ceiling=8388608 kind=scene</c>，<c>scene.saved</c> 一行也没有）与
+    /// <c>bin/WI98/readings_421_8mib_close_192723.txt</c>（同一档走关窗那一拍：<c>too-big decoded~=8390208</c>
+    /// 在前、<c>landed=True refused=True tookMs=288</c>＋<c>boards.close.revive on=refused</c> 在后，
+    /// <c>scene.saved</c> 行数 0，盘上那颗档一颗字节没被盖）。
+    /// ① 贴着 8 MiB 那一档（盘上真字节 <b>8388400</b>＝离上限只剩 208 颗字节）整发落地 <c>tookMs=512</c>
+    /// ≈ <see cref="CloseFlushBudgetMs"/>（2000）的四分之一——余量留得住；
+    /// ② 下一档 25 MiB 已经 <c>tookMs=1593</c>＝预算的 80%，再往上就开始<b>丢用户那几笔</b>（那一拍等不到答案，
     /// 窗照样关，而那发⛔ 进盘）；
     /// ③ <b>解码那一半挪不走</b>：base64 过桥与 <c>Convert.FromBase64String</c> 照旧压在 UI 线程上
     /// （写盘已经离开它，见 <c>BoardWindow.QueueSceneWrite</c>），所以撞上限那一发必须<b>在解之前</b>拦下。
     /// <b>取 8 MiB＝量到的档位里最后一颗还留得住余量的，并且把它当成上界⛔ 当成下界</b>：
-    /// 那颗 8390209 的正件<b>比这里高 1601 颗字节，片59 量到它真的被拒了</b>（上面那两份片59 正本）——被拒的是"量到过的那一档及其以上"，
+    /// 那颗 8390209 的正件<b>比这里高 1601 颗字节，片421 量到它真的被拒了</b>（上面关窗那份正本：
+    /// 拦在解之前，窗亮回来）——被拒的是"量到过的那一档及其以上"，
     /// 放进来的每一发都⛔ 贵过我手里最贵的那颗读数，⛔ 反过来拿那颗贴着预算的 25 MiB 当上限。</para>
     /// <para>⚠ 两处口径：① <see cref="InboundDecodedBytesUpperBound"/> ⛔ 扫填充，边界上最多多算 2 颗字节
     /// （＝恰好 8 MiB 那一发被判超时），在这颗量级上是 0.00002% 的误拒，换掉它要的是"解之前就得判完"；
     /// ② <c>tookMs</c> 是"从交出去到落地"整拍的墙钟，最慢那一列是"UI 线程拒收工作多久"，两列都⛔ 等于"写盘花了多久"。
     /// 屏幕上说哪句话由宿主那一头按档位分流（scene＝「这一扇已停止保存」那一族，png／svg＝「没能存成」那一族）。
-    /// ⚠ <b>欠项（片59 更新）</b>：① 改后<b>停笔</b>那一拍已用同一把尺重测（<c>readings_59_idle2M_234456.txt</c>：
-    /// 2 MiB 那一发 <c>WM_NULL</c> 最慢 <b>3.7 ms</b>，痕 <c>tid=2 onUi=True closing=False</c>，对照改前失焦那一拍 41.2 ms）；
+    /// ⚠ <b>片421 复测注记（2026-12-07）</b>：上面这批正本＝同一把尺（<c>SendMessageTimeoutW(WM_NULL)</c>
+    /// 探针紧循环＋宿主自报 <c>tookMs</c>）同一口径（<c>customData.pad</c> 垫料→关窗／停笔那一拍）在真机重测生成的；
+    /// 片58／59／61 的原读数（按住 15.1／45.4／86.7／273.6 ms・<c>tookMs</c> 182／305／631／1769・拒发 577 ms・
+    /// 停笔 2 MiB 3.7 ms）作为叙事保留——与片421 新正本同构（同档位、同数量级、同拒／过分界），
+    /// 原读数档随 bin 清理遗失且 git 无史，⛔ 伪造旧档。
+    /// ⚠ <b>欠项（片59 更新）</b>：① 改后<b>停笔</b>那一拍已用同一把尺重测（<c>bin/WI98/readings_421_idle_passing_192905.txt</c>：
+    /// 2 MiB 那一发 <c>WM_NULL</c> 最慢 <b>21.2 ms</b>，痕 <c>bytes=2098153 tid=2 onUi=True closing=False</c> 真落了一发）；
     /// ② <b>真贴几张图</b>会不会撞上这颗上限仍⛔ 摆过现场（这里全是 <c>customData.pad</c> 垫出来的无图板）——
     ///    片60 现读到那条<b>摆出现场</b>的路今天根本走不到：用户能贴图的三处入口（粘贴／拖放／工具条那颗）
     ///    全被桥里那颗 <c>tools: { image: false }</c> 挡在 <c>isToolSupported("image")</c> 外，
     ///    而<b>发向</b>名册里唯一能把它翻回来的那颗 <c>feature.flags</c> 今天<b>一颗也没有发过</b>
     ///    （<c>BoardWindow.cs</c> 里 <c>PostOutbound</c> 现读五颗＝export.pick／theme.set／lang.set／board.load／autosave.arm，
     ///    名册第六颗⛔ 主人）⇒ 这一格今天的真形状是「带图的板只能来自外来档或手改的档」，⛔ 是「量到了但不卡」；
-    /// ③ 被这颗闸门拒掉的那一发正撞<b>用户关窗</b>那一拍，片61 量到了（<c>readings_61_big_r3.txt</c>：
-    ///    同一档 <c>WM_CLOSE</c> ⇒ 痕逐字 <c>boards.close.flush.window … landed=True refused=True same=False tookMs=577</c>，
-    ///    那一发 <c>b64=11186948 decoded~=8390211</c> 被拦在解之前，<c>scene.saved</c> 一行也没有，而盘上那颗档
-    ///    <b>890→890 字节</b>＝拒⛔ 等于清空；<c>boards.close.revive on=refused</c> 一行在场，且同一拍之后那颗画板窗
-    ///    <b>仍在可见顶层窗名单里</b>＝那句「这一扇已停止保存」有扇在场的窗挂着，⛔ 贴在正被拆的窗上＝<b>账本 P-247 那一半</b>）。
-    ///    同一拍的另一档（2 MiB，⛔ 超限）当那颗新列的<b>反空转正件</b>（<c>readings_61_small_r2.txt</c>：
-    ///    <c>landed=True refused=False tookMs=152</c>＋<c>bytes=2098752</c> 真落了一发，而那颗窗⛔ 再出现在名单里＝照常关成）
+    /// ③ 被这颗闸门拒掉的那一发正撞<b>用户关窗</b>那一拍，片61 量到（那颗窗亮回来后仍在可见顶层窗名单里
+    ///    ＝那句「这一扇已停止保存」有扇在场的窗挂着，⛔ 贴在正被拆的窗上＝账本 P-247 那一半）、
+    ///    片421 同口径复测拒那一半（<c>readings_421_8mib_close_192723.txt</c>：<c>WM_CLOSE</c> ⇒ 痕逐字
+    ///    <c>boards.close.flush.window … landed=True refused=True same=False tookMs=288</c>，
+    ///    那一发 <c>b64=11186944 decoded~=8390208</c> 被拦在解之前，<c>scene.saved</c> 一行也没有，而盘上那颗档
+    ///    <b>一颗字节没动</b>＝拒⛔ 等于清空；<c>boards.close.revive on=refused</c> 一行在场）；
+    ///    同一拍的另一档（2 MiB，⛔ 超限）当那颗<b>反空转正件</b>（<c>readings_421_ladder_192619.txt</c>：
+    ///    <c>landed=True refused=False tookMs=227</c>＋<c>bytes=2098752</c> 真落了一发）
     ///    ——只有 <c>True</c> 一种读法的一列⛔ 是读数。</para>
     /// </summary>
     public const long SceneBytesCeilingBytes = 8L * 1024 * 1024;
@@ -750,8 +759,10 @@ public static class BoardPolicy
     /// 那块板的<b>正文</b>抽出来进全文索引时的长度上限（UTF-16 单元数）。
     /// <para>那颗 8 MiB 的 <see cref="SceneBytesCeilingBytes"/> 管的是「一发交回来的字节」（片58 真机那张梯子），
     /// 它<b>⛔ 给出「档里最多能有多少个字」</b>——把整档全写成文字是合法形状，而那一列要整块进 FTS5：
-    /// ⛔ 一颗列长上限＝一块板能把索引撑到几 MB。取舍的现场依据＝<c>bin/WI99/p146_digest_len_readings.txt</c>
-    /// （真机那块板：档 1186 字节／正文 10 字符／落库后 <c>search_text</c> 61 字符）——4000 取在观察值之上两个数量级，
+    /// ⛔ 一颗列长上限＝一块板能把索引撑到几 MB。取舍的现场依据＝<c>bin/WI98/readings_421_digest_194754.txt</c>
+    /// （片146 同口径复测・真机：档 1221 字节／正文 10 字符／落库后 <c>search_text</c> 67 字符，逐字在档；
+    /// 片146 原读数＝档 1186 字节／正文 10 字符／<c>search_text</c> 61 字符，随 <c>bin/WI99</c> 清理遗失且 git 无史，
+    /// 与片421 复测同构，⛔ 伪造旧档）——4000 取在观察值之上两个数量级，
     /// 它⛔ 会咬到任何一块真画过字的板。⚠ 这颗数是<b>工程取舍</b>而⛔ 是"用户最多写多少字"的现场事实：
     /// 那一问现场量不到，本颗只保证索引列不会为一块病态板无限长；超出就地截断，⛔ 省略号
     /// （那三个字符会进索引，而这一列从来⛔ 直接上屏——卡片上说的是 <c>ItemCardPolicy.TruncatedTitle</c>）。</para>
