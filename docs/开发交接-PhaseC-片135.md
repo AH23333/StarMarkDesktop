@@ -2444,6 +2444,7 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 现场卫生：测试板 13 颗（档 24 颗含 .bak）＋starmark.db items 行 13 行测后全清（FTS 随触发器自清・用户 7 颗真板完好）；harness 与五档读数正本在 bin/WI98（gitignored）。
 - 装机版现状不变（片420）：1.0.9+7ae8b6c＋WinAppSDK 2.7.0 全套；装机再崩＝WER Full dump 落 %LOCALAPPDATA%\StarMark\dumps（配置已就位待实测）→bin/WI37C/symres.ps1 符号化→等 microsoft-ui-xaml #12919 出货再升；三份旧 dump 勿删。
 - ⛔ push（一事一授权・积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋a70186b＋e23c91d＋f3842e2＋7ae8b6c＋2729c57＋本片）。⛔ docgates（省电指示延续・来电补 414/415/416/417/418/419/420/421）。
+- 补跑兑现（同日来电・push 同批）：docgates 六类宽口径 34/34 绿（trx docgates-421.trx・一次覆盖 414~421 补账）；垃圾清理 837.8 MB（bin/WI37C tmp＋.vrp＋shot_*/uia_407/vrp-*/commitmsg 中间产物＋__pycache__＋空 demo_env；器械 .ps1／读数留档／hotfix_backup 全保）；D:\cbm-cache＝跨项目活跃共享缓存（几十个库・持续写入）⛔ 误删。
 
 
 
