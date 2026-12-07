@@ -2382,6 +2382,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：#1203（改环境脚本必须 finally 还原——probe_gallery 首跑 CopyFromScreen 4 参重载不存在崩在首截图，settings flipped＋进程 33376 残留，手工 taskkill＋备份回写救回；老教训「还原写在最前面」同源复现）。
 - 下一刀候选：用户亲验 v5 画廊（Ctrl+F5 强刷）→满意授权 push（含 298c7e6＋片413 commit）收口；guide/ai/data/health 四 tab 素材在 bin\WI37C 备着，若需再入画须先过隐私验收。
 
+## 二百九十六、片414：宣传页画廊区升级 v6 轮播（用户「多点图轮换展示＋要设计感」）——素材验收收官干净池 4 张＋Raycast 式轮播（crossfade＋分段切换器＋计数器＋自动轮换＋接管即停＋reduced-motion 降级）＋palette 特写卡 sticky——本地 commit 待用户亲验后授权 push
+
+- 素材验收收官（多模态逐张＋隐私口径）：guide ✓（纯使用说明文档）；ai ✗（API key 掩码旁真实请求记录列表＝使用痕迹）；data ✗（备份列表＋`C:\Users\...` 本地路径）；health ✗（诊断含数据库路径＋收藏健康度真实话题标签云＋月度 star 热力墙）。probe_gallery 10 张全验毕，干净池 4 张：hotkeys/widgets/guide（1920×1200）＋palette 裁剪（480×356）。
+- 页面 v6 画廊区（docs/index.html 44,590B）：gallery-grid 1.9fr/1fr——左 Raycast 式大窗口轮播（.g-stage aspect-ratio 16/10 叠层 crossfade・slide 全 absolute＋opacity/visibility 切换〔visibility 延迟 .45s 防隐藏图吃指针/焦点〕・分段切换器 role=tablist/tab＋aria-selected・mono 计数 01/03・窗口标题随图切〔data-title〕・caption 随图切〔data-cap〕・6s 自动轮换・pointerenter/focusin 暂停＋pointerleave/focusout 恢复・tab 点击 gTaken=true 永久停自动〔用户接管优先〕・reduced-motion L449 全局 transition:none 直切＋startAuto 不启动）＋右 palette 特写卡（.gpal-wrap sticky top:24px・比例不同不硬塞轮播）；移动端 860px 单列＋sticky 转 static；轮播含 hotkeys 与 hero 同图＝hero 带 mask 渐隐当氛围装饰、画廊完整窗口框，两处形态不同。
+- 素材：docs/images/screenshot-guide.png（100,482B）新增；五图引用在盘全验（settings/widgets/guide/palette/icon-256）。
+- 验证：静态三连全过（node --check／20 类标签配平／UTF-8）。⛔ docgates 本轮未跑——用户省电指示「当前没电给你跑」，**来电后补跑 docgates-414**；三账插行/追加位置与片413 同构（该轮 26/26 绿，指针风险同构可控）。
+- 下一刀候选：用户亲验 v6 轮播（Ctrl+F5）→满意授权 push（本地积压 298c7e6＋d9c2c25＋片414）收口；来电补 docgates-414。
+
 
 
 
