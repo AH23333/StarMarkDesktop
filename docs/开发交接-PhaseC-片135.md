@@ -2415,6 +2415,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：#1205（AppWindow.Changed 同步重入封送风暴——高频 MoveAndResize 手势必须零订阅；WER minidump 无托管堆但线程栈足够定位封送链崩溃）。
 - 下一刀候选：用户真机复验崩溃修复（新构建装机替换 v1.0.9.0 后重试拖动布局场景——修复在源码・装机版不更新不生效）→复验过回宣传页真实截图路线（用户已清桌面：图标关＋壁纸换→截图禁令解除・「窗口化截全屏」口径・v8 mockup 方向已被用户否决）；来电补 docgates。
 
+## 三百、片418：装机版热修部署（用户「等一下，刚刚又崩了」→「你还是别截图了，我自己截」）——二次崩溃取证（14:54:11 装机 1.0.9.0 无修复・终结器线程 IObjectReference.Finalize→KERNELBASE AV：同风暴两副面孔，上次死在造尸的 coreclr、这次死在收尸的终结器）＋用户裁决热修：外科验证（e1bc735→HEAD src 仅崩溃修复两文件・全在 StarMark.UI 程序集）→Release 构建（1.0.9+e23c91d）→替换单颗装机 dll（原版备份）→冒烟启动 OK——用户自行截图
+
+- 二次 dump 23896 留档（14:54:20・15.4MB・CrashDumps：故障线程 0x40f8 终结器＝GC.RunFinalizers→WinRT.IObjectReference.Finalize・KERNELBASE 0xc0000005 offset 0xc569a）；两次崩溃同一装机版 1.0.9.0（ProductVersion 1.0.9+e1bc735＝v1.0.9 发布 commit・无修复）——零订阅修复掐断造尸源头・两副面孔同治；若用户拖动再崩：新 dump＋终结器栈比对（仍 IObjectReference.Finalize 形状＝另有根源需二次修复）。
+- 热修记录：装机 dll 现＝1.0.9+e23c91d（FileVersion 1.0.9.0 不变・哈希 628A4DD05983C9BC・Release 本地构建无 R2R——发布管线 R2R 解释 5.23MB vs 2.19MB・JIT 兜底功能等价・下次发版走管线自动还原）；原版备份 bin/WI37C/hotfix_backup/StarMark.UI.dll.bak（恢复＝拷回）；冒烟：进程活 25s＋主窗「StarMark」出现＋无新 dump＋强制关＝「关即藏托盘」正常行为非崩溃；Updater 无文件哈希校验——热修不破后续自动更新。
+- 用户自行截图（口径「窗口化截全屏」・桌面已清：图标关＋壁纸换）；截图交回后换入宣传页真实截图路线（替换 v8 mockup 方向——hero/亚克力区改真图）。
+- ⛔ push（一事一授权・积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋a70186b＋e23c91d＋本片 docs）。⛔ docgates（省电指示延续・来电补 414/415/416/417/418）。
+
 
 
 
