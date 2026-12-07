@@ -53,6 +53,9 @@ public sealed partial class WidgetWindow : Window
     // ── 拖动/缩放状态（全部使用 Win32 物理像素，避免 DIP 与 AppWindow 物理坐标混用）──
     private bool _dragging;
     private bool _resizing;
+    /// <summary>手势期间（拖动/缩放/协同移动）<see cref="Microsoft.UI.Windowing.AppWindow.Changed"/>
+    /// 的两个订阅已被临时摘除（坑 #1205）。幂等标志：Suspend/Resume 成对，重复调用无副作用。</summary>
+    private bool _appWindowEventsSuspended;
     /// <summary>
     /// Ctrl+拖动协同移动（DeskBox CoordinatedMove）的参与者快照：同屏可见的其它组件及其起始矩形。
     /// 只在按下时招募一次——中途「按 Ctrl 松 Ctrl」不应改变参与者集合，否则会出现半截跟随。
@@ -232,6 +235,36 @@ public sealed partial class WidgetWindow : Window
             if (r.Height != capH || r.Width != _capsuleWidth)
                 AppWindow.MoveAndResize(new RectInt32(r.X, r.Y, _capsuleWidth, capH));
         }
+    }
+
+    /// <summary>
+    /// 片417（坑 #1205）：手势起摘除 <c>AppWindow.Changed</c> 的两个订阅。
+    /// 真机崩溃正本（WER minidump 15.6MB，2026-12-07 13:53）：拖动组件布局约 3 分钟后 coreclr AV
+    /// （0xc0000005 → exit 0x80131506），故障线程栈＝DragBar_PointerMoved → AppWindow.MoveAndResize →
+    /// WinUIEx WindowMessageMonitor.NewWindowProc（SetWindowPos 同步重入派发）→ AppWindow.Changed →
+    /// AppWindowChangedEventArgs.FromAbi → 新建 RCW → GC._AddMemoryPressure → AV。
+    /// 每帧 PointerMoved 封送一次、乘两个订阅、乘数分钟手势＝上万次封送——正是崩溃现场。
+    /// 修法＝手势期「零订阅」：摘净订阅后 CsWinRT 撤掉原生事件登记，FromAbi/RCW/AddMemoryPressure
+    /// 整条链消失；在处理器内 early-return 挡不住（封送发生在进处理器之前）。
+    /// 附带收益：消除 OnAppWindowChanged 在自己 MoveAndResize 栈内的重入
+    /// （圆角重裁 SetWindowRgn + 胶囊夹取的二次 MoveAndResize）。
+    /// </summary>
+    private void SuspendAppWindowEventsForGesture()
+    {
+        if (_appWindowEventsSuspended) return;
+        _appWindowEventsSuspended = true;
+        try { AppWindow.Changed -= OnAppWindowVisibilityChanged; } catch { }
+        try { AppWindow.Changed -= OnAppWindowChanged; } catch { }
+    }
+
+    /// <summary>手势终（释放/取消/协同收场）回挂两个订阅。幂等——没摘过就什么都不做；
+    /// 窗口已死时静默放弃（+= 抛异常被吞，标志复位即可）。</summary>
+    private void ResumeAppWindowEventsAfterGesture()
+    {
+        if (!_appWindowEventsSuspended) return;
+        _appWindowEventsSuspended = false;
+        try { AppWindow.Changed += OnAppWindowVisibilityChanged; } catch { }
+        try { AppWindow.Changed += OnAppWindowChanged; } catch { }
     }
 
     /// <summary>

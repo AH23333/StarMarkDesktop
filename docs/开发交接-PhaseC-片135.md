@@ -2407,6 +2407,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 验证：静态三连全过（node --check／21 类标签配平／UTF-8 53,817B）＋五图在盘。⛔ docgates（省电延续・来电补 414/415/416）；⛔ push（积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋片416）。
 - 下一刀候选：用户亲验 v8（Ctrl+F5・无痕窗）——重点 hero 层叠构图与亚克力 mockup 质感；满意授权 push；来电补 docgates。
 
+## 二百九十九、片417：真机崩溃修复（用户「调整组件布局时应用卡死后完全崩溃」→「你先查这个问题」）——coreclr AV 取证（事件日志＋WER minidump＋dotnet-dump 故障栈）＋根因＝AppWindow.MoveAndResize 同步重入派发 Changed 的封送风暴＋修法＝手势期「零订阅」摘挂（四手势路径＋协同 peer 同摘同挂＋缩放圆角显式直调）＋形状门 5 例——本地 commit 待用户真机复验后授权 push
+
+- 取证链：事件日志 13:53:29 [.NET Runtime 1023]（coreclr 内部错误・exit 0x80131506）＋13:53:30 [1000] 0xc0000005 @ coreclr.dll（.NET 10.0.1426.52326・用户本地运行时）＋WER minidump 15.6MB（C:\Users\34697\AppData\Local\CrashDumps\StarMark.UI.exe.17532.dmp・故障线程 0x2C18＝UI 线程・**留档勿删**＝修复后复验参照）；dotnet-dump clrstack：DragBar_PointerMoved → AppWindow.MoveAndResize → WinUIEx WindowMessageMonitor.NewWindowProc 同步重入 → AppWindow.Changed → AppWindowChangedEventArgs.FromAbi → 新建 RCW → GC._AddMemoryPressure → AV；widgets.json 崩溃前 1 秒落盘（拖动收尾佐证）；minidump 无托管堆（verifyheap 0 objects）——堆损坏不可查、封送链即崩溃现场；崩溃版＝装机 v1.0.9.0（AppData\Local\Programs\StarMark）。
+- 修法（坑 #1205 全文）：手势期「零订阅」——处理器内 early-return 挡不住（封送发生在进处理器之前），只有摘净订阅（CsWinRT 撤原生事件登记）才断 FromAbi/RCW/AddMemoryPressure 链；Suspend/ResumeAppWindowEventsForGesture 幂等成对（_appWindowEventsSuspended＋两订阅摘挂・try/catch 兜死窗）；DragBar/ResizeGrip 起手摘・松手挂（PointerCanceled 两路已路由 Released＝捕获丢失自动收尾）；协同 peer 招募即摘（BeginCoordinatedMove）/收场同挂（ClearCoordinatedMove 兜招募失败与正常收场两路・VisibleWindowsExcept 已过滤 IsDragBusy）；ResizeGrip_PointerMoved 在 MoveAndResize 后显式 ApplyRoundedWindow（圆角不再靠重入事件）。
+- 验证：build 0 警告 0 错误（SDK 前置 %LOCALAPPDATA%\Microsoft\dotnet＝10.0.403・默认 9.0.317 报 NETSDK1045）＋NEW WidgetDragEventStormGateTests 5/5 绿＋相关 13 测试类回归 177/177 绿（ExitChain/GeometryPersist/Reclaim 等既有钉形不破）。⛔ docgates（省电指示延续・来电补 414/415/416/417）；⛔ push（一事一授权・积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋a70186b＋片417）。
+- 坑：#1205（AppWindow.Changed 同步重入封送风暴——高频 MoveAndResize 手势必须零订阅；WER minidump 无托管堆但线程栈足够定位封送链崩溃）。
+- 下一刀候选：用户真机复验崩溃修复（新构建装机替换 v1.0.9.0 后重试拖动布局场景——修复在源码・装机版不更新不生效）→复验过回宣传页真实截图路线（用户已清桌面：图标关＋壁纸换→截图禁令解除・「窗口化截全屏」口径・v8 mockup 方向已被用户否决）；来电补 docgates。
+
 
 
 

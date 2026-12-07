@@ -48,6 +48,7 @@ public sealed partial class WidgetWindow
         BeginSnapSession();
         RaiseTransient();
         _dragging = true;
+        SuspendAppWindowEventsForGesture();   // 手势期零订阅：掐断 Changed 封送链（坑 #1205）
         DragBar.CapturePointer(e.Pointer);
         e.Handled = true;
     }
@@ -98,7 +99,10 @@ public sealed partial class WidgetWindow
             foreach (var w in _manager.VisibleWindowsExcept(_instanceId))
             {
                 var device = WindowInterop.GetMonitorForWindow(WindowInterop.GetHwnd(w)).Device;
-                if (device == selfMonitor) _coordPeers.Add((w, w.CurrentRect));
+                if (device != selfMonitor) continue;
+                _coordPeers.Add((w, w.CurrentRect));
+                // peer 跟随的每帧 MoveAndResize 同样封送它自己的 Changed（坑 #1205）——招募即摘、收场同挂
+                w.SuspendAppWindowEventsForGesture();
             }
         }
         catch (Exception ex)
@@ -143,6 +147,11 @@ public sealed partial class WidgetWindow
 
     private void ClearCoordinatedMove()
     {
+        // 收场先把每个 peer 的 Changed 订阅挂回去（坑 #1205）：招募时摘的，解散时还
+        foreach (var (w, _) in _coordPeers)
+        {
+            try { w.ResumeAppWindowEventsAfterGesture(); } catch { }
+        }
         _coordPeers.Clear();
         _coordinated = false;
     }
@@ -151,6 +160,7 @@ public sealed partial class WidgetWindow
     {
         if (!_dragging) return;
         _dragging = false;
+        ResumeAppWindowEventsAfterGesture();   // PointerCanceled 也路由到这里：取消路径同样回挂（坑 #1205）
         EndSnapSession();
         try { DragBar.ReleasePointerCapture(e.Pointer); } catch { }
         PersistPositionsAfterDrag();
@@ -264,6 +274,7 @@ public sealed partial class WidgetWindow
         _gestureStartRect = WindowInterop.GetWindowRect(this);
         BeginSnapSession();     // 缩放同样需要候选目标：用于边缘对齐与宽高对齐
         _resizing = true;
+        SuspendAppWindowEventsForGesture();   // 缩放与拖动同一条封送链，同摘（坑 #1205）
         RaiseTransient();
         ((UIElement)sender).CapturePointer(e.Pointer);
         e.Handled = true;
@@ -305,6 +316,7 @@ public sealed partial class WidgetWindow
         }
 
         AppWindow.MoveAndResize(proposed);
+        ApplyRoundedWindow();   // 手势期摘了 Changed，圆角重裁从重入事件改为显式直调（坑 #1205）
         e.Handled = true;
     }
 
@@ -385,6 +397,7 @@ public sealed partial class WidgetWindow
     {
         if (!_resizing) return;
         _resizing = false;
+        ResumeAppWindowEventsAfterGesture();   // PointerCanceled 也路由到这里：取消路径同样回挂（坑 #1205）
         EndSnapSession();
         try { ((UIElement)sender).ReleasePointerCapture(e.Pointer); } catch { }
         PersistBounds();
