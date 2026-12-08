@@ -91,4 +91,54 @@ public sealed class TopicIndexTests : System.IDisposable
 
         Assert.Single(hit.Items);
     }
+
+    // ── 片424：重建臂不许把 topics 全量段冲出索引 ──
+    // WriteSearchTextAsync 旧形状只拼 title/description/notes/tags/摘抄，于是加标签/改笔记/批量重设
+    // 走重建臂重算 search_text 时，把 UpsertOne 才写的 topics 全量段抹掉——前 10 颗经标签路径
+    // （映射层 Take(10)）还在，第 11+ 颗<b>静默</b>消失，只能等下一轮 GitHub 同步整写才自愈；
+    // 手动改名/隐藏这类不同步的路径则永不回来。下面三颗各按一条重建入口钉住。
+
+    private async Task<long> UpsertStarWithTopicsAsync(int count)
+    {
+        var star = StarWithTopics(count);
+        await _repo.UpsertAsync(new[] { star }, CancellationToken.None);
+        return star.Id;
+    }
+
+    [Fact]
+    public async Task TopicsBeyondTheDisplayTen_SurviveNoteEdit()
+    {
+        // SetNoteAsync → RebuildSearchTextAsync：单行重建那条腿。
+        var id = await UpsertStarWithTopicsAsync(20);
+
+        await _repo.SetNoteAsync(id, "my note", CancellationToken.None);
+        var hit = await _repo.SearchAsync("topic15", new SearchFilter(), CancellationToken.None);
+
+        Assert.Single(hit.Items);
+    }
+
+    [Fact]
+    public async Task TopicsBeyondTheDisplayTen_SurviveTagAdd()
+    {
+        // AddTagAsync → RebuildSearchTextAsync：加标签触发重建的那条腿。
+        var id = await UpsertStarWithTopicsAsync(20);
+
+        Assert.True(await _repo.AddTagAsync(id, "extra-tag", CancellationToken.None));
+        var hit = await _repo.SearchAsync("topic15", new SearchFilter(), CancellationToken.None);
+
+        Assert.Single(hit.Items);
+    }
+
+    [Fact]
+    public async Task TopicsBeyondTheDisplayTen_SurviveSetItemTags()
+    {
+        // SetItemTagsAsync：批量那条腿（调用方自己整批读回 title/标签，再直调 WriteSearchTextAsync
+        // ——正是「改成参数就会有调用方漏传」的那条入口，必须单独钉）。
+        var id = await UpsertStarWithTopicsAsync(20);
+
+        await _repo.SetItemTagsAsync(id, new[] { "t1", "t2" });
+        var hit = await _repo.SearchAsync("topic15", new SearchFilter(), CancellationToken.None);
+
+        Assert.Single(hit.Items);
+    }
 }

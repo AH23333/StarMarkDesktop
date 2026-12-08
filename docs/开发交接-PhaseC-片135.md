@@ -2461,6 +2461,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：#1211（清单档 URL 启发式劫持＋单发过门≠可用＋限流/帽烧空假死形态）。
 - ⛔ push（一事一授权・本片）。下一刀候选：dashscope 临时令牌过期时间未知（过期＝整理/摘要报错须换令牌重加密・backup 可回滚）；AutoGLM 充值重爬权益页；装机版共用 settings.json 自动受益。
 
+## 三百零六、片424：深层 bug 挖掘（用户令「继续优化内存/找深层bug」）——三路后台审计（事件订阅零泄漏/原生资源 7 候选/async 竞态 10 候选・候选逐个读码定真伪）＋实锤七修（六文件）：①WriteSearchTextAsync 重建臂补 topics 全量段（旧形状：加标签/改笔记/批量重设把 GitHub topics 第 11+ 颗从 FTS 静默抹掉・只能等下轮同步自愈）②LayeredCanvasWindow.Dispose 换序（DIB 还选在 DC 里 DeleteObject 拒删＝每关一次板漏 ~33MB〔4K〕逐份累积）③画布构造半途收尸（catch→Dispose→rethrow）④OpenBoardHost per-monitor catch 收半成品窗⑤GdiTextDrawer.Measure finally 补反选（量宽一抛漏一支 HFONT）⑥Everything SDK 半载就地卸载（Startup 失败/中途抛出两路）＋⑦剪贴板 PNG 编码流补 Dispose→build 0/0＋定向 238＋全量 8312/8312＋docgates 34/34（trx docgates-424.trx）——本地 commit 待授权 push
+- topics 修法＝片392 P-336 摘抄先例复刻：WriteSearchTextAsync 内自读 type/extra_json（与摘抄同一条命令・items 主键一趟・批量路径零额外往返），type='githubstar' 才拼 topics（GitHubStarExtra.TryReadJson・坏 JSON 静默 null 不抛），拼接序对齐 UpsertOne（tags 之后・摘抄之前）；三条重建入口各补一颗回归（TopicIndexTests：SetNoteAsync 单行重建/AddTagAsync/SetItemTagsAsync 批量直调——正是「改成参数就有调用方漏传」那条入口单独钉）。
+- 原生修的门＝NEW NativeDisposalGateTests 6 颗（Dispose 换序 IndexOf 序断言/构造收尸/Host catch 收半成品窗/Measure 反选对数 3/Everything 半载卸载 ×2/编码流 using）——P/Invoke 释放序行为面不可单测（GDI 句柄计数进程级・并行测试搅浑），按接线守门族（CaptureReasonGate 等）口径做源码形状断言。
+- 登记未修（按严重度排・下片候选）：Everything CSV 日期解析 culture 敏感＋失败静默回落「现在」（数据错乱・EverythingInterop.cs:448/:467・EverythingCsvParseTests 可测）→AutoClassifyStarsAsync 异常可逃 async void（AiUsageRepository 读路径抛＝每次同步后 star 自动分类整腿静默中止・App.xaml.cs:513 vs 同文件 :471 Backfill 有收编＝纪律分叉）→ClockWidget tick 落盘/QuickNoteWidget 保存删除链无收编（OneDrive/杀软文件锁・P-54「失败要看得见」缺口・QuickLaunchWidget 同类做对了）→共享 InfoBar 多计时器竞态（旧计时器提前关掉新消息・MainWindow.Status.cs:257）→TrayHost HMENU 异常路/NIM_ADD 失败不 Dispose（一次性有界）→gist UpdatedAt 无 InvariantCulture（诚实空兜底・口径不一・GitHubClient.cs:690）→TrendingPage 轮换 CTS 不 Dispose（对照 SearchWidgetViewModel 正解）→启动迁移 UI 线程阻塞（App.xaml.cs:369・Task.Run 包装避死锁属症状性写法）/SettingsStore 锁内文件 IO（设计取舍・低危）。
+- 三路审计干净区（防重复挖掘）：事件订阅面零确定/疑似泄漏（静态事件挂/摘成对・WinRT AppWindow 命名委托＋双路摘〔P-302〕・DataChangeHub 弱引用订阅模型）；MemoryReclaimer/LruCache/PerformanceSettingsPolicy/UIStallWatchdog/DbConnectionFactory/WidgetStorage（降级闩・250ms 快照缓存・原子写・单调号）/ClipboardImageStore 主体（帽前拒・流式打包・白名单写回）/BackupContainer（附件全流式・画板/快照体积硬顶）全干净；低危观察两枚：WidgetManager 遮蔽计时器 2s 常转不熄（单例宿主不构成泄漏）・App 五个匿名 SyncCompleted lambda 无退订句柄（App 寿命故安全・挪入可重入路径即重复订阅）。
+- 坑：#1212（GDI「选入 DC 的对象拒删」一族：DeleteObject 返回 0 无人看＝静默泄漏标准形态；先拆 DC/先反选再删才是真删）。
+- ⛔ push（一事一授权・本片）。
+
 
 
 

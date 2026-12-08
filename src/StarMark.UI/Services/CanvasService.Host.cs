@@ -72,9 +72,10 @@ public static partial class CanvasService
             {
                 var bounds = new IntRect(monitor.Bounds.X, monitor.Bounds.Y,
                     monitor.Bounds.Width, monitor.Bounds.Height);
+                LayeredCanvasWindow? window = null;
                 try
                 {
-                    var window = new LayeredCanvasWindow(bounds);
+                    window = new LayeredCanvasWindow(bounds);
                     // 换分辨率／拔屏之后的重建也要把背景态原样还回来（真值只在 Hub 那一份，这里只是交给新建的这扇窗）。
                     // 少这一句的症状很具体：重新插一次显示器，别的屏还是白板、这块屏变成桌面。
                     window.SetBackdrop(CanvasBackdropMath.ArgbOf(AnnotationHub.Backdrop));
@@ -111,6 +112,14 @@ public static partial class CanvasService
                 }
                 catch (Exception ex)
                 {
+                    // 已建成的这扇窗不收就没人收（片424）：它还没进 Screens——CloseBoardHost 够不着，
+                    // 而 SetBackdrop/InkDoc/LayerDirector.Register 任一抛出都会走到这。半途的那扇
+                    // 连同 HWND/DC/整块全屏 DIB 一起悬到进程退出，屏幕热插拔那一路逐屏再漏一份。
+                    if (window is not null)
+                    {
+                        try { window.Dispose(); }
+                        catch (Exception inner) { StarLog.Warn($"[Canvas] 半途的透明层没关干净：{inner.Message}"); }
+                    }
                     StarLog.Error($"[Canvas] 这一屏的透明层建不起来（{bounds.Width} × {bounds.Height}）", ex);
                 }
             }

@@ -894,8 +894,8 @@ public sealed partial class ItemRepository
 
     /// <summary>
     /// 依据 items 行当前的 title/description/notes 与关联标签，用 <c>CjkTokenizer.ExpandForIndex</c> 重建 search_text。
-    /// 与 <c>UpsertOne</c> 的拼接口径一致（title + description + notes + tags + 摘抄全文——片392 起摘抄也进），
-    /// 确保中文/加删标签/挂删摘抄后全文检索不失效。
+    /// 与 <c>UpsertOne</c> 的拼接口径一致（title + description + notes + tags + topics 全量 + 摘抄全文
+    /// ——片392 起摘抄进、片424 起 topics 进），确保中文/加删标签/挂删摘抄后全文检索不失效。
     /// 传入的连接若正处事务中，命令自动 enlist（与既有 <c>AddTagAsync</c> 内建命令同行为）。
     /// </summary>
     private static async Task RebuildSearchTextAsync(SqliteConnection conn, long itemId, CancellationToken ct)
@@ -946,12 +946,33 @@ public sealed partial class ItemRepository
         if (!string.IsNullOrEmpty(description)) raw.Append(description).Append(' ');
         if (!string.IsNullOrEmpty(notes)) raw.Append(notes).Append(' ');
         if (tags.Count > 0) raw.Append(string.Join(' ', tags));
-        using (var readExcerpts = conn.CreateCommand())
+        // topics 全量段（片424）：与摘抄段同一条教训（片392·P-336）——在这读而不是由调用方传。
+        // 单行重建/批量打标/SetItemTags/notes 各路径都汇到这，改成参数就会有调用方漏传、把第 11+ 个
+        // topic 从索引静默抹掉：前 10 个经标签路径（映射层 Take(10)）仍在，坏法是「偶尔搜得到」，
+        // 比整段消失更隐蔽；重建臂原本缺这一段，加标签/改笔记一次就把 topics 11+ 冲出 FTS，
+        // 只能等下一轮 GitHub 同步整写才自愈。拼接序对齐 <c>UpsertOne</c>：tags 之后、摘抄之前。
+        // type/extra_json 与摘抄同一条命令取回（items 主键一趟），批量路径不多加往返。
+        using (var readExtras = conn.CreateCommand())
         {
-            readExcerpts.CommandText = "SELECT GROUP_CONCAT(content, ' ') FROM item_excerpts WHERE item_id = @id;";
-            readExcerpts.Parameters.AddWithValue("@id", itemId);
-            if (await readExcerpts.ExecuteScalarAsync(ct) is string excerpts && excerpts.Length > 0)
-                raw.Append(' ').Append(excerpts);
+            readExtras.CommandText = @"
+                SELECT type, extra_json,
+                       COALESCE((SELECT GROUP_CONCAT(content, ' ') FROM item_excerpts WHERE item_id = @id), '')
+                FROM items WHERE id = @id;";
+            readExtras.Parameters.AddWithValue("@id", itemId);
+            await using var r = await readExtras.ExecuteReaderAsync(ct);
+            if (await r.ReadAsync(ct))
+            {
+                var type = r.IsDBNull(0) ? null : r.GetString(0);
+                if (type == "githubstar" && !r.IsDBNull(1))
+                {
+                    var topics = GitHubStarExtra.TryReadJson(r.GetString(1))?.Topics;
+                    if (topics is { Count: > 0 })
+                        raw.Append(' ').Append(string.Join(' ', topics));
+                }
+                var excerpts = r.GetString(2);
+                if (excerpts.Length > 0)
+                    raw.Append(' ').Append(excerpts);
+            }
         }
         var expanded = StarMark.Abstractions.Text.CjkTokenizer.ExpandForIndex(raw.ToString());
 

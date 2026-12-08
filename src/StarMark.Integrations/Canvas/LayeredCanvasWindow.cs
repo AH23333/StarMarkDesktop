@@ -129,35 +129,47 @@ public sealed class LayeredCanvasWindow : IDisposable
 
         lock (Gate) Instances[_hwnd] = this;
 
-        var screenDc = NativeMethods.GetDC(_hwnd);
+        // 从登记进 Instances 那一刻起，任何一步失败都必须由本构造自己收尸（片424）：调用方
+        // （CanvasService.OpenBoardHost 的 per-monitor catch）只记日志不回收，而窗已建、已登记——
+        // 这里不收就没人收：HWND 悬到进程退出，Instances 里还留着一条把已死句柄指成活窗的陷阱，
+        // 下一次按句柄派发消息就是往已拆的窗上发。
         try
         {
-            _memDc = CanvasNative.CreateCompatibleDC(screenDc);
-            if (_memDc == IntPtr.Zero) throw new InvalidOperationException("创建内存 DC 失败");
-            _dib = CreateArgbDib(_memDc, Width, Height, out _bits);
-            if (_dib == IntPtr.Zero || _bits == IntPtr.Zero)
-                throw new InvalidOperationException($"创建画布后备位图失败（{Width} × {Height}，Win32 {Marshal.GetLastWin32Error()}）");
-            if (CanvasNative.SelectObject(_memDc, _dib) == IntPtr.Zero)
-                throw new InvalidOperationException("把画布位图选进 DC 失败");
-        }
-        finally
-        {
-            NativeMethods.ReleaseDC(_hwnd, screenDc);
-        }
+            var screenDc = NativeMethods.GetDC(_hwnd);
+            try
+            {
+                _memDc = CanvasNative.CreateCompatibleDC(screenDc);
+                if (_memDc == IntPtr.Zero) throw new InvalidOperationException("创建内存 DC 失败");
+                _dib = CreateArgbDib(_memDc, Width, Height, out _bits);
+                if (_dib == IntPtr.Zero || _bits == IntPtr.Zero)
+                    throw new InvalidOperationException($"创建画布后备位图失败（{Width} × {Height}，Win32 {Marshal.GetLastWin32Error()}）");
+                if (CanvasNative.SelectObject(_memDc, _dib) == IntPtr.Zero)
+                    throw new InvalidOperationException("把画布位图选进 DC 失败");
+            }
+            finally
+            {
+                NativeMethods.ReleaseDC(_hwnd, screenDc);
+            }
 
-        // 建窗就压在最上层（WS_EX_TOPMOST 只是样式位，位置要过一发 SetWindowPos 才落实）
-        CanvasNative.SetWindowPos(_hwnd, CanvasNative.HWND_TOPMOST, boundsPhys.X, boundsPhys.Y, Width, Height,
-            CanvasNative.SWP_NOACTIVATE);
-        // 先以"穿透 + 隐藏"起步：进入绘制态由调用方显式打开（一开就挡住全屏鼠标是设计语义，不该是默认）
-        NativeMethods.ShowWindow(_hwnd, CanvasNative.SW_SHOWNOACTIVATE);
-        SetClickThrough(true);
-        // <b>开局就把整块"空白"表面交给系统</b>。托管侧那份 <c>BlankPixel</c> 只是我们自己的缓冲：
-        // 分层窗在第一次 <c>UpdateLayeredWindow</c> 之前，系统那边那层是<b>全 alpha=0</b>，
-        // 而 alpha=0 的像素对鼠标命中测试等于"这里没有窗"——<c>WindowFromPoint</c> 会一路穿到下层应用。
-        // 真机症状（批次 WO）：绘制态下光标只要停在<b>还没画过的地方</b>，自校验就误判成
-        // "别人占了那一层"并把鼠标交回去，于是"刚点画笔就画不上"；而有墨的地方一切正常，
-        // 看起来就像"有时能画有时不能"。空白像素必须是 alpha=1 并且<b>真的交上去</b>，两条缺一不可。
-        PresentAll();
+            // 建窗就压在最上层（WS_EX_TOPMOST 只是样式位，位置要过一发 SetWindowPos 才落实）
+            CanvasNative.SetWindowPos(_hwnd, CanvasNative.HWND_TOPMOST, boundsPhys.X, boundsPhys.Y, Width, Height,
+                CanvasNative.SWP_NOACTIVATE);
+            // 先以"穿透 + 隐藏"起步：进入绘制态由调用方显式打开（一开就挡住全屏鼠标是设计语义，不该是默认）
+            NativeMethods.ShowWindow(_hwnd, CanvasNative.SW_SHOWNOACTIVATE);
+            SetClickThrough(true);
+            // <b>开局就把整块"空白"表面交给系统</b>。托管侧那份 <c>BlankPixel</c> 只是我们自己的缓冲：
+            // 分层窗在第一次 <c>UpdateLayeredWindow</c> 之前，系统那边那层是<b>全 alpha=0</b>，
+            // 而 alpha=0 的像素对鼠标命中测试等于"这里没有窗"——<c>WindowFromPoint</c> 会一路穿到下层应用。
+            // 真机症状（批次 WO）：绘制态下光标只要停在<b>还没画过的地方</b>，自校验就误判成
+            // "别人占了那一层"并把鼠标交回去，于是"刚点画笔就画不上"；而有墨的地方一切正常，
+            // 看起来就像"有时能画有时不能"。空白像素必须是 alpha=1 并且<b>真的交上去</b>，两条缺一不可。
+            PresentAll();
+        }
+        catch
+        {
+            Dispose();
+            throw;
+        }
     }
 
     /// <summary>
@@ -379,8 +391,14 @@ public sealed class LayeredCanvasWindow : IDisposable
         if (_disposed) return;
         _disposed = true;
         lock (Gate) Instances.Remove(_hwnd);
-        if (_dib != IntPtr.Zero) NativeMethods.DeleteObject(_dib);
+        // 先拆 DC 再删位图（片424·内存挖掘头名）：_dib 从建窗起就<b>选在</b> _memDc 里，位图还选在
+        // DC 里时 <c>DeleteObject</c> 拒删（返回 0 且不删——MSDN），旧顺序于是先把这一句变成空转，
+        // 随后 <c>DeleteDC</c> 只销毁 DC、救不了仍被选中的位图 ⇒ 整块全屏 DIB section
+        // （4K 屏约 33MB 提交内存）漏到进程退出。这条路每次关板（CloseBoardHost）与
+        // 每次分辨率/拓扑变化的逐屏重建（RebuildHost）都会走，逐份累积。DC 拆掉那一刻
+        // GDI 自动反选，之后的 DeleteObject 才是真的删。
         if (_memDc != IntPtr.Zero) CanvasNative.DeleteDC(_memDc);
+        if (_dib != IntPtr.Zero) NativeMethods.DeleteObject(_dib);
         NativeMethods.DestroyWindow(_hwnd);
     }
 

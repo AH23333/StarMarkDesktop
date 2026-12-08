@@ -140,16 +140,20 @@ public static class GdiTextDrawer
         var dc = CreateCompatibleDC(IntPtr.Zero);
         if (dc == IntPtr.Zero) throw new CaptureFailureException(LocMessage.Of("capture.gdi.dcFailed"));
         var font = CreateFont(fontHeight);
+        var oldFont = IntPtr.Zero;
         try
         {
             if (font == IntPtr.Zero) throw new CaptureFailureException(LocMessage.Of("capture.gdi.fontFailed"));
-            var oldFont = SelectObject(dc, font);
-            var box = ExtentOf(dc, LinesOf(text), LineHeight(dc));
-            SelectObject(dc, oldFont);
-            return box;
+            oldFont = SelectObject(dc, font);
+            return ExtentOf(dc, LinesOf(text), LineHeight(dc));
         }
         finally
         {
+            // 反选必须在删字体之前（片424）：字体还选在 DC 里时 DeleteObject 拒删（返回 0 且不删），
+            // 而量宽那条路会抛（ExtentOf/LineHeight 的 CaptureFailureException）——旧写法把恢复留在
+            // try 里，一抛就被跳过，finally 里的 DeleteObject(font) 全部空转，每失败一次漏一支
+            // HFONT（GDI 对象每进程上限 1 万）。与 Draw 的 finally 同一条纪律：先恢复、再删。
+            if (oldFont != IntPtr.Zero) SelectObject(dc, oldFont);
             if (font != IntPtr.Zero) DeleteObject(font);
             DeleteDC(dc);
         }

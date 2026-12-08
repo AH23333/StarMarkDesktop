@@ -134,7 +134,12 @@ public static class ClipboardImageStore
     public static async Task<byte[]?> EncodePngAsync(byte[] bgra, int width, int height, CancellationToken ct)
     {
         var stream = await GdiScreenCapture.EncodePngAsync(bgra, width, height, ct).ConfigureAwait(false);
-        return stream is null ? null : await ToBytesAsync(stream).ConfigureAwait(false);
+        if (stream is null) return null;
+        // 流要 Dispose（片424）：InMemoryRandomAccessStream 背后是原生缓冲，一张 4K 截图的 PNG
+        // 就是几十 MB，不释放＝每次编码都留一段原生内存等 WinRT RCW 终结器迟滞回收。
+        // 同文件 EncodeThumbnailAsync 的 using var stream 就是这条纪律，唯独这里漏了。
+        using (stream)
+            return await ToBytesAsync(stream).ConfigureAwait(false);
     }
 
     /// <summary>

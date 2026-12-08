@@ -113,6 +113,7 @@ internal static class EverythingInterop
         {
             if (_sdkLoaded) return true;
             if (_sdkLoadError is not null) return false;
+            System.IntPtr module = System.IntPtr.Zero;
             try
             {
                 var candidates = new[]
@@ -127,7 +128,7 @@ internal static class EverythingInterop
                     return false;
                 }
 
-                if (!System.Runtime.InteropServices.NativeLibrary.TryLoad(path, out var module))
+                if (!System.Runtime.InteropServices.NativeLibrary.TryLoad(path, out module))
                 {
                     _sdkLoadError = new InvalidOperationException($"Everything64.dll 加载失败：{path}");
                     StarLog.Error(_sdkLoadError.Message);
@@ -145,6 +146,10 @@ internal static class EverythingInterop
                         var err = Everything_GetLastError();
                         _sdkLoadError = new InvalidOperationException($"Everything_Startup 失败（GetLastError={err}：{DescribeSdkError(err)}）");
                         StarLog.Error(_sdkLoadError.Message);
+                        // 半加载的模块必须就地卸掉（片424）：它没登记进 _sdkModule——FreeSdk 永远够不着，
+                        // 不卸的话句柄悬到进程退出；而 ResetLoadState 放行的重试还会再加载第二份。
+                        try { System.Runtime.InteropServices.NativeLibrary.Free(module); } catch { }
+                        module = System.IntPtr.Zero;
                         return false;
                     }
                 }
@@ -155,6 +160,11 @@ internal static class EverythingInterop
             }
             catch (Exception ex)
             {
+                // 与上面同一条收尾：TryLoad 成功之后任何一步抛出，句柄同样两头够不着。
+                if (module != System.IntPtr.Zero)
+                {
+                    try { System.Runtime.InteropServices.NativeLibrary.Free(module); } catch { }
+                }
                 _sdkLoadError = ex;
                 StarLog.Error("加载 Everything SDK 失败", ex);
                 return false;
