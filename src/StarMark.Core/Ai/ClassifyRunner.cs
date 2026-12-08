@@ -110,9 +110,14 @@ public static class ClassifyRunner
 
     /// <summary>单批输出帽（<c>max_tokens</c>／<c>num_predict</c>）的地板。400 → 2400（P-298 甲）：
     /// Bailu 的 bailu-2.7-free 这类<b>隐藏思考模型</b>把输出帽几乎全花在推理上——梯子探针实测
-    /// （bin/WI37C/probe_bailu_floor.py，2026-11-25）10 条批的帽 800–2000 全档被切断且正文零字，
+    /// （旧链 bigmodel・bailu-2.7-free，2026-11-25）10 条批的帽 800–2000 全档被切断且正文零字，
     /// 2400 才第一次见到答完；GLM 的 24 条@672 死判例是同一张脸。地板对非思考模型零影响：
-    /// <b>帽是天花板不是成本</b>——答完即 stop，一个 token 都不会多花。</summary>
+    /// <b>帽是天花板不是成本</b>——答完即 stop，一个 token 都不会多花。
+    /// 2026-12-08 复测注记（bin/WI37C/probe_bailu_floor.ps1 六轮探针套件・readings_*_422_*.txt 留档）：
+    /// 现役链 bailucode.com・bailu-2.8 对 CJK 打标负载三重病变——含「WAL」的 CJK 请求确定性
+    /// 503 gateway_unavailable（app 真实形状 17/17；bailu-2.7／bailu-auto 同病，换模不是出路）、
+    /// CJK 单条即指令崩塌成千字长文（108 秒）、帽语义失效（completion=帽却报 stop）——
+    /// 地板在该链<b>不可复测</b>，上述 2400 仍为唯一有效校准；链路修复后重跑同套探针再校。</summary>
     public const int MinBatchMaxTokens = 2400;
 
     /// <summary>单批输出帽的天花板。一批最多 80 条 × 每条 28 ≈ 2240 &lt; 地板 2400 ⇒
@@ -253,8 +258,10 @@ public static class ClassifyRunner
             else if (report.Failure == AiFailureKind.Truncated && cap < MaxBatchMaxTokens)
             {
                 // 升帽不退避：这不是"来得太快"，是"帽子太小"，隔几秒再发帽子不会自己变高。
-                // 梯子读数（probe_bailu_retry.py，2026-11-26）：同一 10 条批 2400 地板撞墙零正文（推理烧穿），
+                // 梯子读数（旧链 bigmodel，2026-11-26）：同一 10 条批 2400 地板撞墙零正文（推理烧穿），
                 // 4000 天花板 3/3 过线（烧 1908/2535/3590）——升帽是把墙换矮，不是把头再撞一遍。
+                // 2026-12-08 复测未能覆盖此梯：现役链 bailucode 对 CJK 批三重病变（见 MinBatchMaxTokens
+                // 复测注记），本梯旧读数仍为唯一校准；链路修复后用 bin/WI37C 探针套件重跑再校。
                 StarLog.Info($"[AI] 第 {index + 1} 批被 {cap} 输出帽切断零正文，升帽到 {MaxBatchMaxTokens} 重发");
                 cap = MaxBatchMaxTokens;
             }

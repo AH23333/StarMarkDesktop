@@ -2447,6 +2447,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 补跑兑现（同日来电・push 同批）：docgates 六类宽口径 34/34 绿（trx docgates-421.trx・一次覆盖 414~421 补账）；垃圾清理 837.8 MB（bin/WI37C tmp＋.vrp＋shot_*/uia_407/vrp-*/commitmsg 中间产物＋__pycache__＋空 demo_env；器械 .ps1／读数留档／hotfix_backup 全保）；D:\cbm-cache＝跨项目活跃共享缓存（几十个库・持续写入）⛔ 误删。
 - 自查续（12-08 用户令「继续自查」）：①docgates-421 首跑踩陈旧 DLL 陷阱（-p:Platform=x64 解析到 bin\x64\Debug 00:43 片413 时代构建——--no-build 静默用旧二进制＝漏片419 新 census 检查的假阴性；新鲜 bin\Debug〔19:41・含 39/66 全检查〕复跑 34/34 绿・trx 同名覆盖＝账内引用不变；坑 #1208）；②bin/WI 引用普查（src+tests 全扫）：78 条唯一引用 73 条遗失＝历次 bin 清理的系统性损伤面（WI99 非孤例・叙事级可留）；其中活约束级 1 颗待裁决：ClassifyRunner.cs:113 MaxBatchMaxTokens 地板 2400 引 bin/WI37C/probe_bailu_floor.py 已失（片421 类 offender・无门罩——补测/注记/立门三选待用户）；③三颗旧 dump（CrashDumps 15MB×3）已不在盘（该目录现仅 QQ/SearchHost 两颗非本仓 dump・⛔ 碰）——三崩根因读数已全录账本不受影响；④bench 垃圾再清 810.7 MB（陈旧 bench 目录 9 颗＋陈旧 bin\x64〔陷阱源头〕＋陈旧 Release；tests bin 只留新鲜 Debug）。
 
+## 三百零四、片422：补测地板复测现役链路三重病变（用户裁决「补测」→「按原计划落账」）——重建 bin/WI37C 探针套件（9 件 .ps1＋3 份数据档・读 settings.json 解密 dpapi1 key・复刻 ClassifyPrompt 形状・key 只进内存与请求头）六轮 ~40 发真打 bailucode.com・bailu-2.8：触发词「WAL」钉死（K2 503 vs K3 200 vs K1 200＝限 CJK 语境・ASCII 免疫・bailu-2.7/bailu-auto 同病〔I2/I3/H5〕・app 真实形状 503 17/17・毒词首打 92s 慢败重复 0.75s 快拒＝疑似负缓存）＋CJK 指令崩塌（单条 CJK 写 6900 字长文 108s）＋帽语义失效（completion=帽报 stop／cap=16 回 200 token）＝地板 2400 现链不可复测→ClassifyRunner.cs 两处 doc 引用换 2026-12-08 复测注记（历史读数保留为旧链叙事・断言值零改动）→build 0/0＋AI 定向 1278/1278＋docgates 34/34——本地 commit 待授权 push（积压 192764a＋本片）
+- 读数档（10 份留档 bin\WI37C）：readings_floor_422_{134417,134818}（梯子 5×503＋10×503）＋readings_health_422_134545＋readings_matrix_422_135307＋readings_isolate_422_135741＋readings_bisect_422_140132＋readings_threshold_422_140513（含 20 模型清单）＋readings_final_422_140837＋readings_confound_422_141256＋readings_word_422_141540；探针 9 件（probe_bailu_floor/health/matrix/isolate/bisect/threshold/final/confound/word_422.ps1）＋数据档 3 件（probe_items/benign/words_422.txt）——链路修复后 probe_bailu_floor.ps1 可原样重跑再校地板。
+- 链路处置待用户裁决：举报 bailucode／切端点（旧链 bigmodel bailu-2.7-free 的 key 是否仍在未知）／等修复；2400 仍为唯一有效校准（旧链 2026-11-25/26）；装机版现状不变（1.0.9+7ae8b6c＋WinAppSDK 2.7.0 全套・再崩＝WER Full dump 落 %LOCALAPPDATA%\StarMark\dumps→symres.ps1→等 #12919）。
+- 坑：#1209（PS 5.1 类型名缩写断裂＋GBK 铁律再踩）＋#1210（bailucode 内容级 503・负缓存计时・阈值二分内容混淆）。
+- ⛔ push（一事一授权・积压 192764a＋本片）。
+
 
 
 
