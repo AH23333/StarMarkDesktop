@@ -38,6 +38,13 @@ public sealed partial class MainWindow
         Success,
     }
 
+    /// <summary>
+    /// 共享提示卡的<b>世代号</b>（片425）：每次贴卡换代，旧卡留下的自动关闭计时器只许关自己那一代。
+    /// 没有它，8 秒的旧计时器会把后贴的 15 秒新卡提前关掉——多张卡共用同一颗 <see cref="SyncInfoBar"/>，
+    /// 关闭权就必须跟着「现在屏幕上是哪一张」走，而不是跟着「谁先排上了关闭」走。
+    /// </summary>
+    private long _infoBarGeneration;
+
     /// <summary>状态点按窗口实际主题解析画笔（§3.1 主题感知），切换主题时经 RefreshAppearance 重放。</summary>
     private void SetStatusDot(StatusKind kind)
     {
@@ -254,9 +261,16 @@ public sealed partial class MainWindow
         // （WinUI 的 InfoBar 没有 ActionContent 那一格，能挂东西的位置就是 Content——按钮放进去即可。）
         SyncInfoBar.Content = action;
         SyncInfoBar.IsOpen = true;
+        // 换代放在每个出口上（含不自动关的那支）：新卡一贴，旧卡排的关闭就地作废——
+        // "永远开着"的新卡同样不该被上一张 8 秒卡的尾巴关掉（片425 世代号的本体）。
+        var generation = Interlocked.Increment(ref _infoBarGeneration);
         if (autoCloseMs > 0)
             _ = Task.Delay(autoCloseMs).ContinueWith(_ =>
-                DispatcherQueue.TryEnqueue(() => SyncInfoBar.IsOpen = false));
+                DispatcherQueue.TryEnqueue(() =>
+                {
+                    if (Volatile.Read(ref _infoBarGeneration) == generation)
+                        SyncInfoBar.IsOpen = false;
+                }));
     }
 
     private void InfoBar_Close(InfoBar sender, object args) => sender.IsOpen = false;

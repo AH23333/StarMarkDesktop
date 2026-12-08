@@ -322,15 +322,29 @@ public sealed class AiClassifyService
     /// ＋默认 <see cref="DefaultCandidates"/> 条（后台腿不与手动整理抢大批量）。回调全静默——
     /// 后台腿没有状态行可写，结果只有日志；手动整理正在跑时这一发撞上 <see cref="OrganiseAsync"/>
     /// 的重入闸，回「还没结束」，下一轮同步再收。</para>
+    /// <para>片425：整腿收编一切异常只记日志——挂线的两臂分别是 async void 事件订阅（同步完成那一拍，
+    /// 任何一穿出去就是崩）与无观察的 Task.Run（启动延迟那一拍，穿了就是整腿静默死）。
+    /// 预算读（<see cref="BudgetVerdictAsync"/>）／候选装载／参考标签任何一路抛（库被占、账本坏）
+    /// 都不许越过本方法：回空方案＋原因，等下一轮同步再收。手动入口（<see cref="OrganiseAsync"/>
+    /// 直调）不受影响——设置页要的就是异常上抛给它的 catch 去说话。</para>
     /// </summary>
     public async Task<OrganiseOutcome> AutoClassifyStarsAsync(CancellationToken ct)
     {
-        var outcome = await OrganiseAsync(DefaultCandidates, _ => { }, (_, _) => { }, ct,
-            StarsOnly, skipItemsWithPendingProposals: true);
-        StarLog.Info(outcome.Plan.IsEmpty
-            ? $"[Star AI 分类腿] 这轮没有新建议进预览（{outcome.FirstError?.Render() ?? "没有零标签 star 或候选都已有方案"}）"
-            : $"[Star AI 分类腿] {outcome.Plan.ItemCount} 条 star 的分类建议已进待应用预览");
-        return outcome;
+        try
+        {
+            var outcome = await OrganiseAsync(DefaultCandidates, _ => { }, (_, _) => { }, ct,
+                StarsOnly, skipItemsWithPendingProposals: true);
+            StarLog.Info(outcome.Plan.IsEmpty
+                ? $"[Star AI 分类腿] 这轮没有新建议进预览（{outcome.FirstError?.Render() ?? "没有零标签 star 或候选都已有方案"}）"
+                : $"[Star AI 分类腿] {outcome.Plan.ItemCount} 条 star 的分类建议已进待应用预览");
+            return outcome;
+        }
+        catch (Exception ex)
+        {
+            StarLog.Error("[Star AI 分类腿] 后台腿没跑完（等下一轮同步再收）", ex);
+            return new OrganiseOutcome(ClassifyPlan.Empty, 0, 0, 0, 0, 0, 0, 0, 0,
+                LocMessage.Of("common.rawValue", ex.Message));
+        }
     }
 
     /// <summary>把一批的结果并进"目前为止"。<b>同一条目再出现时以新的那份为准而不是合并标签</b>：

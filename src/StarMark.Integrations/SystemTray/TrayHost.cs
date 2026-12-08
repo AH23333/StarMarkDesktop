@@ -117,6 +117,13 @@ public sealed class TrayHost : IDisposable
             if (!_added)
             {
                 StarLog.Error("[TrayHost] Shell_NotifyIcon NIM_ADD 失败");
+                // 半成品收尸（片425）：走到这里时窗口/图标/静态派发目标都已建好，而挂线方
+                // （MainWindow.CreateTray）只看得到返回值——不自清就是「托盘没挂上但隐窗+图标
+                // 留到进程退出」，静态目标还指着这具半成品。三段清理与 Dispose 同款（那边再走一遍
+                // 也安全：全部有 IntPtr.Zero/位标记守卫）。
+                if (_hIcon != IntPtr.Zero) { DestroyIcon(_hIcon); _hIcon = IntPtr.Zero; }
+                if (_hwnd != IntPtr.Zero) { DestroyWindow(_hwnd); _hwnd = IntPtr.Zero; }
+                if (ReferenceEquals(_current, this)) _current = null;
                 return false;
             }
             data.uVersion = NOTIFYICON_VERSION_4;
@@ -237,42 +244,51 @@ public sealed class TrayHost : IDisposable
     private void ShowContextMenu()
     {
         var menu = CreatePopupMenu();
-
-        AppendMenuW(menu, MF_STRING, (IntPtr)IDM_SHOW, Locale.T("tray.show"));
-        AppendMenuW(menu, MF_SEPARATOR, IntPtr.Zero, null!);
-        AppendMenuW(menu, MF_STRING, (IntPtr)IDM_WIDGETS, Locale.T("widget.menuToggleAll"));
-
-        // 桌面组件子菜单：逐项勾选 + 全部显示/隐藏。行由宿主注入（注册表为唯一事实来源）。
-        var items = WidgetMenuItems;
-        var sub = CreatePopupMenu();
-        for (var i = 0; i < items.Count; i++)
+        int cmd;
+        try
         {
-            var enabled = IsWidgetEnabled?.Invoke(items[i].Kind) ?? false;
-            var flags = MF_STRING | (enabled ? MF_CHECKED : 0);
-            AppendMenuW(sub, (uint)flags, (IntPtr)(TrayWidgetMenu.Base + i), Locale.T(items[i].TitleKey));
+            AppendMenuW(menu, MF_STRING, (IntPtr)IDM_SHOW, Locale.T("tray.show"));
+            AppendMenuW(menu, MF_SEPARATOR, IntPtr.Zero, null!);
+            AppendMenuW(menu, MF_STRING, (IntPtr)IDM_WIDGETS, Locale.T("widget.menuToggleAll"));
+
+            // 桌面组件子菜单：逐项勾选 + 全部显示/隐藏。行由宿主注入（注册表为唯一事实来源）。
+            var items = WidgetMenuItems;
+            var sub = CreatePopupMenu();
+            for (var i = 0; i < items.Count; i++)
+            {
+                var enabled = IsWidgetEnabled?.Invoke(items[i].Kind) ?? false;
+                var flags = MF_STRING | (enabled ? MF_CHECKED : 0);
+                AppendMenuW(sub, (uint)flags, (IntPtr)(TrayWidgetMenu.Base + i), Locale.T(items[i].TitleKey));
+            }
+            AppendMenuW(sub, MF_SEPARATOR, IntPtr.Zero, null!);
+            AppendMenuW(sub, MF_STRING, (IntPtr)TrayWidgetMenu.ShowAll, Locale.T("widget.menuShowAll"));
+            AppendMenuW(sub, MF_STRING, (IntPtr)TrayWidgetMenu.HideAll, Locale.T("widget.menuHideAll"));
+            AppendMenuW(menu, MF_POPUP, sub, Locale.T("tray.widgetsMenu"));
+
+            // 宿主附加命令：按渲染顺序发号（HostCommandBase + 行号），点击后回传该行的 Tag。
+            _hostCommands.Clear();
+            if (CommandProvider?.Invoke() is { Count: > 0 } provided) AppendCommands(menu, provided);
+
+            AppendMenuW(menu, MF_SEPARATOR, IntPtr.Zero, null!);
+            AppendMenuW(menu, MF_STRING, (IntPtr)IDM_SETTINGS, Locale.T("tray.settings"));
+            AppendMenuW(menu, MF_STRING, (IntPtr)IDM_EXIT, Locale.T("tray.exit"));
+
+            GetCursorPos(out var pt);
+
+            // 必须前台窗口一次，否则部分系统上菜单点击后不消失
+            SetForegroundWindow(_hwnd);
+            cmd = TrackPopupMenuEx(
+                menu,
+                TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_RETURNCMD,
+                pt.X, pt.Y, _hwnd, IntPtr.Zero);
         }
-        AppendMenuW(sub, MF_SEPARATOR, IntPtr.Zero, null!);
-        AppendMenuW(sub, MF_STRING, (IntPtr)TrayWidgetMenu.ShowAll, Locale.T("widget.menuShowAll"));
-        AppendMenuW(sub, MF_STRING, (IntPtr)TrayWidgetMenu.HideAll, Locale.T("widget.menuHideAll"));
-        AppendMenuW(menu, MF_POPUP, sub, Locale.T("tray.widgetsMenu"));
-
-        // 宿主附加命令：按渲染顺序发号（HostCommandBase + 行号），点击后回传该行的 Tag。
-        _hostCommands.Clear();
-        if (CommandProvider?.Invoke() is { Count: > 0 } provided) AppendCommands(menu, provided);
-
-        AppendMenuW(menu, MF_SEPARATOR, IntPtr.Zero, null!);
-        AppendMenuW(menu, MF_STRING, (IntPtr)IDM_SETTINGS, Locale.T("tray.settings"));
-        AppendMenuW(menu, MF_STRING, (IntPtr)IDM_EXIT, Locale.T("tray.exit"));
-
-        GetCursorPos(out var pt);
-
-        // 必须前台窗口一次，否则部分系统上菜单点击后不消失
-        SetForegroundWindow(_hwnd);
-        var cmd = TrackPopupMenuEx(
-            menu,
-            TPM_LEFTALIGN | TPM_RIGHTBUTTON | TPM_RETURNCMD,
-            pt.X, pt.Y, _hwnd, IntPtr.Zero);
-        DestroyMenu(menu);
+        finally
+        {
+            // 菜单句柄只有这一处出口（片425）：宿主命令回调（CommandProvider）是托管代码、会抛，
+            // 抛点落在 Create 与 Destroy 之间就是一次 HMENU 泄漏——finally 覆盖全部出路。
+            // 子菜单挂在父菜单下，DestroyMenu(父) 一并回收（AppendCommands 注释同一口径）。
+            if (menu != IntPtr.Zero) DestroyMenu(menu);
+        }
 
         if (cmd == 0) return;
         switch (cmd)

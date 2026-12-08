@@ -686,15 +686,29 @@ public sealed class GitHubClient : IDisposable
                     .Select(f => f.Filename!)
                     .OrderBy(n => n, StringComparer.Ordinal)      // 文件名集合的确定性序（同 topic 频次表「同一份输入两次同一个序」口径）
                     .ToArray();
-            long? updatedAtUnix = null;
-            if (DateTimeOffset.TryParse(model.UpdatedAt, out var updated))
-                updatedAtUnix = updated.ToUnixTimeSeconds();
+            long? updatedAtUnix = ParseGistUpdatedAtUnix(model.UpdatedAt);
             return new GistApiResult(GistApiStatus.Ok, model.Description, model.Owner?.Login,
                 model.Public == true, fileNames, updatedAtUnix);
         }
         return resp.StatusCode == HttpStatusCode.NotFound
             ? GistApiResult.Failed(GistApiStatus.NotFound)
             : GistApiResult.Failed(GistApiStatus.Unavailable);
+    }
+
+    /// <summary>
+    /// gist <c>updated_at</c>（GitHub API 恒 ISO 8601）→ Unix 秒（片425）。机器时间戳按机器口径解析：
+    /// <see cref="System.Globalization.CultureInfo.InvariantCulture"/>＋假定 UTC——文化敏感解析在异区域机上
+    /// 可能把这颗机器串读丢（诚实 null 是合法未知，读错是数据错）。解不动＝null（诚实空，⛔ 假时刻）。
+    /// </summary>
+    internal static long? ParseGistUpdatedAtUnix(string? raw)
+    {
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        return DateTimeOffset.TryParse(raw,
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal,
+            out var updated)
+            ? updated.ToUnixTimeSeconds()
+            : null;
     }
 
     // ── 配额咽喉（片359·P-309 第六刀·预算调度）──────────────────────────────

@@ -455,9 +455,19 @@ internal static class EverythingInterop
         }
         if (flags.HasFlag(RequestFlags.DateModified) && fields.Count > 3)
         {
-            if (DateTime.TryParse(fields[3], out var d))
+            // Everything CLI 的日期列跟着它自己的显示格式走（默认＝本机区域，date_format 可配成 ISO）：
+            // 先按本机文化解（默认形状），解不动再按 InvariantCulture 解（自定义 ISO 形状）。
+            if (DateTime.TryParse(fields[3], out var d)
+                || DateTime.TryParse(fields[3], System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.None, out d))
             {
                 dateModified = new DateTimeOffset(d.ToUniversalTime()).ToUnixTimeSeconds();
+            }
+            else
+            {
+                // 两把尺都解不动：按导入时刻落 CreatedAt/UpdatedAt（下方 ?? 兜底）——但⛔ 无痕，
+                // 落一行 Warn：「日期错」与「没日期」混进同一列时，这行日志是唯一能分清它们的地方（P-54 数据版）。
+                StarLog.Warn($"Everything CSV 日期列解析失败（按导入时刻落账）：「{fields[3]}」");
             }
         }
 

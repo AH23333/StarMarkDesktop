@@ -2469,6 +2469,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：#1212（GDI「选入 DC 的对象拒删」一族：DeleteObject 返回 0 无人看＝静默泄漏标准形态；先拆 DC/先反选再删才是真删）。
 - ⛔ push（一事一授权・本片）。
 
+## 三百零七、片425：C 路清单按严重度全收（用户令「不 push，继续优化/修复」）——片424 登记未修九修（8 文件＋App 注记）：①EverythingInterop.ParseCsvLine 日期双文化（本机→InvariantCulture〔ISO 形状〕）＋两把尺都失败 StarLog.Warn 出声（原静默回落「现在」・ParseCsvLine src 零调用＝死代码潜伏雷・产品活路径 Query() 走 FILETIME 直读无文化问题）②AiClassifyService.AutoClassifyStarsAsync 整腿 try/catch 收编（挂线两臂：async void 事件订阅＝崩・Task.Run 无观察＝静默死・回空方案＋FirstError=common.rawValue〔异常正文〕・手动入口 OrganiseAsync 直调不受影响）③App.xaml.cs 3.2e 注记改口（AI 腿收编在服务方法自身）④ClockWidget.PersistIfNotifiedAsync try/catch（tick 与启动校准两臂・收编放方法内保 AlarmWiringGateTests:206/211 锚・菜单路 Apply 各管各）⑤QuickNoteWidget Save 双出口收编（SaveAsync 抛＝失败文本留框一个字不丢）＋DeleteNote_Click 改走 DeleteGuardedAsync（原 _ = ViewModel.DeleteAsync 无人看）⑥MainWindow.Status ShowInfoBar 世代号（_infoBarGeneration・每出口 Interlocked.Increment〔含不自动关支〕・ContinueWith 内 Volatile.Read==generation 才关・治 8s 旧计时器提前关 15s 新卡）⑦TrendingPageViewModel.LoadAsync finally 补 cts.Dispose（对齐 SearchWidgetViewModel）⑧GitHubClient 抽 internal ParseGistUpdatedAtUnix（InvariantCulture＋AssumeUniversal|AdjustToUniversal・解不动=诚实 null）⑨TrayHost ShowContextMenu 换 try/finally（DestroyMenu 进 finally・CommandProvider 托管回调会抛＝HMENU 泄漏面）＋Initialize NIM_ADD 失败三段收尸（DestroyIcon/DestroyWindow/清 _current・与 Dispose 同款）→build 0/0（首轮 2 错：cmd 拆显式声明误写 IntPtr・TrackPopupMenuEx P/Invoke 返回 int〔CS1503〕即改）＋定向 233＋全量 8324/8324（首轮 2 红＝两门计数跟正件）＋docgates 34/34（trx docgates-425.trx）——本地 commit 待授权 push
+- 测试三路：EverythingCsvParseTests +2（垃圾日期→按导入时刻落账下限断言・ISO 2024-05-01T12:00:00Z→1714564800）＋GitHubClientTests +3（GetGistAsync 走 ScriptedHandler 全链：200 解 updated_at→1296068472〔2011-01-26T19:01:12Z〕・垃圾串→诚实 null Ok・缺字段→null）＋NEW AsyncEscapeGateTests 7 门（九修形状钉・tests 不引用 UI 层＝行为面测不到按接线守门族口径）：Persist 收编与 Apply 各自 catch/QuickNote 旧形状 _ = ViewModel.DeleteAsync 抹注释后全档禁回（注释里引用旧句要用 Code() 否则假红）/AutoClassifyStarsAsync 管线三锚在 try 内＋收编＋空方案回口/InfoBar 世代号三件＋无守卫旧形状 Squash 后禁回/Trending cts.Dispose 在 finally/Tray DestroyMenu 恰一次在 finally＋TrackPopupMenuEx 在 try＋NIM_ADD 三段收尸/Everything 两把尺＋Warn。
+- 门跟正件（全量首轮 2 红・非判据有洞）：TrayHostLifecycleGateTests ReferenceEquals(_current,this) 2→3（NIM_ADD 收尸第三支）・AiWordGateTests rawValue 门 9→10（AutoClassifyStarsAsync 回口异常正文走同一道门＝机器事实・门仍只此一道）。
+- 登记未修剩项（低危・后续片候选）：DataChangeReloader _ = _reload() 结构性・启动迁移 UI 阻塞（App.xaml.cs:369 Task.Run 包装）・SettingsStore 锁内 IO（设计取舍）・App 五匿名 SyncCompleted lambda 无退订（App 寿命安全）・WidgetManager 遮蔽计时器 2s（单例宿主）。
+- 坑：本批无新条（cmd 类型错编译器当场抓・两门计数红是「正件有意改动→门跟正件」常规操作）。
+- ⛔ push（一事一授权・本片）。
+
 
 
 

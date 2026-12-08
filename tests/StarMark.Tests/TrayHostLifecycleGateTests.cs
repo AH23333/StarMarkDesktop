@@ -39,7 +39,9 @@ public sealed class TrayHostLifecycleGateTests
         // ⛔ 把它们并成一颗：那颗数就是这一族的形状，将来谁挪走其中一道，这一格先红。
         Assert.Equal(2, Count(src, "if (_classAtom != 0) return;"));
         Assert.Contains("_current is { } host ? host.WndProc(", src, StringComparison.Ordinal);
-        Assert.Equal(2, Count(src, "ReferenceEquals(_current, this)"));                // WM_DESTROY 与 Dispose 两支都摘
+        // WM_DESTROY、Dispose 与 NIM_ADD 失败收尸（片425）三支都摘——失败臂不自清就是
+        // 静态派发目标指着半成品、隐窗+图标留到进程退出，挂线方还什么都看不见。
+        Assert.Equal(3, Count(src, "ReferenceEquals(_current, this)"));
         Assert.Contains("ERROR_CLASS_ALREADY_EXISTS", src, StringComparison.Ordinal);
         Assert.Contains("Marshal.GetLastWin32Error()", src, StringComparison.Ordinal);  // 返回值有人读＝1410 之外绝不静默
 

@@ -531,4 +531,50 @@ public sealed class GitHubClientTests
         await Assert.ThrowsAsync<HttpRequestException>(
             () => client.ProbeRepoAsync(123, CancellationToken.None));
     }
+
+    // ============================================================
+    // 片425：gist updated_at 的机器口径解析（InvariantCulture＋假定 UTC）——
+    // 文化敏感解析在异区域机上会把这颗机器串读丢；解不动＝诚实 null（⛔ 假时刻）。
+    // ============================================================
+
+    private static string GistJson(string? updatedAt)
+        => "{\"id\":\"aa11bb22ccdd3344\",\"description\":\"demo\",\"public\":true,"
+           + "\"owner\":{\"login\":\"someone\"},\"files\":{}"
+           + (updatedAt is null ? string.Empty : $",\"updated_at\":\"{updatedAt}\"") + "}";
+
+    [Fact]
+    public async Task GetGistAsync_200_ParsesUpdatedAt_ToUtcUnixSeconds()
+    {
+        var handler = new ScriptedHandler(_ => OkJson(GistJson("2011-01-26T19:01:12Z")));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetGistAsync(new GistRef("aa11bb22ccdd3344"), CancellationToken.None);
+
+        Assert.Equal(GistApiStatus.Ok, result.Status);
+        Assert.Equal(1296068472L, result.UpdatedAtUnix);   // 2011-01-26T19:01:12Z（GitHub 文档样例时刻）的 Unix 秒
+    }
+
+    [Fact]
+    public async Task GetGistAsync_GarbageUpdatedAt_IsHonestNullNotFakeMoment()
+    {
+        var handler = new ScriptedHandler(_ => OkJson(GistJson("whenever-I-feel-like-it")));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetGistAsync(new GistRef("aa11bb22ccdd3344"), CancellationToken.None);
+
+        Assert.Equal(GistApiStatus.Ok, result.Status);
+        Assert.Null(result.UpdatedAtUnix);   // 解不动＝诚实空：收藏日期留白好过错填一个假时刻
+    }
+
+    [Fact]
+    public async Task GetGistAsync_MissingUpdatedAt_IsHonestNull()
+    {
+        var handler = new ScriptedHandler(_ => OkJson(GistJson(null)));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetGistAsync(new GistRef("aa11bb22ccdd3344"), CancellationToken.None);
+
+        Assert.Equal(GistApiStatus.Ok, result.Status);
+        Assert.Null(result.UpdatedAtUnix);
+    }
 }

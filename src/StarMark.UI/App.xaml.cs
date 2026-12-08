@@ -502,8 +502,10 @@ public partial class App : Application
             // 条目（GetUntaggedAsync 的 SQL 下推），打过的/用户整理过的永远不碰；墓碑
             // （auto_tag_tombstones，v9）拦「删过自动标又被清空」的打回；内部重入＝跳过闸，
             // 幂等可重放。两颗开关（SettingsStore）都在挂线这一拍读——引擎自身不掺设置，
-            // 关掉就是两处触发都不发。async void 形订阅同上：RunAsync 除入口取消外不抛
-            // （内部收编一切）。
+            // 关掉就是两处触发都不发。async void 形订阅同上：本地腿 RunAsync 除入口取消外
+            // 不抛（内部收编一切）；AI 腿的收编在 AutoClassifyStarsAsync 自己身上（片425）——
+            // 预算/候选/参考标签任何一路抛都回空方案只记日志，两条臂（async void 订阅＋
+            // 无观察 Task.Run）各自都兜得住。
             // 片356·AI 腿：本地腿跑完后<b>还零标签</b>的 star 交给 AiClassifyService 分类兜底——
             // 顺序刻意「先本地后 AI」（本地零成本能判的先判完，AI 只收剩下的＝省 token）；
             // 建议进待应用预览等用户点头，不写库；开关默认关（AI 花钱），与本地腿（缺省开）分颗。

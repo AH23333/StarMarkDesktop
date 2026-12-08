@@ -132,10 +132,20 @@ public sealed partial class ClockWidget : UserControl, IWidgetTicker, IAlarmEdit
     /// 弹掉任何一发都要落盘：<b>否则重启后同一轮会再弹一次</b>（到点标记存在条目里，只在存档里才作数）。
     /// 没弹东西时一次磁盘都不碰——这一句每秒都跑。<see cref="ClockWidgetViewModel.Update"/> 里要写界面属性，
     /// 所以它<b>必须留在 UI 线程</b>（不能丢进后台线程"图快"）。
+    /// <para>片425：本方法的两条调用臂（tick 与启动校准）都是 async void——<see cref="PersistAsync"/>
+    /// 抛（widgets.json 被杀软/OneDrive 摁住）那一穿就直接交给分发器＝崩。收编在这里做：
+    /// 菜单那一路（<see cref="Apply"/>）自己的 catch 各管各的入口，两道互不代劳。</para>
     /// </summary>
     private async System.Threading.Tasks.Task PersistIfNotifiedAsync()
     {
-        if (ViewModel.Update() > 0) await PersistAsync();
+        try
+        {
+            if (ViewModel.Update() > 0) await PersistAsync();
+        }
+        catch (Exception ex)
+        {
+            StarLog.Error("闹钟弹掉没能落盘（重启后同一轮会再弹一次）", ex);
+        }
     }
 
     private System.Threading.Tasks.Task PersistAsync() => _manager.SaveAlarmsAsync(_instanceId, ViewModel.ToPersisted());

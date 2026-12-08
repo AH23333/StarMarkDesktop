@@ -159,6 +159,9 @@ public partial class TrendingPageViewModel : ObservableObject
         {
             IsLoading = false;
             if (ReferenceEquals(_cts, cts)) _cts = null;
+            // 自己这发 CTS 自己收（对照 SearchWidgetViewModel 的 finally 同款）：Cancel 只掐在途请求，
+            // 句柄还要还——每进一次页面攒一颗，攒的是无定时器的纯泄漏但也是泄漏（片425）。
+            cts.Dispose();
         }
     }
 

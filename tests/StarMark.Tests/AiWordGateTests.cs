@@ -338,7 +338,9 @@ public sealed class AiWordGateTests : IDisposable
         // 留在门里的只剩异常正文、服务响应体、URL 这类<b>机器事实</b>——那才是这道门本来的用途。
         // 片240（P-90 整批撤销）：仍是 9——撤销的 catch 没有另开第二道门，「应用」与「撤销」
         // 的失败句收进同一颗 ShowWriteFailed（一颗键一个主人），过门的还是原来那一发。
-        Assert.Equal(9, Times(all, door));
+        // 片425：9 → 10——AutoClassifyStarsAsync 整腿收编后，回口第一失败腿带的异常正文
+        // 也走这道门（机器事实，正是它本来的用途），门仍只此一道。
+        Assert.Equal(10, Times(all, door));
         // 每一处都必须在实参位上（⛔ 把成品字当整句贴：那正是 P-188 的确证形状）。
         Assert.Contains("LocText.SetMessage(AiStatusText, probe.Report)", CodeOf(Ai));
         // ⛔ 退回成品字：那三句再套一道数据门＝语言又被冻回产地（＝本条那一族的失效方向）⇒ 逐股钉住它们走的是键
