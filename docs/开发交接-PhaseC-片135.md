@@ -2445,6 +2445,7 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 装机版现状不变（片420）：1.0.9+7ae8b6c＋WinAppSDK 2.7.0 全套；装机再崩＝WER Full dump 落 %LOCALAPPDATA%\StarMark\dumps（配置已就位待实测）→bin/WI37C/symres.ps1 符号化→等 microsoft-ui-xaml #12919 出货再升；三份旧 dump 勿删。
 - ⛔ push（一事一授权・积压 298c7e6＋d9c2c25＋91c2932＋2eeb82b＋a70186b＋e23c91d＋f3842e2＋7ae8b6c＋2729c57＋本片）。⛔ docgates（省电指示延续・来电补 414/415/416/417/418/419/420/421）。
 - 补跑兑现（同日来电・push 同批）：docgates 六类宽口径 34/34 绿（trx docgates-421.trx・一次覆盖 414~421 补账）；垃圾清理 837.8 MB（bin/WI37C tmp＋.vrp＋shot_*/uia_407/vrp-*/commitmsg 中间产物＋__pycache__＋空 demo_env；器械 .ps1／读数留档／hotfix_backup 全保）；D:\cbm-cache＝跨项目活跃共享缓存（几十个库・持续写入）⛔ 误删。
+- 自查续（12-08 用户令「继续自查」）：①docgates-421 首跑踩陈旧 DLL 陷阱（-p:Platform=x64 解析到 bin\x64\Debug 00:43 片413 时代构建——--no-build 静默用旧二进制＝漏片419 新 census 检查的假阴性；新鲜 bin\Debug〔19:41・含 39/66 全检查〕复跑 34/34 绿・trx 同名覆盖＝账内引用不变；坑 #1208）；②bin/WI 引用普查（src+tests 全扫）：78 条唯一引用 73 条遗失＝历次 bin 清理的系统性损伤面（WI99 非孤例・叙事级可留）；其中活约束级 1 颗待裁决：ClassifyRunner.cs:113 MaxBatchMaxTokens 地板 2400 引 bin/WI37C/probe_bailu_floor.py 已失（片421 类 offender・无门罩——补测/注记/立门三选待用户）；③三颗旧 dump（CrashDumps 15MB×3）已不在盘（该目录现仅 QQ/SearchHost 两颗非本仓 dump・⛔ 碰）——三崩根因读数已全录账本不受影响；④bench 垃圾再清 810.7 MB（陈旧 bench 目录 9 颗＋陈旧 bin\x64〔陷阱源头〕＋陈旧 Release；tests bin 只留新鲜 Debug）。
 
 
 
