@@ -117,7 +117,11 @@ public static class ClassifyRunner
     /// 现役链 bailucode.com・bailu-2.8 对 CJK 打标负载三重病变——含「WAL」的 CJK 请求确定性
     /// 503 gateway_unavailable（app 真实形状 17/17；bailu-2.7／bailu-auto 同病，换模不是出路）、
     /// CJK 单条即指令崩塌成千字长文（108 秒）、帽语义失效（completion=帽却报 stop）——
-    /// 地板在该链<b>不可复测</b>，上述 2400 仍为唯一有效校准；链路修复后重跑同套探针再校。</summary>
+    /// 地板在该链<b>不可复测</b>，上述 2400 仍为唯一有效校准；链路修复后重跑同套探针再校。
+    /// 2026-12-08 切链复测（bin/WI37C/probe_bailu_floor.ps1・readings_floor_422_20261208_151831.txt）：
+    /// 链切 dashscope compatible-mode・qwen-flash-2025-07-28（2026-12-08 五轮候选评测三强稳定性复读完胜出）
+    /// 后同梯重跑——800–2400 五档全档 stop 答完（每档 ~0.8–1.1 秒・405/60 token・含 WAL 毒标题全过），
+    /// 整梯平坦＝800 档即够答完、2400 为充裕余量；地板在新链成立，答完即 stop 零额外成本不变。</summary>
     public const int MinBatchMaxTokens = 2400;
 
     /// <summary>单批输出帽的天花板。一批最多 80 条 × 每条 28 ≈ 2240 &lt; 地板 2400 ⇒

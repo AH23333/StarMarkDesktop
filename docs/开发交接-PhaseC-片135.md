@@ -2453,6 +2453,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：#1209（PS 5.1 类型名缩写断裂＋GBK 铁律再踩）＋#1210（bailucode 内容级 503・负缓存计时・阈值二分内容混淆）。
 - ⛔ push（一事一授权・积压 192764a＋本片）。
 
+## 三百零五、片423：切链（用户裁决「试试免费api.txt 的」→dashscope/qwen-flash-2025-07-28）——免费候选三轮评测（桌面档五平台候选 ~30 发・读数三份留 bin\WI37C）＋切链三字段（switch_chain_423.ps1・备份 68795B 留 bin\WI37C\settings_backup_before_423.json・dpapi1 加密 blob 463・解密回环验证）＋新链健康复验（models 200 209ms・微型 chat 200 240ms）＋地板梯子五档复测（800-2400 全 200・stop・~1s・405/60 token・10/10 taglines・WAL 毒标题全过＝floor_2400_stop 新链 YES・整梯平坦＝800 即够答完）＋ClassifyRunner.cs 地板 doc 块切链复测注记（断言值零改动）＋桌面档 qianwen 节补 /models 全量 195 款（AutoGLM 无余额回退转储）→build 0/0＋AI 定向 1278/1278＋docgates 34/34——本地 commit 待授权 push
+- 评测读数：readings_free_422_20261208_145613.txt（round1：sdu xplt 两款帽烧空/慢烧・bigmodel GLM-4.7 429〔code 1305〕＋GLM-4-Flash-250414 PASS 21.8s・dashscope qwen3-coder-flash PASS 777ms・ark base 被注释链接劫持误判 DEAD）＋readings_free2_422_20261208_150515.txt（round2 官方 base 硬编码：qwen-flash-2025-07-28 PASS 739ms・ark deepseek 单发 PASS 14.3s）＋readings_free3_422_20261208_150943.txt（round3 稳定性：qwen-flash 3/3 ~600-770ms・GLM-4-Flash 2/2 14-25s・ark deepseek 0/2 帽烧空淘汰）。
+- 切链读数：settings_backup_before_423.json（68795B）→三字段替换（AiBaseUrl=https://dashscope.aliyuncs.com/compatible-mode/v1・AiModel=qwen-flash-2025-07-28・AiApiKey=dpapi1:〔117 字符 sk-ws- 临时令牌〕）→settings.json 68913B・解密回环 ok；健康复验 readings_health_422_20261208_151816.txt；地板梯子 readings_floor_422_20261208_151831.txt（probe_bailu_floor.ps1 原样重跑・旧链三重病变零复现）。
+- ClassifyRunner.cs：MinBatchMaxTokens=2400 地板 doc 块加 2026-12-08 切链复测注记（引 readings_floor_422_20261208_151831.txt・断言值零改动）；片422 三重病变叙事保留为旧链（bailucode）叙事。
+- 桌面档补清单（用户插单）：AutoGLM 浏览器代理爬权益页遇服务无余额（"No credits left. Please recharge."・零步零截图）——回退 probe_models_dump_423.ps1 全量拉 /models 195 款转储写进桌面档 qianwen 节（readings_models_423_20261208_153525.json・免费款以权益页为准）；AutoGLM 充值后可重爬补免费名单。
+- 坑：#1211（清单档 URL 启发式劫持＋单发过门≠可用＋限流/帽烧空假死形态）。
+- ⛔ push（一事一授权・本片）。下一刀候选：dashscope 临时令牌过期时间未知（过期＝整理/摘要报错须换令牌重加密・backup 可回滚）；AutoGLM 充值重爬权益页；装机版共用 settings.json 自动受益。
+
 
 
 
