@@ -2476,6 +2476,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：本批无新条（cmd 类型错编译器当场抓・两门计数红是「正件有意改动→门跟正件」常规操作）。
 - ⛔ push（一事一授权・本片）。
 
+## 三百零八、片426：登记未修清单清账（用户令「继续」）——一修四裁决：DataChangeReloader.Timer_Tick 丢 Task 旧形状收编（`_ = _reload()` 挂在 DispatcherQueueTimer.Tick＝sync void 上・重载抛＝无观察异常整腿静默死→ReloadGuardedAsync 守卫臂 try/catch＋StarLog.Error・失败只记日志「这一轮界面没刷新；下一次数据变更会再试」）＋四项裁决不修各留论证（①App.xaml.cs:369 启动迁移阻塞＝LocalItemsMigration 幂等闸后一次小 JSON 读＋早退・真修＝启动链全异步化高风险低回报・try/catch＋honest log 已在②五匿名 SyncCompleted lambda＝五引擎 RunAsync 全 try/finally 闸・RunCoreAsync 顶层各有 catch(Exception) 收编一切・OCE-only 上抛＋挂线侧 ct=None 永不真取消＝「不抛」论证闭环实证・lambda 体内其余可抛点在 SettingsStore 读路径已有坏档 .bad 隔离回默认③SettingsStore 锁内 IO＝设计取舍④WidgetManager 遮蔽计时器 2s＝单例宿主）→build 0/0＋定向 8/8（90ms）＋全量 8325/8325（5m57s・新基线＝8324＋1・trx wi37c-426.trx）＋docgates 34/34（14s・trx docgates-426.trx）——本地 commit 待授权 push
+- 测试：AsyncEscapeGateTests +1（DataChangeReload_TimerLegIsObservedNotFireAndForget・旧形状 `_ = _reload()` 经 Code() 抹注释后全档禁回・守卫臂 `await _reload();`＋catch＋StarLog.Error 三钉）。
+- 登记未修清单全清（片424 十候选＋片425 剩项全部处置完毕）——后续候选回归待决策事项/特性面。
+- 坑：本批无新条（五引擎「不抛」论证成立＝RunCoreAsync 顶层 catch-all 实证・非踩坑）。
+- ⛔ push（一事一授权・本片）。
+
 
 
 

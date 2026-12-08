@@ -23,6 +23,7 @@ public sealed class AsyncEscapeGateTests
     private const string TrendingVmCs = "src/StarMark.UI/ViewModels/TrendingPageViewModel.cs";
     private const string TrayCs = "src/StarMark.Integrations/SystemTray/TrayHost.cs";
     private const string EverythingCs = "src/StarMark.Integrations/Everything/EverythingInterop.cs";
+    private const string ReloaderCs = "src/StarMark.UI/Helpers/DataChangeReloader.cs";
 
     [Fact]
     public void ClockPersistChain_GuardsBothAsyncVoidArms()
@@ -141,5 +142,21 @@ public sealed class AsyncEscapeGateTests
         // 两把尺都解不动＝按导入时刻落账，但要出声（StarLog.Warn）：
         // 「日期错」与「没日期」混进同一列时，那行日志是唯一能分清它们的地方。
         Assert.Contains("StarLog.Warn", parse);
+    }
+
+    [Fact]
+    public void DataChangeReload_TimerLegIsObservedNotFireAndForget()
+    {
+        var code = SourceGate.ReadRepoFile(ReloaderCs);
+        var tick = SourceGate.MethodBody(code, "private void Timer_Tick(DispatcherQueueTimer sender, object args)");
+        // 去抖重载挂在 DispatcherQueueTimer.Tick（sync void）上：tick 只负责起表，
+        // 真正的重载必须交给有人观察的守卫臂——不许把 Task 拍回 tick 里一丢了之。
+        Assert.Contains("ReloadGuardedAsync", tick);
+        // 旧形状（_ = _reload()）抹掉注释后全档不许回来（注释里引用旧句是为了讲清为什么）。
+        Assert.DoesNotContain("_ = _reload()", SourceGate.Code(code));
+        var guarded = SourceGate.MethodBody(code, "private async Task ReloadGuardedAsync()");
+        Assert.Contains("await _reload();", guarded);
+        Assert.Contains("catch (Exception ex)", guarded);
+        Assert.Contains("StarLog.Error", guarded);
     }
 }

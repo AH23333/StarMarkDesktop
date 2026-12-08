@@ -76,7 +76,22 @@ public sealed class DataChangeReloader : IDisposable
         _timer.Stop();
         _pendingSince = 0;
         if (_disposed) return;
-        _ = _reload();
+        // 重载挂在这颗 sync void（DispatcherQueueTimer.Tick）上：旧形状 `_ = _reload()` 把重载
+        // Task 一丢了之——重载抛（库写锁被摁住等）就是无人观察的异常、整腿静默死。
+        // 收编成有人看着的守卫臂：失败只记日志，界面这一轮没刷上，下一次数据变更会再触发。
+        _ = ReloadGuardedAsync();
+    }
+
+    private async Task ReloadGuardedAsync()
+    {
+        try
+        {
+            await _reload();
+        }
+        catch (Exception ex)
+        {
+            StarLog.Error("数据变更后的重载没能跑完（这一轮界面没刷新；下一次数据变更会再试）", ex);
+        }
     }
 
     /// <summary>退订。组件卸载时调用（忘了也不会泄漏——弱引用会自然失效）。</summary>
