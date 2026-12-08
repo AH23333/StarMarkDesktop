@@ -3,7 +3,6 @@ using StarMark.Abstractions;
 using System.Globalization;
 using System.Net.Http;
 using System.Text.Json;
-using System.Text.Json.Serialization;
 
 namespace StarMark.Integrations.Weather;
 
@@ -233,17 +232,15 @@ public sealed class OpenMeteoClient : IDisposable
     /// </summary>
     public const int WeatherCodeUnknown = int.MinValue;
 
-    private static readonly JsonSerializerOptions JsonOpts = new()
-    {
-        PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower,
-        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
-    };
-
     private readonly HttpClient _http;
+    private readonly bool _ownsHttp;
     private bool _disposed;
 
     public OpenMeteoClient(HttpClient? http = null)
     {
+        // 注入与否决定归属（片428）：调用方递进来的 HttpClient 是他的财产，本类的 Dispose ⛔ 顺手带走；
+        // 只有「没人给、自己 new 的」那一颗才随本类释放——与 RssClient._ownsClient／TrendingFetcher._ownsHttp 同一口径。
+        _ownsHttp = http is null;
         _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(8) };
     }
 
@@ -335,8 +332,11 @@ public sealed class OpenMeteoClient : IDisposable
         {
             throw;
         }
-        catch
+        catch (Exception ex)
         {
+            // 日志留原因（P-54，与 SearchCityAsync 同口径）：界面只会显示「暂时无法获取」，
+            // 超时／断网／HTTP 非 200 到底是哪一张脸，排查时全靠这一行——过去它是裸 catch 的静默臂。
+            StarLog.Warn($"[天气] 预报没拉下来：{ex.GetType().Name} — {ex.Message}");
             return null;
         }
     }
@@ -442,8 +442,11 @@ public sealed class OpenMeteoClient : IDisposable
                 FetchedAt = DateTimeOffset.Now,
             };
         }
-        catch
+        catch (Exception ex)
         {
+            // 纯函数照旧不抛（界面拿 null 走「暂时无法获取」），但解析炸了也是一次真实失败（P-54）：
+            // 网络通了、拿到了 200，却在自己手里读不懂——这一张脸只有日志里那一行能指出来。
+            StarLog.Warn($"[天气] 预报 JSON 解析失败：{ex.GetType().Name}");
             return null;
         }
     }
@@ -516,6 +519,7 @@ public sealed class OpenMeteoClient : IDisposable
     {
         if (_disposed) return;
         _disposed = true;
-        _http.Dispose();
+        // 只有自己 new 的那颗才有权释放；注入实例是调用方的财产（见构造函数注释）。
+        if (_ownsHttp) _http.Dispose();
     }
 }

@@ -587,4 +587,51 @@ public class WeatherTests
         await Assert.ThrowsAnyAsync<OperationCanceledException>(
             () => client.SearchCityAsync("北京", 8, "zh", cts.Token));
     }
+
+    // ── 预报臂（片428）：GetReportAsync 的失败面补齐 ──
+
+    [Fact]
+    public async Task GetReport_TransportFailure_ReturnsNull()
+    {
+        // GetReportAsync 过去没有一格行为测，而它的 catch 连 SearchCityAsync 那行 Warn 都没有（裸的静默臂）。
+        // 这里钉失败臂的返回形状（null，而非抛）；日志那一行由下面的形状门钉。
+        var handler = new Stub(_ => throw new HttpRequestException("模拟：连不上 open-meteo.com"));
+        using var client = new OpenMeteoClient(new HttpClient(handler));
+
+        Assert.Null(await client.GetReportAsync(London()));
+        Assert.Equal(1, handler.Requests);
+    }
+
+    [Fact]
+    public async Task Dispose_LeavesTheInjectedHttpClientUsable()
+    {
+        // 片428：包装器的 Dispose ⛔ 顺手带走注入的 HttpClient——那是调用方的财产（与 RssClient._ownsClient／
+        // TrendingFetcher._ownsHttp 同一口径），共享同一实例的下一个使用者会拿到已被关闭的连接池。
+        // 旧实现（无条件 Dispose）在第一段结束就把注入的那颗关了，第二发会当场抛——这条测就是为它写的。
+        var handler = new Stub(_ => Json("""{"results":[]}"""));
+        var injected = new HttpClient(handler);
+        using (var first = new OpenMeteoClient(injected))
+        {
+            Assert.NotNull(await first.SearchCityAsync("北京"));
+        }
+        using (var second = new OpenMeteoClient(injected))
+        {
+            Assert.NotNull(await second.SearchCityAsync("北京"));
+        }
+        Assert.Equal(2, handler.Requests);
+        injected.Dispose();
+    }
+
+    [Fact]
+    public void WeatherFailures_KeepALogLine_EachInTheirOwnCatch()
+    {
+        // 片428 形状门（P-54）：SearchCityAsync 的失败臂一直有 Warn，GetReportAsync／ParseReport 的却是
+        // 静默的裸 catch——「预报没拉下来」与「拉下来但读不懂」两张脸都不许再无声无息。
+        // 断前缀不断全文，给措辞留活口。
+        var code = SourceGate.ReadRepoFile("src/StarMark.Integrations/Weather/OpenMeteoClient.cs");
+        Assert.Contains("StarLog.Warn($\"[天气] 预报没拉下来",
+            SourceGate.MethodBody(code, "public async Task<WeatherReport?> GetReportAsync("));
+        Assert.Contains("StarLog.Warn($\"[天气] 预报 JSON 解析失败",
+            SourceGate.MethodBody(code, "public static WeatherReport? ParseReport("));
+    }
 }

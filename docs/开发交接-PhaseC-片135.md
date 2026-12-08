@@ -2492,6 +2492,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百一十、片428：三族审计扫尾＋OpenMeteoClient/ClipboardWatcher 收口（用户令「继续优化」）——原生注册对称族（KeyboardHookService/HotkeyService/ClipboardNative 全干净・ClipboardWatcher 一件）/GDI 族（GdiScreenCapture/WindowInterop 干净・GdiTextDrawer 片424 已修）/HTTP 族（RssClient/TrendingFetcher/AiHttp 全干净）实读零实锤→实锤两处：OpenMeteoClient 四件（JsonOpts 死字段删〔全仓零引用〕・GetReportAsync/ParseReport 双静默裸 catch 补 Warn〔P-54・与姊妹 SearchCityAsync 对齐〕・构造 `_ownsHttp` 归属旗＝注入的 HttpClient 不再被 Dispose 顺手带走〔与 RssClient._ownsClient/TrendingFetcher._ownsHttp 同口径〕）＋ClipboardWatcher.Dispose 停强释放 _writeGate（fire-and-forget ReadLoopAsync 在途轮撞 ObjectDisposedException→外层 catch 记误导性「剪贴板采集轮次失败」ERROR＝没失败却说失败・闸单消费者无争用泄漏・DI 单例随进程回收）→build 0/0＋定向 92/92（339ms）＋全量 8332/8332（7m10s・新基线＝8328＋4・trx wi37c-428.trx）＋docgates 34/34（trx docgates-428.trx）——本地 commit 待授权 push
+- 测试：WeatherTests +3（GetReport_TransportFailure_ReturnsNull＝GetReportAsync 首格行为测／Dispose_LeavesTheInjectedHttpClientUsable＝注入实例在包装器 Dispose 后照常可用〔旧实现当红〕／WeatherFailures_KeepALogLine_EachInTheirOwnCatch＝形状门断两臂 Warn 前缀）＋NEW ClipboardWatcherDisposeGateTests 1 门（Dispose 体内禁 _writeGate.Dispose() 回潮）。
+- 对账：全量首轮 1 红＝LivingSourcePointer 棘轮 19↔18——待决策事项 ✅P-39 背景 `OpenMeteoClient.cs:246` 因 ctor 区块重排落在新空行→同指称对账改号 :244（8s 超时行・非新写会漂号・基线 18 守恒）。
+- 坑：本批无新条（三族实读零实锤＝纪律确认・PS 5.1 读 CJK 乱码走 Read 工具绕开＝已知坑照章执行）。
+- ⛔ push（一事一授权・本片）。
+
+
+
 
 
 

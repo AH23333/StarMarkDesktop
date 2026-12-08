@@ -561,7 +561,11 @@ public sealed class ClipboardWatcher : IDisposable
     public void Dispose()
     {
         Stop();
-        _writeGate.Dispose();
+        // _writeGate ⛔ 有意不随 Dispose 释放（片428）：ReadLoopAsync 是 fire-and-forget，Dispose 这一刻
+        // 可能仍有整轮在途（正要 WaitAsync、或在 Capture 的半路上）。SemaphoreSlim 的 Dispose 要求已无
+        // 任何等待者，强释放＝在途那轮撞上 ObjectDisposedException，被外层 catch 记成一条「剪贴板采集
+        // 轮次失败」ERROR——停用/退出瞬间的正常收尾被说成了故障。闸只有 ReadLoopAsync 一个消费者、
+        // 不存在争用泄漏；本类是 DI 单例（App.xaml.cs AddSingleton），闸与进程同寿命，由进程退出回收。
     }
 }
 
