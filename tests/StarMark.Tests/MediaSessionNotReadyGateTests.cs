@@ -66,4 +66,55 @@ public sealed class MediaSessionNotReadyGateTests
         Assert.Contains("_refreshPending = true", body);
         Assert.Contains("while (_refreshPending && IsAvailable && !_disposed)", body);
     }
+
+    /// <summary>
+    /// 片427 护栏：读「系统当前会话」的 <c>GetCurrentSession</c> 在播放器退出/切换那一拍同样会抛
+    /// 0x80070015——同一颗调用在 RefreshSessionOptions 里兜过，却在事件入口与切换音源路径上裸奔
+    /// （Task 被 <c>_ =</c> 丢弃，抛了就是无人观察的静默失败，还会跳过本轮刷新）。
+    /// 收口形状：统一走 <c>TryGetCurrentSession</c> 助手——失败留痕、返回 null。
+    /// </summary>
+    [Fact]
+    public void CurrentSessionReads_GoThroughTheGuardedHelper()
+    {
+        var code = SourceGate.ReadRepoFile(MediaCs);
+        Assert.Contains("private static GlobalSystemMediaTransportControlsSession? TryGetCurrentSession(", code);
+        var helper = SourceGate.MethodBody(
+            code, "private static GlobalSystemMediaTransportControlsSession? TryGetCurrentSession(");
+        Assert.Contains("manager.GetCurrentSession()", helper);
+        Assert.Contains("catch (Exception ex)", helper);
+        Assert.Contains("StarLog.Error(\"读取系统当前媒体会话失败\", ex)", helper);
+    }
+
+    /// <summary>护栏：裸的 <c>.GetCurrentSession()</c> 只许住在助手与 ResolveSession 两颗方法体内——
+    /// 其余出口全部收编后，这一族在任何别处再冒头就是又开了一条裸奔口子。</summary>
+    [Fact]
+    public void BareCurrentSessionReads_ExistOnlyInside_ResolverOrHelper()
+    {
+        var code = SourceGate.ReadRepoFile(MediaCs);
+        var rest = SourceGate.WithoutMethod(
+            code, "private static GlobalSystemMediaTransportControlsSession? TryGetCurrentSession(");
+        rest = SourceGate.WithoutMethod(rest, "private GlobalSystemMediaTransportControlsSession? ResolveSession()");
+        Assert.DoesNotContain(".GetCurrentSession()", rest);
+    }
+
+    /// <summary>护栏：ResolveSession 体内那颗裸 GetCurrentSession 只服务已被 ReadSnapshotAsync 兜底的读路径；
+    /// 控制命令（跳转进度/切播放模式）调用它必须落在各自的 try 之内——在 try 外会把 0x80070015
+    /// 顺着被 UI 事件链 await 的 Task 甩出去（片427）。</summary>
+    [Fact]
+    public void ControlCommands_ResolveTheSession_InsideTheirOwnTry()
+    {
+        var code = SourceGate.ReadRepoFile(MediaCs);
+        foreach (var signature in new[]
+        {
+            "private async Task<bool> SeekCoreAsync(",
+            "private async Task<bool> CyclePlaybackModeCoreAsync()",
+        })
+        {
+            var body = SourceGate.MethodBody(code, signature);
+            var guard = body.IndexOf("try", StringComparison.Ordinal);
+            var resolve = body.IndexOf("ResolveSession()", StringComparison.Ordinal);
+            Assert.True(guard >= 0 && resolve > guard,
+                $"{signature}…) 里 ResolveSession 必须在 try 之后——在 try 外就是裸奔");
+        }
+    }
 }

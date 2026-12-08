@@ -254,7 +254,9 @@ public sealed class MediaSessionService : IDisposable
         {
             // 手选了音源就不跟着系统切：用户明确要听某个播放器时，别的软件开播不该抢走组件。
             RefreshSessionOptions();
-            if (_preferredSessionId is null) AttachSession(sender.GetCurrentSession());
+            // GetCurrentSession 在会话切换的那一拍同样会抛 0x80070015，而这个 Task 被 _ = 丢弃：
+            // 裸调用抛了就是无人观察的静默失败，还会跳过本轮刷新——统一走兜底助手（片427）。
+            if (_preferredSessionId is null) AttachSession(TryGetCurrentSession(sender));
             await RefreshCoreAsync();
         });
 
@@ -302,11 +304,8 @@ public sealed class MediaSessionService : IDisposable
         var rawNames = _sessions.Select(s => GetSourceDisplayName(GetAppId(s.Session))).ToList();
         var displayNames = DisambiguateSourceDisplayNames(rawNames);
 
-        // 读「系统当前会话」也可能因播放器刚退出而抛（枚举成功不代表会话还活着），
-        // 这里单独兜住：少一个「播放中」标记远好过把异常甩出去打断整次刷新。
-        GlobalSystemMediaTransportControlsSession? systemCurrent = null;
-        try { systemCurrent = _manager.GetCurrentSession(); }
-        catch (Exception ex) { StarLog.Error("读取系统当前媒体会话失败", ex); }
+        // 读「系统当前会话」也可能因播放器刚退出而抛（枚举成功不代表会话还活着）——统一走兜底助手。
+        var systemCurrent = TryGetCurrentSession(_manager);
 
         var options = new List<MediaSessionOption>(_sessions.Count);
         for (var i = 0; i < _sessions.Count; i++)
@@ -364,7 +363,7 @@ public sealed class MediaSessionService : IDisposable
         if (sessionId is null)
         {
             _preferredSessionId = null;
-            AttachSession(_manager?.GetCurrentSession());
+            AttachSession(TryGetCurrentSession(_manager));
             await RefreshAsync();
             return true;
         }
@@ -376,6 +375,24 @@ public sealed class MediaSessionService : IDisposable
         AttachSession(match);
         await RefreshAsync();
         return true;
+    }
+
+    /// <summary>
+    /// 读「系统当前会话」的统一收口：这个调用在播放器退出/切换的那一拍同样会抛
+    /// COMException 0x80070015（ERROR_NOT_READY）——同一颗调用在 <see cref="RefreshSessionOptions"/>
+    /// 里兜过，却曾在事件入口与切换音源路径上裸奔，异常顺着被丢弃的 Task 静默蒸发（片427）。
+    /// 失败留痕、返回 null，调用方自会走空会话分支。
+    /// </summary>
+    private static GlobalSystemMediaTransportControlsSession? TryGetCurrentSession(
+        GlobalSystemMediaTransportControlsSessionManager? manager)
+    {
+        if (manager is null) return null;
+        try { return manager.GetCurrentSession(); }
+        catch (Exception ex)
+        {
+            StarLog.Error("读取系统当前媒体会话失败", ex);
+            return null;
+        }
     }
 
     /// <summary>手选优先，其次系统当前会话。</summary>
@@ -632,9 +649,6 @@ public sealed class MediaSessionService : IDisposable
 
     private async Task<bool> SeekCoreAsync(TimeSpan position)
     {
-        var session = ResolveSession() ?? _session;
-        if (session is null) return false;
-
         var snapshot = Current;
         if (snapshot is null || !snapshot.CanSeek) return false;
 
@@ -644,6 +658,10 @@ public sealed class MediaSessionService : IDisposable
 
         try
         {
+            // ResolveSession 裸读 GetCurrentSession，播放器退出那一拍会抛 0x80070015；
+            // 它必须在 try 内——在 try 外会把异常顺着被 UI 事件链 await 的 Task 甩出去（片427）。
+            var session = ResolveSession() ?? _session;
+            if (session is null) return false;
             return await session.TryChangePlaybackPositionAsync(snapshot.TimelineStartTicks + clamped.Ticks);
         }
         catch (Exception ex)
@@ -661,11 +679,12 @@ public sealed class MediaSessionService : IDisposable
 
     private async Task<bool> CyclePlaybackModeCoreAsync()
     {
-        var session = ResolveSession() ?? _session;
-        if (session is null) return false;
-
         try
         {
+            // 同 SeekCoreAsync：ResolveSession 裸读 GetCurrentSession，必须在 try 内（片427）。
+            var session = ResolveSession() ?? _session;
+            if (session is null) return false;
+
             var playback = session.GetPlaybackInfo();
             if (playback?.Controls is null) return false;
 

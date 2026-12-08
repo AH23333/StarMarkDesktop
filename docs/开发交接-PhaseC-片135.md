@@ -2484,6 +2484,14 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百零九、片427：vrp 全管线深挖＋MediaSession 收口（用户令「继续深挖可能的问题，或用 vrp 自行分析项目后找问题」）——vrp 0.2.0 六引擎全跑（ETL 30854 符号/107764 边・findings 3474 条・etl-health healthy 0 违规）＋triage 无产品级实锤（ast-grep/bandit/security 全在 dev 脚本・死码候选假阳性海・P2 克隆热点实读＝列面纪律零漂移・文化敏感解析/动态文件名/克隆漂移论点族全干净）→实锤一簇：GetCurrentSession 四点三裸奔（RefreshSessionOptions 里兜过・OnCurrentSessionChanged/SetPreferredSession 裸奔〔Task 被 _ = 丢弃＝无人观察静默失败＋跳过本轮刷新〕・Seek/Cycle 在 try 外调 ResolveSession 甩异常给 UI 链）→抽 TryGetCurrentSession 助手统一收口＋Seek/Cycle 挪 try→build 0/0＋定向 8/8＋全量 8328/8328（11m18s・新基线＝8325＋3・trx wi37c-427.trx）＋docgates 34/34（32s・trx docgates-427.trx）——本地 commit 待授权 push
+- 测试：MediaSessionNotReadyGateTests 5→8（+3 门：助手四钉／WithoutMethod 掘掉助手与 ResolveSession 后全档禁 `.GetCurrentSession()` 裸调用／Seek 与 Cycle 体内 ResolveSession() 必须在 try 之后）。
+- vrp 死码候选证伪：356-357（SetPreferredSessionAsync・MusicWidget:143 在调）・603-660 段（TogglePlayPause/Next/Previous/Seek・MusicWidget 全在调）；vrp 基线数字可入账（30854 符号/107764 边/3474 findings/17893 discrepancy）。
+- 坑：本批无新条（vrp 工具链顺畅・GetCurrentSession 裸奔属既有代码缺口非工具/流程踩坑）。
+- ⛔ push（一事一授权・本片）。
+
+
+
 
 
 
