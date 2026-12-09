@@ -2516,6 +2516,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百一十三、片431：备份链成链深读（用户令「继续开发/修复」）——用户数据最高风险面四档实读全干净零修（BackupService 1158 行〔三硬规则单一出处・快照先于清库・DeleteRefusal 闸・ValidatePayload 全节清形在清库前〔可空节六族同口径・IsKnownIssueKind 白名单〕・LastWriteTimeUtc→DateTimeOffset 带 TimeSpan.Zero・RowsWithoutPicture 取交集⛔减法・WriteWidgetsJson .tmp 原子落盘〕/BackupRepository 944 行〔业务键 (source, IFNULL(source_id,'')) 唯一关联・P-9 计数诚实性 probe 分开幂等/失配・P-9(B) 全链同一把 Normalize 尺子・Clear 族六张无外键表显式清・ReindexAllSearchTextAsync 全表重算钉触发器盲区〕/BackupContainer 532 行〔五族前缀常量唯一出处・先开流后建条目防零字节冒充・.tmp 原子改名・ReadBackStats 以文件本身为准・Extract 三道闸＋已存在不覆盖＋Readme idRemap＋opened 旗〕/SettingsPage.Backup 667 行〔ImportFromPathAsync 唯一共用链・附件计数从包本身数・取消两臂分报・BeginBackupCancelScope try 外疑点排除＝不可能抛〕＝~3,300 行）→docs-only：build 0/0＋docgates 34/34（18s・trx docgates-431.trx）＋全量 8336/8336 复验（基线不动・5m21s・trx wi37c-431.trx）
+- 备份链审计台账闭合：硬规则（快照先行/校验和前置/业务键关联/先查再写/原子落盘/计数诚实/防御式解包）在「服务→数据→封装→UI」四层各只有单一出处、无分岔；片424 自查点名 BackupContainer 干净经全档实读复核成立。
+- 坑：本批无新条（备份链全干净＝纪律确认）。
+- ⛔ push（一事一授权・本片）。
+
+
+
 
 
 
