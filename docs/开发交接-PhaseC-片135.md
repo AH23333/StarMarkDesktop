@@ -2537,6 +2537,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百一十六、片434：App.xaml.cs 深读（用户令「继续，不要我催」）——应用入口/DI 装配/单实例交接全档实读全干净零修（App.xaml.cs 实际 1075 行〔普查 997 勘正〕＋顺带核验 AutoBackupScheduler 86 行/ClipboardDropAudit 全档/ClipboardWatcher :582-666 对账段：单实例四条件 resolve-ghost 收残留＋属主校验防前置抢占〔pid＋进程名双验・取不到结论不动别人窗口〕＋交接让锁 ReleaseSingleInstanceForHandoff〔OS 等 Exit 才放句柄・抢先让锁防「两个都没了」〕＋TryClaimMutex AbandonedMutex＝接管・DI 装配纪律〔SettingsStore 单例注册・GitHub 客户端延迟经容器工厂唯一一颗 P-135/P-140・tokenProvider 现取改 Token 不重启・UpdateApplier 取包不带 Token・事件订阅者 VM 单例 vs 无状态 VM transient〕・fire-and-forget 收编全核验〔Everything catch 有注・AutoBackup ProbeAsync 顺带实读收编・AssetAudit/DropAudit RunAsync 顺带实读 ScanAsync 内收编失败回 null 不抛＝「各自失败各自兜」成立・BackfillAsync try/catch・五族同步尾巴引擎文档钉死内部收编・错峰 0/+3/+6 分〕・热键循环闭包捕获〔`_` 遮蔽 discard 坑注两处〕＋关总开关空表不占系统组合键・ApplyClipboardHistory/ApplyEyeRest 返回实际状态非「用户点了开」・RefreshClipboardLimits finally 推・NoteClipboardOwnWrite 像素身份回声〔CF_DIB〕・UnhandledException Handled=true 兜底＋ShowStartupError Win32 MessageBox）→docs-only：build 0/0（1m09s）＋docgates 34/34（13s・trx docgates-434.trx）＋全量 8336/8336 复验（基线不动・4m23s・trx wi37c-434.trx）——擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx）——本地 commit 待授权 push
+- 观察项不修：:162-165 缩进漂移 4 行（纯装饰・先例＝片429「重复 summary」不修）＋ShowStartupError 两处裸 catch（兜底路径无可再降级：连日志都写不进时无处可报）＋:369 启动期 sync-over-async 一次性本地条目迁移（幂等有注・窗口建出前阻塞可接受）。
+- 坑：本批无新条（应用入口全干净＝纪律确认）。
+- 本地已积四个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 
