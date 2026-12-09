@@ -2628,7 +2628,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：本批无新条。
 - 验证：build 0 警告 0 错误；docgates 34/34（21s・docgates-446.trx）；全量 8336/8336（7m27s・wi37c-446.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults non-trx 0）。
 - 下一刀：候选池续清（rg 真序）：CenteredDialog 648/ItemCardViewModel 620/WidgetAppearanceEditor 612/SearchPageViewModel 604——行数一律 rg 复核后再排序。
-- 本地已积十七个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+- 本地已积十七个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6）——push 待用户令。⛔ push（一事一授权・本片）。
+
+## 第三百二十九节 · 片447：CenteredDialog.cs 深读（docs-only 收口）
+
+- 本片目标：src\StarMark.UI\Helpers\CenteredDialog.cs（648 行〔rg 数〕）——屏幕中央独立顶层对话框档（Prompt/Confirm/ThreeWay/Message/ShowContent 五工厂＋主题同步＋拖拽）。
+- 深读结论：**零实锤零修**（docs-only）。十七面全过：①类 doc 存在理由（ContentDialog 在 200×150 组件窗被裁掉＋硬性要求三件套）；②去重注册表 lock 全裹＋四入口置顶已有窗返回 Cancelled「调用方据此不执行破坏性动作」；③**MountCore 异常收尾防线**（:491-498「dedupe key 在进 MountCore 之前就登记了…装配途中抛异常若不收尾该 key 永久占位⇒之后每次点同一个弹窗都没反应、无日志」）＋Finish 幂等防重（Closed 已挂后异常双路 SafeClose 安全）；④TrackForThemeSync 放最前（「跨弹窗串色」防线）；⑤主题同步双表＋快照逐窗 try/catch「单个失败不影响其余」＋slot 重放 fallback；⑥Esc 根级隧道（点11·段二：PreviewKeyDown「焦点在窗内任意子元素都先到根・子元素含打开的下拉吞不掉」＋三处史注释）；⑦焦点纪律（危险动作先聚焦取消＋ShowContentAsync 降级链 primary ?? cancel ?? content）；⑧置顶-抢焦点-取消置顶序列「拿到输入焦点后再取消置顶，避免它永远压住其它窗口」；⑨MoveAndResize→SetRoundedWindowRegion 顺序「先裁再缩放会让区域与窗口不符」＋DPI 换算；⑩i18n 全链（defaultText「数据不是标签」⛔ LocMessage「换语言那一刻盖掉他正在打的字」/三颗按钮 null「一颗哨兵两义＝迟早贴错」坑表 #387/SetWindowTitle WI-36）；⑪两族默认约定各自 doc 明示；⑫MakeButton accent 双 Paint；⑬Store 单例缓存注释＋null 回退；⑭拖拽右键放行＋IsInputControl 上溯＋PointerCanceled；⑮DispatcherHelper 三层兜；⑯SafeClose；⑰三段式 Grid「内容再大也不会把按钮挤出窗外」。
+- 观察项不修（3 条）：①**BuildWindow :438 `LocMessage? message` 死参数**——签名残迹（方法体零读取・5 调用点 4 传 message 1 传 null），但被 DialogWordGateTests :57 TitleOwners 完整签名字面量＋:98 计数断言 `Equal(3, "LocMessage? message")` 字面钉住＝契约锚点——动它须同步改形状门两处口径（片442「形状门钉住＝非死码不删」先例镜像），留待单独开门；②IsInputControl 白名单含 Canvas＝「有自己的指针语义则拖窗让位」设计决策；③Confirm 族 height 对必填 message 判空纯防御＋两族高度常数并存（排版差异）。
+- 坑：本批无新条。
+- 验证：build 0 警告 0 错误；docgates 34/34（21s・docgates-447.trx）；全量 8336/8336（13m17s・wi37c-447.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults non-trx 0）。
+- 下一刀：候选池续清（rg 真序）：ItemCardViewModel 620/WidgetAppearanceEditor 612/SearchPageViewModel 604——行数一律 rg 复核后再排序。
+- 本地已积十八个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
 
 
 
