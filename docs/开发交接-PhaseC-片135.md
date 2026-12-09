@@ -2577,6 +2577,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百二十二、片440：MediaSessionService.cs 深读（用户令「继续，不要我催」）——SMTC 系统媒体封装档全档实读零实锤零修（实际 768 行〔rg 数〕）：线程封送纪律全绿（_ui 大注释＝SMTC 回调在工作线程直刷 UI 抛 RPC_E_WRONG_THREAD 被「点按钮才更新」；全部七公共入口＋manager 两事件＋session 事件走 RunOnUiAsync・TryEnqueue false 不挂调用方〔泛型版返 default!＝bool false 诚实失败〕）；重叠刷新闸门 _refreshing＋_refreshPending do-while 补跑（早先直接丢弃＝「切了歌还显示旧曲目」坑注释在档）；3 秒 MediaReadTimeout＋WaitAsync 防挂起播放器（页签冻结/崩溃残留）卡死闸门・TimeoutException 外层 catch 兜住复位；0x80070015 生命周期瞬态——ReadSnapshotAsync catch 判 COMException＋HResult→InfoThrottled 降级（坑 #1172「关一次播放器两连发 ERROR」实测全天 7 条在档）快照保持旧值・TryGetCurrentSession 兜底助手（片427）・ResolveSession 裸读 GetCurrentSession 全部四调用点都在 try 内（InitializeAsync/ReadSnapshotAsync/SeekCoreAsync/CyclePlaybackModeCoreAsync）；进度语义——LastUpdatedTime 补偿只在 IsPlaying 且 delta∈(0,15s) 内补＋TimelineUpdatedAt 锚定补偿后真实读取时刻（「1 秒两时刻反复横跳」坑注释在档）＋Position 钳到 Duration・EndTime==StartTime 回退 MinSeek~MaxSeek 防「进度条永远 0%」；Seek 绝对刻度 TimelineStartTicks 加回起点＋CanSeek 双条件＋Clamp；三态折叠 MapPlaybackMode（Shuffle 优先・Track/List 都算 Repeat）＋ApplyPlaybackModeAsync 互斥开关先关另一边＋能力检查＋NextMode 委托纯数学档 MusicPlaybackModeMath（可单测）；AttachSession 先换引用再退订/订阅＋ReferenceEquals 短路；Dispose _disposed 防重入＋AttachSession(null)＋manager 退订；纯函数面三颗 public static 便于单测（CreateSessionId \u001F 分隔符／GetSourceDisplayName AUMID 翻人话／DisambiguateSourceDisplayNames 同名补序号）；观察项两条不修（HasTrack 注释「标题为空」vs 实现「标题或艺人任一非空」更宽松＝合理保守／SetPreferredSessionCoreAsync 在 !IsAvailable 仍记手选返 false 占位态留存无害）→docs-only：build 0/0＋docgates 34/34（21s・docgates-440.trx）＋全量 8336/8336 复验（基线不动・7m22s・wi37c-440.trx）——擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx）——本地 commit 待授权 push
+- 观察项：无新修（两条观察项见上——均为合理现状不修）。
+- 坑：本批无新条。
+- 本地已积十一个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 
