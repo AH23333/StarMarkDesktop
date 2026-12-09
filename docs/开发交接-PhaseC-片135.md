@@ -2530,6 +2530,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百一十五、片433：GitHubClient.cs 深读（用户令「继续，不要我催」）——GitHub 同步＝外部网络数据进库唯一入口全档实读全干净零修（GitHubClient 实际 1008 行〔普查 928 偏低・勘正〕：三颗配额咽喉 SendCoreAsync/GetCoreAsync/PostCoreAsync 单一出处〔仅有的三颗 _http 直发点・每响应喂 RateLimit 遥测〕・Classify 限流分类〔429 或 403＋Remaining:0→RateLimit〕・GetStarredPageAsync star+json 信封〔P-6A・Accept 挂请求级・信封缺 repo 抛不吞〕＋_perPage Clamp [1,100]〔GitHub 硬上限静默钳〕・GetAllStarredAsync ETag「跑完才成立」复位双臂〔catch 取消臂 P-55＋预算掐断臂 P-57〕＋LastFetchTruncated 入口先收旗〔P-58〕＋按条目数封顶〔AZ-3〕・三态探针族〔Probe 按 /repositories/{id} 改名也探活／release 304 零配额＋tag 缺失＝Unavailable 不采集 ETag／readme raw 形＋空体 200＝半截＋按 owner/repo 端点已实证〕・收藏族半截守卫〔issue title/state・pull nullable merged 缺失不认领・GraphQL 404 住 body errors[].type 证据制＋isAnswered null＝合法未知 vs closed 缺失＝半截・gist id 缺＝Unavailable＋updated_at 解析失败＝null 诚实空〕・GraphQL camelCase 专用 JsonOpts〔⛔ 复用 REST snake_case〕・GitHubRepoId.Normalize 全入口安全边界・P-23 归属旗＋头缺席才加・SyncCredentials 改 Token 不重启・SetStarredAsync 写侧全分支抛＋取消星 404 视为成功）→docs-only：build 0/0（1m26s）＋docgates 34/34（18s・trx docgates-433.trx）＋全量 8336/8336 复验（基线不动・4m43s・trx wi37c-433.trx）——测试收尾擦屁股按用户令执行（TestResults 只留 trx・tmp 1192 件清零〔VBCSCompiler 锁须先 dotnet build-server shutdown 再删〕）——本地 commit 待授权 push
+- 观察项不修：SetStarredAsync 加星臂 404 用 GitHubErrorKind.Forbidden 装（:309-311・文案已说清「找不到该仓库」・kind 是次级分类非用户可见面）。
+- 坑：本批无新条（GitHub 面全干净＝纪律确认）。
+- 本地已积三个未 push commit（片431 abf1f22＋片432 4900498＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 
