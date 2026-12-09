@@ -2591,6 +2591,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百二十四、片442：EverythingQueryQueue.cs 深读（用户令「继续，不要我催」）——Everything 1.4 SDK 适配器档（718 行〔rg 数〕）全档实读抓到 1 颗 doc 结构实锤修：EnsureReadyAsync 上残留旧 summary「启动就绪流程（C′）：SDK DLL → …」与新 doc「启动/开启时的准备流程…」双 summary 并排（内容与新 doc 首句重复・XML 双 <summary> 节・IDE 提示双段混合＝改 doc 时漏删旧行；修＝删残行零行为变化）；深读面全绿：队列纪律 P-52（preemptPrevious 双语义——前台键入取消上一个／后台索引不碰别人在途 token・旧实现共用一颗 _cts 裸赋值「索引半截静默入库」史・Cancel 放锁外・finally ReferenceEquals 清场）；线程纪律（「必须离开调用线程」阻塞 IPC 大注释＋双 ConfigureAwait(false)）；分页纪律 P-42（只认 MaxResults 一律从 0 取・刻意不下发 SetOffset「每翻一页永久跳过一批」）＋最小请求标志集；FetchAsync 恒空（批次 VQ 拆「索引进库」——留空不删注册理由＋四条静默出口史＋「库里文件行只可能来自用户自己登记的」＝CanDeletePermanently 前提交叉锁＋信封回执恒空载荷）；下载信任族 P-145（SDK 验 Authenticode 签名者／Installer・Portable 哈希钉死）＋坑 #1141 全家（三臂删除核销 TryDelete 回执进日志／SDK 臂先松手再验占用＝0x80092003 假阴性／DownloadAtomicAsync .tmp＋Move 防半截包／OpenCachedZip 坏缓存立即作废）＋ResetLoadState 注释自知；坑 #1200 三面全（产生侧提权警告拉起前说实话／附着侧 spawned.HasExited 而 IPC 窗口仍在当场说破／收走侧 unverifiable 计数 ⛔「已停=0·未停=0」低报假象）＋-startup 真机自证注释＋ForgetRunning 粘性作废＋宁漏勿误；诊断埋点（SearchAsync 竞态 Warn＋AvailabilityHint 双键分开说 WI-57/P-187＋EnableAsync 两臂结果都接回坑 #1142＋竞态闸）；观察项三条不修（EnsureEverythingInstalledAsync 生产零调用但形状门④/⑧点名钉住＝契约臂非死码不删〔片438 GetConfig 先例〕／安装器臂非原子直写注释自知哈希兜底／linked CTS finally 不 Dispose 交 GC 注释自知）→code-fix：build 0/0＋docgates 34/34（21s・docgates-442.trx）＋全量 8336/8336 复验（基线不动・9m21s・wi37c-442.trx）——擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx）——本地 commit 待授权 push
+- 观察项：无新修（三条观察项见上——契约臂/注释自知均合理现状不修）。
+- 坑：本批无新条。
+- 本地已积十三个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 

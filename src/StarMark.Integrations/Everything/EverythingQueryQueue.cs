@@ -251,7 +251,6 @@ public sealed class EverythingSource : IItemSource
         }
     }
 
-    /// <summary>启动就绪流程（C′）：SDK DLL → 确保 StarMark 自带 standard Everything 在运行并接管默认实例。</summary>
     /// <summary>
     /// 启动/开启时的准备流程。整段都是**同步阻塞**（枚举进程与读主模块、Kill+WaitForExit、
     /// 下载与解压 SDK/便携版、FindWindow 轮询），而调用方是 App 启动路径与设置页开关（UI 线程）——
