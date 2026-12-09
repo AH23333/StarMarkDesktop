@@ -2551,6 +2551,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百一十八、片436：BoardPolicy.cs 深读（用户令「继续，不要我催」）——画板策略档全档实读全干净零修（BoardPolicy 实际 880 行〔普查 807 勘正——Measure-Object -Line 漏空行旧坑〕：层次纪律三条口径全档贯彻〔⛔ 认框架 enum＝EngineThemeName 收 bool・RecoveryForFailure 收 string・Core 够不到 WebView2／⛔ 自己读环境变量＝ExportsFolder 两棵根由宿主递进・根认改道归 UserDataPaths.ProductsDirectory 唯一主人・改道排在图片目录之前 ⛔ 把取证写进真档／⛔ 上屏话＝目录名是身份 ⛔ 措辞・换语言＝换目录＝用户已有板全孤儿〕・「认不出交 null ⛔ 猜 0」族四处同口径〔CountWritableElements 四档全 null＋isDeleted 滤掉与序列化器 getNonDeletedElements 同吃一碗／CountHiddenEmbeddables 预筛只当加速器 ⛔ 当证人〔读到骨架又读不到 "embeddable"u8 才敢替 0 作证〕／SceneTextDigest 读不到 null 真没字空串两档分开・超 4000 就地截断 ⛔ 省略号・text 吃 originalText 退 text 与引擎 getCharsPerFamily 同口径・frame/magicframe 吃 name／ShouldArmAfterLoad 三颗全等才开闸・任一 null ⛔ 开「读不懂时唯一安全的动作是不写」〕・字节闸门族单一出处〔SceneBytesCeilingBytes 8 MiB 三条正本＋上界 ⛔ 下界口径・InboundDecodedBytesUpperBound ⛔ 扫填充边界多算 2 颗字节・InjectedDataUrlOverCeiling 复用同一颗上限・ImageCeilingsMeasured 闸门＝自给上限必须带盘上真有的正本〕・滚退路三判据两半成对〔DiskAlreadyHolds 内存那份＋BackupRollNeeded 盘上那份〔onDisk null＝读不到就 ⛔ 拿它顶掉唯一退路・P-234 加形状判据＝半颗主档照滚会把还能打开的 .bak 顶成垃圾〕＋LooksLikeSceneDoc 只问首尾 ⛔ 解析〔两颗档拼成一串＝明知而 ⛔ 堵记边界〕＋PickReadableScene 主档优先退路兜底〕・身份与格式族〔NewSceneId 越界抛 ⛔ 静默取模・FormatStamp yyMMdd-HHmmss〔mm 恒分钟月唯 MM 旧课〕・IsSceneId 逐颗字符判 ⛔ TryParse〔「恰好拒」是解析器的口径 ⛔ 我的判据〕・IsSceneFileName/IsBackupFileName 对账三分类〕・行为族〔ClassifyCopyPick 两种 null 一种脸靠「有没有抛」分开〔取消＝什么都不写＝越权防线〕・ShouldRetryArm 额度 1〔真坏掉的运行时多递几次只是把空画布多刷几遍〕・CaptureFor 载档/回写 NEVER ⛔ 包默认 EVENTUALLY〔偷懒不传＝用户一次 Ctrl+Z 把整块板退成空白〕・EngineLangCode ja→ja-JP〔ja 被真机读数否掉〕・RecoveryForFailure 认不出退 ReportOnly〔默认动作必须「什么也 ⛔ 毁」〕・LoadRetryTries 宿主自重试 ⛔ 把「请稍后重试」写在屏幕上 P-54〕）→docs-only：build 0/0（57s）＋docgates 34/34（12s・trx docgates-436.trx）＋全量 8336/8336 复验（基线不动・4m12s・trx wi37c-436.trx）——擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx）——本地 commit 待授权 push
+- 坑：本批无新条（画板策略档全干净＝纪律确认）。
+- 本地已积六个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 
