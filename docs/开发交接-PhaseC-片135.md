@@ -2564,6 +2564,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百二十、片438：WidgetStorage.cs 深读（用户令「继续，不要我催」）——组件持久化档全档实读零实锤零修（实际 845 行〔rg 数・本片起统计一律 rg——坑 #1213〕）：锁纪律全绿（_gate 全实例方法・Monitor 可重入链 Mutate→Load→firstRun 分支 Save 合法・_idGate 静态独立）；降级闩族 P-16/P-222 全绿（三读分支各带后续动作：不存在→空态可信＋预置当场落盘防 Id 漂移〔注释自知〕；损坏→.bak 留证＋回退允许覆盖；占用→_loadDegraded＋Save 拒写＋WarnThrottled 节流）・缓存只收「完整读到并解析成功」一种结果（三坏分支 _cached=null）・诚实返回族五颗全对齐（SaveLayout null／DeleteLayout false／AppendSnapshot null／DeleteSnapshot false／Save bool）；迁移链 v1→v2→v3 幂等（LegacyV1Kinds 硬编码历史清单 ⛔ AllKinds 教训在档・Legacy 字段迁移后清空不落盘）；原子写 tmp＋File.Move(overwrite) 写搬失败保旧档 catch-all 不外抛（UI 线程内联防闪退）；NewId ms×1000 单调＋回退+1（UNIQUE(source,source_id) 撞号坑在档）；null 语义族全对齐（WorldClockZones/MonitorMetrics null 与空两态「没配过 vs 删光」・Alarms/Countdowns null 无默认值・可空字段全 WhenWritingNull 零迁移）；关键交叉验证：SaveLayout/AppendSnapshot 返回值＝落盘终名成立（WidgetLayoutCollection.Normalize〔WidgetLayout.cs:126〕与 WidgetSnapshotCollection.Normalize〔WidgetSnapshot.cs:181〕均就地改 Name 同引用）；GetConfig 生产零调用仅 SmokeTest 用（非死码不删）；观察项五条不修（Save 每次 new JsonSerializerOptions 微性能／Exists→ReadAllText TOCTOU 窗口删档误降级下次 Load 自愈／catch-all 把 Normalize 非 IO 异常当占用已知已修主源＝实例 null 元素过滤／firstRun Save 失败预置 Id 漂移注释自知／P-10 刻意不限量大注释在档）→docs-only：build 0/0＋docgates 34/34（19s・docgates-438.trx）＋全量 8336/8336 复验（基线不动・5m57s・wi37c-438.trx）——擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx）——本地 commit 待授权 push
+- 本片前置独立 commit：坑 #1213（276a20e）——PS 5.1 Get-Content 默认按系统 ANSI(936) 解无 BOM UTF-8 档数行丢 18%（GitHubClient 824 vs 1008・BoardWindow 1706 vs 2141・BackupRepository 853 vs 944・MigrationRunner 682 vs 798・ItemRepository.Local 663 vs 754 五档实锤・字节级定案 CP936 把 UTF-8 三字节 CJK 切双字节对吞 \n 字节＝#697 同根因读侧新面；UiStrings 全 CJK 反而不丢＝丢行取决于行尾字节解码相位而非 CJK 密度）；推号污染（rg 取 max 得 9305 假 max・真实现尾 #1212＝#1191 姊妹面）与坑表档 lone \r 行尾形态（12953 颗・read 工具把它当分行「24557 行」vs rg 11604 行・两套读法行号不可互换・档尾 anchor 以实读字节为准——首试 edit 用 read 显示「.」未中・真档「。」）一并入档。
+- 本地已积九个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 
