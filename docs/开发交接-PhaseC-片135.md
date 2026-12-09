@@ -2618,7 +2618,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：本批无新条。
 - 验证：build 0 警告 0 错误；docgates 34/34（23s・docgates-445.trx）；全量 8336/8336（6m55s・wi37c-445.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults non-trx 0）。
 - 下一刀：CaptureOverlayWindow 族余 partial 或候选池续清（rg 真序）：ItemCardActions 664/CenteredDialog 648/ItemCardViewModel 620/WidgetAppearanceEditor 612/SearchPageViewModel 604——行数一律 rg 复核后再排序。
-- 本地已积十六个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+- 本地已积十六个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6）——push 待用户令。⛔ push（一事一授权・本片）。
+
+## 第三百二十八节 · 片446：ItemCardActions.cs 深读（docs-only 收口）
+
+- 本片目标：src\StarMark.UI\Helpers\ItemCardActions.cs（664 行〔rg 数〕）——条目卡操作集中档（打开/笔记/标签/隐藏/置顶/复制链接/复制图片/打开位置/贴桌面/上画板/删行/生命周期）。
+- 深读结论：**零实锤零修**（docs-only）。十二面全过：①async void 异常保护纪律全裹（类 doc :17 承诺）——**交叉验证定案**：Open(vm) :96/OpenUriAndReport :110 系 async void 无本地 try/catch，安全经 LauncherEx.TryOpenDetailedAsync 全读定案（主体全 try/catch・:114 catch-all 返回 Error・空 uri→NothingToOpen 前置・协议闸门前置于 try＝Try 前缀名实相符不抛），类 doc 实质成立；②虚拟条目 Id=0 登记族六处口径一致（EnsureRecordedAsync「只登记索引绝不碰磁盘」・真实 Id 回填宿主）；③P-40「0 行防线」四颗（置顶/隐藏/笔记/生命周期）＋异常臂动作词按当前状态反推；④回声登记「先登记再写剪贴板顺序不能反」两处一致＋Flush 纪律；⑤OpenLocation 三道宿主判定（L4 防 NTLM 出网/防 explorer 参数注入/盘上真有）＋「在不在盘上」进线程池（片251）＋CopyUri file:// 双候选「不猜、不静默造路径」；⑥好消息不重复报三处（PinManager 通知卡统一说话/窗开起来本身就是回执/数据广播让行自己消失）；⑦失败分问（OverCeiling 与画板没起来两件下一手）；⑧#51 活动流纪律（空保存不记/RemoveTag 不在库里不记/活动流只反映用户操作）；⑨PA-1「判据只有一份」＋PA-3 SetItemTagsAsync 一次做完（十六次库/半成品标签集注释在档）；⑩Open 收口（剪贴板条目收口一处/板收口「搜到了还得点得开」/TouchOpened 埋点排在启动之前 fire-and-forget）；⑪ReportOpenFailure 只有 MissingOnDisk 递出删行（「删行反而是把用户想开的东西弄丢」）＋每次打不开写日志（坑表 #252 更正在档）＋DeleteFileRow「只删行绝不动磁盘」；⑫i18n 全交键＋CenteredDialog dedupeKey 三处＋ItemTagsChanged 事件 doc 与触发点成对。
+- 观察项不修（3 条）：①Open(vm)/OpenUriAndReport 安全系于 Try 前缀契约（现状成立・契约注释在档）；②AddTag 本地拼并集 vs EditTags 读回库 FinalTags（TagItemsAsync 不返回 final＝可用最小口径）；③EnsureRecordedAsync 返 0 六处静默 return（缺业务键罕见路径统一口径）。
+- 坑：本批无新条。
+- 验证：build 0 警告 0 错误；docgates 34/34（21s・docgates-446.trx）；全量 8336/8336（7m27s・wi37c-446.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults non-trx 0）。
+- 下一刀：候选池续清（rg 真序）：CenteredDialog 648/ItemCardViewModel 620/WidgetAppearanceEditor 612/SearchPageViewModel 604——行数一律 rg 复核后再排序。
+- 本地已积十七个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
 
 
 
