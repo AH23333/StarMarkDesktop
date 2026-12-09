@@ -2638,7 +2638,19 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：本批无新条。
 - 验证：build 0 警告 0 错误；docgates 34/34（21s・docgates-447.trx）；全量 8336/8336（13m17s・wi37c-447.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults non-trx 0）。
 - 下一刀：候选池续清（rg 真序）：ItemCardViewModel 620/WidgetAppearanceEditor 612/SearchPageViewModel 604——行数一律 rg 复核后再排序。
-- 本地已积十八个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+- 本地已积十八个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab）——push 待用户令。⛔ push（一事一授权・本片）。
+
+## 第三百三十节 · 片448：ItemCardViewModel.cs 深读（code-fix 收口）
+
+- 本片目标：src\StarMark.UI\ViewModels\ItemCardViewModel.cs（620 行〔rg 数〕）——单条结果卡片 VM（搜索/文件夹/标签云/活动/隐藏全页面复用）。
+- 深读结论：**1 颗行为级实锤修**（code-fix）。**SameDisplayContent（:80-98）漏比 _item.Lifecycle**——自述口径「屏幕上有的颗颗都不能少」，但片371（P-327 ㉚）加的生命周期徽标（HasLifecycleBadge/LifecycleBadgeText・v17）上屏却不在 P-48 对账比较清单 ⇒ 跨卡实例标注生命周期后搜索页整跑判定「没变」复用旧卡＝「刚标了档名、屏上还是旧徽标」陈旧档；链条定案：SearchResultsMinimalDiffGateTests 字段循环先例注释直接点名这一族（片298 Health＋片357 AutoTagged 都是「上屏字段回头补对账」同款——片371 漏第三步）＋ItemRepository.Items.cs 渲染 SELECT 带 i.lifecycle（:43/:190・修之有效）＋相关断言均 Contains（加字段全链不破）；修＝清单补 `&& string.Equals(_item.Lifecycle, other.Lifecycle, StringComparison.Ordinal)`＋形状门数组补 "Lifecycle"＋先例注释（片448 补上清单漏比的这一颗）。
+- 十二面全过：①构造时算一次纪律（P-199：_subtitleMessage/_firstSeenStars/_licenseText/IsClipboardImageRow/ClipboardThumb/Activity——「写成 getter 就是历史页一次几百张每格重解 extra_json」）；②判据只有一份（IsImageOf「与仓储轮转分桶同一句」/CanCopyAsImage「菜单两处读同一属性」/CanPinAsImage 可见性与可点性两件事＋「构造算好的位不新增盘查」/CanDeletePermanently 含 source「能删与删得掉必须是同一个判据」）；③动作名归属（PinImageMenuText「菜单项的名字只有一个主人」/DeleteMenuText「两者分开才不会文案写着删历史点的却是文件行」/OpenMenuMessage WI-61d 交键不交字「⛔ 把选好的字交出去语言就被定死」）；④i18n 交键族（四颗按钮字 WI-67「交键＋实参，字由 getter 现取…换语言不重念但念的是当前语言——之前写死中文英文界面一行汉字」＋StaleTip null 语义＋探针分型不念「可能」）；⑤徽标噪音纪律（正常卡零徽标「几百张列表里那才是常态」/同一句话不出两个出处×3/正常态全员挂签＝噪音）；⑥镜像判据族（五颗 star 专属＋三颗放宽「所有真入库行」各自 doc 说清理由＋CanAiSummary「未配照常给入口：点开是还没配好的回执」）；⑦PreviewDedupeKeyOf 静态单源（P-48「两处各写一份尺就会分岔」）；⑧BuildClipboardThumb 成因不混（「extra 读不出名字不许冒充文件没了」＋回退必须 stat＋DecodePixelWidth「4K PNG 按原尺寸解码一张几十 MB」）；⑨IsPinned 构造映射史；⑩RelativeTime 热榜不显「缺省 0 印成 1970」＋SizeText has-value「0 字节也显示 0 B」；⑪SetTrendingState 宿主回填；⑫ApplyLifecycle 写后即时同步。
+- 观察项不修（1 条）：SetTrendingState 无幂等短路（SetCollected 有 :346）——热榜宿主整批覆写语义，多余通知无害。
+- 验证插曲：build 三度超时（420s/900s/单工程 420s 零输出）——诊断定案＝真编译慢非死锁（前三片 docs-only 增量秒过；本片改 .cs 触发 StarMark.UI 全量重编＋XamlCompile 全冷＋机器偏慢）；杀残留 VBCSCompiler＋清 tmp 后 25 分钟预算 sln build 一次过。
+- 坑：本批无新条。
+- 验证：build 0 警告 0 错误；docgates 34/34（33s・docgates-448.trx）；全量 8336/8336（6m55s・wi37c-448.trx・基线守恒・新 Lifecycle 断言绿）；擦屁股（build-server shutdown 先行→tmp 0・TestResults non-trx 0）。
+- 下一刀：候选池续清（rg 真序）：WidgetAppearanceEditor 612/SearchPageViewModel 604——行数一律 rg 复核后再排序。⚠ 机器偶发偏慢（本片全量 13m17s→6m55s 波动）——build/test 超时预算放宽（build 25 分钟・全量 20 分钟）。
+- 本地已积十九个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
 
 
 

@@ -95,6 +95,7 @@ public partial class ItemCardViewModel : ObservableObject
            && _item.Stale == other.Stale
            && _item.Health == other.Health
            && _item.AutoTagged == other.AutoTagged
+           && string.Equals(_item.Lifecycle, other.Lifecycle, StringComparison.Ordinal)
            && TagsMatch(_item.Tags, other.Tags);
 
     /// <summary>标签逐颗序敏感比较（<see cref="SameDisplayContent"/> 的那一格）。</summary>

@@ -73,6 +73,9 @@ public sealed class SearchResultsMinimalDiffGateTests
                       // 片357·P-311 第五刀：打标来源位上屏了（「自动」徽标）——引擎置 1/手动清 0
                       // 那一拍不换卡＝「用户刚动过标签、徽标还挂着」的陈旧档
                       "AutoTagged",
+                      // 片371·P-327 ㉚：生命周期徽标上屏了——标注/清除那一拍不换卡＝
+                      // 「刚标了档名、屏上还是旧徽标」的陈旧档（片448 深读补上清单漏比的这一颗）
+                      "Lifecycle",
                  })
             Assert.Contains(field, same, StringComparison.Ordinal);
 
