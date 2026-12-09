@@ -2605,6 +2605,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百二十六、片444：Annotation.cs 深读（用户令「继续，不要我催」）——截图标注模型档（680 行〔rg 数〕）全档实读抓到 1 颗 doc 文字笔误修：ThicknessNames 注释「给的⛔ 是念完的三句」的「⛔」误占「不」字位（「给的不是…而是…」句式・全仓 ⛔ 表禁令此处读不通；修＝「给的不是念完的三句」零行为变化）；深读面全绿：判据住模型不住界面纪律贯穿全档（GrabAt/DraggedBy「只吃参数纯函数钉住」——EndDrag 清零再 switch 落 default＝缩放字放大到 6.0 真机日志原件在注释/HandleSlopFor/TransformedPoints/AnnotationTools 分组）；坐标系纪律（选区内物理像素・屏幕坐标或 DIP 都不进模型）；画完即定形＋变换只改 Rotation/Scale 两个量（撤销＝弹末尾・快照路径统一）＋InkOrder 判等有意参与（橡皮重影史）；InkRadius 整数除法只认奇数档「不是笔误」＋InkWidth 预览必须问这里要数（X1）＋序号族半径同源（「半径不足 4 整颗不画＝序号凭空消失」批次 WT 史）；文字变换族全绿（Origin 字块中心/ScalePivot 分开「RF-2 别跟着一起动」/WithScalePivotTowards 钉对面＋折基线/位似用量出的比例不用 Scale/OnCorner 框外半角/GrabAt 顺序刻意/ScaleTowards 分母保护/NormalizeAngle 撤销栈不重复）；i18n 键族交键不交词（WI-36/WI-51/WI-65）＋AnnotationColor.Name 现算（#373）＋Problem() 给原因不给 bool；IsTwoPointTool/EndPoint「永远最后采到那一点」（「松手后图形变得非常小」史）；ThicknessFor 工具分档（荧光×4 马赛克×6「留缝是安全问题」/序号 NumberRadii「这一档从来没被读过」史）；Bounds() 文字 GDI 实测＋RotatedBox 斜外接框＋Number 半径同源；Palette 六色 BGRA 字节序逐一核验全对（Windows 标准色・含黑白）；观察项一条不修（:208-211 行注释混 <para>/<see> XML 标签纯文本显示无功能影响）→code-fix：build 0/0＋docgates 34/34（30s・docgates-444.trx）＋全量 8336/8336 复验（基线不动・9m4s・wi37c-444.trx）——擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx）——本地 commit 待授权 push
+- 观察项：无新修（一条观察项见上——行注释 XML 标签无功能影响不修）。
+- 坑：本批无新条。
+- 本地已积十五个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 

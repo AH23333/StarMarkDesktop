@@ -414,7 +414,7 @@ public sealed record Annotation(
     public static readonly int[] ThicknessSteps = { 2, 4, 8 };
 
     /// <summary>三档的名字，与 <see cref="ThicknessSteps"/> 同序（条数不一致就是给错了标签，有测试钉着）。
-    /// ✅WI-65 片3：给的⛔ 是念完的三句，而是三颗「键＋实参」——那条栏把这三颗串成一句长说明，
+    /// ✅WI-65 片3：给的不是念完的三句，而是三颗「键＋实参」——那条栏把这三颗串成一句长说明，
     /// 串早了就把语言钉在算出它的那一刻（半中半英那一种）。</summary>
     public static IReadOnlyList<LocMessage> ThicknessNames =>
         new[]
