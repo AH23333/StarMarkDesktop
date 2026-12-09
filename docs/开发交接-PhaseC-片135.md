@@ -2584,6 +2584,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百二十三、片441：WindowInterop.cs 深读（用户令「继续，不要我催」）——Win32/DWM 互操作档全档实读零实锤零修（实际 729 行〔rg 数〕）：Win32 常量值全档逐一核验全对（GWL/GWLP・WS_/WS_EX_・SWP_/SW_・DWMWA_/DWMWCP_/DWMSBT_・LWA_ALPHA・GA_ROOT・MONITOR_*・MDT_*・fillMode 全与 Win32 真值一致）；诚实返回族全绿——GetExtendedFrameBounds「任何异常都必须就地吃掉」大注释（SP 拼错导出名真机每次 F1 死在截图失败史）＋DWM 回退 GetWindowRect 再回退 default・SetClickThrough 改完读回确认才返 true（「扩展样式被系统拒绝时不能假装成功」）・MonitorWorkAreaAtCursor 探不到返 null 老实报告・FindMonitorWorkAreaByDevice null・GetScale dpi==0 回退 1.0；GDI 句柄纪律——SetRoundedWindowRegion 成功系统接管自动释放旧区域・失败 DeleteObject 防泄漏＋坑 #1163（半径 0 档显式 DWMWCP_DONOTROUND）注释在档；穿透/呈现坑族——SetClickThrough 关闭只摘 TRANSPARENT 保留 LAYERED（来回改 LAYERED→DWM 重建呈现路径＝「贴图一关穿透就变黑框」）・GetAncestor GA_ROOT 比 HWND（WD-7/WD-8「直接比句柄」坑・XAML 内容住 DesktopChildSiteBridge）；性能注释族——RemoveDefaultWindowFrame 整段走 Win32（OverlappedPresenter.SetBorderAndTitleBar 单次 ≈68ms・22 组件启动 ≈1.5s）・EmptyWorkingSetForCurrentProcess「⛔ 只许一次性调用」纪律（周期裁→软缺页抖动）＋Core 层零 Win32 经注线；多显示器族——MONITORINFOEX CharSet.Unicode＋ByValTStr 32・ListMonitors 用整屏矩形（任务栏压暗注释）・每屏一窗（单窗跨屏选区偏移注释）・GetDpiForMonitor shcore；TrackWindow/ResolveWindow 弱引用＋lock＋Closed 自动摘除＋重复登记先清旧项；观察项三条不修（:36 两条 const 挤一行纯排版数值注释归属全对／TrackWindow 重复登记 Closed handler 累积 Prune 幂等无害／1920×1040 兜底魔法数三处一致回退语义）→docs-only：build 0/0＋docgates 34/34（24s・docgates-441.trx）＋全量 8336/8336 复验（基线不动・8m59s・wi37c-441.trx）——擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx）——本地 commit 待授权 push
+- 观察项：无新修（三条观察项见上——均为合理现状不修）。
+- 坑：本批无新条。
+- 本地已积十二个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 
