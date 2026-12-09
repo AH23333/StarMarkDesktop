@@ -34,8 +34,15 @@ public sealed class OllamaProvider : IAiProvider, IDisposable
     public const int InventoryTimeoutSeconds = 10;
 
     private readonly HttpClient _http;
+    private readonly bool _ownsHttp;
 
-    public OllamaProvider(HttpClient? http = null) => _http = http ?? new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+    // 注入来的 HttpClient 是调用方的财产：只有「没人给、自己 new 的」那一颗才随本类释放——
+    // 与 RssClient._ownsClient／TrendingFetcher._ownsHttp／OpenMeteoClient._ownsHttp 同一口径。
+    public OllamaProvider(HttpClient? http = null)
+    {
+        _http = http ?? new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        _ownsHttp = http is null;
+    }
 
     public AiProviderKind Kind => AiProviderKind.Ollama;
 
@@ -86,7 +93,10 @@ public sealed class OllamaProvider : IAiProvider, IDisposable
             : AiReply.Success(text, metered);
     }
 
-    public void Dispose() => _http.Dispose();
+    public void Dispose()
+    {
+        if (_ownsHttp) _http.Dispose();
+    }
 }
 
 /// <summary>任意 OpenAI 兼容端点（OpenAI 本体、各类代理、LM Studio 的 openai 服务模式都算）。
@@ -96,8 +106,14 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
     public const int InventoryTimeoutSeconds = 15;
 
     private readonly HttpClient _http;
+    private readonly bool _ownsHttp;
 
-    public OpenAiCompatibleProvider(HttpClient? http = null) => _http = http ?? new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+    // 同 OllamaProvider：注入的 HttpClient ⛔ 替主人收（共享同一实例的下一个使用者会拿到已关闭的连接池）。
+    public OpenAiCompatibleProvider(HttpClient? http = null)
+    {
+        _http = http ?? new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+        _ownsHttp = http is null;
+    }
 
     public AiProviderKind Kind => AiProviderKind.OpenAiCompatible;
 
@@ -156,5 +172,8 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
             ? null
             : new Dictionary<string, string> { ["Authorization"] = "Bearer " + settings.ApiKey.Trim() };
 
-    public void Dispose() => _http.Dispose();
+    public void Dispose()
+    {
+        if (_ownsHttp) _http.Dispose();
+    }
 }

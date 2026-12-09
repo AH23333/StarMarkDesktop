@@ -456,4 +456,43 @@ public sealed class AiLayerTests
         var ex = Assert.Throws<ArgumentOutOfRangeException>(() => gateway.Of((AiProviderKind)99));
         Assert.Equal("kind", ex.ParamName);
     }
+
+    // ────────── 注入的 HttpClient 是调用方的财产：Dispose 只收自己 new 的那一颗 ──────────
+
+    [Fact]
+    public async Task DisposingOllama_LeavesAnInjectedHttpClientUsable()
+    {
+        // 片429 归属旗：provider 的 Dispose ⛔ 顺手带走注入的 HttpClient（与 RssClient._ownsClient／
+        // TrendingFetcher._ownsHttp／OpenMeteoClient._ownsHttp 同一口径）——共享同一实例的下一个
+        // 使用者会拿到已被关闭的连接池。旧实现（无条件 Dispose）在第一段结束就把注入的那颗关了，
+        // 第二发会当场抛——这条测就是为它写的。
+        var handler = new StubbedHandler("""{"message":{"content":"好"},"done_reason":"stop"}""");
+        var injected = new HttpClient(handler);
+        using (var first = new OllamaProvider(injected))
+        {
+            Assert.True((await first.CompleteAsync(UsableOllama, new AiRequest("s", "u"), CancellationToken.None)).Ok);
+        }
+        using (var second = new OllamaProvider(injected))
+        {
+            Assert.True((await second.CompleteAsync(UsableOllama, new AiRequest("s", "u"), CancellationToken.None)).Ok);
+        }
+        injected.Dispose();
+    }
+
+    [Fact]
+    public async Task DisposingOpenAiCompatible_LeavesAnInjectedHttpClientUsable()
+    {
+        // 对称臂：两家的构造形状相同，归属旗的纪律也必须相同——只修一头另一头迟早回潮。
+        var handler = new StubbedHandler("""{"choices":[{"message":{"content":"好"},"finish_reason":"stop"}]}""");
+        var injected = new HttpClient(handler);
+        using (var first = new OpenAiCompatibleProvider(injected))
+        {
+            Assert.True((await first.CompleteAsync(UsableOpenAi, new AiRequest("s", "u"), CancellationToken.None)).Ok);
+        }
+        using (var second = new OpenAiCompatibleProvider(injected))
+        {
+            Assert.True((await second.CompleteAsync(UsableOpenAi, new AiRequest("s", "u"), CancellationToken.None)).Ok);
+        }
+        injected.Dispose();
+    }
 }

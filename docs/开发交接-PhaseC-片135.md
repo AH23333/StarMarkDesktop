@@ -2500,6 +2500,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百一十一、片429：未细读备选区审计扫尾＋Ditto FillData/AI Provider 归属旗收口（用户令「继续」）——片428 备选清单全实读（EverythingQueryQueue 718 行・两裁决不修〔DisposeAsync `_gate.Dispose()` 竞态＝shutdown 时机・awaited Task 上游有 catch・非 fire-and-forget 说谎面／重复 `<summary>` 纯装饰〕／PinManager 629 行・干净〔OnUi TryEnqueue 丢返回值不修＝仅 shutdown〕／LayerDirector／OcrService／ScreenOcrReader／BookmarksFileParser／SitemapService〔全仓无此档＝候选勾销〕／WidgetManager.* 家族九档 ~1,800 行全读＝persist 旗・共享计时器・遮挡复原册・OnUiAsync 停摆显式失败纪律全齐）普遍干净→实锤两处收口：DittoDatabaseReader.FillData 裸 `catch { }`（单条附件充实失败静默降级纯文本・与 P-28B′「整读失败上抛有注释」分叉）→`catch (Exception ex)`＋StarLog.WarnThrottled（键 `ditto-fill:{clip.Id}`）；AiProviders 两 provider Dispose 无条件收注入 HttpClient（片428 OpenMeteoClient 同病・构造点全查仅 AiGateway 自建＝潜伏雷）→`_ownsHttp` 归属旗对齐姊妹族＋Dispose 条件化→build 0/0＋定向 113/113（14s）＋全量 8336/8336（5m43s・新基线＝8332＋4・trx wi37c-429.trx）＋docgates 34/34（15s・trx docgates-429.trx）——本地 commit 待授权 push
+- 顺手 nit：WidgetManager.GetOtherBounds 裸 `catch { }` 补注释（姊妹 ResolveLiveRect 同模式有注释）；Occlusion 段 `catch { continue; }` 有注释有 2s 自愈轮询＝裁决不修。
+- 测试：NEW DittoFillDataDegradationTests 2（真建库坏行行为测＝ooData 落 TEXT 强转必炸・单条降级回 Main 原文・邻条照常充实・降级条不带半套格式旗／形状门断 `catch { }` 归零＋WarnThrottled 在场）＋AiLayerTests +2（DisposingOllama／DisposingOpenAiCompatible_LeavesAnInjectedHttpClientUsable＝注入实例 provider Dispose 后照常可用・旧实现当红）。
+- 对账：LivingSourcePointer 棘轮 18 守恒零对账（DittoDatabaseReader :230 附近改动无活指针・docgates 一次过）。
+- 坑：本批无新条（备选区实读收敛＝纪律确认）。
+- ⛔ push（一事一授权・本片）。
+
+
+
 
 
 

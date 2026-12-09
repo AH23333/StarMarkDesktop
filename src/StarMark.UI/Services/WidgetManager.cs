@@ -126,7 +126,7 @@ public sealed partial class WidgetManager
                 var r = WindowInteropGetRect(window);
                 if (r.Width > 0) list.Add(r);
             }
-            catch { }
+            catch { /* 读矩形失败（窗口正在关闭）→ 这一颗本轮不参与吸附，下一轮拖动重读 */ }
         }
         return list;
     }

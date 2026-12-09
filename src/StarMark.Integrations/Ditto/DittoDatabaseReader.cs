@@ -227,7 +227,15 @@ public sealed class DittoDatabaseReader : IDisposable
                     clip.Format = ClipboardPayload.FormatHDrop;
             }
         }
-        catch { }
+        catch (Exception ex)
+        {
+            // ✅P-28B′ 的单条分册：这一颗是单条 best-effort——失败时该条降级为 Main 表的原始文本，
+            // ⛔ 带倒整轮读取（其余条目照常回）。但降级必须留痕：静默吞掉的话，
+            // 「附件/文件列表怎么不见了」永远归不了因。整读失败上抛、单条降级留痕，与上面两颗分工互补。
+            // 节流键带 clip 号：一整轮撞上一批坏附件时每条只吵一次，且不同条互不挤占窗口。
+            StarLog.WarnThrottled($"ditto-fill:{clip.Id}",
+                $"[Ditto] 单条附件充实失败，该条降级为原始文本（clip {clip.Id}）：{ex.Message}");
+        }
     }
 
     private static string EscapeLike(string s) => s.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
