@@ -682,11 +682,6 @@ public interface IItemRepository
     Task<int> RecordItemsAsync(IReadOnlyList<Item> items, CancellationToken ct = default);
 
     /// <summary>
-    /// <b>一次连接</b>写入一批活动事件，环形缓冲口径与单条 <see cref="LogActivityAsync"/> 相同（只留最近 500 条）。
-    /// 空集合不开库。
-    /// </summary>
-
-    /// <summary>
     /// 按 id 取回<b>一条</b>本地条目（待办/随记组件每次编辑都要先拿到它）。
     /// <para>
     /// 为什么不用 <see cref="GetBySourceAsync"/> 再在内存里筛：那个调用会把该类型的全部本地条目
@@ -719,6 +714,11 @@ public interface IItemRepository
     /// 逐个实例各开一次库去"确认它是空的"，代价全花在空集上。</para>
     /// </summary>
     Task<IReadOnlyList<string>> GetInstancesWithLocalItemsAsync(CancellationToken ct = default);
+
+    /// <summary>
+    /// <b>一次连接</b>写入一批活动事件，环形缓冲口径与单条 <see cref="LogActivityAsync"/> 相同（只留最近 500 条）。
+    /// 空集合不开库。
+    /// </summary>
     Task LogActivitiesAsync(IReadOnlyList<ActivityDraft> events, CancellationToken ct = default);
 }
 

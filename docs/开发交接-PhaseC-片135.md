@@ -2570,6 +2570,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百二十一、片439：IItemRepository.cs 深读（用户令「继续，不要我催」）——接口契约正本（772 行〔rg 数〕・60+ 成员）全档实读抓到 1 颗结构实锤修：LogActivitiesAsync 孤儿 XML doc 串门（「一次连接写入一批活动事件…」四行 doc 与声明〔档尾 GetInstancesWithLocalItemsAsync 之后〕被 GetLocalItemAsync 完整 doc+声明隔开——孤儿 doc 串门附着 GetLocalItemAsync〔IDE 提示/文档面污染〕＋LogActivitiesAsync 成全接口唯一无 doc 裸奔成员；修＝doc 搬回声明前零行为变化）；深读面全绿：诚实返回族 13 颗 bool 全对齐（false＝合法幂等/条目在不报失败）＋「无行数窗口」四处显式声明＋SQL 下推纪律＋删除自卫族五颗「SQL 同时限定 Id 与 source/type」全一致＋所有权口径（只写索引/只删行绝不碰文件）＋三不纪律（不碰 updated_at/不发 Hub/不记活动）＋首见语义（collected_at 首收不刷・StarFirstSeen 写一次永不改・ReleaseNote 用户手写无首见语义辨析正确）＋单独开门模式（ApplyAutoTags/ApplyRuleTags/TagItems/TagItemsRecorded 同核心多出口变体差异全进注释）＋诚实空族四颗＋BrowseFilter 辨析正确（Language/Health 带 type 闸门 vs Lifecycle ⛔ 闸门〔片371 裁决〕）→code-fix：build 0/0＋docgates 34/34（29s・docgates-439.trx）＋全量 8336/8336 复验（基线不动・7m35s・wi37c-439.trx）——擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx）——本地 commit 待授权 push
+- 观察项：无（record 定义群〔UpsertResult/TagEditResult/ActivityDraft/ItemTagAssignment/ForgottenStar/TagItemsOutcome〕doc 与成员成对全绿）。
+- 坑：本批无新条。
+- 本地已积十个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 
