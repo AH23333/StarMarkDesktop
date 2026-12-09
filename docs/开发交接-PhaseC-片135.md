@@ -2509,6 +2509,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百一十二、片430：AI 面全档深读收官（用户令「继续深入」）——四层 16 档实读全干净零修（编排层 AiClassifyService 505 行〔重入闸/预算持久熔断/checkpoint 注释齐〕・AiSummaryService 338 行〔两腿 OCE rethrow・缓存守卫・成了才落库〕・AiInstantClassifyHook 32 行〔fire-and-forget 有据＝被调方吞尽〕・SettingsPage.Ai ApplyAsync 疑点排除〔pending 剔已应用条目＋_aiApplying 闩〕／引擎层 ClassifyRunner 460 行〔熔断两脸・升帽一次性〔Truncated 不在 IsRetryable〕・P-300 Combine 总账・Retry-After 封顶〕・SummaryRunner 179 行〔单 SendAsync 回路・attempts 有界无死循环〕・SummaryPrompt 179 行〔预算 23.6K/24K・MaterialKey SHA-256〕・ClassifyRules 110 行〔半成品永不命中〕／协议层 AiWire 273 行〔usage null 不是 0・P-293 精确先于 :latest〕・AiFailures 136 行〔P-297/P-298 分型・DeferredDetail 延迟取词〕・AiSettings 140 行〔Problem 唯一入口・0.0.0.0 不放行〕・AiResults 83 行〔FinishReason 非空被切仍 Ok〕・AiClassify 561 行〔四形状解析・char31 拦截・P-296 行级去重判据钉 ItemLine〕・AiClassifyPlan 136 行・AiBudget 86 行〔Tripping/Blocked 分开・账本锚不读墙钟〕／落地层 AiUsageRepository 158 行〔写吞读抛〕）＋扩围三档同判干净（DataChangeHub 140 行〔锁内快照锁外递〕・WidgetSnapshotService 107 行〔批内唯一 sourceId・单事务替换〕・SearchService 253 行〔P-42 两步分页・双比较器去重・TryPathFromUri 防 '#' 误合并〕）→docs-only：build 0/0＋docgates 34/34（trx docgates-430.trx）＋全量 8336/8336 复验（基线不动・trx wi37c-430.trx）——本地 commit 待授权 push
+- AI 面审计台账闭合：片428 AiHttp＋片429 AiGateway/AiProviders＋本片 16 档——四层韧性规则（P-296/P-297/P-298/P-300）全链单一出处对得上、无分岔。
+- 坑：本批无新条（AI 面全干净＝纪律确认）。
+- ⛔ push（一事一授权・本片）。
+
+
+
 
 
 
