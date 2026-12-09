@@ -2544,6 +2544,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百一十七、片435：BoardWindow.cs 深读（用户令「继续，不要我催」）——画板窗全档实读全干净零修（BoardWindow 实际 2141 行〔普查 2008 勘正——Measure-Object -Line 漏空行旧坑〕：生命周期「关窗即散」收尾成对〔BoardsWindows.Remove・Locale.Changed 订阅臂摘・_linkNoticeTimer Stop 摘・WebView2 三事件摘——P-198 那把尺〕・BridgeProtocol 八进向消息五颗有主人（bridge.ready/board.loaded/open.external/export.bytes/bridge.reply）＋三颗 not-wired 只落日志 ⛔ 假 allow（paste.query/pin.request/background.request）・Envelope 手拼 JSON 参数值全过 JsonString 转义・写闸重闩〔OnBridgeReady _autosaveArmed=false・这一趟证据由这一趟 board.loaded 重新给——崩之前开过闸 ⛔ 顶这一趟〕＋_exporting 复位〔P-226「按下去要有回音」下游〕・关窗四拍〔OnAppWindowClosing 拦一次＋_closeFlushDone 挡第二拦→BeginCloseFlush AppWindow.Hide 视觉先退场→FlushSnapshotAsync 150ms「让」抬笔链上那一笔〔片32 门槛 20～40ms〕＋landed/refused/same/tookMs 四列 P-222 定界读数→refused 复活臂 AppWindow.Show＋Activate＋_closeRevived 走/留两颗〕・代码关窗 CloseThroughNegotiation 补回协商〔WinUI 代码 Close() ⛔ 响 AppWindow.Closing＝坑表 #1152・两套关窗各响各的钟〕・LeaveAnyway 直通路不再访那口钟〔平台事实・旧注因果链证伪行为碰巧无恙〕・StayOnBoard 三复位〔_closeFlushDone/_tearingDown/_closeRevived——下一次按×重新问〕・FlushForExitAsync 退出拍不拦不贴卡＋返回 done && !_closingRefused〔片61 落地语义：有回音 ⛔ 等于落了地〕・进程失效三档〔OnProcessFailed 先复位 _bridgeReady 防 COM 抛→ReportOnly/ReloadPage〔view null `?.` 短路 ⛔ 贴空承诺〕/RecreateWeb〔_recovering 闩・MaxRecreatePerWindow 上限 givenup→关写闸＋ShowArmStuckNotice＝⛔ 许静默白屏最直一次〕〕・RecoverByRecreatingWeb 换 _stage 孩子 ⛔ 重指 Content〔面板同层保话〕＋index 0 插入＝画布位＋旧 web 已 Closed 态 ⛔ 再 Close〔doc 逐字有据〕・面板两行制 P-257 (C)〔一句一行各有主人・⛔ 回退「面板空着才进」＝片107 永久静默反面〕＋FileOutcomeKeys 单一名单派生两问〔NoticeSaysFileOutcome/CanOpenSavedFolder・NoLandedFileKeys 再排 ⛔ 指不存在的档〕＋六颗按钮三样钉色 ⛔ 跟主题走〔片28「白字画在灰底上＝看不见」每加一颗重量〕・CopySeenSceneAsideAsync screen/loaded 分流〔ScreenSceneIsWorthSaving 判据・scene= 列分岔对账〕＋PickSavePathAsync ClassifyCopyPick 三态〔取消 ⛔ 写・框起不来才退导出目录 P-54〕・安全面〔OnNewWindowRequested 一律 Handled=true P-248・⛔ e.Uri/URL/MIME 进日志 P-13/P-193/P-30・OnNavigationStarting IsOutboundDenyUri 同颗口径・TryInsertImage 四问・UriForPath 唯一拼前缀处 ⛔ 重写〕・:2062 src= 读数＝宿主自 Navigate 的本地资产 URI〔P-222 诊断面〕核验合规・ReapplyAppearance theme.set/lang.set 唯一发送处〔片147 集成矩阵后半・片273 与主窗主题分家〕＋boards.lang.push 发侧读数〔P-287 真机定界〕・OnLocaleChanged 三颗重贴逐颗兜〔一颗抛 ⛔ 带走 lang.set——真机量到的正是这副脸〕）→docs-only：build 0/0（59s）＋docgates 34/34（11s・trx docgates-435.trx）＋全量 8336/8336 复验（基线不动・3m58s・trx wi37c-435.trx）——擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx）——本地 commit 待授权 push
+- 无观察项（:2062 src= 读数经核验＝P-222 诊断读数合规，非 P-13/P-30 违例——念的是宿主自己 Navigate 的本地资产 URI，非页面递来的未判定串）。
+- 坑：本批无新条（画板窗全干净＝纪律确认）。
+- 本地已积五个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 
