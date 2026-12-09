@@ -2598,6 +2598,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百二十五、片443：ClipboardWatcher.cs 深读（用户令「继续，不要我催」）——剪贴板采集/裁决/审计三合一档全档实读零实锤零修（实际 702 行〔rg 数〕）：裁决链（ClipboardCapture）顺序纪律全绿——图片「先解像素→门禁→去重→算身份→落库→最后才写文件」（先写文件＝每次回放落新名字旧文件变孤儿 §3-Q6）＋PNG 先解像素防自回声（系统把 PNG 重排 DIB 字节必不同）＋失败原因进日志（「没人知道为什么没记上不是」WarnThrottled）＋WriteImageEntryAsync 共享落库尾段（P-307 抽出・「身份名字写盘只有一份」＝两套口径自回声配方）＋上限具名参数（位置参数＝串位不报错只少留多留）；拖入族 P-306/P-307 三口不走去抖回声只过同一道策略门（「安全闸门集中在策略层・显式路没有绕过它的能力」）＋文件 join("\n") 与 CF_HDROP 同形＋claimedDropNames 带草稿不落库后补写（孤儿窗口理由）；采集窗口（ClipboardWatcher）——独立 HWND_MESSAGE 不挂托盘（「关托盘≠停采集」）＋WndProc 绝不做 IO（脏位/在途合并・finally 补跑）＋_sharedProc 静态保活防野指针＋_current 刻意不用 GWLP_USERDATA（「一条都不记而界面显示已开始记录」最难查失效）＋TryStart 先派发后挂监听防窄缝（WM_CLIPBOARDUPDATE 不重发）＋Stop 先置停用位收臂 Interlocked 摘句柄再销毁（WM_DESTROY 重入结构上不可能）＋OnWindowDestroyed 只摘状态＋1410 类复用＋句柄比对挡旧窗尾讯全程兜异常；ReadLoop 纪律——「落库前再判」双查 _stopped＋上限现读「不该有重启才生效」＋只记标题正文绝不进日志（「日志会把历史变成明文副本的第二份」）＋自动摘抄臂片390 全链（历史记上后才问・SkippedTargetMissing 收臂・事件回执线程池发）＋Dispose 有意不释放 _writeGate（片428 注释自知）；审计（ClipboardAssetAudit）——ScanAsync 唯一事实源＋启动一件不删「静默批量删除换不回来」＋删除只在 CleanAsync 且不接界面名单删前重扫＋TryDelete 名册构造上删不到目录外＋删不动计 Failed 绝不当清理过＋体积删前取＋null 不许当一切正常＋OrdinalIgnoreCase 同口径；观察项一条不修（ReadLoopAsync finally 补跑 _dirty 裸读——x64 acquire 语义安全・弱内存理论漏一次补跑下条通知自愈・档 x64 only）→docs-only：build 0/0＋docgates 34/34（18s・docgates-443.trx）＋全量 8336/8336 复验（基线不动・7m33s・wi37c-443.trx）——擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx）——本地 commit 待授权 push
+- 观察项：无新修（一条观察项见上——x64 安全自愈不修）。
+- 坑：本批无新条。
+- 本地已积十四个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 
