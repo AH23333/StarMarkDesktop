@@ -2523,6 +2523,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 
 
 
+## 三百一十四、片432：Data 层余档深读收官（用户令「继续，不急着 push」）——三档实读全干净零修（ItemRepository.Tags 1004 行〔INNER JOIN 挡孤儿标签・TagItemsCoreAsync 五变体判据单源〔活动与墓碑＝身份非选项〕・差集撤销・墓碑同事务防窗口・auto_tagged 置/清单一出处・SetItemTags 最终状态重建一次・WriteSearchTextAsync 摘抄/topics 在这读非调用方传〔片392/424 教训〕・P-40 全链 0 行＝行不在〕/ItemRepository.Local 754 行〔ReadLocalItem 限定 source='local'・RecordClipboardAsync 幂等累加＋用户状态保留〔UPDATE 集不含 hidden/pinned/notes〕＋分桶判据唯一出处两层兜底＋先读后删＋文件删除在提交之后＋draft.Uri 合并后校正・ReadPrunedDropExtras 外层收窄内层不收・删除三方法 id+source(/type) 条件防误删不可重建条目・对账查询刻意不带行数窗口・json_valid 守卫〕/MigrationRunner 798 行〔降级不倒拨版本号・三种幂等守卫各有注释・RebuildSearchTextAndIndex 两段查取消〔P-36〕・MergeByNormalizedKey hidden/pinned OR 归并＋DBNull.Value 坑注・MigrateV12 防级联〔pragma 事务外设〕＋发号水位 MAX 卫星表＋finally 无条件恢复〕＝~2,556 行）→docs-only：build 0/0（1m08s）＋docgates 34/34（13s・trx docgates-432.trx）＋全量 8336/8336 复验（基线不动・4m15s・trx wi37c-432.trx）
+- Data 层审计台账闭合：写入路径纪律模式（先查再写/幂等守卫/P-40/同事务原子/整批一次通知/判据唯一出处）与备份链・AI 面同构；SetNoteAsync 无事务＝观察项不修（桌面单进程无写入竞争面＋search_text 多路自愈）。
+- 坑：本批无新条（Data 层全干净＝纪律确认）。
+- 本地已积两个未 push commit（片431 abf1f22＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+
+
+
 
 
 
