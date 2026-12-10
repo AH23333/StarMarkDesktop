@@ -2703,7 +2703,20 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：本批无新条。
 - 验证：build 0 警告 0 错误（1m42s）；docgates 34/34（15s・docgates-452.trx）；全量 8336/8336（4m29s・wi37c-452.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx 61）。
 - 下一刀：候选池续清（rg 真序）：AnnotationStage 198（src\StarMark.Core\Capture\）→Annotation.cs 680——行数一律 rg 复核后再排序。
-- 本地已积二十三个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋片450 da31cfe＋片451 c11232e＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+- 本地已积二十三个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋片450 da31cfe＋片451 c11232e＋片452 f18d513）——push 待用户令。⛔ push（一事一授权・片452 已收口）。
+
+## 第三百三十五节 · 片453：AnnotationStage.cs 深读（自主续片「jx」）——零实锤零修（docs-only）
+
+- **HEAD＝本片 commit**（片453・docs-only・未 push）；工作区将干净；tmp 0・TestResults 只留 trx 63（docgates-453.trx＋wi37c-453.trx 在列）。
+- 审计对象：src\StarMark.Core\Capture\AnnotationStage.cs（198 行・rg 复核）——会话态四态＋事件七事件＋转移函数与读法三合一档，全档实读收口。
+- 全绿面（要点）：Move 表五臂纯函数（ToggleBoard 哑键回执/GivePointerBack/TakePointer「Idle 里按它不该凭空开出一块板子」/BeginSheet 幂等/EndSheet「路过第二次的收尾不能把 Board 子态改写成快照」/)=>from 兜底）＋「不合法组合一律返回原态而不是抛」；GlassVisible＝IsBoard（「消重影的那一刀」）；BoardStripVisible（验收用例 1）；QuickDrawReads＝BoardPenetrating only（C2「同一按两家用」）；IsBlockedByBackdrop（方向判据写在 Core・批次 WF-1）；ReasonBlockedByBackdrop 键＋实参（✅WI-36 同口径・批次 WI-51 P-180）；PointerConsequenceOf「同一枚的两面」；BackdropTargetOf「同一条知识的两面」；NeedsFrameAudit＝IsBoard；PickPersistentPen 删除史注释在案＝改判记录；测试覆盖面确认（AnnotationSessionTests 三臂单测等六档以上）。
+- **实锤：零颗**。doc 结构全档 XML 干净（无双 summary 无串门・逐枚举值逐方法有 doc）。
+- 观察项 1 条不修：NeedsFrameAudit 不含 Sheet 态——Sheet 期间玻璃/工具条双不可见＝无对账对象・设计成立。
+- 交叉验证：片452 AnnotationHub 审计面与本档逐条对得上（Raise :90 分派前置＝_=>from 一致；:96 Sheet 回执＝Move 表 Sheet→Sheet 一致；ApplyBackdrop :192；AuditFrame :287 同一枚知识）。
+- 坑：本批无新条。
+- 验证：build 0 警告 0 错误（1m32s）；docgates 34/34（19s・docgates-453.trx）；全量 8336/8336（6m17s・wi37c-453.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx 63）。
+- 下一刀：候选池续清（rg 真序）：Annotation.cs 680（src\StarMark.Core\Capture\）——Annotation 族四档收尾后另开新池。
+- 本地已积二十四个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋片450 da31cfe＋片451 c11232e＋片452 f18d513＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
 
 
 
