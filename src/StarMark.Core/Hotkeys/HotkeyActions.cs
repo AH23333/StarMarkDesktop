@@ -124,10 +124,14 @@ public static class HotkeyActions
     /// </summary>
     public static bool IsScreenAction(string action) => action.StartsWith(ScreenPrefix, StringComparison.Ordinal);
 
-    /// <summary>画布动作的前缀（分类与"总开关关掉时整批不注册"都按它判，见 <see cref="IsCanvasAction"/>）。</summary>
+    /// <summary>画布动作的前缀（分类与投影闸〔<see cref="HotkeyGate.ShouldRegister"/>〕都按它判，见 <see cref="IsCanvasAction"/>）。</summary>
     private const string CanvasPrefix = "canvas.";
 
-    /// <summary>这条动作属于屏幕画布吗（关掉画布总开关时整批不注册，也不在设置页出现）。</summary>
+    /// <summary>
+    /// 这条动作属于屏幕画布吗。只有投影闸按它判：总开关关掉时除 <see cref="CanvasToggle"/> 外整批不注册
+    /// （toggle 刻意留着——它是"画布关着"那句回执的唯一入口，全摘＝哑键最坏，见 <see cref="HotkeyGate"/>）；
+    /// 设置页热键栏照常渲染整族（开关只收注册，不收设置页的行）。
+    /// </summary>
     public static bool IsCanvasAction(string action) => action.StartsWith(CanvasPrefix);
 
     /// <summary>
