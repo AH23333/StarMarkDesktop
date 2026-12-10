@@ -108,7 +108,8 @@ public static class HotkeyActions
     public const string CanvasPin = "canvas.pin";
 
     /// <summary>
-    /// 截屏这一族的前缀（分类与总开关闸都按它判，见 <see cref="IsScreenAction"/>）。
+    /// 截屏这一族的前缀（只有分类按它判，见 <see cref="IsScreenAction"/>；总开关闸另按动作号点名，
+    /// 见 <see cref="CaptureGate.IsSelectionAction"/>）。
     /// <para><b>刻意保持 private</b>：动作表的公开常量会被"每一颗动作都得有人接"那枚闸门当成动作去查 handler，
     /// 前缀不是动作，公开出去就是让那枚闸门莫名其妙地红一次（同类：上面的 <c>CanvasPrefix</c>）。</para>
     /// </summary>
@@ -116,8 +117,10 @@ public static class HotkeyActions
 
     /// <summary>
     /// 这条动作属于截屏这一族吗（截图 / 贴图 / 识字，外加两条贴图组管理）。
-    /// <para>分类（<see cref="CategoryOf"/>）与"关掉总开关时整族不注册"（<see cref="CaptureGate.RegistersHotkey"/>）
-    /// 用的<b>必须是同一个条件</b>：两处各判一次前缀，将来加一条 <c>screen.xxx</c> 就会只被其中一处认到。</para>
+    /// <para>只有分类（<see cref="CategoryOf"/>）按这个前缀判；"关掉总开关时哪些不注册"是<b>另一颗判据</b>
+    /// （<see cref="CaptureGate.IsSelectionAction"/>，按动作号点名三条发起框选的）——前缀里混着两条贴图组管理，
+    /// 它们是穿透态的键盘出口，刻意不随开关收（P-112 分工线）。将来加一条 <c>screen.xxx</c>：
+    /// 分类自动认到，而要不要随总开关收得在那颗判据里显式点名——不点名＝按"管理已贴上去的图"的待遇继续放行。</para>
     /// </summary>
     public static bool IsScreenAction(string action) => action.StartsWith(ScreenPrefix, StringComparison.Ordinal);
 
