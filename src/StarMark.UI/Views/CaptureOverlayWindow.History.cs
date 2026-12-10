@@ -142,8 +142,9 @@ public sealed partial class CaptureOverlayWindow
     /// <summary>
     /// 输入框<b>不</b>因失去焦点而结束——这一条就是真机反馈"必须按住鼠标才在输入、松手就算编辑完"的成因：
     /// 按下那一下把焦点给了输入框，松开时焦点回到遮罩那一层，原先挂在 LostFocus 上的落笔于是把这一行当场结掉。
-    /// 落笔的时机改由用户看得见的那几个动作明确决定：Enter、点画布别处、切工具、点动作按钮（各自都会调
-    /// <see cref="EndTextEditing"/>），Esc 只丢掉这一行。
+    /// 落笔的时机改由用户看得见的那几个动作明确决定：点画布别处、切工具、点动作按钮、输入框里的 Esc
+    /// （各自都会调 <see cref="EndTextEditing"/>——输入框里的 Esc 是落笔不是丢弃）；输入框里的 Enter 只换行
+    /// 不落笔（交给 TextBox 自己插行），焦点没进框时的根层 Enter＝提交、Esc＝丢弃那条兜底见 <c>Root_KeyDown</c>。
     /// </summary>
     private void Undo_Click(object sender, RoutedEventArgs e)
     {
