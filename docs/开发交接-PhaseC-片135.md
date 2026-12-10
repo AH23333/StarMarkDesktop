@@ -2690,7 +2690,20 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：本批无新条。
 - 验证：build 0 警告 0 错误（1m12s）；docgates 34/34（14s・docgates-451.trx）；全量 8336/8336（5m43s・wi37c-451.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx 59）。
 - 下一刀：候选池续清（rg 真序）：AnnotationHub 327（src\StarMark.UI\Services\）→AnnotationStage 198（src\StarMark.Core\Capture\）→Annotation.cs 680——行数一律 rg 复核后再排序。
-- 本地已积二十二个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋片450 da31cfe＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+- 本地已积二十二个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋片450 da31cfe＋片451 c11232e）——push 待用户令。⛔ push（一事一授权・片451 已收口）。
+
+## 第三百三十四节 · 片452：AnnotationHub.cs 深读（自主续片「jx」）——1 颗 doc 结构实锤修（Apply 双 summary 残段）
+
+- **HEAD＝本片 commit**（片452・doc-fix・未 push）；工作区将干净；tmp 0・TestResults 只留 trx 61（docgates-452.trx＋wi37c-452.trx 在列）。
+- 审计对象：src\StarMark.UI\Services\AnnotationHub.cs（327 行・rg 复核）——屏幕标注系统唯一裁判档（架构 §3.1），全档实读收口。
+- 档骨架：三条硬规矩（①只有 Raise 改会话态・转移表在 Core；②四件副作用固定顺序——「顺序写反过一次就是一次真机回归」；③每帧只在一处对账）。
+- 全绿面（要点）：Raise 非线程序回主线程；Backdrop 分派前置（不进 Move 态表・单源在 Core）；Sheet 期间故意继续注册＋回执（「摘掉就成了哑键」）；背景态闸门拦＋可见原因；_boardBeforeSheet 存/清；Apply 失败回退 Stage=from（Notice 保留 OpenBoardHost 的句）；Apply 四步固定顺序＋Idle 收宿主 Backdrop 复位；ToggleBackdrop 板子没开先开＋开不起来不重复播报；ApplyBackdrop 先落地再补鼠标事件；EnsureIdle 收尾重看状态（真机「用户关画布反手开了一块板子」）；EscapeBoard 两级＋default 无事发生；HotkeyUndoRedo 判据只有一份（InkRouting・「撤错东西比撤不动糟得多」）；AuditFrame 三件事（QuickPressInFlight 豁免〔批次 WO〕＋重排臂节流 2s＋让位臂白板先放下再交「两句都是真的」＋_yieldedTo 只说一次）；ReapplyHotkeys 只重投影不改绑定；Report 三层兜；Notice 交 LocMessage（WI-51・坑表 #276）。
+- **实锤 1 颗（doc 结构・已修）**：Apply 双 summary——残段（:120-122）首句与完整版（:123-133）逐字相同＝改 doc 追加新 summary 未删旧（片442/449 同款）；CanvasWiringGateTests :619 SourceGate 钉 Apply 方法体（不含 doc・修无碍）＋:624 行注释引用「一按 F1 就全没了」在完整版 para 保留；修＝删残段三行・完整版独占。
+- 观察项 3 条不修：①EnsureIdle 的 CancelActiveSession 同步性依赖（真机复现修过的路径＝信任）；②AuditFrame 重排臂 IsKnown 不记节流（常态无需记录）；③Raise 失败路径 StageChanged 仍广播 from 态（无谓无害）。
+- 坑：本批无新条。
+- 验证：build 0 警告 0 错误（1m42s）；docgates 34/34（15s・docgates-452.trx）；全量 8336/8336（4m29s・wi37c-452.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx 61）。
+- 下一刀：候选池续清（rg 真序）：AnnotationStage 198（src\StarMark.Core\Capture\）→Annotation.cs 680——行数一律 rg 复核后再排序。
+- 本地已积二十三个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋片450 da31cfe＋片451 c11232e＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
 
 
 
