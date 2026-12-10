@@ -2664,7 +2664,20 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：本批无新条。
 - 验证：build 0 警告 0 错误（32.53s）；docgates 34/34（14s・docgates-449.trx）；全量 8336/8336（4m22s・wi37c-449.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx 55）。
 - 下一刀：候选池续清（rg 真序）：SearchPageViewModel 604——行数一律 rg 复核后再排序。
-- 本地已积二十个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+- 本地已积二十个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a）——push 待用户令。⛔ push（一事一授权・片449 已收口）。
+
+## 第三百三十二节 · 片450：SearchPageViewModel.cs 深读（自主续片「jx」）——1 颗行为级实锤修（OnGlobalTagFiltersChanged 清到最后一个标签的浏览态不重搜）
+
+- **HEAD＝本片 commit**（片450・code-fix・未 push）；工作区将干净；tmp 0・TestResults 只留 trx 57（docgates-450.trx＋wi37c-450.trx 在列）。
+- 审计对象：src\StarMark.UI\ViewModels\SearchPageViewModel.cs（604 行・rg 复核）——搜索页 VM（对应扩展搜索框+结果列表），全档实读收口。
+- 档骨架：RunOnUi 调度纪律（DI 捕获 DispatcherQueue・防 RPC_E_WRONG_THREAD）；搜索三入口——键入 150ms 合并窗口（两条不变式：跑最后一次那句＋被更晚键入顶掉本轮作废）、显式动作 CancelPendingTypingSearch 抢先整跑、加载更多 append。
+- 全绿面（要点）：_searchCts 先 Cancel 旧再 new 新＋token 双检；浏览态判定（append 双保险）；filter 构造（语言 file 豁免/生命周期 ⛔file 豁免〔片372〕/空数组 null 化）；追加页预览去重键挡切片边界重复；**P-48 对账复用**（reuse+SameDisplayContent+复用只换 HighlightQuery+同键第二条不复用+三集合 SyncByReference・片212）；SyncByReference 增量对齐；语言聚合仅未过滤时重建+追加页不重建；EmptyHint 五分支（槽递键与实参・WI-67 片9b）；失败清场走 SyncByReference 对齐空表+P-56 带原因下一步；Reset 语言复位（本地）/标签不清（主源在导航栏）/CurrentLifecycle 主源 Main（MainWindow.Search.cs:365-366 下发・Reset 不清＝刻意）；TagFilterChip 非死码（三处 DataTemplate+TagChipDeferralGateTests 钉形状）；DI 单例（App.xaml.cs:294）＝订阅无退订正确；SetFileKinds 片段判等防导航空转；OnItemTagsChanged 仅激活时重搜。
+- **实锤 1 颗（行为级・已修）**：OnGlobalTagFiltersChanged `if (Query.Length > 0 || Main.HasGlobalTagFilters)` 只认「有词或有标签」——清到最后一枚标签的浏览态（空关键词）**不重搜**：吸顶条已消失、列表却残留按标签过滤的旧结果直到下次键入；用户在搜索页吸顶 chip 点 ✕ 到最后一枚时亲眼可见「筛选条没了、列表还是过滤后的」；doc 如实记录的是漏的条件非刻意设计；rg 无形状门钉（TagChipDeferralGateTests 只钉 XAML handler 名）；修＝无条件 `_ = SearchAsync()`（有词/有标签行为不变・新增触发仅「清到零」那一拍→浏览腿回全量・幂等）＋doc 更新。
+- 观察项 3 条不修：①RemoveItem（唯一调用点 Card_HideRequested 隐藏移除）不更新 HasResults/EmptyHint/CanLoadMore（隐藏最后一条空屏缺「没找到」提示・罕见路径・另有回声反馈）；②LoadBrowseAsync 成功路径用 Clear（浏览腿无 P-48 对账・终态一次性切换闪一次可接受）；③旧 _searchCts Cancel 不 Dispose（GC 可回收・.NET 惯例）。
+- 坑：本批无新条。
+- 验证：build 0 警告 0 错误（1m13s）；docgates 34/34（16s・docgates-450.trx）；全量 8336/8336（4m35s・wi37c-450.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx 57）。
+- 下一刀：候选池续清（rg 真序）：AnnotationPainter 331/AnnotationHub 327/AnnotationStage 198（Annotation 族）——行数一律 rg 复核（⚠ 上批 rg 探测 src\StarMark.UI\Painters/Media 目录零命中——续池前先 glob 定真实路径）后再排序。
+- 本地已积二十一个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
 
 
 

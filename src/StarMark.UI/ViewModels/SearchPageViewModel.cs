@@ -575,13 +575,14 @@ public partial class SearchPageViewModel : ObservableObject
     // ───────── 全局标签筛选（单一真源 = Main.GlobalTagFilters，对齐扩展 tagFilters）─────────
 
     /// <summary>
-    /// 全局标签筛选变化（导航栏「标签」增删/清除）→ 若已有查询词或标签，按新组合重搜。
-    /// 搜索始终在标签筛选结果之内执行（AND 语义）。
+    /// 全局标签筛选变化（导航栏「标签」增删/清除，或吸顶 chip 的 ✕）→ 无条件重搜。
+    /// 有查询词/标签时按新组合搜（AND 语义，搜索始终在标签筛选结果之内执行）；
+    /// 清到最后一个（浏览态无关键词）时也必须重跑——从前这里只认「有词或有标签」，
+    /// 清到零那一拍不重搜：吸顶条已经消失，列表却残留按标签过滤的旧结果，直到下一次键入才纠正。
     /// </summary>
     private void OnGlobalTagFiltersChanged()
     {
-        if (Query.Length > 0 || Main.HasGlobalTagFilters)
-            _ = SearchAsync();
+        _ = SearchAsync();
     }
 
     /// <summary>
