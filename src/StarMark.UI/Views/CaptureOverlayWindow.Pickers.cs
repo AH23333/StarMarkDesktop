@@ -51,7 +51,8 @@ public sealed partial class CaptureOverlayWindow
             button.Background = shape == _tool ? BarChecked : BarNormal;
             button.Click += (_, _) =>
             {
-                // 浮层里点图形＝选中它（"收笔"统一走 Esc，与笔类同一口径）
+                // 浮层里点图形＝选中它（点当前已选中的那颗＝原样保留）。图形的收笔走 Esc；
+                // 笔类另有"再点当前那支＝收笔"（批次 WD-6）——图形那颗条上按钮再点弹的是这层浮层，不承担收笔。
                 SetTool(wanted);
                 HidePicker();
             };
