@@ -8,8 +8,9 @@ using StarMark.Abstractions.I18n;
 
 namespace StarMark.Core.Capture;
 
-/// <summary>截图上能画的几种东西。<b>顺序就是选择栏里从左到右的顺序</b>
-/// （"哪些算图形、哪些是笔"另见 <see cref="IsShapeTool"/>，条上摆哪一颗由那两个判据说，不在界面里写死）。</summary>
+/// <summary>截图上能画的几种东西。条上从左到右的顺序由 <see cref="AnnotationTools.Shapes"/>／
+/// <see cref="AnnotationTools.Brushes"/> 两张数组的顺序说（"哪些算图形、哪些是笔"另见 <see cref="IsShapeTool"/>），
+/// 枚举本身的声明顺序不承载它——顺序写在两张数组里而不是界面里写死。</summary>
 public enum AnnotationTool
 {
     Rectangle,
@@ -441,7 +442,7 @@ public sealed record Annotation(
     public static int ThicknessFor(AnnotationTool tool, int stepIndex)
     {
         var index = Math.Clamp(stepIndex, 0, ThicknessSteps.Length - 1);
-        // 序号点的直径就是它的"粗细"，不能拿线宽那一档去量
+        // 序号点的半径就是它的"粗细"，不能拿线宽那一档去量
         if (tool == AnnotationTool.Number) return NumberRadii[index];
         var step = ThicknessSteps[index];
         return tool switch

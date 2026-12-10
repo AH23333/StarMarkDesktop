@@ -2716,7 +2716,20 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：本批无新条。
 - 验证：build 0 警告 0 错误（1m32s）；docgates 34/34（19s・docgates-453.trx）；全量 8336/8336（6m17s・wi37c-453.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx 63）。
 - 下一刀：候选池续清（rg 真序）：Annotation.cs 680（src\StarMark.Core\Capture\）——Annotation 族四档收尾后另开新池。
-- 本地已积二十四个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋片450 da31cfe＋片451 c11232e＋片452 f18d513＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+- 本地已积二十四个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋片450 da31cfe＋片451 c11232e＋片452 f18d513＋片453 6f785ef）——push 待用户令。⛔ push（一事一授权・片453 已收口）。
+
+## 第三百三十六节 · 片454：Annotation.cs 深读（自主续片「jx」）——2 颗 doc 实锤修（枚举 doc 谎句＋「直径」行内注释措谎）
+
+- **HEAD＝本片 commit**（片454・doc-fix・未 push）；工作区将干净；tmp 0・TestResults 只留 trx 65（docgates-454.trx＋wi37c-454.trx 在列）。
+- 审计对象：src\StarMark.Core\Capture\Annotation.cs（680 行・rg 复核）——标注模型档全档实读收口。**Annotation 族四档收尾**（Painter 331/Hub 327/Stage 198/Annotation 680 全审毕）。
+- 档骨架：坐标系「选区内物理像素」＋「画完即定形＋移动/缩放/旋转只改变换量不改点集——撤销走同一条快照路径」＋「逐顶点改形不做」。
+- 全绿面（要点）：Order 判等有意（橡皮 HashSet 重影史）＋InkRadius 只认奇数档「改它等于改所有已存贴图的观感」＋InkWidth（批次 X1）＋MinNumberRadius=6（WR→WT「半径不足 4 整颗不画＝凭空消失」）＋Origin/ScalePivot 分离（RF-2）＋**WithScalePivotTowards 基线折叠**（「先拉左边再拉右边连两下就跳，真机撞得到」）＋HandleSlopFor 短边 1/4 可测判据＋OnCorner 文字框外半角（「22px 行字被四角吃掉」）＋GrabAt 顺序（片445 一致）＋**DraggedBy 纯函数**（批次 NF 日志原件「Move font 22→132」）＋TransformedPoints 位似按量出宽高比（「字体宽度对倍数不是完全线性」）＋ThicknessFor 荧光×4/马赛克×6（「涂敏感信息留缝是安全问题」）＋IsTwoPointTool/EndPoint 末点（「松手后图形变得非常小」史）＋Problem 六判据键＋实参（WI-65 片3）＋ToolName 唯一名字表（§3.4）＋ToolNameKey 交键（WI-51・WI-36）＋ToolHint 可空＋ArrowBarbs 翼长随线宽（片451 一致）＋Bounds 文字 GDI 实测+RotatedBox＋Number 半径同源＋Mosaic pad。
+- **实锤 2 颗（doc・已修）**：①AnnotationTool 枚举 doc 谎句「顺序就是选择栏里从左到右的顺序」——UI/画布全读 Shapes/Brushes 数组序（ToolBar.cs:95・CanvasInk.cs:79 查证），数组按 Snipaste 对齐（:59）重排后枚举序（Mosaic、Text、Number）与栏序（Text、Number、Mosaic）脱节＝doc 声称不存在的语义；修法判定：行为正确＝doc 谎改 doc（非 WI-82 反例；重排枚举无序列化面收益但风险倒挂）；修＝「条上从左到右的顺序由两张数组的顺序说，枚举本身的声明顺序不承载它」。②ThicknessFor :444 行内注释「序号点的直径」vs :119/:437/:460 三处「半径」＋单位键 anno.unit.radius——行内注释措谎；rg 全仓唯一无钉；修＝直径→半径。
+- 观察项 1 条不修：Bounds pad 用 Thickness 恒 ≥ InkWidth＝刷新范围稍保守无碍。
+- 坑：本批无新条。
+- 验证：build 0 警告 0 错误（3m19s）；docgates 34/34（41s・docgates-454.trx）；全量 8336/8336（8m37s・wi37c-454.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx 65）。
+- 下一刀：Annotation 族四档收口——另开新池（rg 真序复核后排序续池）。
+- 本地已积二十五个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋片450 da31cfe＋片451 c11232e＋片452 f18d513＋片453 6f785ef＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
 
 
 
