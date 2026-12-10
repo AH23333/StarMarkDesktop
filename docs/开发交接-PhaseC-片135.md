@@ -2677,7 +2677,20 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：本批无新条。
 - 验证：build 0 警告 0 错误（1m13s）；docgates 34/34（16s・docgates-450.trx）；全量 8336/8336（4m35s・wi37c-450.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx 57）。
 - 下一刀：候选池续清（rg 真序）：AnnotationPainter 331/AnnotationHub 327/AnnotationStage 198（Annotation 族）——行数一律 rg 复核（⚠ 上批 rg 探测 src\StarMark.UI\Painters/Media 目录零命中——续池前先 glob 定真实路径）后再排序。
-- 本地已积二十一个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+- 本地已积二十一个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋片450 da31cfe）——push 待用户令。⛔ push（一事一授权・片450 已收口）。
+
+## 第三百三十三节 · 片451：AnnotationPainter.cs 深读（自主续片「jx」）——2 颗 doc 结构实锤修（DrawNumber 错挂 summary＋Arrow 双 summary）
+
+- **HEAD＝本片 commit**（片451・doc-fix・未 push）；工作区将干净；tmp 0・TestResults 只留 trx 59（docgates-451.trx＋wi37c-451.trx 在列）。
+- 审计对象：src\StarMark.Core\Capture\AnnotationPainter.cs（331 行・rg 复核）——把标注画进 BGRA 缓冲的纯托管像素运算档（文字臂交 GDI），全档实读收口。
+- 档骨架：四个落点（复制/存图/贴图/识字）吃同一份 BGRA・「渲染路径必须可断言」；**输入缓冲一律不改**（Render 先 Clone——预览反复重烤靠这份不变式）。
+- 全绿面（要点）：Render 参数校验＋Clone；Paint 双臂（Problem() 前置「静默跳过等于让用户对着少了字的图猜」・返回 LocMessage? 交 CaptureFailureException 构造内 reason.Render() **当场念定格**＝✅WI-65 片3・P-184 口径 doc 与实现一致已查证）；Transform 一次落地；far=points[^1]（「第二个元素只是按下后第一次移动＝针尖大的框」）；**半透明 painted 掩码**（Pen/Highlighter/PolyLine「每个像素只混合一次」防深浅不匀）；半透明色唯 Highlighter 专用（Annotation.cs:502 查证）＝掩码覆盖正确；MosaicBrush 固定网格对齐（可重复・不错开成噪点）＋touched 防重＋只碰中心落在圆里的格子；Pixelate 平均色（「真打散不是高斯模糊」）；Ellipse 周长采样 Clamp(64,4000)；Radius 单源 InkRadius（批次 XU）；Write/Blend (uint) 双向越界＋alpha=255（「PNG 上多出一个透明洞」）＋精确 /255；HitTest 逆序＋Bounds 唯一说法。
+- **实锤 2 颗（doc 结构・已修）**：①DrawNumber 头上挂「矩形轮廓：四条边各一条线段…」＝RectangleOutline 的 doc 串门（本尊裸奔・DrawNumber 自缺 doc）——片439「孤儿 doc 串门＝修」口径；修＝summary 移回本尊＋DrawNumber 补如实 doc（实心圆底不走混合＋白色编号居中＋NumberRadius 单源 WT）。②Arrow 双 summary 并排（两句都活互补但 XML 单 summary 惯例违例・第二段 IDE 提示丢失）——片442/449 双 summary 口径（两句都活也修・合并保全文非删旧）；修＝合并成一句。rg 无形状门字面钉（CaptureOverlayGateTests :815 SourceGate 钉 DrawNumber 方法体・修 doc 无碍）。
+- 观察项 1 条不修：Rectangle/Ellipse/Line/Arrow 臂无 painted 掩码（色带 alpha<255 会深浅不匀）——半透明唯一路径＝Highlighter 专用・取色器只出不透明色＝现状不可达。
+- 坑：本批无新条。
+- 验证：build 0 警告 0 错误（1m12s）；docgates 34/34（14s・docgates-451.trx）；全量 8336/8336（5m43s・wi37c-451.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx 59）。
+- 下一刀：候选池续清（rg 真序）：AnnotationHub 327（src\StarMark.UI\Services\）→AnnotationStage 198（src\StarMark.Core\Capture\）→Annotation.cs 680——行数一律 rg 复核后再排序。
+- 本地已积二十二个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋片449 b5d771a＋片450 da31cfe＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
 
 
 

@@ -113,7 +113,9 @@ public static class AnnotationPainter
 
     // ────────── 图元 ──────────
 
-    /// <summary>矩形轮廓：四条边各一条线段（用线段而不是"填充再挖洞"，线宽与端点形状自动跟着走）。</summary>
+    /// <summary>序号标注：实心圆底（颜色不透明、不走混合）＋白色编号居中。
+    /// 半径与命中框出自模型那一处（NumberRadius）：从前这里还按半径大小决定"画不画"，
+    /// 序号缩到 0.2× 就长成"图上没有、列表里还在"（批次 WT）。</summary>
     private static void DrawNumber(byte[] bgra, int width, int height, Annotation mark)
     {
         var box = mark.Bounds();
@@ -150,6 +152,7 @@ public static class AnnotationPainter
             label, fontHeight, unchecked((int)0xFFFFFFFFu));
     }
 
+    /// <summary>矩形轮廓：四条边各一条线段（用线段而不是"填充再挖洞"，线宽与端点形状自动跟着走）。</summary>
     private static void RectangleOutline(byte[] bgra, int width, int height,
         PixelPoint a, PixelPoint b, int radius, int color)
     {
@@ -188,8 +191,8 @@ public static class AnnotationPainter
         }
     }
 
-    /// <summary>箭头：一杆 + 两翼。翼长随线宽走，翼太短在小尺寸截图上根本看不见。</summary>
-    /// <summary>箭头：一杆 + 两翼。两翼几何在 <see cref="Annotation.ArrowBarbs"/>，与拖动中的预览共用同一份。</summary>
+    /// <summary>箭头：一杆 + 两翼。翼长随线宽走，翼太短在小尺寸截图上根本看不见；
+    /// 两翼几何在 <see cref="Annotation.ArrowBarbs"/>，与拖动中的预览共用同一份。</summary>
     private static void Arrow(byte[] bgra, int width, int height, PixelPoint from, PixelPoint to, int radius, int color)
     {
         Segment(bgra, width, height, from, to, radius, color);
