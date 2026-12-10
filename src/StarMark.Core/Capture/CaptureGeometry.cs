@@ -362,7 +362,10 @@ public static class CaptureGeometry
             ? $"{stem}.{suffixText}"
             : $"{stem} ({collisionIndex}).{suffixText}";
     }
-    /// <summary>从 center 到 p 的方位角（度，0＝向右，逆时针为正）。角度换算只在模型里写一次。</summary>
+    /// <summary>从 center 到 p 的方位角（度，0＝向右）。<paramref name="p"/> 的坐标是屏幕坐标（y 向下），
+    /// 正角方向因此是视觉上的顺时针（数学坐标的镜像）。角度换算只在模型里写一次。
+    /// 〔PT 批次把自由角度旋转按用户裁决砍成 90° 四种姿态后，这颗不再有调用方——
+    /// 系数与方向按本片（片473）修正确后保留，去留待裁。〕</summary>
     public static double AngleDegrees(PixelPoint center, PixelPoint p)
-        => Math.Atan2(p.Y - center.Y, p.X - center.X) * 18d / Math.PI;
+        => Math.Atan2(p.Y - center.Y, p.X - center.X) * 180d / Math.PI;
 }
