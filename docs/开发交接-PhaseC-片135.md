@@ -2650,7 +2650,21 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - 坑：本批无新条。
 - 验证：build 0 警告 0 错误；docgates 34/34（33s・docgates-448.trx）；全量 8336/8336（6m55s・wi37c-448.trx・基线守恒・新 Lifecycle 断言绿）；擦屁股（build-server shutdown 先行→tmp 0・TestResults non-trx 0）。
 - 下一刀：候选池续清（rg 真序）：WidgetAppearanceEditor 612/SearchPageViewModel 604——行数一律 rg 复核后再排序。⚠ 机器偶发偏慢（本片全量 13m17s→6m55s 波动）——build/test 超时预算放宽（build 25 分钟・全量 20 分钟）。
-- 本地已积十九个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
+- 本地已积十九个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b）——push 待用户令。⛔ push（一事一授权・片448 已收口）。
+
+## 第三百三十一节 · 片449：WidgetAppearanceEditor.cs 深读（自主续片「jx」）——1 颗 doc 结构实锤修（MakeWindowDraggable 双 summary 残迹）
+
+- **HEAD＝本片 commit**（片449・doc-fix・未 push）；工作区将干净；tmp 0・TestResults 只留 trx 55（docgates-449.trx＋wi37c-449.trx 在列）。
+- 审计对象：src\StarMark.UI\Views\WidgetAppearanceEditor.cs（612 行・Views 直下无 xaml.cs 后缀・路径勘正在案）——组件右键「外观…」独立顶层编辑浮层，全档实读收口。
+- 档骨架：WidgetAppearanceEditorResult readonly struct（Saved=true 持久化 Override/全 null=清除；false 取消已还原）；ShowAsync 双回调分离——livePreview 四件套重挂＋liveTextPreview 仅文本缩放单独一路（「拖字号滑杆若走 livePreview 组件会顺带重铺背景＝改字号却把背景色改了」；未传回退）。
+- 全绿面（要点）：八字段工作副本 null=跟随全局；取消还原；IsDirty 才确认；Esc 带确认取消＋win.Closed 成对退订＋tcs 防重入；恢复全局下标不写死（两处问同一份清单）＋suppressSliderReset 屏蔽滑杆回写；**i18n 三族**＝常驻 LocText/当场算自订阅 RebuildWords/读数 ⛔LocText 现算（判据「同一颗元素是否被别人改写」「是否常驻」全档一致）；ComboBox 数据项+LocOptionTemplate（坑表 #272/#275）；六档材质词不另立（WidgetMaterialWords.SixTiers・坑表 #290）；滑杆量程共用 AppearanceSettingsPolicy（「两扇窗两段互相认不出的范围」）＋文本缩放 ±0.03 吸附；ScrollViewer 直接宿主（StackPanel 无限高度裁切底部按钮旧坑）；主题时序（Apply 必须等 Content 设好——「过早调用正是始终为深色的根因之一」）；760×660+DPI+owner 居中+圆角裁剪顺序+置顶抢焦点取消置顶；EffectiveTheme 跟主窗实际主题；FinishOk AllNull→null 清除。
+- **实锤 1 颗（doc 结构・已修）**：MakeWindowDraggable 双 summary 并排——旧「编辑器顶部的可拖拽标题栏」（:530-531・描述已被 :406「不再设单独的拖拽标题栏」替代的旧实现）vs 现行「让整个窗口可拖拽移动（替代单独的拖拽标题栏）」（:532-535）——片442 同款结构病；rg 无形状门钉；修＝删旧残段两行。
+- 观察项 4 条不修：①Brush() 不经 Paint 不登记 slots＋TrackForThemeSync 正常取空表（跨弹窗串色仅 CenteredDialog 工厂段异常极端窗口＝该档已知观察面镜像）；②EffectiveTheme 双实现（CenteredDialog 磁盘+Resolve vs 本档主窗实际+磁盘回退・殊途同归）；③MakeWindowDraggable/IsInputControl 与 CenteredDialog 第二份同源实现（自知・收拢是重构非实锤）；④ShowAsync 无 dedupeKey 防重开（双开打架罕见・调用方可防）。
+- 验证插曲：两次 Select-String 零输出＝中文本地化输出不带小写 "passed"（「已通过!」），改取尾部即实——非故障。
+- 坑：本批无新条。
+- 验证：build 0 警告 0 错误（32.53s）；docgates 34/34（14s・docgates-449.trx）；全量 8336/8336（4m22s・wi37c-449.trx・基线守恒）；擦屁股（build-server shutdown 先行→tmp 0・TestResults 只留 trx 55）。
+- 下一刀：候选池续清（rg 真序）：SearchPageViewModel 604——行数一律 rg 复核后再排序。
+- 本地已积二十个未 push commit（片431 abf1f22＋片432 4900498＋片433 c18a0b4＋片434 83a2473＋片435 03e6cee＋片436 243e61f＋片437 5d77c10＋坑表#1213 276a20e＋片438 0399914＋片439 5c4a36d＋片440 e91e9c0＋片441 95214cd＋片442 2f489bc＋片443 c9912ff＋片444 310b51a＋片445 1ebeee6＋片446 b3c0fd6＋片447 fe780ab＋片448 8addf5b＋本片）——push 待用户令。⛔ push（一事一授权・本片）。
 
 
 
