@@ -11,7 +11,9 @@ namespace StarMark.UI.Services;
 
 /// <summary>
 /// WidgetManager 的这一段——快照：壳子怎么建、捕获/应用/删除/提取布局，以及回滚点。
-/// <para>按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造都住在主文件里，这里只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
+/// <para>按访问面拆出来的 partial：字段与构造都住在主文件里；这一段唯二的状态是两颗报错伴生属性
+/// （<see cref="LastApplyError"/>／<see cref="LastPersistError"/>，随应用/存删出口刷新），除此之外
+/// 只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
 /// </summary>
 public sealed partial class WidgetManager
 {
