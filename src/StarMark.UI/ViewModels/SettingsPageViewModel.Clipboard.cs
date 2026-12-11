@@ -25,7 +25,7 @@ namespace StarMark.UI.ViewModels;
 
 /// <summary>
 /// SettingsPageViewModel 的这一段——剪贴板历史与图片采集这一头：开关的即时生效、两个上限的合并落盘、占用与孤儿清理。
-/// <para>按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造都住在主文件里，这里只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
+/// <para>按访问面拆出来的 partial：构造与跨段共用的字段住在主文件里；这一段自己那一件事的可观察状态（采集开关／两个上限／占用与状态行）与出口放在这一段，主文件只经它们回灌初值——"同一件事的那几条出口"聚在一处，好让主文件回到能一眼看完的尺寸。</para>
 /// </summary>
 public partial class SettingsPageViewModel
 {
