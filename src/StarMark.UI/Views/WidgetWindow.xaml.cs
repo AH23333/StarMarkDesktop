@@ -23,7 +23,7 @@ namespace StarMark.UI.Views;
 
 /// <summary>
 /// 单个桌面组件的独立无边框窗口（对标 DeskBox WidgetWindowBase + 各 FeatureWidgetWindow）：
-/// 亚克力圆角、标题栏拖动、边缘吸附、右下角缩放、置顶、右键菜单增减组件、
+/// 亚克力圆角、标题栏拖动、边缘吸附、四边四角 8 向缩放、置顶、右键菜单增减组件、
 /// 快捷启动格支持拖入文件/网址与 StarMark 置顶条目。
 /// 位置/尺寸/置顶状态持久化到 widgets.json。
 /// </summary>

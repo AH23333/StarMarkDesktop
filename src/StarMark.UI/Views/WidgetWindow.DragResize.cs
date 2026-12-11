@@ -212,8 +212,6 @@ public sealed partial class WidgetWindow
         _stickyVertical = null;
     }
 
-    // ───────────────────────── 右下角缩放 ─────────────────────────
-
     // ───────────────────── 边缘/四角缩放（8 向，替代原右下角手柄）─────────────────────────
 
     /// <summary>沿窗口四边 + 四角布置透明缩放 grip，方向以 n/s/e/w 组合标记在 Tag 上。</summary>
