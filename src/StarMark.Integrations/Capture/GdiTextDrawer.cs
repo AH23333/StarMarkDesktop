@@ -163,8 +163,9 @@ public static class GdiTextDrawer
     private static string[] LinesOf(string text) => text.Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
 
     /// <summary>
-    /// 单行高。用一段"没有任何降部/上部首字符"的探针量，而不是拿整段文字去量：
-    /// 多行文字里某一行的字距可能被调高，用它当行距会让后面每一行错位累积。
+    /// 单行高。用一段固定探针量（刻意挑了带上部首与降部的字：单元高本来就把这两者含在内），
+    /// 而不是拿整段文字去量：多行文字里某一行的字距可能被调高，
+    /// 用它当行距会让后面每一行错位累积。
     /// </summary>
     private static int LineHeight(IntPtr dc)
     {
