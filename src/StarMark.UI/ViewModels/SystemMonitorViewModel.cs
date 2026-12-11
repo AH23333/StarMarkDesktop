@@ -16,7 +16,9 @@ namespace StarMark.UI.ViewModels;
 /// <para>
 /// <b>这一行上会说话的那三格存的都是身份（键＋实参），不是上一次取好的词</b>（批次 WI-60／P-188）：
 /// 行名那颗键来自 Core 的目录，<see cref="Detail"/> 与 <see cref="Error"/> 的键来自 VM 自己或那颗探针。
-/// 取词只发生在 <see cref="Repaint"/> 里——它被两处调用：采样那一刻，以及换语言那一刻（宿主自己订阅）。
+/// 取词有三处入口，全都在拿到身份那一刻或之后才念：<see cref="SetDetail"/>／<see cref="SetError"/>
+/// 采样当场念新值并把身份留下；<see cref="Repaint"/> 按留下的身份重念，换语言那一刻由宿主订阅
+/// <c>Locale.Changed</c> 调 VM.RepaintWords 逐行触发（行构造时也先念一遍）。
 /// 从前这里存的是中文成品字，换语言后整列行名停在旧语言，而那台机器上唯一会改口的只有数字。
 /// </para>
 /// </summary>
@@ -93,7 +95,8 @@ public sealed partial class MonitorRow : ObservableObject
 /// </para>
 /// <para>
 /// 语言这一侧同理：这一层交出的是<b>键＋实参</b>（<see cref="_note"/> 与每行那两句），
-/// 取词发生在 <see cref="RepaintWords"/>——它由采样与换语言两处调用，⛔ 在这里再打一次接口。
+/// 采样那一刻当场念一遍贴屏，换语言那一刻由宿主调 <see cref="RepaintWords"/> 按存下的身份重念
+/// （它是唯一的换语言入口），⛔ 在这里再打一次接口。
 /// </para>
 /// </summary>
 public sealed partial class SystemMonitorViewModel : ObservableObject
