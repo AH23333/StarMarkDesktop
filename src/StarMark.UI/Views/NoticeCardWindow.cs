@@ -313,7 +313,6 @@ public sealed class NoticeCardWindow : Window
     /// <summary>
     /// "真的贴上屏幕"的凭据：<b>窗口可见 + 有实际尺寸 + 矩形落在某块屏的工作区内</b>。
     /// <para>刻意不是"某个 API 返回了 true"——上一版就是那么判的，于是屏幕上什么都没有而日志写着已发出。</para>
-    /// </para>
     /// </summary>
     private static bool IsPlaced(IntPtr hwnd)
     {
