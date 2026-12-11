@@ -158,7 +158,6 @@ public sealed partial class WidgetWindow
 
             if (v.Contains(StandardDataFormats.StorageItems))
             {
-                var imageMaxEntries = settings.LoadClipboardImageMaxEntries();
                 var items = await v.GetStorageItemsAsync();
                 // 分流（✅P-307 第二刀）：Path 非空＝盘上有地址的真实文件；Path 空但有流＝虚拟件。
                 // 混在一条腿里，虚拟件会被"没有可用路径"一句话打发掉——用户看到的就是"拖了、没反应"。
@@ -179,12 +178,16 @@ public sealed partial class WidgetWindow
                     SayDropReceipt(LocMessage.Of("widget.drop.receipt.noPaths", items.Count));
                     return;
                 }
-                var outcome = virtualFiles.Count > 0
-                    ? await ImportVirtualFilesAsync(repo, virtualFiles, imageMaxEntries)
-                    : VirtualDropOutcome.Empty;
+                VirtualDropOutcome outcome = VirtualDropOutcome.Empty;
                 if (virtualFiles.Count > 0)
+                {
+                    // 图上限只在真有虚拟件时读（Empty 占位的那条路不为乙腿多读一次设置）；
+                    // 真要读时仍是"落库这一刻现读"的口径，设置页刚改的值下一条就生效。
+                    var imageMaxEntries = settings.LoadClipboardImageMaxEntries();
+                    outcome = await ImportVirtualFilesAsync(repo, virtualFiles, imageMaxEntries);
                     StarLog.Info($"[拖放] 剪贴板格 Drop：{virtualFiles.Count} 项虚拟文件，"
                         + $"图片 {outcome.Images} 张、物化 {outcome.MaterializedPaths.Count} 件、未记成 {outcome.Failed} 项。");
+                }
                 // 乙物化出来的件与真实路径同一条腿进同一行（同一次拖放＝同一条历史，与 CF_HDROP 那一口同形）：
                 // 真实路径在前（标题取首行，用户认得出拖的是哪件），物化件排后。
                 paths.AddRange(outcome.MaterializedPaths);
