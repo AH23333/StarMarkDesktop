@@ -247,7 +247,7 @@ public static partial class ClipboardPayload
         }
         if (bitCount is not (1 or 4 or 8 or 16 or 24 or 32)) { reason = $"不支持的位深（{bitCount}）"; return false; }
 
-        var masksFromHeader = header >= 108;            // BITMAPV4HEADER 起，掩码在头内（偏移 48/52/56）
+        var masksFromHeader = header >= 108;            // BITMAPV4HEADER 起，掩码在头内（偏移 40/44/48）
         var maxPalette = bitCount <= 8 ? 1 << bitCount : 0;
         // 只有 biClrUsed==0 才按位深推张数；给了值就照它（越界视为畸形，按位深推更安全）。
         var paletteEntries = maxPalette;
