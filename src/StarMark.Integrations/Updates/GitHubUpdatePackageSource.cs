@@ -276,11 +276,6 @@ public sealed class GitHubUpdatePackageSource : IUpdatePackageSource, IDisposabl
     /// 边读边写边算哈希。<b>"从网络读"与"往磁盘写"的异常必须分开接</b>：
     /// 两条路都可能抛 <c>IOException</c>，混在一个 catch 里就会把一次断线说成"这台机器的临时目录写不下去"
     /// （那道缝刚照出来的错，见 <see cref="PackageStreamBrokenException"/>）。
-    /// </summary>
-    /// <summary>
-    /// 边读边写边算哈希。<b>"从网络读"与"往磁盘写"的异常必须分开接</b>：
-    /// 两条路都可能抛 <c>IOException</c>，混在一个 catch 里就会把一次断线说成"这台机器的临时目录写不下去"
-    /// （那道缝刚照出来的错，见 <see cref="PackageStreamBrokenException"/>）。
     /// <para>进度报的是<b>已经写到盘上的字节</b>（在 <c>WriteAsync</c> 之后叫），不是"读到的字节"——
     /// 那一格的区别在断线时才会露出来：读了 40 MB 只写成 12 MB 的时候，界面不该说"已下 40 MB"。</para>
     /// </summary>
