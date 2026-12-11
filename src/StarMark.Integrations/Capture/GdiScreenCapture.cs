@@ -165,7 +165,7 @@ public static class GdiScreenCapture
         }
         catch (Exception)
         {
-            stream.Dispose();     // 出错路径上也要释放：调用方拿到 null 就不会再管这个流了
+            stream.Dispose();     // 出错路径上也要释放：这一抛出去调用方就再也拿不到这个流，没人会替它关
             throw;
         }
     }
