@@ -52,11 +52,11 @@ public static class SystemMonitorNative
     /// <summary>接口行数上限。真实机器几十行封顶，超出即认为读数不可信（下面要按它做越界判断）。</summary>
     public const int MaxTrustedRows = 512;
 
-    // IFTYPE / IF_OPER_STATUS / TUNNEL_TYPE 的取值（Core 侧有一份同名常量，两处各钉一次是有意的：
-    // 这边是"原生值"，那边是"判定用到的值"，改任何一处都会让交叉检查红）。
-    public const uint IfTypeSoftwareLoopback = 24;
-    public const uint IfOperStatusUp = 1;
-    public const uint TunnelTypeNone = 0;
+    // 判定与测试全在 Core：SystemMonitorPolicy 的 IfTypeSoftwareLoopback＝24／TunnelTypeNone＝0／
+    // IfOperUp＝1，行为由 SystemMetricsProbeTests 用字面量逐颗钉（改 Core 那三颗会红）。
+    // 从前这里另有三颗"SDK 值参照"常量并许诺"改任何一处都会让交叉检查红"——实际本侧零消费、
+    // 改它们什么都不红（Up 那颗两处连名字都不同：IfOperStatusUp vs Core 的 IfOperUp），
+    // 零消费的死声明连同那句空头承诺一起删。
 
     /// <summary>InterfaceAndOperStatusFlags.HardwareInterface（位域从低位起排）。</summary>
     public const byte FlagHardwareInterface = 0x01;
