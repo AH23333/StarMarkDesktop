@@ -21,7 +21,7 @@ public readonly record struct CanvasPointer(PixelPoint At, bool LeftDown);
 /// （背景可以材质化，但不能做成"这块玻璃的其他地方根本不参与绘制"）。Snipaste / Epic Pen / gInk 全部走分层窗，
 /// 这里不是另辟蹊径而是走那条被验证过的路。
 /// </para>
-/// <para>三条只有这类窗才会遇到的事，已经按注释钉在代码上：</para>
+/// <para>四条只有这类窗才会遇到的事，已经按注释钉在代码上：</para>
 /// <para>① <b>按下必须 SetCapture</b>——不抓到鼠标，笔迹拖出屏幕边缘就再也收不到抬起，笔"永远没松"；</para>
 /// <para>② <b>WM_PAINT 必须 BeginPaint/EndPaint</b>——不验证更新区域，系统会不停重发 WM_PAINT，界面卡死；</para>
 /// <para>③ <b>WndProc 委托要有静态引用兜着</b>——它是非托管代码回调进来的唯一入口，被 GC 挪走/回收之后
@@ -227,7 +227,6 @@ public sealed class LayeredCanvasWindow : IDisposable
         Push(clipped, clipped);
     }
 
-    /// <summary>显示／隐藏这块板子（隐藏后笔迹仍在内存里，回来还在）。</summary>
     /// <summary>
     /// 显／隐这块玻璃。<b>从"藏着"回到"显形"时必须整块重交一次表面</b>：
     /// 分层窗的内容活在系统那份由 <c>UpdateLayeredWindow</c> 交出去的表面上，藏起来那一段它可能被丢掉
