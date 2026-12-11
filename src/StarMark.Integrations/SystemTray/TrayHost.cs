@@ -252,14 +252,18 @@ public sealed class TrayHost : IDisposable
             AppendMenuW(menu, MF_STRING, (IntPtr)IDM_WIDGETS, Locale.T("widget.menuToggleAll"));
 
             // 桌面组件子菜单：逐项勾选 + 全部显示/隐藏。行由宿主注入（注册表为唯一事实来源）。
+            // 勾选态问在子菜单句柄建出来之前：IsWidgetEnabled 是宿主注入的托管回调、会抛，
+            // 抛点落在 sub 创建之后、挂进父菜单之前，收尾那一段的 DestroyMenu(父) 就收不回它——
+            // 「收尾覆盖全部出路」的前提是子菜单已挂进父菜单，先问完再建，前提恒成立。
+            // 取词顺带同一循环前置（Locale.T 缺键不抛，前置只为让 sub 建出来之后的循环纯 Win32）。
             var items = WidgetMenuItems;
+            var rows = new (int Flags, string Label)[items.Count];
+            for (var i = 0; i < items.Count; i++)
+                rows[i] = (MF_STRING | ((IsWidgetEnabled?.Invoke(items[i].Kind) ?? false) ? MF_CHECKED : 0),
+                    Locale.T(items[i].TitleKey));
             var sub = CreatePopupMenu();
             for (var i = 0; i < items.Count; i++)
-            {
-                var enabled = IsWidgetEnabled?.Invoke(items[i].Kind) ?? false;
-                var flags = MF_STRING | (enabled ? MF_CHECKED : 0);
-                AppendMenuW(sub, (uint)flags, (IntPtr)(TrayWidgetMenu.Base + i), Locale.T(items[i].TitleKey));
-            }
+                AppendMenuW(sub, (uint)rows[i].Flags, (IntPtr)(TrayWidgetMenu.Base + i), rows[i].Label);
             AppendMenuW(sub, MF_SEPARATOR, IntPtr.Zero, null!);
             AppendMenuW(sub, MF_STRING, (IntPtr)TrayWidgetMenu.ShowAll, Locale.T("widget.menuShowAll"));
             AppendMenuW(sub, MF_STRING, (IntPtr)TrayWidgetMenu.HideAll, Locale.T("widget.menuHideAll"));
