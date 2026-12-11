@@ -77,7 +77,9 @@ public static class ClipboardImageStore
                 }
                 catch (Exception)
                 {
-                    TryDelete(thumbName);              // 半张缩略图不如没有：改名没成功就别留下残留
+                    // 半张缩略图不如没有：写失败的半截字节只可能挂在 *.tmp 那个临时名上（见 WriteAtomicAsync 的承诺
+                    // ——final 永远不会是半张），清的是残货，别误删盘上已有的旧缩略图。当场清，别等启动对账。
+                    TryDelete(ClipAssets.TempNameOf(thumbName));
                 }
             }
             return (true, null);
