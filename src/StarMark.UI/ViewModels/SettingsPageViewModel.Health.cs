@@ -24,7 +24,7 @@ namespace StarMark.UI.ViewModels;
 
 /// <summary>
 /// SettingsPageViewModel 的这一段——健康度与诊断的读法：什么时候去问引擎、拿回来的东西怎么排给界面上那一行。
-/// <para>按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造都住在主文件里，这里只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
+/// <para>按访问面拆出来的 partial：构造与跨段共用的字段住在主文件里；这一段自己的可观察状态（健康报告的读数与摘要行、诊断列表与失败原因、剪贴板历史开关）与出口放在这一段，主文件只经它们回灌初值——"同一件事的那几条出口"聚在一处，好让主文件回到能一眼看完的尺寸。</para>
 /// </summary>
 public partial class SettingsPageViewModel
 {

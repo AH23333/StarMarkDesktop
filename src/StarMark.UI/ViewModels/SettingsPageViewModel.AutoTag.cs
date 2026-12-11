@@ -7,8 +7,9 @@ namespace StarMark.UI.ViewModels;
 
 /// <summary>
 /// SettingsPageViewModel 的这一段——GitHub Star 自动标签的开关（片301·P-311 第二刀）。
-/// <para>按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造都住在主文件里，
-/// 这里只放"同一件事的那几条出口"（口径同 Capture/StarHealth 两个分部）。</para>
+/// <para>按访问面拆出来的 partial：构造与跨段共用的字段住在主文件里；
+/// 这一段自己的可观察状态（两颗开关，连同回灌抑制位）与出口放在这一段，主文件只经它们回灌初值
+/// ——"同一件事的那几条出口"聚在一处（口径同 Capture/StarHealth 两个分部）。</para>
 /// <para>开关只管「两处触发（SyncCompleted/启动延迟）发不发」：关掉＝挂线那一拍不调引擎；
 /// 已打上的标签<b>留着</b>（关开关不是删数据）。打开那一刻补跑一发——多等一轮同步才生效
 /// 的话，用户会把「开关没接上」当缺陷报。</para>
