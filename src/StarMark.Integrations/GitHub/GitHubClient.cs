@@ -13,10 +13,11 @@ using System.Text.Json.Serialization;
 namespace StarMark.Integrations.GitHub;
 
 /// <summary>
-/// GitHub REST API 客户端。
-/// 只暴露 StarMarkDesktop 需要的接口：分页拉取 starred 列表。
-/// 对应 GitHub REST API：GET /user/starred?per_page=100&amp;page=N
-/// 文档：https://docs.github.com/en/rest/activity/starring#list-repositories-starred-by-the-authenticated-user
+/// GitHub API 客户端（REST 为主，discussion 那一条走 GraphQL）。
+/// 只暴露 StarMarkDesktop 需要的接口——从分页拉取 starred 列表（GET /user/starred?per_page=100&amp;page=N，
+/// 文档：https://docs.github.com/en/rest/activity/starring#list-repositories-starred-by-the-authenticated-user）
+/// 起家，逐步长出：加星/取消星（写）、当前用户名、仓库探针、fork 上游补拉、最新 release、
+/// README 快照、issue/PR/discussion/gist 元数据查询。配额遥测见 <see cref="RateLimit"/>。
 /// </summary>
 public sealed class GitHubClient : IDisposable
 {

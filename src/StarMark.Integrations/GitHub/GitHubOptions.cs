@@ -6,7 +6,7 @@ namespace StarMark.Integrations.GitHub;
 /// <summary>
 /// GitHub 同步配置。对应技术文档 §3.2 GitHubSource。
 /// 配置加载优先级：环境变量 -> %APPDATA%\StarMark\github.json
-/// PAT 仅需 public_repo 范围（只读 starred 列表，无写权限）。
+/// PAT 仅需 public_repo 范围（读 starred 列表，加星/取消星等写操作也由它覆盖）。
 /// </summary>
 public sealed class GitHubOptions
 {

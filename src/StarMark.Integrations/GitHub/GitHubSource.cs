@@ -10,8 +10,8 @@ namespace StarMark.Integrations.GitHub;
 /// GitHub Stars 源适配器。实现 <see cref="IItemSource"/>。
 /// 对应技术文档 §3.2 GitHubSource：拉取用户 starred 列表，写入 items 表。
 /// 同步策略：
-///   - FetchAsync：全量拉取所有页，写入 DB（按 source+source_id 幂等）
-///   - SearchAsync：透传给 SearchService.FTS5（GitHub Stars 不支持实时查询；MVP 不实现）
+///   - FetchAsync：全量拉取所有页，载荷交回协调器统一落库（按 source+source_id 幂等）；检查点另见 CommitCheckpointAsync（P-19）
+///   - SearchAsync：返回空，由 SearchService 落到本地 FTS5（GitHub Stars 不支持实时查询；MVP 不实现）
 /// 增量同步通过 SyncContext.ContinuationToken 传递上次最后一条 repo id，本 MVP 暂未启用。
 /// </summary>
 public sealed class GitHubSource : IItemSource, IAsyncDisposable
