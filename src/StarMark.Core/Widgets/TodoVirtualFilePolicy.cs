@@ -66,7 +66,7 @@ public static class TodoVirtualFilePolicy
     /// <b>只在名字缺扩展名时补</b>，已知扩展名不推翻；认不出的内容返回 null＝保留原名不瞎猜，
     /// 补名失败也不许让已物化的载荷不可用（调用方兜底）。
     /// <para>
-    /// 十二组签名：PNG／JPEG／GIF（87a・89a 两版）／BMP／ICO（图标・光标两组）／
+    /// 十族签名：PNG／JPEG／GIF（87a・89a 两版）／BMP／ICO（图标・光标两组）／
     /// TIFF（小端・大端两种字节序）／WebP（RIFF…WEBP）／AVIF（avif・avis 两个品牌）／
     /// HEIC 族（heic・heix・hevc・hevx・mif1・msf1 六个品牌）／PDF——签名本身全是公开文件格式规范。
     /// </para>
