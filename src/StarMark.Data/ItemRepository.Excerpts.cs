@@ -8,8 +8,9 @@ namespace StarMark.Data;
 /// 摘抄的读写面（片384·P-336 ㉗「摘抄关联」）。
 /// <b>与同目录其余 ItemRepository.*.cs 是同一个类</b>（partial）——按 SQLite 访问面分文件，不是一个新抽象层。
 /// <para>
-/// item_excerpts 全部读写都在这里：挂（INSERT 返回自增 id——AUTOINCREMENT 删除后不复用）、
-/// 清单（id 降序——新挂的在前）、删除（双键 item_id＋id，幂等答案）。无 UNIQUE（同条目多段
+/// item_excerpts 的读写面：挂（INSERT 返回自增 id——AUTOINCREMENT 删除后不复用）、
+/// 清单（id 降序——新挂的在前）、删除（双键 item_id＋id，幂等答案）都在这里；随备份包走的
+/// 读写（导出/导入/清库）在 BackupRepository（片388）。无 UNIQUE（同条目多段
 /// 摘抄按时间排，重复拦截是摘抄面的判据，这一层只管存）；无外键、同步 upsert 不碰
 /// （墓碑/基线/收藏/release_notes 同族口径）；条目删除后残留行无害（读侧只对活条目查，
 /// id 不复用）。摘抄全文进 FTS（片392·P-336 余刀收口）：挂/删同事务重建该条目
