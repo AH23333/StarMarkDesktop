@@ -137,7 +137,9 @@ public sealed partial class SettingsStore
         Save(d);
     }
 
-    /// <summary>毛玻璃材质浓度（默认 0.65）：控制亚克力的染色/光亮度，值越大越「实」。</summary>
+    /// <summary>毛玻璃材质浓度（默认 0.65）。批次 K（全材质改走扁平背衬画笔）删掉「材质浓度」滑杆、
+    /// 各材质改用固定性格之后，这一口不再有消费方（值仍随 <see cref="SettingsData"/> 往返保存）；
+    /// 从前的语义是"控制亚克力的染色/光亮度，值越大越「实」"。</summary>
     public double LoadWidgetMaterialIntensity()
     {
         if (Load() is { } d && d.WidgetMaterialIntensity is >= 0)
