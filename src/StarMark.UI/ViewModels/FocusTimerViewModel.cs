@@ -18,6 +18,7 @@ namespace StarMark.UI.ViewModels;
 /// </summary>
 public sealed partial class FocusTimerViewModel : ObservableObject
 {
+    private readonly FocusTimerConfig _config;
     private readonly FocusTimer _timer;
 
     /// <summary>那颗提示的<b>身份</b>（键＋实参）：它只在事件上换，靠每秒那次重算跟着语言走。</summary>
@@ -40,6 +41,7 @@ public sealed partial class FocusTimerViewModel : ObservableObject
 
     public FocusTimerViewModel(FocusTimerConfig config)
     {
+        _config = config;
         _timer = new FocusTimer(config);
         _focusMinutes = config.FocusMinutes;
         _restMinutes = config.RestMinutes;
@@ -154,6 +156,10 @@ public sealed partial class FocusTimerViewModel : ObservableObject
         var r = Math.Clamp(rawRest, FocusTimerConfig.MinMinutes, FocusTimerConfig.MaxMinutes);
         FocusMinutes = f;
         RestMinutes = r;
+        // 「新时长下一轮生效」要真的生效：_timer 构造时拿的就是这同一个 config 实例，
+        // Start/EnterRest 读的是它的当下值——只改绑定属性的话，下一轮仍按旧时长跑，直到组件重建。
+        _config.FocusMinutes = f;
+        _config.RestMinutes = r;
 
         if (rawFocus != f || rawRest != r)
             _hint = LocMessage.Of("widget.pomo.hint.clamped", FocusTimerConfig.MinMinutes, FocusTimerConfig.MaxMinutes);
