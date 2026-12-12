@@ -9,7 +9,7 @@ using StarMark.UI.Views;
 namespace StarMark.UI.Services;
 
 /// <summary>
-/// WidgetManager 的这一段——各组件自己的那份额外数据：外观覆盖、标题、计算器历史、时区、倒数日、专注与监控指标。
+/// WidgetManager 的这一段——各组件自己的那份额外数据：外观覆盖、标题、计算器历史、时区、倒数日、闹钟、专注与监控指标。
 /// <para>按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造都住在主文件里，这里只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
 /// </summary>
 public sealed partial class WidgetManager
