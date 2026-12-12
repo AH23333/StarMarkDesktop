@@ -26,7 +26,8 @@
             <SolidColorBrush x:Key="AppSuccessBrush" Color="#0F7B0F"/>
             <SolidColorBrush x:Key="AppCautionBrush" Color="#9D5D00"/>
             <!-- 桌面组件窗口（WidgetWindow）专用画笔
-                 注：背景已降低不透明度（≈66%），配合窗口级 DesktopAcrylicBackdrop，
+                 注：背景已降低不透明度（≈66%），配合批次 K 起的窗口级扁平背衬画笔
+                 （WidgetAppearance.ApplyBackdrop：玻璃化整窗＋按材质性格取色），
                  形成半透明亚克力质感而不牺牲文字可读性。 -->
             <SolidColorBrush x:Key="WidgetBackgroundBrush" Color="#A8FAFAFA"/>
             <SolidColorBrush x:Key="WidgetChromeBrush" Color="#0F000000"/>
