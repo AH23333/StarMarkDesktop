@@ -161,7 +161,8 @@ public sealed class EphemeralInk
         {
             var segment = _segments[i];
             var age = nowMs - segment.LastPointTick;
-            // age 为负＝TickCount64 回绕（几十天不关机才会遇到一次）：当作刚添过点，不因此把笔迹吞掉
+            // age 为负＝注入的时刻早于上一次添点（TickCount64 单调且 64 位毫秒实际走不到回绕，这支是纯防御）：
+            // 当作刚添过点，不因此把笔迹吞掉
             segment.AlphaScale = age <= 0 ? 1d : Math.Clamp(1d - age / ttlMs, 0d, 1d);
             if (segment.AlphaScale > 0d) continue;
             expired = Union(expired, segment.Stroke.Bounds);
