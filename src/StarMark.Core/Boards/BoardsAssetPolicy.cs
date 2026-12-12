@@ -8,7 +8,7 @@ namespace StarMark.Core.Boards;
 /// <summary>
 /// 画板<b>随包资产</b>那一面的判据主人（批次 Phase C 片18）。
 /// <para>
-/// 这里只住<b>已经判过的事</b>：随包清单的档名形状、必需字体族、bundle/css/清单三颗名字、
+/// 这里只住<b>已经判过的事</b>：随包清单的档名形状、必需字体族、bundle/css/清单/页面/桥五颗名字、
 /// 清单 schema 号。三样东西刻意<b>⛔ 在这里出现</b>：
 /// ① Xiaolai 主区裁切规则——那颗规则的主人是 <c>tools/boards/stage-assets.py</c>（§九 裁决 3 的落地形状；
 /// 这里⛔ 复写一份第二主人），本类只认「清单说了什么」；
@@ -132,7 +132,7 @@ public static class BoardsAssetPolicy
     }
 
     /// <summary>
-    /// 随包档名那颗形状判据（字体片 <c>fonts/&lt;族&gt;/&lt;名&gt;.woff2</c> 还是根上那三颗），
+    /// 随包档名那颗形状判据（字体片 <c>fonts/&lt;族&gt;/&lt;名&gt;.woff2</c> 还是根上那五颗），
     /// 给对账用；家族目录名先过 <see cref="IsSafeAssetRelativePath"/> 再按这张表认。
     /// </summary>
     public static bool IsKnownAssetPath(string? path)
