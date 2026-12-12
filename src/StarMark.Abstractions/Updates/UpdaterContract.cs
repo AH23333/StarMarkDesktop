@@ -71,7 +71,7 @@ public static class UpdaterContract
         }
         if (seen.Count != 3 || !seen.ContainsKey(PidFlag) || !seen.ContainsKey(NewFlag) || !seen.ContainsKey(TargetFlag))
         {
-            error = $"要且只不要 {PidFlag}/{NewFlag}/{TargetFlag} 三对，实际给了 {seen.Count} 对";
+            error = $"要且只要 {PidFlag}/{NewFlag}/{TargetFlag} 三对，实际给了 {seen.Count} 对";
             return false;
         }
         if (!int.TryParse(seen[PidFlag], NumberStyles.Integer, CultureInfo.InvariantCulture, out var pid))
