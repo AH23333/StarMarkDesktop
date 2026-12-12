@@ -36,6 +36,7 @@ internal static class InstanceProbe
         var withWindow = TopLevelWindowOwners();
         var now = DateTime.Now;
         var list = new List<PeerInstance>();
+        if (withWindow is null) return list;   // 窗口枚举失败＝一枚 peer 都不报（判定一律 GiveUp，谁都别结束）
         foreach (var p in Process.GetProcessesByName(OurProcessName))
         {
             try
@@ -59,7 +60,7 @@ internal static class InstanceProbe
     }
 
     /// <summary>
-    /// 结束一台进程。返回 <b>Problem＝null 才算真结束</b>；PermissionDenied 单独回出来，
+    /// 结束一台进程。返回 <b>Ok＝true 才算真结束</b>（成功时 Problem 为空串，从不为 null）；PermissionDenied 单独回出来，
     /// 因为"权限不够"是用户能解决的那一类（提权一次），而"它已经没了"不需要任何人动手。
     /// </summary>
     public static (bool Ok, bool PermissionDenied, string Problem) TryStop(int pid)
@@ -91,8 +92,10 @@ internal static class InstanceProbe
     /// 所有"顶层窗口"的属主进程 id。<see cref="WindowInterop.EnumWindows"/> 不含消息专用窗口
     /// （托盘宿主、剪贴板监听窗都是消息专用），所以"正常最小化到托盘"的实例仍会出现在这里——
     /// 隐藏的主窗口照样是顶层窗口。这正是我们要的区分：<b>窗口看不见 ≠ 窗口不存在</b>。
+    /// 枚举失败返回 null：拿不到证据时一枚 peer 都不报（判定 GiveUp）——不能把"数不出来"当"没有窗口"用，
+    /// 否则托盘里活着的实例会被当成残留收掉。
     /// </summary>
-    private static HashSet<int> TopLevelWindowOwners()
+    private static HashSet<int>? TopLevelWindowOwners()
     {
         var owners = new HashSet<int>();
         try
@@ -106,8 +109,9 @@ internal static class InstanceProbe
         }
         catch (Exception ex)
         {
-            // 数不出窗口就退化成"谁都别结束"：判定拿不到 HasTopLevelWindow 证据时会一律 GiveUp。
+            // 数不出窗口就退化成"谁都别结束"：返回 null 让 ListPeers 一枚 peer 都不报，判定一律 GiveUp。
             StarLog.Error("枚举顶层窗口失败（放弃残留判定）", ex);
+            return null;
         }
         return owners;
     }
