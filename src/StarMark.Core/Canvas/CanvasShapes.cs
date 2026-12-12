@@ -82,7 +82,7 @@ public static class CanvasShapes
         var rx = Math.Max(1.0, Math.Abs(to.X - from.X) / 2.0);
         var ry = Math.Max(1.0, Math.Abs(to.Y - from.Y) / 2.0);
         var step = Math.Max(1.0, Math.Min(radius * 1.2, Math.Sqrt(8.0 * Math.Max(rx, ry))));
-        var perimeter = Math.PI * (rx + ry);                       // 拉马努二阶近似够用，这里只要个数量级
+        var perimeter = Math.PI * (rx + ry);                       // 半轴和乘 π 的粗估：圆时精确、越扁越低估——这里只要个数量级
         var count = (int)Math.Ceiling(perimeter / step);
         count = Math.Clamp(count, 16, 512);
 
