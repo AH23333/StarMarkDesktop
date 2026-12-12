@@ -27,9 +27,8 @@ public static partial class CanvasService
     // ────────── 工具与动作（工具条／热键／托盘都走这里）──────────
 
     /// <summary>
-    /// 选工具＝顺带决定这一态拦不拦鼠标，<b>但方向判据不在这儿也不在 Hub 现写</b>：
-    /// 由 <see cref="AnnotationSessions.BoardAfterToolSelect"/> 给（Core 纯函数，三臂单测）。
-    /// 这里只把"选了哪支笔"这个事实报给状态机，穿透位由状态机反过来指挥窗口。
+    /// 选工具只换那支笔，<b>不再决定穿透位</b>（2026-09-27 用户改判，理由见方法体内那条）。
+    /// 这里只把"选了哪支笔"这个事实落下，再把当前态该长的样子重放一遍。
     /// </summary>
     public static void SelectTool(CanvasTool tool)
     {
