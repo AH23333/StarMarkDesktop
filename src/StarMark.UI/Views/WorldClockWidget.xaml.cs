@@ -15,7 +15,7 @@ namespace StarMark.UI.Views;
 /// 世界时钟组件：多城市并列秒级刷新。
 /// <para>
 /// 定时器走 <see cref="IWidgetTicker"/>：宿主在窗口显示/隐藏/关闭时启停，隐藏期间完全停表
-/// （常驻应用省电；与踩坑 #11 的单实例定时器一致——只创建一次，反复启停而不新建）。
+/// （常驻应用省电；定时器只创建一次，反复启停而不新建）。
 /// </para>
 /// </summary>
 public sealed partial class WorldClockWidget : UserControl, IWidgetTicker
