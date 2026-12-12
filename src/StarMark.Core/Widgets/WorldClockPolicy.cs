@@ -51,10 +51,6 @@ public static class WorldClockPolicy
     }
 
     /// <summary>
-    /// 该点位相对本机的日历差标注。世界时钟最容易看错的是"同一个钟点对应哪一天"，
-    /// 所以只要不是本机今天就必须说出来（明天/昨天/±N 天），不能让人自己算。
-    /// </summary>
-    /// <summary>
     /// 点位那一行的<b>名字</b>：<b>当场由 Id 取</b>——取到系统给的那颗显示名就裁掉区号前缀，
     /// 取不到（精简系统／被删的注册表项／手改坏的档）就退回 Id 本身。
     /// <para>⛔ "取不到时编一句未命名"：那一行同时会给一句 <c>widget.clock.noZone</c> 说出
@@ -65,7 +61,10 @@ public static class WorldClockPolicy
     public static string DisplayNameOf(string zoneId) =>
         TryResolve(zoneId) is { } zone ? ShortName(zone.DisplayName) : zoneId;
 
-    /// <summary>跨日标注的三副面孔只住在语言表里（<c>time.day.*</c>，与待办那颗截止读数同一族，
+    /// <summary>
+    /// 该点位相对本机的日历差标注。世界时钟最容易看错的是"同一个钟点对应哪一天"，
+    /// 所以只要不是本机今天就必须说出来（明天/昨天/±N 天），不能让人自己算。
+    /// 跨日标注的三副面孔只住在语言表里（<c>time.day.*</c>，与待办那颗截止读数同一族，
     /// 批次 WI-76 之前这里与 <c>LocalItemState.DescribeDue</c> 各写一份中文）。</summary>
     public static string DayLabel(int dayDifference) => dayDifference switch
     {
