@@ -35,6 +35,13 @@ namespace StarMark.UI.Views;
 public sealed partial class SettingsPage
 {
 
+    // WinRT 的文件选择器要走系统对话框宿主（普通权限）。本进程权限高于宿主时——过去是"开本地磁盘搜索就自我提权"
+    // 造成的（P-108 已改判，程序不再自己抬权限），现在只剩"用户自己以管理员运行"这一种——
+    // PickSaveFileAsync/PickSingleFileAsync 稳定抛 COMException E_FAIL（真机日志：提权 pid 内连挂 4 次），
+    // 且 try 若从 picker 之后才开始，异常就冲到 UI 兜底网、用户只看到"点了没反应"。
+    // 处置：picker 调用本身进 try；失败**不写死成因、也不要求用户换权限重启**，而是退回应用内路径输入框（见 RequestBackupPathAsync）。
+    private static LocMessage PickerBlockedHint => LocMessage.Of("settings.data.pickerBlocked");
+
     /// <summary>调起 WinRT 选择器；返回 null 表示用户取消。（提权下抛 InvalidOperationException＝对话框宿主不可用。）</summary>
     private static async Task<Windows.Storage.IStorageItem?> PickAsync(
         Windows.Storage.Pickers.FileOpenPicker picker)

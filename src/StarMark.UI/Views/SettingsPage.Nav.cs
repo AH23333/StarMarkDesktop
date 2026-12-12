@@ -29,7 +29,7 @@ using WinRT.Interop;
 namespace StarMark.UI.Views;
 
 /// <summary>
-/// SettingsPage 的这一段——页内导航：进来时选中哪个标签、离开时收尾、返回与跳热榜。
+/// SettingsPage 的这一段——页内导航：进来时刷新与订阅、离开时收尾、返回与跳热榜。
 /// <para>按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造都住在主文件里，这里只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
 /// </summary>
 public sealed partial class SettingsPage
@@ -101,13 +101,4 @@ public sealed partial class SettingsPage
     /// <summary>「打开热榜页」：刚开启开关的人不必自己回导航栏找那一项（就地入口，P-54 口径）。</summary>
     private void OpenTrending_Click(object sender, RoutedEventArgs e)
         => App.MainWindow?.NavigateTo("trending");
-
-    // ==================== 数据备份与恢复（P0-2） ====================
-
-    // WinRT 的文件选择器要走系统对话框宿主（普通权限）。本进程权限高于宿主时——过去是"开本地磁盘搜索就自我提权"
-    // 造成的（P-108 已改判，程序不再自己抬权限），现在只剩"用户自己以管理员运行"这一种——
-    // PickSaveFileAsync/PickSingleFileAsync 稳定抛 COMException E_FAIL（真机日志：提权 pid 内连挂 4 次），
-    // 且 try 若从 picker 之后才开始，异常就冲到 UI 兜底网、用户只看到"点了没反应"。
-    // 处置：picker 调用本身进 try；失败**不写死成因、也不要求用户换权限重启**，而是退回应用内路径输入框（见 RequestBackupPathAsync）。
-    private static LocMessage PickerBlockedHint => LocMessage.Of("settings.data.pickerBlocked");
 }
