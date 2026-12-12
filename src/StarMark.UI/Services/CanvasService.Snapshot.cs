@@ -19,7 +19,7 @@ namespace StarMark.UI.Services;
 
 /// <summary>
 /// CanvasService 的这一段——把板子交出去的那三条：贴图、复制到剪贴板、存为 PNG（共用同一份叠好的帧）。
-/// <para>这是按访问面拆出来的 partial：<b>不持有任何状态</b>——字段、嵌套类型与构造都住在主文件里，这里只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
+/// <para>这是按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造都住在主文件里（本段仅有的嵌套类型 <see cref="Shot"/> 是合成产物那颗不可变的值载体，零可变状态），这里只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
 /// </summary>
 public static partial class CanvasService
 {
