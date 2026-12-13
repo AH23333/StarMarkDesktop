@@ -210,7 +210,7 @@ public sealed class StarExchangeTests : System.IDisposable
         Assert.Equal(1, env.Version);
         Assert.True(env.ExportedAt > 0);
         Assert.Equal(2, env.Items.Count);
-        // 头字段在文本侧也是 camelCase——格式契约钉在 JsonPropertyName 上，与仓内备份档（PascalCase）刻意区分。
+        // 头字段在文本侧也是 camelCase——格式契约钉在 JsonPropertyName 上（备份档没有 format 字段，交换档没有校验和，两种格式互不可认）。
         Assert.Contains("\"format\": \"starmark-exchange\"", json);
         Assert.Contains("\"version\": 1", json);
     }

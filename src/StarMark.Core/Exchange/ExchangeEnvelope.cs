@@ -6,16 +6,15 @@ namespace StarMark.Core.Exchange;
 /// <summary>
 /// ㉝交换格式（P-323·片360 第一刀）——star＋标签＋笔记的可交换 JSON 信封（v1）。
 /// <para>
-/// 与 <see cref="StarMark.Core.Backup.BackupEnvelope"/> 的分工（两种格式互不可认，信封字段无重叠面）：
-/// 备份＝<b>回滚点</b>——全库快照（条目＋用户状态＋标签＋挂件）、PascalCase、带校验和，只为回到过去某一刻；
-/// 交换＝<b>可移植面</b>——星族条目的身份＋内容＋用户元数据（标签、笔记），camelCase、无校验和，
+/// 与 <see cref="StarMark.Core.Backup.BackupEnvelope"/> 的分工（两种格式互不可认：认头的字段不同——备份档凭 <c>app</c> 头与校验和认，交换档凭 <c>format</c> 头认）：
+/// 备份＝<b>回滚点</b>——全库快照（条目＋用户状态＋标签＋挂件）、带校验和，只为回到过去某一刻；
+/// 交换＝<b>可移植面</b>——星族条目的身份＋内容＋用户元数据（标签、笔记），无校验和，
 /// 为的是换工具/换机器/归档时「我的东西拿得走」。跨工具迁移用备份档是对牛弹琴，回滚用交换档是无米之炊。
 /// </para>
 /// <para>
 /// 字段名用 <see cref="JsonPropertyNameAttribute"/> 显式钉死在模型上而不是靠序列化选项传播：
 /// 交换格式是<b>对外的契约</b>（version 1 一旦出手就不可撤回），契约的稳定性不取决于本仓某一份
-/// JsonSerializerOptions 的写法；camelCase＝面向外部工具的通用形，同时与仓内备份档（PascalCase）刻意区分——
-/// 拿错档的人一眼可辨（备份档没有 <c>format</c> 字段，交换档没有校验和）。
+/// JsonSerializerOptions 的写法——拿错档的人一眼可辨（备份档没有 <c>format</c> 字段，交换档没有校验和）。
 /// </para>
 /// </summary>
 public sealed class ExchangeEnvelope
