@@ -18,7 +18,7 @@ using StarMark.UI.Views;
 namespace StarMark.UI.Services;
 
 /// <summary>
-/// CanvasService 的这一段——全局热键那一头：九条键落到哪个动作、功能总开关关着时给可见原因、报出用户当前实际绑着的键。
+/// CanvasService 的这一段——全局热键那一头：画布那族键落到哪个动作、功能总开关关着时给可见原因、报出用户当前实际绑着的键。
 /// <para>这是按访问面拆出来的 partial：<b>不持有任何状态</b>——字段、嵌套类型与构造都住在主文件里，这里只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
 /// </summary>
 public static partial class CanvasService

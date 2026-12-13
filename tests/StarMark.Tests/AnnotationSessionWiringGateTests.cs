@@ -46,7 +46,7 @@ public sealed class AnnotationSessionWiringGateTests
                     < start.IndexOf("AnnotationHub.Raise(SessionEvent.BeginSheet);", StringComparison.Ordinal),
             "会话迁移既要在抓帧之后、又要在建窗之前——排错了就是上面那两个症状之一");
         var close = SourceGate.MethodBody(service, "private static void CloseSession()");
-        // 少这一句＝建窗半路抛异常时（Session 可能是空的，但态已经是 Sheet）画布那九条键再也回不来
+        // 少这一句＝建窗半路抛异常时（Session 可能是空的，但态已经是 Sheet）画布那族键再也回不来
         Assert.Contains("AnnotationHub.Raise(SessionEvent.EndSheet);", close);
         Assert.DoesNotContain("return;", close);
     }
@@ -97,7 +97,7 @@ public sealed class AnnotationSessionWiringGateTests
     }
 
     /// <summary>
-    /// §13 用例 6：截图进行中按画布那颗开关<b>要给得出原因</b>（另外九条这时是故意不注册的）。
+    /// §13 用例 6：截图进行中按画布那颗开关<b>要给得出原因</b>（画布那族其余的键这时是故意不注册的）。
     /// <para>顺序是关键：<c>Move</c> 对"Sheet 期间 ToggleBoard"给的就是 Sheet（会话不被快捷键打断），
     /// 于是 <c>to == from</c> 那条短路先跑的话，回执永远打不出来——变成最坏的一种：哑键。</para>
     /// <para>这时画布工具条按 §5 是收起的，所以回执走提示卡/主窗提示条那条 <c>Report</c>，
