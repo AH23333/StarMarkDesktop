@@ -23,7 +23,7 @@ using Windows.UI;
 namespace StarMark.UI.ViewModels;
 
 /// <summary>
-/// SettingsPageViewModel 的这一段——屏幕画布这一头：总开关、热键只读一览的文本从哪来。
+/// SettingsPageViewModel 的这一段——屏幕画布与热榜开关这一头：画布总开关、热键只读一览的文本从哪来，热榜两颗开关的即时联动也住这里。
 /// <para>按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造都住在主文件里，这里只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
 /// </summary>
 public partial class SettingsPageViewModel
