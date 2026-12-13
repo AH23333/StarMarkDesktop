@@ -8,8 +8,9 @@ namespace StarMark.Data;
 /// 版本锚定笔记的读写面（片375·P-329 ㉙「版本锚定笔记」）。
 /// <b>与同目录其余 ItemRepository.*.cs 是同一个类</b>（partial）——按 SQLite 访问面分文件，不是一个新抽象层。
 /// <para>
-/// release_notes 全部读写都在这里：upsert（业务键 (item_id, tag)——重钉＝更新，用户手写数据没有
-/// 首见语义）、清单（updated_at 降序——最近动的在最前）、删除（幂等答案）。锚是 tag 字符串而非
+/// release_notes 的读写面在这里：upsert（业务键 (item_id, tag)——重钉＝更新，用户手写数据没有
+/// 首见语义）、清单（updated_at 降序——最近动的在最前）、删除（幂等答案）；随备份包走的
+/// 读写在 BackupRepository。锚是 tag 字符串而非
 /// 基线行外键：基线一颗条目一行、随轮转被整写覆盖，笔记要活过覆盖（v2.0 的笔记在基线轮到
 /// v3.0 之后还得在）。无外键、同步 upsert 不碰（墓碑/基线/收藏同族口径）。
 /// </para>
