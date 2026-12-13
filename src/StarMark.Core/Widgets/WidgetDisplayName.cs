@@ -53,7 +53,7 @@ public static class WidgetDisplayName
 
     /// <summary>
     /// <b>读侧</b>：按<b>显示顺序</b>给出的库里名逐颗发词，同组第二颗起带 (2)、(3)…（＝<see cref="Of"/> 那颗序号的唯一来源）。
-    /// 传进来的顺序就是那一列在屏幕上的顺序，所以两颗宿主（设置页那一列与组件右键子菜单）念出来⛔ 会各数一套。
+    /// 传进来的顺序就是那一列在屏幕上的顺序，所以各宿主（设置页那一列、快照页那一列与组件右键子菜单）念出来⛔ 会各数一套。
     /// </summary>
     public static List<LocMessage> Assign(IEnumerable<string?> storedNames, string fallbackKey)
     {
