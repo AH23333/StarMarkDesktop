@@ -48,7 +48,7 @@ public sealed partial class ActivityItemViewModel : ObservableObject
 
     public string? Uri { get; }
 
-    /// <summary>事件类型那颗键（<c>activity.kind.*</c>，11 档各一颗）。</summary>
+    /// <summary>事件类型那颗键（<c>activity.kind.*</c>，每档各一颗）。</summary>
     public LocMessage KindMessage { get; }
 
     /// <summary>屏幕上念出来的那一行：⛔ 产地取词，由 <see cref="KindMessage"/> 现算；换语言那一刻靠宿主那一拍重念。</summary>
