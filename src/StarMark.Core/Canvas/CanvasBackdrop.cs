@@ -43,7 +43,7 @@ public static class CanvasBackdropMath
 
     /// <summary>这块底是不是不透明的（不透明的底提交时可以直接把 alpha 顶满）。</summary>
     /// <remarks>
-    /// 那块跟着鼠标的圆（幕布亮区＝光标光晕，同一块圆）的半径住在 <see cref="CursorCircle.RadiusDip"/>。
+    /// 那块跟着鼠标的圆（幕布亮区＝光标光晕，同一块圆）的半径住在 <see cref="CursorCircle.DefaultRadiusDip"/>。
     /// 批次 S4-⑥ 之前这里另有一个 160 DIP 的数，而光晕按荧光笔笔宽档算 ⇒ <b>同一帧上鼠标处有两个大小不同的圆</b>，
     /// 这类"同一件事两处各写一份"只有眼睛能看出来（记忆 ⑧）。
     /// </remarks>
