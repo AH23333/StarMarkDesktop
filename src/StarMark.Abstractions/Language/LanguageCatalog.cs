@@ -47,10 +47,10 @@ public static class LanguageCatalog
         }
     }
 
-    /// <summary>全部可选编程语言（下拉展示用）。</summary>
+    /// <summary>全部可选编程语言（目录全集。主界面语言下拉不读这份全集——选项由库里真实存在的语言聚合而来）。</summary>
     public static IReadOnlyList<LanguageEntry> All => _entries;
 
-    /// <summary>展示名列表（主界面语言下拉的数据源，仅编程语言）。</summary>
+    /// <summary>展示名列表（仅编程语言。主界面语言下拉的数据源是库里真实存在的语言，不是这份列表）。</summary>
     public static IReadOnlyList<string> AllNames => _entries.Select(e => e.Name).ToArray();
 
     /// <summary>
