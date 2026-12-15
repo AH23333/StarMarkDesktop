@@ -22,7 +22,7 @@ public sealed partial class ActivityPage : Page
         // 空态那句由 VM 交「键＋实参」，本页只负责贴（换语言的重贴归 LocText 那份名单，⛔ 再造一位主人）。
         ViewModel.PropertyChanged += OnEmptyHintChanged;
         ApplyEmptyHint();
-        // 行模板里那 11 档事件名⛔ 挂在 LocText 名单（每行挂一颗＝名单变垃圾场）⇒ 由本页逐行重念（✅WI-40-3b）。
+        // 行模板里那 13 档事件名⛔ 挂在 LocText 名单（每行挂一颗＝名单变垃圾场）⇒ 由本页逐行重念（✅WI-40-3b）。
         Locale.Changed += RepasteActivityRows;
         ViewModel.LoadCommand.Execute(null);
     }
