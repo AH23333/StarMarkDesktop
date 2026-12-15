@@ -16,8 +16,8 @@ public sealed record PaletteRow(PaletteCommand Cmd, string Title);
 /// 命令面板（Ctrl+K）的命令清单：<b>唯一出处</b>。这里是纯数据（身份＝词表键・图标），
 /// 执行的 <c>switch</c> 住在 <see cref="MainWindow"/> 分部 <c>RunPaletteCommand</c> 里——
 /// 谓词要触达主窗的 private 面（<c>DoSyncAsync</c>／主题循环），放进静态表就得把那些面掀成 public，
-/// 清单随页长（导航八页之外还有的是要进来的命令），把主窗越掀越开⛔ 本刀的形状。
-/// <para>命令名<b>全部复用现有键</b>（导航八颗 <c>nav.*</c>・设置 <c>tray.settings</c>・
+/// 清单随页长（导航九页之外还有的是要进来的命令），把主窗越掀越开⛔ 本刀的形状。
+/// <para>命令名<b>全部复用现有键</b>（导航九颗 <c>nav.*</c>・设置 <c>tray.settings</c>・
 /// 同步 <c>top.sync</c>・主题 <c>top.themeLabel</c>）——同一句话、同一语义，另立就是
 /// 「同一颗命令两个名字，改一个漏一个」（片298 复用 <c>staleCountFailed</c> 同一口径）。</para>
 /// <para>顺序即默认显示顺序（导航在前・与 NavView 同序），过滤只收窄不重排。</para>
