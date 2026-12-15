@@ -10,7 +10,7 @@ namespace StarMark.Updater;
 /// <summary>
 /// 更新器这个进程的<b>壳</b>：解参数 → 交给 <see cref="UpdaterEngine"/> → 把结局写进日志 → 按结局给退出码。
 /// <para>这里刻意不长出任何判断：判断在 Core 里才有单元测试可跑（测试工程不引用可执行工程）。
-/// 一条 <c>TheUpdaterStaysAThinShell</c> 的闸门钉着这件事——壳里一旦出现"挪目录、等进程、决定回滚"，
+/// 一条 <c>TheUpdaterExeStaysAThinShellAroundTheEngine</c> 的闸门钉着这件事——壳里一旦出现"挪目录、等进程、决定回滚"，
 /// 那些判据就从今天起没有人证了（#226/#231 那一族：没人测过的判据会安静地烂掉）。</para>
 /// </summary>
 public static class Program
