@@ -24,7 +24,7 @@ namespace StarMark.UI.ViewModels;
 
 /// <summary>
 /// SettingsPageViewModel 的这一段——RSS 与 GitHub 热榜这两条来源的开关与联动（含「要不要问用户设为速览」）。
-/// <para>按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造都住在主文件里，这里只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
+/// <para>按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造各自住在声明它的那一份里（构造与 <c>_settings</c> 在主文件；RSS 与热榜那几颗开关在 EyeRest 那一份），这里只放"同一件事的那几条出口"，好让主文件回到能一眼看完的尺寸。</para>
 /// </summary>
 public partial class SettingsPageViewModel
 {
