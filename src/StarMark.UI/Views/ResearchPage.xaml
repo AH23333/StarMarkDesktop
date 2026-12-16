@@ -15,7 +15,7 @@
     </Page.Resources>
 
     <!-- 研究队列（P-312 第三刀·视图）：一颗行＝一条「研究 {repo}」待办。
-         勾选＝研究过了（写路径与桌面待办组件同一条）；整行点开＝去 GitHub 看（URI 快照）。 -->
+         勾选＝研究过了（写路径与桌面待办组件同一条）；链接点开＝去 GitHub 看（URI 快照）。 -->
     <ScrollViewer Background="Transparent" Padding="12,12,12,16"
                   VerticalScrollBarVisibility="Auto">
         <StackPanel>
