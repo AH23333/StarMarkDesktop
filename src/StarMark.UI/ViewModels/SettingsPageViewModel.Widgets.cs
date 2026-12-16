@@ -6,8 +6,8 @@ using StarMark.Core.Widgets;
 namespace StarMark.UI.ViewModels;
 
 /// <summary>
-/// SettingsPageViewModel 的这一段——「开机自动加载组件」这一颗开关（用户裁决：这笔性能取舍由他自己选）。
-/// <para>按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造都住在主文件里，这里只放这一件事的几条出口。</para>
+/// SettingsPageViewModel 的这一段——widgets 页的两颗开关：「开机自动加载组件」（用户裁决：这笔性能取舍由他自己选）与「待办行拖入文件复制成托管副本」（片284 / P-305）。
+/// <para>按访问面拆出来的 partial：<b>不持有任何状态</b>——字段与构造都住在主文件里，这里只放这两件事的出口。</para>
 /// </summary>
 public partial class SettingsPageViewModel
 {
