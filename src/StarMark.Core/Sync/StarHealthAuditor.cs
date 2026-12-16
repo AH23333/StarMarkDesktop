@@ -1,5 +1,4 @@
 #nullable enable
-using System.Text.Json;
 using StarMark.Abstractions;
 using StarMark.Integrations.GitHub;
 
@@ -233,21 +232,17 @@ public sealed class StarHealthAuditor
     /// <summary>
     /// 解析 extra_json（<c>GitHubSource.MapToItem</c> 用默认序列化选项写的 <c>GitHubStarMeta</c>）。
     /// 缺/坏返回 false，调用方保留旧值——巡检不修数（每轮同步会重写它）。
+    /// 解析本体走 <see cref="GitHubStarExtra.TryReadJson"/>（唯一入口）：这里只补 out/bool 形状。
     /// </summary>
     private static bool TryReadMeta(string? extraJson, out GitHubStarMeta meta)
     {
-        meta = new GitHubStarMeta();
-        if (string.IsNullOrEmpty(extraJson)) return false;
-        try
+        var parsed = GitHubStarExtra.TryReadJson(extraJson);
+        if (parsed is null)
         {
-            var parsed = JsonSerializer.Deserialize<GitHubStarMeta>(extraJson);
-            if (parsed is null) return false;
-            meta = parsed;
-            return true;
-        }
-        catch (JsonException)
-        {
+            meta = new GitHubStarMeta();
             return false;
         }
+        meta = parsed;
+        return true;
     }
 }
