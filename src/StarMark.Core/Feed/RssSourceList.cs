@@ -15,10 +15,11 @@ public static class RssSourceList
     /// <summary>
     /// 清洗一份反序列化出来的源列表：<b>坏的数据丢掉，好的数据一条都不能少</b>。
     /// <list type="bullet">
-    /// <item>丢掉 <c>Id&lt;=0</c> 或地址空白的行——它们连"该去哪抓"都没有，留着只是在界面上占一行空位。</item>
+    /// <item>丢掉 <see cref="RssSourceConfig.UrlProblem"/> 判坏的行（地址空白、非绝对地址、非 http/https 协议）——
+    /// 它们连"该去哪抓"都没有，留着只是在界面上占一行空位。</item>
     /// <item>地址重复的只留第一条：<see cref="RssAggregator"/> 是按源逐条抓的，两行同址就是白跑一次网络，
     /// 而且两条都会往列表里塞同样的条目。</item>
-    /// <item><b>id 重复的要重新编号</b>：抓取结果与校验符都按 id 对号（<c>Outcomes.Source.Id == row.Config.Id</c>），
+    /// <item><b>id 重复或 <c>Id&lt;=0</c> 的要重新编号</b>：抓取结果与校验符都按 id 对号（<c>Outcomes.Source.Id == row.Config.Id</c>），
     /// 两行同 id 会把状态显示到错误的源那一行上——这种错在界面上完全看不出来。</item>
     /// <item>名字空白时用域名兜底，别让列表出现无名行。</item>
     /// </list>
