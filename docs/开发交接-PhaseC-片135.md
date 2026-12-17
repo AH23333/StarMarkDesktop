@@ -4637,6 +4637,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：SourceNames.cs 零改动；43 行区间首颗（余 ClipboardSelectorWindow.xaml、SettingsPage.Guide.cs）（报告 §1108・交接 §604）。
 - 下一刀：片723（43 行区间第二颗——StarMark.UI\Views\ClipboardSelectorWindow.xaml；余 SettingsPage.Guide.cs）
 
+## 六百零五、片723：ClipboardSelectorWindow.xaml 深读（UI.Views・43 行・深读片・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Views\ClipboardSelectorWindow.xaml（43 行；eb0fd0b 2026-11-07 片224 P-63 剪贴板历史选择器浮层创档，单笔未改）。
+- **全绿面**：Window x:Class 对上（cs:32）；xmlns vm/i18n 有用；注释 :9-13 对上（P-63 Ctrl+Alt+V 0x56＋Control|Alt|NoRepeat，ClipboardSelectorGateTests.cs:32-41；复制语义零重写走 ClipboardPageViewModel.LoadCommand/ReuseAsync，code-behind :118-133／:216-235 与门测 :108-120 禁 SetContent/SetBitmap/NoteClipboardOwnWrite；筛选↑↓回车Esc失焦 ctor :49-58、键路 :152-199、门测 :88-101）；Grid Root 三行 Auto/*/Auto＋Padding10＋#F21E1E1E RequestedTheme Dark；SearchBox Row0 13px 无 PlaceholderText（门测 :129）；List Row1 IsItemClickEnabled Single ItemClick=List_ItemClick（:201-204 对上）＋DataTemplate x:DataType ItemCardViewModel（Title 12.5px／Description 11.5px #9FFFFFFF MaxLines2 Wrap）；底栏 StatusLine #FFD087 Collapsed／EmptyText clip.selector.noMatch Collapsed／SearchHint clip.selector.search；x:Name SearchBox/List/StatusLine/EmptyText 全被 cs 消费；词条 UiStrings.cs:1705-1706 三语，ClipboardSelectorGateTests.cs:46-55/:122-130。
+- **观察项（不扩围）**：① Root（:14）与 SearchHint（:39）两个 x:Name 在 cs 全文零引用＝卫生项不删；② 配色写死深色（RequestedTheme Dark＋硬编码 #F21E1E1E/#9FFFFFFF/#FFD087/#6FFFFFFF）不跟主窗浅色主题，无注释说明（疑似对齐 Win+V 深色浮层），记录不扩围。
+- **消费／测试面**：App.xaml.cs:629 RegisterHandler→ClipboardSelectorWindow.Present()（:63-67 单例，Closed :59 清空）；无边框＋topmost :47-48；光标所在屏 420×480 DIP 居中 :89-116；隐藏 SW_HIDE＋AppWindow.Hide :84-85；tests ClipboardSelectorGateTests.cs 全档。
+- **验证**：build 0/0（39s）＋docgates-723 34/34（16s；文档改后复跑 34/34）＋全量 8336/8336 绿＝基线守恒（311s・wi37c-723.trx）。
+- **档**：ClipboardSelectorWindow.xaml 零改动；43 行区间第二颗（余 SettingsPage.Guide.cs）（报告 §1109・交接 §605）。
+- 下一刀：片724（43 行区间末颗——StarMark.UI\Views\SettingsPage.Guide.cs，清完转入 42 行区间）
+
+
 
 
 
