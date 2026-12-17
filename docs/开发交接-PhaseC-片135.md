@@ -4865,6 +4865,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\Capture\CaptureFailureException.cs 零改动；33 行区间第 1/4 颗，报告 §1132・交接 §628。
 - 下一刀：片747（33 行区间第 2/4 颗——StarMark.Abstractions\OpenFailure.cs）
 
+## 六百二十九、片747：OpenFailure.cs 深读（Abstractions・33 行・33 行区间第 2/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\OpenFailure.cs（33 行；档史单笔 4038e15 2026-10-03 VQ 代码点开没反应那一行要说得出原因）。
+- **全绿面**：七员枚举 None/NothingToOpen/SchemeRejected/NotAbsolute/MissingOnDisk/NoHandler/Error 与 LauncherEx.TryOpenDetailedAsync（LauncherEx.cs:62-118）全对应：空白→NothingToOpen(:64)，LaunchGuard 拒→Warn＋SchemeRejected(:67-70)，Uri.TryCreate 败→NotAbsolute(:74)，file 不存在→退化 LaunchUriAsync 后 MissingOnDisk 带 ItemCardPolicy.MissingRowMessage(...).Render()（:83-94），文件进程异常→Error(:100-103)/成功→None(:105)，非文件 LaunchUriAsync false→NoHandler/true→None(:110-112)，外层 catch→Error(:114-117)；ItemCardActions.cs:125-137 仅 MissingOnDisk && itemId>0 走 ShowErrorWithAction，其余非 None 走普通 ShowError，每次 Warn 带 kind/id，DeleteFileRow(:143-158) 只删库行不动磁盘；StaleFileRowGateTests.cs:58-75 钉入口全走 TryOpenDetailedAsync 不丢返回，:83-98 钉 ShowErrorWithAction 恰 1/MissingOnDisk/itemId<=0/Warn，:106-113 钉 OpenAsync 已删、两问法并存，:212-215 钉 ShowErrorWithAction 全仓唯一；ReadmeSnapshotActions.cs:60、TodoWidget.xaml.cs:333、I18nWiringGateTests.cs:1156 均对上。
+- **观察项（不扩围）**：① 枚举 7 员（None＋6 失败含 Error），头注 :6 与 LauncherEx.cs:56 仍写「五种」，ItemCardActions.cs:118「其余四类」漏数 Error；行为正确（Error 走普通报错不删行），仅注释计数过期。② 映射无行为测试（测试工程不引用 UI），StaleFileRowGateTests 只钉 MissingOnDisk 臂；新增枚举成员默认普通报错，无反射全覆盖门，风险受控。
+- **验证**：build 0/0（44s）＋docgates-747 34/34（21s；文档改后复跑 34/34）＋全量 8338/8338（314s・wi37c-747.trx）；零码改。
+- **档**：src\StarMark.Abstractions\OpenFailure.cs 零改动；33 行区间第 2/4 颗，报告 §1133・交接 §629。
+- 下一刀：片748（33 行区间第 3/4 颗——StarMark.Abstractions\WidgetBackdropKind.cs）
+
 
 
 
