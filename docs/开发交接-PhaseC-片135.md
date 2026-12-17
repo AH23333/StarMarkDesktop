@@ -4596,6 +4596,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：ItemRepository.Research.cs 零改动；44 行区间第二颗（余 PreviewHost.xaml、HiddenPage.xaml）；报告 §1104・交接 §600。
 - 下一刀：片719（44 行区间第三颗——StarMark.UI\Controls\PreviewHost.xaml；余 HiddenPage.xaml）
 
+## 六百零一、片719：PreviewHost.xaml 深读（UI・44 行・深读片・零实锤・一观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Controls\PreviewHost.xaml（档史四笔：89738e7 2026-09-15 创档 → e832b82 2026-09-19 尺寸 420/560/260/520 改 360/220 → f458849 2026-09-22 加 MediaPreview 面＋OpenButton Content 改「用默认程序打开」→ f80a5af 2026-10-13 WI-67 删静态 Content 改代码 LocText.SetMessage）。
+- **全绿面**：XAML 44 行：UserControl x:Class 对上；Grid 内五面＋LoadingRing 全 x:Name 对代码一一消费（TextScroll/TextPreview、ImageScroll/ImagePreview、MediaPreview、FallbackPanel/FallbackTitle/FallbackDetail/OpenButton、LoadingRing）；Open_Click 事件对 :340；初始 Collapsed／IsActive=False，LoadingRing 最上层；属性与代码分派吻合（文本 13px Consolas Wrap；图片/PDF Stretch Uniform；MediaPlayerElement 控件条开；Fallback StackPanel Top Spacing10＋15/12 字级＋无静态 Content；LoadingRing 28）；ThemeResource 两键同主题档；门测 EnglishLeftoverGateTests.cs:36-37/:101、I18nWiringGateTests.cs:65/:238/:418、EncodedPathDisplayGateTests.cs:46、LocalPathResolutionGateTests.cs:33、ExternalTextWiringGateTests.cs:21。
+- **观察项（不扩围）**：可见性只置 Visible 不互斥复位：单实例只渲染一次（两消费皆新建宿主且 `_rendered` 锁 Loaded 重入）当前不触发；边界①ShowImageAsync :169 解码前先置 ImageScroll Visible，失败 catch :176-179 只置 FallbackPanel Visible→空图面与回落面同显（ShowPdfAsync :200 后 SetSourceAsync 失败同型）；②同实例换 ViewModel（:53-60 无取消／世代）旧面不收起且旧任务晚到可覆盖。
+- **消费面**：ItemCard.xaml.cs:85-91、Helpers\ItemContextMenu.cs:170-176 均新建 `new PreviewHost { ViewModel = vm }` 交 CenteredDialog.ShowContentAsync（820×640）。
+- **验证**：build 0/0（33s）＋docgates-719 34/34（17s；文档改后复跑 34/34）＋全量 8336/8336 基线守恒（4m31s・wi37c-719.trx）。
+- **档**：PreviewHost.xaml 零改动；44 行区间第三颗（余 HiddenPage.xaml）；报告 §1105・交接 §601。
+- 下一刀：片720（44 行区间第四颗——StarMark.UI\Views\HiddenPage.xaml；余回补 45 行区间第二颗 Helpers\SettingsStore.Boards.cs）
+
 
 
 
