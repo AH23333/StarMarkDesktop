@@ -4576,6 +4576,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：SourceAvailabilityText.cs 零改动；45 行区间首颗（共两颗）；报告 §1102・交接 §598。
 - 下一刀：片717（44 行区间首档——四颗：StarMark.Abstractions\BuildInfo.cs＋StarMark.Data\ItemRepository.Research.cs＋StarMark.UI\Controls\PreviewHost.xaml＋StarMark.UI\Views\HiddenPage.xaml；先读 BuildInfo.cs）
 
+## 五百九十九、片717：BuildInfo.cs 深读（Abstractions・44 行・深读片・零实锤・一观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\BuildInfo.cs（RH-3 2af6215 2026-09-25 创档 → RY 40d8d88 2026-09-29 日期收 DateTimeText → WI-74 288fda1 2026-10-16 兜底句交表）。
+- **全绿面**：头注 :8-15（取运行 exe 写入时间 :33 Environment.ProcessPath→:35-37 File.Exists→new FileInfo(path).LastWriteTime 本地时区；DiagnosticsServiceTests.cs:40-46 钉）／LocalTime :18-19（static 一次 Read；:29-43 try catch→null 不崩启动 :41）／Display :21-27（DateTimeText.cs:54-55 Minute 不变文化 yyyy-MM-dd HH:mm；缺值 Locale.T("diag.value.buildUnknown") UiStrings.cs:3895 三语）／Read :34 单文件／宿主路径注／using :2-4 全用得上（System／IO／I18n）；BuildInfoWordGateTests.cs:33-61 行为＋raw 钉三 voice＋消费恰一处。
+- **观察项（不扩围）**：①兜底句采集当场取词后被 DiagnosticsService.cs:54 折成 `DiagnosticEntry.Fact(string)` 冻住，换语言 PaintDiagnostics 只重念外层不重采集（I18nWiringGateTests.cs:2026-2062 已载）；正常支不变文化数字串无影响，仅兜底支理论上停在旧语言，记录不扩围。
+- **消费面**：DiagnosticsService.cs:54（CollectAsync 第一行；DiagnosticsServiceTests.cs:48-59 钉 entries[0]）；App.xaml.cs:107-108 会话开始日志 build=；tests raw 读 BuildInfo.cs：BuildInfoWordGateTests.cs:33-61、I18nWiringGateTests.cs:2036-2063、LivingSourcePointerGateTests.cs:104／:177（#1215 面不触发）。
+- **验证**：build 0/0（33s）＋docgates-717 34/34（22s；文档改后复跑 34/34）＋全量 8336/8336 基线守恒（4m40s・wi37c-717.trx）。
+- **档**：BuildInfo.cs 零改动；44 行区间首颗（共四颗）；报告 §1103・交接 §599。
+- 下一刀：片718（44 行区间第二颗——StarMark.Data\ItemRepository.Research.cs；余 PreviewHost.xaml、HiddenPage.xaml）
+
 
 
 
