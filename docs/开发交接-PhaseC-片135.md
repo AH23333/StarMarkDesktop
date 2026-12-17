@@ -5127,6 +5127,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Core\Capture\InkRouting.cs 零改动；22 行档第 1/4 颗，报告 §1161・交接 §657。
 - 下一刀：片776（22 行档第 2/4 颗——StarMark.UI\Helpers\BoolToOpacityConverter.cs）
 
+## 六百五十八、片776：BoolToOpacityConverter.cs 深读（UI/Helpers・22 行・22 行档第 2/4 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\BoolToOpacityConverter.cs（22 行；档史单笔 a63d942 2026-11-07 01:36:32 +0800 片215 P-5B）。
+- **全绿面**：sealed IValueConverter；`Dimmed = 0.55`；`Convert => value is bool b && b ? Dimmed : 1.0`（true 压暗、false/非 bool 1.0 不抛）；`ConvertBack => value`（头注明言 OneWay 无读者，回同值履约）；头注片215 P-5B 失联行标灰但照常显示（不许删、不静默），0.55 一眼分出又不读不清。注册/消费：App.xaml:17 x:Key BoolToOpacity＋ItemCard.xaml:18 Opacity x:Bind ViewModel.IsStale Mode=OneWay；ResearchPage.xaml:14 本地 key DoneToOpacity＋:34 Opacity x:Bind IsDone Mode=OneWay（确证 ConvertBack 无读者）。单份 0.55 统两处。门测 StaleBookmarkGateTests:157-159 钉 ItemCard 该行恰 1＋App.xaml 有键。
+- **观察项（不扩围）**：①ConvertBack 非逆函数，原样返回入参（double 回写给 bool 源属性），仅两处 OneWay 无害；若将来改 TwoWay 或别处双向复用会类型不匹配/意外 true，头注已如实声明，属误用边界非现网缺陷。②零直接行为单测且仅钉一处：无 Convert/ConvertBack 调用断言（0.55、true/false/非 bool、ConvertBack 恒等），StaleBookmarkGateTests 只源码字面，ResearchPage 的 DoneToOpacity 声明与消费无门，改常量或删研究页绑定测试不红。
+- **验证**：build 0/0（163s）＋docgates-776 34/34（24s；文档改后复跑 34/34）＋全量 8341/8341（307s・wi37c-776.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\BoolToOpacityConverter.cs 零改动；22 行档第 2/4 颗，报告 §1162・交接 §658。
+- 下一刀：片777（22 行档第 3/4 颗——StarMark.UI\Helpers\BoolToVisibilityConverter.cs）
+
 
 
 
