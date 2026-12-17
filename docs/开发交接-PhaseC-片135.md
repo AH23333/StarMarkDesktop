@@ -4910,6 +4910,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\ReleaseNote.cs 零改动；31 行档第 1/4 颗，报告 §1137・交接 §633。
 - 下一刀：片752（31 行档第 2/4 颗——StarMark.Core\Capture\InkOrder.cs）
 
+## 六百三十四、片752：InkOrder.cs 深读（Core.Capture・31 行・31 行档第 2/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Core\Capture\InkOrder.cs（31 行；档史单笔 52a7562 2026-09-27 `[S2-c1] 模型统一第一刀：落笔序号一份时钟，笔迹载体一个名字`）。
+- **全绿面**：`_clock` 唯一静态 long，`Next()` 只用 Interlocked.Increment，`None = long.MinValue`；InkModelGateTests.cs:33-71 钉仅一处时钟/零杂散 Interlocked.Increment/零杂散 long.MinValue/两载体调 InkOrder.Next()/LastOrder 含 None，:104-113 钉 Annotation.Order init-only；Annotation.cs:110-117 init 序号随 with 保留（InkDocTests.cs:302-310）；CanvasInk.cs:147-151 领号、:261-262 ToAnnotation 带 Order、:269-272 FromAnnotation 还原；InkDoc.cs:61-67 LastOrder／:197-203 NextOrder 空叠归 None；CanvasUndoOrderTests.cs 12 例＋Theory 钉跨屏递增（:42-48）、最新竞争（:51-59）、空屏 None（:62-67）、撤销回退（:70-81）、清空可撤销（:84-94）、NextOrder 判别性 Redo 选屏（:117-150）、画布 Undo/Redo 单屏接线（:102-112/:165-177）；CanvasService.Editing.cs:48/:71 消费。
+- **观察项（不扩围）**：① 构造器自动初始化会烧号：Annotation.cs:117 每次 new 先领号，CanvasInk.cs:262 ToAnnotation 先 new 再覆写 Order=原值，:269-272 FromAnnotation 走 FromPoints 新 CanvasStroke 再覆写 ink.Order；保留下来的 Order 仍唯一单调，只是全局时钟有空洞，无功能错。② 无直接时钟单测（源门只数 Interlocked.Increment 一次；行为测试只测相对比较），且 long.MaxValue 回绕会撞 None，实际 ~9.2e18 次不可达，理论边界。
+- **验证**：build 0/0（30s）＋docgates-752 34/34（17s；文档改后复跑 34/34）＋全量 8338/8338（315s・wi37c-752.trx）；零码改。
+- **档**：src\StarMark.Core\Capture\InkOrder.cs 零改动；31 行档第 2/4 颗，报告 §1138・交接 §634。
+- 下一刀：片753（31 行档第 3/4 颗——StarMark.Core\Feed\RssActivation.cs）
+
 
 
 
