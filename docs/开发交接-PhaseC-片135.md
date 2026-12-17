@@ -4764,6 +4764,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\I18n\ActivityKindText.cs＋tests\StarMark.Tests\TemplateRowWordGateTests.cs＋报告 §1121・交接 §617；38 行区间第 1/2 颗。
 - 下一刀：片736（38 行区间第 2/2 颗——StarMark.UI\Helpers\SettingsOpenTrace.cs）
 
+## 六百一十八、片736：SettingsOpenTrace.cs 深读（UI.Helpers・38 行・38 行区间第 2/2 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Helpers\SettingsOpenTrace.cs（38 行；档史单笔 ac12323 2026-11-08 片245 设置页导航缓存＋分步取证创档）。
+- **全绿面**：头注 :7-14（首建 ctor 一表／进页 OnNavigatedTo 一表，慢步留名、总账补一行、快路径零日志）；常量 StepLogMs=100 :18／TotalLogMs=300 :21；Step :24-30 读 ElapsedMilliseconds 不停表、差值 ≥100 才 Info `[设置页] {label}：{d} ms` 并返回 now；Total :33-37 ≥300 才 Info；消费 SettingsPage.xaml.cs:80-83/:95/:111（buildSw：首建 InitializeComponent／LoadFromStoreSilently／Total）与 SettingsPage.Nav.cs:43-46/:65/:67/:69/:70（entrySw：进页 LoadFromStoreSilently／BuildWidgetRows／BuildHotkeyRows／BuildLayoutRows／Total）；门测 SettingsOpenCacheGateTests.cs:74-96 钉常量、阈值比较在 Info 前、两表 Step/Total 调用锚，同门 :32/:40-60/:68-71 钉缓存与进出页契约。
+- **观察项（不扩围）**：① 分步打点有限：首建仅 2 点，:84-110 其余初始化/Apply* 只算总账；进页仅 4 点，中间 LoadHealthAsync/LoadDiagnosticsAsync 异步点火与 RefreshEngineSize 不计步，慢段只有总账无细分标签；② 仅源码形状门无阈值边界单测（99/100、299/300、Step 返回语义未实跑）；慢路径 Step 内写日志耗时会记入下一步差值可能连带推过阈值，只影响诊断精度不影响功能。
+- **验证**：build 0/0（57s）＋docgates-736 34/34（19s；文档改后复跑 34/34）＋全量 8336/8336（319s・wi37c-736.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\SettingsOpenTrace.cs 零改动；38 行区间第 2/2 颗（38 行 2 颗清完），报告 §1122・交接 §618。
+- 下一刀：片737（37 行区间第 1/1 颗——StarMark.UI\Services\TrayReporter.cs）
+
 
 
 
