@@ -4919,6 +4919,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Core\Capture\InkOrder.cs 零改动；31 行档第 2/4 颗，报告 §1138・交接 §634。
 - 下一刀：片753（31 行档第 3/4 颗——StarMark.Core\Feed\RssActivation.cs）
 
+## 六百三十五、片753：RssActivation.cs 深读（Core.Feed・31 行・31 行档第 3/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Core\Feed\RssActivation.cs（31 行；档史单笔 2f34013 2026-09-24 批次 RB-2：RSS 从设置页预览升级为主窗「RSS」一栏）。
+- **全绿面**：`IsOn => stated ?? HasEnabledSource(sources)`，`HasEnabledSource => sources is { } list && list.Any(s => s.Enabled && RssSourceConfig.UrlProblem(s.Url) is null)`；UrlProblem（RssFeed.cs:26-33）唯三驳因 + 合法 null；RssActivationTests 九格（四态未表态 Theory、表态 true/false 压过列表、null 列表三态）。SettingsStore.Feeds.cs:98-102 单次 Load 同交 RssEnabled 与 DeserializeRssSources，:78-92 Json→RssSourceList.Normalize＋坏档 Warn 归空；SettingsData.RssEnabled 为 bool?（SettingsStore.cs:117-119）；SaveRssEnabled 写表态。消费者：MainWindow.xaml.cs:122 启动算可见性；RssPageViewModel.cs:91/:129 回灌；SettingsPageViewModel.cs:493-499 抑制副作用回灌＋状态行；EyeRest.cs:179-187 翻位保存＋立刻改导航＋刷状态；Feeds.cs:38-44 RefreshRssEnabled（源列表改动调用，SettingsPage.Rss.cs:71/:89/:101）；SettingsPage.xaml:882-883 TwoWay 绑定；RssPageWiringGateTests.cs:93/:101 钉初始可见性与 SaveRssEnabled。RssSourceList.cs:28-58 归一（丢 null/坏 URL、trim＋去重、id 重编、域名兜底名），RssSourceListTests.cs:22-135 九格。
+- **观察项（不扩围）**：①头注「源列表为 null 时按未开启处理」只适用未表态支；IsOn(true, null) 实际 True（表态优先，测试 :57-58 钉住），读档失败但已表态 true 导航仍显 RSS；行为正确、注释字面偏宽。②HasEnabledSource 对列表内 null 元素无防御（s.Enabled 会 NRE）；生产唯一来路必过 Normalize 已滤 null、测试无 null 元素，现实不可达，公开 Core API 未来直调需自守。
+- **验证**：build 0/0（36s）＋docgates-753 34/34（16s；文档改后复跑 34/34）＋全量 8338/8338（281s・wi37c-753.trx）；零码改。
+- **档**：src\StarMark.Core\Feed\RssActivation.cs 零改动；31 行档第 3/4 颗，报告 §1139・交接 §635。
+- 下一刀：片754（31 行档第 4/4 颗——StarMark.UI\Views\ClockWidget.xaml）
+
 
 
 
