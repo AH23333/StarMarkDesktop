@@ -4946,6 +4946,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\Updates\UpdateHashHex.cs 零改动；30 行档第 1/2 颗，报告 §1141・交接 §637。
 - 下一刀：片756（30 行档第 2/2 颗——StarMark.Abstractions\ItemSummaryCache.cs）
 
+## 六百三十八、片756：ItemSummaryCache.cs 深读（Abstractions・30 行・30 行档第 2/2 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\ItemSummaryCache.cs（30 行；档史单笔 c0cb190 2026-12-05 20:34:13 片393：P-337 ㉜ 余刀「总结缓存」：一句话总结落 summary_caches（v21・第 10 张同族卫星表）——失效键＝材料指纹）。
+- **全绿面**：四属性 ItemId/Summary(默认空)/MaterialKey(默认空)/GeneratedAt 对 Schema.sql:363-368 `item_id INTEGER PRIMARY KEY, summary/material_key/generated_at NOT NULL` 与 MigrateV21（MigrationRunner.cs:580-591）同构；SummaryCacheTests 四格钉往返/缺行 null（:49-64）、二次 Put 整行覆盖指纹句时间（:66-78）、孤儿可写可读且不串条目（:80-92）、新库建表＋schema_version 23（:94-106）；仓储 ItemRepository.SummaryCache.cs:27-45 SELECT 四列、:52-69 单句 upsert ON CONFLICT(item_id) 整行更新；服务 AiSummaryService.cs:77-96 缓存命中先于预算闸/通道判定、仅 outcome.Ok 写缓存，:170-191 缺行/空白句/指纹不等归未命中、异常 Warn 兜底，:197-214 写失败 Warn 不拖垮；MaterialKey SummaryPrompt.cs:170-178 System+"\0"+User UTF8 SHA-256 x2 小写 64 位，AiSummaryTests.cs:387-410 钉长度/字符集/稳定/五类变化变键；AiSummaryUiGateTests.cs:345-381 钉三语键/读写入参/bypassCache/FromCache；备份域零引用（不进包），独立表不进 extra_json，同步 upsert 不碰。
+- **观察项（不扩围）**：① GeneratedAt 只写不读：服务 :203-204 写 UtcNow 秒、仓储 :43 读回、测试断言，但全 src 生产零业务消费（无 TTL/界面/清理/备份），仅审计占位列仍 NOT NULL。② 写侧无校验、孤儿无清理：模型 setter 默认空串，Put 原样落参不查空白 summary/key 或 item_id<=0（NOT NULL 不拒空串）；现由服务读判空白未命中（:177）＋只写 Ok 非空（:94＋SummaryRunner :144）守；无外键删条目不留清理腿，孤儿可直读（测试 :80-92 钉住），id 不复用且不进备份，设计口径无害。
+- **验证**：build 0/0（80s）＋docgates-756 34/34（25s；文档改后复跑 34/34）＋全量 8338/8338（306s・wi37c-756.trx）；零码改。
+- **档**：src\StarMark.Abstractions\ItemSummaryCache.cs 零改动；30 行档第 2/2 颗清完，报告 §1142・交接 §638。
+- 下一刀：片757（29 行档第 1/4 颗——StarMark.Abstractions\AppConstants.cs）
+
 
 
 
