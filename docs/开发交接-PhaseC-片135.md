@@ -5018,6 +5018,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\ItemExcerpt.cs 零改动；28 行档第 3/3 颗（28 行档清完），报告 §1149・交接 §645。
 - 下一刀：片764（27 行档第 1/2 颗——StarMark.Abstractions\EverythingSort.cs）
 
+## 六百四十六、片764：EverythingSort.cs 深读（Abstractions・27 行・27 行档第 1/2 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\EverythingSort.cs（27 行；档史单笔 9b323e2 2026-09-22 17:46:05 +0800 批次 FW B2/B3 #216 第 1 步）。
+- **全绿面**：NameAscending=1、DateModifiedDescending=14（SDK EVERYTHING_SORT_* 逐字）；Map switch：recent→14、name→1、_→null（null＝不下发，交回默认相关度序）。消费 EverythingQueryQueue.cs:78 `Map(filter.Sort) ?? 0` → EverythingInterop.Query(…, sort)；Interop :235-245 `uint sort=0`，Reset 后 `if (sort > 0) Everything_SetSort(sort)`。测试 EverythingSortAndSizeTests:14-39 三方法（MappedSorts 2 格、UnmappedSorts 7 格 null/""/relevance/stars/starred/collected/whatever、SortValues 1u/14u 且 Map>0 对应 0 哨兵）。
+- **观察项（不扩围）**：①"recent"/"name" 裸字面量与 UI SortOptions/SearchSortPolicy 各自一份、无跨档门；switch 大小写敏感，传 "Recent"/"Name" 或 UI 改键名会静默落 null 退回默认序，无警报。②`forgotten` 键（片368·P-325 ⑥ 入主窗下拉）未写进头注无文件对应字段清单（仅 stars/starred/collected），也不在 UnmappedSorts 测试格；靠 catch-all 行为正确，属注释/覆盖滞后。
+- **验证**：build 0/0（47s）＋docgates-764 34/34（23s；文档改后复跑 34/34）＋全量 8338/8338（350s・wi37c-764.trx）；零码改。
+- **档**：src\StarMark.Abstractions\EverythingSort.cs 零改动；27 行档第 1/2 颗，报告 §1150・交接 §646。
+- 下一刀：片765（27 行档第 2/2 颗——StarMark.Abstractions\FileSizeText.cs）
+
 
 
 
