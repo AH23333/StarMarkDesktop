@@ -4606,6 +4606,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：PreviewHost.xaml 零改动；44 行区间第三颗（余 HiddenPage.xaml）；报告 §1105・交接 §601。
 - 下一刀：片720（44 行区间第四颗——StarMark.UI\Views\HiddenPage.xaml；余回补 45 行区间第二颗 Helpers\SettingsStore.Boards.cs）
 
+## 六百零二、片720：HiddenPage.xaml 深读（UI・44 行・深读片・一实锤修＋两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Views\HiddenPage.xaml（档史六笔：7e82ef0 2026-09-15 基线创档 → c8694b5 补挂 TagRemove/TagAdd → b010498 补挂 TagFilter → 58b6ca2 x:Bind 全补 OneWay → 2cc74d3 ScrollViewer 底改 Transparent → b86c15a WI-67 片9c 删 Text x:Bind 改 x:Name EmptyHintText 走 SetMessage）。
+- **全绿面**：Page x:Class 对上／三命名空间有用／BoolToVis（BoolToVisibilityConverter.cs:11-14 Invert 取反）／ScrollViewer Transparent Padding 12,12,12,16 纵条 Auto（WidgetScrollBarGateTests.cs:26-31/:104-111 主窗页留条）／ItemsRepeater HiddenItems Mode=OneWay（VM ObservableCollection）＋StackLayout Spacing6＋DataTemplate x:DataType ItemCardViewModel＋ItemCard Opacity0.55＋四事件（ItemCard.xaml.cs:23/:27/:30/:33 ↔ HiddenPage.xaml.cs:48-60，HideRequested 即还原）／EmptyHintText x:Name 无 Text 绑定 Style MutedText Center Margin 0,40,0,16 Visibility HasItems OneWay BoolToVis Invert／code-behind :31 SetMessage 构造+PropertyChanged 双拍、OnNavigatedFrom 退订成对（EmptyHintWordGateTests.cs:252-274/:279-287/:293-305/:338 钉）／VM LocMessage? 只交键（page.hidden.empty／common.loadFailed）。
+- **实锤一修**：隐藏页同一颗眼睛按钮 `HideRequested→Card_RestoreRequested` 做的是还原，右键菜单（ItemCard.xaml:139-141）按 HideMenuText（ItemCardViewModel.cs:200 IsHidden?card.hide.show:card.hide.hide，:220 通知）说「显示」，但操作栏 ItemCard.xaml:324-326 静态 `local:LocText.ToolTipKey="card.hide.hide"` 悬停仍说「隐藏」（UiStrings.cs:1540-1541 三语）；改 ItemCard.xaml:325 为 `ToolTipService.ToolTip="{x:Bind ViewModel.HideMenuText, Mode=OneWay}" Click="Hide_Click"`（同档 :316/:319/:322 同款，行数 337 不变），I18nWiringGateTests.cs:1202-1206 增 ⑦ 两条 raw 钉。
+- **观察项（不扩围）**：① :32 `<Rectangle Fill="Transparent" IsHitTestVisible="False"/>` 透明无视觉＋关命中＝死层（7e82ef0 起就在；调暗靠 :27 Opacity0.55）不删；② HiddenPage.xaml.cs :33-37 OnNavigatedFrom 退订而 :42-46 OnNavigatedTo 只重跑 LoadCommand 未重订：现 ContentFrame.Navigate（MainWindow.Nav.cs:100）默认 Disabled 每次新建页不触发，若将来开页缓存则返页后 EmptyHint 不再重贴。
+- **消费／门测面**：App.xaml.cs:301 AddTransient HiddenPageViewModel；MainWindow.Nav.cs:92 hidden 路由；MainWindow.Search.cs:55 全局搜索落页重载；tests EmptyHintWordGateTests.cs:37/:45/:79/:252-274/:279-287/:293-305/:338、WidgetScrollBarGateTests.cs:28-30/:104-111、HiddenRestoreNoticeGateTests.cs:30/:65/:87（只读 VM）、I18nWiringGateTests.cs:1174-1185＋新增 ⑦。
+- **验证**：build 0/0（41s）＋定向 9 族 184/184 绿（docgates-720.trx）＋全量 8336/8336 基线守恒（5m06s・wi37c-720.trx）。
+- **档**：HiddenPage.xaml 零改动；ItemCard.xaml:325＋I18nWiringGateTests.cs:1202-1206＋docs 两档；44 行区间四颗全清（报告 §1106・交接 §602）。
+- 下一刀：片721（回补 45 行区间第二颗——StarMark.UI\Helpers\SettingsStore.Boards.cs；其后进入 43 行及以下区间盘点）。
+
 
 
 

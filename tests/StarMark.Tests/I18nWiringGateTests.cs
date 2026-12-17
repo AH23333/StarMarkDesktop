@@ -1199,6 +1199,12 @@ public sealed class I18nWiringGateTests
         Assert.Contains("LocMessage.Of(\"state.title\"", notice, StringComparison.Ordinal);
         Assert.Contains("LocMessage.Of(\"state.rowGone\"", notice, StringComparison.Ordinal);
 
+        // ⑦ 卡片操作栏那颗眼睛按钮的悬停提示跟着隐藏状态走（片720 实锤：隐藏页上同一颗按钮做的事是"还原"，
+        //    静态 ToolTipKey=card.hide.hide 在隐藏条目上会说成"隐藏"；右键菜单早就绑 HideMenuText 了）。
+        var cardXaml = ReadRepoFile("src/StarMark.UI/Controls/ItemCard.xaml");
+        Assert.DoesNotContain("local:LocText.ToolTipKey=\"card.hide.hide\"", cardXaml, StringComparison.Ordinal);
+        Assert.Contains("ToolTipService.ToolTip=\"{x:Bind ViewModel.HideMenuText, Mode=OneWay}\"", cardXaml, StringComparison.Ordinal);
+
         Assert.True(offenders.Count == 0,
             "条目右键族的界面串直交了中文（换语言那一刻它不跟着改）：\n" + string.Join("\n", offenders));
     }

@@ -322,7 +322,7 @@
                         ToolTipService.ToolTip="{x:Bind ViewModel.CollectTip, Mode=OneWay}" Click="Collect_Click"
                         Visibility="{x:Bind ViewModel.ShowsCollect, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
                 <Button Content="👁" Padding="4,2" Style="{StaticResource MiniIconButton}"
-                        local:LocText.ToolTipKey="card.hide.hide" Click="Hide_Click"
+                        ToolTipService.ToolTip="{x:Bind ViewModel.HideMenuText, Mode=OneWay}" Click="Hide_Click"
                         Visibility="{x:Bind ViewModel.ShowsLibraryActions, Mode=OneWay, Converter={StaticResource BoolToVis}}"/>
             </StackPanel>
         </StackPanel>
