@@ -4668,6 +4668,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\Capture\IntRect.cs 零改动；42 行区间第 1/4 颗，报告 §1111・交接 §607。
 - 下一刀：片726（42 行区间第 2/4 颗——StarMark.Core\Widgets\WidgetZOrderPolicy.cs）
 
+## 六百零八、片726：WidgetZOrderPolicy.cs 深读（Core.Widgets・42 行・42 行区间第 2/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Core\Widgets\WidgetZOrderPolicy.cs（42 行；档史 7cfe2f2 2026-09-16 refactor(widget) 按 DeskBox 重写第九轮建文件 → 879eefd 2026-11-26 片274 仅 :23 头注补 GPL-3.0 派生署名零加行）。
+- **全绿面**：WidgetZOrderCandidate :8-19（readonly record struct：long WindowHandle／string DisplayKey／double Top／double Left／string StableKey；0 无效、DisplayKey 首要分组、Top/Left 物理像素、StableKey 兜底）与 WidgetLayerService.cs:225-238 字段对上；OrderHighestToLowest :29-41：Where(handle!=0) 剔 0（tests :41-52）→GroupBy(handle).Select(First) 去重留首见（tests :55-65）→OrderBy(DisplayKey, Ordinal) 分组先于位置（tests :68-77）→ThenByDescending(Top) 靠下先列最上层（tests :17-27；对上 :24 投影不压暗下组件顶边）→ThenByDescending(Left)（tests :30-38）→ThenBy(StableKey, Ordinal)（tests :80-89）→ToList（:92-95 空入空出）；两处 Ordinal 文化无关分别由 :105-114 "Monitor-B"/"Monitor-a" 与 :117-127 "B"/"a" 钉死；头注 :22-25 纯函数＋首元素最上层对上消费方 EnsurePeerOrderHighestToLowest(:190-219 SetWindowPos 到前一颗之后)。
+- **观察项（不扩围）**：① 封装层未接线——全仓 ApplyIdleOrder 仅定义（WidgetLayerService.cs:225-238），src/tests 均零调用；tests 只直测 OrderHighestToLowest 9 颗，空闲期重排尚未在运行期触发，属 WidgetLayerService 侧待定规格，本档纯函数无缺陷；② GroupBy(handle).Select(First) 不挑坐标，同句柄两条且坐标不一致时留输入首条、排序随输入顺序，tests :55-65 钉首见语义，将来接线需保证每句柄一条或坐标同源。
+- **消费／测试面**：唯一引用 WidgetLayerService.cs:228；tests WidgetZOrderPolicyTests.cs 9 颗全绿（:17-27／:30-38／:41-52／:55-65／:68-77／:80-89／:92-95／:105-114／:117-127）。
+- **验证**：build 0/0（48s）＋docgates-726 34/34（22s；文档改后复跑 34/34）＋全量 8336/8336 绿＝基线守恒（291s・wi37c-726b.trx；首跑 wi37c-726.trx 14 红＝WidgetStorageTests 10＋WidgetSnapshotTests 4 全为临时配置写盘未落（8322/8336），定向复跑两族 39/39 绿（widget-726-recheck.trx），全量复跑 8336/8336 绿（环境瞬态，零码改））。
+- **档**：src\StarMark.Core\Widgets\WidgetZOrderPolicy.cs 零改动；42 行区间第 2/4 颗，报告 §1112・交接 §608。
+- 下一刀：片727（42 行区间第 3/4 颗——StarMark.Integrations\Canvas\BackdropBlend.cs）
+
+
 
 
 
