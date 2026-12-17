@@ -5100,6 +5100,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Views\PopupCard.xaml＋PopupCard.xaml.cs 零改动；24 行档第 3/3 颗（清完），报告 §1158・交接 §654。
 - 下一刀：片773（23 行档第 1/2 颗——StarMark.UI\Views\CursorLayer.cs）
 
+## 六百五十五、片773：CursorLayer.cs 深读（UI/Views・23 行・23 行档第 1/2 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Views\CursorLayer.cs（23 行；档史单笔 ed9fbd7 2026-09-25 15:23:48 +0800 功能批次 PK）。
+- **全绿面**：`public sealed class CursorLayer : Grid`；唯一属性 `public InputCursor? Cursor { get => ProtectedCursor; set => ProtectedCursor = value; }` 公开 WinUI3 protected ProtectedCursor（无 UWP PointerCursor）；头注：截图遮罩靠光标形状说清画/改框。CaptureOverlayWindow.xaml:16-18 注释＋根 `<local:CursorLayer x:Name="Root" Background="#01000000" …>` 至 :251。全仓 Root.Cursor 赋值恰两处：Draw.cs:185-235 UpdateHoverCursor 按悬停标注角/框内/选择工具/Armed/选区边缘映射八向＋`_lastCursor` 缓存；ToolBar.cs:280-298 ApplyCursor 先清 `_lastCursor` 再按 _adjust/Armed/_selectTool/else 四档建 InputSystemCursor。调用点 Draw:126、Pin:283/308、ToolBar:251/268、Pointer:229、EnterEditing→ApplyCursor。测试 SelectionAdjustTests:145-181 源码扫 `Root.Cursor = Microsoft.UI.Input.InputSystemCursor.Create(`、类声明逐字、XAML `<local:CursorLayer`、EnterEditing SyncTools+ApplyCursor 等。
+- **观察项（不扩围）**：①隐藏/关闭无显式清光标：全仓零 `Root.Cursor = null`，CursorLayer 未像 ResizeGrip 暴露 ResetCursor，Closed(:358-363)只 Unregister+Settle、HidePin 不碰光标；本仓 RM 判例（Chrome.cs:261-270、DragResize.cs:430-436、踩坑 :1600-1603）要求自设 ProtectedCursor 控件必须暴露 Reset 并在隐藏路径调用；今日画布 WM_SETCURSOR 已修、无残留真机记录，属生命周期边界风险非现网实锤。②门测只钉声明与一处调用形：SelectionAdjustTests:170-174 未断言 getter/setter 真转发 ProtectedCursor、未数赋值恰两处、未钉 ToolBar 映射或关闭清光标；ApplyCursor 每次状态切换新建 InputSystemCursor 直接覆盖旧引用不显式释放（靠 GC），属防线/资源生命周期观察项。
+- **验证**：build 0/0（46s）＋docgates-773 34/34（20s；文档改后复跑 34/34）＋全量 8341/8341（460s・wi37c-773.trx；首跑后台任务被用户新消息中断后清理重跑全绿）；零码改。
+- **档**：src\StarMark.UI\Views\CursorLayer.cs 零改动；23 行档第 1/2 颗，报告 §1159・交接 §655。
+- 下一刀：片774（23 行档第 2/2 颗——StarMark.UI\Views\PopupCard.xaml.cs）
+
 
 
 
