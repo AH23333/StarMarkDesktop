@@ -4726,6 +4726,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\ActivityChangeToBrushConverter.cs 零改动；41 行区间第 3/4 颗，报告 §1117・交接 §613。
 - 下一刀：片732（41 行区间第 4/4 颗——StarMark.UI\Views\QuickNoteWidget.xaml）
 
+## 六百一十四、片732：QuickNoteWidget.xaml 深读（UI.Views・41 行・41 行区间末颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Views\QuickNoteWidget.xaml（41 行；档史四笔 c63d3a7 2026-09-17 R3 迁移创档 → 496994e 2026-09-20 套材质化样式 → 7195b4e 2026-10-03 VO 藏滚动条 → 92c12fe 2026-10-06 WI-2n 两处改 LocText 键）。
+- **全绿面**：x:Class 对 QuickNoteWidget.xaml.cs:20 partial 类；构造 :24-28 先建 VM 后 InitializeComponent＋Unloaded Dispose；工厂 WidgetContentFactory.cs:53 登记；NoteBox :10-14 x:Name 对 xaml.cs:37/:47/:48，PlaceholderKey="widget.note.hint" 对 UiStrings.cs:3668 三语＋LocText.cs:111-112/:346-362 写 PlaceholderText 并重贴，无字面量双写，WidgetInputBox 对 496994e，Hidden 滚动条对 7195b4e（WidgetScrollBarGateTests），KeyDown 对 :33-38 Ctrl+Enter→Save；保存钮 Key="widget.note.save" 对 UiStrings.cs:3669＋Click SaveNote_Click→Save :43-54 async void 收编成功清空失败留文本＋SaveAsync :76-93；ItemsRepeater :20-39 x:Bind ViewModel.Notes OneWay，DataTemplate x:DataType QuickNoteRow（VM :15 record），Text x:Bind Text，删钮 Tag x:Bind Id 对 xaml.cs:56-60 `Tag: long`→DeleteGuardedAsync :64-68（AsyncEscapeGateTests :45-58），VM Load :48-73 Take30、Delete :95-102 同事务；无局部 ScrollViewer 因 WidgetWindow.xaml:67-73 ContentScroll 外包承接溢出。
+- **观察项（不扩围）**：① AcceptsReturn=True＋NoteBox_KeyDown，code-behind :37 未置 e.Handled=true，Ctrl+Enter 可能继续插换行；保存成功清空不可见，空文本 Ctrl+Enter 或保存失败会多一换行，不丢内容，跨文件卫生项不扩围；② 删钮 Content="✕" 纯符号无 ToolTip／AutomationProperties.Name／NameKey，读屏口径弱，不涉中文静态标记门，不扩围。
+- **验证**：build 0/0（34s）＋docgates-732 34/34（20s；文档改后复跑 34/34）＋全量 8336/8336（294s・wi37c-732.trx）；零码改。
+- **档**：src\StarMark.UI\Views\QuickNoteWidget.xaml 零改动；41 行区间第 4/4 颗（41 行 4 颗清完），报告 §1118・交接 §614。
+- 下一刀：片733（40 行区间第 1/1 颗——StarMark.Core\Files\DeviceNamePolicy.cs）
+
 
 
 
