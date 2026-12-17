@@ -4937,6 +4937,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Views\ClockWidget.xaml 零改动；31 行档第 4/4 颗清完，报告 §1140・交接 §636。
 - 下一刀：片755（30 行档第 1/2 颗——StarMark.Abstractions\Updates\UpdateHashHex.cs）
 
+## 六百三十七、片755：UpdateHashHex.cs 深读（Abstractions.Updates・30 行・30 行档第 1/2 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\Updates\UpdateHashHex.cs（30 行；档史单笔 bbb8076 2026-10-01 23:41:10 `[UF 代码] 可信下载的地基：内嵌公钥签的清单 + 按标签派生的载荷名 + 边下边算的 SHA-256`）。
+- **全绿面**：`ToHex(ReadOnlySpan<byte>)` 逐字节高 4 位／低 4 位映射 0-9a-f，输出长度 2N 小写无分隔；HexDigit 三元式；空 span 返空串。生产两实算点：Core UpdateStaging.cs:146-156 解包增量 SHA-256、Integrations GitHubUpdatePackageSource.cs:323-334 下载流增量 SHA-256，均 `UpdateHashHex.ToHex(hash.GetHashAndReset())`。期望侧 UpdateManifestCodec.cs:337-345 `IsLowercaseHex64` 只认小写 64 位 0-9a-f，UpdateIntegrityTests.cs:217-224 五格 Theory；:231-236 钉 `0aff00` 并跨 src 计数 `static string ToHex(ReadOnlySpan<byte>` 恰 1；UpdateStagingTests/UpdateApplierTests/UpdateIntegrityTests 的 HexOf 全转调 ToHex。
+- **观察项（不扩围）**：①「字面写法唯一」非全仓强制：UpdateIntegrity.cs:237-242 Fingerprint() 另用 `Convert.ToHexString(...).ToLowerInvariant()` 格式化公钥 SPKI SHA-256 指纹（测试 :245 字面 64 位钉住），格式相同今天无错，但改口径不会跟；门 :235 只数 ToHex 签名不巡 Convert.ToHexString。②直接单测仅 3 字节 `0aff00`＋源计数，无空 span／全 16 半字节／32 字节标准向量直断言；消费者测试的 HexOf 用同一函数造期望，自洽漂移只靠固定样例与 IsLowercaseHex64 兜底；算法极简风险低。
+- **验证**：build 0/0（48s）＋docgates-755 34/34（28s；文档改后复跑 34/34）＋全量 8338/8338（424s・wi37c-755.trx）；零码改。
+- **档**：src\StarMark.Abstractions\Updates\UpdateHashHex.cs 零改动；30 行档第 1/2 颗，报告 §1141・交接 §637。
+- 下一刀：片756（30 行档第 2/2 颗——StarMark.Abstractions\ItemSummaryCache.cs）
+
 
 
 
