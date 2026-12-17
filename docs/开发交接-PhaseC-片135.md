@@ -5091,6 +5091,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\SettingsStore.Guide.cs 零改动；24 行档第 2/3 颗，报告 §1157・交接 §653。
 - 下一刀：片772（24 行档第 3/3 颗——StarMark.UI\Views\PopupCard.xaml）
 
+## 六百五十四、片772：PopupCard.xaml 深读（UI/Views・24 行・24 行档第 3/3 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Views\PopupCard.xaml（24 行，配 PopupCard.xaml.cs 23 行；档史单笔 80f7d0b 2026-09-19 19:01:27 +0800 fix(弹窗) 卡片改 XAML ThemeResource）。
+- **全绿面**：UserControl x:Class PopupCard；根 Border x:Name Card Background `{ThemeResource CardBackgroundFillColorDefaultBrush}` BorderBrush `{ThemeResource CardStrokeColorDefaultBrush}` BorderThickness 1 CornerRadius 10 Padding 20,16,20,16；内 ContentPresenter x:Name InnerPresenter；code-behind 仅 ctor InitializeComponent＋CardContent 转发 InnerPresenter.Content（23 行）。两枚主题画笔在 StarMarkTheme.xaml 双字典定义（Light:40 #FBFBFB／Dark:57 #2C2C2C）；`{ThemeResource}` 随根 RequestedTheme 重解析。消费恰两处：CenteredDialog.cs:503-506 BuildCard→MountCore:455 win.Content=root→:462 TrackForThemeSync→:466 ThemeManager.Apply（Content 之后）→:482 SetRoundedWindowRegion(win,10)；WidgetAppearanceEditor.cs:387-407 ScrollViewer→new PopupCard{CardContent=scroll}→win.Content=card→:403 Apply→:405 TrackForThemeSync→:407 MakeWindowDraggable→:421 SetRoundedWindowRegion(win,10)。ThemeManager.Apply:27-41 设 Content 根具体 Light/Dark；WindowInterop.SetRoundedWindowRegion:338-362 关 DWM 圆角＋logical×2×scale CreateRoundRectRgn/SetWindowRgn＋失败 DeleteObject；ApplyThemeToOpenDialogs:412-436 切主题重放。grep 无第三处 new PopupCard；文档报告 5261-5265/踩坑 711-712 互证。
+- **观察项（不扩围）**：①几何常量三处各写一份：XAML CornerRadius="10" 与 CenteredDialog:482、WidgetAppearanceEditor:421 的 SetRoundedWindowRegion(win,10)，今日一致且已按 DPI 换算（:359 logical*2*scale），若只改一处会圆角错位露缺口，无共享常量/门同步。②「弹窗全黑」回归无专名门测：tests grep 不含 PopupCard（ThemeAccentWordGate:316-351 的 cardBackground 只钉主窗/设置页），两宿主 Content→Apply 时序、Border 两枚 ThemeResource 键、SetRoundedWindowRegion(win,10) 均无字面钉，改回代码侧 ThemeBrush 或前移 Apply 现有门未必红，属防线覆盖观察项非现网错误。
+- **验证**：build 0/0（37s）＋docgates-772 34/34（17s；文档改后复跑 34/34）＋全量 8341/8341（339s・wi37c-772.trx）；零码改。
+- **档**：src\StarMark.UI\Views\PopupCard.xaml＋PopupCard.xaml.cs 零改动；24 行档第 3/3 颗（清完），报告 §1158・交接 §654。
+- 下一刀：片773（23 行档第 1/2 颗——StarMark.UI\Views\CursorLayer.cs）
+
 
 
 
