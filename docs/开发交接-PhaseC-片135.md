@@ -4516,6 +4516,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：ItemResearchActions.cs 零改动；49 行区间全清（三颗：EscapeRouter.cs〔片475 已深读排除〕＋SettingsPage.Autostart.cs〔片709〕＋ItemResearchActions.cs〔本片〕）；报告 §1096・交接 §592。
 - 下一刀：片711（48 行区间扫描定档——先查深读史；区间三颗：HighlightHelper.cs〔UI.Helpers〕＋AutostartService.cs〔UI.Services〕＋SettingsPage.Autostart.cs〔片709 码注改口后 49→48 已深读排除〕）
 
+## 五百九十三、片711：HighlightHelper.cs 深读（UI.Helpers・48 行・深读片・零实锤・一观察项不扩围・零码改・48 行区间首档）
+
+- **实址**：src\StarMark.UI\Helpers\HighlightHelper.cs（e74fd8a 2026-09-16「feat(search): 多标签 AND 搜索、内联标签编辑器、结果高亮、搜索态布局（第十轮）」创档；9245d52 2026-09-19「fix: theme rules enforced（Phase 1 主题三规则落地）」把 Foreground 改成 ThemeBrush.For(tb.ActualTheme,…)）。
+- **全绿面**：头注 :10-13＝刷 Highlighter.Split 片段进 TextBlock.Inlines（:29-47 OnSegmentsChanged：清→逐段 Run→命中 SemiBold＋ThemeBrush.For:43）＋切分在 Core 纯函数（Highlighter.cs:22-26/:34-67・TextSegment:7-19）／附加属性 :16-27 RegisterAttached("Segments", typeof(IReadOnlyList<TextSegment>)…)＋Set/Get 成对；I18nWiringGateTests:1593-1623 点名泛型接口活着＋注册点下界 13 含本颗／:31 非 TextBlock 返・:33 清旧・:34 空段返・:37 空标题 Array.Empty／:42 注 §3.1＝ThemeBrush.cs:7-15＋改造提示词 §3.1（docs/全方位改造提示词-2026-09-18.md:72-80）／#nullable enable＋5 using 全用得上。
+- **观察项（不扩围）**：:43 Run.Foreground 只在 OnSegmentsChanged 解析一次——运行期切主题后不重放（ItemCard.xaml.cs 无 ActualThemeChanged；MainWindow.Theme.RefreshAppearance 不重建卡）；同族先例显式重放（SettingsPage.Theme.cs:57-71・MainWindow.Status.cs:48）；要等下次 Segments 变更才跟随；修需挂 ActualThemeChanged 或 ThemeResource（行为改动超 doc-only）→记录不扩围。
+- **消费面**：唯一消费 ItemCard.xaml:187-194（:8 xmlns:local=StarMark.UI.Helpers→:193 TitleSegments OneWay）＋:225-230（:229 SubtitleSegments）；ItemCardViewModel.cs:126-131 HighlightQuery 变更显式 OnPropertyChanged 两段＋:133-134 Highlighter.Split；SearchPageViewModel.cs:322/:349/:356 赋词；tests 零 raw 读（I18nWiringGateTests:1599/:1619 仅点名）＝#1215 不触发。
+- **验证**：build 0/0（70s）＋docgates-711 34/34（22s；文档改后复跑 34/34）＋全量 8336/8336 基线守恒（4m59s）。
+- **档**：HighlightHelper.cs 零改动；48 行区间首档〔48 行区间三颗：HighlightHelper.cs〔本片〕＋AutostartService.cs〔片712 待读〕＋SettingsPage.Autostart.cs〔片709 码注改口后 49→48 已深读排除〕〕；报告 §1097・交接 §593。
+- 下一刀：片712（48 行区间末档——AutostartService.cs〔UI.Services〕深读定档；48 行区间全清在望）
+
 
 
 
