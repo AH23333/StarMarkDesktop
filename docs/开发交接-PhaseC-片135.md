@@ -5055,6 +5055,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：片767 CanvasModes.cs 零改动；片768 MarkdownText.cs 附带修复。26 行档第 2/3 颗，报告 §1153・交接 §649。
 - 下一刀：片768（26 行档第 3/3 颗——StarMark.Core\Exchange\MarkdownText.cs）
 
+## 六百五十、片768：MarkdownText.cs 深读（Core/Exchange・26 行・26 行档第 3/3 颗・实锤 1 已修＋3 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Exchange\MarkdownText.cs（26 行；档史 635832f 2026-12-04 17:43:48 片378・P-332 谱⑲；修复提交 67726fe 片767 预读附带）。
+- **全绿面**：static class 三方法：EscapeHtml 先 &→&amp; 再 < > "；EscapeLinkText \→\\ → [→\[ → ]→\]；SanitizeDescription Trim→\r/\n→空格→\→\\→[→\]。实锤修复：旧版未先转义反斜杠，标题/描述含 `\]` 或行尾 `\` 会吞掉挡括号反斜杠或逃掉收尾 `]` 劈断链接；现两方法先 `.Replace("\\","\\\\")` 再替换方括号。新 MarkdownTextTests.cs 3 Facts 直接钉 `a\]b→a\\\]b`、`tail\→tail\\`、`"  path \[x]  "→path \\\[x\]`；既有 StarListExporterTests:154-166 方括号、:217-231 HTML 特殊、WeeklyDigestExporterTests:167-176 周报链接、WeeklyDigestUiGateTests:181-188 唯一主人/零 private 副本/三调用点。生产三消费：StarListExporter:50-51、:91-95（HTML 先 Sanitize 再 EscapeHtml）、WeeklyDigestExporter:120；目标集 22/22。
+- **观察项（不扩围）**：①EscapeHtml 不转单引号 `'`：当前全用于文本节点与双引号属性（StarListExporter:91-92）安全，若将来单引号属性复用会破属性，测试语料不含 `'`。②SanitizeDescription 逐字符把 \r\n 折成两个空格、不压连续空白（Trim 在折行前）；头注/测试未钉 CRLF/空白折叠形状，微小观感边界。
+- **验证**：build 0/0（34s）＋docgates-768 34/34（15s；文档改后复跑 34/34）＋全量 8341/8341（274s・wi37c-768.trx，基线＝8338＋本片 3 Facts）；源码零再改（修复已在 67726fe）。
+- **档**：src\StarMark.Core\Exchange\MarkdownText.cs（修复版 26 行）＋tests\StarMark.Tests\MarkdownTextTests.cs；26 行档第 3/3 颗（清完），报告 §1154・交接 §650。
+- 下一刀：片769（25 行档第 1/1 颗——StarMark.UI\Helpers\SettingsStore.TodoAttachments.cs）
+
 
 
 
