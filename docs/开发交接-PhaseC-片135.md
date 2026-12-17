@@ -4883,6 +4883,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\WidgetBackdropKind.cs 零改动；33 行区间第 3/4 颗，报告 §1134・交接 §630。
 - 下一刀：片749（33 行区间第 4/4 颗——StarMark.UI\App.xaml）
 
+## 六百三十一、片749：App.xaml 深读（UI・33 行・33 行区间第 4/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\App.xaml（33 行；档史六笔 7e82ef0 2026-09-15 首个稳定版基线 → 89f46c2 2026-09-15 界面打磨补 TagSelected → 2cc74d3 2026-09-18 五种材质对齐 DeskBox 加 MenuFlyoutPresenter 样式 → 9762bb6 2026-09-20 修深色画笔桶顺改注释乱码 → 144c096 2026-10-31 片144–148 合并 SettingsTabStyle.xaml → a63d942 2026-11-07 片215 注册 BoolToOpacityConverter）。
+- **全绿面**：:1-7 `x:Class="StarMark.UI.App"` 对上 App.xaml.cs:30-32 partial class，App.xaml.cs:34-40 构造 InitializeComponent 装载；:10-15 合并字典顺序 XamlControlsResources 先、StarMarkTheme.xaml 次、SettingsTabStyle.xaml 末，两档实体在 Themes/ 俱在，SettingsTabHighlightGateTests.cs:40-45 钉 SettingsTabStyle 合并且 SettingsPage 不复留局部 TabViewItem 样式；:16-20 五转换器类俱全，BoolToOpacity 唯一消费 ItemCard.xaml:18 且 StaleBookmarkGateTests.cs:34 钉 App.xaml 含 `x:Key="BoolToOpacity"`，TagSelected 消费 TagsPage.xaml:77-78，ContainedTagColor 五处消费（ItemCard:258 走应用级，其余三页本地同名遮蔽），BoolToVis 126 处消费且多页本地同名遮蔽；:26-30 MenuFlyoutPresenter 隐式样式 Background=ThemeResource AcrylicBackgroundFillColorDefaultBrush／BorderThickness=1／CornerRadius=8，全仓无第二份同 TargetType 样式（CenteredDialog.cs:641／WidgetAppearanceEditor.cs:585 仅类型名清单），:22-25 注释与 2cc74d3 一致，build 0 错误验证资源可编译。
+- **观察项（不扩围）**：① `InverseBool`（App.xaml:18 注册＋Helpers/InverseBoolConverter.cs）全仓 src/tests 零引用，死资源；BoolToVis／ContainedTagColor 多页本地同名键遮蔽应用级，真正依赖应用级注册的仅 BoolToOpacity（ItemCard）与 TagSelected（TagsPage）等，冗余无害且无门清理。② 注释 :22 写「右键菜单 / 下拉浮层」，但隐式样式只注入 MenuFlyoutPresenter，覆盖 MenuFlyout 系右键菜单，非 MenuFlyoutPresenter 的自建 Popup／下拉浮层不在射程；样式三条 Setter 无门测钉值，误改或删除仅靠编译与目视兜底。
+- **验证**：build 0/0（42s）＋docgates-749 34/34（19s；文档改后复跑 34/34）＋全量 8338/8338（296s・wi37c-749.trx）；零码改。
+- **档**：src\StarMark.UI\App.xaml 零改动；33 行区间第 4/4 颗，报告 §1135・交接 §631。
+- 下一刀：片750（32 行档首颗——StarMark.UI\Helpers\AiInstantClassifyHook.cs）
+
 
 
 
