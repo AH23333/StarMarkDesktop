@@ -4617,6 +4617,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：HiddenPage.xaml 零改动；ItemCard.xaml:325＋I18nWiringGateTests.cs:1202-1206＋docs 两档；44 行区间四颗全清（报告 §1106・交接 §602）。
 - 下一刀：片721（回补 45 行区间第二颗——StarMark.UI\Helpers\SettingsStore.Boards.cs；其后进入 43 行及以下区间盘点）。
 
+## 六百零三、片721：SettingsStore.Boards.cs 深读（UI.Helpers・45 行・深读片・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Helpers\SettingsStore.Boards.cs（45 行；档史三笔：d7afa6e 2026-10-18 Phase C 片20 创档 BoardsEnabled 默认关＋Load／Save → 7310330 2026-11-04 片204 P-289 修倒置判据＋来历注 → f17485e 2026-11-26 片273 加 LoadBoardTheme／SaveBoardTheme）。
+- **全绿面**：:11 partial SettingsStore 不持状态（主档 :31-33/:387）；Capture.cs:19／Canvas.cs:28 默认开句式 vs :19 `Load() is { } d && d.BoardsEnabled == true` 默认关（null→false；7310330 删行旧倒置 `is not { } d || d.BoardsEnabled == true` 对上，BoardsSettingsGateTests.cs:46-68 抹注释钉形状＋禁旧句式）；SettingsData 存储位 :329-336 bool? BoardsEnabled／int? BoardTheme；SaveBoardsEnabled :21-26 Load??new→改字段→Save（主档 Load :397-436 锁缓存/批量快照/坏档 .bad，Save :448-455＋SaveCore :502-520 tmp＋Move 原子替换）；LoadBoardTheme :33-37 null/脏值回 ThemePreference.Default（主档 :20-25 0/1/2），Enum.IsDefined 守卫；SaveBoardTheme :39-44 存 (int)pref 另一格；using System 有用。
+- **观察项（不扩围）**：①两 Save 的 Load→Save 锁不跨读改写（连同族 SaveXxx 通例；设置页 UI 线程＋BeginBatch :470-477 区间快照串行，当前不触发）；② SaveBoardTheme 不校验枚举写入值，读侧 Enum.IsDefined 自愈，唯一调用点 IndexToBoardTheme（SettingsPageViewModel.Boards.cs:53-58）只出 0/1/2。
+- **消费面**：LoadBoardsEnabled→SettingsPageViewModel.cs:482 Safe 回灌／MainWindow.Tray.cs:176 托盘过滤（:211-212 两颗入口）／MainWindow.CommandPalette.cs:91 可见性；SaveBoardsEnabled→SettingsPageViewModel.Boards.cs:21-32（抑制→存→ApplyTraySettings→!value CloseAll）；LoadBoardTheme→BoardWindow.cs:1611 ReapplyAppearance（主窗 RefreshAppearance 不再推板 MainWindow.Theme.cs:83）；SaveBoardTheme→SettingsPageViewModel.Boards.cs:45-50 先存后推＋:487 回灌；tests BoardsSettingsGateTests.cs:46-68／:74-92／:95-107／:110-117／:123-142／:145-168＋BoardAppearanceGateTests.cs:107-130／:136-142＋CommandPaletteGateTests.cs:349。
+- **验证**：build 0/0（32s）＋docgates-721 34/34（16s；文档改后复跑 34/34）＋全量 8336/8336 基线守恒（4m25s・wi37c-721.trx）。
+- **档**：SettingsStore.Boards.cs 零改动；45 行区间两颗全清（报告 §1107・交接 §603）。
+- 下一刀：片722（进入 43 行及以下区间盘点后取首颗）。
+
 
 
 
