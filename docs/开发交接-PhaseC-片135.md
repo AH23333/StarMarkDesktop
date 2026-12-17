@@ -4782,6 +4782,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Services\TrayReporter.cs 零改动；37 行区间第 1/1 颗（37 行 1 颗清完），报告 §1123・交接 §619。
 - 下一刀：片738（36 行区间第 1/1 颗——StarMark.UI\Helpers\TagSelectedBrushConverter.cs）
 
+## 六百二十、片738：TagSelectedBrushConverter.cs 深读（UI.Helpers・36 行・36 行区间第 1/1 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Helpers\TagSelectedBrushConverter.cs（36 行；档史三笔 89f46c2 2026-09-15 创档 → b010498 2026-09-16 选中态改 AppAccent* → 1525d98 2026-09-20 四臂统一 ThemeBrush.Resolve 修浅色黑底）。
+- **全绿面**：头注 :8-11 对上四臂 :16-31：非 bool 归未选中；dark=ThemeManager.IsAppDark()（ThemeManager.cs:70-75）；未选中 border=DividerStrokeColorDefaultBrush??Gray／bg=CardBackgroundFillColorDefaultBrush??Transparent；选中 border=AppAccentBrush??CornflowerBlue／bg=AppAccentSoftBrush??CornflowerBlue；ThemeBrush.Resolve :26-45 深 Dark→Default、浅 Light、末尾应用级，StarMarkTheme.xaml Light/Dark 双桶有 AppAccentBrush(:23/:44)、AppAccentSoftBrush(:24/:45)、CardBackgroundFillColorDefaultBrush(:40/:57)，DividerStroke 内置；ConvertBack 抛 NotSupportedException；消费 App.xaml:20 全局 TagSelected→TagsPage.xaml:77 Background／:78 BorderBrush＋ConverterParameter='border'。
+- **观察项（不扩围）**：① 同名异命名空间重复类 StarMark.UI.Views.TagSelectedBrushConverter 在 SearchWidget.xaml.cs:195-208（选中→AppAccentSoftBrush/否则透明，不理 border），SearchWidget.xaml:63/:92 用 local:TagSelBrush；SearchPage.xaml:18 声明 local:TagSelBrush 却全页零引用（死资源）；两份实现语义分叉，漂移口子不扩围；② tests 零引用本档与 TagsPage 选中态颜色（四臂无单测）；`parameter as string == "border"` 大小写敏感、缺键兜底每次现 new SolidColorBrush，现调用方只传小写、四键在场。
+- **验证**：build 0/0（36s）＋docgates-738 34/34（19s；文档改后复跑 34/34）＋全量 8336/8336（265s・wi37c-738.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\TagSelectedBrushConverter.cs 零改动；36 行区间第 1/1 颗（36 行 1 颗清完），报告 §1124・交接 §620。
+- 下一刀：片739（35 行区间第 1/1 颗——StarMark.Integrations\SystemTray\TrayWidgetMenu.cs）
+
 
 
 
