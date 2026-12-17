@@ -4506,6 +4506,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：SettingsPage.Autostart.cs（:37-39 码注改口 1 处・49→48 行・零行为改动）；49 行区间首档〔49 行区间三颗：EscapeRouter.cs〔片475 已深读排除〕＋SettingsPage.Autostart.cs〔本片〕＋ItemResearchActions.cs（片710 待读）〕；报告 §1095・交接 §591。
 - 下一刀：片710（49 行区间末档——ItemResearchActions.cs〔UI.Helpers〕深读定档；49 行区间全清在望）
 
+## 五百九十二、片710：ItemResearchActions.cs 深读（UI.Helpers・49 行・纯深读片・零实锤・一观察项不扩围・零码改・49 行区间末档→49 行区间全清）
+
+- **实址**：src\StarMark.UI\Helpers\ItemResearchActions.cs（片303 7e9c442 2026-11-29「⑦研究队列 star 卡入队入口——右键「加入研究队列」＋全局通知栏三态回执（P-312 第二刀）」创档・单笔未改过）。
+- **全绿面**：头注 :13-19 逐句＝右键入口 ItemCard.xaml:72-75→ItemCard.xaml.cs:171-175 只转发→:31-33 GetByIdAsync（App.xaml.cs:145）＋:33 空/变型安静退→:35-36 GetRequiredService<ResearchQueueService>().EnqueueAsync(star)（App.xaml.cs:273；ResearchQueueService.cs:50-73）／回执 MainWindow.Status.cs:278-284 ShowResearchNotice→ShowInfoBar:253-274（Task.Delay(autoCloseMs) 自动关）／ItemCard 八支 XAML＋TagsPage.xaml.cs:109 多页复用／幂等 ResearchQueueService.cs:18-19/:54-55 IsQueued 返 null／三态：Success 5000ms card.research.queued（UiStrings:1411 带 {0}）・Informational 5000ms alreadyQueued（:1412 带 {0}）・catch StarLog.Error("加入研究队列失败", ex)（StarLog.cs:67）＋Warning 7000ms failed（:1413 无参）／CanEnqueueResearch ItemCardViewModel.cs:145 三条件逐字／:26 护栏逐字（ItemResearchUiGateTests:95）／8 条 using 全用得上。
+- **观察项（不扩围）**：:26 护栏只重问 Id>0＋GitHubStar 两段缺 !IsLauncherMode（注 :25「给将来的快捷键/命令面板入口留的护栏」）——当前唯一 IsLauncherMode=true 的 QuickLaunchWidgetViewModel.cs:42-51 合成行 Type=Bookmark＋Id=0 兜住不可达；同族 CompareActions:50／IssueBookmarkActions:38／ReadmeSnapshotActions:32／VersionNoteActions:37 同只问两段；ItemResearchUiGateTests:95 逐字钉串改需同步改测→不扩围。
+- **消费面**：全库唯一调用点 ItemCard.xaml.cs:171-175 Menu_EnqueueResearch；下游 ResearchQueueService.EnqueueAsync（:63 researchTitleFmt・:70 SetResearchStarId・:71 UpsertLocalItemAsync）＋MainWindow.Status.cs:283-284；tests raw 读 ItemResearchUiGateTests:20/:83-95（Code() 抹注释）＝#1215 有撞面但本片零码改零撞面。
+- **验证**：build 0/0（102s）＋docgates-710 34/34（30s；文档改后复跑 docgates-710b.trx 34/34・23s）＋全量 8336/8336 基线守恒（5m40s）。
+- **档**：ItemResearchActions.cs 零改动；49 行区间全清（三颗：EscapeRouter.cs〔片475 已深读排除〕＋SettingsPage.Autostart.cs〔片709〕＋ItemResearchActions.cs〔本片〕）；报告 §1096・交接 §592。
+- 下一刀：片711（48 行区间扫描定档——先查深读史；区间三颗：HighlightHelper.cs〔UI.Helpers〕＋AutostartService.cs〔UI.Services〕＋SettingsPage.Autostart.cs〔片709 码注改口后 49→48 已深读排除〕）
+
 
 
 
