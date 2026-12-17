@@ -4800,6 +4800,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Integrations\SystemTray\TrayWidgetMenu.cs 零改动；35 行区间第 1/1 颗（35 行 1 颗清完），报告 §1125・交接 §621。
 - 下一刀：片740（34 行区间第 1/6 颗——StarMark.Abstractions\AiChatTurn.cs）
 
+## 六百二十二、片740：AiChatTurn.cs 深读（Abstractions・34 行・34 行区间第 1/6 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\AiChatTurn.cs（34 行；档史单笔 7ee34d4 2026-12-05 片395·P-337 ㉜ 第五刀「问答历史跨会话」ai_chat_turns（v22））。
+- **全绿面**：头注 :6-16 对上 Schema.sql:381-388 与 MigrationRunner.cs:594-615：id INTEGER PRIMARY KEY AUTOINCREMENT、item_id/question/answer/created_at NOT NULL、无 UNIQUE/无外键、无 FTS，索引 idx_ai_chat_turns_item(item_id, id) 配 WHERE item_id ORDER BY id ASC；当前 CurrentVersion=23；ItemRepository.ChatTurns.cs:28-42 落轮返自增 id、:48-72 按 id 升序读满五属性、:78-85 清单条目行，三腿单语句不另开事务；AiSummaryActions.cs:217 trim 空问即返、:252-255 仅 outcome.Ok 才 SaveTurnAsync，:303-313 开窗全量回放进 turns＋气泡，:270-278 清空气泡/turns＋ClearTurnsAsync 不动 summary_caches；AiSummaryService.cs:221-287 三腿各吞非取消异常记 Warn、createdAt 取 UtcNow Unix 秒；AiChatTurnTests.cs:49-137 覆盖往返 id 序/同问再问/跨条目隔离/清空幂等/孤儿行/新库表＋version=23；BackupRepository.cs:652-677 导出 JOIN items 滤孤儿＋确定性排序，:683-745 事务 NOT EXISTS 幂等导入，BackupService.cs:447-449 剔空问空答；AiSummaryUiGateTests.cs:383-431 钉接口与回放/清空。
+- **观察项（不扩围）**：① 可变 POCO 公开 setter，Question/Answer 默认空串，仓储 AddItemChatTurnAsync 不校验非空（明示调用方守），现 AskAsync trim 且仅 Ok 落库、备份侧剔空白，直调仓储可落空串；② 无外键、条目删除不级联，孤儿轮永久留库（设计明示残留行无害；读侧只对活条目、导出 JOIN items 滤掉，items.id 自增不复用，不串条目），无按删条目清理腿。
+- **验证**：build 0/0（34s）＋docgates-740 34/34（16s；文档改后复跑 34/34）＋全量 8336/8336（262s・wi37c-740.trx）；零码改。
+- **档**：src\StarMark.Abstractions\AiChatTurn.cs 零改动；34 行区间第 1/6 颗，报告 §1126・交接 §622。
+- 下一刀：片741（34 行区间第 2/6 颗——StarMark.Abstractions\Ocr\OcrLine.cs）
+
 
 
 
