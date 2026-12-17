@@ -5000,6 +5000,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\I18n\ActivityNames.cs 零改动；28 行档第 1/3 颗，报告 §1147・交接 §643。
 - 下一刀：片762（28 行档第 2/3 颗——StarMark.Abstractions\ItemBoard.cs）
 
+## 六百四十四、片762：ItemBoard.cs 深读（Abstractions・28 行・28 行档第 2/3 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\ItemBoard.cs（28 行；档史单笔 5210235 2026-12-06 02:21:36 +0800 片397・P-336 ㉗ 第五刀）。
+- **全绿面**：三属性 ItemId/SceneId（默认空串）/CreatedAt；无自增 id，双键 (item_id, scene_id) 身份＋UNIQUE 幂等锚；无外键、同步 upsert 不碰、FTS 不进。DDL Schema.sql:402-408 与 MigrationRunner MigrateV23:627-639 同构（三列 NOT NULL＋UNIQUE＋idx_item_boards_item(item_id, created_at)），注册 version<23、CurrentVersion=23。仓储 ItemRepository.Boards.cs：Add INSERT OR IGNORE；Get ORDER BY created_at DESC, scene_id ASC；Remove 双键 DELETE 返回 >0；均单语句无事务。ItemBoardTests 7 Facts（往返/重复挂首发 CreatedAt 不动/降序平局/同板多条目/双键删幂等/孤儿 itemId 可写/v23 表索引版本）。ItemBoardUiGateTests 10 Facts（七键三语、CanBoards 三段、Helper 护栏、StartNew 先开窗拿真 id 再落库、名册打开、缺档只解除、SQL 形状、v23 双 DDL、CenteredDialog dedupeKey itemboards:）。备份链：ItemBoardRecord；Export JOIN items 滤孤儿按 source/source_id/scene_id 排序；Import 单事务 UriNormalizer＋NOT EXISTS＋EXISTS 探针计数；ClearItemBoardsAsync 全清；BackupService:97/119/473-475/533-536/694/1082-1083；BackupServiceTests:1869-2067 六例。
+- **观察项（不扩围）**：①模型/仓储不校验形状：SceneId 默认空串、ItemId/CreatedAt 默认 0；NOT NULL 不拒空串；Add 原样落参无外键（未知 itemId 可写，ItemBoardTests:110-117 钉住）。生产入口 StartNew 用 OpenNewSceneAsync 真 BoardId（门钉顺序）、备份剔除空白键，今日无害；新入口漏守可落不可见坏行。②删条目无级联无定向清理：残留行永久留库，读侧按活条目不可见、导出 JOIN 滤掉、Replace 显式整表清；同族设计无害。另头注只提序靠 CreatedAt，实际平局 scene_id ASC（测试 :60-73 钉）。
+- **验证**：build 0/0（53s）＋docgates-762 34/34（24s；文档改后复跑 34/34）＋全量 8338/8338（344s・wi37c-762.trx）；零码改。
+- **档**：src\StarMark.Abstractions\ItemBoard.cs 零改动；28 行档第 2/3 颗，报告 §1148・交接 §644。
+- 下一刀：片763（28 行档第 3/3 颗——StarMark.Abstractions\ItemExcerpt.cs）
+
 
 
 
