@@ -5027,6 +5027,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\EverythingSort.cs 零改动；27 行档第 1/2 颗，报告 §1150・交接 §646。
 - 下一刀：片765（27 行档第 2/2 颗——StarMark.Abstractions\FileSizeText.cs）
 
+## 六百四十七、片765：FileSizeText.cs 深读（Abstractions・27 行・27 行档第 2/2 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\FileSizeText.cs（27 行；档史单笔 9f0bcfd 2026-09-30 00:48:28 +0800 批次 RZ・P-122 另一半）。
+- **全绿面**：Human switch 五档：<0→""、<1024→"{n} B"、<1024²→UpTo1(KB)+KB、<1024³→UpTo1(MB)+MB、_→UpTo2(GB)+GB；1024 进制；小数一律 NumberText InvariantCulture（0.#/0.##）。四份梯子并一：ClipAssets.DescribeBytes 纯转发、DiagnosticsService.FormatBytes 转发、SettingsPage.Engine 直调；PreviewHost/ItemCardVM/UpdatePolicy/SystemMonitorPolicy/SettingsPageVM/SystemMonitorVM/Backup 全同梯。测试：EverythingSortAndSizeTests:41-51 八格（-1/0/999/1024/1536/1M/1G/2G）；NumberTextTests:149-165 七格并 Human==DescribeBytes 逐字；NumberFormatGateTests:148-186 全 src 第二份梯子门（≥2 单位＋1024 基数，判据自证）、DescribeBytes 纯转发禁 1024/switch；AiWordGate:216 钉 Engine；SystemMetricsProbe:313 钉速率同基数。
+- **观察项（不扩围）**：①进位边界显示 1024 下级单位：门槛按原始字节、档内四舍五入，1048575 B（1023.999 KB）→"1024 KB"非"1 MB"；1073741823 B→"1024 MB"非"1 GB"（InvariantCulture 实测确认）；无进位归一，测试未覆盖 1024²−1／1024³−1；读数观感非数据错误。②档位精度不统一：KB/MB UpTo1 一位、GB UpTo2 两位，跨 1 GiB 精度跳变（1.234 GiB→"1.23 GB"）；头注最多两位不违约但未说明，测试 GB 只有整 1/2/3 GiB，无分数 GB 断言。
+- **验证**：build 0/0（45s）＋docgates-765 34/34（20s；文档改后复跑 34/34）＋全量 8338/8338（316s・wi37c-765.trx）；零码改。
+- **档**：src\StarMark.Abstractions\FileSizeText.cs 零改动；27 行档第 2/2 颗（清完），报告 §1151・交接 §647。
+- 下一刀：片766（26 行档第 1/3 颗——StarMark.Abstractions\SystemMonitor\NetworkAdapterCounters.cs）
+
 
 
 
