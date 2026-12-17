@@ -5009,6 +5009,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\ItemBoard.cs 零改动；28 行档第 2/3 颗，报告 §1148・交接 §644。
 - 下一刀：片763（28 行档第 3/3 颗——StarMark.Abstractions\ItemExcerpt.cs）
 
+## 六百四十五、片763：ItemExcerpt.cs 深读（Abstractions・28 行・28 行档第 3/3 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\ItemExcerpt.cs（28 行；档史单笔 a58663b 2026-12-05 05:32:54 +0800 片384・P-336 ㉗ 第一刀）。
+- **全绿面**：四属性 Id（AUTOINCREMENT 删除不复用）/ItemId/Content（默认空串）/CreatedAt；无 UNIQUE（多段共存）、无外键。Schema.sql:343-349 与 MigrateV20:556-568 同构（id AUTOINCREMENT＋三列 NOT NULL＋idx_item_excerpts_item(item_id,id DESC)），注册 version<20（现 CurrentVersion=23）。仓储 ItemRepository.Excerpts.cs：Add 事务 INSERT+SELECT last_insert_rowid()+同事务 RebuildSearchTextAsync 返回 id；Get WHERE item_id ORDER BY id DESC；Remove 事务双键 DELETE，未删到回滚 false，删到同事务重建再提交。片392 FTS：MigrationRunner:138 search_text 子查询 GROUP_CONCAT item_excerpts.content；ExcerptTests 14 Facts（节 A/B 8：往返/id 降序/同正文两行/AUTOINCREMENT 不复用/双键删幂等/空/孤儿可写/v20；节 C 6：挂上可搜/删即无/重同步/改标签笔记/批量打标/本地重存保 token）。ExcerptUiGateTests 12 Facts（九键三语、CanExcerpts、护栏、WinRT 前台贴入不碰 watcher、空/超线10000/重复三闸、复制回声先登记+Flush、双键删、SQL 形状、v20 双 DDL、dialog）。备份链 Export 按 rowid 滤孤儿；Import 事务跳空白＋UriNormalizer＋同条目同正文 NOT EXISTS＋EXISTS 探针计数；Clear 全清；BackupService:92/109/461/493-496/689/1029-1030；BackupServiceTests:1027-1161。
+- **观察项（不扩围）**：①Schema.sql:340-341 注释过期写「FTS 不进（等第二刀口径）」，实际片392 已进 FTS（MigrationRunner:138、Repo 头注 :16-18、ExcerptTests:160-267 六例实证）；仅注释滞后，行为全绿。②模型/仓储不校验：Content 默认空串、NOT NULL 不拒空串；Add 不校验 itemId>0/空白内容，无 UNIQUE 允同内容重复（ExcerptTests:61-70 钉住）、无外键允许未知 itemId（:105-112）；生产由 ExcerptActions 三闸、ClipboardExcerpt、BackupService:1029/Import:345 兜住，新入口漏守可落空/重复/孤儿行。
+- **验证**：build 0/0（43s）＋docgates-763 34/34（20s；文档改后复跑 34/34）＋全量 8338/8338（328s・wi37c-763.trx）；零码改。
+- **档**：src\StarMark.Abstractions\ItemExcerpt.cs 零改动；28 行档第 3/3 颗（28 行档清完），报告 §1149・交接 §645。
+- 下一刀：片764（27 行档第 1/2 颗——StarMark.Abstractions\EverythingSort.cs）
+
 
 
 
