@@ -5082,6 +5082,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\LocOption.cs 零改动；24 行档第 1/3 颗，报告 §1156・交接 §652。
 - 下一刀：片771（24 行档第 2/3 颗——StarMark.UI\Helpers\SettingsStore.Guide.cs）
 
+## 六百五十三、片771：SettingsStore.Guide.cs 深读（UI/Helpers・24 行・24 行档第 2/3 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\SettingsStore.Guide.cs（24 行；档史单笔 0d18afa 2026-10-04 21:38:47 +0800 批次 VC-3）。
+- **全绿面**：partial SettingsStore 两薄方法：`LoadGuideShown() => Load() is { } d ? d.FirstRunGuideShown ?? false : false`（缺档/坏档/缺格→false 没看过）；`MarkGuideShown()` 取 `Load() ?? new SettingsData()` 置 `FirstRunGuideShown = true` 后 Save。主档 SettingsStore.cs:219 bool?；:387 构造；LoadCore 缓存/坏档 `.bad`；SaveCore:502-520 `.tmp` 原子替换、清缓存、异常记 LastWriteError 吞。消费：MainWindow.Guide.cs:41-46 先判 LoadGuideShown 早退，否则等 RootGrid IsLoaded/挂 Loaded；:56-79 `_firstRunGuideShown` 防重入＋DispatcherQueue.TryEnqueue，root null 只 Warn 复位、异常复位并 Error，`await GuideUi.ShowFirstRunAsync(root,_settings,OpenFullGuide)`；GuideUi.cs:90-194 `await dialog.ShowAsync()` 后 :191 `settings.MarkGuideShown()` 再 pendingJump 导航或 Primary 开完整说明（关闭/跳过/跳转均落盘）；SettingsPage.Guide.cs:32-42 重看 try/catch 调 ShowFirstRunAsync(new SettingsStore(),SelectTab) 仍记 true 不抹 null；BuildGuideTab 仅宿主渲染。门测：GuideGateTests:183-199 接线/唯一 ShowFirstRunAsync/MarkGuideShown/XAML 名与唯一调用；:208-235 使用说明栏宿主与顺序；:245-255 字符串钉 `?? false`/`= true`/禁 null/ShowAsync 早于 MarkGuideShown；:258-263 动作名真实。
+- **观察项（不扩围）**：①写盘失败无用户反馈、下次启动重复引导：MarkGuideShown void，SaveCore 仅 StarLog.Error＋记 LastWriteError 吞异常，GuideUi:191 不查 LastWriteError；磁盘满/只读时对话框正常关掉但下次 LoadGuideShown 仍 false 再弹，违背「跳过还来」口径，属反馈缺口（有日志，下次写成功恢复）。②三态语义与两出口落盘零直接行为单测：缺档/null/坏档/往返/关闭跳过跳转均无 SettingsStore partial 读写测试；GuideGateTests:245-255 只源串与先后断言，连 `: false` 空档 else 改 true 也无字面钉，属门测覆盖观察项。
+- **验证**：build 0/0（69s）＋docgates-771 34/34（20s；文档改后复跑 34/34）＋全量 8341/8341（251s・wi37c-771.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\SettingsStore.Guide.cs 零改动；24 行档第 2/3 颗，报告 §1157・交接 §653。
+- 下一刀：片772（24 行档第 3/3 颗——StarMark.UI\Views\PopupCard.xaml）
+
 
 
 
