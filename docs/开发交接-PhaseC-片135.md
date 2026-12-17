@@ -4791,6 +4791,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\TagSelectedBrushConverter.cs 零改动；36 行区间第 1/1 颗（36 行 1 颗清完），报告 §1124・交接 §620。
 - 下一刀：片739（35 行区间第 1/1 颗——StarMark.Integrations\SystemTray\TrayWidgetMenu.cs）
 
+## 六百二十一、片739：TrayWidgetMenu.cs 深读（Integrations.SystemTray・35 行・35 行区间第 1/1 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Integrations\SystemTray\TrayWidgetMenu.cs（35 行；档史两笔 85a0f9a 2026-09-23 批次 IS 创档 → db0306f 2026-10-06 批次 WI-2o Title→TitleKey 交键）。
+- **全绿面**：Base=1100、Capacity=100、ShowAll=Base+Capacity=1200、HideAll=1201，sentinel 由块尾推导；现 20 种组件末项 1119<1200，与 TrayHost 1001–1004 及 HostCommandBase=5000 不撞；MainWindow.Tray.cs:42-44 注入 AllKinds＋KindTitleKey，TrayHost.cs:259-266 每次右键重建才 Locale.T 取词、命令号 Base+i；:303-304 ShowAll/HideAll；:314-318 offset 校验后按注入行 Kind 回调，MainWindow.Tray.cs:49-53 DispatcherQueue 切组件；记录只存裸 int Kind/string TitleKey，Integrations 不反向引用 Core；TrayWidgetMenuTests.cs:27-70 动态钉槽宽/末项/注入唯一/图标/wire 号与 Enum 长度，I18nWiringGateTests.cs:1062 守交键。
+- **观察项（不扩围）**：① 头注 :10「现 12 种」与 TrayHost.cs:21、TrayWidgetMenuTests.cs:14/:39 注释过期，当前 WidgetKind 20 员（WidgetStorage.cs:11-33），容量 100 富余且门测动态计数，无功能错；② TrayWidgetItem 裸 int/string 不校验，KindTitleKey 未知枚举回退 kind.ToString() 当 key 给 Locale.T，现生产注入全来自注册表 AllKinds 且门测钉非空唯一与稳定 wire 号。
+- **验证**：build 0/0（32s）＋docgates-739 34/34（17s；文档改后复跑 34/34）＋全量 8336/8336（269s・wi37c-739.trx）；零码改。
+- **档**：src\StarMark.Integrations\SystemTray\TrayWidgetMenu.cs 零改动；35 行区间第 1/1 颗（35 行 1 颗清完），报告 §1125・交接 §621。
+- 下一刀：片740（34 行区间第 1/6 颗——StarMark.Abstractions\AiChatTurn.cs）
+
 
 
 
