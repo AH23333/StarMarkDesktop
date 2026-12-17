@@ -4698,6 +4698,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\SettingsStore.FileIndex.cs 零改动；42 行区间四颗清零（片725—728），报告 §1114・交接 §610。
 - 下一刀：片729（41 行区间第 1/4 颗——StarMark.Data\ItemRepository.Hygiene.cs）
 
+## 六百一十一、片729：ItemRepository.Hygiene.cs 深读（Data・41 行・41 行区间第 1/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Data\ItemRepository.Hygiene.cs（41 行；档史单笔 206c92b 2026-11-29 片324 ⑮卫生体检第二刀归并候选读出面创档）。
+- **全绿面**：partial 对 ItemRepository.cs:19／:21 _factory／:25 构造；接口 IItemRepository.cs:269-276；头注 :7-13（只读不写、判据现算纯函数 StarHygienePolicy、不落库、不像巡检 items.health）＝全档唯一 SQL 为 SELECT、StarHygienePolicy（StarHygiene.cs:49-168）纯函数、StarHygieneJsonRow :17；方法 :23-40：SQL `SELECT id, extra_json FROM items WHERE source = 'github' AND type = 'githubstar' AND stale = 0;` 与 :20-21／接口 :274 及全仓字面量（Health.cs:32、Items.cs:250、ReadmeSnapshots.cs:36）一致；只取两列；`reader.GetInt64(0)`＋`IsDBNull(1)?null:GetString(1)` 映射可空 ExtraJson；ExecuteReaderAsync/ReadAsync 传 ct；无 json_extract；消费方 FindForkMergesFromJson（StarHygiene.cs:90-97→ParseHygieneRows :157-168 TryReadJson 坏行跳过）＋FindOverlapsFromJson :147-154 复用同批行，StarHygieneUiGateTests.cs:94-109 钉判据只在 policy。
+- **消费／测试面**：IItemRepository.cs:269-276；UI 唯一调用 SettingsPageViewModel.StarHygiene.cs:95→:96 归并／:103 重叠簇；tests StarHygieneTests.cs:269-287 种子、:289-300 只回 2 在册 githubstar、:302-315 真库端到端、:218-250 坏 JSON 跳过／空行不崩。
+- **观察项（不扩围）**：① SQL 无 ORDER BY 不承诺行序（FindForkMerges 输出按入参序、同名多行坏数据取首行；tests 用 Contains/Single 不依赖行序），要稳定展示排序须显式加；② 一次拉全部在册 stars 两列进内存无 limit/分页（体检全量现算，同巡检读口径），千级星标可控。
+- **验证**：build 0/0（36s）＋docgates-729 34/34（16s；文档改后复跑 34/34）＋全量 8336/8336 绿＝基线守恒（TODO_FULL）。
+- **档**：src\StarMark.Data\ItemRepository.Hygiene.cs 零改动；41 行区间第 1/4 颗，报告 §1115・交接 §611。
+- 下一刀：片730（41 行区间第 2/4 颗——StarMark.Integrations\HostPrivilege.cs）
+
 
 
 
