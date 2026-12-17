@@ -4556,6 +4556,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：StateWriteNotice.cs 零改动；46 行区间首颗（共两颗）；报告 §1100・交接 §596。
 - 下一刀：片715（46 行区间末档——StarMark.Core\Capture\InkPath.cs：46 行区间唯一剩余一颗，深读定档即全清）
 
+## 五百九十七、片715：InkPath.cs 深读（Core.Capture・46 行・深读片・零实锤・一观察项不扩围・零码改・46 行区间末档→46 行区间全清）
+
+- **实址**：src\StarMark.Core\Capture\InkPath.cs（ccd023c 2026-09-28「[标注-S2d] 第一刀：落笔步进三份并成一份（InkPath），逐点等三份旧写法」创档・单笔未改过）。
+- **全绿面**：头注 :7-20（三份旧写法 Segment／Walk／CanvasCompositor.Walk 与 git show ccd023c 删行对上；端点 i=0 留圆帽；步长 1px 取大规则；.5 远离零进位）／Each :23-44（:30-32 dx／dy／steps=max；:33-37 steps==0 只回调 a 一次＝橡皮按比例减 alpha 不幂等 CanvasCompositor.cs:117 对上；:38 i=0..steps 含两端；:40-43 t=(double)i/steps＋Math.Round AwayFromZero；PixelPoint IntRect.cs:29 readonly record struct；using :2-3 全用得上）。
+- **观察项（不扩围）**：①边界不设防——int dx／dy／Math.Abs 无 checked，PixelPoint 无范围约束，int 极值端点会 OverflowException／回绕错步；实际坐标来自画面／画布像素不可达，记录不扩围。
+- **消费面**：AnnotationPainter.cs:207（Segment；Arrow :198-201 三段复用）／:250（MosaicBrush）／CanvasCompositor.cs:360（Walk）；tests：InkPathTests.cs 全档（十二形态逐点等旧参照、端点／无断线、远离零进位、全 src 唯一 Math.Max(Math.Abs 只 InkPath.cs＋调用点 2＋1）＋CaptureKernelIdentityTests.cs:241／:277；#1215 面 raw 读 InkPathTests.cs:91-97／:100-101 不触发。
+- **验证**：build 0/0（39s）＋docgates-715 34/34（16s；文档改后复跑 34/34）＋全量 8336/8336 基线守恒（4m41s・wi37c-715.trx）。
+- **档**：InkPath.cs 零改动；46 行区间全清（两颗：StateWriteNotice.cs〔片714〕＋InkPath.cs〔本片〕）；报告 §1101・交接 §597。
+- 下一刀：片716（45 行区间首档——两颗：StarMark.Abstractions\SourceAvailabilityText.cs＋StarMark.UI\Helpers\SettingsStore.Boards.cs；先读 SourceAvailabilityText.cs）
+
 
 
 
