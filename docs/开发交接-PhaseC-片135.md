@@ -4847,6 +4847,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Views\CanvasHotkeyPanelWindow.xaml 零改动；34 行区间第 5/6 颗，报告 §1130・交接 §626。
 - 下一刀：片745（34 行区间第 6/6 颗——StarMark.UI\Views\SettingsTabIds.cs）
 
+## 六百二十七、片745：SettingsTabIds.cs 深读（UI.Views・34 行・34 行区间第 6/6 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Views\SettingsTabIds.cs（34 行；档史单笔 f224186 2026-10-05 界面 WI-2a 设置页八栏身份与标题分家）。
+- **全绿面**：八身份 general/guide/ai/widgets/extend/hotkeys/data/health 对 SettingsPage.xaml:124/372/388/627/841/1224/1351/1567 八颗 TabViewItem Tag 顺序一致；Guide=PageGuides.SettingsTabKey（PageGuides.cs:51 "guide"）；SettingsTaxonomyGateTests.cs:38-40/:56-63/:65-83 两侧对账 XAML Tag 与 InOrder/DeclaredTabIds；UiStrings.cs:239-248 八颗 settings.tab.* 三语齐，XAML 挂 LocText.Key，I18nWiringGateTests.cs:679-701 八页签无中文标记；MainWindow.Nav.cs:38-45 OpenSettingsPage→SelectTab，SettingsPage.xaml.cs:122-133 按 tab.Tag Ordinal 比中才 SelectedItem，找不到留页并 Warn；调用点 General（MainWindow.Status.cs:176）、Health（WidgetWindow.Menu.cs:160，EyeRestWiringGateTests.cs:532 钉）、Guide（MainWindow.Guide.cs:81/SettingsPage.Guide.cs:36 走 PageGuides.SettingsTabKey）。
+- **观察项（不扩围）**：① InOrder public static readonly string[] 元素可变，生产运行时零消费者（仅门读源码核对），页序实际由 XAML 决定、跳转按常量/Tag，误改不影响功能；② 门只反查 InOrder 名单，未列入的额外 const 不会红；SettingsTabIds.Guide 无生产调用者（两处直取 PageGuides.SettingsTabKey），同源同值无漂移。
+- **验证**：build 0/0（30s）＋docgates-745 34/34（16s；文档改后复跑 34/34）＋全量 8338/8338（252s・wi37c-745.trx）；零码改。
+- **档**：src\StarMark.UI\Views\SettingsTabIds.cs 零改动；34 行区间第 6/6 颗（34 行 6 颗清完），报告 §1131・交接 §627。
+- 下一刀：片746（33 行区间第 1/4 颗——StarMark.Abstractions\Capture\CaptureFailureException.cs）
+
 
 
 
