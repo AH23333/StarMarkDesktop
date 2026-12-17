@@ -4466,6 +4466,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：Capture.cs 深读本体零改；**52 行区间全清**（BookmarkItemFactory〔片490 排除〕＋HabitReport〔片703〕＋IViewer〔片704・观察项 ⑧〕＋Capture〔片705〕）；报告 §1091・交接 §587。
 - 下一刀：片706（51 行区间扫描定档——逐区间下探续审）
 
+## 五百八十八、片706：TrendingRowDraft.cs 深读（Abstractions.Trending・51 行・一实锤修〔doc-only・码注改口・零行为改动〕・零观察项・51 行区间首档）
+
+- **实址**：src\StarMark.Abstractions\Trending\TrendingRowDraft.cs（批次 KE 5c420d7 2026-09-23 创档・RZ 9f0bcfd 2026-09-30 换 NumberText.Grouped・两类型 TrendingStarsText＋TrendingRowDraft・档本体首次整档深读）。
+- **实锤修（doc-only・码注改口）**：:41「只为取图标与星数列的既有渲染口径」被同日批次 KF′（7e28622「热榜候选行不再印 1970-01-01，也不再重复一行星数」）推翻未回写——ItemCardPolicy.ShowsTimeAndStarsLines（:222-223）对热榜候选恒 false ⇒ ItemCardViewModel.HasStars（:559）不印独立星数行（:558 doc 自述「热榜候选的星数已在副标题里与语言、本期新增一并给出，不再重复一行」）；Type=GitHubStar 只剩行首图标（SourceIcon:365→GlyphOf:131-133＝⭐／ItemCard.xaml:148），其余按 Type 分支全带 Id>0 闸（:145/:152/:159/:166/:173）⇒ 候选行落空。改口：「只为取行首图标（⭐）的既有渲染口径；星数已写在副标题里（独立星数行由 ItemCardPolicy 关掉）；这行不入库」。
+- **doc 全节段验真**：:6 口径＋PeriodGain null→null（Tests:144-151）＋ForRow 双门（:34-36）；:10-11 页面顶部来源标注＝TrendingPageViewModel.Describe:209-214（UiStrings:2760）＋GlanceWidget:400 viaSearchApiShort＋TrendingPage.xaml:45-51；:16 Total 千分位（NumberText.cs:35）null/负→0（Tests:157-163）；:23-24 与 TrendingItemDraft 分开＝GitHubRepoId.cs:85-110（ForBookmark・Type=Bookmark・Source=Local・"trending-bookmark:" :88）＋Id=0/Source=trending（ItemModel.cs:69）＋ShowsLibraryActions:33-34（用户主动「收进收藏」那一下除外＝ShowsCollect:85・片650 判例）；:31 语言空白省略/Trim（Tests:198-208）；:33-36 仅 TrendingHtml 腿＝FromSearchApi:74-88 StarsToday 缺省 null＋Tests:189-196；:40-48 九字段逐项（Id/Type/Source/SourceId:43 Tests:174/Title/Subtitle join " · "/Uri/Description Trim＋空白→null/StarsCount）＝Tests:167-208 全钉。
+- **消费面**：TrendingPageViewModel:172/:179＋GlanceWidget.xaml.cs:414-415（固定 Daily・via 兜底 TrendingHtml・:426 只读 Subtitle）＋TrendingCardPolicyTests 七处直呼 ForRow；PeriodGain/Total 生产调用仅 ForRow:32/:35。
+- **坑 #1215**：tests 零 raw 读 TrendingRowDraft.cs＝码注改口零撞面（顺带 :2 using System.Globalization 自 RZ 后死引＝纯卫生项不修）。
+- **验证**：build 0/0＋docgates-706 34/34（19s）＋全量 8336/8336 基线守恒（4m21s）。
+- **档**：TrendingRowDraft.cs（:41 码注改口 1 处・零行为改动）；51 行区间首档〔51 行区间二颗：TrendingRowDraft.cs＋EyeRestOverlayWindow.xaml（片707 待读）〕；报告 §1092・交接 §588。
+- 下一刀：片707（51 行区间末档——EyeRestOverlayWindow.xaml〔UI.Views〕：休息暗幕窗 markup 本体首读〔片605 深读 .xaml.cs 95 行・markup 首读＝片690/700/702 判例同型〕）
+
 
 
 

@@ -38,7 +38,7 @@ public static class TrendingRowDraft
         return new Item
         {
             Id = 0,
-            Type = ItemType.GitHubStar,                 // 只为取图标与星数列的既有渲染口径；这行不入库
+            Type = ItemType.GitHubStar,                 // 只为取行首图标（⭐）的既有渲染口径；星数已写在副标题里（独立星数行由 ItemCardPolicy 关掉）；这行不入库
             Source = ItemSources.Trending,
             SourceId = "trending:" + repo.FullName,
             Title = repo.FullName,
