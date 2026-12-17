@@ -4928,6 +4928,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Core\Feed\RssActivation.cs 零改动；31 行档第 3/4 颗，报告 §1139・交接 §635。
 - 下一刀：片754（31 行档第 4/4 颗——StarMark.UI\Views\ClockWidget.xaml）
 
+## 六百三十六、片754：ClockWidget.xaml 深读（UI.Views・31 行・31 行档第 4/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Views\ClockWidget.xaml（31 行；档史五笔 9baca5c 2026-09-17 迁 XAML+ViewModel → 7992e7f 09-18 缩放时钟 → b34279c 09-26 WC-3 护眼行 → b19586e 09-29 RU 闹钟行 → 7195b4e 10-03 VO 闹钟摆到表面）。
+- **全绿面**：x:Class 对上 ClockWidget.xaml.cs:27；ViewModel 先 new 后 InitializeComponent（:54-57），六个 x:Bind 属性 TimeText/DateText/RestText/HasRestLine/AlarmText/HasAlarmLine 在 VM 均有源生成属性；XAML 面零静态可翻文案（I18nWiringGateTests.cs:942-980 明言只有数字与指针）；ClockBody＋ClockBody_SizeChanged 接 xaml.cs:86-87，Loaded :64 校准；TimeBlock/DateBlock/RestBlock/AlarmBlock 在 ApplyAdaptiveFontSize :91-105 读写字号且后两行跟 DateBlock；AlarmList 在 RebuildAlarmFace :219-238 动态建行＋待确认停止按钮＋添加/上限按钮；AlarmWiringGateTests.cs:162-164 钉 `<StackPanel x:Name="AlarmList"` 且全档无 Flyout；EyeRestWiringGateTests.cs:508-517 逐字钉 HasRestLine/HasAlarmLine 的 OneWay＋BoolToVis 绑定与两行字号同源；布局 Grid `*,Auto`、ClockBody 居中 Spacing 4、AlarmList 行1 Margin 0,6,0,0 Spacing1 IsTabStop=False；build 0 验证 x:Bind/命名元素。
+- **观察项（不扩围）**：① AlarmList 无 ScrollViewer/MaxHeight：最多 8 条 FaceRows（AlarmPolicy.cs:88,:309-320）＋停止＋添加/上限最多 10 子控件堆 Auto 行，时钟最小 240×170（WidgetDescriptor.cs:136），Auto 先行量测，多闹钟或文本缩放字号到 18 时小窗会压扁 ClockBody 或裁底行；现门只钉静态形状，无布局回归。② 两处 BoolToVis 依赖 App.xaml 应用级键，本档无本地转换器声明；门只 grep 子串不查 App.xaml 键在位，若应用级键删改则编译过、运行加载才抛。
+- **验证**：build 0/0（52s）＋docgates-754 34/34（21s；文档改后复跑 34/34）＋全量 8338/8338（329s・wi37c-754.trx）；零码改。
+- **档**：src\StarMark.UI\Views\ClockWidget.xaml 零改动；31 行档第 4/4 颗清完，报告 §1140・交接 §636。
+- 下一刀：片755（30 行档第 1/2 颗——StarMark.Abstractions\Updates\UpdateHashHex.cs）
+
 
 
 
