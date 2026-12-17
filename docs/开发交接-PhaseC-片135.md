@@ -5073,6 +5073,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\SettingsStore.TodoAttachments.cs 零改动；25 行档第 1/1 颗，报告 §1155・交接 §651。
 - 下一刀：片770（24 行档第 1/3 颗——StarMark.UI\Helpers\LocOption.cs）
 
+## 六百五十二、片770：LocOption.cs 深读（UI/Helpers・24 行・24 行档第 1/3 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\LocOption.cs（24 行；档史单笔 c9c420b 2026-10-06 04:23:08 +0800 批次 WI-2c）。
+- **全绿面**：`public sealed record LocOption(string? Key, string Text, object? Value, string? TipKey = null)`；`T(key, value=null, tipKey=null)` 文字留空走 LocText；`SelfName(text, value=null, tipKey=null)` 不翻自名 Key=null；Value 为代码身份禁止显示文字；TipKey 与 Key 分离。模板 StarMarkTheme.xaml:179-190 根 Grid `Auto,*`，唯一可见 TextBlock `Grid.Column="1"` 三绑定 Text/Key/TipKey；LocText Key/TipKey DP :101-105，ApplyKey 非空 Paste 本地值压绑定、空键 Drop 清空，Key=null 初值不动回调靠 Text 绑定兜自名（历史报告 60489）；ToolTipKey :337-344 空键早退。消费：MainWindow.Search 232/260-262/301-354/362/391（SearchLang 混合 T/SelfName、Sort 六档两 tipKey、Health/Lifecycle 枚举身份）；SettingsPageViewModel:253-259 AutoBackup 小时数；EyeRest:61-73；CalcWidgetViewModel:35/53/59-64/85-86；SearchWidget.xaml.cs:79-90；SettingsPage.Ai.cs:49-53/79；I18n.cs:18-43/84；Options.cs:22-26。XAML StaticResource 恰 20 处（主窗4/计算器4/搜索1/设置页10/热榜1）＋代码设模板两处（Ai:49、WidgetAppearanceEditor:180）。门测：I18nWiringGate:436-446 三绑定逐字、:458-476 列1结构、:152 键抽取、:494-500 排序 Value 对账仓库、:2280-2289 语言下拉；CalcWordGate:232-248 四颗＋全仓 20、:269-283 string.Empty 不取词、:498-503 QuickMode；LifecycleGate:180-185、StarHealthUiGate:190-202、SearchWordGate:280-290、ForgottenSortUiGate:60、GitHubTruthInLabelingGate:54-58、BackupWordGate:244/414、AutoBackupWiringGate:56-58、EyeRestWiringGate:290-302、ThemeAccentWordGate:91/97、WidgetAppearanceWordGate:128-140、AiLayerGate:244。
+- **观察项（不扩围）**：①构造器/工厂无契约校验：record 可造 Key=null 且 Text 空白的空白项或 Key 非空又带旧字面量的矛盾项，T(null) 也能编译；生产 7 处直接 `new LocOption(key, string.Empty, value)`（CalcWidgetViewModel:53/60/64/86、EyeRest:67/73、SettingsPageViewModel:259）绕过工厂；门测全为源码字符串/计数，无单测直接断言 T/SelfName 四元字段与值相等，Value 误塞显示文字仅部分字面门会红。②绑定/本地值边界无运行体测：Text 绑定仅无键出口，非空键列本地值压绑定、空键 Drop 写回 string.Empty；ApplyToolTipKey 遇空键直接 return 不清旧 ToolTip/注册；今日列表短且槽位稳定未见症状，若将来虚拟化复用容器在带键/自名、有提示（Sort starred/forgotten）/无提示间切换，可能残留空白或旧提示，属热路径复用边界风险非现网实锤。
+- **验证**：build 0/0（46s）＋docgates-770 34/34（18s；文档改后复跑 34/34）＋全量 8341/8341（295s・wi37c-770.trx；首跑因 C 盘 TEMP 残留 52305 个 starmark_* 临时库占满失败，清理释放约 10.3GB 后重跑全绿）；零码改。
+- **档**：src\StarMark.UI\Helpers\LocOption.cs 零改动；24 行档第 1/3 颗，报告 §1156・交接 §652。
+- 下一刀：片771（24 行档第 2/3 颗——StarMark.UI\Helpers\SettingsStore.Guide.cs）
+
 
 
 
