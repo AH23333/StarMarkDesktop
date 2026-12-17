@@ -4964,6 +4964,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\AppConstants.cs 零改动；29 行档第 1/4 颗，报告 §1143・交接 §639。
 - 下一刀：片758（29 行档第 2/4 颗——StarMark.Abstractions\SearchSortPolicy.cs）
 
+## 六百四十、片758：SearchSortPolicy.cs 深读（Abstractions・29 行・29 行档第 2/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\SearchSortPolicy.cs（29 行；档史单笔 b6a000d 2026-09-30 20:25:32 +0800 `[SO 代码] P-33`）。
+- **全绿面**：const Relevance="relevance"；IsRelevanceFirst(string?) = IsNullOrEmpty || OrdinalIgnoreCase Equals（不 Trim）。生产唯一调用 ItemRepository.Search.cs:33 relevanceFirst，一判四用：:38 tieBreak MIN(f.rank) vs i.id；:84-86 cteHead 是否取 bm25 rank；:87 innerTail 相关度 CTE 内 ORDER BY rank LIMIT @limit；:88 outerTail 非相关度外层 LIMIT @limit。orderBy switch :39-53 七臂均拼 tieBreak。SearchSortLegGateTests 4 Facts（CTE 无写死 LIMIT/两腿互斥/bm25 与 MIN rank 各 1/Data 零字面且调用恰 1）；SearchSortTruncationTests 7 Facts（name/recent/stars 全 12/paginate 8/relevance 短路 5/null+empty 同 relevance/夹具两腿互不相交）。
+- **观察项（不扩围）**：①头注称「SQL 两条腿、UI 下拉、测试夹具都问它」不实：全仓 `SearchSortPolicy.` 仅 Data 一处（`Relevance` 常量零直接引用），UI 全字面量（SearchPageViewModel:62、SearchWidgetViewModel:80/:287 大小写敏感 `== "relevance"`、SearchWidget.xaml.cs:81/:91），测试夹具手写 "relevance"（SearchSortTruncationTests:129,147,161、SearchWordGateTests:280）。当前恒小写一致；传 "Relevance" 策略认相关腿而 widget 不认；不 Trim 空白串判非相关腿且无测试。②默认排序两 UI 口径不一：SearchPage/Widget 初值 "relevance"，主窗 SortOptions（MainWindow.Search.cs:301-314）仅 recent/starred/collected/forgotten/stars/name 无 relevance、CurrentSortTag :391 兜底 "recent" 并经 MainWindow.Status.cs:81-95 灌入；主窗进入搜索页实际默认 non-relevance 腿，独立组件/初值前为 relevance；两处共用策略判定无错腿，属默认体验观察项。
+- **验证**：build 0/0（30s）＋docgates-758 34/34（19s；文档改后复跑 34/34）＋全量 8338/8338（315s・wi37c-758.trx）；零码改。
+- **档**：src\StarMark.Abstractions\SearchSortPolicy.cs 零改动；29 行档第 2/4 颗，报告 §1144・交接 §640。
+- 下一刀：片759（29 行档第 3/4 颗——StarMark.Abstractions\TextTrim.cs）
+
 
 
 
