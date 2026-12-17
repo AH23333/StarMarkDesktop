@@ -15,12 +15,12 @@ public static class MarkdownText
         => text.Replace("&", "&amp;").Replace("<", "&lt;")
                .Replace(">", "&gt;").Replace("\"", "&quot;");
 
-    /// <summary>链接文本转义：title 里的 <c>[</c>/<c>]</c> 会截断 markdown 链接文本（<c>]</c> 是文本段的结束符）——前置反斜杠挡掉。</summary>
+    /// <summary>链接文本转义：title 里的 <c>[</c>/<c>]</c> 会截断 markdown 链接文本（<c>]</c> 是文本段的结束符）——前置反斜杠挡掉；<c>\</c> 必须先转义，否则会吞掉挡括号的那枚反斜杠或把收尾 <c>]</c> 一起逃掉。</summary>
     public static string EscapeLinkText(string text)
-        => text.Replace("[", "\\[").Replace("]", "\\]");
+        => text.Replace("\\", "\\\\").Replace("[", "\\[").Replace("]", "\\]");
 
-    /// <summary>描述清洗：换行折成空格（列表项里的换行会把一条 star 劈成两条列表项）＋方括号转义（描述里链接形文本不该变成真链接）。</summary>
+    /// <summary>描述清洗：换行折成空格（列表项里的换行会把一条 star 劈成两条列表项）＋方括号转义（描述里链接形文本不该变成真链接）；反斜杠先转义以免吞掉后续的挡括号反斜杠。</summary>
     public static string SanitizeDescription(string subtitle)
         => subtitle.Trim().Replace("\r", " ").Replace("\n", " ")
-            .Replace("[", "\\[").Replace("]", "\\]");
+            .Replace("\\", "\\\\").Replace("[", "\\[").Replace("]", "\\]");
 }

@@ -5045,6 +5045,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\SystemMonitor\NetworkAdapterCounters.cs 零改动；26 行档第 1/3 颗，报告 §1152・交接 §648。
 - 下一刀：片767（26 行档第 2/3 颗——StarMark.Core\Canvas\CanvasModes.cs）
 
+## 六百四十九、片767：CanvasModes.cs 深读（Core/Canvas・26 行・26 行档第 2/3 颗・零实锤・两观察项不扩围・附带片768预读实锤一修＋3门测）
+
+- **实址**：src\StarMark.Core\Canvas\CanvasModes.cs（26 行；档史单笔 c9bba04 2026-09-27 22:08:21 +0800 [S2-h]）。
+- **全绿面**：public static class，唯一方法 `ClaimsPressInPenetrating(bool ctrlAltDown) => ctrlAltDown`；2026-09-27 改判后穿透态只保留显式 Ctrl+Alt 圈画抢按，与选笔无关（无工具参数）；落点 chrome 判定归调用层。唯一消费 CanvasService.Pointer.cs:251 PollPress；:246 会话闸 BoardPenetrating＋down＋Press.None；:256 IsPointOnChrome 先让自家条子；:258-264 Capture/QuickPressInFlight/BeginPress(QuickPen)；:238-241 短按收尾。测试 CanvasInkTests:567-571 两格真值表；CanvasWiringGateTests:912-944 钉调用句/无 `_tool`/chrome 行/会话闸/Capture 顺序/FinishPress/EndTemporaryPress/帧序 QuickDrawReads。
+- **观察项（不扩围）**：①调用侧注释/枚举名滞后改判：Pointer:227-231 摘要仍写「荧光笔按住才有、松开即透」旧口径；Press.QuickPen 现由 Ctrl+Alt 圈画复用且 :97 固定 CanvasTool.Pen；行为正确属注释/命名残留。②无全仓计数门：现有门只钉 PollPress 片段，未来新增穿透输入路径若自行读 CtrlAltDown 可绕过恒等策略；今日唯一消费点正确。
+- **附带实锤（预读片768 MarkdownText.cs 发现，随本片落盘）**：EscapeLinkText/SanitizeDescription 未先转义反斜杠，含 `\]` 或行尾 `\` 时吞掉挡括号反斜杠/逃掉收尾 `]` 劈断链接（旧 `EscapeLinkText("a\\]b")` 输出 `a\\]b`）。修：两方法先 `.Replace("\\","\\\\")` 再替换方括号；新增 tests\StarMark.Tests\MarkdownTextTests.cs 3 Facts（`a\]b→a\\\]b`、`tail\→tail\\`、trim 描述反斜杠）；范围形状门与既有导出测试不变。
+- **验证**：build 0/0（30s）＋docgates-767 34/34（18s；文档改后复跑 34/34）＋目标集 markdown-767.trx 22/22＋全量 8341/8341（295s・wi37c-767.trx，新增 3 Facts 基线 8338→8341）；CanvasModes 零改动，MarkdownText 修复＋新测试文件。
+- **档**：片767 CanvasModes.cs 零改动；片768 MarkdownText.cs 附带修复。26 行档第 2/3 颗，报告 §1153・交接 §649。
+- 下一刀：片768（26 行档第 3/3 颗——StarMark.Core\Exchange\MarkdownText.cs）
+
 
 
 
