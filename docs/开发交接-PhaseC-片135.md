@@ -5118,6 +5118,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Views\PopupCard.xaml.cs 零改动；23 行档第 2/2 颗（清完），报告 §1160・交接 §656。
 - 下一刀：片775（22 行档第 1/4 颗——StarMark.Core\Capture\InkRouting.cs）
 
+## 六百五十七、片775：InkRouting.cs 深读（Core/Capture・22 行・22 行档第 1/4 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Capture\InkRouting.cs（22 行；档史单笔 b119667 2026-09-28 19:49:16 +0800 [标注-S2c3]）。
+- **全绿面**：`public static bool UndoBelongsToFocusedPin(SurfaceRole? focusedRole) => focusedRole == SurfaceRole.Pin;`；头注方案 §7 全局栈按 surface 归属、方向写反症状是贴图撤销让画布少一笔、判据只此一份接线只准调用、判据是「哪扇窗吃键盘」非「有没有贴图」、Sheet 不走此路因 HotkeyGate 整批不注册且截图窗有窗口内 Ctrl+Z/Y。消费唯一：AnnotationHub.cs:233-240 HotkeyUndoRedo 取前台一次→LayerDirector.RoleOf→InkRouting 判→&& PinManager.UndoRedoAtFocusedPin(foreground,redo) 成功 return 否则 CanvasService.HotkeyRedo/Undo；无 SurfaceRole.Pin 比较。PinManager.cs:309-326 遍历 Pins 比 GetHwnd==foreground 调 pin.HotkeyUndoRedo 恒返 true（没东西可撤也算处理，不回落）；名册无则 Warn 回落画布返 false；CaptureOverlayWindow.History.cs HotkeyUndoRedo `if (_editingText) return;` 打字时留给输入框；App.xaml.cs 两向热键接线。门测：CanvasUndoOrderTests:185-191 Theory 四角色（Pin true 其余 false 含 Sheet 显式）、:193-195 null false、:199-218 源码门钉 InkRouting 调用/无 SurfaceRole.Pin/前台只问一次/两 CanvasService 调用/App 两向/覆写编辑早退。
+- **观察项（不扩围）**：①角色 Pin 但贴图名册查不到时 && 短路回落 CanvasService 撤销，PinManager:311-325 已记 Warn 并文档化「正在关那一瞬两份名册错开」有意权衡，极端竞态会撤画布最后一笔，属已记录取舍非缺陷。②默认方向与演进/覆盖边界：`== SurfaceRole.Pin` 隐含未来新增角色一律归画布，但 Theory 硬列四枚无枚举完备性门，加新角色测试不红却送画布；接线门只扫 HotkeyUndoRedo 方法体不含 SurfaceRole.Pin，不扫全仓其他方法另写角色比较，属演进边界/门测覆盖面观察项。
+- **验证**：build 0/0（264s）＋docgates-775 34/34（52s；文档改后复跑 34/34）＋全量 8341/8341（558s・wi37c-775.trx）；零码改。
+- **档**：src\StarMark.Core\Capture\InkRouting.cs 零改动；22 行档第 1/4 颗，报告 §1161・交接 §657。
+- 下一刀：片776（22 行档第 2/4 颗——StarMark.UI\Helpers\BoolToOpacityConverter.cs）
+
 
 
 
