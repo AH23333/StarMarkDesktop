@@ -4627,6 +4627,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：SettingsStore.Boards.cs 零改动；45 行区间两颗全清（报告 §1107・交接 §603）。
 - 下一刀：片722（进入 43 行及以下区间盘点后取首颗）。
 
+## 六百零四、片722：SourceNames.cs 深读（Abstractions・43 行・深读片・零实锤・一观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\SourceNames.cs（43 行；77c0ba1 2026-10-09 WI-57 诊断族交表 P-187 创档，单笔未改）。
+- **全绿面**：OtherKey="source.name.other"（:20）＋NameKeyOf :23-31 五颗字面键（GitHub/Chrome/Edge/Ditto/FileSystem→source.name.*，`_`→OtherKey）＋NameOf :38-42 已知无实参／未知 OtherKey 带 id；五颗 IItemSource SourceId 实址对上（ChromeBookmarksSource.cs:9／EdgeBookmarksSource.cs:14／DittoSource.cs:25／EverythingQueryQueue.cs:135／GitHubSource.cs:76）；表 UiStrings.cs:3899-3904 六行三语（other 带 {0}）；不取词（返回 LocMessage，无 Locale.T/Fmt/.Render）；DisplayName 已删（IItemSource.cs:39-41＋77c0ba1 统计 Chrome/Edge 各删 1 行）；tests DiagnosticsWordGateTests.cs:53/:77-85/:133-167（五键＋other 六颗双向对账、firefox→OtherKey Args=[firefox] Render「其它来源（firefox）」）/:201-218（三语嵌套行）；using I18n 有用。
+- **观察项（不扩围）**：ItemSources（ItemModel.cs:46-75）另有 Firefox/Clipboard/Local/Board/Trending/Rss 非 IItemSource 身份；未来新增 IItemSource 忘补 switch 臂会走 OtherKey 显示「其它来源（id）」且 DiagnosticsWordGate expected 字典需同步补；现五颗全对上。
+- **消费面**：DiagnosticsService.cs:94-96 diag.label.source（DiagnosticsWordGateTests.cs:205 钉）／SyncCoordinator.cs:349-359 sync.src.line（:310 注释＋SyncReasonWordGateTests.cs:88-89）／ClipboardEntry.cs:291-295 Ditto 空副标题（ClipboardStoredShapeGateTests.cs:211/:231）；tests BrowserBookmarksSourceTests.cs:134-135、EverythingSourceTests.cs:71、FolderPseudoRootGateTests.cs:128。
+- **验证**：build 0/0（47s）＋docgates-722 34/34（19s；文档改后复跑 34/34）＋全量 8336/8336 基线守恒（5m29s・wi37c-722.trx）。
+- **档**：SourceNames.cs 零改动；43 行区间首颗（余 ClipboardSelectorWindow.xaml、SettingsPage.Guide.cs）（报告 §1108・交接 §604）。
+- 下一刀：片723（43 行区间第二颗——StarMark.UI\Views\ClipboardSelectorWindow.xaml；余 SettingsPage.Guide.cs）
+
 
 
 
