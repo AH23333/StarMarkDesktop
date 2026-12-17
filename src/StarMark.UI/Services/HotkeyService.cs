@@ -214,7 +214,7 @@ public sealed class HotkeyService : IDisposable
     {
         if (uMsg == Win32Hotkey.WM_HOTKEY)
             _ = DispatchAsync((int)wParam);
-        return Win32Hotkey.DefSubclassProc(hWnd, uMsg, wParam, lParam, uIdSubclass, dwRefData);
+        return Win32Hotkey.DefSubclassProc(hWnd, uMsg, wParam, lParam);
     }
 
     private async Task DispatchAsync(int id)

@@ -30,5 +30,5 @@ internal static class Win32Hotkey
     public static extern bool RemoveWindowSubclass(IntPtr hWnd, SubclassProc lpfnSubclass, UIntPtr uIdSubclass);
 
     [DllImport("comctl32.dll")]
-    public static extern IntPtr DefSubclassProc(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam, UIntPtr uIdSubclass, UIntPtr dwRefData);
+    public static extern IntPtr DefSubclassProc(IntPtr hWnd, uint uMsg, IntPtr wParam, IntPtr lParam);
 }

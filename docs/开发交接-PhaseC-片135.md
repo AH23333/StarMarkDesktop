@@ -4827,6 +4827,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\SettingsStore.I18n.cs 零改动；34 行区间第 3/6 颗，报告 §1128・交接 §624。
 - 下一刀：片743（34 行区间第 4/6 颗——StarMark.UI\Helpers\Win32Hotkey.cs）
 
+## 六百二十五、片743：Win32Hotkey.cs 深读（UI.Helpers・34 行・34 行区间第 4/6 颗・一实锤已修＋门测＋一观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\Win32Hotkey.cs（34 行；档史单笔 cea446d 2026-09-18 feat(hotkey) 全局快捷键录制与执行）。
+- **实锤（已修）**：原 :33 `DefSubclassProc` 声明六参（多写 `uIdSubclass, dwRefData`），HotkeyService.cs:217 也传六参；comctl32 官方 `DefSubclassProc(HWND,UINT,WPARAM,LPARAM)` 四参，`SUBCLASSPROC` 回调才六参。x64 ABI 忽略多余实参故平时不暴露，x86 stdcall 会栈清理不匹配破坏调用栈。
+- **修**：①Win32Hotkey.cs:33 改四参（仍 34 行）；②HotkeyService.cs:217 调用改四参；③新增 tests/StarMark.Tests/Win32HotkeySignatureGateTests.cs 两格：逐字钉五枚 extern 官方签名＋SubclassProc 回调六参/DefSubclassProc 调用四参/旧六参零命中；定向 win32hotkey-743 47/47（5s）。
+- **全绿面**：MOD_ALT 0x1/MOD_CONTROL 0x2/MOD_SHIFT 0x4/MOD_WIN 0x8/MOD_NOREPEAT 0x4000/WM_HOTKEY 0x0312 与 HotkeyModifiers 对齐；SubclassProc `[UnmanagedFunctionPointer(StdCall)]` 六参返回 IntPtr；其余四枚 P/Invoke 签名与 SetLastError=true 对上，RegisterHotKey 失败即 Marshal.GetLastWin32Error（HotkeyService.cs:135-136）；Initialize :101-107 存 _proc 与 _procKeepAlive 防 GC＋SetWindowSubclass(hwnd,_proc,0,0)；ApplyBindings :116-131 先注销旧 id 再从 1 注册，成功才登记两表；Suspend :77-81 清表；Dispose :254-267 停表/注销 id/RemoveWindowSubclass/移 keepalive；OnSubclassProc :213-218 WM_HOTKEY 分派后必回 DefSubclassProc 四参；UI 无契约测试，本档形状门兜。
+- **观察项（不扩围）**：HotkeyService.Initialize :101-107 未查 SetWindowSubclass bool 返回、未处理重复初始化；失败无日志（热键注册成功却收不到 WM_HOTKEY），换句柄再调则旧子类化与 keepalive 不清理（Dispose 只摘 _hwnd 当前项）；当前主窗只初始化一次、Win10/11 正常，无现实故障。
+- **验证**：build 0/0（51s）＋定向 47/47（5s）＋docgates-743 34/34（24s；文档改后复跑 34/34）＋全量 8338/8338（303s・wi37c-743.trx）；源码改 2 文件＋新增门测 1 文件。
+- **档**：Win32Hotkey.cs 改 1 行仍 34 行、HotkeyService.cs 改 1 行、新增 Win32HotkeySignatureGateTests.cs；34 行区间第 4/6 颗，报告 §1129・交接 §625。
+- 下一刀：片744（34 行区间第 5/6 颗——StarMark.UI\Views\CanvasHotkeyPanelWindow.xaml）
+
 
 
 
