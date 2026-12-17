@@ -4566,6 +4566,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：InkPath.cs 零改动；46 行区间全清（两颗：StateWriteNotice.cs〔片714〕＋InkPath.cs〔本片〕）；报告 §1101・交接 §597。
 - 下一刀：片716（45 行区间首档——两颗：StarMark.Abstractions\SourceAvailabilityText.cs＋StarMark.UI\Helpers\SettingsStore.Boards.cs；先读 SourceAvailabilityText.cs）
 
+## 五百九十八、片716：SourceAvailabilityText.cs 深读（Abstractions・45 行・深读片・零实锤・一观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\SourceAvailabilityText.cs（KO 7c1118b 2026-09-23 创档 → SC 69fb98d 2026-09-30 加 MaxFactLength → WI-57 77c0ba1 2026-10-09 改交 LocMessage → 片212 ceb1775 2026-11-06 P-47 可用半句按 kind 三开）。
+- **全绿面**：头注 :6-22（唯一生产调用点 DiagnosticsService.cs:96；四源供话 BrowserBookmarksSource.cs:76／:84-95、DittoSource.cs:38／:47-54、GitHubSource.cs:81、EverythingQueryQueue.cs:145／:152；IItemSource.cs:27 默认 Configured／:43 默认 null hint／:101-111 枚举三值；WI-57 全链 LocMessage＋嵌套实参延后取词 Locale.cs:60-70）／MaxFactLength :25-30（200；两消费 BrowserBookmarksSource.cs:89＋DittoSource.cs:52 只切路径事实；DittoLazyProbeGateTests.cs:124）／Of :32-44（可用三臂 filePresent／dependencyRunning／configured 且无实参；不可用 source.avail.missing + hint ?? unknownReason）／UiStrings.cs:3907-3913 三语对上；SourceAvailabilityTextTests.cs:40-91 行为钉。
+- **观察项（不扩围）**：①:42 `_` 兜底 Configured——现枚举三值全覆盖无实害，未来加第四值漏补臂会静默念成「可用（Token 已配置）」；记录不扩围。
+- **消费面**：DiagnosticsService.cs:96；MaxFactLength 两消费；tests SourceAvailabilityTextTests 全档＋DiagnosticsWordGateTests.cs:34／:53／:79-84（raw 读本档、禁 Locale.T／Fmt／.Render）＋DittoLazyProbeGateTests.cs:124＋TextTrimTests.cs:125 注释；#1215 面不触发。
+- **验证**：build 0/0（31s）＋docgates-716 34/34（14s；文档改后复跑 34/34）＋全量 8336/8336 基线守恒（4m02s・wi37c-716.trx）。
+- **档**：SourceAvailabilityText.cs 零改动；45 行区间首颗（共两颗）；报告 §1102・交接 §598。
+- 下一刀：片717（44 行区间首档——四颗：StarMark.Abstractions\BuildInfo.cs＋StarMark.Data\ItemRepository.Research.cs＋StarMark.UI\Controls\PreviewHost.xaml＋StarMark.UI\Views\HiddenPage.xaml；先读 BuildInfo.cs）
+
 
 
 
