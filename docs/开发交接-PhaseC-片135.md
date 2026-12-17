@@ -4744,6 +4744,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Core\Files\DeviceNamePolicy.cs 零改动；40 行区间第 1/1 颗（40 行 1 颗清完），报告 §1119・交接 §615。
 - 下一刀：片734（39 行区间第 1/1 颗——StarMark.UI\Helpers\TagColorHelper.cs）
 
+## 六百一十六、片734：TagColorHelper.cs 深读（UI.Helpers・39 行・39 行区间第 1/1 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Helpers\TagColorHelper.cs（39 行；档史两笔 7e82ef0 2026-09-15 基线创档 → b010498 2026-09-16 Widgets 2.0 改主题感知亮度）。
+- **全绿面**：头注 :6-8 移植浏览器扩展 tagColor()；GetTagColor :11-19 `light=ThemeManager.IsAppDark()?0.58:0.42`（ThemeManager.cs:70-75 主窗根 ActualTheme），哈希 `h=(h*31+c)&0xFFFFFFFF`、`hue=h%360`、HslToColor(hue,0.72,light)；HslToColor :21-38 标准 c/x/m＋六段扇区＋FromArgb(255, Math.Round((r+m)*255)...)，合法域通道不越界 alpha 恒 255；消费面 ContainedTagColorConverter.cs:12-17（null/非串归一空串→GetTagColor→SolidColorBrush，ConvertBack 抛 NotSupportedException），五宿主 XAML Foreground（ItemCard.xaml:258、TagEditor.xaml:13/:35/:68、FolderTreePage.xaml:15/:42、SearchPage.xaml:17/:51、TagsPage.xaml:16/:45/:83），ItemCardViewModel.cs:576 一行转发。
+- **观察项（不扩围）**：① tests 无 TagColorHelper/GetTagColor/HslToColor 任何直接引用，哈希与主题亮度无单测；ItemCardViewModel.TagColor 全仓零调用（XAML 全走转换器）；手算核对无误；② HslToColor public 不校验 h/s/l，越界可负值强转 byte 回绕，现调用链恒合法；:2 `using Microsoft.UI;` 未直用，build 0 警告。
+- **验证**：build 0/0（41s）＋docgates-734 34/34（20s；文档改后复跑 34/34）＋全量 8336/8336（328s・wi37c-734.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\TagColorHelper.cs 零改动；39 行区间第 1/1 颗（39 行 1 颗清完），报告 §1120・交接 §616。
+- 下一刀：片735（38 行区间第 1/2 颗——StarMark.Abstractions\I18n\ActivityKindText.cs）
+
 
 
 
