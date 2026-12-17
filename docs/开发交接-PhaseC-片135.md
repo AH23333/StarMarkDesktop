@@ -4717,6 +4717,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Integrations\HostPrivilege.cs 零改动；41 行区间第 2/4 颗，报告 §1116・交接 §612。
 - 下一刀：片731（41 行区间第 3/4 颗——StarMark.UI\Helpers\ActivityChangeToBrushConverter.cs）
 
+## 六百一十三、片731：ActivityChangeToBrushConverter.cs 深读（UI.Helpers・41 行・41 行区间第 3/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Helpers\ActivityChangeToBrushConverter.cs（41 行；档史三笔 0f76d12 2026-09-20 批次 S #51 创档 → 1ed1218 2026-09-22 批次 FZ #219 删红改黄翻正 → 414dc76 2026-11-01 片169 P-3 外层非枚举回落中性）。
+- **全绿面**：头注 :8-21 对上 ActivityChange 枚举（ActivityItemViewModel.cs:10-18 四员 Added/Removed/Modified/Neutral）、上游 ChangeOf :83-99 11 档 ActivityKind 逐成员显式（Modify→Modified；五 Remove/Delete→Removed；五 Add→Added；ReleaseSeen/RepoRenamed→Neutral；`_ => Neutral`）、门测 ActivityNeutralFallbackGateTests.cs:34-43/:47-52/:56-63 三例；转换器 :24-37 dark=ThemeManager.IsAppDark()（ThemeManager.cs:70-75 主窗根 ActualTheme 判暗，无主窗回退系统暗色）；switch：Removed→SystemFillColorCriticalBrush、Modified→SystemFillColorCautionBrush、Neutral→SystemFillColorNeutralBrush、`_`→SystemFillColorSuccessBrush（承载 Added，门测 :61 明钉）、非 ActivityChange→Neutral 灰；ThemeBrush.Resolve(dark,key)（ThemeBrush.cs:26-64 深色 Dark→Default、浅色 Light、递归 MergedDictionaries、末尾应用级资源），null 时 new SolidColorBrush(Transparent)；ConvertBack :39-40 抛 NotSupportedException；消费面 ActivityPage.xaml:14/:31/:35 与 ItemGridWidget.xaml:12/:71/:73 两宿主均绑定 Change。
+- **观察项（不扩围）**：① 转换器 `_` 臂同兜 Added 与越界枚举强转（(ActivityChange)99→绿），门测把 `_ => Success` 当 Added 钉死；正常路径上游已收口 Neutral／非枚举回落 Neutral，仅伪造越界值可见绿，不扩围；② 资源缺失时 ThemeBrush.Resolve 返 null 每次现分配透明 SolidColorBrush，异常配置下该行变透明，正常主题字典有内置 SystemFillColor*Brush，不扩围。
+- **验证**：build 0/0（69s）＋docgates-731 34/34（29s；文档改后复跑 34/34）＋全量 8336/8336（364s・wi37c-731.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\ActivityChangeToBrushConverter.cs 零改动；41 行区间第 3/4 颗，报告 §1117・交接 §613。
+- 下一刀：片732（41 行区间第 4/4 颗——StarMark.UI\Views\QuickNoteWidget.xaml）
+
 
 
 
