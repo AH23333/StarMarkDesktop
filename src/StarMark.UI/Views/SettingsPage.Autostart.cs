@@ -35,8 +35,7 @@ public sealed partial class SettingsPage
 {
 
     /// <summary>
-    /// 逐类型列出：类型标题 +「添加组件」按钮（可重复添加同类型），其下为该类型的每个实例一行
-    /// （显示 / 移除）。置顶实例在标签后标注（置顶）。
+    /// 取 DI 里的开机自启服务单例（设置页只此一口：主文件构造读初始态、本档开关拨动写注册表都走它）。
     /// </summary>
     private AutostartService AutostartService()
         => App.Services.GetRequiredService<AutostartService>();

@@ -4495,6 +4495,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：DailyStarWidget.xaml 零改动；50 行区间全清（唯一一颗）；报告 §1094・交接 §590。
 - 下一刀：片709（49 行区间扫描定档——先查深读史；区间三颗：EscapeRouter.cs〔Core.Capture〕＋SettingsPage.Autostart.cs〔UI.Views〕＋ItemResearchActions.cs〔UI.Helpers〕）
 
+## 五百九十一、片709：SettingsPage.Autostart.cs 深读（UI.Views・49 行・深读片・一实锤修〔doc-only・码注改口・零行为改动〕＋一观察项不扩围・49 行区间首档）
+
+- **实址**：src\StarMark.UI\Views\SettingsPage.Autostart.cs（AH 8ec2bdf 2026-09-19「fix: pin chain verified + autostart（Phase 4 置顶链路核验与开机自启）」新增 AutostartService＋设置页开关；S4-④ 202416b 2026-09-29 拆件 3/6 原样搬出成独立 partial；档本体首读・主文件 SettingsPage.xaml.cs 只从它 :102-104 读初始态＋XAML:227-229 接线）。
+- **实锤修（doc-only・码注改口）**：改前 :37-40 方法 XML 注释写组件列表那套「逐类型列出：类型标题 +「添加组件」按钮（可重复添加同类型），其下为该类型的每个实例一行（显示 / 移除）。置顶实例在标签后标注（置顶）。」——挂在 AutostartService() 解析口上牛头不对马嘴（沿革：be64085 写给 BuildWidgetRows→8ec2bdf 在两行之间插 AutostartService()＋Toggled 把注隔断→0d11aae 给 BuildWidgetRows 另起新注成孤儿→202416b 搬进本档；全库仅此一处）。改后 :37-39「取 DI 里的开机自启服务单例（设置页只此一口：主文件构造读初始态、本档开关拨动写注册表都走它）。」零行为改动（49→48 行）。
+- **全绿面**：头注 :30-33 逐句＝partial 仅两员零字段零构造（构造与字段在主文件）＋「同一件事的那几条出口」＝一取一写／解析口 :40-41 GetRequiredService<AutostartService>() 对 App.xaml.cs:290 AddSingleton＋MainWindow.Tray.cs:86-87 同式／开关口 XAML:227-229 Toggled 接线→:45 SetEnabled（AutostartService.cs:41-47 幂等 :43-44 早退・:23-30 写 `$"\"{exe}\""`・:33-38 删值静默）＋:45-46 try/catch→StarLog.Error("设置开机自启失败", ex)（StarLog.cs:67 两参重载）——主文件:102「SetEnabled 幂等，程序化置位不会误写」成立／#nullable enable 与 SettingsPage 全家族 18 档同式（csproj:19）／using 25 条实需 5 条其余 20 条＝拆件整块抄来卫生项不修。
+- **观察项（不扩围）**：头注 :31「开关的同意流程与写注册表那一下」无独立同意/确认步——Toggled 直呼 SetEnabled 写注册表、失败只记日志开关不回弹（下次进页主文件:104 从注册表重取）；「同意」是拆件提交分段名口语；同族 MainWindow.Tray.cs:316-317 托盘点选亦无 try。
+- **坑 #1215**：tests 零引用 SettingsPage.Autostart.cs／零 raw 读＝不触发。
+- **验证**：build 0/0（66s）＋docgates-709 34/34（19s）＋全量 8336/8336 基线守恒（5m27s）。
+- **档**：SettingsPage.Autostart.cs（:37-39 码注改口 1 处・49→48 行・零行为改动）；49 行区间首档〔49 行区间三颗：EscapeRouter.cs〔片475 已深读排除〕＋SettingsPage.Autostart.cs〔本片〕＋ItemResearchActions.cs（片710 待读）〕；报告 §1095・交接 §591。
+- 下一刀：片710（49 行区间末档——ItemResearchActions.cs〔UI.Helpers〕深读定档；49 行区间全清在望）
+
 
 
 
