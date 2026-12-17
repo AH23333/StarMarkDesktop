@@ -4647,6 +4647,18 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：ClipboardSelectorWindow.xaml 零改动；43 行区间第二颗（余 SettingsPage.Guide.cs）（报告 §1109・交接 §605）。
 - 下一刀：片724（43 行区间末颗——StarMark.UI\Views\SettingsPage.Guide.cs，清完转入 42 行区间）
 
+## 六百零六、片724：SettingsPage.Guide.cs 深读（UI.Views・43 行・43 行区间末颗・一实锤已修）
+
+- **实址**：src\StarMark.UI\Views\SettingsPage.Guide.cs（43 行；档史四笔 0d18afa VC-3 创档 → f224186 WI-2a → f51e1f4 WI-2q 交键 → 3997f8a WI-39）。
+- **实锤已修（一）**：:24-25 承诺「按键这一节从绑定表现场渲染：用户改过键之后这一栏要跟着改」，但 BuildGuideTab 只在 ctor（SettingsPage.xaml.cs:110）调一次；TabGuide（SettingsPage.xaml:372）与 TabHotkeys（:1224）同页相邻，SaveHotkeys_Click（SettingsPage.Hotkeys.cs:421-428）／ResetHotkeys_Click（:439-461）／EnableGlobalHotKey_Toggled（:487-493）只汇 ApplyHotkeyBindings 不重建说明栏 ⇒ 改键/复位/关总闸后切回「使用说明」显示旧键（含 `guide.hotkey.disabled` 缺/多）。修：ApplyHotkeyBindings（SettingsPage.Hotkeys.cs:469-485）在 SaveHotkeyBindings 写盘之后补 `BuildGuideTab();`（先写盘后读盘：BuildGuideTab 内 new SettingsStore() 读盘）。门测 GuideGateTests.cs:219-226：ApplyHotkeyBindings MethodBody 必含 BuildGuideTab(); 且排在 SaveHotkeyBindings 之后、BuildGuideTab 必含 new SettingsStore()。
+- **全绿面**：partial 对 SettingsPage.xaml.cs:31；GuideTabPanel（XAML :382）与 ReplayGuideButton_Click（XAML :376-378）对上；注释 :11-15 宿主唯一（GuideGateTests :207-236 该栏 XAML 1 TextBlock＋1 Button、禁 Children.Add）；:21-22 WI-39 交键（PageGuides 无 Locale.T/Fmt／GuideUi LocText.SetMessage／宿主无 Locale.T，GuideGateTests :277-299）；BuildGuideTab 清→PageGuides.InOrder()→GuideUi.AppendPanel（GuideUi.cs:50/:28-33/:36-48）＋guide.hotkey.section＋HotkeyHints(new SettingsStore())（GuideUi.cs:60-75：bound/unbound/disabled，动作名 DisplayMessage 由 GuideGateTests :256-275 钉，SettingsStore ctor :387）；ReplayGuideButton_Click :28-42 调 ShowFirstRunAsync(XamlRoot, new SettingsStore(), ()=>SelectTab(PageGuides.SettingsTabKey="guide"))（PageGuides.cs:51；TabGuide Tag="guide"；SelectTab xaml.cs:122-132）先 ShowAsync 后 MarkGuideShown（GuideUi.cs:190-193；GuideGateTests :237-254 三态/禁清记号/顺序），catch StarLog.Error。
+- **观察项（不扩围）**：① `using StarMark.Abstractions.I18n;` 档内无直呼类型（var 承接）＝卫生项不删；② 修后 OnNavigatedFrom 落脏键（SettingsPage.Nav.cs:87-92）也会重建一次说明栏（离开时白做，元素十余颗），换单一汇点不漏三路。
+- **消费／测试面**：ctor SettingsPage.xaml.cs:110；GuideGateTests 11 颗（:207-236／:237-254／:256-275／:277-313）增补后 11/11 绿（guide-724.trx）。
+- **验证**：build 0/0（39s）＋GuideGateTests 11/11（3s）＋docgates-724 34/34（19s；文档改后复跑 34/34）＋全量 8336/8336 绿＝基线守恒（327s・wi37c-724.trx）。
+- **档**：SettingsPage.Guide.cs 零改动；实锤修 SettingsPage.Hotkeys.cs:481-482（一注释行＋BuildGuideTab();）＋GuideGateTests.cs:219-226（8 行）；43 行区间三颗清零，报告 §1110・交接 §606。
+- 下一刀：片725（42 行区间第 1/4 颗——StarMark.Abstractions\Capture\IntRect.cs）
+
+
 
 
 

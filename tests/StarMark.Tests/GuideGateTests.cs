@@ -216,6 +216,14 @@ public sealed class GuideGateTests
         Assert.Contains("foreach (var page in PageGuides.InOrder())", code, StringComparison.Ordinal);
         Assert.Contains("GuideUi.HotkeyHints(", code, StringComparison.Ordinal);
         Assert.Equal(1, Count(Code(ReadRepoFile(SettingsCtor)), "BuildGuideTab();"));
+        // 改键/复位/开关总闸都汇到 ApplyHotkeyBindings：它必须在写完盘之后重建「使用说明」的按键节，
+        // 否则同页内切回该栏仍读着构造那一刻算出的旧键（对照 SettingsGuide 的「现场渲染」承诺）。
+        var hotkeyApply = MethodBody(Code(ReadRepoFile("src/StarMark.UI/Views/SettingsPage.Hotkeys.cs")), "private void ApplyHotkeyBindings()");
+        Assert.Contains("BuildGuideTab();", hotkeyApply, StringComparison.Ordinal);
+        Assert.True(hotkeyApply.IndexOf("settings.SaveHotkeyBindings(_hotkeyBindings)", StringComparison.Ordinal)
+                    < hotkeyApply.IndexOf("BuildGuideTab();", StringComparison.Ordinal),
+            "必须先把新绑定写盘再重建说明栏，否则 BuildGuideTab 里 new SettingsStore() 读到的还是旧键");
+        Assert.Contains("new SettingsStore()", MethodBody(code, "private void BuildGuideTab()"), StringComparison.Ordinal);
         // 重看之后仍然记"已看过"：这一颗是"再看一遍"，不是"取消一次性"
         Assert.Contains("GuideUi.ShowFirstRunAsync(", code, StringComparison.Ordinal);
 

@@ -478,6 +478,8 @@ public sealed partial class SettingsPage
         MarkRegistrationFailures();   // 保存后立刻把"没注册上"的那几条说清楚
         // 「拓展功能」页那一览跟着重算：改完键却还显示旧键位，比不显示更容易误导人
         ViewModel.RefreshCanvasHotkeySheet();
+        // 「使用说明」的按键那一节是从绑定表现场渲染的：键刚改完，这一栏也得跟着重贴，否则同页内看着旧键
+        BuildGuideTab();
         // 窗内键刚写盘：按新表重挂加速键（它只读合并表，不走上面的注册投影）
         App.MainWindow?.RefreshPaletteAccelerator();
     }
