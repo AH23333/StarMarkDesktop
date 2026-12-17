@@ -4901,6 +4901,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\AiInstantClassifyHook.cs 零改动；32 行档第 1/1 颗，报告 §1136・交接 §632。
 - 下一刀：片751（31 行档首颗——StarMark.Abstractions\ReleaseNote.cs）
 
+## 六百三十三、片751：ReleaseNote.cs 深读（Abstractions・31 行・31 行档第 1/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\ReleaseNote.cs（31 行；档史单笔 bcb237e 2026-12-04 片375 P-329 ㉙「版本锚定笔记」全链结案）。
+- **全绿面**：四属性 ItemId/Tag(默认空串)/Note(默认空串)/UpdatedAt 对上 Schema.sql:300-306 与 MigrateV18（MigrationRunner.cs:511-523）同构 DDL，UNIQUE(item_id,tag)、无外键；两个 VersionNoteUiGateTests 迁移格钉 v18 注册＋两处 DDL 同句。仓储 ItemRepository.ReleaseNotes.cs:29-43 upsert ON CONFLICT(item_id,tag) 更新 note/updated_at、:49-72 清单 updated_at DESC＋tag ASC、:77-85 删除返回>0、:92-102 基线 tag 无行/空串归 null；ReleaseNoteTests 11 例钉首钉/重钉单行/多 tag 共存/排序/未知条目空/删除幂等/孤儿可落/基线三态/v18＋schema_version=23。UI VersionNoteActions.cs:98-104 trim 拦空、:108-124 wasThere Any 判＋added/refreshed 回执＋UtcNow 秒、:63-65 基线预填、:156-162 CenteredDialog dedupeKey；VersionNoteUiGateTests 10 例。备份 BackupRepository.cs:138-162 导出 JOIN 滤孤儿同序，:380-438 导入按归一 SourceId 匹配＋较新者胜（excluded.updated_at > 本地）＋空 tag/note 跳过＋EXISTS 探针诚实计数，:440-449 Clear 显式清表；BackupService.cs:1031-1036 校验剔坏形、:463/:501-504 接还原；BackupServiceTests.cs:1172-1363 六例覆往返/合并/幂等/Replace/无节 null/坏形。
+- **观察项（不扩围）**：①模型与仓储不校验非空/身份：Tag/Note 公开 setter 默认空串，schema 仅 NOT NULL 无 CHECK/外键，Upsert 原样写（注释明言调用方守、这一层只管存），也不查 ItemId<=0/UpdatedAt；现唯一生产写点 UI trim 拦空＋备份过滤，未来新入口若忘守可落空行/孤儿（孤儿可写可读已由测试 :103-108 钉住）。②删除无级联：普通删条目不清 release_notes，读侧按 itemId 不可见、导出 JOIN 滤、Replace 显式 Clear，但孤儿行永久留库（设计明示无害、id 不复用，无清理腿）。
+- **验证**：build 0/0（32s）＋docgates-751 34/34（15s；文档改后复跑 34/34）＋全量 8338/8338（253s・wi37c-751.trx）；零码改。
+- **档**：src\StarMark.Abstractions\ReleaseNote.cs 零改动；31 行档第 1/4 颗，报告 §1137・交接 §633。
+- 下一刀：片752（31 行档第 2/4 颗——StarMark.Core\Capture\InkOrder.cs）
+
 
 
 
