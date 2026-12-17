@@ -4678,6 +4678,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Core\Widgets\WidgetZOrderPolicy.cs 零改动；42 行区间第 2/4 颗，报告 §1112・交接 §608。
 - 下一刀：片727（42 行区间第 3/4 颗——StarMark.Integrations\Canvas\BackdropBlend.cs）
 
+## 六百零九、片727：BackdropBlend.cs 深读（Integrations.Canvas・42 行・42 行区间第 3/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Integrations\Canvas\BackdropBlend.cs（42 行；档史 66b88ec 2026-09-28 标注-S4① 白板底创档 → 11a7106 2026-09-28 标注-S4② 幕布同式扩两底）。
+- **全绿面**：头注 :4-13（预乘 over：out=ink+bg×(255−inkA)/255，alpha 同式；底不透明退化恒不透明、无第二份白板专用式——CanvasBoardWiringGateTests.cs:211-221 钉 Over 唯一/无 OverOpaque/Service Compositor Ink 不含 BackdropBlend）；Over :22-35（a=ink>>>24；a<=1 返回 bg 对上 tests :149-158 Over(0,white)=white、BlankPixel 0x01000000 叠白板=white 非 254；a==255 `ink|0xFF000000u` 对上 :160-166 实心墨原样；中间 inv=255-a，同 inv Mix B/G/R/alpha 打包 B|G<<8|R<<16|A<<24 对上 :168-174 0x80000000→0xFF7F7F7F、0x80800000→0xFFFF7F7F，:177-180 0x80202020 叠 0xFF806040→0xFF605040）；Mix :37-41（t=bg×(uint)inv≤255×254=64770 不溢出，`(t+(t>>8)+127)>>8`；tests :182-208 a=2..254 逐档单调下降不越界三通道相等 alpha=0xFF，漏 127 必红；:210-220 幕布 0x80000000 BlankPixel 回幕布、实心灰不变、0x80000000 叠幕布=0xC0000000 alpha192；:227-229 Over(BlankPixel,0)=0）；亮区不进混合（LayeredCanvasWindow.cs:341-354 快照 FocusSpan 跳过、:448-454 Push 左右 Over 中段原样拷；CanvasBoardWiringGateTests :33-47 分支循环外/Push 恰 2 次 Over/透明 MemoryCopy 快路在，:166-174 亮区拷贝非 Over(...,0)）。
+- **观察项（不扩围）**：① Mix 为文档自称整数近似：穷举 256×254 对 (bg 通道, inv 1..253) 与精确 bg×inv/255 比，最大误差 0.506 字节、175 对在 .502 处比四舍五入少 1（如 1×128→0 vs 0.502），±1 级且 tests 钉字节期望，不扩围；② Over 假定合法预乘（通道≤alpha）且 Mix 不 clamp：非预乘中间 alpha 可致通道和 >255 串邻通道；现两调用方为预乘缓冲（Push :464-466 AC_SRC_ALPHA 预乘 BGRA），契约内不扩围。
+- **消费／测试面**：唯一生产引用 LayeredCanvasWindow.cs:350-351／:452-454（底值 CanvasBackdrop.cs:35/:42/:55-56）；tests CanvasBoardBackdropTests.cs:147-229 八颗＋CanvasBoardWiringGateTests.cs:33-47/:49-60/:156-174/:211-221。
+- **验证**：build 0/0（63s）＋docgates-727 34/34（18s；文档改后复跑 34/34）＋全量 8336/8336 绿＝基线守恒（274s・wi37c-727.trx）。
+- **档**：src\StarMark.Integrations\Canvas\BackdropBlend.cs 零改动；42 行区间第 3/4 颗，报告 §1113・交接 §609。
+- 下一刀：片728（42 行区间末颗——StarMark.UI\Helpers\SettingsStore.FileIndex.cs，清完转入 41 行区间）
+
+
 
 
 
