@@ -4955,6 +4955,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\ItemSummaryCache.cs 零改动；30 行档第 2/2 颗清完，报告 §1142・交接 §638。
 - 下一刀：片757（29 行档第 1/4 颗——StarMark.Abstractions\AppConstants.cs）
 
+## 六百三十九、片757：AppConstants.cs 深读（Abstractions・29 行・29 行档第 1/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\AppConstants.cs（29 行；档史单笔 ae4ca45 2026-09-18 12:08:45 `refactor: 集中默认不透明度与魔法常量(AppConstants)`）。
+- **全绿面**：六枚公开 const——AppName="StarMark"（19 处：ClipAssets:58/StarLog:55/UserDataPaths:103/BackupService:77/EverythingInterop:100/EverythingQueryQueue:289,366,588/TodoAttachmentStorage:30/App.xaml.cs:745,769,776,782＋UserDataPathsTests 五处）、FolderTreePageSize=2000（0 引用）、EverythingMaxResults=20000（EverythingInterop.cs:243 Math.Min 夹上限）、DefaultMaxResults=100（IItemSource.cs:156 SearchFilter 默认）、TreeDebounceMs=250（FolderTreePageViewModel.cs:118 Timer 到期）、ThirtyDaysInSeconds=2592000（30*86400；DateTimeText.cs:259 `<` 切换，RelativeTimeTextGateTests.cs:184 钉引用，RelativeTimeTextTests.cs:38/65-69 钉边界）。静态类无状态可编译期常量。
+- **观察项（不扩围）**：① FolderTreePageSize 死常量：全仓零引用，FolderTreePageViewModel.cs:172 裸写 `Limit = 2000`（同值今日无行为错），改常量不影响加载上限；违背头注「单一事实来源/禁止裸数字」，无门测钉二者相等，属潜伏漂移面。② AppName 语义越界：注释 :12 称不用于产品展示名，但 App.xaml.cs:745 用它做 FindWindowW 窗口标题查找；主窗 Title 由 MainWindow.xaml:9 独立字面量 "StarMark" 提供，无门绑二者；当前同值可用，若展示标题改名/本地化则单实例唤起按标题找不到，属跨档隐式契约不一致。
+- **验证**：build 0/0（44s）＋docgates-757 34/34（18s；文档改后复跑 34/34）＋全量 8338/8338（348s・wi37c-757.trx）；零码改。
+- **档**：src\StarMark.Abstractions\AppConstants.cs 零改动；29 行档第 1/4 颗，报告 §1143・交接 §639。
+- 下一刀：片758（29 行档第 2/4 颗——StarMark.Abstractions\SearchSortPolicy.cs）
+
 
 
 
