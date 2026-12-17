@@ -4982,6 +4982,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\TextTrim.cs 零改动；29 行档第 3/4 颗，报告 §1145・交接 §641。
 - 下一刀：片760（29 行档第 4/4 颗——StarMark.UI\Views\ResearchProgressWidget.xaml）
 
+## 六百四十二、片760：ResearchProgressWidget.xaml 深读（UI・29 行・29 行档第 4/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Views\ResearchProgressWidget.xaml（29 行；档史单笔 88caeef 片377・P-331 ⑱）。
+- **全绿面**：根 Grid Padding 12,10,12,12；CardHost（Border Style Card Padding 12 Top）内 StackPanel Spacing 10：ProgressText（14 SemiBold Wrap）、QueueBar（ProgressBar Height 6 Minimum 0）、OpenButton（AccentButton 右对齐，i18n:LocText.Key="widget.researchprogress.open" Click Open_Click）；兄弟 EmptyHint（12 Opacity .55 Wrap Collapsed）。零静态中文；Card/AccentButton 在 StarMarkTheme.xaml:143/159；I18nWiringGate:942-997 组件静态键计数 50 含本颗、遗留中文空。code-behind ctor 先 VM(host.Repository) 后 InitializeComponent，Updated+Locale.Changed→PasteCard，Unloaded 里 VM.Dispose()+摘 Locale，末尾初贴；PasteCard 按 HasQueue 互斥切换两块，空态 LocText.SetMessage(EmptyHint, EmptyState)，有队列 SetMessage(ProgressText, ProgressLine)+QueueBar.Maximum=TotalCount 再 Value=DoneCount；Open_Click Present(false)+NavigateTo("research")。VM：TotalCount/DoneCount 私有 set，HasQueue>0，ProgressLine 复用 page.research.progress（{0}已研究/{1}总数），EmptyState page.research.empty；DataChangeReloader(LoadAsync)+_loadGate；LoadAsync 读 GetResearchTodosAsync(CancellationToken.None) 含已完成、Count(LocalItemState.IsDone)、Updated 触发、catch 记日志、finally Release；零 SELECT。注册：WidgetKind=19（WidgetStorage:32）、Descriptor:213 300×260、Factory:80、ReclaimPolicy:70 Reclaimable；UiStrings:3612/3613/4037/4038；ResearchPageUiGate:142-153 共享两键各恰 2 次；ResearchProgressUiGateTests 7 Facts；LocaleSubscriptionPairGateTests:102-109 计数 67|29|38|20 含本文件成对手臂。
+- **观察项（不扩围）**：①装载前/失败与真空态同形：默认计数 0→HasQueue false；异步 LoadAsync 未回前先闪一帧空态「研究队列还是空的」；查询抛异常仅 StarLog 吞掉不触发 Updated，界面永久停在空态（无 loading/error/retry，等下次数据广播或重建）。②Unloaded Dispose 与飞行中 LoadAsync 竞态：ctor `_ = LoadAsync()` 无取消，Dispose 释放 _loadGate 后查询续体仍写计数+触发 Updated（已卸载控件）+finally Release 已释放信号量（可能 ODE、Task 无人观察）；WaitAsync 在 try 外，Dispose 后新 LoadAsync 亦抛；与 DailyStarVM:134／ItemGridVM:131 同族，非本组件独有。
+- **验证**：build 0/0（78s）＋docgates-760 34/34（26s；文档改后复跑 34/34）＋全量 8338/8338（346s・wi37c-760.trx）；零码改。
+- **档**：src\StarMark.UI\Views\ResearchProgressWidget.xaml 零改动；29 行档第 4/4 颗（29 行档清完），报告 §1146・交接 §642。
+- 下一刀：片761（28 行档第 1/3 颗——StarMark.Abstractions\I18n\ActivityNames.cs）
+
 
 
 
