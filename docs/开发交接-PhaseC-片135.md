@@ -4892,6 +4892,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\App.xaml 零改动；33 行区间第 4/4 颗，报告 §1135・交接 §631。
 - 下一刀：片750（32 行档首颗——StarMark.UI\Helpers\AiInstantClassifyHook.cs）
 
+## 六百三十二、片750：AiInstantClassifyHook.cs 深读（UI.Helpers・32 行・32 行区间第 1/1 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Helpers\AiInstantClassifyHook.cs（32 行；档史单笔 61e2bdd `[AI-B5] §19 O4+O5` 创档，同笔接入 RSS／热榜收藏调用点与 Core 四关闸门）。
+- **全绿面**：AfterCollect 先 `saved.Id <= 0` 早退、`App.Services?.GetService<AiClassifyService>()` 取不到静默返、取到 `_ = service.TryInstantClassifyAsync(saved)` 丢弃任务、外层 catch 记 StarLog.Warn；App.xaml.cs:24/162/314 静态 Services、单例注册、Build 赋值齐；被调 AiClassifyService.cs:372-412 整段 try，:407 吞 OCE、:408-411 吞 Exception 只记 Warn，fire-and-forget 前提坐实；四关判据单源 ClassifyRules.cs:46-51（开关／AI 可用／类型在范围／无标签），ClassifyRulesTests.cs:119-153 七格覆盖，服务 :376-378 调 ShouldInstant、:390-399 带超时并记 instant 用量、:404 一次 TagItemsAsync；AiSettingsWiringGateTests.cs:90-98 钉两路都传 LoadAiBatchTimeout，AiUndoWiringGateTests.cs:49-57 钉即时分类不记撤销；两调用点 RssItemActions.cs:54-63／TrendingItemActions.cs:100-110 都在 RecordItemAsync 回填 Id（ItemRepository.Items.cs:79-90＋ItemRepository.cs:198-202 RETURNING id）且 id>0 后调 hook，守卫不误挡。
+- **观察项（不扩围）**：①开关 UI 无入口：SettingsStore.Ai.cs:234-242 默认 false（`== true`），注释明言 setter 留给 3b UI、本轮先支持手改生效；全仓 SaveAiInstantEnabled 零调用、无 XAML/VM 绑定，正常用户只能手改设置档开启；属已注明待办。②hook 与两调用点零直接门测（除两调用外 tests 零引用），依赖「先回填 Id 再传」与 catch-all 仅源码取证；两调用点把 LogActivityAsync 置于 hook 前且同在外层 try，日志写失败会跳过 hook 并把已落库收藏误报失败——既有 caller 语义，不属本档不扩围。
+- **验证**：build 0/0（49s）＋docgates-750 34/34（23s；文档改后复跑 34/34）＋全量 8338/8338（332s・wi37c-750.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\AiInstantClassifyHook.cs 零改动；32 行档第 1/1 颗，报告 §1136・交接 §632。
+- 下一刀：片751（31 行档首颗——StarMark.Abstractions\ReleaseNote.cs）
+
 
 
 
