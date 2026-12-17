@@ -4658,6 +4658,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：SettingsPage.Guide.cs 零改动；实锤修 SettingsPage.Hotkeys.cs:481-482（一注释行＋BuildGuideTab();）＋GuideGateTests.cs:219-226（8 行）；43 行区间三颗清零，报告 §1110・交接 §606。
 - 下一刀：片725（42 行区间第 1/4 颗——StarMark.Abstractions\Capture\IntRect.cs）
 
+## 六百零七、片725：IntRect.cs 深读（Abstractions.Capture・42 行・42 行区间第 1/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\Capture\IntRect.cs（42 行；档史 2e2af07 2026-09-23 批次 MO 建 IntRect＋PixelPoint 34 行 → 1cc0271 2026-09-24 批次 NB 标注编辑器增 PixelBuffers 8 行）。
+- **全绿面**：IntRect :16-21 readonly record struct（X/Y/Width/Height，Right=X+Width，Bottom=Y+Height，IsEmpty=Width<=0||Height<=0；default 即空，CropProblem :118／PinOrigin :169 用 IsEmpty）；:7 允许负原点（tests :22-32 Normalize 跨屏负坐标、:44-54 Intersect 负原点、:89-99 Overlaps 负坐标）；:9-11 宽高非负不变量由 CaptureGeometry.Normalize :40-41 Math.Abs 产生、tests :35-41 钉退化点击非负＋IsEmpty、Intersect :48-56 无反向边界、tests :56-66 永不超过 bounds；:13-14 分层理由（Integrations.csproj 只引 Abstractions＋Data 无 Core；Core CaptureGeometry.cs:4／Annotation.cs:6 与 Integrations GdiScreenCapture.cs:111／CanvasNative.cs:227 ToWin32Rect／LayeredCanvasWindow.cs:14/:80/:108/:214/:324/:332/:406-412 共用）。PixelPoint :23-29 readonly record struct（同层：Core Canvas/Annotation 与 Integrations CanvasNative.cs:220-224 LoWordPoint `(short)` 保负坐标／LayeredCanvasWindow.cs:14／UI CanvasService；Abstractions/Core.Capture 无 Windows.Graphics.PointInt32 实引，仅注释；允许负值由绘制前 Clamp/Clip 负责）。MakeOpaque :32-42（i=3 步 4 置 255 只改 alpha；唯一生产调用 GdiScreenCapture.cs:100 分配 width*height*4→:110 调用→:111 Wrap；tests :394-399 RGB 原样 alpha 全 255、:402-409 空/5 字节截尾不越界）。
+- **观察项（不扩围）**：① 宽高非负仅文档约定，struct 构造不校验（现状 Normalize/Intersect/Clamp 均保非负；负宽输入求交得错误答案属约定内）；② Right/Bottom unchecked int 加法，极端值理论溢出（真实屏幕/画布远不到）；③ MakeOpaque 非 4 倍数尾零头不动（tests :402-409 已钉），生产分配必按 width*height*4 对齐。
+- **消费／测试面**：IntRect 见 Core CaptureGeometry/CanvasCompositor/CanvasInk/CanvasSnapshot/Annotation/ItemCardPolicy:241＋Integrations GdiScreenCapture:16/:111、CanvasNative:227、LayeredCanvasWindow、BitmapTransform:99；PixelPoint 见 CanvasShapesTests.cs:70/:83-85/:97/:178 等；tests CaptureGeometryTests.cs:22-99／:393-409。
+- **验证**：build 0/0（43s）＋docgates-725 34/34（19s；文档改后复跑 34/34）＋全量 8336/8336 绿＝基线守恒（313s・wi37c-725.trx）。
+- **档**：src\StarMark.Abstractions\Capture\IntRect.cs 零改动；42 行区间第 1/4 颗，报告 §1111・交接 §607。
+- 下一刀：片726（42 行区间第 2/4 颗——StarMark.Core\Widgets\WidgetZOrderPolicy.cs）
+
+
 
 
 
