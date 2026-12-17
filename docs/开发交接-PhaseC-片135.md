@@ -4477,6 +4477,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：TrendingRowDraft.cs（:41 码注改口 1 处・零行为改动）；51 行区间首档〔51 行区间二颗：TrendingRowDraft.cs＋EyeRestOverlayWindow.xaml（片707 待读）〕；报告 §1092・交接 §588。
 - 下一刀：片707（51 行区间末档——EyeRestOverlayWindow.xaml〔UI.Views〕：休息暗幕窗 markup 本体首读〔片605 深读 .xaml.cs 95 行・markup 首读＝片690/700/702 判例同型〕）
 
+## 五百八十九、片707：EyeRestOverlayWindow.xaml 深读（UI.Views・51 行・纯深读片・零实锤零观察项・零码改・51 行区间末档→51 行区间全清）
+
+- **实址**：src\StarMark.UI\Views\EyeRestOverlayWindow.xaml（WA-2 3dac113 2026-09-26 创档「护眼接线（暗幕窗＋节拍服务＋设置页卡片＋19 条闸门）」・RS 51968bc 2026-09-29 三档解耦・WI-37-B cd55f92 2026-10-07 话归语言表・markup 本体首读・.xaml.cs 95 行片605 已深读）。
+- **全绿面**：头注 :9-15 四句＝「整屏暗幕＋倒数」:16 Root `#C0000000`＋:24-30 Countdown／「永远不接键盘・强制档不可跳过按构造成立」整档零 KeyDown…Escape（EyeRestWiringGateTests:45-72）＋UsesCurtain:152→IsSkippable:158＋.xaml.cs:15-17／「鼠标按档位挂」.xaml.cs:56 IsSkippable 门＋:66 Root.PointerPressed＋:70 PointerActivated＋:69-71 顺序／「固定暗色不跟主题」`#C0000000`＋零 ThemeResource（:101-107）；key 面 :19 health.curtain.title（UiStrings:3400）＋抹注零中文（:347-349）；:39 换行布局注＝UiStrings:3397-3399（I18nContractTests:91 NoRowCarriesAnInvisibleControlCharacter）＋HintReason:32（:84 health.curtain.reason・UiStrings:3401）＋HintExit:41（:85 NoticeHintMessage:167-171・UiStrings:3391-3396）＋:351-356 实参钉；五行名全消费 Root/Countdown（:89・EyeRestService:244）/HintReason/HintExit＋`Text="20"`:26＝RestSeconds:174（:170 SetMessage 接手）。
+- **消费面**：EyeRestService:170/:244/:255/:280＋EyeRestWiringGateTests:401＋:233（EyeRestEnforced 整族消失含本档）＋:327-349；零码改＝#1215 不触发（本片只写文档）。顺带（不修不登记）：:7 `xmlns:local` 声明无消费＝模板残留。
+- **验证**：build 0/0（1m17s）＋docgates-707 34/34（16s）＋全量 8336/8336 基线守恒（4m19s）。
+- **档**：EyeRestOverlayWindow.xaml 零改动；51 行区间全清（TrendingRowDraft.cs〔片706〕＋EyeRestOverlayWindow.xaml〔片707〕・二颗二片）；报告 §1093・交接 §589。
+- 下一刀：片708（50 行区间首档——DailyStarWidget.xaml〔UI.Views〕：每日一星组件 markup 本体首读〔.xaml.cs 78 行片639 已深读〕）
+
 
 
 
