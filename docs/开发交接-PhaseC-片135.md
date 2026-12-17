@@ -4688,6 +4688,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Integrations\Canvas\BackdropBlend.cs 零改动；42 行区间第 3/4 颗，报告 §1113・交接 §609。
 - 下一刀：片728（42 行区间末颗——StarMark.UI\Helpers\SettingsStore.FileIndex.cs，清完转入 41 行区间）
 
+## 六百一十、片728：SettingsStore.FileIndex.cs 深读（UI.Helpers・42 行・42 行区间末颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Helpers\SettingsStore.FileIndex.cs（42 行；档史 c1f9c51 2026-09-29 S4-④ 拆件 6/6 建十二 partial（1204→394）→ 4038e15 2026-10-03 VQ 拆掉「索引进库」删 FileIndexRoots／MaxFileIndexCount 读写口留六行说明＋本地磁盘总开关两出口）。
+- **全绿面**：partial 无状态对上主文件 SettingsStore.cs:387 构造／:389-395 缓存字段／:34 嵌套 SettingsData；LoadLocalDiskSearchEnabled :27 `Load() is { } d && d.LocalDiskSearchEnabled == true`（Load :397-436；SettingsData :52 bool?，:48-51 默认关、旧配置缺省未开）→ 缺省/坏档/null/false 全 false 仅 true 为真；Save :29-34 Load??new→赋值→Save（主存 Save :448-455／SaveCore :502-520 原子写）；:36-41 VQ 说明（FileIndexRoots／MaxFileIndexCount 拆掉、无迁移、四无声出口误报已进库故删）对上 SettingsStore.cs:46-47、StaleFileRowGateTests.cs:190-208（EverythingSource Roots/MaxCount/QueryAsync 钉掉、XAML 旧钮钉掉、:207 AllSrcCode FileIndexRoots=0 擦注释后）、SettingsTaxonomyGateTests.cs:121-128/:197-200/:244（唯一 TwoWay 编辑、TabExtend diskSearchTitle、不在 Data）、AutoBackupWiringGateTests.cs:310（partial 合并文本含声明）。
+- **消费／测试面**：Load→App.xaml.cs:181-184 FileIndexOptions.Enabled 初值、:328-329 开启才记日志、:333-339 开启才 Everything 就绪；SettingsPageViewModel.cs:386 Safe 回灌默认 false；Save→SettingsPageViewModel.LocalDisk.cs:158-181 OnLocalDiskSearchEnabledChanged（关：options.Enabled=false＋Save(false)＋CanRetry=false＋diskOffStopped＋后台 StopOwnedEverything；开：true＋Save(true)＋PrepareLocalDiskSearch）；SettingsPage.xaml:931 IsOn TwoWay。
+- **观察项（不扩围）**：① :1-15 十五行 using 在正文零直呼类型＝拆件+VQ 删方法残留，C# 不报未用 using、build 0 警告，卫生项不删；② Save 的 Load→Save 跨锁非原子读改写（全族通例），现调用在 UI 线程属性变更、启动读为 DI 注册单线程，当前不触发并发丢更新。
+- **验证**：build 0/0（33s）＋docgates-728 34/34（17s；文档改后复跑 34/34）＋全量 8336/8336 绿＝基线守恒（269s・wi37c-728.trx）。
+- **档**：src\StarMark.UI\Helpers\SettingsStore.FileIndex.cs 零改动；42 行区间四颗清零（片725—728），报告 §1114・交接 §610。
+- 下一刀：片729（41 行区间第 1/4 颗——StarMark.Data\ItemRepository.Hygiene.cs）
+
+
 
 
 
