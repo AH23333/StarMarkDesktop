@@ -4874,6 +4874,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\OpenFailure.cs 零改动；33 行区间第 2/4 颗，报告 §1133・交接 §629。
 - 下一刀：片748（33 行区间第 3/4 颗——StarMark.Abstractions\WidgetBackdropKind.cs）
 
+## 六百三十、片748：WidgetBackdropKind.cs 深读（Abstractions・33 行・33 行区间第 3/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\WidgetBackdropKind.cs（33 行；档史五笔 15943a7 2026-09-18 下沉 → 2cc74d3 对齐 DeskBox → a0d12c0 加 Solid → b47874e 2026-10-17 WI-81 → 879eefd 2026-11-26 片274 GPL-3.0 署名）。
+- **全绿面**：Acrylic=0/Mica=1/None=2/MicaAlt=3/AcrylicBase=4/Solid=5 六员显式写死；WidgetMaterialTests.cs:21-31 逐位钉、:33-40 Enum.IsDefined、:43-56 Solid JSON 往返、:58-69 旧值 2 仍 None；WidgetStorage.cs:240 持可空枚举；SettingsPageViewModel.cs:45-47/:364-365 下拉索引即枚举值；SettingsPage.Options.cs:63-86 SixTiers 顺序同枚举且 IndexOf 按值查；I18nWiringGateTests.cs:318-338 六键唯一清单＋两颗下拉共用＋编辑器点同一清单，:346-360 按 Enum.GetNames 现场对数；MaterialTint.cs:52-59 分档透明度对注释 Solid 吃不透明度、None 恒 0xFF（MaterialTintTests.cs:75-80/:94-96）；WidgetAppearance.cs:159/:287-302 None 黑白实色其余材质；SettingsStore.Appearance.cs:95-100/:172-177 读取 Enum.IsDefined 校验、非法回退 Acrylic/旧布尔；Solid GPL-3.0 派生署名 :9 在位。
+- **观察项（不扩围）**：① 头注 :7 写「六种材质与 DeskBox 五名一一对应」算术口误：DeskBox 只有五档（a0d12c0 第五种材质 Solid），None 是自有黑白实色（:28-30 已区分）；:29 XML 注内写 Markdown `**…**` 纯注释卫生。② 保存侧 SettingsStore.Appearance.cs:103-108/:180-187 直接写 `(int)kind` 不校验，读取侧却 Enum.IsDefined 校验并静默回退；现调用全来自 0..5 下拉清单，仅未来越界传值会写脏数、下次回退亚克力无日志。
+- **验证**：build 0/0（44s）＋docgates-748 34/34（23s；文档改后复跑 34/34）＋全量 8338/8338（320s・wi37c-748.trx）；零码改。
+- **档**：src\StarMark.Abstractions\WidgetBackdropKind.cs 零改动；33 行区间第 3/4 颗，报告 §1134・交接 §630。
+- 下一刀：片749（33 行区间第 4/4 颗——StarMark.UI\App.xaml）
+
 
 
 
