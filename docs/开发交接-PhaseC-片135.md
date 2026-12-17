@@ -5064,6 +5064,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Core\Exchange\MarkdownText.cs（修复版 26 行）＋tests\StarMark.Tests\MarkdownTextTests.cs；26 行档第 3/3 颗（清完），报告 §1154・交接 §650。
 - 下一刀：片769（25 行档第 1/1 颗——StarMark.UI\Helpers\SettingsStore.TodoAttachments.cs）
 
+## 六百五十一、片769：SettingsStore.TodoAttachments.cs 深读（UI/Helpers・25 行・25 行档第 1/1 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\SettingsStore.TodoAttachments.cs（25 行；档史单笔 595420e 2026-11-28 00:18:22 +0800 片284 P-305）。
+- **全绿面**：partial SettingsStore 两薄方法：`LoadTodoAttachmentCopyEnabled() => Load()?.TodoAttachmentCopyEnabled is true`（缺格/坏档→false＝Linked 默认）；`SaveTodoAttachmentCopyEnabled(bool)` 取 `Load() ?? new SettingsData()` 置字段后 `Save(d)`。主档 `SettingsStore.cs:65 bool? TodoAttachmentCopyEnabled`；Load:397-404 锁内缓存/批数据，LoadCore:406-436 mtime/len 缓存、坏 JSON 存 `.bad` 返 null；Save:448-455 锁内 SaveCore/批写，SaveCore:502-520 `.tmp` 原子替换、清 `_hasCache`、异常记 `LastWriteError` 吞掉。消费：`TodoAttachmentStorage.cs:40-55 CopyWanted()` 调 Load、异常记 StarLog.Error 返 false（Linked）；`SettingsPageViewModel.Widgets.cs:50-59` getter Load／setter 相同值早退否则 Save＋OnPropertyChanged；`SettingsPage.xaml:745-753` ToggleSwitch TwoWay 绑定＋两标签键；`SettingsPageViewModel.cs:568` 显式保存路径把 LastWriteError 转 HasSaveError 横幅。门测：TodoAttachmentWiringGateTests:154-163 钉 XAML 绑定恰 1 处＋CopyWanted 含 LoadTodoAttachmentCopyEnabled；:165-175 十键三语；SettingsTaxonomyGateTests:152 登记字段名；全 tests 仅两处引用。
+- **观察项（不扩围）**：①写盘失败无即时反馈：SaveTodoAttachmentCopyEnabled 返回 void，SaveCore 吞异常只记 LastWriteError；VM setter 无条件 OnPropertyChanged，Toggle 仍显示开而盘上可能未落、内存缓存已改；仅设置页显式保存路径才将 LastWriteError 转横幅，待办附件页即时拨动不查，属反馈缺口（下次 Load 读盘回到旧值）。②三态语义零直接单测：缺格/null→false、true/false 往返、坏档→false 无 SettingsStore partial 直接读写测试；现有门只字符串钉 XAML 与调用方法名，方法体反写不拦，属门测覆盖观察项。
+- **验证**：build 0/0（36s）＋docgates-769 34/34（25s；文档改后复跑 34/34）＋全量 8341/8341（271s・wi37c-769.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\SettingsStore.TodoAttachments.cs 零改动；25 行档第 1/1 颗，报告 §1155・交接 §651。
+- 下一刀：片770（24 行档第 1/3 颗——StarMark.UI\Helpers\LocOption.cs）
+
 
 
 
