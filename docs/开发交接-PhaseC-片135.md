@@ -5136,6 +5136,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\BoolToOpacityConverter.cs 零改动；22 行档第 2/4 颗，报告 §1162・交接 §658。
 - 下一刀：片777（22 行档第 3/4 颗——StarMark.UI\Helpers\BoolToVisibilityConverter.cs）
 
+## 六百五十九、片777：BoolToVisibilityConverter.cs 深读（UI/Helpers・22 行・22 行档第 3/4 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\BoolToVisibilityConverter.cs（22 行；首版 7e82ef0 2026-09-15 16:34:52 +0800 基线内）。
+- **全绿面**：sealed IValueConverter 无状态；Convert：invert = parameter is string s && s=="Invert"；boolValue = value is bool b && b；invert 取反；返回 Visible/Collapsed。ConvertBack 反向对称：visible = value is Visibility v && v==Visible；invert 取反返回 bool。非 bool/null 落 false（Invert 落 true）不抛；参数只认精确大写 `"Invert"`。注册 14 处（App.xaml:16 全局＋13 页面/控件本地资源：ItemCard:12、TagEditor:14、ActivityPage:13、ClipboardPage:15、FolderTreePage:14、HiddenPage:14、ResearchPage:13、RssPage:13、SearchPage:16、SettingsPage:19、SnapshotPage:14、TagsPage:15、TrendingPage:15）；消费 126 处 StaticResource BoolToVis，其中 Invert 13 处（ItemCard:241、ActivityPage:51、ClipboardPage:67、CountdownWidget:27、HiddenPage:41、ResearchPage:60、RssPage:52/56、SearchPage:137、SettingsPage:1480、TagsPage:95、TrendingPage:89/97 等）全部精确大写；TwoWay 0 处；语义配对现读无反向错误。门测无直接转换器单测，仅关键绑定字面钉 BoolToVis（ClipboardCopyImageGate:115、ClipboardImageRowUiGate:141、EyeRestWiringGate:510/516、ItemResearchUiGate:62 等）。
+- **观察项（不扩围）**：①参数为区分大小写魔术字符串 "Invert"，小写/尾空格/其他对象静默按非反转处理，无共享常量/告警；当前 13 处全对，未来手误静默反向可见性而编译与门大多不拦。②零直接行为单测且 126 处无完备性门：四象限无单测，门仅钉个别绑定含 BoolToVis 字样，不钉总数/13 处大小写/ConvertBack 对称（当前 0 TwoWay），本体改错只有人工深读能发现。
+- **验证**：build 0/0（44s）＋docgates-777 34/34（16s；文档改后复跑 34/34）＋全量 8341/8341（297s・wi37c-777.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\BoolToVisibilityConverter.cs 零改动；22 行档第 3/4 颗，报告 §1163・交接 §659。
+- 下一刀：片778（22 行档第 4/4 颗——StarMark.UI\Helpers\ExpanderTitleName.cs）
+
 
 
 
