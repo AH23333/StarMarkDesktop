@@ -4735,6 +4735,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Views\QuickNoteWidget.xaml 零改动；41 行区间第 4/4 颗（41 行 4 颗清完），报告 §1118・交接 §614。
 - 下一刀：片733（40 行区间第 1/1 颗——StarMark.Core\Files\DeviceNamePolicy.cs）
 
+## 六百一十五、片733：DeviceNamePolicy.cs 深读（Core.Files・40 行・40 行区间第 1/1 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Core\Files\DeviceNamePolicy.cs（40 行；档史单笔 41b8744 2026-10-17 批次 Phase C 片12 设备名收成一处创档）。
+- **全绿面**：头注 :6-21（两主合一：BackupPathPolicy 22 行表缺 CLOCK$ vs UpdateManifestCodec 算法；成员照旧 COM0/LPT0/COM10 合法；唯一例外清单载荷取主干）对上三读面 BackupPathPolicy.cs:38-42（无扩展主干判＋reservedName 键带主干实参）、UpdateManifestCodec.cs:300-308 包名取主干／:319-335 路径叶名 Split('.')[0] 判、BridgeProtocol.cs:286-301 裸名主干命中即回兜底；形状门 BoardBridgeShapeGateTests.cs:41-58 钉全 src "CLOCK$" 字面量仅本档、三读面调用计数 1/2/1、读者无成员表；IsReservedStem :29-39：null/空 false→ToUpperInvariant→CON/PRN/AUX/NUL/CLOCK$ 整名真→len 4|5＋首字 C|L→head COM|LPT→StartsWith Ordinal＋len==4＋upper[3] 1..9：COM1–9/LPT1–9 真，COM0/LPT0/COM10/LPT10/CONSOLE 假；测试面 BackupPathPolicyTests.cs:71-82、UpdateIntegrityTests.cs:145-160/:162-178（CONSOLE.zip、LPT0.zip 合法）、BoardExportNameTests.cs:195-229。
+- **观察项（不扩围）**：① :34 放行 len 4 或 5、:37 又要求 len==head.Length+1(4)，COM10/LPT10 由后一条件落 false——结果对但长度判断一处冗余；② 无直接 IsReservedStem 单测，CLOCK$ 仅形状门钉字面量唯一无行为断言，合法边界仅 LPT0.zip 一颗间接钉住；逐分支验真全对不扩围。
+- **验证**：build 0/0（39s）＋docgates-733 34/34（19s；文档改后复跑 34/34）＋全量 8336/8336（287s・wi37c-733.trx）；零码改。
+- **档**：src\StarMark.Core\Files\DeviceNamePolicy.cs 零改动；40 行区间第 1/1 颗（40 行 1 颗清完），报告 §1119・交接 §615。
+- 下一刀：片734（39 行区间第 1/1 颗——StarMark.UI\Helpers\TagColorHelper.cs）
+
 
 
 
