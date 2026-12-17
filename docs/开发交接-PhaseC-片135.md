@@ -5036,6 +5036,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\FileSizeText.cs 零改动；27 行档第 2/2 颗（清完），报告 §1151・交接 §647。
 - 下一刀：片766（26 行档第 1/3 颗——StarMark.Abstractions\SystemMonitor\NetworkAdapterCounters.cs）
 
+## 六百四十八、片766：NetworkAdapterCounters.cs 深读（Abstractions/SystemMonitor・26 行・26 行档第 1/3 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\SystemMonitor\NetworkAdapterCounters.cs（26 行；档史单笔 8b8cadd 2026-09-23 22:39:59 +0800 批次 MK）。
+- **全绿面**：readonly record struct 六只读位置属性 IfType/TunnelType/OperStatus/HardwareInterface/InBytes/OutBytes；只载原始值不做判断，判定留 Core 可单测。生产者 SystemMetricsProbe.ReadNetwork:90-144：GetIfTable2→count 范围闸→行闸 index (0,0xFFFF]/mtu [0,0xFFFF]/type [0,400]/seen.Add(index)→:129 构造；异常分 Reject，finally FreeMibTable。消费者 SystemMonitorPolicy:179-220：CountsTowardNetworkRate oper==1 && tunnel==0 && ifType!=24；SumCountedAdapters 先硬件后虚拟退路并标 CountedViaVirtualFallback（0 块不标）；Sum 累加。测试 SystemMetricsProbeTests:239-298（方向六例、五块混合只计硬件 Wi-Fi 1 块 1000/200、纯虚拟退路标 true、空表 0 块）；:156-204 活体计数随流量前进/接口变则跳过；FormatRate 走 FileSizeText；SystemMonitorPolicyTests 覆盖 AverageWindow／RatePerSecond／格式化各格。
+- **观察项（不扩围）**：①三 int 裸字段（IfType/TunnelType/OperStatus）含义只在注释，常量在 Core 不在本档；三个相邻同型 int 位置构造传反顺序编译通过，当前会误判少计网卡，无构造锤（生产仅 Probe:129 按名一处）。②原始值信任边界：记录不校验 In/Out>=0 或 oper/tunnel 合法；Probe 行闸只查 index/mtu/type 不查计数/oper（API 正常非负真机安全）；若偏移读错产生负值，Sum 直接累加 unchecked 可能得负读数（FormatRate 会夹 0），属未来接线风险非现网实锤。
+- **验证**：build 0/0（42s）＋docgates-766 34/34（17s；文档改后复跑 34/34）＋全量 8338/8338（265s・wi37c-766.trx）；零码改。
+- **档**：src\StarMark.Abstractions\SystemMonitor\NetworkAdapterCounters.cs 零改动；26 行档第 1/3 颗，报告 §1152・交接 §648。
+- 下一刀：片767（26 行档第 2/3 颗——StarMark.Core\Canvas\CanvasModes.cs）
+
 
 
 
