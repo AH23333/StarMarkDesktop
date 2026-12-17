@@ -4856,6 +4856,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Views\SettingsTabIds.cs 零改动；34 行区间第 6/6 颗（34 行 6 颗清完），报告 §1131・交接 §627。
 - 下一刀：片746（33 行区间第 1/4 颗——StarMark.Abstractions\Capture\CaptureFailureException.cs）
 
+## 六百二十八、片746：CaptureFailureException.cs 深读（Abstractions.Capture・33 行・33 行区间第 1/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\Capture\CaptureFailureException.cs（33 行；档史两笔 3f77739 2026-10-26 i18n 片118 创档 → 6177601 2026-10-29 片136–138＋140 加 ReasonOf 与两新键）。
+- **全绿面**：主构造 :16 sealed class CaptureFailureException(LocMessage reason, string? paramName=null) : Exception(reason.Render())，Reason :19、ParamName :22，形状对 TrendingException（TrendingContracts.cs:43-52）；ReasonOf :25-32 三档：本族返 Reason、HResult 0x800401D0→capture.clipboard.cannotOpen、Message 空白→capture.error.noMessage（0x{0:X8}）、否则 common.rawValue(ex.Message)；两新键 UiStrings.cs:2122-2125 三语齐；CaptureReasonGateTests.cs:177-230 钉两头/ParamName/剪贴板三态/空正文三语/嵌套同引用，:119-131 扫全 src 只许本档一处 is CaptureFailureException，:56-79 钉三档抛出点全交键（Drawer 17/17、Transform 5/5、Painter 3/2），:100-117 钉四宿主 ReasonOf 与仅 mosaicFailed ex.Message；DialogWordGateTests.cs:316 钉 ScreenshotService 两处；消费 OcrService.cs:86、ScreenshotService.cs:277/:319、CaptureOverlayWindow.Actions.cs:152/:167、Selection.cs:242/:546；AnnotationPainterTests.cs:93 中文消息与 :155-173 三语渲染。
+- **观察项（不扩围）**：① ParamName 只有本档存储与测试断言（:182），生产全仓 .ParamName 零读；Message=reason.Render()、ToString 不带自定义属性，普通日志不出参数名，头注「日志与转储里还得看得见」仅转储查属性成立；无功能错。② ReasonOf 对 0x800401D0 归因不辨来源（测试 :195-201 钉非空正文也归剪贴板键）；现调用全在复制/剪贴板路径，通用复用会误报，不扩围。
+- **验证**：build 0/0（33s）＋docgates-746 34/34（18s；文档改后复跑 34/34）＋全量 8338/8338（302s・wi37c-746.trx）；零码改。
+- **档**：src\StarMark.Abstractions\Capture\CaptureFailureException.cs 零改动；33 行区间第 1/4 颗，报告 §1132・交接 §628。
+- 下一刀：片747（33 行区间第 2/4 颗——StarMark.Abstractions\OpenFailure.cs）
+
 
 
 
