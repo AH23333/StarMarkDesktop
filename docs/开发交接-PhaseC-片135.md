@@ -4486,6 +4486,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：EyeRestOverlayWindow.xaml 零改动；51 行区间全清（TrendingRowDraft.cs〔片706〕＋EyeRestOverlayWindow.xaml〔片707〕・二颗二片）；报告 §1093・交接 §589。
 - 下一刀：片708（50 行区间首档——DailyStarWidget.xaml〔UI.Views〕：每日一星组件 markup 本体首读〔.xaml.cs 78 行片639 已深读〕）
 
+## 五百九十、片708：DailyStarWidget.xaml 深读（UI.Views・50 行・纯深读片・零实锤零观察项・零码改・50 行区间首档→50 行区间全清）
+
+- **实址**：src\StarMark.UI\Views\DailyStarWidget.xaml（片376 P-330 谱⑱头牌 3679b03 2026-12-04 创档「今日 star 摘要组件一刀全链结案」・markup 本体首读・.xaml.cs 78 行片639 已深读）。
+- **全绿面**：头注三句＝单卡摘要形 :2 UserControl＋:24 CardHost＋DailyStarUiGateTests:98／全部字 code-behind 现贴＝.xaml.cs:40-63 PasteCard 逐字段（Glyph:53→VM:31・Title:54→VM:34・Subtitle:55→VM:36＋:56・Description:57→VM:40＋:58・Stars:59→VM:45-47＋:60・Evidence:62→VM:57-60）＋:33 Locale.Changed＋VM:15-18＋I18nWiringGateTests:1422-1443 订阅主人数含本档／两静态键＝:20 widget.dailystar.flipTagline（UiStrings:3604）＋:40 widget.dailystar.open（UiStrings:3608）＋LocText.cs:17＋DailyStarUiGateTests:200-206＋I18nWiringGateTests:942-968（50 颗普查 :953 注）；骨架十命名元素全消费（:20/:41 键其余 PasteCard）＋样式 Card:143 MutedText:129 AccentButton:159；空态注＝VM:118＋.xaml.cs:48＋DailyStarUiGateTests:178-188；顶签注＝flipTagline（UiStrings:3604）与 VM:83 同义。
+- **消费面**：WidgetContentFactory 注册（DailyStarUiGateTests:99）＋.xaml.cs:24-37 ctor＋:72-77 Open_Click；零码改＝#1215 不触发（本片只写文档）。
+- **验证**：build 0/0（37s）＋docgates-708 34/34（13s）＋全量 8336/8336 基线守恒（4m44s）。
+- **档**：DailyStarWidget.xaml 零改动；50 行区间全清（唯一一颗）；报告 §1094・交接 §590。
+- 下一刀：片709（49 行区间扫描定档——先查深读史；区间三颗：EscapeRouter.cs〔Core.Capture〕＋SettingsPage.Autostart.cs〔UI.Views〕＋ItemResearchActions.cs〔UI.Helpers〕）
+
 
 
 
