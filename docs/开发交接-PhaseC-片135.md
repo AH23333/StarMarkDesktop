@@ -4818,6 +4818,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\Ocr\OcrLine.cs 零改动；34 行区间第 2/6 颗，报告 §1127・交接 §623。
 - 下一刀：片742（34 行区间第 3/6 颗——StarMark.UI\Helpers\SettingsStore.I18n.cs）
 
+## 六百二十四、片742：SettingsStore.I18n.cs 深读（UI.Helpers・34 行・34 行区间第 3/6 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Helpers\SettingsStore.I18n.cs（34 行；档史单笔 18bf2b7 2026-10-05 国际化 WI-1 界面语言地基）。
+- **全绿面**：SettingsStore 主档 :31 sealed partial、状态与构造住主档；本档无字段；读侧 :17-20 Load 空/未知/空串→null，认得出经 AppLanguages.FromCode（大小写与首尾空白不敏感，只认 zh/en/ja）再 CodeOf 回规范代码；写侧 :27-33 Load??new SettingsData，FromCode 归一后写 UiLanguageCode（null/空/未知→null 即跟随系统），Save 原子落盘，无哨兵值；启动 App.xaml.cs:380 在 new MainWindow(:382) 前 Resolve(LoadUiLanguageCode(), SystemLanguageTags()) 并 TrySet；设置页 SettingsPage.I18n.cs:48-51 回填，唯一写点 :95 前先取证(:90)、值没变早退(:94)、写盘后 Locale.TrySet(:96)＋UiLanguageOverride.Apply(:98)；门 I18nWiringGateTests.cs:1262-1273/1303-1312/1323-1350/1360-1368 钉顺序、取证、全 src 仅定义＋一调用、存代码不存序号，SettingsOpenJankGateTests.cs:55-67 钉早退在写盘前。
+- **观察项（不扩围）**：① 认不得代码静默归一 null 无日志，SettingsPage.I18n.cs:75-78 的 unknown Warn 分支实际不可达，手改坏值只见跟随系统（符合头注设计）；主档 SettingsStore.cs:222-224 注释只列 zh/en 漏 ja，纯注释过期，本档全走 AppLanguages 无硬编码。② SetUiLanguageCode 返回 void，Save 吞写盘异常记 Error＋LastWriteError；写失败仍 Locale.TrySet 当场切，下次启动回退旧语言；主保存路径 SettingsPageViewModel.cs:565-582 会读 LastWriteError 报错，语言手不检查不提示，属主档口径。
+- **验证**：build 0/0（37s）＋docgates-742 34/34（16s；文档改后复跑 34/34）＋全量 8336/8336（300s・wi37c-742.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\SettingsStore.I18n.cs 零改动；34 行区间第 3/6 颗，报告 §1128・交接 §624。
+- 下一刀：片743（34 行区间第 4/6 颗——StarMark.UI\Helpers\Win32Hotkey.cs）
+
 
 
 
