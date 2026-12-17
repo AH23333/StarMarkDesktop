@@ -4546,6 +4546,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：WidgetManager.Activity.cs 零改动；47 行区间唯一一颗→47 行区间全清；报告 §1099・交接 §595。
 - 下一刀：片714（46 行区间首档——两颗：StarMark.Abstractions\StateWriteNotice.cs＋StarMark.Core\Capture\InkPath.cs；先读 StateWriteNotice.cs）
 
+## 五百九十六、片714：StateWriteNotice.cs 深读（Abstractions・46 行・深读片・零实锤・一观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\StateWriteNotice.cs（SM 9c2867a 2026-09-30 P-40 创档 → WI-2p 3f561ce 2026-10-06 骨架接表 → WI-61d·片2 b09fda5 2026-10-10 动作词改收 LocMessage → 片197 8cdc937 2026-11-03 移植 P-64 新增 WriteFailed）。
+- **全绿面**：类注 :7-19（唯一出处＝三工厂；0 行＝行已不在；剪贴板 card.delete.gone UiStrings.cs:1909＋IItemRepository.cs:204 bool 不并）／Title :22-23（state.title UiStrings.cs:1401 三语）／RowGone :25-32（state.rowGone :1402 三语含刷新本页；LocMessage key＋args Locale.cs:17-21／:60-61／:70；ShowError MainWindow.Status.cs:216-217→ShowInfoBar :253-274 LocText.SetMessage :258-259＋8000ms）／WriteFailed :34-45（state.writeFailed UiStrings.cs:1403 三语两槽；:43 reason＝ex.Message 原样进 {1}；两处宿主共 5 对：HiddenPageViewModel.cs:64／:77＋ItemCardActions.cs:406／:416／:454／:465／:524／:535／:637／:646，HiddenRestoreNoticeGateTests:68-75 逐字钉 1＋4）／using :3 仅 LocMessage 有用。
+- **观察项（不扩围）**：①:22 Title 注沿称「弹窗标题」，实际两宿主都是右下角 InfoBar 提示条（ShowError→ShowInfoBar 贴 InfoBar.TitleProperty MainWindow.Status.cs:258），同档 :28 自己写「宿主是右下角提示条」——措辞小疵、语义无误，不码改。
+- **消费面**：仅 HiddenPageViewModel 两处 Title＋ItemCardActions 八处 Title；tests raw 读三处（HiddenRestoreNoticeGateTests.cs:33／:126-128、StateWriteRowGateTests.cs:21、I18nWiringGateTests.cs:1198-1200）＝#1215 面不触发。
+- **验证**：build 0/0（36s）＋docgates-714 34/34（16s；文档改后复跑 34/34）＋全量 8336/8336 基线守恒（4m33s・wi37c-714.trx）。
+- **档**：StateWriteNotice.cs 零改动；46 行区间首颗（共两颗）；报告 §1100・交接 §596。
+- 下一刀：片715（46 行区间末档——StarMark.Core\Capture\InkPath.cs：46 行区间唯一剩余一颗，深读定档即全清）
+
 
 
 
