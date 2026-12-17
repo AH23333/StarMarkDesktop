@@ -4586,6 +4586,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：BuildInfo.cs 零改动；44 行区间首颗（共四颗）；报告 §1103・交接 §599。
 - 下一刀：片718（44 行区间第二颗——StarMark.Data\ItemRepository.Research.cs；余 PreviewHost.xaml、HiddenPage.xaml）
 
+## 六百、片718：ItemRepository.Research.cs 深读（Data・44 行・深读片・零实锤・两观察项不扩围＋卫生项不修・零码改）
+
+- **实址**：src\StarMark.Data\ItemRepository.Research.cs（d8e3c93 2026-11-29「片302：P-312 立项第一刀——研究队列引擎（repo 一键变「研究」待办）」创档・单笔未改过）。
+- **全绿面**：类注 :10-13（partial ItemRepository 纯读面）／GetResearchTodosAsync :16-43（:25-35 SQL：source＋type Todo＋`json_extract(ExtraJsonGuard.Safe("i.extra_json"), '$.research') IS NOT NULL`；:36-37 参数 Local／todo；ExtraJsonGuard.cs:39-40 Safe=坏 JSON→'{}'→extract NULL 排除，同 Local.cs:420-437 剪贴板分桶两层兜底；18 列与 MapItem Activity.cs:148-206 对齐、tag_names char(31) :197-205；18+ 可选列落默认；:35 ORDER BY created_at DESC, id DESC；using :2-4/:6 用得上，:5 Microsoft.Data.Sqlite 无用＝卫生项不修）。
+- **观察项（不扩围）**：①无 `i.hidden = 0`（对照 Local.cs:33 本地待办读面带 hidden=0）→隐藏的研究待办仍进研究页 ResearchPageViewModel.cs:73-75 且进度组件计数 ResearchProgressWidgetViewModel.cs:73-75；②SQL 判据仅 `IS NOT NULL` vs C# LocalItemState.GetResearchStarId（LocalItemState.cs:197-209）要 >0：`{"research":0}`／负值／字符串坏数据会被读出并计数（写侧只写 >0，正常路径不产生）。
+- **消费面**：IItemRepository.cs:173-177 契约；ResearchQueueService.cs:54／ResearchPageViewModel.cs:73／ResearchProgressWidgetViewModel.cs:73；tests ResearchQueueTests.cs:183／:198／:216／:235／:256／:239-260＋ResearchPageUiGateTests.cs:121／ResearchProgressUiGateTests.cs:90＋RuleEngineTests.cs:169／:175／:196；tests 零 literal 读本档＝#1215 不触发。
+- **验证**：build 0/0（73s）＋docgates-718 34/34（23s；文档改后复跑 34/34）＋全量 8336/8336 基线守恒（4m41s・wi37c-718.trx）。
+- **档**：ItemRepository.Research.cs 零改动；44 行区间第二颗（余 PreviewHost.xaml、HiddenPage.xaml）；报告 §1104・交接 §600。
+- 下一刀：片719（44 行区间第三颗——StarMark.UI\Controls\PreviewHost.xaml；余 HiddenPage.xaml）
+
 
 
 
