@@ -4991,6 +4991,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Views\ResearchProgressWidget.xaml 零改动；29 行档第 4/4 颗（29 行档清完），报告 §1146・交接 §642。
 - 下一刀：片761（28 行档第 1/3 颗——StarMark.Abstractions\I18n\ActivityNames.cs）
 
+## 六百四十三、片761：ActivityNames.cs 深读（Abstractions/I18n・28 行・28 行档第 1/3 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\I18n\ActivityNames.cs（28 行；档史单笔 bf72514 2026-11-29 10:53:11 +0800 片310・P-314 第三刀）。
+- **全绿面**：唯一出口 NameOf(RepoActivity) switch：Active→activity.name.active、Slowing→.slowing、Dormant→.dormant、Zombie→.zombie、Archived→.archived，_（含 Unknown/未列值）→.unknown；返回 LocMessage.Of(key)（延迟取词）。UiStrings.cs:1512-1517 六键三语齐（活跃/放缓/沉寂/僵尸/已归档/未知）；RepoActivity 六枚 Unknown/Active/Slowing/Dormant/Zombie/Archived 全覆。四处消费：ItemCardViewModel:423-430（HasActivityBadge Zombie/Dormant、ActivityBadgeText NameOf(Activity).Render）、SettingsPageViewModel.Health:191-197（health.activity.item 签）、SettingsPage.Health:38-41（health.activity.listTitle 详情标题）、CompareActions:214（对比表活跃度列）；无第二份 switch。门：RepoActivityUiGateTests:125-140 六键三语＋源码逐颗点名＋退役 card.activity.* 不再在表；:80-95/:142-158 钉两处接线。
+- **观察项（不扩围）**：①映射零行为测：tests 仅字符串点名/三语非空，无任何 NameOf 调用断言 Key；错配某臂仍绿；新增枚举漏臂会静默落 _→unknown 无编译/门警报（今日六枚映射正确）。②头注称两处消费者（小签+健康直方图），实际四处（另有 CompareActions:214 对比表、SettingsPage.Health:41 档详情标题），注释清单落后但无行为错。
+- **验证**：build 0/0（54s）＋docgates-761 34/34（22s；文档改后复跑 34/34）＋全量 8338/8338（361s・wi37c-761.trx）；零码改。
+- **档**：src\StarMark.Abstractions\I18n\ActivityNames.cs 零改动；28 行档第 1/3 颗，报告 §1147・交接 §643。
+- 下一刀：片762（28 行档第 2/3 颗——StarMark.Abstractions\ItemBoard.cs）
+
 
 
 
