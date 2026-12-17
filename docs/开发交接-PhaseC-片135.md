@@ -4838,6 +4838,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：Win32Hotkey.cs 改 1 行仍 34 行、HotkeyService.cs 改 1 行、新增 Win32HotkeySignatureGateTests.cs；34 行区间第 4/6 颗，报告 §1129・交接 §625。
 - 下一刀：片744（34 行区间第 5/6 颗——StarMark.UI\Views\CanvasHotkeyPanelWindow.xaml）
 
+## 六百二十六、片744：CanvasHotkeyPanelWindow.xaml 深读（UI.Views・34 行・34 行区间第 5/6 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Views\CanvasHotkeyPanelWindow.xaml（34 行；档史三笔 d696264 2026-09-26 批次 WD-4 创档 → 47a2acc 2026-09-29 键位表改一行两列 → f80a5af 2026-10-13 WI-67 片1 外露文字交键）。
+- **全绿面**：x:Class :3 对 xaml.cs:26 partial；:6 i18n xmlns 供 LocText；静态键 dragTip(:18)/closeTip(:23)/mouseExits(:30) 对 UiStrings.cs:3955-3956/:3966 三语，EnglishLeftoverGateTests.cs:57-62/:98-110/:160-170 钉键册/无中文属性/嵌套 canvasTitle 未渲染/SetMessage，I18nWiringGateTests.cs:231/240/:412/420 钉无同行字面量与无中文标记；PanelTitle/WhereToChange 由 xaml.cs:44-45 SetMessage，Rows(:27) 由 RebuildRows :101-140 每次 ShowAt 枚举 HotkeyActions.Canvas（14 条，HotkeyActions.cs:172-177）交 DisplayMessage＋CanvasService.BindingText，全档零手写键位；CloseButton Click→Close_Click(:192) 调 HideHotkeyPanel；CanvasWiringGateTests.cs:1549-1572 钉生成/不穿透/先亮窗再量/y clamp/Closed 回调，:1578-1594 钉工具栏→面板→画布链；CanvasService.Strip.cs:48-102 钉 Toggle/Hide/PanelClosed/CloseToolbar 先收面板。
+- **观察项（不扩围）**：① 可访问性：CloseButton 仅 Content="✕"＋ToolTipKey 无 NameKey/AutomationProperties.Name，Grip 纯指针 Border 无键盘焦点与无障碍名；:10 XML 注释写 Markdown `**…**` 纯注释卫生。② 纵向无兜底：无 ScrollViewer/MaxHeight，Fit(144-163) 以 ∞ 高量 Root 后只夹 x/y 不夹高，14 行英文/日文长名换行在小屏/高缩放可超屏裁掉底部 MouseExits/WhereToChange；常见 1080p 正常，门只钉 y clamp。
+- **验证**：build 0/0（52s）＋docgates-744 34/34（23s；文档改后复跑 34/34）＋全量 8338/8338（306s・wi37c-744.trx）；零码改。
+- **档**：src\StarMark.UI\Views\CanvasHotkeyPanelWindow.xaml 零改动；34 行区间第 5/6 颗，报告 §1130・交接 §626。
+- 下一刀：片745（34 行区间第 6/6 颗——StarMark.UI\Views\SettingsTabIds.cs）
+
 
 
 
