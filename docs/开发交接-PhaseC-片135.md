@@ -4809,6 +4809,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\AiChatTurn.cs 零改动；34 行区间第 1/6 颗，报告 §1126・交接 §622。
 - 下一刀：片741（34 行区间第 2/6 颗——StarMark.Abstractions\Ocr\OcrLine.cs）
 
+## 六百二十三、片741：OcrLine.cs 深读（Abstractions.Ocr・34 行・34 行区间第 2/6 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\Ocr\OcrLine.cs（34 行；档史两笔 0936025 2026-09-24 批次 MX 创档 → 7007ba4 2026-10-26 i18n 片117 Error/Fail 改 LocMessage）。
+- **全绿面**：OcrLine 只持 Words；OcrOutcome.Fail 恒 Ok=false/Lines 空表/Error=reason，Success 恒 Ok=true/Error=null；唯一生产方 ScreenOcrReader.cs:101-139 尺寸/缓冲/建引擎失败走 ocr.engine.badSize|shortBuffer|noLanguagePack|languagesPresent(+langJoin)|tagCreateFailed，成功逐词 `word.Text ?? string.Empty` 收 OcrLine 并回 RecognizerLanguage Tag，异常只把 ex.Message 走 common.rawValue 外套 ocr.engine.incomplete；UiStrings.cs:2408-2431 六键三语齐；OcrText.cs:34-61 JoinWords/Assemble 拼回中文，OcrTextTests.cs:72-189 钉空行/空表/真实样例端到端；CaptureNoticeWiringGateTests.cs:378-397 钉管线 noReason 兜底、reader 6 处 ocr.engine.、langJoin、rawValue 仅异常正文、Fail 字面量零命中、noText/noTextBy 各一处；OcrPipeline.cs:65-87 消费 Error/EngineLanguage；Smoke Program.cs:1040-1042 用 raw.Lines 拼回。
+- **观察项（不扩围）**：① 头注 :14-15「Integrations 与 Core 之间不许有依赖」与现状不符：Core.csproj 引用 Integrations，OcrPipeline.cs:6 调 ScreenOcrReader；真实约束是 Integrations 不反引 Core，模型仍须住 Abstractions；:10 `<para>` 写 Markdown `**逐词加空格拼接**` 纯注释卫生项。② 公开位置记录无不变式校验（可手造不一致 OcrOutcome、Success 不拷贝 lines、Words 不拦 null/可变集合），现生产只走两工厂与安全映射，下游 JoinWords/Assemble 兜底，无现实故障。
+- **验证**：build 0/0（66s）＋docgates-741 34/34（19s；文档改后复跑 34/34）＋全量 8336/8336（290s・wi37c-741.trx）；零码改。
+- **档**：src\StarMark.Abstractions\Ocr\OcrLine.cs 零改动；34 行区间第 2/6 颗，报告 §1127・交接 §623。
+- 下一刀：片742（34 行区间第 3/6 颗——StarMark.UI\Helpers\SettingsStore.I18n.cs）
+
 
 
 
