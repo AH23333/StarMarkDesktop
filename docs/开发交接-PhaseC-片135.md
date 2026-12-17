@@ -4973,6 +4973,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Abstractions\SearchSortPolicy.cs 零改动；29 行档第 2/4 颗，报告 §1144・交接 §640。
 - 下一刀：片759（29 行档第 3/4 颗——StarMark.Abstractions\TextTrim.cs）
 
+## 六百四十一、片759：TextTrim.cs 深读（Abstractions・29 行・29 行档第 3/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Abstractions\TextTrim.cs（29 行；档史单笔 69fb98d 批次 SC・P-130）。
+- **全绿面**：Cut=前 max 枚 UTF-16 单元，若 max>0 且 text[max-1] 为高代理退一格不补省略号；Ellipsize 未超长原样、超长 Cut+"…"。Early return `text.Length <= max`；`text[..cut]`。TextTrimTests 14 个方法：预算内 0/1/5、超长 (10,11)/(10,400)、emoji 偏移×预算全试 0 未配对且 ≤budget+1、仅骑界退格（4/5/6）、预算1遇代理对只余"…"、BMP 四字符等裸切片、九家宿主读数不变（Alarm24/Clipboard标题160/书签提示200/RSS TrimEnd/AI分类40与24/Clipboard正文/Ocr200/ItemCard40）。EllipsisFamilyGateTests 4 个方法：全 src 手切仅例外 DiagnosticsService（中间省略）、Judge 2 方法/1 高代理/1 "…"/含 text[..cut]、九家 ConvertedHosts、扫描正则自证与累加式盲区。生产调用：AiClassify:58,193、AiFailures:133、ClipboardPolicy:237,272、ItemCardPolicy:157、SummaryPrompt:77,82,101,142,149,159、RssParser:273,301、ReleaseNotes:64、AlarmPolicy:262、BrowserBookmarksSource:89、DittoSource:52,219、TodoWidgetViewModel:553、OcrText:94（累加式）、DiagnosticsService:179（点名分岔）。
+- **观察项（不扩围）**：①max<0 无护栏：Cut/Ellipsize 走 `text[..cut]` 抛 ArgumentOutOfRangeException；text null 裸 NRE；测试无非负外边界。生产调用皆正常量/算式（Clipboard budget 158/159）今日不可达，属公开 API 契约缺口。②Ellipsize 输出长可至 max+1（"…" 不计预算，TextTrimTests:66 钉 ≤budget+1）；需硬上限宿主须自留 1 位（ClipboardPolicy:235-237 减 1 并测 :111-120 钉 ≤160）。头注语义即如此，属有意设计但易被新宿主误当总预算。
+- **验证**：build 0/0（50s）＋docgates-759 34/34（22s；文档改后复跑 34/34）＋全量 8338/8338（311s・wi37c-759.trx）；零码改。
+- **档**：src\StarMark.Abstractions\TextTrim.cs 零改动；29 行档第 3/4 颗，报告 §1145・交接 §641。
+- 下一刀：片760（29 行档第 4/4 颗——StarMark.UI\Views\ResearchProgressWidget.xaml）
+
 
 
 
