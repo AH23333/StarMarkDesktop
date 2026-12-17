@@ -4536,6 +4536,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：AutostartService.cs 零改动；48 行区间全清（三颗：HighlightHelper.cs〔片711〕＋AutostartService.cs〔本片〕＋SettingsPage.Autostart.cs〔片709 码注改口后 49→48 已深读排除〕）；报告 §1098・交接 §594。
 - 下一刀：片713（47 行区间首档——WidgetManager.Activity.cs〔UI.Services〕：47 行区间唯一一颗，深读定档即全清）
 
+## 五百九十五、片713：WidgetManager.Activity.cs 深读（UI.Services・47 行・深读片・零实锤・一观察项不扩围＋卫生项不修・零码改・47 行区间唯一一颗→47 行区间全清）
+
+- **实址**：src\StarMark.UI\Services\WidgetManager.Activity.cs（1d6aea9 2026-09-29「[S4-④ 拆件 5/6] WidgetManager 1167 → 111 行：组件编排按职责拆成八个 partial」创档・单笔未改过；CRLF 38 行／LF-only 9 行混行尾＝拆件搬运原样）。
+- **全绿面**：头注 :11-14（四出口＝记活动 :19／:28、请求全局搜索 :42、开主窗 :44／设置页 :46；零字段零构造→_repo WidgetManager.cs:20／:60-66、GlobalSearchRequested :46）／LogActivityAsync :18-24（:21 _repo is null 早退・:22 repo.LogActivityAsync(kind, null, title, uri, None) 接口 IItemRepository.cs:129・:23 catch→StarLog.Error(string, Exception) StarLog.cs:67）／LogActivitiesAsync :26-38（:30 空仓或空批早退・:33-34 List<ActivityDraft>→ActivityDraft(kind, null, title, uri) 对上 IItemRepository.cs:726 记录参数序・:35 repo.LogActivitiesAsync :722・:37 日志带 ×rows.Count）；「整批一次连接」下游有据＝ItemRepository.Tags.cs:556-569（:562 空批不开库・:563 一次 Open・:564 事务・:567 批写・:568 Commit・:569 Notify 一次）＋单条口径 ItemRepository.Activity.cs:20-61（:23 Open・:29-61 INSERT＋500 条环形裁剪・:25 Notify）／:42 事件空条件触发／:44／:46 App.PresentMainWindow(bool settings = false) App.xaml.cs:892-896→MainWindow?.Present(settings) 对上／using :1-7 仅 StarMark.Abstractions 有用，另 5 条拆件抄来无用＝卫生项不修。
+- **观察项（不扩围）**：① RequestGlobalSearch :42 全库零调用（src／tests rg 仅本档定义）→GlobalSearchRequested 只挂订阅 MainWindow.xaml.cs:73→MainWindow.Search.cs:60-71，整条快捷搜索→主窗搜索链无发出口（沉睡公开出口）。
+- **消费面**：LogActivitiesAsync(ItemAdd, added)＝WidgetManager.QuickLaunch.cs:70（:60 攒 added、:66 空批早退、:68 先 LinksChanged）；LogActivityAsync(ItemDelete, removedTitle ?? uri, uri)＝QuickLaunch.cs:198（:196 先 LinksChanged）；OpenMainWindow＝WidgetWindow.Chrome.cs:307（ActivatePrimary；Clipboard :306 另走 NavigateTo）＋WidgetWindow.Menu.cs:249；OpenWidgetSettings＝WidgetWindow.Menu.cs:251；tests raw 钉串两处：QuickLaunchDropBatchGateTests.cs:46＋WidgetGeometryPersistGateTests.cs:155（#1215 面，零码改不触发）。
+- **验证**：build 0/0（29s）＋docgates-713 34/34（15s；文档改后复跑 34/34）＋全量 8336/8336 基线守恒（4m10s・wi37c-713.trx）。
+- **档**：WidgetManager.Activity.cs 零改动；47 行区间唯一一颗→47 行区间全清；报告 §1099・交接 §595。
+- 下一刀：片714（46 行区间首档——两颗：StarMark.Abstractions\StateWriteNotice.cs＋StarMark.Core\Capture\InkPath.cs；先读 StateWriteNotice.cs）
+
 
 
 
