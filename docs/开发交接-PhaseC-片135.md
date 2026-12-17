@@ -5109,6 +5109,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Views\CursorLayer.cs 零改动；23 行档第 1/2 颗，报告 §1159・交接 §655。
 - 下一刀：片774（23 行档第 2/2 颗——StarMark.UI\Views\PopupCard.xaml.cs）
 
+## 六百五十六、片774：PopupCard.xaml.cs 深读（UI/Views・23 行・23 行档第 2/2 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Views\PopupCard.xaml.cs（23 行；档史单笔 80f7d0b 2026-09-19 19:01:27 +0800 fix(弹窗) 卡片改 XAML ThemeResource）。
+- **全绿面**：sealed partial PopupCard : UserControl；ctor InitializeComponent()；唯一公开成员 `object? CardContent { get => InnerPresenter.Content; set => InnerPresenter.Content = value; }` 直通 XAML:22 ContentPresenter x:Name InnerPresenter；头注 Background/Border 走 ThemeResource 跟随窗口根 RequestedTheme，与 WidgetWindow 同机制不走代码侧 ThemeBrush.For。无字段/事件/静态状态/业务逻辑。消费恰两处：CenteredDialog.cs:503-506 BuildCard→new PopupCard{CardContent=content}；WidgetAppearanceEditor.cs:387-407 ScrollViewer→new PopupCard{CardContent=scroll}；全仓无第三处 new PopupCard，无 XAML 声明。两宿主都先 win.Content 后 ThemeManager.Apply（CenteredDialog:455/:466、WidgetAppearanceEditor:401/:403）；build 0/0 证 InitializeComponent 与 InnerPresenter 生成字段匹配。
+- **观察项（不扩围）**：①CardContent 为普通 CLR 属性非 DP，不支持 XAML 子内容/绑定/变更通知；只能 C# 对象初始化器注入一份内容，单 ContentPresenter 槽后写覆盖不追加、不判空；今日两处一次性注入随窗关闭回收，有意极薄外壳，属扩展边界非现网缺陷。②零直接测试：全 tests grep 无 PopupCard/CardContent/InnerPresenter，转发是否真写 InnerPresenter.Content、null 清空、两宿主注入形均无门；build 只兜 x:Name 存在，setter 误丢值仍可能全绿。
+- **验证**：build 0/0（194s）＋docgates-774 34/34（62s；文档改后复跑 34/34）＋全量 8341/8341（689s・wi37c-774.trx）；零码改。
+- **档**：src\StarMark.UI\Views\PopupCard.xaml.cs 零改动；23 行档第 2/2 颗（清完），报告 §1160・交接 §656。
+- 下一刀：片775（22 行档第 1/4 颗——StarMark.Core\Capture\InkRouting.cs）
+
 
 
 
