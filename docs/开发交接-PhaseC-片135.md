@@ -4708,6 +4708,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.Data\ItemRepository.Hygiene.cs 零改动；41 行区间第 1/4 颗，报告 §1115・交接 §611。
 - 下一刀：片730（41 行区间第 2/4 颗——StarMark.Integrations\HostPrivilege.cs）
 
+## 六百一十二、片730：HostPrivilege.cs 深读（Integrations・41 行・41 行区间第 2/4 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.Integrations\HostPrivilege.cs（41 行；档史单笔 87fa524 2026-12-06 片406 提权 Everything 僵尸三面说实话，IsElevated 自 UI 下沉 Integrations 创档）。
+- **全绿面**：头注 :7-16（全仓单实现位、片406 下沉、Everything 子进程继承令牌收不走→坑 #1200、OpenProcessToken+TokenElevation 不引 Principal.Windows、全仓 P/Invoke 恰一份）对上 EverythingQueryQueue.cs:430 于 Process.Start :434-440 前查并 WARN「将继承提权」（门测 :42-50）、UI Privilege.cs:24 一行转发（门测 :74-82）、门测 :63-72 全 src `extern bool OpenProcessToken` 恰 1、:84-92 本档拥有公开 IsElevated＋extern；常量 :19 TOKEN_QUERY=0x0008／:20 TokenElevation=20；四枚 P/Invoke :22-29 签名对 Win32 原型（GetTokenInformation out uint＋sizeof(uint)=4 字节对 TOKEN_ELEVATION 单 DWORD，returned 可弃；GetCurrentProcess 伪句柄 −1；CloseHandle kernel32）；IsElevated :32-40 OpenProcessToken 失败 false（不碰 tok）→ try GetTokenInformation && elev==1 → finally 必 CloseHandle（成功句柄必关、失败无句柄泄漏）；消费面 Integrations 唯一调用 EverythingQueryQueue.cs:430，UI 十处经 Privilege.cs:24 转发同一把尺。
+- **观察项（不扩围）**：① API 失败静默按未提权返回无日志／无缓存重试（提权进程极端令牌查询失败会漏 WARN，换不崩不抛；每次现走三枚 P/Invoke 不缓存，调用点启动／设置／拉起前低频可忽略）；② :10 XML `<para>` 里写了 Markdown 粗体星号 `**继承本进程的令牌**`，XML 文档不渲染会显示星号，纯注释瑕疵 build 0 警告。
+- **验证**：build 0/0（37s）＋docgates-730 34/34（19s；文档改后复跑 34/34）＋全量 8336/8336（325s・wi37c-730.trx）；零码改。
+- **档**：src\StarMark.Integrations\HostPrivilege.cs 零改动；41 行区间第 2/4 颗，报告 §1116・交接 §612。
+- 下一刀：片731（41 行区间第 3/4 颗——StarMark.UI\Helpers\ActivityChangeToBrushConverter.cs）
+
 
 
 
