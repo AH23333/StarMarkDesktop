@@ -4526,6 +4526,16 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：HighlightHelper.cs 零改动；48 行区间首档〔48 行区间三颗：HighlightHelper.cs〔本片〕＋AutostartService.cs〔片712 待读〕＋SettingsPage.Autostart.cs〔片709 码注改口后 49→48 已深读排除〕〕；报告 §1097・交接 §593。
 - 下一刀：片712（48 行区间末档——AutostartService.cs〔UI.Services〕深读定档；48 行区间全清在望）
 
+## 五百九十四、片712：AutostartService.cs 深读（UI.Services・48 行・深读片・零实锤・两观察项不扩围・零码改・48 行区间末档→48 行区间全清）
+
+- **实址**：src\StarMark.UI\Services\AutostartService.cs（AH 8ec2bdf 2026-09-19「fix: pin chain verified + autostart（Phase 4 置顶链路核验与开机自启）」创档・单笔未改过）。
+- **全绿面**：头注 :6-9（HKCU Run 键／用户级无需管理员／值指当前进程 exe）＝:12 RunKeyPath＋:13 ValueName "StarMark"＋全篇 Registry.CurrentUser／IsEnabled :15-20（缺键 null→:19 非空字符串值）／Enable :22-30（:25-26 Environment.ProcessPath 缺失抛 InvalidOperationException「无法确定当前可执行文件路径」・:27 CreateSubKey・:28 `$"\"{exe}\""`・:29 StarLog.Info StarLog.cs:61）／Disable :32-38（:35 writable 缺键 null 静默・:36 throwOnMissingValue:false 缺值静默・:37 日志）／SetEnabled :40-47（:43-44 幂等早退・:45-46 分派）／:1-2 using 全用得上（Microsoft.Win32・StarMark.Abstractions；Environment 走 ImplicitUsings csproj:21）。
+- **观察项（不扩围）**：①:19 IsEnabled 只判值非空不比对 ProcessPath——便携版移目录后开关仍 ON 且 SetEnabled(true) :44 早退永不自愈（审查报告:419 已载）／②注册表异常不吞：设置页 SettingsPage.Autostart.cs:45-46 有 try/catch，托盘 MainWindow.Tray.cs:316-317 直呼无 try（审查报告:240 已载）。
+- **消费面**：App.xaml.cs:290 AddSingleton；SettingsPage.Autostart.cs:40-46＋SettingsPage.xaml.cs:102-104；MainWindow.Tray.cs:86-87/:203/:316-317；Enable/Disable 零直接调用（只经 SetEnabled）；tests 零引用＝#1215 不触发。
+- **验证**：build 0/0（51s）＋docgates-712 34/34（26s；文档改后复跑 34/34）＋全量 8336/8336 基线守恒（4m28s）。
+- **档**：AutostartService.cs 零改动；48 行区间全清（三颗：HighlightHelper.cs〔片711〕＋AutostartService.cs〔本片〕＋SettingsPage.Autostart.cs〔片709 码注改口后 49→48 已深读排除〕）；报告 §1098・交接 §594。
+- 下一刀：片713（47 行区间首档——WidgetManager.Activity.cs〔UI.Services〕：47 行区间唯一一颗，深读定档即全清）
+
 
 
 
