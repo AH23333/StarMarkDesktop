@@ -4773,6 +4773,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\SettingsOpenTrace.cs 零改动；38 行区间第 2/2 颗（38 行 2 颗清完），报告 §1122・交接 §618。
 - 下一刀：片737（37 行区间第 1/1 颗——StarMark.UI\Services\TrayReporter.cs）
 
+## 六百一十九、片737：TrayReporter.cs 深读（UI.Services・37 行・37 行区间第 1/1 颗・零实锤・两观察项不扩围・零码改）
+
+- **实址**：src\StarMark.UI\Services\TrayReporter.cs（37 行；档史四笔 182369a 2026-09-24 批次 MV 创档 → ae99122 2026-09-29 批次 RV 换自绘提示卡 → c9183b7 2026-10-08 批次 WI-47 抬头收一处 → b09fda5 2026-10-10 批次 WI-61d 标题交两份身份）。
+- **全绿面**：头注 :8-19 对上（截图/贴图共用、旧托盘气泡谎报出口已全库清除 NoticeCardGateTests.cs:39-61、凭据为 NoticeCardWindow.IsPlaced :73-86、NoticeCard.Show 内层 catch 返 false）；CardTitle :26-27 `LocMessage.Of("card.title.withCategory", category, title)` 不 Render（键 UiStrings.cs:2495 三语 `{0} · {1}`；NoticeCardGateTests:215-235／DialogWordGateTests:267-270 钉唯一主人与形状，NoticeCardWindow.Apply LocText.SetMessage 取词 DialogWordGateTests:257-265）；Report :29-36 先 StarLog.Info（LocMessage.ToString→Render，Locale.cs:70）→try `shown = NoticeCard.Show(CardTitle(category, title), body);`→catch Warn→if(!shown) 补「（提示卡没能贴上屏幕，结果只留在日志）{title}：{body}」（NoticeCardGateTests:274-278 钉整句与⛔「托盘未启用」）；消费面 ScreenshotService.cs:420、OcrService.cs:40/:49/:56/:60、PinManager.cs 13 处（CaptureNoticeWiringGateTests:208-210／PinGroupGateTests:171）、ClockWidget.xaml.cs:75；FocusTimerWidget.xaml.cs:65 只复用 CardTitle 直调 Show（NoticeCardGateTests:225 钉）。
+- **观察项（不扩围）**：① 首行 StarLog.Info 在 try 外且插值调 Render，坏键/坏实参会弹卡前抛给调用方（现调用方全静态键过三语门，正常无风险；外层 catch 与 NoticeCard.Show 内层 catch 重叠仅多护参数求值）；② FocusTimerWidget.xaml.cs:65-66 绕过 Report 自写兜底日志（措辞仅组件内显示），与共用回报通道分岔第三出口，门测按现状钉住。
+- **验证**：build 0/0（39s）＋docgates-737 34/34（16s；文档改后复跑 34/34）＋全量 8336/8336（284s・wi37c-737.trx）；零码改。
+- **档**：src\StarMark.UI\Services\TrayReporter.cs 零改动；37 行区间第 1/1 颗（37 行 1 颗清完），报告 §1123・交接 §619。
+- 下一刀：片738（36 行区间第 1/1 颗——StarMark.UI\Helpers\TagSelectedBrushConverter.cs）
+
 
 
 
