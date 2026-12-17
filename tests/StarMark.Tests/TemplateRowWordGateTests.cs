@@ -106,11 +106,14 @@ public sealed class TemplateRowWordGateTests : IDisposable
     {
         var act = CodeOf(ActVm);
         var map = Code(ReadRepoFile("src/StarMark.Abstractions/I18n/ActivityKindText.cs"));
-        // 13 档点名＋那颗 `_ =>` 兜底＝13 处；两处计数<b>相等</b>才算"每一档都交键"（⛔ 一处交字面量、一处交键）。
+        // 13 档逐成员显式点名＝13 处；两处计数<b>相等</b>才算"每一档都交键"（⛔ 一处交字面量、一处交键）。
+        // 兜底 `_` 只转交显式 ItemDelete 臂（不再写第二个键字面量），枚举加档由下面逐成员断言拦住。
         // （片353·P-309 第三刀：12→13，RepoRenamed 进列；片378·P-332：switch 搬家，计数指新家。）
         Assert.Equal(13, Count(map, "=> LocMessage.Of(\"activity.kind."));
         Assert.Equal(13, Count(map, "LocMessage.Of(\"activity.kind."));
         Assert.Equal(13, KindKeys.Length);
+        foreach (var member in Enum.GetNames<StarMark.Abstractions.ActivityKind>())
+            Assert.Equal(1, Count(map, $"ActivityKind.{member} => LocMessage.Of("));
         // 行模型只取件不复制映射（复制回来＝同一颗事件两个名字的漂移口子）
         Assert.Equal(1, Count(act, "ActivityKindText.MessageOf(k)"));
         Assert.Equal(0, Count(act, "=> LocMessage.Of(\"activity.kind."));

@@ -4753,6 +4753,17 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\TagColorHelper.cs 零改动；39 行区间第 1/1 颗（39 行 1 颗清完），报告 §1120・交接 §616。
 - 下一刀：片735（38 行区间第 1/2 颗——StarMark.Abstractions\I18n\ActivityKindText.cs）
 
+## 六百一十七、片735：ActivityKindText.cs 深读（Abstractions.I18n・38 行・38 行区间第 1/2 颗・一实锤已修＋门测＋两观察项不扩围）
+
+- **实址**：src\StarMark.Abstractions\I18n\ActivityKindText.cs（原 38 行；档史单笔 635832f 2026-12-04 片378 P-332 谱⑲ 创档，13 键 switch 收成唯一主人）。
+- **实锤（已修）**：头注 :12-14 承诺「枚举加档必须显式点名……TemplateRowWordGateTests 13 处计数盯」，但原 switch 只显式 12 档，`ActivityKind.ItemDelete` 无显式臂靠 `_ => LocMessage.Of("activity.kind.itemDelete")` 兜住；原 13 计数＝12 显式＋1 兜底，加第 14 档忘了交键门照绿且静默念「删除条目」——注释承诺与门测保护双双落空。
+- **修**：ActivityKindText.cs 增 `ActivityKind.ItemDelete => LocMessage.Of("activity.kind.itemDelete"),`（ClipRemove 与 ItemAdd 间，同枚举顺序）；兜底改 `_ => MessageOf(ActivityKind.ItemDelete)` 转交显式臂（枚举外旧值行为不变、键字面量全仓仍恰一处）；头注同步。门测 TemplateRowWordGateTests.EveryActivityKindHasOneKeyAndNoSecondVoice 增 `foreach (var member in Enum.GetNames<StarMark.Abstractions.ActivityKind>()) Assert.Equal(1, Count(map, $"ActivityKind.{member} => LocMessage.Of("));`，原 13/13 计数、KindKeys 13、AskedCorpus 恰一次及 WeeklyDigestUiGateTests:173 的 13 计数全过。
+- **全绿面**：MessageOf 交 LocMessage 不返成品串；13 键对 UiStrings.cs:4065-4074/:4078/:4081 三语齐（TemplateRowWordGateTests:255-286 验 en 无汉字、三语互异、无占位泄漏）；唯一主人 ActivityItemViewModel.cs:73／WeeklyDigestExporter.cs:74 两消费点（WeeklyDigestUiGateTests:169-177 钉），StarHealthUiGateTests:225-243 钉 RepoRenamed 显式交键＋三语；ActivityNeutralFallbackGateTests 守三色半边；Activity.cs:9-39 枚举 13 员只许追加。
+- **观察项（不扩围）**：① 兜底 `_ => MessageOf(ActivityKind.ItemDelete)` 仍把枚举外强转值念成「删除条目」（P-3 沿革明示保留，本次不改兜底取值）；② :2 `using StarMark.Abstractions.I18n;` 同命名空间自引用冗余，卫生项不删。
+- **验证**：build 0/0（52s）＋定向 kindtext-735.trx 67/67（22s）＋docgates-735 34/34（25s；文档改后复跑 34/34）＋全量 8336/8336（323s・wi37c-735.trx）。
+- **档**：src\StarMark.Abstractions\I18n\ActivityKindText.cs＋tests\StarMark.Tests\TemplateRowWordGateTests.cs＋报告 §1121・交接 §617；38 行区间第 1/2 颗。
+- 下一刀：片736（38 行区间第 2/2 颗——StarMark.UI\Helpers\SettingsOpenTrace.cs）
+
 
 
 
