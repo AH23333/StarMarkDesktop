@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using System.Threading;
@@ -107,6 +108,22 @@ public sealed class ClipboardDropFileStoreTests : IDisposable
         // （OperationCanceledException 的子类）：产品那句 catch (OperationCanceledException) 原样递出去。
         await Assert.ThrowsAsync<TaskCanceledException>(() =>
             ClipboardDropFileStore.TryWriteAsync("取消件.txt", new byte[] { 1 }, cts.Token));
+    }
+
+    [Fact]
+    public async Task WriteBackFromBackupAsync_CancelledToken_ThrowsInsteadOfCountingAsFailure()
+    {
+        // 备份恢复途中按取消：关窗是正当收手，不能把半写的临时件当普通写失败计数后继续跑。
+        var name = "0123456789ab_取消件.bin";
+        var claimed = new HashSet<string> { name };
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            ClipboardDropFileStore.WriteBackFromBackupAsync(
+                name, new MemoryStream(new byte[] { 1, 2, 3 }), claimed, cts.Token));
+
+        Assert.Empty(ClipboardDropFileStore.ListFiles());            // 半写的临时件同拍收回，不留残货
     }
 
     [Fact]

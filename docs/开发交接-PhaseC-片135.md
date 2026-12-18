@@ -5898,3 +5898,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red858.trx 3 红 0 绿＋定向 ClipDropAssets|ClipboardDrop 114/114（target858.trx）＋docgates-858 34/34＋docgates-858b 34/34＋全量 8469/8469（wi37c-858.trx；8466＋新 3 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片859（余档续审）
+
+## 七百四十一、片859：ClipboardDropFileStore.cs 深读（Integrations/Clipboard・226→232 行）——恢复写回吞掉 OperationCanceledException（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Integrations/Clipboard/ClipboardDropFileStore.cs:201-231（现 232 行）；tests/StarMark.Tests/ClipboardDropFileStoreTests.cs:113-128（新 Fact :114，原 135→152 行）。
+- **实锤**：WriteBackFromBackupAsync 单 catch(Exception) 把 CopyToAsync 的 OCE 当写失败吞成 false（清 temp＋WARN）；调用方 BackupContainer.ExtractDropsAsync:343-354 专门 `catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }` 等它冒泡，结果只能记 failed++，若末件取消整轮正常返回。同文件 TryWriteAsync:78 对取消显式 throw，口径不一致。
+- **修法**：通用 catch 前补 `catch (OperationCanceledException) when (ct.IsCancellationRequested) { TryDeleteTemp(...); throw; }`。新 Fact WriteBackFromBackupAsync_CancelledToken_ThrowsInsteadOfCountingAsFailure：已取消 token 调 WriteBackFromBackupAsync 必抛 OCE 且 ListFiles 为空；旧码 red859.trx 1 红（No exception was thrown），修后定向 ClipboardDrop 76/76。
+- **观察项**：ClipboardImageStore.WriteBackFromBackupAsync（:436-461）同形吞取消留待另片；WriteBackFromBackupAsync 无 WriteLock（TryWriteAsync 有）；入口无 ThrowIfCancellationRequested；并发撞名 Move 报失败而非按已存在成功；ListFiles 枚举中途异常返部分清单；TryWriteAsync HashOf(content) 在 try 外 null 会 NRE；幂等只看 48-bit 哈希名不比对字节。
+- **验证**：build 0/0＋旧码红 red859.trx 1 红 0 绿＋定向 ClipboardDrop 76/76（target859.trx）＋docgates-859 34/34＋docgates-859b 34/34＋全量 8470/8470（wi37c-859.trx；8469＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片860（余档续审）

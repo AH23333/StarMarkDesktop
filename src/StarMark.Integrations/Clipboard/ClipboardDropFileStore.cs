@@ -216,6 +216,12 @@ public static class ClipboardDropFileStore
             File.Move(temp, path, overwrite: false);
             return true;
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // 取消是正当收手，不是写失败：清掉半件后原样递出去（调用方 ExtractDropsAsync 靠它停整轮）。
+            TryDeleteTemp(Path.Combine(Folder, ClipDropAssets.TempNameOf(name)));
+            throw;
+        }
         catch (Exception ex)
         {
             TryDeleteTemp(Path.Combine(Folder, ClipDropAssets.TempNameOf(name)));   // 半件不如没有：别让残货占着名册
