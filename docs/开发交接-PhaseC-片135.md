@@ -5180,3 +5180,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（66s）＋docgates-781 34/34（39s；文档改后复跑 34/34）＋全量 8341/8341（425s・wi37c-781.trx）；零码改。
 - **档**：src\StarMark.Core\Performance\IPerformanceSettingsSource.cs 零改动；18 行档第 1/1 颗（清完），报告 §1167・交接 §663。
 - 下一刀：片782（17 行档第 1/3 颗——StarMark.Abstractions\ExcerptPolicy.cs）
+
+## 六百六十四、片782：ExcerptPolicy.cs 深读（Abstractions・17 行・17 行档第 1/3 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.Abstractions\ExcerptPolicy.cs（17 行；档史单笔 a58663b 2026-12-05 05:32:54 +0800 片384 P-336 ㉗ 摘抄关联第一刀）。
+- **全绿面**：`public static class ExcerptPolicy { public const int MaxChars = 10_000; }`，头注：仓储只存（空/超线由摘抄面守），摘抄是关键片段非整档搬运，超线拒收回执告诉上限、绝不静默截断。全 src 只此一颗 10000 数，IItemRepository.cs:417 / ItemRepository.Excerpts.cs:25 / SummaryPrompt.cs:41 均引用说明。两写入口径一致：手贴面 ExcerptActions.cs:149-161 Trim→空判→`content.Length > ExcerptPolicy.MaxChars` 显示 `excerpt.list.tooLong`（参数即常量）后 return；后台 ClipboardExcerpt.cs:73-79 经 ShouldRecord 归一→`text.Length > ExcerptPolicy.MaxChars` 返回 SkippedTooLong 不落库；均先判超线再查重且用 `>`。测试：ExcerptUiGateTests:230-235 钉值 10_000，:143-160 源码门 MaxChars≥2＋tooLong 键；ExcerptAutoTests:103-111 真库 10001→SkippedTooLong 清单空；ExcerptAutoUiGateTests:164-172 链路含 MaxChars 且无 Substring(。
+- **观察项（不扩围）**：①「字符上限」按 string.Length（UTF-16 码元）计：BMP 中文 1、emoji/增补平面 2，10_000 码元≠10_000 用户字符；头注未说明码元口径，无 Rune/文本元素裁决与非 BMP 边界用例，属语义观察项。②只测 10001 拒收，未测恰好 10000 放行与手贴面运行体；`>` 误改 `>=` 自动侧 10001 仍拒收、手贴门只查字面仍绿。仓储按设计不设防，上限靠两调用点各自复写比较、无共享 IsOverLimit，将来新写入口漏判即绕过，属门测覆盖/契约观察项。
+- **验证**：build 0/0（76s）＋docgates-782 34/34（33s；文档改后复跑 34/34）＋全量 8341/8341（324s・wi37c-782.trx）；零码改。
+- **档**：src\StarMark.Abstractions\ExcerptPolicy.cs 零改动；17 行档第 1/3 颗（已清），报告 §1168・交接 §664。
+- 下一刀：片783（17 行档第 2/3 颗——StarMark.UI\Helpers\InverseBoolConverter.cs）
