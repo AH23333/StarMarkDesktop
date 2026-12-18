@@ -97,11 +97,22 @@ public static class DateTimeText
 
     /// <summary>
     /// 时长读数：<c>5:07</c>，超过一小时才升到 <c>52:14:07</c>（番茄钟与音乐进度共用这一颗）。
-    /// <para>冒号前的 <c>\</c> 是 <b>TimeSpan 格式串的转义</b>（<c>@"h\:mm\:ss"</c> 的写法），不是路径分隔符；
-    /// 之所以仍然要过一遍不变文化：文化影响的是<b>数字与分隔符</b>——阿语区不加锁会把 <c>5:07</c> 打成阿拉伯-印度数字。</para>
+    /// <para>小时列必须按<b>总小时</b>拼（52 小时写 52，不按 TimeSpan 的 Days/Hours 分量折成 4）：
+    /// <c>h</c> 只按时钟的小时分量输出 0–23，超过一天的音频/时长会跨天归零成 <c>4:14:07</c>，
+    /// 进度看起来直接倒退；分钟/秒仍按 0–59 分量且数字一律锁定 <see cref="CultureInfo.InvariantCulture"/>
+    /// （阿语区不加锁会把读数打成阿拉伯-印度数字）。</para>
     /// </summary>
     public static string Duration(TimeSpan value, bool withHours = false)
-        => value.ToString(withHours ? @"h\:mm\:ss" : @"m\:ss", CultureInfo.InvariantCulture);
+    {
+        if (!withHours)
+            return value.ToString(@"m\:ss", CultureInfo.InvariantCulture);
+        var sign = value < TimeSpan.Zero ? "-" : string.Empty;
+        var magnitude = value < TimeSpan.Zero ? -value : value;
+        return sign
+            + ((long)magnitude.TotalHours).ToString(CultureInfo.InvariantCulture)
+            + ":"
+            + magnitude.ToString(@"mm\:ss", CultureInfo.InvariantCulture);
+    }
 
     /// <summary>
     /// <b>全称</b>星期：<c>星期日 / Sunday / 日曜日</c>。位序跟 <see cref="DayOfWeek"/> 走（Sunday＝0），

@@ -102,6 +102,18 @@ public sealed class DateTimeTextTests
         }
     }
 
+    /// <summary>
+    /// 小时档要按「总小时」印，不是 TimeSpan 的 Days/Hours 分量：52 小时 14 分 7 秒必须写 52:14:07，
+    /// 否则超过一天的音频/时长显示会把 52 小时折成 4:14:07（跨天归零，进度看起来倒退）。
+    /// </summary>
+    [Fact]
+    public void Duration_HoursColumnCountsTotalHoursBeyondOneDay()
+    {
+        Assert.Equal("52:14:07", DateTimeText.Duration(new TimeSpan(2, 4, 14, 7), withHours: true));
+        Assert.Equal("24:00:00", DateTimeText.Duration(TimeSpan.FromHours(24), withHours: true));
+        Assert.Equal("25:00:00", DateTimeText.Duration(TimeSpan.FromHours(25), withHours: true));
+    }
+
     // ────────── ② 逐字口径：中文用户看到的的样子不许变 ──────────
 
     [Fact]

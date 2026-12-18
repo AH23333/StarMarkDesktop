@@ -5843,3 +5843,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red852.trx 2 红 64 绿＋定向 Backup|AutoBackup 273/273（target852.trx）＋docgates-852 34/34＋docgates-852b 34/34＋全量 8456/8456（wi37c-852.trx；8453＋新 3 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片853（余档续审）
+
+## 七百三十五、片853：DateTimeText.cs 深读（Abstractions・263→274 行）——Duration 小时列用了 0–23 分量，超过一天的时长显示跨天归零（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Abstractions/DateTimeText.cs:103-115（现 274 行）；tests/StarMark.Tests/DateTimeTextTests.cs:105-115（新 Fact :110，+12 行，文件 187 行）。
+- **实锤**：Duration(withHours:true) 用 TimeSpan 格式串 h\:mm\:ss，h 是时钟小时分量 0–23 而非总小时；类注示例 52:14:07 实际印成 4:14:07，24h 印成 0:00:00，25h 印成 1:00:00。MusicWidget 对 ≥1 小时时长传 withHours:true，长音频/播客跨天显示归零，进度看起来倒退。
+- **修法**：Duration(withHours:true) 改为符号＋((long)magnitude.TotalHours).ToString(InvariantCulture)＋":"＋magnitude.ToString(@"mm\:ss", InvariantCulture)，withHours:false 保持 m\:ss 不变；补 DateTimeTextTests Fact Duration_HoursColumnCountsTotalHoursBeyondOneDay（:110，52h14m07s/24h/25h）；旧码 red853.trx 23 用例 1 红 22 绿（Expected 52:14:07 Actual 4:14:07），修后定向 145/145。
+- **观察项**：withHours:false 对 ≥60 分钟仍印分钟分量 0–59（调用方按 TotalHours>=1 选档）；负值保留 - 前缀，TimeSpan.MinValue 取负溢出（实际调用非负）；生产调用仅 MusicWidget.xaml.cs:339-340。
+- **验证**：build 0/0＋旧码红 red853.trx 1 红 22 绿＋定向 145/145（target853.trx）＋docgates-853 34/34＋docgates-853b 34/34＋全量 8457/8457（wi37c-853.trx；8456＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片854（余档续审）
