@@ -404,6 +404,24 @@ public sealed class UnitTablesTests
         Assert.False(UnitTables.TryConvert(null, "m", "km", 1m, out _, out _));
     }
 
+    /// <summary>
+    /// 合法 decimal（<c>1e28</c> 在 7.9e28 的量程里）乘上换算率或除以小于 1 的换算率会越过 decimal 上界
+    /// （片831）：旧码的乘/除都不设防，<c>OverflowException</c> 从 <c>RecalcUnit</c> 的逐键回调里穿出去
+    /// （全局兜底记 ERROR、结果格停在上一笔旧数）。<c>TryConvert</c> 的契约写着「不抛异常」，这一格必须
+    /// 回 false＋兜底键，结果归零。
+    /// </summary>
+    [Theory]
+    [InlineData(UnitTables.LengthKey, "km", "mm", "10000000000000000000000000000")]    // 1e28 × 1000
+    [InlineData(UnitTables.LengthKey, "m", "mm", "10000000000000000000000000000")]     // 1e28 ÷ 0.001
+    [InlineData(UnitTables.MassKey, "t", "kg", "-10000000000000000000000000000")]      // 负向 × 1000
+    public void ValidNumberWhoseConversionOverflows_IsRefusedNotThrown(string category, string from, string to, string raw)
+    {
+        var value = decimal.Parse(raw, NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture);
+        Assert.False(UnitTables.TryConvert(category, from, to, value, out var result, out var error));
+        Assert.Equal(0m, result);
+        Assert.Equal("calc.convert.failed", error!.Key);
+    }
+
     [Fact]
     public void Format_TrimsDecimalTailFromFractionalFactors()
     {

@@ -5645,3 +5645,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red830.trx 2/2（Assert.Single() Failure: empty）＋定向 LocalItemState|TodoAttachment|TodoWriter|IsOverdue|DescribeDue 103/103（target830.trx）＋docgates-830 34/34＋docgates-830b 34/34＋全量 8407/8407（wi37c-830.trx；8405＋新 2 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片831（StartupProfile/ItemCardPolicy 等未深读面续审）
+
+## 七百一十三、片831：UnitTables.cs 深读（Core/Calc・174→184 行）——换算溢出抛穿 RecalcUnit（实锤 1 颗 behavior 已修＋3 例门测・两观察项不扩围）
+- **档**：src/StarMark.Core/Calc/UnitTables.cs:160-175（现 184 行）；tests/StarMark.Tests/CalcTests.cs:407-423（+18 行）。
+- **实锤**：TryConvert 档头承诺「不抛异常」，但两步乘除不设防：1e28（VM 的 decimal.TryParse 照收，在 7.9e28 量程内）乘 km/t 的 1000 或除以 mm 的 0.001 越过 decimal 上界抛 OverflowException；调用方 CalcWidgetViewModel.RecalcUnit（:147-171）无 try/catch，异常穿到 UI 线程全局 handler 记 ERROR，UnitResult 停在上笔旧数。
+- **修法**：zeroRate 守卫（:160）提到乘算前；把 inBase/result 两步包进 try/catch (OverflowException)（:163-175），溢出回 result=0m＋error=LocMessage.Of("calc.convert.failed")＋false——复用已有兜底键（VM:163 本就 error ?? LocMessage.Of("calc.convert.failed")），72 颗键面（CalcWordGateTests:208-209）与键清单零改动。补 CalcTests:407-423 Theory 3 例 ValidNumberWhoseConversionOverflows_IsRefusedNotThrown（km→mm 1e28、m→mm 1e28、t→kg -1e28）。
+- **观察项**：①Format 的 G12 尾巴口径不动；②中间值较最终值更早触顶时统一落「换算失败」，不细分哪步越界。
+- **验证**：build 0/0＋旧码红 red831.trx 3/3（System.OverflowException: too large or too small for a Decimal）＋定向 Calc|UnitTables|I18nContract|Locale 156/156（target831.trx）＋docgates-831 34/34＋docgates-831b 34/34＋全量 8410/8410（wi37c-831.trx；8407＋新 3 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片832（余档续审：OcrPipeline/GlideCalendar/WidgetDescriptor 等未深读面）

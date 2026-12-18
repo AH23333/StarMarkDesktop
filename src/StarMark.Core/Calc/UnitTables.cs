@@ -143,7 +143,7 @@ public static class UnitTables
         Categories.FirstOrDefault(c => string.Equals(c.Key, key, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
-    /// 换算。<b>不抛异常</b>：类别/单位找不到、值不可解析时返回 false 并给出<b>那颗键</b>（界面自己贴，
+    /// 换算。<b>不抛异常</b>：类别/单位找不到、值不可解析、换算结果越过 decimal 可表示范围时返回 false 并给出<b>那颗键</b>（界面自己贴，
     /// ⛔ 在这里取词——那等于把语言定死在算出它的那一刻，换语言没人回头重算）。
     /// </summary>
     public static bool TryConvert(string? categoryKey, string? fromKey, string? toKey,
@@ -157,11 +157,21 @@ public static class UnitTables
         var to = cat.Find(toKey);
         if (from is null || to is null) { error = LocMessage.Of("calc.convert.badUnit"); return false; }
 
-        // 先到基准量，再到目标量。温度的偏移在这一步自然成立（℃→K→℉ 与 ℉→K→℃ 共用同一式子）。
-        var inBase = value * from.ToBase + from.BaseOffset;
         if (to.ToBase == 0m) { error = LocMessage.Of("calc.convert.zeroRate"); return false; }
-        result = (inBase - to.BaseOffset) / to.ToBase;
-        return true;
+        // 先到基准量，再到目标量。温度的偏移在这一步自然成立（℃→K→℉ 与 ℉→K→℃ 共用同一式子）。
+        // 乘换算率或除以小于 1 的换算率都可能越过 decimal 量程（片831）：契约是不抛异常，溢出就回兜底键。
+        try
+        {
+            var inBase = value * from.ToBase + from.BaseOffset;
+            result = (inBase - to.BaseOffset) / to.ToBase;
+            return true;
+        }
+        catch (OverflowException)
+        {
+            result = 0m;
+            error = LocMessage.Of("calc.convert.failed");
+            return false;
+        }
     }
 
     /// <summary>
