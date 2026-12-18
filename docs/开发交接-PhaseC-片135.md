@@ -5618,3 +5618,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red827.trx 4/4（System.OverflowException）＋定向 Calc|QuickMath|I18nContract|Locale 197/197（target827.trx）＋docgates-827 34/34＋docgates-827b 34/34＋全量 8399/8399（wi37c-827.trx；8395＋新 4 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片828（EyeRestPolicy/StartupProfile/ItemCardPolicy 等未深读面续审）
+
+## 七百一十、片828：EyeRestPolicy.cs 深读（Core.Health・274→278 行）——合法但不在档位表里的间隔分钟数，IntervalKey 下标 -1 抛穿整轮提醒（实锤 1 颗 behavior 已修＋5 例门测・两观察项不扩围）
+- **档**：src/StarMark.Core/Health/EyeRestPolicy.cs:78-82（现 278 行）；tests/StarMark.Tests/EyeRestPolicyTests.cs:206-225（+20 行）。
+- **实锤**：IntervalKey 用 Array.IndexOf(IntervalOptions, ClampInterval(minutes)) 查六档表下标，但 ClampInterval 对 5–180 任意数原样放行（5→5、180→180 已钉）⇒ 存档里 17/22 这类「合法非档位」值 IndexOf 得 -1 ⇒ IntervalKeys[-1] 抛 IndexOutOfRangeException：到点那刻 BeginRest 的提示卡正文、幕布 SetMessage 的间隔读数、时钟菜单 BuildEyeRestSection 全在这颗键上，提示卡档第一句就抛、暗幕档被 catch 的降级出口再抛一次，由全局 UnhandledException 记 ERROR；policy.Reset(now) 已跑 ⇒ 这一轮静默无提醒、下一轮照样重复。
+- **修法**：IntervalKey(int minutes) => IntervalKeys[IntervalIndexOf(minutes)]（:82，IntervalIndexOf 在 :93，最近档映射唯一主人）；补 EyeRestPolicyTests:206-225 Theory 5 例 IntervalInRangeButNotAnOption_SpeaksItsNearestOption_InsteadOfThrowing（17→15、22→20、27→30、5→15、180→90）。
+- **观察项**：①ClampInterval 对 17 放行 ⇒ DueAt 按 17 分钟排节拍而 IntervalMessage 说最近档 15 分钟（两条已钉契约不改；设置页落盘即回写成档位）；②5–180 外仍落 45，与旧行为一致。
+- **验证**：build 0/0＋旧码红 red828.trx 5/5（IndexOutOfRangeException）＋定向 EyeRest|I18nContract|Locale 137/137（target828.trx）＋docgates-828 34/34＋docgates-828b 34/34＋全量 8404/8404（wi37c-828.trx；8399＋新 5 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片829（StartupProfile/ItemCardPolicy/LocalItemState 等未深读面续审）

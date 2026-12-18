@@ -203,6 +203,26 @@ public sealed class EyeRestPolicyTests
         Assert.Equal(EyeRestPolicy.IntervalOptions[^1], EyeRestPolicy.IntervalAt(999));
     }
 
+    /// <summary>
+    /// 存档里是合法但不在档位表里的分钟数（5–180 之间，如手改成 17、旧滑杆留下的 22）：
+    /// <c>ClampInterval</c> 照原样放行（5→5、180→180 已由上一格钉着），旧 <c>IntervalKey</c> 却拿
+    /// <c>Array.IndexOf</c> 去档位表里找这颗数 ⇒ -1 ⇒ <c>IntervalKeys[-1]</c> 抛
+    /// <c>IndexOutOfRangeException</c>：到点那一刻 <c>BeginRest</c> 的提示卡正文、幕布那行读数与时钟菜单
+    /// 全在这颗键上，异常被全局兜底记 ERROR、这一轮静默不提醒，下一轮照样重复。说法必须落到最近那一档，不抛。
+    /// </summary>
+    [Theory]
+    [InlineData(17, 15)]
+    [InlineData(22, 20)]
+    [InlineData(27, 30)]
+    [InlineData(5, 15)]
+    [InlineData(180, 90)]
+    public void IntervalInRangeButNotAnOption_SpeaksItsNearestOption_InsteadOfThrowing(int minutes, int nearest)
+    {
+        var message = EyeRestPolicy.IntervalMessage(minutes);
+        Assert.Equal(EyeRestPolicy.IntervalKeys[EyeRestPolicy.IntervalIndexOf(minutes)], message.Key);
+        Assert.Contains(nearest.ToString(System.Globalization.CultureInfo.InvariantCulture), message.Render(), StringComparison.Ordinal);
+    }
+
     // ────────── 提醒形式那三档（批次 RS：暗幕与"能不能提前退出"解耦）──────────
 
     /// <summary>

@@ -74,8 +74,12 @@ public sealed class EyeRestPolicy
         { "health.eyeRest.interval.15", "health.eyeRest.interval.20", "health.eyeRest.interval.30",
           "health.eyeRest.interval.45", "health.eyeRest.interval.60", "health.eyeRest.interval.90" };
 
-    /// <summary>某个分钟数怎么说的那颗键（先走 <see cref="ClampInterval"/>，认不得的值不会取到别的档）。</summary>
-    public static string IntervalKey(int minutes) => IntervalKeys[System.Array.IndexOf(IntervalOptions, ClampInterval(minutes))];
+    /// <summary>
+    /// 某个分钟数怎么说的那颗键（先走 <see cref="IntervalIndexOf"/>：不在档位表里的数——5–180 之间但
+    /// <c>ClampInterval</c> 照原样放行的手改值也算——落到最近那一档，⛔ 拿原始数去档位表里查下标：
+    /// 查不着就是 -1，<c>IntervalKeys[-1]</c> 在到点那一刻抛穿出去，整轮提醒静默发不出来）。
+    /// </summary>
+    public static string IntervalKey(int minutes) => IntervalKeys[IntervalIndexOf(minutes)];
 
     /// <summary>某一档是多少分钟 ⇒ 那一行怎么说。<b>交的是那颗键，不是成品串</b>：
     /// Core 一旦拼出中文句子，换语言那一刻没人会回去重算（P-172 那一族的形状）。</summary>
