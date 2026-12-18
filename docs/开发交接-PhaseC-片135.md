@@ -5582,3 +5582,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red823.trx 2/2（CanRedo 仍 true @ :354；步数 40 超界 @ :373）＋定向 InkDoc|CaptureSelectTool|CaptureOverlay|CaptureInk|Annotation 329/329（target823.trx）＋docgates-823 34/34（32s）＋docgates-823b 34/34＋全量 8390/8390（wi37c-823.trx；8388＋新 2 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片824（BackupEnvelope/ClipboardDropFileStore/StarLog/HotkeyGate 等未深读面续审）
+
+## 七百零六、片824：AiClassify.cs 深读（Abstractions/Ai・561→578 行）——行格式答复的全角编号把整批打崩（实锤 1 颗 behavior 已修＋1 例门测・两观察项不扩围）
+- **档**：src/StarMark.Abstractions/Ai/AiClassify.cs:359-405；tests/StarMark.Tests/AiClassifyTests.cs:205-219（+15 行）。
+- **实锤**：ParseLineReply 用 `head.All(char.IsDigit)` 筛编号后直接 `int.Parse(head)`——char.IsDigit 对全角数字（`１`）与其它 Unicode 十进制数字为真，int.Parse 只吃 ASCII ⇒ 模型回 `１：前端` 一类行时抛 FormatException；Parse 只 catch JsonException ⇒ 穿到 ClassifyRunner.OneAsync 的 generic catch，整批记 ai.run.batchFailed 并带上英文机器原文（The input string '１' was not in a correct format.）。
+- **修法**：新增 `TryReadOrdinal(string head, out int ordinal)`（长度 1–3＋逐字符 char.IsDigit 后 `ordinal = ordinal * 10 + (int)char.GetNumericValue(c)`），ParseLineReply 改 `if (!TryReadOrdinal(head, out var ordinal)) continue;`；方法注补「半角/全角编号数字都认」。
+- **观察项**：①ExtractJson 从首个 `{`/`[` 起数括号，正文先出现成对 `[..]` 时会误当 JSON（JsonException→回落行格式报 jsonBroken），属输出形状边界不扩；②全 Unicode 十进制数字均可读，只补全角测试。
+- **验证**：build 0/0＋旧码红 red824.trx 1/1（FormatException @ int.Parse）＋定向 AiClassify|AiChannel|Classify 132/132（target824.trx）＋docgates-824 34/34＋docgates-824b 34/34＋全量 8391/8391（wi37c-824.trx；8390＋新 1 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片825（BackupEnvelope/ClipboardDropFileStore/StarLog/HotkeyGate 等未深读面续审）

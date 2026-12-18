@@ -358,7 +358,7 @@ public static class ClassifyPrompt
 
     /// <summary>行格式解读：一行一条 <c>编号: 标签一、标签二</c>。<b>一行都读不出返回 null 而不是空结果</b>——
     /// "这批模型干脆没按行回"与"它按行回了但每条都不要标签"是两句话，前者要回退报错路径、后者是合法空集。
-    /// 半角/全角冒号都认（中文模型爱打全角），越界编号与 JSON 分支同口径丢弃并回报。</summary>
+    /// 半角/全角冒号、半角/全角编号数字都认（中文模型爱打全角），越界编号与 JSON 分支同口径丢弃并回报。</summary>
     private static ClassifyParseResult? ParseLineReply(string? reply, List<long> ids, IReadOnlyList<string>? catalog)
     {
         if (string.IsNullOrWhiteSpace(reply)) return null;
@@ -371,8 +371,7 @@ public static class ClassifyPrompt
             var colon = line.IndexOfAny(new[] { ':', '：' });
             if (colon <= 0) continue;
             var head = line[..colon].Trim();
-            if (head.Length == 0 || head.Length > 3 || !head.All(char.IsDigit)) continue;
-            var ordinal = int.Parse(head);
+            if (!TryReadOrdinal(head, out var ordinal)) continue;
             sawAnyLine = true;
             if (!WithinBatch(ordinal, ids.Count))
             {
@@ -384,6 +383,24 @@ public static class ClassifyPrompt
         if (!sawAnyLine) return null;
         var empty = new ClassifyParseResult(Array.Empty<TagProposal>(), ids, Array.Empty<long>(), Array.Empty<string>());
         return Finalize(proposals, unknown, ids, catalog, empty);
+    }
+
+    /// <summary>
+    /// 读行首编号（0–3 位十进制数字，全角／半角都认——与上面全角冒号同一族：中文模型爱打全角）。
+    /// <b>不能拿 <see cref="char.IsDigit(char)"/> 筛完再把串丢给 <see cref="int.Parse(string)"/></b>：
+    /// 前者对全角与其它 Unicode 十进制数字（如 <c>１</c>、<c>٣</c>）为真，后者只吃 ASCII
+    /// ⇒ 全角编号一个 <see cref="FormatException"/> 把整批从"读得出标签"打崩成 batchFailed。
+    /// </summary>
+    private static bool TryReadOrdinal(string head, out int ordinal)
+    {
+        ordinal = 0;
+        if (head.Length == 0 || head.Length > 3) return false;
+        foreach (var c in head)
+        {
+            if (!char.IsDigit(c)) return false;
+            ordinal = ordinal * 10 + (int)char.GetNumericValue(c);
+        }
+        return true;
     }
 
     private static ClassifyParseResult Finalize(Dictionary<long, List<string>> proposals, List<long> unknown,

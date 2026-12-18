@@ -203,6 +203,21 @@ public sealed class AiClassifyTests
     }
 
     [Fact]
+    public void LineReplyWithFullWidthDigits_IsReadNotThrown()
+    {
+        // 中文模型把编号打成全角数字（全角冒号同族、中文输入法开着时最常见）：
+        // char.IsDigit 认全角数字，int.Parse 只吃 ASCII ⇒ 旧码在整批复盘前抛 FormatException，
+        // 整批从"能读出标签"跌成 ai.run.batchFailed（还带着英文机器原文）。全角编号与半角同口径读。
+        var parsed = ClassifyPrompt.Parse("１：前端、工具\n２: 笔记\n３：越界", Batch(10, 20));
+
+        Assert.True(parsed.Readable, parsed.Error?.Render());
+        Assert.Equal(new long[] { 10, 20 }, parsed.Proposals.Select(p => p.Id).ToArray());
+        Assert.Equal(new[] { "前端", "工具" }, parsed.Proposals[0].Tags);
+        Assert.Equal(new long[] { 3L }, parsed.UnknownIds);      // 全角编号的越界判定与半角同口径
+        Assert.Empty(parsed.MissingIds);
+    }
+
+    [Fact]
     public void ProseWithNoLinesAndNoJsonIsStillUnreadable()
     {
         var parsed = ClassifyPrompt.Parse("好的，下面是我为您整理的结果，希望有帮助。", Batch(1, 2));
