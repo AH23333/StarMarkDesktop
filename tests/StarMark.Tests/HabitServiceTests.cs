@@ -246,6 +246,33 @@ public sealed class HabitServiceTests
             r1.TopicCounts.Select(t => (t.Topic, t.Count)).ToArray());
     }
 
+    [Fact]
+    public void NowProvider_IsSampledOncePerReport_ValidityAndAxisShareSameInstant()
+    {
+        // 注入的钟在一次报告里只能被采一次：截点（48h 钟差体检）与月轴补齐基准必须是同一拍；
+        // 若实现调两次，第二次走到 2030 会把 2026-09 的曲线一路零值补到 2030。
+        var calls = 0;
+        Func<DateTimeOffset> ticking = () =>
+        {
+            calls++;
+            return calls == 1
+                ? new DateTimeOffset(2026, 9, 16, 0, 0, 0, TimeSpan.Zero)
+                : new DateTimeOffset(2030, 1, 1, 0, 0, 0, TimeSpan.Zero);
+        };
+        var items = new List<Item>
+        {
+            Star("sep", StarMeta(starredAt: LocalSec(2026, 9, 10))),
+        };
+
+        var r = HabitService.BuildHabitReport(items, ticking);
+
+        Assert.Equal(1, calls);
+        Assert.Equal(1, r.TotalStars);
+        Assert.Equal(0, r.StarsWithoutTime);
+        var month = Assert.Single(r.MonthlyStars);
+        Assert.Equal((2026, 9, 1), (month.Year, month.Month, month.Count));
+    }
+
     /// <summary>源门①：一条条目在一次报告里只解析一次 extra_json——
     /// <c>GitHubStarExtra.TryRead</c> 在源文里恰出现一次（口径同 InsightsService 的 parsed 收口）。</summary>
     [Fact]

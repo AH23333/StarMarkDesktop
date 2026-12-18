@@ -13,7 +13,8 @@ namespace StarMark.Core.Insights;
 /// 先例）——语言分布/topic 词云/月度曲线的面板是下一刀，这一刀先把「算得出・坏数据不崩」钉死。
 /// <para>月度曲线按 GitHub 的 <c>starred_at</c>（<b>真 star 时刻</b>）分桶——与健康报告
 /// <c>NewTrend</c> 的入库锚（synced_at/created_at，P-34B 拍板）是两回事：那颗答「什么时候进的
-/// 本工具的库」，这颗答「什么时候在 GitHub 上 star 的」。月轴本机时区年月、零值补齐到今月。</para>
+/// 本工具的库」，这颗答「什么时候在 GitHub 上 star 的」。月轴本机时区年月、零值补齐到今月
+/// （若容许的未来钟差落到下月，则补到 max(今月, 最晚数据月)）。</para>
 /// <para>topic 频次表按 <see cref="GitHubStarMeta.Topics"/> 现算（Ordinal・不截断）；
 /// 语言分布 ⛔ 在这里——<c>InsightsService.BuildHealthReport</c> 的 LanguageTop 已是唯一出处。</para>
 /// </summary>
@@ -31,7 +32,10 @@ public static class HabitService
     public static HabitReport BuildHabitReport(IReadOnlyList<Item> items, Func<DateTimeOffset>? now = null)
     {
         var clock = now ?? (() => DateTimeOffset.UtcNow);
-        var nowSec = clock().ToUnixTimeSeconds();
+        // 一次报告只采一次「现在」：时间体检的截点与月轴补齐基准必须来自同一拍，
+        // 不能让可注入的钟在一次计算里走两格（跨月时会出现截点与今月基准错位）。
+        var nowValue = clock();
+        var nowSec = nowValue.ToUnixTimeSeconds();
 
         var totalStars = 0;
         var starsWithoutTime = 0;
@@ -77,7 +81,7 @@ public static class HabitService
         {
             var first = monthCounts.Keys.Min();
             var last = monthCounts.Keys.Max();
-            var nowLocal = clock().LocalDateTime;
+            var nowLocal = nowValue.LocalDateTime;
             var nowKey = (nowLocal.Year, nowLocal.Month);
             if (nowKey.CompareTo(last) > 0) last = nowKey;
             var (year, month) = first;
