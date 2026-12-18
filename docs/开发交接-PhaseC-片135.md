@@ -5916,3 +5916,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red860.trx 1 红 0 绿＋定向 ClipboardImage|ClipboardCopyImage|ExtractClips 198/198（target860.trx）＋docgates-860 34/34＋docgates-860b 34/34＋全量 8471/8471（wi37c-860.trx；8470＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片861（余档续审）
+
+## 七百四十三、片861：ClipAssets.cs 深读（Abstractions/Clipboard・355→360 行）——图片名册漏挡 Windows 非法字符（实锤 1 颗 behavior 已修＋6 例门测）
+- **档**：src/StarMark.Abstractions/Clipboard/ClipAssets.cs:148-162（现 360 行）；tests/StarMark.Tests/ClipAssetsFileNameGateTests.cs:1-26（新 Theory :21）。
+- **实锤**：IsSafeFileName 自称「名字不安全就返回 null」的名册，却只挡 `/` `\` `:` `?`、`..`、首空格、尾点，漏掉 Windows 不许的 `* " < > |` 与控制符；同族 ClipDropAssets.IsBadNameChar 已写全这一组。手改备份的 clipFile/clipThumb 带这些字符会穿名册进 Path.Combine，交给 File.Exists/File.Delete/File.Create 面对非法路径。
+- **修法**：补私有 IsBadNameChar（`/` `\` `:` `*` `?` `"` `<` `>` `|` 与 char.IsControl），IsSafeFileName 逐字符过一遍，与 ClipDropAssets 同口径；FullPathOf 随之对这些名字返回 null。新门测 ClipAssetsFileNameGateTests（新建 26 行）Theory 6 行断言 IsSafeFileName=false 且 FullPathOf=null；旧码 red861.trx 6 红 0 绿（Assert.False Failure），修后定向 ClipAssets|ClipboardImage|ClipboardAsset|ClipboardReconcile|ClipboardOrphan|ClipboardCopyImage|ClipboardCleanup|ClipboardBackupAttachment 312/312。
+- **观察项**：Summarize/DescribeUsage 只带 tempBytes 不带临时件数，0 字节 .tmp 会走 clip.usage.empty 完全看不见（drops 侧 DescribeUsage:265 同形早退只看 tempBytes==0）；IsSafeFileName 仍未挡 Windows 保留设备名与宽松名基形状；HashPartOf 合法 hex 不足 8 位时返回短哈希；Reconcile 孤儿顺序依赖 HashSet 枚举且 claimed 不复用名册；上限 120 按 UTF-16 码元计。
+- **验证**：build 0/0＋旧码红 red861.trx 6 红 0 绿＋定向 ClipAssets|ClipboardImage|ClipboardAsset|ClipboardReconcile|ClipboardOrphan|ClipboardCopyImage|ClipboardCleanup|ClipboardBackupAttachment 312/312（target861.trx）＋docgates-861 34/34＋docgates-861b 34/34＋全量 8477/8477（wi37c-861.trx；8471＋新 6 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片862（余档续审）

@@ -148,13 +148,18 @@ public static class ClipAssets
     public static bool IsSafeFileName(string? name)
     {
         if (string.IsNullOrWhiteSpace(name) || name.Length > 120) return false;
-        if (name.IndexOfAny(new[] { '/', '\\', ':', '?' }) >= 0) return false;
+        foreach (var c in name)
+            if (IsBadNameChar(c)) return false;
         if (name.Contains("..", StringComparison.Ordinal)) return false;
         if (name.StartsWith(' ') || name.EndsWith('.')) return false;      // Windows 会静默剥掉它们，两边就不是同一个文件了
         return name.EndsWith(MainExtension, StringComparison.OrdinalIgnoreCase)
                || name.EndsWith(ThumbExtension, StringComparison.OrdinalIgnoreCase)
                || name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase);
     }
+
+    /// <summary>Windows 文件名不许出现的字符（含控制符），与 <see cref="ClipDropAssets"/> 的洗名共用一份口径。</summary>
+    private static bool IsBadNameChar(char c)
+        => c is '/' or '\\' or ':' or '*' or '?' or '"' or '<' or '>' or '|' || char.IsControl(c);
 
     /// <summary>
     /// 占用统计的<b>唯一口径</b>：主图与缩略图分开计，设置页要说"图片 N 张 · 共 X，缩略图 Y"。
