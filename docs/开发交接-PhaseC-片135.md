@@ -5270,3 +5270,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（36s）＋docgates-791 34/34（24s）＋全量首跑 8332/8341（288s・wi37c-791.trx：9 例无关 WidgetStorageTests/BackupServiceTests 瞬时同刻落盘失败）→ 定向复跑 25/25（retry791-widgetall.trx）→ 全量复跑 8341/8341（304s・wi37c-791b.trx）；零码改。
 - **档**：src\StarMark.Integrations\Bookmarks\ChromeBookmarksSource.cs 零改动；11 行档第 1/2 颗（余 SummaryServing.cs），报告 §1177・交接 §673。
 - 下一刀：片792（11 行档第 2/2 颗——StarMark.UI\Services\SummaryServing.cs）
+
+## 六百七十四、片792：SummaryServing.cs 深读（UI/Services・11 行・11 行档第 2/2 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Services\SummaryServing.cs（11 行；档史单笔 c0cb190 2026-12-05 20:34:13 +0800 片393 P-337 ㉜ 余刀「总结缓存」：summary_caches v21、材料指纹 SHA-256、命中零 token 零预算）。
+- **全绿面**：`public sealed record SummaryServing(SummaryOutcome Outcome, bool FromCache);` 头注 FromCache＝缓存端来旧句（没发模型/没烧 token/没过预算闸），对话面拿它挂重新总结钮。AiSummaryService :77/:84 在 Runner :88 前查 `TryServeCachedAsync`（:170-180 读仓储，空/材料键不等回 null，命中 `new SummaryOutcome(true,row.Summary,null)`→`new SummaryServing(..., FromCache:true)`，默认 Usage=null/Failure=Unknown/Attempts=0）；生成路径 :96 `new SummaryServing(outcome, FromCache:false)`；预算拦截 :144、未配置 :149 均为 false。AiSummaryActions :293 按 Outcome.Ok 选正文/错误，:297-298 仅 `serving.FromCache` 时 AddRegenerateRow；:168-191 按钮先移除再 bypassCache:true 重调；catch :197-199 包成 `new SummaryServing(new SummaryOutcome(false,null,…), FromCache:false)`。门：AiSummaryUiGateTests:372-381 源码 Contains（serving.FromCache/bypassCache/regenerate 键/Outcome.Ok）；:358-370 钉服务缓存链；SummaryCacheTests 仓储 hit/miss/空白不写/同键覆写/真库 v21；AiSummaryTests 测材料键。
+- **观察项（不扩围）**：①回执契约无不变式＋行为零直接运行测：公开位置记录无校验，允许 FromCache:true 配失败 Outcome 或非零用量；命中 Outcome 靠默认参数拼 Usage=null/Failure=Unknown/Attempts=0。tests 工程不引用 UI（csproj 仅 Abstractions/Integrations/Data/Core），全 tests 零编译期引用 SummaryServing，无行为测调 SummarizeAsync 验命中/生成为何值或预算零调用；唯一覆盖是源码文本门 AiSummaryUiGateTests:372-381 只 Contains 不执行不钉 true/false 落点，属行为契约/门测覆盖观察项。②bool 语义过载＋重生成失败挂钮边界：false 同时覆盖生成成功（:96）、预算拦截（:144）、未配置/校验（:149）、对话框 catch 兜底（AiSummaryActions:197-199），false≠一定发过模型；头注只定义 true 侧三保证未说明 false 多义。按钮点击即移除，重生成返回 fresh 按 false 不再挂钮，失败后窗内无重试入口须关窗重开（旧缓存仍在则重开仍可命中挂钮），属回执语义/消费边界观察项。
+- **验证**：build 0/0（97s）＋docgates-792 34/34（35s）＋全量 8341/8341（348s・wi37c-792.trx）；零码改。
+- **档**：src\StarMark.UI\Services\SummaryServing.cs 零改动；11 行档第 2/2 颗（**11 行档清完**），报告 §1178・交接 §674。
+- 下一刀：片793（新真未深读清单续审扫描定档——11 行档清完后余档最小候选 FolderTreePage.xaml〔UI.Views〕65 行待核）
