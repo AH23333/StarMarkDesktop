@@ -5163,6 +5163,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\ContainedTagColorConverter.cs 零改动；21 行档第 1/1 颗（清完），报告 §1165・交接 §661。
 - 下一刀：片780（20 行档第 1/1 颗——StarMark.UI\Views\IWidgetTicker.cs）
 
+## 六百六十二、片780：IWidgetTicker.cs 深读（UI/Views・20 行・20 行档第 1/1 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Views\IWidgetTicker.cs（20 行；档史单笔 a997679 2026-09-23 19:07:33 +0800 批次 LB 世界时钟组件＋定时器启停认接口不认类型）。
+- **全绿面**：接口仅 `void UpdateRunning(bool windowVisible)`（可见性确定后调用，false 必停表省电）＋`void Stop()`（永久停止窗口关闭/移除后不再驱动）。头注旧写法按 WidgetKind 四处分支，漏补＝隐藏还跑或显示不刷新；改为 `content as IWidgetTicker` 认口。五实现：ClockWidget（async void，1s timer，可见 Start+await PersistIfNotifiedAsync，否则 stop）、CountdownWidget（1s＋立即 ViewModel.Tick）、FocusTimerWidget（1s＋立即 Tick）、SystemMonitorWidget（Policy interval≤0 return，否则 Start＋Tick 采一次）、WorldClockWidget（1s＋立即 Tick）；均 `Stop()=>_timer?.Stop()`。宿主 WidgetWindow.xaml.cs:452 `_ticker = content as IWidgetTicker`；:220 OnAppWindowVisibilityChanged DidVisibilityChange→UpdateRunning(IsVisible)；:309 Reveal 后、:407 HideTemporary 后同句；:421 Shutdown 先 Stop 再 DetachAppWindowEvents/Close；Chrome.cs:471 Closed 再 Stop；无 WidgetKind 分支，非 ticker=null 空转。
+- **观察项（不扩围）**：①「Stop 后不得再驱动」仅文档约定无状态闸：五实现均 `_timer?.Stop()`，无 _stopped、不 Dispose Timer、宿主 Stop 后不置 null；若延迟 AppWindow.Changed/Reveal 在 Stop 后再 UpdateRunning(true) 会重启计时器；当前 Shutdown 次序＋_shuttingDown＋窗销毁保证正常路径不复现，属防御边界。②全 tests 零引用 IWidgetTicker/_ticker，无门钉接口/五实现/宿主四调用点；语义各自为政：Clock async void 且 await PersistIfNotifiedAsync（内部 catch 片425）、SystemMonitor intervalMs<=0 早退不 Stop 既有 timer、其余同步立即 Tick；新组件漏实现编译过但静默不刷新，属门测覆盖观察项。
+- **验证**：build 0/0（73s）＋docgates-780 34/34（30s；文档改后复跑 34/34）＋全量 8341/8341（413s・wi37c-780.trx）；零码改。
+- **档**：src\StarMark.UI\Views\IWidgetTicker.cs 零改动；20 行档第 1/1 颗（清完），报告 §1166・交接 §662。
+- 下一刀：片781（18 行档第 1/1 颗——StarMark.Core\Performance\IPerformanceSettingsSource.cs）
+
 
 
 
