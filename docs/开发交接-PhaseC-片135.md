@@ -5436,3 +5436,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（66s）＋定向 AiClassifyPlanTests|AiClassifyTests|AiLayerTests|AiChannelWordGateTests|AiSummaryUiGateTests 194/194（5s・target808.trx）＋docgates-808 34/34（24s）＋文档后复跑 docgates-808b 34/34＋全量 8360/8360（270s・wi37c-808.trx；8359＋新 1 Fact）。
 - **档**：AiClassifyPlan.cs:16-24、79（136→143 行）、AiClassifyPlanTests.cs:55-69（+1 Fact）；报告 §1194・交接 §690。
 - 下一刀：片809（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百九十一、片809：ClassifyRules.cs 深读（Core/Ai・110→112 行・实锤 1 颗 behavior 已修＋1 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Ai\ClassifyRules.cs（110→112 行；档史 fac9808 2026-09-27 16:28:59 +0800 [AI-B4]、61e2bdd 2026-09-27 16:42:51 +0800 [AI-B5]、d4ab454 2026-10-26 11:33:07 +0800 feat(i18n 片113 落地腿)；#nullable enable，LF 无 BOM）。
+- **全绿面**：ClassifyRule(:16-33) SourceEquals/TitleContains 单格或双格 AND，Tags 无标签不命中；Matches 现归空白条件（null/纯空白→未给）、两格皆空永不命中；ClassifyRules.InScope(:39-43) 五类不含 Clipboard；ShouldInstant(:48-53) 四关（instantEnabled/Enabled/Problem()==null/InScope/无标签，空白标签算已有）；Defaults(:62-68) 三条内置；Merged(:73-78) 用户规则先于内置；Parse(:80-92) 空白/坏 JSON→空表、Tags>0 过滤；Split(:96-111) 首条命中→TagText.Sanitize(默认上限3)→TagProposal，其余进 AI，一条一个归宿；Sanitize 全清回 AI；消费 AiClassifyService/AiClassifyPlan；定向 14/14 过✓。
+- **实锤（1 颗 behavior 已修＋1 门测）**：旧 Matches 只守 SourceEquals is null && TitleContains is null，而 `TitleContains is { } needle` 后 Contains(needle)：手改 JSON 写 `{"titleContains":"","tags":["x"]}`（或纯空白）时 Contains("") 对任何非空标题恒真、Contains("   ") 对含对应空白标题恒真，半成品规则全库命中并把条目从 AI 截胡成同一标签——正是类注要防的「半成品 JSON → 全库打标」。修法 :23-24 取 source/needle = IsNullOrWhiteSpace(...) ? null : 原值，:25 两格皆空即 false，:26-30 按给定格匹配；:31 改 `return Tags is { Count: > 0 };` 防空 Tags（防御式未扩测）；110→112 行。补 ClassifyRulesTests.cs:59-81 BlankStringConditionsNeverMatchWholeLibrary：空串/双空白条件不命中、("GitHub","") 凭来源命中、("","docs") 凭标题命中、经 Merged(`[{"titleContains":"","tags":["x"]}]`) 后两条普通书签全进 AI 且 ruled 空；旧码首断言红（red809 6/7，1 败）。
+- **观察项（不扩围）**：①空白判定只把纯空白当未给，非空条件不 Trim，`" github "`/`" docs "` 仍按带空格字面匹配，不会命中 GitHub/docs（手改 JSON 容错观察）。②Parse(:85-86) 只滤 Tags.Count>0，两格皆空的规则仍留在 Merged 计数但 Matches 恒 false（无害）；Split(:105) 首条命中但 Sanitize 全清后直接回 AI 不再试后一条规则，符合注释但属规则优先级细节。
+- **验证**：build 0/0（33s）＋定向 ClassifyRulesTests|InstantClassifyGateTests 14/14（target809.trx）＋旧码红灯 red809.trx 1 败＋docgates-809 34/34（26s）＋文档后复跑 docgates-809b 34/34＋全量 8361/8361（292s・wi37c-809.trx；8360＋新 1 Fact）。
+- **档**：ClassifyRules.cs:16-31（110→112 行）、ClassifyRulesTests.cs:59-81（+1 Fact）；报告 §1195・交接 §691。
+- 下一刀：片810（新真未深读清单续审扫描定档——余档候选扫描后定档）

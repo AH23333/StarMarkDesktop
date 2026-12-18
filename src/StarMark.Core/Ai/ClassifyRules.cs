@@ -16,17 +16,19 @@ namespace StarMark.Core.Ai;
 public sealed record ClassifyRule(string? SourceEquals, string? TitleContains, IReadOnlyList<string> Tags)
 {
     /// <summary>一条是否命中：两格条件都给出时必须都满足；只给一格就只判那一格。
-    /// <b>空条件（两格都 null）永不命中</b>——那是"用户 JSON 里写了个半成品"的形状，
-    /// 命中就等于凭空给全库打标。</summary>
+    /// <b>空条件（null 或空白串，含两格皆空）永不命中</b>——那是"用户 JSON 里写了个半成品"的形状，
+    /// 命中就等于凭空给全库打标；尤其 <see cref="string.Contains(string)"/> 对空串恒真，不能当通配符。</summary>
     public bool Matches(ClassifyItem item)
     {
-        if (SourceEquals is null && TitleContains is null) return false;
-        if (SourceEquals is { } src && !string.Equals(src, item.Source, System.StringComparison.OrdinalIgnoreCase))
+        var source = string.IsNullOrWhiteSpace(SourceEquals) ? null : SourceEquals;
+        var needle = string.IsNullOrWhiteSpace(TitleContains) ? null : TitleContains;
+        if (source is null && needle is null) return false;
+        if (source is not null && !string.Equals(source, item.Source, System.StringComparison.OrdinalIgnoreCase))
             return false;
-        if (TitleContains is { } needle &&
+        if (needle is not null &&
             (item.Title is null || !item.Title.Contains(needle, System.StringComparison.OrdinalIgnoreCase)))
             return false;
-        return Tags.Count > 0;   // 没有标签输出的规则不算命中（命中却提零标签会让条目既不进 AI 也拿不到建议）
+        return Tags is { Count: > 0 };   // 没有标签输出的规则不算命中（命中却提零标签会让条目既不进 AI 也拿不到建议）
     }
 }
 

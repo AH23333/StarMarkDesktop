@@ -57,6 +57,30 @@ public sealed class ClassifyRulesTests
     }
 
     [Fact]
+    public void BlankStringConditionsNeverMatchWholeLibrary()
+    {
+        // 手改 JSON 常见半成品形状：条件键写了空串/纯空白——Contains("") 对任何非空标题恒真，
+        // 旧实现会把它当"全库命中"，与两格 null 的守卫绕过同一条事故路径。
+        var blankNeedle = new ClassifyRule(null, "", new[] { "x" });
+        Assert.False(blankNeedle.Matches(Item(1, "任何标题", "书签")));
+        var blankSpaces = new ClassifyRule("   ", "   ", new[] { "x" });
+        Assert.False(blankSpaces.Matches(Item(1, "a   b", "书签")));
+
+        // 只填了一格时空串另一格视作未给：有来源仍可命中，标题条件是空串不会拖累它
+        var sourceOnly = new ClassifyRule("GitHub", "", new[] { "dev" });
+        Assert.True(sourceOnly.Matches(Item(1, "any", "GitHub")));
+        var titleOnly = new ClassifyRule("", "docs", new[] { "docs" });
+        Assert.True(titleOnly.Matches(Item(1, "DOCS", "书签")));
+
+        // 走用户 JSON 入口：一条只有空标题条件的规则不得把全库截胡进 ruled
+        var merged = ClassifyRules.Merged("""[{"titleContains":"","tags":["x"]}]""");
+        var (forAi, ruled) = ClassifyRules.Split(
+            new[] { Item(1, "a", "书签"), Item(2, "b", "其他") }, merged);
+        Assert.Equal(2, forAi.Count);
+        Assert.Empty(ruled);
+    }
+
+    [Fact]
     public void BrokenUserJsonFallsBackToDefaults_Alone()
     {
         var merged = ClassifyRules.Merged("这不是 JSON{{{");
