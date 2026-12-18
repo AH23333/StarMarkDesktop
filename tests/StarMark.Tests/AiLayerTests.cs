@@ -60,6 +60,24 @@ public sealed class AiLayerTests
         Assert.Contains("https", viaPublic.Problem()!.Render());        // 带 Key 走公网明文＝把凭据送给路径上任何人
     }
 
+    /// <summary>本机端点不需要 Key：LM Studio 的 openai 服务模式默认不校验 Authorization，
+    /// 逼用户编一个假 Key 才能开门，等于把「本机能用」报成「没配好」（P-293 那条豁免的反面）。
+    /// <b>公网端点仍必须填</b>：那条要求说的是凭据，不是通道。</summary>
+    [Fact]
+    public void LocalOpenAiEndpointNeedsNoKey_PublicOneStillDoes()
+    {
+        var local = new AiSettings(
+            Enabled: true, Provider: AiProviderKind.OpenAiCompatible, Model: "qwen2.5-7b-instruct",
+            BaseUrl: "http://127.0.0.1:1234/v1");
+        Assert.Null(local.ApiKey);
+        Assert.True(local.IsUsable);                                     // 本机进程之间没有凭据这回事
+
+        Assert.True((local with { BaseUrl = "http://localhost:1234/v1" }).IsUsable);
+
+        var remote = local with { BaseUrl = "https://api.example.com/v1" };
+        Assert.Equal("ai.problem.noApiKey", remote.Problem()!.Key);      // 公网不带凭据：仍然是没配好（键＝表里那颗）
+    }
+
     [Theory]
     [InlineData("", AiProviderKind.OpenAiCompatible)]
     [InlineData("api.openai.com/v1", AiProviderKind.OpenAiCompatible)]

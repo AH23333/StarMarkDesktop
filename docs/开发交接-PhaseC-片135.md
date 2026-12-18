@@ -5546,3 +5546,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red819.trx 1/1＋定向 LocalFileIdentityTests|LocalPathResolutionTests|LocalPathResolutionGateTests|LocalFileIndexGateTests|BulkDropWritesTests|QuickLaunchDropBatchGateTests|EncodedPathDisplayGateTests 103/103（target819.trx）＋docgates-819 34/34（24s）＋文档后复跑 docgates-819b 34/34＋全量 8383/8383（wi37c-819.trx；8382＋新 1 格）。
 - **档**：LocalFileIdentity.cs:155-183（183 行）、WidgetManager.QuickLaunch.cs:105-109、LocalFileIdentityTests.cs:69-83（+16 行）；报告 §1205・交接 §701。
 - 下一刀：片820（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 七百零二、片820：AiSettings.cs 深读（Abstractions・140→145 行）——AI 闸门免 Key 豁免改按端点判（实锤 1 颗 behavior 已修＋1 例门测・两观察项不扩围）
+- **档**：src/StarMark.Abstractions/Ai/AiSettings.cs:66-95；tests/StarMark.Tests/AiLayerTests.cs:63-79（+17 行）。
+- **实锤**：Problem() 旧 :82-85 只豁免 `Provider == Ollama`；本机 OpenAI 兼容端点（LM Studio 的 openai 服务模式——AiProviders 类注明列支持、既有测试 LocalChannelMayStayUnencryptedButPublicOneMayNot 的 BaseUrl 就指 http://127.0.0.1:1234/v1）被报 noApiKey，用户只能编个假 Key，而假 Key 会被 Auth() 当真的塞进 Authorization 头外发。修法：`if (Provider == AiProviderKind.Ollama || IsLocalHost(url)) return null;`；公网无 Key 仍 noApiKey、公网明文带 Key 仍 insecureUrl，安全口径不变。
+- **口径**：免 Key 的理由是「本机进程之间没有凭据这回事」，属于端点事实、与通道名无关；IsLocalHost 刻意不含 0.0.0.0。
+- **观察项**：①UrlProblem 的 provider 实参未参与判据（签名被 AiChannelWordGateTests:208-209 钉死，保留不删）；②IsLocalHost 不认 [::ffff:127.0.0.1] 与 host.docker.internal 一类本机别名——容器/双栈环境另账。
+- **验证**：build 0/0＋旧码红 red820.trx 1/1（Assert.True Failure @ AiLayerTests.cs:73）＋定向 AiLayerTests|AiChannelWordGateTests|AiWordGateTests|AiSummaryUiGateTests|AiLayerGateTests 141/141（target820.trx）＋docgates-820 34/34（34s）＋docgates-820b 34/34＋全量 8384/8384（wi37c-820.trx；8383＋新 1 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片821（SummaryRunner/StarExchangeService/MemoryReclaimer/BackupEnvelope/InkDoc/TrendingFetcher/DittoSource 等未深读面续审）

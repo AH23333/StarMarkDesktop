@@ -66,7 +66,10 @@ public sealed record AiSettings(
     /// <summary>配置不成立时给出<b>能照着改</b>的原因；null＝可用。
     /// <para>交的是<b>没取词的</b>「键＋实参」（批次 WI-67 片7）：这一句既上设置页那一格，也进
     /// <see cref="AiFailures.Reason"/> 拼成的失败原因，还进日志。在产地就把词取走，屏幕上就会
-    /// 留下「英文骨架＋中文原因」那半句（P-193 口径②），而日志那一刻要的又是另一门语言。</para></summary>
+    /// 留下「英文骨架＋中文原因」那半句（P-193 口径②），而日志那一刻要的又是另一门语言。</para>
+    /// <para><b>Key 那条豁免看端点、不看通道名</b>：<see cref="IsLocalHost"/> 为真的地址（Ollama 默认端口、
+    /// LM Studio 的 openai 服务模式）不问 Key——本机进程之间没有凭据这回事；公网地址没有 Key 仍是
+    /// <c>ai.problem.noApiKey</c>（片820：从前只豁免 Ollama 这个通道名，于是本机 LM Studio 被报成「没配好」）。</para></summary>
     public LocMessage? Problem()
     {
         if (!Enabled) return LocMessage.Of("ai.problem.notEnabled");
@@ -79,8 +82,10 @@ public sealed record AiSettings(
         };
         if (UrlProblem(url, Provider) is { } bad) return bad;
 
-        // Ollama 免 Key 豁免：本机进程之间没有"凭据"这回事，要求填 Key 只会让人去编一个
-        if (Provider == AiProviderKind.Ollama) return null;
+        // 免 Key 豁免按端点判、不按通道名判：Ollama 与本机的 OpenAI 兼容端点（LM Studio 的 openai
+        // 服务模式默认不校验 Authorization）都是"本机进程之间没有凭据这回事"——要求填 Key 只会让人
+        // 去编一个假的，而编出来的那个值还会被当真的发出去（P-293 同一课）。公网端点照旧必须填。
+        if (Provider == AiProviderKind.Ollama || IsLocalHost(url)) return null;
 
         if (string.IsNullOrWhiteSpace(ApiKey)) return LocMessage.Of("ai.problem.noApiKey");
         // Key 会随请求头长期外发，明文走公网等于把凭据送给路径上任何人
