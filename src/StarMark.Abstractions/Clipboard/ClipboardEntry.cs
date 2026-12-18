@@ -154,8 +154,10 @@ public static class ClipboardEntry
         {
             // 文件名以<b>已存在的那一行</b>为准（见 BuildImage 的注释）；字节数与尺寸按最新一次写，
             // clipMissing 一律清掉：走到这里意味着采集侧正要（重新）把文件写到那个名字上。
-            if (node[FileKey]?.GetValue<string>() is not { Length: > 0 }) node[FileKey] = m.MainName;
-            if (node[ThumbKey]?.GetValue<string>() is not { Length: > 0 }) node[ThumbKey] = m.ThumbName;
+            // "有没有名字"问 HasStoredName（与读取侧 NameOf 同一口径）：手改/坏备份里的坏值不能把
+            // "记一条历史"这条日常路径炸掉（GetValue<string> 对数字/布尔/数组直接抛）。
+            if (!HasStoredName(node, FileKey)) node[FileKey] = m.MainName;
+            if (!HasStoredName(node, ThumbKey)) node[ThumbKey] = m.ThumbName;
             node[WidthKey] = m.Width;
             node[HeightKey] = m.Height;
             node[BytesKey] = m.Bytes;
@@ -360,6 +362,18 @@ public static class ClipboardEntry
             return string.IsNullOrWhiteSpace(v) ? null : v;
         }
         catch { return null; }
+    }
+
+    /// <summary>
+    /// 旧行 extra 里那个键是不是一个<b>读得出来的名字</b>（非空白字符串）。坏值（类型错乱／空白串）
+    /// 一律按"没有名字"处理——与读取侧 <see cref="NameOf"/> 同一口径。<b>写侧也必须守</b>：
+    /// <c>GetValue&lt;string&gt;()</c> 对数字／布尔／数组抛 <see cref="InvalidOperationException"/>，
+    /// 而这一句住在 <see cref="MergeForReplay"/> 里＝"记一条历史"的日常路径（手改过的备份就能带来这种旧行）。
+    /// </summary>
+    private static bool HasStoredName(JsonObject node, string key)
+    {
+        try { return node[key]?.GetValue<string>() is { } name && !string.IsNullOrWhiteSpace(name); }
+        catch { return false; }
     }
 
     /// <summary>

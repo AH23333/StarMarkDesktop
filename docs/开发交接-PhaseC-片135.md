@@ -5591,3 +5591,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red824.trx 1/1（FormatException @ int.Parse）＋定向 AiClassify|AiChannel|Classify 132/132（target824.trx）＋docgates-824 34/34＋docgates-824b 34/34＋全量 8391/8391（wi37c-824.trx；8390＋新 1 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片825（BackupEnvelope/ClipboardDropFileStore/StarLog/HotkeyGate 等未深读面续审）
+
+## 七百零七、片825：ClipboardEntry.cs 深读（Abstractions/Clipboard・487→501 行）——写侧读旧 clipFile/clipThumb 不设防，坏值把「记一条历史」炸掉（实锤 1 颗 behavior 已修＋2 例门测・两观察项不扩围）
+- **档**：src/StarMark.Abstractions/Clipboard/ClipboardEntry.cs:153-163／367-378；tests/StarMark.Tests/ClipboardEntryTests.cs:256-277（+22 行）。
+- **实锤**：Write（MergeForReplay 走它）里 `node[FileKey]?.GetValue<string>() is not { Length: > 0 }` 与 Thumb 同款：旧行 extra 的 clipFile/clipThumb 若类型错乱（数字/布尔/数组，手改/坏备份）⇒ GetValue<string> 抛 InvalidOperationException，穿出 RecordClipboardAsync 到 ClipboardWatcher.ReadLoopAsync 外层 catch 记 ERROR（这一帧丢），同一张图此后每次复制都读回同一行坏 extra、每次炸（永久记不上）；空白名 "   " 被 Length>0 留着而读侧 NameOf 读成 null。
+- **修法**：加 `HasStoredName(JsonObject node, string key)`（try/catch；`is { } name && !string.IsNullOrWhiteSpace(name)`，与读侧 NameOf 同口径），两处改 `if (!HasStoredName(node, FileKey)) node[FileKey] = m.MainName;`（Thumb 同）。
+- **观察项**：①Write 对空白 sourceApp 跳过赋值 ⇒ 回放取不到前台应用时保留旧 clipApp（「没取到」≠「没来源」，近有意，不列实锤）；②WithDropFilesOf 不去重、Write 名单去重 Ordinal 区分大小写而删除/对账 OrdinalIgnoreCase（确定性命名下撞不出，另账）。
+- **验证**：build 0/0＋旧码红 red825.trx 2/2（InvalidOperationException：Number cannot be converted to String；The node must be of type 'JsonValue'）＋定向 Clipboard|ClipAssets|ClipDrop 677/677（target825.trx）＋docgates-825 34/34＋docgates-825b 34/34＋全量 8393/8393（wi37c-825.trx；8391＋新 2 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片826（BackupEnvelope/ClipboardDropFileStore/StarLog/HotkeyGate 等未深读面续审）

@@ -253,4 +253,26 @@ public sealed class ClipboardEntryTests
 
         Assert.Equal(new[] { "9f2a3b8c4d5e_件.pdf" }, ClipboardEntry.DropFileNamesOf(merged));
     }
+
+    [Theory]
+    [InlineData("{\"clipFormat\":\"image\",\"clipFile\":123,\"clipThumb\":true}")]     // 类型错乱（手改/坏备份）
+    [InlineData("{\"clipFormat\":\"image\",\"clipFile\":\"   \",\"clipThumb\":[]}")]   // 空白名 / 数组
+    public void MergeForReplay_WrongTypedOrBlankStoredNames_AreReplacedByTheDrafts(string oldExtraJson)
+    {
+        // 同图再复制走 MergeForReplay → Write，里面那两句 node[clipFile]?.GetValue<string>() 对旧行的坏值不设防：
+        // 类型错乱（数字/布尔/数组）直接抛 InvalidOperationException，把"记一条历史"这条日常路径炸掉
+        // （采集轮次 ERROR、这一张图此后每次复制都记不上）；空白名被原样留着、读取侧又读成 null。
+        // 判据与读取侧 NameOf 同一口径：读不出非空白名字＝没有名字，换成这次草稿的候选名。
+        var sid = ClipboardPolicy.BuildImageSourceId(new byte[] { 1, 2, 3 });
+        var draft = ClipboardEntry.BuildImage(sid,
+            new ClipboardEntry.ImageMeta(ClipAssets.MainNameOf(sid, T), ClipAssets.ThumbNameOf(sid, T), 64, 48, 1024),
+            "Code", T);
+
+        var merged = ClipboardEntry.MergeForReplay(oldExtraJson, draft, copyCount: 2);
+        var probe = new Item { ExtraJson = merged };
+
+        Assert.Equal(ClipboardEntry.FileName(draft), ClipboardEntry.FileName(probe));
+        Assert.Equal(ClipboardEntry.ThumbFileName(draft), ClipboardEntry.ThumbFileName(probe));
+        Assert.Equal(2, ClipboardEntry.CopyCount(probe));
+    }
 }
