@@ -22,6 +22,9 @@ public sealed partial class ItemRepository
     /// 没查过的（基线无行）先来、按 id 稳定推进；查过的按 checked_at 最久优先——
     /// 「最久没问的先问」，预算固定时全部轮到只是时间问题。只取在册（stale=0）行：
     /// 失联行由 ① 存活巡检管生死，release 提醒对已取消星的行没有收件人。
+    /// <para>形状不合的 SourceId（不是 <c>repo-{正 int64}</c>）在 SQL 里就滤掉：观察器对它们只能
+    /// <c>continue</c>，永远写不了基线/checked_at；若混进 <c>LIMIT 50</c> 队首会每轮反复占槽，
+    /// 把后面的合法行永久挤出轮转（片843）。</para>
     /// </summary>
     public async Task<IReadOnlyList<ReleaseWatchRow>> GetReleaseWatchRowsAsync(int limit, CancellationToken ct = default)
     {
@@ -33,6 +36,12 @@ public sealed partial class ItemRepository
             FROM items i
             LEFT JOIN star_release_baselines b ON b.item_id = i.id
             WHERE i.source = 'github' AND i.type = 'githubstar' AND i.stale = 0
+              AND i.source_id GLOB 'repo-[0-9]*'
+              AND substr(i.source_id, 6) NOT GLOB '*[^0-9]*'
+              AND (length(ltrim(substr(i.source_id, 6), '0')) < 19
+                   OR (length(ltrim(substr(i.source_id, 6), '0')) = 19
+                       AND ltrim(substr(i.source_id, 6), '0') <= '9223372036854775807'))
+              AND CAST(substr(i.source_id, 6) AS INTEGER) > 0
             ORDER BY (b.item_id IS NULL) DESC, b.checked_at ASC, i.id ASC
             LIMIT @limit;";
         cmd.Parameters.AddWithValue("@limit", limit);

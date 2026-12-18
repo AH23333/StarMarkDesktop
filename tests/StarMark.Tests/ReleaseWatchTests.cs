@@ -223,6 +223,42 @@ public sealed class ReleaseWatchTests : System.IDisposable
     }
 
     [Fact]
+    public async Task Budget_BadSourceIdRowsDoNotOccupySlots_ValidRowsBehindGetChecked()
+    {
+        // 50 条形状不合的在册行排在前面：它们永远拿不到基线/checked_at，若占住 SQL LIMIT 50 的
+        // 队首，后面的合法行每轮都轮不到（片843）。
+        var badShapes = new[]
+        {
+            "repo-", "repo-abc", "repo-0", "repo--5", "repo-12abc", "repo-9223372036854775808",
+        };
+        var seeds = new List<Item>();
+        for (var i = 0; i < ReleaseAuditor.MaxChecksPerRun; i++)
+            seeds.Add(new Item
+            {
+                Type = ItemType.GitHubStar, Source = ItemSources.GitHub,
+                SourceId = i < badShapes.Length ? badShapes[i] : $"trending-bookmark:bad-{i}",
+                Title = $"bad-{i}", Subtitle = $"bad-{i}",
+                Uri = $"https://github.com/bad/{i}",
+                CreatedAt = 100, UpdatedAt = 100, SyncedAt = 100,
+            });
+        seeds.Add(StarRow(101));
+        seeds.Add(StarRow(long.MaxValue));   // long 上界仍是合法形状（repo-9223372036854775807）
+        await _repo.UpsertAsync(seeds, CancellationToken.None);
+
+        using var handler = new ReleaseScriptHandler(id => Release("v1.0.0"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        var auditor = new ReleaseAuditor(_repo, () => client);
+
+        Assert.True(await auditor.RunAsync(CancellationToken.None));
+
+        Assert.Equal(2, handler.Requests);
+        var rows = await _repo.GetReleaseWatchRowsAsync(10, CancellationToken.None);
+        Assert.Equal(2, rows.Count);
+        Assert.Equal(new[] { "repo-101", "repo-9223372036854775807" }, rows.Select(r => r.SourceId).ToArray());
+        Assert.All(rows, r => Assert.Equal("v1.0.0", r.KnownTag));
+    }
+
+    [Fact]
     public async Task RunAsync_WhilePreviousRunActive_SkipsInsteadOfQueueing()
     {
         await _repo.UpsertAsync(new[] { StarRow(701) }, CancellationToken.None);

@@ -5753,3 +5753,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red842.trx 1 红 26 绿＋定向 StarHealth|GitHubRateLimit|I18nContract|Locale 113/113（target842.trx）＋docgates-842 34/34＋docgates-842b 34/34＋全量 8443/8443（wi37c-842.trx；8442＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片843（余档续审）
+
+## 七百二十五、片843：ReleaseAuditor.cs 深读（Core/Sync・245 行零改＋Data 轮转查询 103→112 行）——坏 SourceId 占满 SQL LIMIT 50，合法行永远轮不到 release 观察（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Data/ItemRepository.Releases.cs:25-46（现 112 行）；tests/StarMark.Tests/ReleaseWatchTests.cs:225-259（新 Fact :226，+36 行，文件 704 行）；src/StarMark.Core/Sync/ReleaseAuditor.cs（245 行，零改）。
+- **实锤**：ReleaseAuditor.RunCoreAsync 调 GetReleaseWatchRowsAsync(MaxChecksPerRun=50)，SQL 按未查优先/checked_at 最久/id 升序排后 LIMIT 50；坏形状 SourceId 行在取回后的 foreach 里被 ParseRepoId 判 null 后 continue，不写基线不刷 checked_at。队首若凑满 50 条坏行，每轮 SQL 原样取回这 50 条再原样跳过，后面合法 star 永远零请求。因预算在 SQL LIMIT，必须让候选查询别把坏形状行计入名额。
+- **修法**：ItemRepository.Releases.cs SQL WHERE 加形状闸门：GLOB 'repo-[0-9]*'＋suffix 全数字＋ltrim 前导零后 <19 位或 =19 位且 <= '9223372036854775807'＋CAST > 0；ORDER BY/LIMIT/列不变，ReleaseAuditor 本体及门锚不动。补 ReleaseWatchTests Fact Budget_BadSourceIdRowsDoNotOccupySlots_ValidRowsBehindGetChecked（:226）：队首种 50 条坏形（repo-、repo-abc、repo-0、repo--5、repo-12abc、repo-9223372036854775808 越界＋trending-bookmark:bad-N）再种合法 StarRow(101) 与 StarRow(long.MaxValue)，跑一轮断 Requests==2、候选查询只剩两合法行且 KnownTag=v1.0.0。旧码 red843.trx 1 红 24 绿（初版单合法行：Requests 期望 1 实际 0）；终版扩形状样本后定向 272/272 绿。
+- **观察项**：SQL 闸门与 ParseRepoId 重复一套，且 long.TryParse 默认接受 repo-+5 / repo- 5 而 SQL 只认纯数字（真实数据无影响，未来可收紧 ParseRepoId）；SQL 先滤后观察器 badShape 恒 0 且不再逐行 Warn（可接受取舍）；substr/ltrim/GLOB 逐行开销在千行量级可忽略。
+- **验证**：build 0/0＋旧码红 red843.trx 1 红 24 绿＋定向 Release|GitHubRateLimit|I18nContract|Locale 272/272（target843.trx）＋docgates-843 34/34＋docgates-843b 34/34＋全量 8444/8444（wi37c-843.trx；8443＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片844（余档续审）
