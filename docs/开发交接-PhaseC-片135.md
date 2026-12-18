@@ -5216,3 +5216,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（39s）＋docgates-785 34/34（28s；文档改后复跑 34/34）＋全量 8341/8341（301s・wi37c-785.trx）；零码改。
 - **档**：src\StarMark.Integrations\Bookmarks\EdgeBookmarksSource.cs 零改动；16 行档第 1/2 颗（已清），报告 §1171・交接 §667。
 - 下一刀：片786（16 行档第 2/2 颗——StarMark.UI\Helpers\KeyboardHelper.cs）
+
+## 六百六十八、片786：KeyboardHelper.cs 深读（UI/Helpers・16 行・16 行档第 2/2 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\KeyboardHelper.cs（16 行；档史单笔 b010498 2026-09-16 17:15:47 +0800 feat: 桌面组件体系 Widgets 2.0（第七~八轮）+ 置顶/快捷操作/键盘导航（第五~六轮））。
+- **全绿面**：static KeyboardHelper 仅 `IsCtrlDown()`：try 取 `InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.Control)`，`(state & CoreVirtualKeyStates.Down) == Down` 判按下，catch 返回 false；头注 WinUI 3 无 KeyRoutedEventArgs.IsControlKeyDown 需线程状态。API 正确与全仓五处读点同族（MainWindow.Search:136、CaptureOverlayWindow.Pointer:471-476 Shift/Ctrl、QuickNoteWidget:35、RuleEditorView:521-527 私有、WidgetWindow.DragResize:82-84 私有），位掩码与 HasFlag 等价；静态无状态无副作用，build 0/0。
+- **观察项（不扩围）**：①全仓零消费者：git grep KeyboardHelper 仅本档，五处真实 Ctrl/Shift 读点都内联或各写 private，未共享此 helper 的命名与 catch，属悬挂 helper＋重复代码观察项。②`catch { return false; }` 把 API 失败与未按下混为一谈且无日志；仅 Ctrl 不覆盖 Shift/Alt；GetKeyStateForCurrentThread 读当前线程，无消息泵线程可能读不到但头注未声明调用线程约束；全 tests 零引用、无直接行为单测。
+- **验证**：build 0/0（49s）＋docgates-786 34/34（31s；文档改后复跑 34/34）＋全量 8341/8341（328s・wi37c-786.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\KeyboardHelper.cs 零改动；16 行档第 2/2 颗（清完），报告 §1172・交接 §668。
+- 下一刀：片787（15 行档第 1/2 颗——StarMark.Abstractions\TodoAttachment.cs）
