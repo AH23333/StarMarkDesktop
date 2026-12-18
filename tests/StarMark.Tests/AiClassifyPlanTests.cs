@@ -53,6 +53,22 @@ public sealed class AiClassifyPlanTests
     }
 
     [Fact]
+    public void GroupKey_EscapesSeparator_SoPipeInsideTagNeverCollides()
+    {
+        // 标签允许含 "|"：朴素 join("|") 会把 ["a|b","c"] 与 ["a","b|c"] 拼成同一个 "a|b|c"，
+        // 两组被合并展示；否决合并组时 WithoutGroup 按序列比较只删得掉其中一组，另一组残留成半组。
+        var plan = new ClassifyPlan(new[] { P(1, "a|b", "c"), P(2, "a", "b|c") }, DateTimeOffset.UtcNow);
+
+        var groups = plan.Groups();
+        Assert.Equal(2, groups.Count);
+        Assert.NotEqual(groups[0].Key, groups[1].Key);
+
+        var left = plan.WithoutGroup(Assert.Single(groups, g => g.Tags.Contains("a|b")));
+        Assert.Equal(new long[] { 2 }, left.Proposals.Select(p => p.Id));
+        Assert.Equal(new[] { "a", "b|c" }, left.Proposals.Single().Tags);
+    }
+
+    [Fact]
     public void GroupsAreOrderedBySizeWithADeterministicTieBreak()
     {
         var plan = new ClassifyPlan(new[]

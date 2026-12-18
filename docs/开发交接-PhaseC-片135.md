@@ -5426,3 +5426,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：旧码红证 red807.trx（10/12，2 败）；修复后 build 0/0（30s）＋定向 20/20（32s・target807.trx）＋docgates-807 34/34（19s）＋文档后复跑 docgates-807b 34/34＋全量 8359/8359（321s・wi37c-807.trx；8357＋新 2 Fact）。
 - **档**：DbConnectionFactory.cs:23-26、150（163→166 行）、DbConnectionFactoryTests.cs:43-50（+1 Fact）、SyncWriteTxnGateTests.cs:94-106（+1 Fact）；报告 §1193・交接 §689。
 - 下一刀：片808（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百九十、片808：AiClassifyPlan.cs 深读（Abstractions/Ai・136→143 行・实锤 1 颗 behavior 已修＋1 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Abstractions\Ai\AiClassifyPlan.cs（136→143 行；档史 ad3f304 2026-09-24 13:51:20 +0800 批次 QA-1、018eb7f 2026-09-24 09:15:31 +0800 批次 B-2；#nullable enable，LF 无 BOM）。
+- **全绿面**：TagGroup(:12-25) 标签集合键顺序/大小写无关，KeyOf 小写排序后逐段转义再 | 连接；WithoutAlreadyTagged(:42-54) 剔已有标签、剔空丢条；WithoutGroup(:58-66) 排序小写序列相等则整组 id 删；WithoutItem(:69-70) 删单条；Groups(:74-91) 用 KeyOf 分桶、条数降序＋Key 码点平局、保留首条标签序/大小写；AllTags(:95) 大小写不敏感去重；MinItemsPerTag=2，WithoutSingletonTags(:110-141) 全方案计数、floor=Math.Max(1,minItems)、砍专有词记 DroppedTags/DroppedItems、无可砍原样同方案；消费 SettingsPage.Ai:444/AiClassifyService/SettingsStore.Ai；定向 194/194 过✓。
+- **实锤（1 颗 behavior 已修＋1 门测）**：旧 TagGroup.Key 与 Groups 分桶均朴素 `string.Join("|", 小写排序 Tags)`，而 TagText.Normalize 允许标签含 | 与 \：["a|b","c"] 与 ["a","b|c"] 键同为 "a|b|c" 被合并成一组（Tags 取首条、Ids=[1,2]）；否决该组时 WithoutGroup 按序列只删得掉第一条，id=2 原样残留半组，违背组级否决契约。修法 :14-24 Key=>KeyOf(Tags)＋internal KeyOf 小写排序后 Escape（先 \ 后 |）连接；:79 Groups 分桶改 TagGroup.KeyOf；普通标签键字面不变；136→143 行。补 AiClassifyPlanTests.cs:55-69 GroupKey_EscapesSeparator_SoPipeInsideTagNeverCollides：P(1,"a|b","c")、P(2,"a","b|c")，断言 Groups 2 组且 Key 不等，否决含 a|b 组后剩 id=2 且标签 ["a","b|c"]；旧码 Groups 返 1 组即红。
+- **观察项（不扩围）**：①WithoutGroup(:58-66) `var unwanted = new HashSet...` 建而未用；整组匹配靠排序 SequenceEqual，重复标签/未规范化空白的自造 TagGroup 匹配不上，仅 Groups() 产物能保证删净。②WithoutSingletonTags(:129-131) fresh.Count==0 会把原本 Tags 为空的 proposal 也计入 DroppedItems，现有 Sanitize/载入都滤空提案，仅直造公开 record 时触达。
+- **验证**：build 0/0（66s）＋定向 AiClassifyPlanTests|AiClassifyTests|AiLayerTests|AiChannelWordGateTests|AiSummaryUiGateTests 194/194（5s・target808.trx）＋docgates-808 34/34（24s）＋文档后复跑 docgates-808b 34/34＋全量 8360/8360（270s・wi37c-808.trx；8359＋新 1 Fact）。
+- **档**：AiClassifyPlan.cs:16-24、79（136→143 行）、AiClassifyPlanTests.cs:55-69（+1 Fact）；报告 §1194・交接 §690。
+- 下一刀：片809（新真未深读清单续审扫描定档——余档候选扫描后定档）

@@ -12,8 +12,16 @@ namespace StarMark.Abstractions.Ai;
 public sealed record TagGroup(IReadOnlyList<string> Tags, IReadOnlyList<long> Ids)
 {
     /// <summary>标签集合作为分组的键。<b>顺序不算数</b>（["a","b"] 与 ["b","a"] 是同一组），
-    /// 大小写算同一个词——模型一会儿给"前端"一会儿给"FrontEnd"时不该裂成两组。</summary>
-    public string Key => string.Join("|", Tags.Select(t => t.ToLowerInvariant()).OrderBy(t => t, StringComparer.Ordinal));
+    /// 大小写算同一个词——模型一会儿给"前端"一会儿给"FrontEnd"时不该裂成两组。
+    /// 标签本身允许含 <c>|</c>（TagText.Normalize 不禁），拼键前必须转义，否则 ["a|b","c"] 与 ["a","b|c"] 撞成同一键。</summary>
+    public string Key => KeyOf(Tags);
+
+    internal static string KeyOf(IEnumerable<string> tags)
+        => string.Join("|", tags.Select(t => t.ToLowerInvariant())
+                                 .OrderBy(t => t, StringComparer.Ordinal)
+                                 .Select(Escape));
+
+    private static string Escape(string tag) => tag.Replace("\\", "\\\\").Replace("|", "\\|");
 }
 
 /// <summary>
@@ -68,8 +76,7 @@ public sealed record ClassifyPlan(IReadOnlyList<TagProposal> Proposals, DateTime
         var buckets = new Dictionary<string, (List<string> Tags, List<long> Ids)>();
         foreach (var proposal in Proposals)
         {
-            var sorted = proposal.Tags.Select(t => t.ToLowerInvariant()).OrderBy(t => t, StringComparer.Ordinal).ToList();
-            var key = string.Join("|", sorted);
+            var key = TagGroup.KeyOf(proposal.Tags);
             if (!buckets.TryGetValue(key, out var bucket)) buckets[key] = bucket = (proposal.Tags.ToList(), new List<long>());
             bucket.Ids.Add(proposal.Id);
         }
