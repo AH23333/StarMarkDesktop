@@ -410,7 +410,17 @@ public sealed class GitHubClient : IDisposable
             return new RepoLatestReleaseResult(RepoLatestReleaseStatus.NotModified, null, null, null);
         if (resp.IsSuccessStatusCode)
         {
-            var release = await resp.Content.ReadFromJsonAsync<GitHubRepoReleaseApiModel>(JsonOpts, ct);
+            GitHubRepoReleaseApiModel? release;
+            try
+            {
+                release = await resp.Content.ReadFromJsonAsync<GitHubRepoReleaseApiModel>(JsonOpts, ct);
+            }
+            catch (System.Text.Json.JsonException)
+            {
+                // 坏 JSON 是半截回执的一种：按「说不清」收，⛔ 抛（口径同 GetIssueAsync / ProbeRepoAsync）。
+                // 形状不合不采集 ETag：缓了它＝坏形状被 304 永远遮住，下一轮还是这副坏形状。
+                return new RepoLatestReleaseResult(RepoLatestReleaseStatus.Unavailable, null, null, null);
+            }
             // tag 缺失的 200（GitHub 正常必带 tag_name；缺＝回执形状不合）按「说不清」收——
             // 拿半截回执当「有新版本」发提醒比不发更糟。形状不合不采集 ETag：缓了它＝坏形状被
             // 304 永远遮住，下一轮还是这副坏形状。

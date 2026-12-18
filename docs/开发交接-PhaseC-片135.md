@@ -5726,3 +5726,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red839.trx 1 红 11 绿＋定向 GitHub|Sync|I18nContract|Locale 503/503（target839.trx）＋docgates-839 34/34＋docgates-839b 34/34＋全量 8438/8438（wi37c-839.trx；8437＋新 1 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片840（余档续审）
+
+## 七百二十二、片840：GitHubClient.cs 深读（Integrations/GitHub・1009→1019 行）——GetLatestReleaseAsync 200 坏 JSON 不再抛 JsonException，按 Unavailable 收（实锤 1 颗 behavior 已修＋1 例门测・一观察项不扩围）
+- **档**：src/StarMark.Integrations/GitHub/GitHubClient.cs:411-423（现 1019 行）；tests/StarMark.Tests/GitHubClientTests.cs:539-553（+20 行，文件 600 行）。
+- **实锤**：200 成功臂裸调 ReadFromJsonAsync<GitHubRepoReleaseApiModel>（:413），坏 JSON／半截回执抛 JsonException 穿出客户端，违背方法注「三态回执、任何 HTTP 状态都不抛」，跳过「形状不合→Unavailable、不采集 ETag」；GetIssueAsync／GetPullMergeAsync／GetDiscussionAsync／GetGistAsync／GetRepoParentAsync 同族均有 catch(JsonException)：唯独 release 裸奔。ReleaseAuditor 外层 catch(Exception) 收成 Unavailable 但日志误写「网络异常：JsonException」。
+- **修法**：:411-423 将反序列化包进 try/catch(System.Text.Json.JsonException)，坏 JSON 回 new RepoLatestReleaseResult(Unavailable, null, null, null)，不采集 ETag；OCE 与网络异常照穿。ReleaseEtagGateTests 源码锚全保留。补 GitHubClientTests Fact GetLatestReleaseAsync_200MalformedJson_ReturnsUnavailableWithoutThrowing（:540）：handler 回 200 "{not json" application/json，断 Unavailable／Tag null／Etag null。旧码 red840.trx 1/1 红（JsonException 自 :413 抛出），修后绿。
+- **观察项**：GetStarredPageAsync 与 GetLoginAsync 的 200 坏 JSON 仍抛 JsonException；同步 FetchAsync 抛出后不暂存检查点且 CachedETag 已回滚，不丢数据，只在失败日志露原始异常；未改。
+- **验证**：build 0/0＋旧码红 red840.trx 1/1 红＋定向 GitHub|Release|Sync|I18nContract|Locale 665/665（target840.trx）＋docgates-840 34/34＋docgates-840b 34/34＋全量 8439/8439（wi37c-840.trx；8438＋新 1 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片841（余档续审）

@@ -533,6 +533,26 @@ public sealed class GitHubClientTests
     }
 
     // ============================================================
+    // 最新 release 查询：200 坏 JSON 也是「回执形状不合的半截回执」，按 Unavailable 收、不抛
+    // ============================================================
+
+    [Fact]
+    public async Task GetLatestReleaseAsync_200MalformedJson_ReturnsUnavailableWithoutThrowing()
+    {
+        var handler = new ScriptedHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("{not json", Encoding.UTF8, "application/json"),
+        });
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+
+        var result = await client.GetLatestReleaseAsync(123, null, CancellationToken.None);
+
+        Assert.Equal(RepoLatestReleaseStatus.Unavailable, result.Status);
+        Assert.Null(result.Tag);
+        Assert.Null(result.Etag);
+    }
+
+    // ============================================================
     // 片425：gist updated_at 的机器口径解析（InvariantCulture＋假定 UTC）——
     // 文化敏感解析在异区域机上会把这颗机器串读丢；解不动＝诚实 null（⛔ 假时刻）。
     // ============================================================
