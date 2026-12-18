@@ -5526,3 +5526,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red817.trx 1/1＋定向 QuickMathTests|QuickCalculatorTests|UnitTablesTests|CalcWordGateTests|WidgetSnapCalculatorTests 145/145（target817.trx）＋docgates-817 34/34（25s；首跑未设 PSModulePath，verify-tree 里 Get-FileHash 找不到假红 1 次，重跑即绿）＋文档后复跑 docgates-817b 34/34＋全量 8380/8380（wi37c-817.trx；8379＋新 1 格）。
 - **档**：QuickMath.cs:164-201（277 行）、QuickMathTests.cs:238-248（+12 行）；报告 §1203・交接 §699。
 - 下一刀：片818（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 七百、片818：RuleEvaluator.cs 深读（Core/Rules・179→190 行・实锤 1 颗 behavior（两处守卫）已修＋2 例门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Rules\RuleEvaluator.cs（179→190 行；档史 a88bf2a 2026-11-30 16:21:58 片329 ⑭·P-320 第一刀；`#nullable enable`，LF 无 BOM）。条件组 `Matches(RuleCondition…)`（:29-55）＋叶 `Matches(ConditionLeaf…)`＋九算符 Compare／FieldValue／Normalize／ResolveNowAnchor。
+- **全绿面**：九算符（字符串 OrdinalIgnoreCase、ne 走 Comparable 门、in 对 List<object?> 判等）、FieldValue 基础九腿＋extra 六腿、时间锚 now／now-Nd、JsonElement 归一、数据不足口径（字段缺/类型对不上/未知算符＝false 不抛）；既有 RuleEvaluatorTests 全组＋RuleEngineTests 全链＋RuleRepositoryCrudTests／RuleEditorViewGateTests／RulesUiGateTests 全绿。
+- **实锤（1 颗 behavior＝两处守卫，旧码先红）**：①旧 :35 只判「是否 OR」，其余全按 AND——未知逻辑（XOR／空串／带空白 `" or "`）落进 AND；可达链：RuleEditorView 保存只过 FirstJsonError 解析门(:167) → RuleRepository 原样落库(:113-130)/反序列化(:68)。全中的组变成恒真规则（类注「未知逻辑＝false」要防的全库触发）；`" or "` 则静默变严格漏触发。②旧 :38 `if (leaf is null) return false;` 不分逻辑：OR 组里 JSON 的 null 叶子（`"conditions":[null,{…}]`）会把后面能中的叶子一起判死。修法：logic 先 Trim、只认 AND/OR 其余 return false；null 叶子 OR 里 continue、AND 里 return false。补 RuleEvaluatorTests.cs:144-153（三断言）＋:160-175（OR/AND 各一断言）；旧码 red818 2/2 红（Assert.False／Assert.True Failure），修后定向 61/61 绿。179→190 行。
+- **观察项（不扩围）**：①RuleCondition.Conditions 是 List<ConditionLeaf>（IRuleAction.cs:30），RuleEditorView 类注 :23-26 却称「条件支持嵌套 AND/OR（conditions 套 conditions）」——模型不支持嵌套，嵌套 JSON 的叶子字段缺失→false；属文档与模型不一致，未动。②ResolveNowAnchor 前缀不区分大小写（认 NOW-5d）、单位 EndsWith('d') 区分（now-5D 不展开），同一 token 两种口径；未改（契约只写小写 now-Nd）。
+- **验证**：build 0/0＋旧码红 red818.trx 2/2＋定向 RuleEvaluatorTests|RuleEngineTests|RuleRepositoryCrudTests|RuleEditorViewGateTests|RulesUiGateTests 61/61（target818.trx）＋docgates-818 34/34（21s）＋文档后复跑 docgates-818b 34/34＋全量 8382/8382（wi37c-818.trx；8380＋新 2 格）。
+- **档**：RuleEvaluator.cs:29-55（190 行）、RuleEvaluatorTests.cs:138-175（+39 行）；报告 §1204・交接 §700。
+- 下一刀：片819（新真未深读清单续审扫描定档——余档候选扫描后定档）

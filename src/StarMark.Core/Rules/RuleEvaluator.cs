@@ -27,15 +27,26 @@ namespace StarMark.Core.Rules;
 public static class RuleEvaluator
 {
     /// <summary>
-    /// 评估一组条件（AND/OR 根）。空组/未知逻辑＝<c>false</c>（见类注：安全优先）。
+    /// 评估一组条件（AND/OR 根，词形前后空白容忍）。空组/空逻辑/未知逻辑＝<c>false</c>（见类注：安全优先）。
     /// </summary>
     public static bool Matches(RuleCondition? condition, Item item, long nowUnix)
     {
         if (condition?.Conditions is null || condition.Conditions.Count == 0) return false;
-        var isOr = string.Equals(condition.Logic, "OR", StringComparison.OrdinalIgnoreCase);
+        // 认的只有那两个词：未知逻辑⛔ 落成 AND——编辑器只是一个 JSON 框（只过解析门、不校验词形），
+        // 打错一个字母的组若按 AND 走，全中时就是一条恒真规则（安全口径要防的正是它）。
+        var logic = condition.Logic?.Trim();
+        bool isOr;
+        if (string.Equals(logic, "AND", StringComparison.OrdinalIgnoreCase)) isOr = false;
+        else if (string.Equals(logic, "OR", StringComparison.OrdinalIgnoreCase)) isOr = true;
+        else return false;
         foreach (var leaf in condition.Conditions)
         {
-            if (leaf is null) return false;                    // 坏叶子＝条件不成立（数据不足口径）
+            // 坏叶子＝条件不成立（数据不足口径）：OR 里只算这一片没中，⛔ 把后面还能中的叶子一起判死
+            if (leaf is null)
+            {
+                if (isOr) continue;
+                return false;
+            }
             var hit = Matches(leaf, item, nowUnix);
             if (isOr && hit) return true;
             if (!isOr && !hit) return false;

@@ -135,6 +135,45 @@ public sealed class RuleEvaluatorTests
         Assert.False(RuleEvaluator.Matches((RuleCondition?)null, Star(), Now));
     }
 
+    /// <summary>
+    /// 未知逻辑不许当 AND：类注写的是「空组／未知逻辑＝false（安全优先）」，而编辑器是个 JSON 框
+    /// （<c>RuleEditorView</c> 只过解析门、不校验 logic 词形）——<c>{"logic":"XOR"}</c> 或打错的大小写
+    /// 旧实现会落到「不是 OR ⇒ 按 AND 走」，全中时恒真触发，正是安全口径要防的那种配置事故。
+    /// </summary>
+    [Fact]
+    public void UnknownLogic_IsFalse_NotSilentlyTreatedAsAnd()
+    {
+        var bothHit = Group("XOR", Leaf("type", "eq", "githubstar"), Leaf("stars_count", "ge", 100));
+        Assert.False(RuleEvaluator.Matches(bothHit, Star(), Now));
+        // 空/空白 logic 同理：认的只有 AND / OR 两个词
+        Assert.False(RuleEvaluator.Matches(Group("  ", Leaf("type", "eq", "githubstar")), Star(), Now));
+        // 前后空白要像 op 一样被容忍：旧实现只对 OR 精确匹配，" or " 会静默退化成 AND
+        Assert.True(RuleEvaluator.Matches(
+            Group(" or ", Leaf("type", "eq", "githubstar"), Leaf("stars_count", "ge", 100000)), Star(), Now));
+    }
+
+    /// <summary>
+    /// OR 组里的坏叶子（JSON 数组塞了 null）只是「这一片不成立」，不该把后面还能中的叶子一起判死；
+    /// AND 组里它仍是 false（缺证据＝不成立）。
+    /// </summary>
+    [Fact]
+    public void NullLeaf_InOrGroup_DoesNotAbortTheRest()
+    {
+        var or = new RuleCondition
+        {
+            Logic = "OR",
+            Conditions = new List<ConditionLeaf> { null!, Leaf("type", "eq", "githubstar") },
+        };
+        Assert.True(RuleEvaluator.Matches(or, Star(), Now));
+
+        var and = new RuleCondition
+        {
+            Logic = "AND",
+            Conditions = new List<ConditionLeaf> { null!, Leaf("type", "eq", "githubstar") },
+        };
+        Assert.False(RuleEvaluator.Matches(and, Star(), Now));
+    }
+
     [Fact]
     public void UnknownFieldOrOp_IsFalseNotThrow()
     {
