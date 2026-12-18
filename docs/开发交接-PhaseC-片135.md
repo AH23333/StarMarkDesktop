@@ -5663,3 +5663,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red832.trx 3/3（FeedTitle null／collection empty／FeedTitle null）＋定向 Rss|Feed|I18nContract|Locale 305/305（target832.trx）＋docgates-832 34/34＋docgates-832b 34/34＋全量 8413/8413（wi37c-832.trx；8410＋新 3 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片833（余档续审：CanvasInk/WidgetSnapCalculator/SyncCoordinator 等未深读面）
+
+## 七百一十五、片833：AiWire.cs 深读（Abstractions/Ai・273→283 行）——字段类型换了就让 JsonNode 抛穿（实锤 1 颗 behavior 已修＋11 例门测・两观察项不扩围）
+- **档**：src/StarMark.Abstractions/Ai/AiWire.cs:107／115-117／129／151／171-172／261-268（现 283 行）；tests/StarMark.Tests/AiLayerTests.cs:188-220（+33 行）。
+- **实锤**：四颗读答复入口里 `root["message"]?["content"]`、`choices?.AsArray()`、`error?["message"]`、`usage?["prompt_tokens"]` 在字段类型换了时（message 串/数组/数、choices 串/对象/数、error true/数组、usage 串/数/数组）抛 InvalidOperationException（非 JsonException，TryParse 接不住），违背「认不出的形状交 null」的既有契约。
+- **修法**：新增 Child(node, name)（非对象交 null，:261-262）与 FirstChoice(root)（choices 非数组/首元素非对象交 null，:264-268）；六处调用改走它们（:107、:115-117、:129、:151、:171-172）。补 AiLayerTests 3 个 Theory 11 例：WrongTypedReplyFieldsReadAsNothingRatherThanThrowing（:201）、WrongTypedErrorFieldsReadAsNothingRatherThanThrowing（:211）、WrongTypedUsageReadsAsNoUsageInsteadOfThrowing（:218）。
+- **观察项**：①根上的 root["response"]／root["message"] 本就安全；②Names 用 OfType<JsonObject>() 本就不受影响。
+- **验证**：build 0/0＋旧码红 red833.trx 11/11（InvalidOperationException：JsonObject×7／JsonArray×4）＋定向 Ai|I18nContract|Locale 1344/1344（target833.trx）＋docgates-833 34/34＋docgates-833b 34/34＋全量 8424/8424（wi37c-833.trx；8413＋新 11 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片834（余档续审）

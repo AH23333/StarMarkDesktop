@@ -185,6 +185,39 @@ public sealed class AiLayerTests
     public void OpenAiRepliesOfBothShapes(string json, string expected)
         => Assert.Equal(expected, AiWire.ReadOpenAiText(json));
 
+    /// <summary>
+    /// 形状漂移不止"少字段"，还有"字段类型换了"（片833）：代理/中间件把 message 写成字符串或数组、
+    /// choices 写成对象、usage 写成一句 n/a、error 写成布尔——JsonNode 对非对象索引器、AsArray() 都会抛
+    /// InvalidOperationException（不是 JsonException，TryParse 接不住）。契约同上一格：认不出的形状当没有，
+    /// 绝不把异常抛给调用方。
+    /// </summary>
+    [Theory]
+    [InlineData("""{"message":"不是对象"}""")]
+    [InlineData("""{"message":["数组"]}""")]
+    [InlineData("""{"message":123}""")]
+    [InlineData("""{"choices":"不是数组"}""")]
+    [InlineData("""{"choices":{"message":{"content":"x"}}}""")]
+    [InlineData("""{"choices":123}""")]
+    public void WrongTypedReplyFieldsReadAsNothingRatherThanThrowing(string json)
+    {
+        Assert.Null(AiWire.ReadOllamaText(json));
+        Assert.Null(AiWire.ReadOpenAiText(json));
+        Assert.Null(AiWire.ReadOpenAiFinishReason(json));
+    }
+
+    [Theory]
+    [InlineData("""{"error":true}""")]
+    [InlineData("""{"error":[1,2]}""")]
+    public void WrongTypedErrorFieldsReadAsNothingRatherThanThrowing(string json)
+        => Assert.Null(AiWire.ReadErrorText(json));
+
+    [Theory]
+    [InlineData("""{"usage":"n/a"}""")]
+    [InlineData("""{"usage":42}""")]
+    [InlineData("""{"usage":[]}""")]
+    public void WrongTypedUsageReadsAsNoUsageInsteadOfThrowing(string json)
+        => Assert.Null(AiWire.ReadOpenAiUsage(json));
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]

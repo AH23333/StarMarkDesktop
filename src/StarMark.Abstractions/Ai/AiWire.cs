@@ -104,7 +104,7 @@ public static class AiWire
     {
         var root = TryParse(json);
         if (root is null) return null;
-        return NonBlank(AsText(root["message"]?["content"])) ?? NonBlank(AsText(root["response"]));
+        return NonBlank(AsText(Child(root["message"], "content"))) ?? NonBlank(AsText(root["response"]));
     }
 
     /// <summary>OpenAI 的答案文字。<c>choices[0].message.content</c> 是标准形状；
@@ -112,9 +112,9 @@ public static class AiWire
     public static string? ReadOpenAiText(string? json)
     {
         var root = TryParse(json);
-        var first = root?["choices"]?.AsArray().FirstOrDefault() as JsonObject;
+        var first = FirstChoice(root);
         if (first is null) return null;
-        return NonBlank(AsText(first["message"]?["content"])) ?? NonBlank(AsText(first["text"]));
+        return NonBlank(AsText(Child(first["message"], "content"))) ?? NonBlank(AsText(first["text"]));
     }
 
     /// <summary>结束原因里"被输出帽切断"的那颗值：OpenAI 兼容端的 <c>finish_reason</c> 与 Ollama 的
@@ -126,7 +126,7 @@ public static class AiWire
     /// 而旧分型把这读成「choices 里没有正文」，教用户去查一个其实好好的端点（P-298 丙要拆开的混型）。</summary>
     public static string? ReadOpenAiFinishReason(string? json)
     {
-        var first = TryParse(json)?["choices"]?.AsArray().FirstOrDefault() as JsonObject;
+        var first = FirstChoice(TryParse(json));
         return NonBlank(AsText(first?["finish_reason"]));
     }
 
@@ -148,7 +148,7 @@ public static class AiWire
         var root = TryParse(json);
         if (root is null) return string.IsNullOrWhiteSpace(json) ? null : json.Trim();
         var error = root["error"];
-        return AsText(error) ?? AsText(error?["message"]) ?? AsText(root["message"]);
+        return AsText(error) ?? AsText(Child(error, "message")) ?? AsText(root["message"]);
     }
 
     /// <summary>Ollama 的 token 账：<c>/api/chat</c> 回 <c>prompt_eval_count / eval_count</c>。
@@ -168,8 +168,8 @@ public static class AiWire
     public static AiUsage? ReadOpenAiUsage(string? json)
     {
         var usage = TryParse(json)?["usage"];
-        var input = AsInt(usage?["prompt_tokens"]);
-        var output = AsInt(usage?["completion_tokens"]);
+        var input = AsInt(Child(usage, "prompt_tokens"));
+        var output = AsInt(Child(usage, "completion_tokens"));
         return input is null || output is null ? null : new AiUsage(input.Value, output.Value, Estimated: false);
     }
 
@@ -256,6 +256,16 @@ public static class AiWire
     /// <summary>空串与全空白统一读成 null："这个形状里没有正文"与"正文是空的"对调用方是同一件事，
     /// 分成两种返回值只会让每个调用点都各判一次 <c>Length > 0</c>。</summary>
     private static string? NonBlank(string? text) => string.IsNullOrWhiteSpace(text) ? null : text;
+
+    /// <summary>按形状降级取子节点（片833）：节点不是对象（代理回了个字符串/数字/数组）就当没有，
+    /// ⛔ 让 JsonNode 的索引器抛 InvalidOperationException 穿到调用方。</summary>
+    private static JsonNode? Child(JsonNode? node, string name) => node is JsonObject obj ? obj[name] : null;
+
+    /// <summary>choices[0] 按形状读（片833）：choices 不是数组时当没给，⛔ 让 AsArray() 抛穿。</summary>
+    private static JsonObject? FirstChoice(JsonNode? root) =>
+        root is JsonObject obj && obj["choices"] is JsonArray choices
+            ? choices.FirstOrDefault() as JsonObject
+            : null;
 
     private static string? AsText(JsonNode? node) => node is null ? null : node.GetValueKind() switch
     {
