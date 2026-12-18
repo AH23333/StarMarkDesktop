@@ -890,6 +890,7 @@ public sealed class BackupServiceTests : IDisposable
     {
         public Func<IReadOnlyList<Item>>? ExportItemsImpl { get; set; }
         public Func<Task>? ImportItemsImpl { get; set; }
+        public Action? ReindexImpl { get; set; }
 
         public Task<IReadOnlyList<Item>> ExportItemsAsync(CancellationToken ct)
             => Task.FromResult(ExportItemsImpl is null ? Array.Empty<Item>() : ExportItemsImpl());
@@ -963,7 +964,11 @@ public sealed class BackupServiceTests : IDisposable
 
         public Task ClearItemBoardsAsync(CancellationToken ct) => Task.CompletedTask;
 
-        public Task ReindexAllSearchTextAsync(CancellationToken ct) => Task.CompletedTask;
+        public Task ReindexAllSearchTextAsync(CancellationToken ct)
+        {
+            ReindexImpl?.Invoke();
+            return Task.CompletedTask;
+        }
         public Task ClearItemsAsync(CancellationToken ct) => Task.CompletedTask;
         public Task ClearItemTagLinksAsync(CancellationToken ct) => Task.CompletedTask;
     }
@@ -1036,6 +1041,25 @@ public sealed class BackupServiceTests : IDisposable
         Assert.True(File.Exists(rr.SnapshotPath!));
         Assert.Equal("settings.data.backup.cancelledMid", rr.Message!.Key);
         Assert.Equal(rr.SnapshotPath, rr.Message.Args![0]);   // 句子里递的就是那颗回滚入口
+    }
+
+    /// <summary>
+    /// 取消落在收尾阶段（最后一步 Reindex 返回后、广播与成功回执前）：令牌已取消就必须按
+    /// 「停在半路＋快照」交回执，⛔ 一路滑到 Success=true（接口刚落库、界面却当整次恢复成功）。
+    /// </summary>
+    [Fact]
+    public async Task Restore_CancelledRightAfterReindex_ReportsMidCancelInsteadOfSuccess()
+    {
+        using var cts = new CancellationTokenSource();
+        var repo = new CancelStubRepo { ReindexImpl = () => cts.Cancel() };
+        var svc = new BackupService(repo);
+
+        var rr = await svc.RestoreAsync(OneItemEnvelope(), RestoreMode.Merge, null, cts.Token);
+
+        Assert.False(rr.Success);
+        Assert.True(rr.Cancelled);
+        Assert.NotNull(rr.SnapshotPath);
+        Assert.Equal("settings.data.backup.cancelledMid", rr.Message!.Key);
     }
 
     // ── 摘抄进备份包（片388·P-336 ㉗ 余刀）────────────────────────────────

@@ -58,7 +58,9 @@ public sealed class BackupCancelGateTests
     {
         var svc = SourceGate.ReadRepoFile(Service);
         Assert.Equal(2, Count(svc, "TryDeletePartial(target);"));
-        Assert.Equal(2, Count(svc, "ct.ThrowIfCancellationRequested();"));   // 两条直写路各一道「先查再写」闸
+        // 4 道先查闸：两条直写路各一道「先查再写」＋片851 恢复收尾 Reindex 后与四族附件解包后各一道
+        // （取消落在收尾前必须走 CancelledResult，⛔ 一路滑到 Success=true）。
+        Assert.Equal(4, Count(svc, "ct.ThrowIfCancellationRequested();"));
         Assert.Contains("private static void TryDeletePartial(string path)", svc, StringComparison.Ordinal);
         // 恢复的两段取消臂按「走到哪一步」分档交键。
         Assert.Contains("settings.data.backup.cancelledBefore", svc, StringComparison.Ordinal);

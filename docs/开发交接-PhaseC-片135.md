@@ -5825,3 +5825,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red850.trx 2 红 10 绿＋定向 Rule 137/137（target850.trx）＋docgates-850 34/34＋docgates-850b 34/34＋全量 8452/8452（wi37c-850.trx；8450＋新 2 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片851（余档续审）
+
+## 七百三十三、片851：BackupService.cs 续读（Core/Backup・1163→1168 行）——恢复收尾阶段缺取消检查点，令牌在 Reindex 后取消仍返回 Success=true（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Core/Backup/BackupService.cs:565-568,601（现 1168 行）；tests/StarMark.Tests/BackupServiceTests.cs:1046-1063 与 :893,:967-971（新 Fact :1051，+26 行，文件 2117 行）；tests/StarMark.Tests/BackupCancelGateTests.cs:61-63（现 102 行）。
+- **实锤**：RestoreAsync 只在各 await 内部透传 OCE；最后一步 ReindexAllSearchTextAsync(ct) 返回后若令牌恰好取消，代码继续同步写 widgets、解附件（无附件短路不查令牌）、广播并返回 Success=true；取消被当成整次恢复成功，轮不到 catch(OCE)→CancelledResult(snapshotPath)。
+- **修法**：ReindexAllSearchTextAsync 后补 ct.ThrowIfCancellationRequested();，四族附件解包后、Notify 前再补一道；取消走既有 CancelledResult 中间态。CancelStubRepo 增 ReindexImpl 钩子，新增 BackupServiceTests Fact Restore_CancelledRightAfterReindex_ReportsMidCancelInsteadOfSuccess（:1051）在 Reindex 内 cts.Cancel() 后返回，断言 Success=false/Cancelled=true/SnapshotPath!=null/Message.Key=cancelledMid；旧码 red851.trx 1 红 62 绿（Expected False Actual True）；修后定向 Backup|AutoBackup 270/270。BackupCancelGateTests 形态计数 2→4 并登记来源。
+- **观察项**：RunAutoBackupAsync 仍直接 File.WriteAllTextAsync 非原子写；WriteWidgetsJson 同步无令牌（取消在写盘期间不被及时观察，由后续 :601 闸兜底报 cancelledMid，数据面已改故诚实）；成功路径 Notify 在最后一道闸后，取消走 catch 分支不双广播。
+- **验证**：build 0/0＋旧码红 red851.trx 1 红 62 绿＋定向 Backup|AutoBackup 270/270（target851.trx）＋docgates-851 34/34＋docgates-851b 34/34＋全量 8453/8453（wi37c-851.trx；8452＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片852（余档续审）

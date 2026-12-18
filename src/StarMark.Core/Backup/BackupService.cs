@@ -562,6 +562,9 @@ public sealed class BackupService
             // ② ImportUserStateAsync 用裸 UPDATE SET notes 改正文却不重算 search_text，AFTER UPDATE
             // 触发器只按旧值重灌 → 未打标签行的还原笔记搜不到。全表重算一并修掉两者。
             await _repo.ReindexAllSearchTextAsync(ct);
+            // 收尾两闸：取消若恰好落在最后一步返回之后（或附件解包刚结束），令牌已取消就必须按
+            // 「停在半路＋快照」收尾，⛔ 继续写 widgets / 广播 / 交 Success=true 假装整次恢复走完。
+            ct.ThrowIfCancellationRequested();
 
             bool widgetsRestored = false;
             string? widgetsError = null;
@@ -594,6 +597,8 @@ public sealed class BackupService
             var readmes = attachmentSourcePath is null
                 ? (Written: 0, Skipped: 0, Failed: 0, Carried: 0, Opened: true)
                 : await BackupContainer.ExtractReadmesAsync(attachmentSourcePath, readmeIdRemap, ct);
+
+            ct.ThrowIfCancellationRequested();
 
             // 还原走的是批量 DELETE + INSERT（绕开 ItemRepository 各写方法的 Notify），
 
