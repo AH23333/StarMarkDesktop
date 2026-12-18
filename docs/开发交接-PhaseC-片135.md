@@ -5145,6 +5145,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\BoolToVisibilityConverter.cs 零改动；22 行档第 3/4 颗，报告 §1163・交接 §659。
 - 下一刀：片778（22 行档第 4/4 颗——StarMark.UI\Helpers\ExpanderTitleName.cs）
 
+## 六百六十、片778：ExpanderTitleName.cs 深读（UI/Helpers・22 行・22 行档第 4/4 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\ExpanderTitleName.cs（22 行；档史单笔 da515fb 2026-12-06 19:01:58 +0800 片407）。
+- **全绿面**：文件名单数，内 `public static class ExpanderTitleNames`；唯一扩展 `public static Expander TitleNamed(this Expander expander, string titleKey) { LocText.SetNameKey(expander, titleKey); return expander; }`。头注 UIA 把 Expander 抬头报 Button，Header 两块 TextBlock 拼合成体 37 颗念不出名（快捷键页20＋组件页17），借抬头同键走 LocText.NameKeyProperty 进重贴名单。LocText.cs:136-137 注册 NameKeyProperty(OnNameKeyChanged)、:244 SetNameKey 直设；两宿主：SettingsPage.Hotkeys.cs:162 SetKey 与 :183 TitleNamed 同取 HotkeyActions.CategoryTitleKey(category)（同方法 BuildCategoryExpander）；SettingsPage.Widgets.cs:138 与 :160 同取 WidgetStorage.KindTitleKey(kind)（注册表唯一真源 fallback kind.ToString()）；返回值两处分别语句丢弃/作 Children.Add 参数编译即钉。LocText `if (name == "Content" && hasHeader) continue;` 保正文不被 Header 顶掉；更新说明 Expander 走 XAML attribute 同口径。门测 ExpanderNameKeyGateTests:31-44 分类同键同方法体、:46-53 组件同键、:56-77 全仓 SetNameKey 恰1（helper）/TitleNamed 恰2（两宿主）/无 AutomationProperties.SetName、:80-119 更新说明 Header 分离＋LocText Content 跳过规则。
+- **观察项（不扩围）**：①门测全为源码形状，屏幕 UIA 是否真念出与换语言跟随无自动断言，测试头注明说靠片143/probe_407 真机读数；若 LocText NameKey 粘贴链退化，helper 行文与宿主计数仍绿只有真机/人工发现。②Helper 纯转发无校验：expander 无 null 护航、titleKey 不查非空/是否真在词表；KindTitleKey 对未注册 WidgetKind 回退 kind.ToString() 非键串，将来新增未注册类型时 UIA 名静默变枚举原文，当前 20 类全注册未见问题。
+- **验证**：build 0/0（36s）＋docgates-778 34/34（16s；文档改后复跑 34/34）＋全量 8341/8341（249s・wi37c-778.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\ExpanderTitleName.cs 零改动；22 行档第 4/4 颗（清完），报告 §1164・交接 §660。
+- 下一刀：片779（21 行档第 1/1 颗——StarMark.UI\Helpers\ContainedTagColorConverter.cs）
+
 
 
 
