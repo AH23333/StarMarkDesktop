@@ -47,11 +47,13 @@ public sealed class WeeklyDigestExporter
     public async Task<string> ExportMarkdownAsync(CancellationToken ct = default)
     {
         var now = DateTimeOffset.UtcNow;
+        var nowUnix = now.ToUnixTimeSeconds();
         var windowStart = now.AddDays(-7).ToUnixTimeSeconds();
 
-        // 一次读回环形缓冲全量（500＝缓冲容量），内存滤窗口：动态与新增同一份真值
+        // 一次读回环形缓冲全量（500＝缓冲容量），内存滤窗口 [windowStart, now]（未来时刻在窗外：
+        // 时钟回拨/脏行留下的未来时间戳不该混进本周）；动态与新增同一份真值
         var week = (await _repo.GetActivityAsync(500, ct))
-            .Where(e => e.At >= windowStart)
+            .Where(e => e.At >= windowStart && e.At <= nowUnix)
             .ToList();
         var newStars = week.Where(e => e.Kind == ActivityKind.StarAdd).ToList();
         var forgotten = (await _repo.GetForgottenStarsAsync(ct)).Take(RevisitCount).ToList();

@@ -82,6 +82,20 @@ public sealed class WeeklyDigestExporterTests : System.IDisposable
     }
 
     [Fact]
+    public async Task RollingWindow_DropsFutureEventsBeyondNow()
+    {
+        await LogAsync(ActivityKind.StarAdd, "future/repo", "https://github.com/future/repo");
+        // 滚动窗是「生成那一刻往回 7×24 小时」的闭区间 [now-7d, now]——未来时刻在窗外
+        RawUpdate("UPDATE activity SET at = @future WHERE title = @title;",
+            ("@future", DateTimeOffset.UtcNow.AddDays(1).ToUnixTimeSeconds()),
+            ("@title", "future/repo"));
+
+        var md = await _exporter.ExportMarkdownAsync(CancellationToken.None);
+
+        Assert.DoesNotContain("future/repo", md);
+    }
+
+    [Fact]
     public async Task ActivitySection_RendersMinuteKindLabelAndLinkedTitle()
     {
         await LogAsync(ActivityKind.StarAdd, "owner/repo", "https://github.com/owner/repo");

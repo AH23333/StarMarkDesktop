@@ -5486,3 +5486,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（35s）＋旧码红 red813.trx 49/53＋定向 CjkSearchTests|FtsReservedWordTests|SearchServiceTests 79/79（target813.trx）＋docgates-813 34/34（21s）＋文档后复跑 docgates-813b 34/34＋全量 8373/8373（4m37s・wi37c-813.trx；8367＋新 6 例）。
 - **档**：CjkTokenizer.cs:58、:94-95、:109-110、:127-132（169 行）、CjkSearchTests.cs:168-179、:228-248（+6 例）；报告 §1199・交接 §695。
 - 下一刀：片814（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百九十六、片814：WeeklyDigestExporter.cs 深读（Core/Exchange・122→124 行・实锤 1 颗 behavior 已修＋1 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Exchange\WeeklyDigestExporter.cs（122→124 行；档史 635832f 2026-12-04 17:43:48 片378 P-332 谱⑲ 每周 digest 一刀全链结案；#nullable enable，LF 无 BOM）。
+- **全绿面**：ExportMarkdownAsync(:47-110) 一次 UtcNow 定窗口、GetActivityAsync(500, ct) 一次读回环形缓冲全量后内存滤窗、动态与新增同源、newStars 只筛 StarAdd、GetForgottenStarsAsync(ct).Take(5) 前 5、三节恒定空态、标题/节名/事件名走 LocMessage 与 ActivityKindText、时刻/相对时间走 DateTimeText、脚注 *digest.footer*；AppendTitle(:113-121) 有 Uri 走 [MarkdownText.EscapeLinkText(title)](uri)、无 Uri 裸标题；既有 7 测（滚动窗丢旧事件/范围行、动态行、新增只列 StarAdd、重温证据行、封顶 5、空库三节空态、链接括号转义）全绿；定向 WeeklyDigestExporterTests|WeeklyDigestUiGateTests 15/15 过✓。
+- **实锤（1 颗 behavior 已修＋1 门测，旧码先红）**：旧 ExportMarkdownAsync :49-55 只有下界 .Where(e => e.At >= windowStart)，窗口是 [now-7d, +∞) 而非类注「生成那一刻往回 7×24 小时」闭区间；未来时间戳事件（时钟回拨/脏行/导入）同时混进本周动态与本周新增，与顶部 localNow-7 ~ localNow 矛盾。修法 :49-57 加 nowUnix = now.ToUnixTimeSeconds() 并过滤 e.At >= windowStart && e.At <= nowUnix（同时挡住超 FromUnixTimeSeconds 范围高值）；122→124 行。补 WeeklyDigestExporterTests.cs:84-96 RollingWindow_DropsFutureEventsBeyondNow（RawUpdate at=now+1 天，断言不含 future/repo）；旧码 red814.trx 7/8（1 败），修后定向 15/15。
+- **观察项（不扩围）**：①AppendTitle(:113-121) 只对链接文本 EscapeLinkText（转义 \、[、]），目标 uri 原样拼进 ](...)，URL 含 ) 或空白会截断/破坏 markdown 链接；②无 Uri 分支标题原样、有 Uri 链接文本未折行，含 CR/LF 异常标题可拆断列表行（常见条目标单行，未另改格式契约）。
+- **验证**：build 0/0（59s）＋旧码红 red814.trx 7/8＋定向 WeeklyDigestExporterTests|WeeklyDigestUiGateTests 15/15（target814.trx）＋docgates-814 34/34（24s）＋文档后复跑 docgates-814b 34/34＋全量 8374/8374（5m24s・wi37c-814.trx；8373＋新 1 Fact）。
+- **档**：WeeklyDigestExporter.cs:49-57（124 行）、WeeklyDigestExporterTests.cs:84-96（+1 Fact）；报告 §1200・交接 §696。
+- 下一刀：片815（新真未深读清单续审扫描定档——余档候选扫描后定档）
