@@ -5207,3 +5207,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（72s）＋docgates-784 34/34（26s；文档改后复跑 34/34）＋全量 8341/8341（298s・wi37c-784.trx）；零码改。
 - **档**：src\StarMark.UI\Helpers\RelativeTimeHelper.cs 零改动；17 行档第 3/3 颗（清完），报告 §1170・交接 §666。
 - 下一刀：片785（16 行档第 1/2 颗——StarMark.Integrations\Bookmarks\EdgeBookmarksSource.cs）
+
+## 六百六十七、片785：EdgeBookmarksSource.cs 深读（Integrations/Bookmarks・16 行・16 行档第 1/2 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.Integrations\Bookmarks\EdgeBookmarksSource.cs（16 行；档史最近单笔 77c0ba1 2026-10-09 21:50:06 +0800 批次 WI-57 诊断一族交表 P-187）。
+- **全绿面**：sealed EdgeBookmarksSource : BrowserBookmarksSource，头注 `%LOCALAPPDATA%\Microsoft\Edge\User Data\Default\Bookmarks`；无参构造走基类 DefaultPath（LocalApplicationData＋BrowserSubPath＋User Data\Default\Bookmarks），string 构造显式路径（null 基类回退默认）；`SourceId => ItemSources.Edge`（"edge"），`BrowserSubPath => Path.Combine("Microsoft","Edge")`。DI App.xaml.cs:240-241 Singleton 注册＋IItemSource 转发；SmokeTest/测试用路径构造。基类：Task.Run 解析 Default＋Profile *（Ordinal 排序），逐档 ParseFile→MapItem 写 Source，坏档跳过 Warn，全败抛 SourceReadException，Truncated=false；SupportsStaleReconciliation=true、FilePresent、AvailabilityHint 键＋路径截短、Search 空。测试：BrowserBookmarksSourceTests:60-135 映射/工厂/缺文件/坏 JSON/Search/SourceId/名字键；:151-183 多 profile 合并/单坏/排除 System Profile；BrowserProfileAbsenceGateTests 缺席不 WARN/在场发现/真失败保留 catch/前置检查顺序。
+- **观察项（不扩围）**：①只认稳定版 Edge 目录 Microsoft\Edge；Edge Beta/Dev/Canary User Data 在各自兄弟目录，本源不会发现其书签，用户只见 IsAvailable=false 与路径提示，属频道覆盖观察项。②默认路径与 BrowserSubPath 无直接测试：功能测试全走注入路径绕过 DefaultPath，无参实例只在 :118/:135 验 SourceId/名字键；无断言钉 BrowserSubPath 为 Microsoft/Edge 或默认路径尾段，目录名写错仍可 8341 全绿而真机静默不可用，属门测覆盖观察项。
+- **验证**：build 0/0（39s）＋docgates-785 34/34（28s；文档改后复跑 34/34）＋全量 8341/8341（301s・wi37c-785.trx）；零码改。
+- **档**：src\StarMark.Integrations\Bookmarks\EdgeBookmarksSource.cs 零改动；16 行档第 1/2 颗（已清），报告 §1171・交接 §667。
+- 下一刀：片786（16 行档第 2/2 颗——StarMark.UI\Helpers\KeyboardHelper.cs）
