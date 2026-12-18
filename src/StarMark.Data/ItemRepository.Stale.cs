@@ -13,9 +13,11 @@ namespace StarMark.Data;
 /// 它身上还挂着用户的标签与笔记，而「源里没了」与「该删」不是同一件事（口径同批次 VQ 的本机文件行）。
 /// </para>
 /// <para>
-/// <b>stale 位只有两个写入者</b>：本文件的 <see cref="ReconcileStaleAsync"/>（同步对账，置位与清位）
-/// 与 <see cref="DeleteStaleAsync"/>（一键清理，连位带行删掉）。<c>UpsertOne</c> 不写这列——
-/// 书签回归那一轮靠对账的 CASE 清位，同一轮同步内闭环。
+/// <b>stale 列的值只由 <see cref="ReconcileStaleAsync"/> 写</b>（同步对账，置位与清位）；
+/// 行级出域另有三条路径：<see cref="DeleteStaleAsync"/>（失联书签一键删）、
+/// ItemRepository.Health 的 DeleteProbedStaleStarsAsync（已探明的失联 Star 删行）与
+/// SoftDeleteProbedStaleStarsAsync（转曾 star 纪念行，不写 stale 列但让行出 star 作用域）。
+/// <c>UpsertOne</c> 不写这列——书签回归那一轮靠对账的 CASE 清位，同一轮同步内闭环。
 /// </para>
 /// </summary>
 public sealed partial class ItemRepository
