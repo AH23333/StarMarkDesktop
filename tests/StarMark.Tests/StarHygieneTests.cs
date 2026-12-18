@@ -418,6 +418,31 @@ public sealed class StarHygieneTests : System.IDisposable
         Assert.Equal(3, finding.ItemIds.Count);   // 3 颗行，不是 4 次挂载
     }
 
+    /// <summary>
+    /// 坏数据臂（片829）：同一行把 "cli" 写成 "cli" 和 " cli "（只差首尾空白）——旧码 Distinct 在 Trim
+    /// 之前按原文比，两枚都过关；Trim 完却撞同一颗键，同一行被塞进簇两回 ⇒ 两颗真的同 topic 的 star
+    /// 被数成「3 颗」假报一簇，簇里还挂着同一 id 两遍。口径同重复 topic：一行一颗只算一次。
+    /// </summary>
+    [Fact]
+    public void FindOverlaps_WhitespaceVariantOfSameTopicOnOneRow_StillCountedOnce()
+    {
+        // 两颗真的同 topic（下面这颗带一枚空白变体）→ 低于阈值 3，不许出簇。
+        Assert.Empty(StarHygienePolicy.FindOverlaps(new[]
+        {
+            OverlapRow(1, topics: new[] { "cli", " cli " }),
+            OverlapRow(2, topics: new[] { "cli" }),
+        }));
+
+        // 三颗真的同 topic、首行带空白变体 → 一簇，id 列表恰三颗行、不重样。
+        var finding = Assert.Single(StarHygienePolicy.FindOverlaps(new[]
+        {
+            OverlapRow(1, topics: new[] { "cli", " CLI " }),
+            OverlapRow(2, topics: new[] { "Cli" }),
+            OverlapRow(3, topics: new[] { "cli" }),
+        }));
+        Assert.Equal(new[] { 1L, 2L, 3L }, finding.ItemIds.Order().ToArray());
+    }
+
     [Fact]
     public void FindOverlaps_DefaultThresholdIsThree()
     {

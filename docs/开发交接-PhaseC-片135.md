@@ -5627,3 +5627,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red828.trx 5/5（IndexOutOfRangeException）＋定向 EyeRest|I18nContract|Locale 137/137（target828.trx）＋docgates-828 34/34＋docgates-828b 34/34＋全量 8404/8404（wi37c-828.trx；8399＋新 5 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片829（StartupProfile/ItemCardPolicy/LocalItemState 等未深读面续审）
+
+## 七百一十一、片829：StarHygiene.cs 深读（Abstractions・169→173 行）——同一行只差首尾空白的重复 topic 被计两回，两颗 star 假报「3 颗同 topic」（实锤 1 颗 behavior 已修＋1 例门测・两观察项不扩围）
+- **档**：src/StarMark.Abstractions/StarHygiene.cs:117-128（现 173 行）；tests/StarMark.Tests/StarHygieneTests.cs:421-445（+25 行）。
+- **实锤**：FindOverlaps 旧码 row.Topics.Distinct(OrdinalIgnoreCase) 在 Trim 之前按原文去重：同一行 "cli" 与 " cli " 都过关、裁完撞同一 key ⇒ 同一行塞进簇两回，两颗真同 topic 的 star 被数成「3 颗」假报一簇（ItemIds 同 id 两遍），违背判据「坏数据不许虚增簇数」。
+- **修法**：去掉 Distinct，逐行以 HashSet<string>(OrdinalIgnoreCase) 在 Trim 之后去重（白空先跳、key = topic.Trim()、!seen.Add(key) 就 continue）；补 StarHygieneTests:421-445 FindOverlaps_WhitespaceVariantOfSameTopicOnOneRow_StillCountedOnce（两颗带空白变体不出簇；三颗带空白/大小写变体恰一簇 id {1,2,3}）。
+- **观察项**：①threshold 不设下限（传 ≤0 任何出现过的 key 都成簇，调用方传常数，不扩校验）；②簇 Key 保留首次入表那行的裁剪写法，大小写归并靠不敏感字典键（与既有门测口径一致）。
+- **验证**：build 0/0＋旧码红 red829.trx 1/1（Assert.Empty() Failure）＋定向 StarHygiene 38/38（target829.trx）＋docgates-829 34/34＋docgates-829b 34/34＋全量 8405/8405（wi37c-829.trx；8404＋新 1 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片830（StartupProfile/ItemCardPolicy/LocalItemState 等未深读面续审）

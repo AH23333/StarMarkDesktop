@@ -116,10 +116,14 @@ public static class StarHygienePolicy
         {
             if (row.Topics is not null)
             {
-                foreach (var topic in row.Topics.Distinct(StringComparer.OrdinalIgnoreCase))
+                // 逐行去重必须落在裁好的键上：Distinct 按原文比，只差首尾空白的 "cli" 与 " cli " 都过关，
+                // 裁完却撞同一颗键 ⇒ 同一行被塞进簇两回，两颗真的同 topic 的 star 被数成「3 颗」假报一簇。
+                var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                foreach (var topic in row.Topics)
                 {
                     if (string.IsNullOrWhiteSpace(topic)) continue;
                     var key = topic.Trim();
+                    if (!seen.Add(key)) continue;
                     if (!topicIds.TryGetValue(key, out var ids)) topicIds[key] = ids = new List<long>();
                     ids.Add(row.ItemId);
                 }
