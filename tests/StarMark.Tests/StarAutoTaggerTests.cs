@@ -81,6 +81,16 @@ public sealed class StarAutoTaggerTests : System.IDisposable
         Assert.Equal(new[] { "cli" }, StarAutoTagger.TagsOf(meta));
     }
 
+    [Fact]
+    public void TagsOf_TopicsNullFromJson_SkipsTopicsWithoutCrashing()
+    {
+        // extra_json 手改成 "Topics":null 时反序列化会把非空默认列表覆盖成 null：
+        // 元信息入口承诺「坏/缺都不抛」，TagsOf 不该让整轮自动打标崩在 foreach 上。
+        var meta = JsonSerializer.Deserialize<GitHubStarMeta>("""{"Language":"Go","Topics":null}""")!;
+        Assert.Null(meta.Topics);
+        Assert.Equal(new[] { "go" }, StarAutoTagger.TagsOf(meta));
+    }
+
     // ============================================================
     // 第三刀（片355·P-311）：description 关键词启发式
     // ============================================================
@@ -300,6 +310,23 @@ public sealed class StarAutoTaggerTests : System.IDisposable
     public async Task RunAsync_EmptyLibrary_ReturnsTrueQuietly()
     {
         Assert.True(await _tagger.RunAsync(CancellationToken.None));
+        Assert.Equal(0, ActivityCount());
+    }
+
+    [Fact]
+    public async Task RunAsync_NullTopicsRow_DoesNotAbortOtherCandidates()
+    {
+        var nullTopics = StarRow(1002);
+        nullTopics.ExtraJson = """{"Language":"Go","Topics":null}""";
+        var healthy = StarRow(1003, "Rust");
+        await _repo.UpsertAsync(new[] { nullTopics, healthy }, CancellationToken.None);
+
+        Assert.True(await _tagger.RunAsync(CancellationToken.None));
+
+        Assert.Equal(new[] { "go" },
+            await _repo.GetTagsForItemAsync(await ItemIdOfAsync("repo-1002"), CancellationToken.None));
+        Assert.Equal(new[] { "rust" },
+            await _repo.GetTagsForItemAsync(await ItemIdOfAsync("repo-1003"), CancellationToken.None));
         Assert.Equal(0, ActivityCount());
     }
 

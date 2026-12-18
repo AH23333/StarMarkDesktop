@@ -5446,3 +5446,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（33s）＋定向 ClassifyRulesTests|InstantClassifyGateTests 14/14（target809.trx）＋旧码红灯 red809.trx 1 败＋docgates-809 34/34（26s）＋文档后复跑 docgates-809b 34/34＋全量 8361/8361（292s・wi37c-809.trx；8360＋新 1 Fact）。
 - **档**：ClassifyRules.cs:16-31（110→112 行）、ClassifyRulesTests.cs:59-81（+1 Fact）；报告 §1195・交接 §691。
 - 下一刀：片810（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百九十二、片810：StarAutoTagger.cs 深读（Core/Sync・170→175 行・实锤 1 颗 behavior 已修＋2 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Sync\StarAutoTagger.cs（170→175 行；档史 ff5298e 2026-11-29 01:05:57 +0800 片300 P-311 第一刀、2b0b8bf 2026-11-29 02:09:40 +0800 片301 墓碑表 v9、02965a5 2026-12-02 15:07:36 +0800 片355 P-311 第三刀；#nullable enable，LF 无 BOM）。
+- **全绿面**：MaxCandidatesPerRun=5000/MaxTopicTags=5/MaxDescriptionTags=2；TagsOf(:140-174) 语言 Trim+小写 1 颗、topics 按序 Trim+小写去重封顶 5 空白跳过、description 至多 2 颗、跨路撞名不补位、meta null 仍判 description；RunAsync(:77-93) SemaphoreSlim.WaitAsync(0,ct) 重入跳过返 false、finally Release；RunCoreAsync(:95-128) GetUntaggedAsync(GitHubStar,5000)→墓碑减法→ApplyAutoTagsAsync 无活动批量写、OCE 上抛、其余异常收日志；真库零标签/幂等/墓碑/auto_tagged 位全既有测过；定向 StarAutoTaggerTests|AutoTagBadgeGateTests|StarAutoTagUiGateTests 45/45 过✓。
+- **实锤（1 颗 behavior 已修＋2 门测）**：GitHubStarMeta.Topics 类默认 new()，但 GitHubStarExtra.TryReadJson(:34-45) 直接 JsonSerializer.Deserialize<GitHubStarMeta>，extra_json 含 `"Topics":null` 时显式 null 覆盖默认列表；旧 TagsOf :150 无条件 foreach(meta.Topics) 抛 NRE，RunCoreAsync catch(Exception) 接住后整批 assignments 不写，一条排前面的坏条目把后面所有健康候选一起带走且 RunAsync 仍返 true。修法 :150-163 用 `if (meta.Topics is { } topics)` 守卫，null 时跳过 topics，语言/description 照判；170→175 行。补 StarAutoTaggerTests.cs:84-92 TagsOf_TopicsNullFromJson_SkipsTopicsWithoutCrashing（反序列化 `{"Language":"Go","Topics":null}`，断言 Topics null 且 TagsOf 返 ["go"]）＋:316-331 RunAsync_NullTopicsRow_DoesNotAbortOtherCandidates（真库坏 Go＋健康 Rust 两候选，断言分别打 go/rust 且活动 0 行）；旧码 red810 0/2 双红。
+- **观察项（不扩围）**：①GitHubStarExtra.TryReadJson(:34-45) 注释称「解析+空值归一+坏 JSON 兜住」实际只做 Deserialize 捕 JsonException，显式 null 的 Topics/Language 不归一，本刀只守 TagsOf 这一处消费者，入口统一归一留后续片。②RunCoreAsync(:124-127) 兜底 catch 只记 Warn 且 RunAsync 返 true，整批失败与正常收工返回值不可分（true 只表示没被重入闸跳过），调用方 fire-and-forget 只看日志；GetAutoTagTombstonesAsync 返 IReadOnlyCollection，Contains 是否 O(1) 看仓库容器，当前规模不痛。
+- **验证**：build 0/0（30s）＋定向 StarAutoTaggerTests|AutoTagBadgeGateTests|StarAutoTagUiGateTests 45/45（target810.trx）＋旧码红 red810.trx 0/2＋docgates-810 34/34（22s）＋文档后复跑 docgates-810b 34/34＋全量 8363/8363（266s・wi37c-810.trx；8361＋新 2 Fact）。
+- **档**：StarAutoTagger.cs:150-163（170→175 行）、StarAutoTaggerTests.cs:84-92、316-331（+2 Fact）；报告 §1196・交接 §692。
+- 下一刀：片811（新真未深读清单续审扫描定档——余档候选扫描后定档）

@@ -147,14 +147,19 @@ public sealed class StarAutoTagger
             if (!string.IsNullOrEmpty(language)) tags.Add(language);
 
             int topicsTaken = 0;
-            foreach (var raw in meta.Topics)
+            // extra_json 里 "Topics":null 会把类的非空默认列表覆盖成 null（GitHubStarExtra.TryReadJson 原样反序列化）；
+            // 与坏元信息同口径跳过这一路，别让一条坏记录把整轮候选的写入一起带走。
+            if (meta.Topics is { } topics)
             {
-                if (topicsTaken >= MaxTopicTags) break;                         // topics 自己封顶 5 颗，与语言在不在无关
-                var topic = raw?.Trim().ToLowerInvariant();
-                if (string.IsNullOrEmpty(topic)) continue;                       // 空白 topic（手改坏档）跳过
-                if (tags.Any(has => string.Equals(has, topic, StringComparison.OrdinalIgnoreCase))) continue;
-                tags.Add(topic);
-                topicsTaken++;
+                foreach (var raw in topics)
+                {
+                    if (topicsTaken >= MaxTopicTags) break;                     // topics 自己封顶 5 颗，与语言在不在无关
+                    var topic = raw?.Trim().ToLowerInvariant();
+                    if (string.IsNullOrEmpty(topic)) continue;                   // 空白 topic（手改坏档）跳过
+                    if (tags.Any(has => string.Equals(has, topic, StringComparison.OrdinalIgnoreCase))) continue;
+                    tags.Add(topic);
+                    topicsTaken++;
+                }
             }
         }
 
