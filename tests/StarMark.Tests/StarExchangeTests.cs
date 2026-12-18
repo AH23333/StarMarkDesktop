@@ -379,6 +379,44 @@ public sealed class StarExchangeTests : System.IDisposable
         }
     }
 
+    /// <summary>交换档是给别的工具读写的对外契约，JSON null 是它们真会写出来的形状：
+    /// 与导出侧 <c>WhenWritingNull</c> 的「字段缺席」按同一读法收——null 当缺席，不当崩溃。
+    /// 从前这几种 null 形会一路穿到 foreach/Split/Tags 上变成 NRE（界面上只剩「导入失败：Object reference…」）。</summary>
+    [Fact]
+    public async Task Import_NullShapes_ReadAsAbsent_NotNre()
+    {
+        // ①items:null＝空档（0 条可导，不是坏档——档里没有条目与档坏了是两回事）
+        var empty = await _service.ImportAsync(
+            "{\"format\":\"starmark-exchange\",\"version\":1,\"exportedAt\":1,\"items\":null}", CancellationToken.None);
+        Assert.Equal(new StarExchangeService.ExchangeImportResult(0, 0), empty);
+
+        // ②行内字段 null＝缺席：title/subtitle/uri 归一空串、tags 归一空表，行照常落库
+        var one = await _service.ImportAsync(
+            "{\"format\":\"starmark-exchange\",\"version\":1,\"exportedAt\":1,\"items\":[{" +
+            "\"type\":\"githubstar\",\"source\":\"github\",\"sourceId\":\"repo-7\"," +
+            "\"title\":null,\"subtitle\":null,\"uri\":null,\"tags\":null,\"notes\":null}]}", CancellationToken.None);
+        Assert.Equal(new StarExchangeService.ExchangeImportResult(1, 0), one);
+
+        var row = (await _repo.GetAllAsync(new BrowseFilter { IncludeHidden = true, Limit = int.MaxValue }, CancellationToken.None))
+            .Single(i => i.SourceId == "repo-7");
+        Assert.Equal(string.Empty, row.Title);
+        Assert.Equal(string.Empty, row.Uri);
+        Assert.Empty(row.Tags);
+        Assert.Equal(string.Empty, GitHubStarExtra.TryReadJson(row.ExtraJson)!.FullName);
+    }
+
+    /// <summary>整行 null 是「第几条坏了」而不是 NRE：序号照旧带进消息，整档拒绝（与 type 越族同一臂）。</summary>
+    [Fact]
+    public async Task Import_NullRow_RejectedWithIndex()
+    {
+        var bad = "{\"format\":\"starmark-exchange\",\"version\":1,\"exportedAt\":1,\"items\":[null]}";
+
+        var ex = await Assert.ThrowsAsync<StarMark.Core.Backup.BackupFormatException>(
+            () => _service.ImportAsync(bad, CancellationToken.None));
+
+        Assert.Contains("1", ex.Reason.Render());
+    }
+
     [Fact]
     public async Task Import_BrokenJson_RejectedAsNotOurs()
     {

@@ -113,6 +113,12 @@ public sealed class StarExchangeService
     /// 校验 fail-fast：不是本格式的档/版本不认/某条损坏（type 两族之外、sourceId 缺）整档拒绝，
     /// ⛔ 静默跳坏条——半份导入会让人以为「都回来了」，其实丢的那几条他再也看不见。
     /// </para>
+    /// <para>
+    /// <b>JSON null＝字段缺席</b>（与导出侧 <c>WhenWritingNull</c> 的「缺席」同一读法）：交换档是
+    /// 给别的工具读写的对外契约，<c>"tags": null</c>、<c>"items": null</c> 是它们真会写出来的形状——
+    /// 按缺席收（空表/空串/空档），⛔ 穿到 Split/foreach 上变成 NRE；<b>整行 null</b> 与身份缺项
+    /// （type/sourceId）才判「第几条损坏」（片821）。
+    /// </para>
     /// </summary>
     public async Task<ExchangeImportResult> ImportAsync(string json, CancellationToken ct = default)
     {
@@ -149,10 +155,11 @@ public sealed class StarExchangeService
         var fresh = new List<Item>();
         var skipped = 0;
         var index = 0;
-        foreach (var row in envelope.Items)
+        // items:null＝空档（「档里没有条目」与「档坏了」是两回事）；整行 null 才是第几条坏
+        foreach (var row in envelope.Items ?? new List<ExchangeItem>())
         {
             index++;
-            if (string.IsNullOrEmpty(row.SourceId) || !TryParseType(row.Type, out var type))
+            if (row is null || string.IsNullOrEmpty(row.SourceId) || !TryParseType(row.Type, out var type))
                 throw Corrupt(index);
             if (known.Contains(row.Source + ":" + row.SourceId))
             {
@@ -207,11 +214,11 @@ public sealed class StarExchangeService
         var item = new Item
         {
             Type = type,
-            Source = row.Source,
+            Source = row.Source ?? string.Empty,
             SourceId = row.SourceId,
-            Title = row.Title,
-            Subtitle = row.Subtitle,
-            Uri = row.Uri,
+            Title = row.Title ?? string.Empty,
+            Subtitle = row.Subtitle ?? string.Empty,
+            Uri = row.Uri ?? string.Empty,
             Notes = row.Notes,
             // 档里的时刻原样带回来（保时间线——「何时 star 的」是用户数据不是机器元信息）
             CreatedAt = row.CreatedAt,
@@ -219,16 +226,17 @@ public sealed class StarExchangeService
             // 这台库的首见＝导入这拍（「最近收藏」口径 P-34B：synced_at＝入库时刻，conflict 臂不刷）
             SyncedAt = System.DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
         };
-        if (row.Tags.Count > 0)
+        if (row.Tags is { Count: > 0 })
             item.Tags.AddRange(row.Tags);
 
-        var parts = row.Title.Split('/', 2);
+        var title = row.Title ?? string.Empty;
+        var parts = title.Split('/', 2);
         var meta = new GitHubStarMeta
         {
-            FullName = row.Title,
+            FullName = title,
             Owner = parts.Length == 2 ? parts[0] : string.Empty,
             Repo = parts.Length == 2 ? parts[1] : string.Empty,
-            Url = row.Uri,
+            Url = row.Uri ?? string.Empty,
             StarredAt = row.StarredAt,
             Language = row.Language,
         };

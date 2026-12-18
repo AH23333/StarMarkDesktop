@@ -5555,3 +5555,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red820.trx 1/1（Assert.True Failure @ AiLayerTests.cs:73）＋定向 AiLayerTests|AiChannelWordGateTests|AiWordGateTests|AiSummaryUiGateTests|AiLayerGateTests 141/141（target820.trx）＋docgates-820 34/34（34s）＋docgates-820b 34/34＋全量 8384/8384（wi37c-820.trx；8383＋新 1 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片821（SummaryRunner/StarExchangeService/MemoryReclaimer/BackupEnvelope/InkDoc/TrendingFetcher/DittoSource 等未深读面续审）
+
+## 七百零三、片821：StarExchangeService.cs 深读（Core/Exchange・238→246 行）——交换档读侧「JSON null＝字段缺席」归一（实锤 1 颗 behavior 已修＋2 例门测・两观察项不扩围）
+- **档**：src/StarMark.Core/Exchange/StarExchangeService.cs:107-171／205-246；tests/StarMark.Tests/StarExchangeTests.cs:382-419（+38 行）。
+- **实锤**：㉝交换格式是跨工具迁移的对外面，别的工具写 `items:null`／`[null]`／`title:null`／`tags:null` 是常态形状；旧读侧只校验 sourceId 与 type，四种 null 形分别死在 foreach（:152）、row.SourceId（:155）、Title.Split（:225）、Tags.Count（:222）→ NRE，UI 只剩「导入失败：Object reference…」（SettingsPage.Backup.cs:438 意外臂）。修法：items null 当空档（0 条可导≠坏档）；整行 null／身份缺项才 Corrupt(第几条)；行内 title/subtitle/uri/source null→空串、tags null→空表；meta 的 FullName/Url 用归一值。写出面零改动。
+- **口径**：读侧的 null 与导出侧 WhenWritingNull 的「缺席」同一读法——null 当没有这个字段，不当崩溃；「档里没条目」与「条目坏了」分属两臂。
+- **观察项**：①`source` 仍不校验（空串 source 的星行照进，巡检/计数按 source='github' 天然出域），与 sourceId 必填不对称，另账；②Upsert 与逐条 SetItemTags 不同事务，DB 层中途失败会留「行在、标签缺」，回滚口径未定，另账。
+- **验证**：build 0/0＋旧码红 red821.trx 2/2（NRE @ :152／:155）＋定向 StarExchangeTests|ExchangeGate|ExchangeImport 19/19（target821.trx）＋docgates-821 34/34（30s）＋docgates-821b 34/34＋全量 8386/8386（wi37c-821.trx；8384＋新 2 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片822（MemoryReclaimer/BackupEnvelope/InkDoc/TrendingFetcher/DittoSource/SummaryRunner 等未深读面续审）
