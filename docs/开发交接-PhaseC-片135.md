@@ -5317,3 +5317,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（39s）＋docgates-796 34/34（27s）＋定向 35/35（7s・target796b.trx）＋全量 8343/8343（308s・wi37c-796.trx；8341＋新 2 Facts）。
 - **档**：MarkdownText.cs（+NormalizeDescription，26→30 行）、StarListExporter.cs（:93 改用 NormalizeDescription）、MarkdownTextTests.cs（+1）、StarListExporterTests.cs（+1）；报告 §1182・交接 §678。
 - 下一刀：片797（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百七十九、片797：ItemRepository.Gists.cs 深读（Data・120→122 行・实锤 1 颗 doc-only 改口已修＋补 1 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Data\ItemRepository.Gists.cs（120→122 行；单笔 d34838a 2026-12-01 17:17:33 +0800 片345 P-318 引擎刀；#nullable enable，LF 无 BOM）。
+- **全绿面**：AddGistBookmarkAsync(:25-49) upsert 八列，ON CONFLICT 刷 url/description/owner/is_public/file_names/updated_at 不刷 collected_at 首收身世，可空腿显式 DBNull，is_public 1/0，file_names=JsonSerializer.Serialize（空=[]），ct 贯穿。Schema.sql:275-284 与 MigrationRunner:423+ v13 对齐（gist_id PK/url NOT NULL/三可空列/file_names default '[]'/collected_at NOT NULL、独立表无外键无孤儿）。GetGistBookmarksAsync(:55-80) 同八列 ORDER BY collected_at DESC, gist_id ASC（与 BackupRepository.Export:568-572 同序），IsPublic !=0，可空列诚实 null，FileNames=DeserializeFileNames。Remove(:86-93) DELETE WHERE gist_id 返 rows>0 幂等 bool。SerializeFileNames(:99-100) 单式；Deserialize(:106-119) JsonException→空集合、null→空、RemoveAll(IsNullOrEmpty) 滤空滤 null。消费：GistBookmarkActions:77/87/123 只经三方法（parser 小写 hash＋规范 URL、三态先问后落、一次性窗）；BackupRepository:564-650 独立 Export/Import/Clear（事务+逐行 ct+NOT EXISTS 幂等），BackupServiceTests:1399-1682 真库往返。测试：GistBookmarkTests 20 例（+本片 1）、GistBookmarkUiGateTests 9 例源码门。
+- **实锤（1 颗 doc-only 改口已修＋补 1 门测）**：头注原称「gist_bookmarks 唯一写入者在这里（Add/Remove）」，实际 BackupRepository.cs:601-603 INSERT、:647 DELETE（ClearGistBookmarksAsync）＋Import 事务都写该表（片394 备份包余刀）。改头注为常规读写面＋业务口径唯一写入门＋备份还原另走 BackupRepository Export/Import/Clear（120→122 行，零行为改）。顺手补 GistBookmarkTests.cs:384 Bookmark_CorruptOrJunkFileNamesJson_ReadsBackDefensively：真库写 file_names='not-json' 读回空不抛；写 ["a.txt","",null,"b.md"] 滤空/null 得 ["a.txt","b.md"]。
+- **观察项（不扩围）**：①DeserializeFileNames 仅 catch JsonException 且无日志：合法 JSON 但非 string[]（{}）或混入非字符串元素（["a",1]）整列静默空集合，单行坏丢全文件名无诊断；新测只钉两种坏值结果，未钉整列坏 vs 单元素垃圾区分。②Add 不守业务键/URL 不变量（空串可落行、null 交 AddWithValue 抛 provider "Value must be set"、大写 hash 不归一；当前唯一调用点 parser 已规范故安全）；同拍 collected_at 按 gist_id ASC 兜底在文件/接口/备份导出三处承诺但无测（AddGet 三行时间 300/200/100 全不同；同拍两行测试随即删剩单行），去二级排序门不红。
+- **验证**：build 0/0（41s）＋定向 GistBookmarkTests＋UiGate 29/29（5s・target797.trx）＋docgates-797 34/34（35s）＋全量 8344/8344（302s・wi37c-797.trx；8343+1 Fact）。
+- **档**：ItemRepository.Gists.cs:11-15 头注、GistBookmarkTests.cs:384 +1 Fact；报告 §1183・交接 §679。
+- 下一刀：片798（新真未深读清单续审扫描定档——余档候选扫描后定档）

@@ -8,8 +8,10 @@ namespace StarMark.Data;
 /// gist 收藏的读写面（片345·P-318 第一刀：gist 收藏·引擎刀）。
 /// <b>与同目录其余 ItemRepository.*.cs 是同一个类</b>（partial）——按 SQLite 访问面分文件，不是一个新抽象层。
 /// <para>
-/// <c>gist_bookmarks</c> 的<b>唯一写入者</b>在这里（<see cref="AddGistBookmarkAsync"/>/
-/// <see cref="RemoveGistBookmarkAsync"/>）。收藏住独立表而非 extra_json——extra_json 每轮同步被
+/// <c>gist_bookmarks</c> 的常规读写面在这里（<see cref="AddGistBookmarkAsync"/>/
+/// <see cref="RemoveGistBookmarkAsync"/>）；业务收藏只走这两扇门，备份包还原另走
+/// BackupRepository 的 Export/Import/Clear（片394 的 Replace 精确复原）——「唯一写入者」
+/// 是业务面口径，不是全仓 SQL 垄断。收藏住独立表而非 extra_json——extra_json 每轮同步被
 /// upsert 整体重写，收藏放那儿活不过一轮同步（用户状态归收藏侧，同 issue 收藏先例）。
 /// gist 无 repo 挂靠也就无孤儿可扫（issue 收藏的 <c>SweepOrphanIssueBookmarksAsync</c> 在这没有对应物）。
 /// </para>

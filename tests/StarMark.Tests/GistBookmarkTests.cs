@@ -379,4 +379,29 @@ public sealed class GistBookmarkTests : IDisposable
         Assert.Single(rows);
         Assert.Empty(rows[0].FileNames);
     }
+
+    [Fact]
+    public async Task Bookmark_CorruptOrJunkFileNamesJson_ReadsBackDefensively()
+    {
+        // 注释承诺：坏 JSON＝空集合防御式收（⛔ 掀翻整张收藏卡）；逐元素只收非空串。
+        await _repo.AddGistBookmarkAsync(Row("aaaa"));
+
+        using (var conn = _factory.Open())
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = "UPDATE gist_bookmarks SET file_names = 'not-json' WHERE gist_id = 'aaaa';";
+            cmd.ExecuteNonQuery();
+        }
+        var corrupt = await _repo.GetGistBookmarksAsync();
+        Assert.Empty(corrupt[0].FileNames);
+
+        using (var conn = _factory.Open())
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = "UPDATE gist_bookmarks SET file_names = '[\"a.txt\",\"\",null,\"b.md\"]' WHERE gist_id = 'aaaa';";
+            cmd.ExecuteNonQuery();
+        }
+        var junk = await _repo.GetGistBookmarksAsync();
+        Assert.Equal(new[] { "a.txt", "b.md" }, junk[0].FileNames);
+    }
 }
