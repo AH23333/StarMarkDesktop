@@ -5225,3 +5225,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（49s）＋docgates-786 34/34（31s；文档改后复跑 34/34）＋全量 8341/8341（328s・wi37c-786.trx）；零码改。
 - **档**：src\StarMark.UI\Helpers\KeyboardHelper.cs 零改动；16 行档第 2/2 颗（清完），报告 §1172・交接 §668。
 - 下一刀：片787（15 行档第 1/2 颗——StarMark.Abstractions\TodoAttachment.cs）
+
+## 六百六十九、片787：TodoAttachment.cs 深读（Abstractions・15 行・15 行档第 1/2 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.Abstractions\TodoAttachment.cs（15 行；档史单笔 595420e 2026-11-28 00:18:22 +0800 片284 P-305 待办行文件附件落地收口）。
+- **全绿面**：`public sealed record TodoAttachment(string Name, string Path);` 仅两字段自动值相等；头注 extra_json `attachments` 数组每行 `{n,p}`，只记最终路径（Linked 源路径/Copy 托管 `%LOCALAPPDATA%\StarMark\attachments\todo\<id>\`），是否托管看路径 `TodoAttachmentPolicy.IsUnder` 不看记录、删除护栏前缀判断。实现对齐：LocalItemState.cs:138-186 键 attachments；Get 解析 JsonArray/行须对象/p 空跳行/n 空回落 path/坏档回空；Set 整表替换空删键不留 []、写 n/p 保其它键；TodoAttachmentStorage:27-33 根 StarMark\attachments\todo + itemId 目录；RecycleManagedCopy:104-108 先 IsUnder。消费：TodoWidgetViewModel:396 AttachmentsOf、:411-458 Add 用 Path OrdinalIgnoreCase 去重→new TodoAttachment(FileName,stored)、:470-477 Remove 按 Path 查→RecycleManagedCopy。测试：LocalItemStateTests:452-464 值相等往返、:467-485 删键不抛、:490-500 保留他键、:503-537 坏档/键非数组/缺 p 跳/缺 n 回落/非对象跳；TodoAttachmentPolicyTests IsUnder 九脸含 .. 穿越＋NeedsForcedCopy 四案；WiringGate 钉接线。
+- **观察项（不扩围）**：①record 无非空校验，SetAttachments 原样写 null/空白 Name/Path，GetAttachments 却跳空白 Path、空白 Name 改写为 Path——畸形记录不保真；现唯一生产构造 :442 用有效落盘路径且读侧兜底，属写读契约不对称防御边界。②不存 Linked/Copy 模式只凭路径前缀：托管目录内任何文件都会被当托管副本、删附件可回收；托管根迁移后旧 Copy 不命中前缀则保留不误删但留孤儿；PolicyTests 已钉边界与 ..，属有意权衡/残留风险。
+- **验证**：build 0/0（43s）＋docgates-787 34/34（28s；文档改后复跑 34/34）＋全量 8341/8341（302s・wi37c-787.trx）；零码改。
+- **档**：src\StarMark.Abstractions\TodoAttachment.cs 零改动；15 行档第 1/2 颗（已清），报告 §1173・交接 §669。
+- 下一刀：片788（15 行档第 2/2 颗——StarMark.UI\Helpers\ThemeAccent.cs）
