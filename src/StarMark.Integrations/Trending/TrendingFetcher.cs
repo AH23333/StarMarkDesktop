@@ -24,6 +24,8 @@ namespace StarMark.Integrations.Trending;
 ///    否则它会被一起发给 <c>github.com</c>（抓 HTML 那条腿），把凭据交给一个我们只解析其 HTML 的站点。
 /// ② <b>取消必须往外抛，不许静默降级</b>：兜底是"这条腿失败了"的处置，不是"用户掐了"的处置；
 ///    把取消当成失败去走兜底，等于用户按了停止却看到另一批数据（P-55 同一失序面）。
+///    <b>但超时不是取消</b>（片822）：HttpClient 超时抛的也是 TaskCanceledException（内层 TimeoutException、
+///    令牌没被掐）——它是"这条腿失败了"，该走兜底并留原因，⛔ 让界面把它念成「已取消」（<see cref="IsTimeout"/>）。
 /// ③ 响应体<b>有字节上限</b>：这是外部服务器的输入，代理/门户可能回一个巨型页面，
 ///    一次性 <c>ReadAsStringAsync</c> 会把常驻进程直接撑爆。
 /// </para>
@@ -83,6 +85,10 @@ public sealed class TrendingFetcher : ITrendingSource, IDisposable
                 htmlNotice = LocMessage.Fold("trending.notice.join", new LocMessage?[] { notice, zero }) ?? zero;
             }
         }
+        catch (OperationCanceledException ex) when (IsTimeout(ex, ct))
+            // 超时不是用户掐的（HttpClient 20 s 有界超时抛的也是 TaskCanceledException，内层 TimeoutException）：
+            // 按「热榜页这条腿失败」记账，照旧去走 Search API 兜底并留原因（片822）
+            { htmlNotice = LocMessage.Of("trending.fetch.htmlFailed", ex.Message); }
         catch (OperationCanceledException) { throw; }        // 见类注释 ②
         // 超限那颗是自己人（已经带着键），⛔ 再把它的 Render() 当实参套一层＝语言又被定死在这一刻
         catch (Exception ex)
@@ -102,6 +108,12 @@ public sealed class TrendingFetcher : ITrendingSource, IDisposable
             }
             throw new TrendingException(Compose(LocMessage.Of("trending.fetch.bothEmpty"), htmlNotice, notice));
         }
+        catch (OperationCanceledException ex) when (IsTimeout(ex, ct))
+        {
+            // 兜底那条腿超时同理：是「两条腿都失败」，不是取消（片822）
+            throw new TrendingException(Compose(LocMessage.Of("trending.fetch.allFailed"), htmlNotice,
+                LocMessage.Of("trending.fetch.apiFailed", ex.Message)));
+        }
         catch (OperationCanceledException) { throw; }
         catch (TrendingException) { throw; }
         catch (Exception ex)
@@ -110,6 +122,14 @@ public sealed class TrendingFetcher : ITrendingSource, IDisposable
                 ex is TrendingException trended ? trended.Reason : LocMessage.Of("trending.fetch.apiFailed", ex.Message)));
         }
     }
+
+    /// <summary>
+    /// 「超时」与「用户掐了」的分界（片822）：HttpClient 超时在 .NET 5+ 抛 <see cref="TaskCanceledException"/>，
+    /// 内层挂 <see cref="TimeoutException"/>、而令牌没被掐——它是「这条腿失败了」，该走兜底并留原因；
+    /// 令牌被掐、或一颗不带超时内因的取消一律算取消，照旧外抛（类注释 ② 说的只是「用户掐的」）。
+    /// </summary>
+    private static bool IsTimeout(OperationCanceledException ex, CancellationToken ct)
+        => !ct.IsCancellationRequested && ex.InnerException is TimeoutException;
 
     /// <summary>发一次 GET；429/5xx 时按 Retry-After 退避重试<b>一次</b>（扩展有这一步，桌面原先没有）。</summary>
     private async Task<(string? Body, LocMessage? Notice)> GetWithOneRetryAsync(

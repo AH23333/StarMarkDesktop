@@ -5564,3 +5564,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red821.trx 2/2（NRE @ :152／:155）＋定向 StarExchangeTests|ExchangeGate|ExchangeImport 19/19（target821.trx）＋docgates-821 34/34（30s）＋docgates-821b 34/34＋全量 8386/8386（wi37c-821.trx；8384＋新 2 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片822（MemoryReclaimer/BackupEnvelope/InkDoc/TrendingFetcher/DittoSource/SummaryRunner 等未深读面续审）
+
+## 七百零四、片822：TrendingFetcher.cs 深读（Integrations/Trending・222→242 行）——HttpClient 超时不等于用户取消（实锤 1 颗 behavior 已修＋2 例门测・两观察项不扩围）
+- **档**：src/StarMark.Integrations/Trending/TrendingFetcher.cs:25-28／86-131；tests/StarMark.Tests/TrendingFetchTests.cs:281-316（+35 行）。
+- **实锤**：.NET 5+ 的 HttpClient 超时抛 TaskCanceledException（内层 TimeoutException、令牌没被掐）；旧码 :86/:105 两条腿都是裸 `catch (OperationCanceledException) { throw; }`，于是 github.com/trending 20 s 超时⇒不走 Search API 兜底、不留原因，异常穿到 TrendingPageViewModel.cs:143 被念成「已取消」，Failed 仍 false。DI App.xaml.cs:207 只给 tokenProvider ⇒ http 为 null ⇒ 自有 20 s 有界实例（超时是线上常态）。
+- **修法**：加 `IsTimeout(ex, ct) => !ct.IsCancellationRequested && ex.InnerException is TimeoutException;`，两处各前置一条带过滤的 catch：HTML 腿超时记 `trending.fetch.htmlFailed` 照走兜底；API 腿超时抛 TrendingException（allFailed＋apiFailed）。既有「裸 OCE 照旧外抛」契约不动（Cancellation_Propagates_AndNeverSilentlyFallsBack 仍绿，只发一趟）。
+- **观察项**：①TrendingService.cs:74/:105 仍裸 OCE catch（现在只剩真取消会走到；换源时需按 ct.IsCancellationRequested 收），另账；②ReadCappedAsync 的 ReadAsync 中途超时同按 IsTimeout 归「这条腿失败」。
+- **验证**：build 0/0＋旧码红 red822.trx 2/2（TaskCanceledException @ :74/:94）＋定向 Trending 族 112/112（target822.trx）＋docgates-822 34/34（29s）＋docgates-822b 34/34＋全量 8388/8388（wi37c-822.trx；8386＋新 2 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片823（MemoryReclaimer/BackupEnvelope/InkDoc/SummaryRunner/StarLog 等未深读面续审）

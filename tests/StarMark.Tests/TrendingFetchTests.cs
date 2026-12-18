@@ -278,6 +278,44 @@ public sealed class TrendingFetchTests
         Assert.Single(h.Calls);                       // 用户掐了就停，不该转去再发一条兜底请求
     }
 
+    /// <summary>
+    /// <b>超时不是「用户掐了」</b>：HttpClient 超时在 .NET 5+ 抛的也是 <see cref="TaskCanceledException"/>
+    /// （内层挂 <see cref="TimeoutException"/>、令牌没被掐）。默认 20 s 有界的实例（App.xaml.cs:207 只给
+    /// tokenProvider ⇒ http 为 null 那一路）在 github.com/trending 挂住时，该按「热榜页这条腿失败」走
+    /// Search API 兜底并留原因——⛔ 穿成 OperationCanceledException 被 TrendingPageViewModel:143 念成
+    /// 「已取消」，界面一切正常、兜底那条腿根本没发。
+    /// </summary>
+    [Fact]
+    public async Task HtmlLegTimeout_IsFailure_NotUserCancellation_FallsBack()
+    {
+        var h = new FakeHandler((url, _) => IsTrendingPage(url)
+            ? throw new TaskCanceledException("The request was canceled due to the configured HttpClient.Timeout", new TimeoutException())
+            : Json(SearchJson));
+        using var f = new TrendingFetcher(new HttpClient(h));
+
+        var r = await f.FetchAsync(TrendingPeriod.Weekly, null, CancellationToken.None);
+
+        Assert.Equal(TrendingSource.SearchApi, r.Via);
+        Assert.Contains("trending.fetch.htmlFailed", Flatten(r.Notice!).Keys);
+    }
+
+    /// <summary>兜底那条腿超时同理：是「两条腿都失败」的 TrendingException（带 apiFailed 原因），不是取消。</summary>
+    [Fact]
+    public async Task ApiLegTimeout_IsFailure_ReportedAsBothFailed()
+    {
+        var h = new FakeHandler((url, _) => IsTrendingPage(url)
+            ? Status(HttpStatusCode.InternalServerError)
+            : throw new TaskCanceledException("timeout", new TimeoutException()));
+        using var f = new TrendingFetcher(new HttpClient(h));
+
+        var ex = await Assert.ThrowsAsync<TrendingException>(
+            () => f.FetchAsync(TrendingPeriod.Weekly, null, CancellationToken.None));
+
+        var (keys, _) = Flatten(ex.Reason);
+        Assert.Contains("trending.fetch.allFailed", keys);
+        Assert.Contains("trending.fetch.apiFailed", keys);
+    }
+
     // ===== 响应体上限 =====
 
     [Fact]
