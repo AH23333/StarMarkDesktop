@@ -63,6 +63,9 @@ public sealed class UpdateCheckTests
     [InlineData("ver1.2.3")]
     [InlineData("v")]
     [InlineData("1.2.3.4")]                              // 四段是装配版本号，不是发布标签
+    [InlineData("1.2.3-")]                               // 悬空预发布连字符：不是稳定版，不猜
+    [InlineData("1.2.3+")]                               // 悬空构建元数据加号：认不回来
+    [InlineData("1.2.3-+build.7")]                       // 先剥构建元数据后仍剩悬空连字符
     [InlineData("99999999999.1.1")]                       // 装不进 int
     public void UnparsableVersionsAreRejectedRatherThanGuessed(string? text)
         => Assert.False(AppVersion.TryParse(text, out _), $"这一串不该被认成版本：{text}");
@@ -79,6 +82,7 @@ public sealed class UpdateCheckTests
     [InlineData("1.2.3-beta.2", "1.2.3", -1)]           // 同号的预发布排在正式版之前：本机是 beta 而正式版已发 ⇒ 有新版本
     [InlineData("1.2.3", "1.2.3-beta.2", 1)]            // 反方向：正式版不该被自己的 beta 说成"有新版"
     [InlineData("1.2.3-beta.9", "1.2.3-beta.10", -1)]   // 测试序号也按数值
+    [InlineData("1.2.3-beta.10000000000000000000", "1.2.3-beta.9999999999999999999", 1)]   // 超 long 全数字段仍按数值（不因溢出跌回字面序）
     [InlineData("1.2.3-alpha", "1.2.3-beta", -1)]       // 字母段按字面
     [InlineData("1.2.3-beta.1", "1.2.3-beta.1.1", -1)]  // 前缀相同，标识符多的更大
     public void CompareDecidesNewerOlderOrSame(string local, string remote, int expected)

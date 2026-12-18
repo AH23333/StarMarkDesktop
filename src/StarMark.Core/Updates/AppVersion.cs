@@ -30,15 +30,20 @@ public readonly record struct AppVersion(int Major, int Minor, int Patch, string
 
         // 构建元数据（+ 之后）不参与"谁更新"的判断：同一个 1.2.3 打两次包不该互相判成新版
         var plus = raw.IndexOf('+');
-        if (plus >= 0) raw = raw[..plus];
+        if (plus >= 0)
+        {
+            if (plus == raw.Length - 1) return false;   // "+" 后空无一物不是构建元数据，不猜成正式版
+            raw = raw[..plus];
+        }
 
         string? pre = null;
         var dash = raw.IndexOf('-');
         if (dash >= 0)
         {
-            pre = raw[(dash + 1)..];
+            var preText = raw[(dash + 1)..];
+            if (preText.Length == 0) return false;       // "1.2.3-" 不是稳定版；悬空连字符认不回来
+            pre = preText;
             raw = raw[..dash];
-            if (pre.Length == 0) pre = null;
         }
 
         var parts = raw.Split('.');
@@ -89,11 +94,17 @@ public readonly record struct AppVersion(int Major, int Minor, int Patch, string
             var hasB = i < b.Length;
             if (!hasA) return -1;               // 前缀相同而这边短＝更早（1.0-beta.1 < 1.0-beta.1.1）
             if (!hasB) return 1;
-            var numA = long.TryParse(a[i], out var va);
-            var numB = long.TryParse(b[i], out var vb);
+            var numA = IsAllDigits(a[i]);
+            var numB = IsAllDigits(b[i]);
             if (numA && numB)
             {
-                if (va != vb) return va.CompareTo(vb);
+                // 全数字段按数值比，且不受 long 上界限制：去前导零后先比长度再比字面，
+                // 超长数字不会因 TryParse 溢出跌回字典序（"10000000000000000000" > "9999999999999999999"）。
+                var normA = a[i].TrimStart('0');
+                var normB = b[i].TrimStart('0');
+                if (normA.Length != normB.Length) return normA.Length.CompareTo(normB.Length);
+                var byNum = string.CompareOrdinal(normA, normB);
+                if (byNum != 0) return byNum;
                 continue;
             }
             if (numA != numB) return numA ? -1 : 1;      // 数字段先于字母段（SemVer 规则 11）
@@ -101,6 +112,14 @@ public readonly record struct AppVersion(int Major, int Minor, int Patch, string
             if (byText != 0) return byText;
         }
         return 0;
+    }
+
+    private static bool IsAllDigits(string s)
+    {
+        if (s.Length == 0) return false;
+        foreach (var c in s)
+            if (c < '0' || c > '9') return false;
+        return true;
     }
 
     /// <summary>界面上那一句"当前版本"。<b>读不到时说"未知"，不写 0.0.0</b>。</summary>

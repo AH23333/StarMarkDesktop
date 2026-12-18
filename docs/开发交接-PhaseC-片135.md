@@ -5356,3 +5356,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（56s）＋定向 HabitServiceTests＋HabitUiGateTests 22/22（1s・target800.trx）＋docgates-800 34/34（34s）＋全量 8345/8345（369s・wi37c-800.trx；8344＋新 1 Fact）。
 - **档**：HabitService.cs:16-17/:34-38/:84（127→131 行）、HabitServiceTests.cs:249-274（+1 Fact，277→304 行）；报告 §1186・交接 §682。
 - 下一刀：片801（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百八十三、片801：AppVersion.cs 深读（Core/Updates・150→169 行・实锤 2 颗 behavior 已修＋4 用例・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Updates\AppVersion.cs（150→169 行；单笔 749dc7a 2026-10-01 20:24:18 +0800 [UE 代码] 检测版本更新；#nullable enable，LF 无 BOM）。
+- **全绿面**：TryParse(:23-65) Trim→去 v/V→`+` 后丢弃构建元数据→首个 `-` 切预发布→`.` 切 1–3 段每段 1–9 位数字 int.Parse、缺段补 0，空段/非数字/四段/超长 false；Describe(:126-129) 回写 Major.Minor.Patch[-PreRelease] 往返同版。Compare(:72-80) 先三段数值后 ComparePreRelease(:82-115)：null 预发布＝正式版更大；`.` 分标识符逐段，双数字段按数值/数字段<字母段/字母段 Ordinal/前缀短者早/长 array 覆盖。InformationalVersionReader(:148) 测试缝，ReadEntryAssemblyVersion(:150-165) 读入口程序集 InformationalVersion 缺则 GetName().Version?.ToString(3)，异常 catch+Warn 返 null；LocalDisplay(:132)/Unknown(:168) 不写 0.0.0。消费 UpdatePolicy.Classify(:86/:101)、UpdateIntegrity(:120-143)、UpdateService/UpdateApplier Describe、SettingsPageViewModel.Updates.LocalVersionText(:51)。测试 UpdateCheckTests 版本 Theory（合法 9 形状/拒收原 9＋新 3/比较原 13＋新 1）、反对称、Describe 往返、本地版本形状/Unknown 兜底＋源门 TheVersionReaderHasExactlyOnePlaceToReadFrom。
+- **实锤（2 颗 behavior 已修＋4 用例）**：①悬空分隔符误认正式版：原 `1.2.3-` 的 `pre.Length==0` 被置 null 返回 true 当稳定版；`1.2.3+` 截断后也返回 true，违反「认不回来返回 false」；坏标签 `v1.2.3-` 会与 1.2.3 相等。修法 :35 `plus==raw.Length-1` 返回 false、:43-44 预发布空返回 false（`1.2.3-+build.7` 也拒）；UpdateCheckTests.cs:66-68 补三行拒收。②超 long 全数字预发布比较溢出：原用 long.TryParse，两个超 long.Max 数字段都失败→落 CompareOrdinal 字面序（`beta.10000000000000000000` vs `beta.9999999999999999999` 实际前者大，旧码返回 -1）；修法 :97-123 新增 IsAllDigits（仅 ASCII 数字），双数字段去前导零先比长度再 CompareOrdinal；UpdateCheckTests.cs:85 补行期望 1。
+- **观察项（不扩围）**：①预发布语法仍不完整校验：仍接受 `1.2.3-beta..2`（空段）、`1.2.3-beta bad`（空格）、`1.2.3-alpha_beta`（下划线）、`1.2.3-01`（数字前导零）等非 SemVer 形状；ComparePreRelease 对空段/前导零按归一后比较（beta.01 与 beta.1 等价），与「SemVer 的口径」不完全一致，测试只钉悬空分隔符。②Unknown="未知" 硬编码中文：AppVersion.Unknown(:168)/LocalDisplay(:132) 被 UI SettingsPageViewModel.Updates.LocalVersionText(:51) 直接显示、UpdatePolicy.Describe(:121-124) 当 fallback 实参；入口程序集读不到版本时英/日文界面版本行仍显示中文「未知」，未走 LocMessage/三语键；测试只钉常量/本地显示值，属 i18n 观察项。
+- **验证**：build 0/0（109s）＋定向 UpdateCheckTests 177/177（1s・target801.trx）＋docgates-801 34/34（36s）＋全量 8349/8349（361s・wi37c-801.trx；8345＋新 4 用例）。
+- **档**：AppVersion.cs:31-47/:97-123（150→169 行）、UpdateCheckTests.cs:66-68/:85（+4 行 InlineData）；报告 §1187・交接 §683。
+- 下一刀：片802（新真未深读清单续审扫描定档——余档候选扫描后定档）
