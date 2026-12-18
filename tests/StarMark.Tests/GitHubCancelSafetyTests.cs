@@ -55,11 +55,14 @@ public sealed class GitHubCancelSafetyTests : IDisposable
         private readonly int? _failFromPage;
         private readonly CancellationTokenSource? _cancelWith;
         private readonly bool _withEtag;
+        private readonly bool _honorIfNoneMatch;
 
         public int Requests { get; private set; }
+        public int NotModifiedResponses { get; private set; }
 
         public FakeGitHub(int perPage, int? lastPage = null, int? cancelFromPage = null,
-            int? failFromPage = null, CancellationTokenSource? cancelWith = null, bool withEtag = true)
+            int? failFromPage = null, CancellationTokenSource? cancelWith = null, bool withEtag = true,
+            bool honorIfNoneMatch = false)
         {
             _perPage = perPage;
             _lastPage = lastPage;
@@ -67,12 +70,19 @@ public sealed class GitHubCancelSafetyTests : IDisposable
             _failFromPage = failFromPage;
             _cancelWith = cancelWith;
             _withEtag = withEtag;
+            _honorIfNoneMatch = honorIfNoneMatch;
         }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
         {
             var page = ParsePage(request.RequestUri!.Query);
             Requests++;
+
+            if (_honorIfNoneMatch && request.Headers.IfNoneMatch.Any(h => h.Tag == FreshEtag))
+            {
+                NotModifiedResponses++;
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotModified));
+            }
 
             if (_cancelFromPage == page)
             {
@@ -305,5 +315,28 @@ public sealed class GitHubCancelSafetyTests : IDisposable
         var stamped = await repo.GetSyncStateAsync("github:last_synced_at", CancellationToken.None);
         Assert.NotNull(stamped);
         Assert.True(long.Parse(stamped!) > 0);
+    }
+
+    [Fact]
+    public async Task Fetch_RetryAfterUncommittedRound_DoesNotTrustInMemoryEtagOrShortCircuitOn304()
+    {
+        // 上一轮 FetchAsync 已把新 ETag 写进客户端内存，但协调器在 UpsertAsync/CommitCheckpointAsync 之前失败
+        // （库里 github:etag 仍是空）。同一颗源/客户端重试时，若因为 DB 里没有旧 ETag 就不复位内存里的
+        // ETag，首页会带着它发 If-None-Match 命中 304 ⇒ 返回零条，可是上一轮的载荷根本没进库。
+        // 重试必须以 DB 检查点（空）为准全量重拉，不能把内存里那一轮没收尾的 ETag 当成已落库的锚。
+        var repo = Repo();
+        var handler = new FakeGitHub(perPage: 100, lastPage: 1, honorIfNoneMatch: true);
+        var client = new GitHubClient(Options(), new HttpClient(handler));
+        await using var source = new GitHubSource(Options(), repo, client);
+
+        var first = (await source.FetchAsync(new SyncContext(), CancellationToken.None)).Items;
+        Assert.Equal(99, first.Count);
+        // 这里刻意不 CommitCheckpointAsync：模拟载荷落库失败/中心崩在提交前。
+
+        var retry = (await source.FetchAsync(new SyncContext(), CancellationToken.None)).Items;
+
+        Assert.Equal(99, retry.Count);
+        Assert.Equal(0, handler.NotModifiedResponses);
+        Assert.Null(await repo.GetSyncStateAsync("github:etag", CancellationToken.None));
     }
 }

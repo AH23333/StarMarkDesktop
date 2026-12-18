@@ -113,9 +113,12 @@ public sealed class GitHubSource : IItemSource, IAsyncDisposable
         _pendingCheckpoint = null;      // 上一轮没提交成的（崩溃/异常）一律不带进这一轮：宁可重复提交，不可提交空结果
         if (!IsAvailable) return FetchResult.Full(Array.Empty<Item>());
 
-        // P1-4：载入上次 ETag，用于条件请求（命中 304 直接短路整轮拉取）
+        // P1-4：载入上次 ETag，用于条件请求（命中 304 直接短路整轮拉取）。
         var priorEtag = await _repository.GetSyncStateAsync("github:etag", ct);
-        if (!string.IsNullOrEmpty(priorEtag)) Client.CachedETag = priorEtag;
+        // 无条件以库里的检查点为准（含 null/空）：内存里那颗可能是上一轮已拉完但载荷还没落库、
+        // 检查点也没提交的「未收尾 ETag」——不抹掉它，重试会带 If-None-Match 命中 304 返回零条，
+        // 而那一轮的条目根本没进库（P-19/P-55 同一条不变式：只有落库成功的一轮才配留 ETag）。
+        Client.CachedETag = priorEtag;
 
         var repos = await Client.GetAllStarredAsync(ct);
         var truncated = Client.LastFetchTruncated;   // P-58：同一拍读走装进信封——这颗旗只描述刚刚那一轮

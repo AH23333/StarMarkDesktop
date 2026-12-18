@@ -5717,3 +5717,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red838.trx 1 红 19 绿＋定向 Sync|Stale|I18nContract|Locale 299/299（target838.trx）＋docgates-838 34/34＋docgates-838b 34/34＋全量 8437/8437（wi37c-838.trx；8436＋新 1 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片839（余档续审）
+
+## 七百二十一、片839：GitHubSource.cs 深读（Integrations/GitHub・265→268 行）——重试时内存里未落库的 ETag 没被清、304 短路吞掉整轮（实锤 1 颗 behavior 已修＋1 例门测・一观察项不扩围）
+- **档**：src/StarMark.Integrations/GitHub/GitHubSource.cs:116-121（现 268 行）；tests/StarMark.Tests/GitHubCancelSafetyTests.cs:320-341（+33 行，文件 342 行；FakeGitHub 加可选 honorIfNoneMatch 与 NotModifiedResponses 计数）。
+- **实锤**：FetchAsync 读 DB priorEtag 后只在非空时赋 Client.CachedETag；上一轮已拉完但 UpsertAsync／CommitCheckpointAsync 前失败/崩掉时 DB 检查点为空、单例客户端内存仍留那轮页 1 新 ETag；重试首页带 If-None-Match → 304 → 返回零条完整空载荷，那批未落库条目永远补不回，还会把内存 ETag 当 freshEtag 提交。违反 P-19/P-55「只有整轮跑完且载荷已落库才配前移检查点」。
+- **修法**：:116-121 无条件 Client.CachedETag = priorEtag（含 null/空），DB 检查点为条件锚唯一出处。补 GitHubCancelSafetyTests Fact Fetch_RetryAfterUncommittedRound_DoesNotTrustInMemoryEtagOrShortCircuitOn304（:321）：同源同客户端先 FetchAsync 拿 99 条与内存 ETag、刻意不 CommitCheckpointAsync，再 FetchAsync 重试断 99 条、NotModifiedResponses==0、DB etag 仍 null。旧码 red839.trx 12 例 1 红 11 绿（:338 Expected 99 Actual 0），修后绿；既有 11 例全绿。
+- **观察项**：GitHubClient.GetLatestReleaseAsync 的 200 坏 JSON 无 catch(JsonException)，抛 JsonException；GetIssueAsync／GetRepoParentAsync／GetDiscussionAsync／GetGistAsync 同族均有坏 JSON→Unavailable/NotFound 守卫。ReleaseAuditor 外层 catch(Exception) 收成 Unavailable 但日志写「网络异常」，口径串线；未改，留观察账。
+- **验证**：build 0/0＋旧码红 red839.trx 1 红 11 绿＋定向 GitHub|Sync|I18nContract|Locale 503/503（target839.trx）＋docgates-839 34/34＋docgates-839b 34/34＋全量 8438/8438（wi37c-839.trx；8437＋新 1 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片840（余档续审）
