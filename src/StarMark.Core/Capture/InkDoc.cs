@@ -161,7 +161,12 @@ public sealed class InkDoc
             : _eraseBase.Where(m => !removed.Contains(m)).ToList();
     }
 
-    /// <summary>结束擦除：什么都没擦掉则恢复；擦掉了就在当前状态前插回旧快照（一次撤销回到擦除前）。</summary>
+    /// <summary>
+    /// 结束擦除：什么都没擦掉则恢复；擦掉了就在当前状态前插回旧快照（一次撤销回到擦除前）。
+    /// <para><b>擦除也是一次编辑</b>：与 <see cref="Push"/> 同一条规矩——重做栈就此作废（撤销两步再擦一把，
+    /// 留着旧分支会让「前进」把刚擦掉的那条连同一批旧线换回来），且插进来的那一份旧快照同样受
+    /// <see cref="Cap"/> 约束（否则每擦一次多攒一份，越擦越深）。</para>
+    /// </summary>
     public void EndErase()
     {
         if (!_erasing) return;
@@ -173,8 +178,15 @@ public sealed class InkDoc
             _eraseBase = null;
             return;
         }
+        var redo = _states.Count - _at - 1;
+        if (redo > 0) _states.RemoveRange(_at + 1, redo);   // 丢掉作废的重做分支（同 Push）
         _states.Insert(_at, _eraseBase);
         _at++;
+        if (_states.Count > Cap)                             // 有界：丢最早那一步（同 Push）
+        {
+            _states.RemoveAt(0);
+            _at--;
+        }
         _eraseBase = null;
     }
 

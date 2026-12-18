@@ -5573,3 +5573,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red822.trx 2/2（TaskCanceledException @ :74/:94）＋定向 Trending 族 112/112（target822.trx）＋docgates-822 34/34（29s）＋docgates-822b 34/34＋全量 8388/8388（wi37c-822.trx；8386＋新 2 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片823（MemoryReclaimer/BackupEnvelope/InkDoc/SummaryRunner/StarLog 等未深读面续审）
+
+## 七百零五、片823：InkDoc.cs 深读（Core/Capture・222→234 行）——橡皮擦合并撤销也须作废重做分支并守 Cap（实锤 2 颗同根 behavior 已修＋2 例门测・两观察项不扩围）
+- **档**：src/StarMark.Core/Capture/InkDoc.cs:164-190；tests/StarMark.Tests/InkDocTests.cs:335-375（+40 行）。
+- **实锤**：EndErase 直接 `_states.Insert(_at, _eraseBase); _at++;`，不走 Push ⇒ ①撤销两步后擦掉一条，旧重做分支还在 _states（_at+1 之后），Redo() 把刚擦掉的那条连同已撤销的旧线一起换回来（遮罩 Undo() 不换工具：CaptureOverlayWindow.History.cs:116-121，橡皮指针处理 Pointer.cs:127，真走得到）；②每擦一次 _states.Count 多一份、永久停在 Cap+1（Cap=40 时撤销步数 40 而不是 39）。
+- **修法**：插入前 `redo = _states.Count - _at - 1; if (redo > 0) _states.RemoveRange(_at + 1, redo);`；插入后 `if (_states.Count > Cap) { _states.RemoveAt(0); _at--; }`；方法注补「擦除也是一次编辑」。
+- **观察项**：①拖拭中若被 Undo/Redo 改 _at 会错位（单指针捕获下够不着），另账；②ApplyErase 每次擦中重建整份列表（量级廉价，不优化）。
+- **验证**：build 0/0＋旧码红 red823.trx 2/2（CanRedo 仍 true @ :354；步数 40 超界 @ :373）＋定向 InkDoc|CaptureSelectTool|CaptureOverlay|CaptureInk|Annotation 329/329（target823.trx）＋docgates-823 34/34（32s）＋docgates-823b 34/34＋全量 8390/8390（wi37c-823.trx；8388＋新 2 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片824（BackupEnvelope/ClipboardDropFileStore/StarLog/HotkeyGate 等未深读面续审）

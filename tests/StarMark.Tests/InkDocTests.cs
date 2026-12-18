@@ -332,4 +332,44 @@ public sealed class InkDocTests
         Assert.Single(history.Marks);
         Assert.Equal(b.Order, history.Marks[0].Order);
     }
+
+    /// <summary>
+    /// 擦除也是一次编辑：与 Add/ReplaceAt/RemoveAt 同一条规矩——<b>重做栈就此作废</b>。
+    /// 撤销两步之后拿橡皮擦掉一条（遮罩的 <c>Undo()</c> 不换工具，这条路真走得到），旧分支若还留在
+    /// <c>_states</c> 里，按「前进」会把刚擦掉的那条连同一批已经撤销的旧线一起换回来。
+    /// </summary>
+    [Fact]
+    public void ErasingAfterUndoDiscardsTheRedoBranch()
+    {
+        var history = new InkDoc(Sheet);
+        history.Add(Mark(1));
+        history.Add(Mark(2));
+        history.Undo();
+
+        history.BeginErase();
+        history.ApplyErase(new HashSet<Annotation> { history.Marks[0] });
+        history.EndErase();
+
+        Assert.Empty(history.Marks);
+        Assert.False(history.CanRedo, "擦除作废了旧分支：否则「前进」会把刚擦掉的那条换回来");
+        Assert.True(history.Undo());                    // 一次撤销回到擦除前那一份
+        Assert.Single(history.Marks);
+    }
+
+    /// <summary>擦除插一份旧快照仍要守住历史份数上限（<see cref="InkDoc.Cap"/>）：否则擦一次多攒一份，越擦越深。</summary>
+    [Fact]
+    public void ErasingDoesNotOverflowTheHistoryBound()
+    {
+        var history = new InkDoc(Sheet);
+        var cap = history.Cap;
+        for (var i = 0; i < cap + 10; i++) history.Add(Mark(i));
+
+        history.BeginErase();
+        history.ApplyErase(new HashSet<Annotation> { history.Marks[0] });
+        history.EndErase();
+
+        var steps = 0;
+        while (history.Undo()) steps++;
+        Assert.InRange(steps, 1, cap - 1);
+    }
 }
