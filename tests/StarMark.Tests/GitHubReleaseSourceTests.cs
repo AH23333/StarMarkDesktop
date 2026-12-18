@@ -240,6 +240,20 @@ public sealed class GitHubReleaseSourceTests
         Assert.Empty(handler.Calls);                     // 一次网都没上，而不是"发出去再指望框架拦住"
     }
 
+    [Fact]
+    public async Task ARepositoryWithRelativeDotSegmentsIsRefusedBeforeAnyRequest()
+    {
+        // "." / ".." 段只有一个斜杠、字符也都在白名单里，会被 UriBuilder 归一化后
+        // 悄悄改掉 /repos/... 的路径，必须在造 URL 之前就拒掉（片845）。
+        foreach (var repository in new[] { "owner/..", "../repo", "owner/.", "./repo" })
+        {
+            var handler = new FakeHandler();
+            var result = await new GitHubReleaseSource(null, handler).ProbeAsync(repository);
+            Assert.Equal(ReleaseProbeStatus.Unreadable, result.Status);
+            Assert.Empty(handler.Calls);
+        }
+    }
+
     // ---- 分层：契约在 Abstractions、抓取在 Integrations、编排才在 Core ----
 
     [Fact]

@@ -134,9 +134,11 @@ public sealed class GitHubReleaseSource : IReleaseSource, IDisposable
     /// <summary>仓库那串必须是"一段/一段"，且只含 GitHub 实际允许的字符（一次斜杠、无百分号、无空白）。</summary>
     private static bool IsPlainRepositoryName(string? repository)
     {
-        if (string.IsNullOrWhiteSpace(repository)) return false;
+        if (string.IsNullOrWhiteSpace(repository) || repository.Length > 200) return false;
         var slash = repository.IndexOf('/');
         if (slash <= 0 || slash != repository.LastIndexOf('/') || slash == repository.Length - 1) return false;
+        // "." / ".." 段会被 Uri 归一化吃掉一级路径，绕开 /repos/... 的形状闸门（片845）。
+        if (repository[..slash] is "." or ".." || repository[(slash + 1)..] is "." or "..") return false;
         foreach (var c in repository)
         {
             if (c == '/') continue;

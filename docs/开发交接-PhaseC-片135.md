@@ -5771,3 +5771,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red844.trx 1 红 177 绿＋定向 Update|I18nContract|Locale 636/636（target844.trx）＋docgates-844 34/34＋docgates-844b 34/34＋全量 8445/8445（wi37c-844.trx；8444＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片845（余档续审）
+
+## 七百二十七、片845：GitHubReleaseSource.cs 深读（Integrations/Updates・264→266 行）——仓库形状放行 "."/".." 点段，Uri 归一化把 API 路径吃掉一级（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Integrations/Updates/GitHubReleaseSource.cs:137-141（现 266 行）；tests/StarMark.Tests/GitHubReleaseSourceTests.cs:243-255（新 Fact :244，+14 行，文件 282 行）。
+- **实锤**：IsPlainRepositoryName 只查单斜杠/边界/字符白名单，未拒 "."/".." 段且无长度上限；owner/..、../repo、owner/.、./repo 都能过闸门，BuildUrl 用 UriBuilder 拼 /repos/owner/../releases/latest 后 Uri 归一化吃掉一级，实际请求落到 /repos/releases/latest 等错位路径（主机仍是 api.github.com，二级 Host 检查拦不住）。真路径经 UpdatePolicy.RepositoryOf 已安全，公开 ProbeAsync 直调仍放行。
+- **修法**：IsPlainRepositoryName 加 Length > 200 上限和点段闸门（owner/name 任一段恰为 "." 或 ".." 返回 false）。补 GitHubReleaseSourceTests Fact ARepositoryWithRelativeDotSegmentsIsRefusedBeforeAnyRequest（:244）：四种点段写法逐个 ProbeAsync，断 Unreadable 且 handler.Calls 为空。旧码 red845.trx 1 红 32 绿（owner/.. 返回 Found 已发请求）；修后定向 Update|Release|I18nContract|Locale 804/804。
+- **观察项**：ReadBodyAsync 的 MaxBodyBytes=200_000 实际按 UTF-16 字符计数而非字节，中文/emoji 正文可超 3~4 倍字节才拒（ASCII 用例测不出，下片候选）；IsPlainRepositoryName 与 UpdatePolicy.IsPlainRepositoryPath 双份同口径校验需同步维护；BuildUrl 未验归一化后 Path 前缀（源头已拒点段，暂不扩）。
+- **验证**：build 0/0＋旧码红 red845.trx 1 红 32 绿＋定向 Update|Release|I18nContract|Locale 804/804（target845.trx）＋docgates-845 34/34＋docgates-845b 34/34＋全量 8446/8446（wi37c-845.trx；8445＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片846（余档续审）
