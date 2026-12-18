@@ -5154,6 +5154,15 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Helpers\ExpanderTitleName.cs 零改动；22 行档第 4/4 颗（清完），报告 §1164・交接 §660。
 - 下一刀：片779（21 行档第 1/1 颗——StarMark.UI\Helpers\ContainedTagColorConverter.cs）
 
+## 六百六十一、片779：ContainedTagColorConverter.cs 深读（UI/Helpers・21 行・21 行档第 1/1 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\ContainedTagColorConverter.cs（21 行；首版 7e82ef0 2026-09-15 16:34:52 +0800 基线内）。
+- **全绿面**：sealed IValueConverter 无状态；Convert：tag = value as string ?? string.Empty；color = TagColorHelper.GetTagColor(tag)；return new SolidColorBrush(color)；ConvertBack 抛 NotSupportedException。TagColorHelper：light = ThemeManager.IsAppDark() ? 0.58 : 0.42；h=(h*31+c)&0xFFFFFFFF；hue=h%360；HslToColor(hue,0.72,light) 六扇区 ARGB(255,…)。ThemeManager.IsAppDark :70-75 读 App.MainWindow.Content.ActualTheme==Dark（避 Application.RequestedTheme 冻结）。资源声明 5 处：App.xaml:19 全局 ContainedTagColor＋TagEditor.xaml:13 TagColor＋FolderTreePage:15＋SearchPage:17＋TagsPage:16；消费 7 处：ItemCard.xaml:258、TagEditor.xaml:35/68、FolderTreePage.xaml:42 Name、SearchPage.xaml:51 Name、TagsPage.xaml:45/83 Name。GetTagColor 生产调用仅本转换器与 ItemCardViewModel.cs:576。TagsPage.xaml.cs:30、FolderTreePage.xaml.cs:35 订阅 ActualThemeChanged 重载/重建。
+- **观察项（不扩围）**：①主题亮度只在 Convert 当时读一次，结果烘成 SolidColorBrush，x:Bind 默认 OneTime 无失效机制；TagsPage/FolderTreePage 有 ActualThemeChanged 重载，SearchPage.xaml.cs、ItemCard.xaml.cs 现场无主题订阅，运行期切主题且数据未重载时已实例化标签前景色可能保留旧亮度至行回收，属主题热切边界风险非已确认故障。②零直接测试：tests 无 ContainedTagColorConverter/TagColorHelper/GetTagColor（BackupServiceTests.ReadTagColors 无关），哈希→色相/0.58/0.42/HSL/null→空串/ConvertBack 抛均无断言；Convert 每次新建 SolidColorBrush 不缓存（7 模板、ItemsRepeater 多行反复分配），当前无性能故障记录，属防线/资源观察项。
+- **验证**：build 0/0（109s）＋docgates-779 34/34（42s；文档改后复跑 34/34）＋全量 8341/8341（357s・wi37c-779.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\ContainedTagColorConverter.cs 零改动；21 行档第 1/1 颗（清完），报告 §1165・交接 §661。
+- 下一刀：片780（20 行档第 1/1 颗——StarMark.UI\Views\IWidgetTicker.cs）
+
 
 
 
