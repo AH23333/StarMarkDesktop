@@ -215,17 +215,19 @@ public sealed class GitHubReleaseSource : IReleaseSource, IDisposable
     private static async Task<string> ReadBodyAsync(HttpResponseMessage response, CancellationToken ct)
     {
         await using var stream = await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-        using var reader = new System.IO.StreamReader(stream);
-        var buffer = new char[4096];
+        using var buffered = new System.IO.MemoryStream();
+        var buffer = new byte[4096];
         var total = 0L;
-        var text = new System.Text.StringBuilder();
-        while (await reader.ReadAsync(buffer, ct).ConfigureAwait(false) is var read and > 0)
+        while (await stream.ReadAsync(buffer, ct).ConfigureAwait(false) is var read and > 0)
         {
             total += read;
             if (total > MaxBodyBytes) throw new InvalidOperationException("响应体超出上限");
-            text.Append(buffer, 0, read);
+            buffered.Write(buffer, 0, read);
         }
-        return text.ToString();
+        buffered.Position = 0;
+        using var reader = new System.IO.StreamReader(
+            buffered, System.Text.Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+        return reader.ReadToEnd();
     }
 
     /// <summary>只认这几个字段；<c>tag_name</c> 不在或空＝读不懂（不许拿名字或链接凑一个版本号出来）。</summary>

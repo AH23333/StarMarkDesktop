@@ -5780,3 +5780,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red845.trx 1 红 32 绿＋定向 Update|Release|I18nContract|Locale 804/804（target845.trx）＋docgates-845 34/34＋docgates-845b 34/34＋全量 8446/8446（wi37c-845.trx；8445＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片846（余档续审）
+
+## 七百二十八、片846：GitHubReleaseSource.cs 深读（Integrations/Updates・266→268 行）——响应体上限按 UTF-16 字符数计数而非字节数，多字节正文可超 3 倍放行（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Integrations/Updates/GitHubReleaseSource.cs:215-231（现 268 行）；tests/StarMark.Tests/GitHubReleaseSourceTests.cs:228-239（新 Fact :229，+13 行，文件 295 行）。
+- **实锤**：ReadBodyAsync 用 StreamReader 读 char[4096] 并按 total += read 计字符，MaxBodyBytes=200_000 注释/契约写的是字节；150k 个汉字约 450k UTF-8 字节却只有 150k char，旧闸门放行 3 倍超限载荷；ASCII 超大响应用例两边都超所以照不出量纲错。
+- **修法**：ReadBodyAsync 改读原始 byte[4096] 流，按流字节数累计并在 >MaxBodyBytes 时抛「响应体超出上限」，落 MemoryStream 回卷后用 StreamReader(UTF8, detect BOM) 解码，BOM/编码行为与旧读者一致。补 GitHubReleaseSourceTests Fact AnOversizedMultibyteAnswerIsRefusedByByteLengthNotCharCount（:229）：body 为 150_000 个汉字断言 Unreadable。旧码 red846.trx 1 红 33 绿（期望 Unreadable 实际 Found）；修后定向 Update|Release|I18nContract|Locale 805/805。
+- **观察项**：新旧读者都固定按 UTF-8 解码不读 Content-Type charset（GitHub JSON 实际 UTF-8，行为等价）；收尾 reader.ReadToEnd 同步但仅在 ≤200k 内存内；双份仓库形状校验与 RepositoryNotVisible 文案写死默认仓仍留作观察。
+- **验证**：build 0/0＋旧码红 red846.trx 1 红 33 绿＋定向 Update|Release|I18nContract|Locale 805/805（target846.trx）＋docgates-846 34/34＋docgates-846b 34/34＋全量 8447/8447（wi37c-846.trx；8446＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片847（余档续审）

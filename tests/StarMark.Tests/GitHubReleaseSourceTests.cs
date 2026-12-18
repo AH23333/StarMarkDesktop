@@ -225,6 +225,19 @@ public sealed class GitHubReleaseSourceTests
         Assert.Equal(ReleaseProbeStatus.Unreadable, result.Status);   // 外部服务器的输入要有上限（TrendingFetcher 同一条）
     }
 
+    [Fact]
+    public async Task AnOversizedMultibyteAnswerIsRefusedByByteLengthNotCharCount()
+    {
+        // 150_000 个汉字只占 150k 个 UTF-16 字符，却是约 450k 字节；上限按字节算，
+        // 按字符计数会把它放进来（片846）。
+        var handler = new FakeHandler
+        {
+            Respond = _ => Json("{\"tag_name\":\"v1.1.0\",\"body\":\"" + new string('汉', 150_000) + "\"}"),
+        };
+        var result = await new GitHubReleaseSource(null, handler).ProbeAsync("a/b");
+        Assert.Equal(ReleaseProbeStatus.Unreadable, result.Status);
+    }
+
     /// <summary>
     /// 仓库那串会被拼进请求路径，所以造完必须再验一次"这确实还在 api.github.com 上"——
     /// 传进来一个带协议头的东西时，宁可不问。
