@@ -5907,3 +5907,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red859.trx 1 红 0 绿＋定向 ClipboardDrop 76/76（target859.trx）＋docgates-859 34/34＋docgates-859b 34/34＋全量 8470/8470（wi37c-859.trx；8469＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片860（余档续审）
+
+## 七百四十二、片860：ClipboardImageStore.cs 续读（Integrations/Clipboard・469→475 行）——图片备份写回同样吞掉 OperationCanceledException（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Integrations/Clipboard/ClipboardImageStore.cs:436-466（现 475 行）；tests/StarMark.Tests/ClipboardImageBackupCancelGateTests.cs:1-45（新 Fact :30）。
+- **实锤**：WriteBackFromBackupAsync 单 catch(Exception) 把 CopyToAsync 的 OCE 当普通写失败吞成 false（清 temp＋WARN）；BackupContainer.ExtractClipsAsync:285-302 专门等它冒泡，结果这一件被记 failed++，若末条则 ExtractClipsAsync 正常返回，取消被改写成"有图片没写进去"。与片859 drops 侧同形。
+- **修法**：通用 catch 前补 `catch (OperationCanceledException) when (ct.IsCancellationRequested) { TryDelete(TempNameOf(name)); throw; }`。新门测 ClipboardImageBackupCancelGateTests（新建 45 行）断言已取消 token 调 WriteBackFromBackupAsync 必抛 OCE、ListFiles 为空且正式件不存在；旧码 red860.trx 1 红（No exception was thrown），修后定向 ClipboardImage|ClipboardCopyImage|ExtractClips 198/198。
+- **观察项**：WritePairAsync 主图失败不清主图 .tmp（缩略图失败分支清）；EncodePngAsync/EncodeThumbnailAsync/EncodePngFromBytesAsync 的 catch(Exception) 吞 OCE 会把取消返成 undecodable；WriteBackFromBackupAsync 无锁、入口无 ThrowIfCancellationRequested、并发 Move 撞名报失败；TryReadBytesAsPngAsync null 会 NRE；TryOpenForPackage FileShare.Read 可能挡替换；ClaimedNamesOf 空 ThumbName 仍塞进数组。
+- **验证**：build 0/0＋旧码红 red860.trx 1 红 0 绿＋定向 ClipboardImage|ClipboardCopyImage|ExtractClips 198/198（target860.trx）＋docgates-860 34/34＋docgates-860b 34/34＋全量 8471/8471（wi37c-860.trx；8470＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片861（余档续审）

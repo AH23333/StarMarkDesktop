@@ -452,6 +452,12 @@ public static class ClipboardImageStore
             File.Move(temp, path, overwrite: false);
             return true;
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            // 取消是正当收手，不是写失败：清半件后原样递出去（调用方 ExtractClipsAsync 靠它停整轮）。
+            TryDelete(ClipAssets.TempNameOf(name));
+            throw;
+        }
         catch (Exception ex)
         {
             TryDelete(ClipAssets.TempNameOf(name));                // 半件不如没有：别让残货占着名册
