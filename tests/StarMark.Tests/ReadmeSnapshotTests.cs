@@ -124,6 +124,15 @@ public sealed class ReadmeSnapshotTests : System.IDisposable
 
     private static HttpResponseMessage NotModified() => new(HttpStatusCode.NotModified);
 
+    /// <summary>直接抛异常的脚本 handler（模拟 HttpClient 超时 / 真取消在 SendAsync 处的形状）：片836。</summary>
+    private sealed class ThrowingHandler : HttpMessageHandler
+    {
+        private readonly Func<Exception> _make;
+        public ThrowingHandler(Func<Exception> make) { _make = make; }
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+            => Task.FromException<HttpResponseMessage>(_make());
+    }
+
     private static HttpResponseMessage ServerError() => new(HttpStatusCode.InternalServerError);
 
     private static async Task<long> ItemIdOf(ItemRepository repo, string sourceId)
@@ -556,5 +565,38 @@ public sealed class ReadmeSnapshotTests : System.IDisposable
             var archiver = new ReadmeArchiver(_repo, () => client);
             Assert.Equal(ReadmeFetchOutcome.Failed, await archiver.FetchOneAsync(999999, CancellationToken.None));
         }
+    }
+
+    [Fact]
+    public async Task FetchOne_HttpTimeout_ReturnsFailedInsteadOfThrowing()
+    {
+        // 「不抛（菜单路径）：坏 meta/行不在/未配 Token/网络挂一律 Failed」——HttpClient 超时抛的是
+        // TaskCanceledException（OperationCanceledException 的子类），而菜单传的是 CancellationToken.None：
+        // 旧实现无条件的 catch (OperationCanceledException) { throw; } 把它当成「调用方取消」照扔，
+        // 超时从 FetchOneAsync 穿出去（后台轮转 RunCoreAsync 有 when (!ct.IsCancellationRequested) 兜住，
+        // 同一形状的按需单发这腿漏了）——片836。
+        var star = StarRow(1801);
+        await _repo.UpsertAsync(new[] { star }, CancellationToken.None);
+        using var handler = new ThrowingHandler(() => new TaskCanceledException("模拟：HttpClient 超时"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        var archiver = new ReadmeArchiver(_repo, () => client);
+
+        Assert.Equal(ReadmeFetchOutcome.Failed, await archiver.FetchOneAsync(star.Id, CancellationToken.None));
+        Assert.False(System.IO.File.Exists(ReadmeArchive.PathFor(star.Id)));   // 超时没拿到货，不落盘
+    }
+
+    [Fact]
+    public async Task FetchOne_RealCancellation_StillThrows()
+    {
+        // 真取消（调用方 ct 翻了）照旧按异常语义上抛——别为了兜超时把真取消也吞成 Failed。
+        var star = StarRow(1802);
+        await _repo.UpsertAsync(new[] { star }, CancellationToken.None);
+        using var handler = new ThrowingHandler(() => new OperationCanceledException("模拟：真取消"));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        var archiver = new ReadmeArchiver(_repo, () => client);
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => archiver.FetchOneAsync(star.Id, cts.Token));
     }
 }

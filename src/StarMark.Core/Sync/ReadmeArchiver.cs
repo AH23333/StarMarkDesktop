@@ -208,6 +208,15 @@ public sealed class ReadmeArchiver
 
             return OutcomeOf(await ArchiveRowAsync(row, client, DateTimeOffset.UtcNow, ct));
         }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            // 单发超时＝「这次没拿到」（片836）：HttpClient 超时抛的 TaskCanceledException 是 OCE 的
+            // 子类，而菜单传的是 CancellationToken.None——旧实现下面那条无条件 rethrow 把它当成了
+            // 「调用方取消」照扔出去，与 doc「网络挂一律 Failed」相反（后台轮转 RunCoreAsync 早有
+            // 同款 when 守卫，同一形状的按需单发这腿漏了）。
+            StarLog.Warn($"readme.archive.fetchOne：按需快照超时 (item {itemId})，本次没拿到");
+            return ReadmeFetchOutcome.Failed;
+        }
         catch (OperationCanceledException)
         {
             throw;   // 菜单路径不取消（CancellationToken.None），真被取消按异常语义上抛

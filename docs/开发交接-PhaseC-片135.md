@@ -5690,3 +5690,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red835.trx 5/5（Problem 报 tooLong 25202/25199/25198；Uri 无省略号；README 18000 字）＋定向 Ai|I18nContract|Locale 1351/1351（target835.trx）＋docgates-835 34/34＋docgates-835b 34/34＋全量 8433/8433（wi37c-835.trx；8428＋新 5 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片836（余档续审）
+
+## 七百一十八、片836：ReadmeArchiver.cs 深读（Core/Sync・287→296 行）——按需单发把 HttpClient 超时当「调用方取消」照扔（实锤 1 颗 behavior 已修＋2 例门测・三观察项不扩围）
+- **档**：src/StarMark.Core/Sync/ReadmeArchiver.cs:211-221（现 296 行）；tests/StarMark.Tests/ReadmeSnapshotTests.cs:127-135／570-601（+42 行，文件 602 行）。
+- **实锤**：FetchOneAsync doc「不抛：坏 meta/行不在/未配 Token/网络挂一律 Failed」，但无条件 catch(OCE){throw} 把 HttpClient 超时（TaskCanceledException 是其子类，ct=None）当成调用方取消扔出去；同文件 RunCoreAsync:139 早有 when(!ct.IsCancellationRequested) 守卫，按需单发这腿漏了。
+- **修法**：FetchOneAsync 加 catch (OperationCanceledException) when (!ct.IsCancellationRequested) → Warn＋return Failed（:211-218）；真取消仍走无条件 throw（:220-223）。补 ReadmeSnapshotTests 2 例：FetchOne_HttpTimeout_ReturnsFailedInsteadOfThrowing（:571）、FetchOne_RealCancellation_StillThrows（:589）＋ThrowingHandler（:128）。
+- **观察项**：①临时档名固定 archivePath+".tmp"（:268）并发可撞；②404 分支（:284）手删档后行字节数不清零、下轮自愈；③FetchOneAsync 不走配额闸（按需设计）。
+- **验证**：build 0/0＋旧码红 red836.trx 1 红 18 绿（TaskCanceledException 从 FetchOneAsync 穿出）＋定向 Readme|Sync|I18nContract|Locale 269/269（target836.trx）＋docgates-836 34/34＋docgates-836b 34/34＋全量 8435/8435（wi37c-836.trx；8433＋新 2 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片837（余档续审）
