@@ -165,6 +165,19 @@ public sealed class CjkSearchTests : IDisposable
         Assert.All(tokens, t => Assert.DoesNotMatch(@"\s", t));
     }
 
+    /// <summary>
+    /// 回归：标点在查询里与空白同族——原样当词元交给 FTS5 会成一个空短语，
+    /// 把整条 AND 查询拖成 0 命中（「笔记，搜索」本应找到「搜索笔记工具」）。
+    /// </summary>
+    [Theory]
+    [InlineData("笔记，搜索", new[] { "笔记", "搜索" })]
+    [InlineData("搜索（笔记）", new[] { "搜索", "笔记" })]
+    [InlineData("笔记：搜索", new[] { "笔记", "搜索" })]
+    public void SplitForQuery_TreatsPunctuationAsSeparator(string keyword, string[] expected)
+    {
+        Assert.Equal(expected, CjkTokenizer.SplitForQuery(keyword));
+    }
+
     // ────────────────────────── 端到端 FTS 检索 ──────────────────────────
 
     private static readonly (string Title, string SourceId)[] Corpus =
@@ -210,6 +223,28 @@ public sealed class CjkSearchTests : IDisposable
         var titles = await SearchTitlesAsync(keyword);
 
         Assert.Equal(expected.OrderBy(x => x), titles.OrderBy(x => x));
+    }
+
+    [Theory]
+    [InlineData("笔记，搜索")]
+    [InlineData("搜索/笔记")]
+    public async Task Search_KeywordJoinedByPunctuation_IsRecallable(string keyword)
+    {
+        await SeedAsync();
+        var titles = await SearchTitlesAsync(keyword);
+
+        Assert.Contains("搜索笔记工具", titles);
+    }
+
+    [Fact]
+    public async Task Search_PunctuationBetweenWords_ActsAsSeparatorNotAdjacency()
+    {
+        // 标点应与空白同族：非 CJK 片段整段原样成词并加引号会变成相邻短语，
+        // 把「Alpha，Gamma」拖成要求 Alpha 紧跟 Gamma（「Alpha beta gamma」落空）。
+        await SeedOneAsync("Alpha beta gamma", "c5");
+        var titles = await SearchTitlesAsync("Alpha，Gamma");
+
+        Assert.Contains("Alpha beta gamma", titles);
     }
 
     [Fact]

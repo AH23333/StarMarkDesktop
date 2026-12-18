@@ -5476,3 +5476,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（42s）＋定向 WeeklyDigestUiGateTests|WeeklyDigestExporterTests 14/14（target812b.trx）＋旧码红 red812b.trx 0/1＋docgates-812 34/34（25s）＋文档后复跑 docgates-812b 34/34＋全量 8367/8367（321s・wi37c-812.trx；8366＋新 1 Fact）。
 - **档**：WeeklyDigestActions.cs:140-159（160 行不变，:157 赋值行删改为注释）、WeeklyDigestUiGateTests.cs:143-152（+1 Fact）；报告 §1198・交接 §694。
 - 下一刀：片813（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百九十五、片813：CjkTokenizer.cs 深读（Abstractions/Text・159→169 行・实锤 1 颗 behavior 已修＋1 组 6 例门测＋1 处 doc 残句已修・两观察项不扩围）
+
+- **实址**：src\StarMark.Abstractions\Text\CjkTokenizer.cs（159→169 行；档史 5de058c 2026-09-16 19:34:39 修复中文全文检索失效 P0-1、a15c6b9 2026-09-21 06:14:57 数字/字母紧贴中文跨界漏召回、409c917 2026-09-22 01:16:03 批次 EP 全角/不换行空格隔词；#nullable enable，LF 无 BOM）。
+- **全绿面**：IsCjk(:38-44) BMP CJK/假名/韩文/半角片假名，ContainsCjk 扫描；ExpandForIndex(:68-90) 非 CJK 原样、CJK 段前在已写字符非空格时补空格、AppendRun(:142-155) 发单字＋相邻二元组不发整串；SplitForQuery(:101-140) Unicode 空白断词、CJK 1 字单字/≥2 字相邻二元组、空空白返回空；既有 CjkSearchTests/FtsReservedWordTests/SearchServiceTests 全绿；定向三族 79/79 过✓。
+- **实锤（1 颗 behavior 已修＋1 组 6 例门测，旧码先红）**：旧 SplitForQuery 非 CJK 片段原样成词，标点留在词元里被 BuildFtsQuery(ItemRepository.Activity.cs:228-232) 整段加引号成 FTS5 相邻短语；「Alpha，Gamma」→单个 `Alpha，Gamma` 词元→要求 Alpha 紧邻 Gamma，标题「Alpha beta gamma」0 命中；中文夹标点如「笔记，搜索」残留纯标点词元 `["笔记","，","搜索"]`（纯标点查询落空）。修法 :127-132 非 CJK 分支仅累积 `char.IsLetterOrDigit` 连续串，遇标点先 flush 再跳过（标点与空白同族，对齐 unicode61）；:58 摘要删「整串＋」与类注/实现一致，:94-95 查询侧摘要补标点分隔口径；159→169 行。补 CjkSearchTests.cs:168-179 SplitForQuery_TreatsPunctuationAsSeparator（Theory 3 例：笔记，搜索/搜索（笔记）/笔记：搜索）、:228-248（Search_KeywordJoinedByPunctuation_IsRecallable 2 例：笔记，搜索、搜索/笔记 + Search_PunctuationBetweenWords_ActsAsSeparatorNotAdjacency 1 例：Alpha，Gamma 命中 Alpha beta gamma）；旧码 red813.trx 49/53（4 败），修后定向 79/79、全量 8373/8373。
+- **观察项（不扩围）**：①IsCjk 仅 BMP char 区间，CJK 扩展 B 增补平面代理对不识别（:37 注释已自认）；②含 ASCII 标点检索词（C++/foo-bar）由整段短语变为字母数字段 AND 前缀匹配，召回变宽（与索引侧 unicode61 断词同源对齐）；纯标点查询词元为空，SearchAsync 按空 FTS 表达式直接返回空结果。
+- **验证**：build 0/0（35s）＋旧码红 red813.trx 49/53＋定向 CjkSearchTests|FtsReservedWordTests|SearchServiceTests 79/79（target813.trx）＋docgates-813 34/34（21s）＋文档后复跑 docgates-813b 34/34＋全量 8373/8373（4m37s・wi37c-813.trx；8367＋新 6 例）。
+- **档**：CjkTokenizer.cs:58、:94-95、:109-110、:127-132（169 行）、CjkSearchTests.cs:168-179、:228-248（+6 例）；报告 §1199・交接 §695。
+- 下一刀：片814（新真未深读清单续审扫描定档——余档候选扫描后定档）

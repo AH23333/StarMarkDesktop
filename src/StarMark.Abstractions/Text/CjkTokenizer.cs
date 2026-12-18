@@ -55,7 +55,7 @@ public static class CjkTokenizer
     }
 
     /// <summary>
-    /// 写入侧展开：把文本中每段 CJK 连续串展开为「整串 + 单字 + 相邻二元组」，
+    /// 写入侧展开：把文本中每段 CJK 连续串展开为「单字 + 相邻二元组」，
     /// 非 CJK 部分原样保留。用于构造 <c>items.search_text</c>。
     /// </summary>
     /// <remarks>
@@ -91,7 +91,8 @@ public static class CjkTokenizer
 
     /// <summary>
     /// 查询侧拆分：把关键词拆成 FTS5 词元，调用方以空格（AND）连接。
-    /// CJK 连续串 → 相邻二元组（1 字时为单字）；非 CJK 片段原样成词。
+    /// CJK 连续串 → 相邻二元组（1 字时为单字）；非 CJK 片段按字母数字连续串成词，
+    /// 标点与空白同族作分隔符（与索引侧 unicode61 的断词口径对齐）。
     /// </summary>
     /// <remarks>
     /// 返回的是<b>未转义</b>的原始词元，引号与前缀通配符由调用方按 FTS5 规则添加。
@@ -105,6 +106,8 @@ public static class CjkTokenizer
         // 按 Unicode 空白（char.IsWhiteSpace：含 U+00A0 不换行空格、U+3000 全角空格等）断词，
         // 与索引侧 unicode61 的分隔符集对齐。旧实现只 split ASCII 空格，用户用全角空格分隔或
         // 粘贴含不换行空格的标题时，该空白被当正文并入词元 → 交给 FTS5 成一个空短语 → 整条查询 0 命中。
+        // 标点同理：留在非 CJK 片段里会被 BuildFtsQuery 整段加引号成「相邻短语」，
+        // 把「Alpha，Gamma」拖成要求两词紧邻；故标点与空白一样只作分隔符丢弃。
         foreach (string part in keyword.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))
         {
             var buf = new StringBuilder();
@@ -118,6 +121,13 @@ public static class CjkTokenizer
                     int start = i;
                     while (i < part.Length && IsCjk(part[i])) i++;
                     AppendRunTokens(result, part.AsSpan(start, i - start));
+                    continue;
+                }
+
+                if (!char.IsLetterOrDigit(part[i]))
+                {
+                    if (buf.Length > 0) { result.Add(buf.ToString()); buf.Clear(); }
+                    i++;
                     continue;
                 }
 
