@@ -5172,15 +5172,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档**：src\StarMark.UI\Views\IWidgetTicker.cs 零改动；20 行档第 1/1 颗（清完），报告 §1166・交接 §662。
 - 下一刀：片781（18 行档第 1/1 颗——StarMark.Core\Performance\IPerformanceSettingsSource.cs）
 
+## 六百六十三、片781：IPerformanceSettingsSource.cs 深读（Core/Performance・18 行・18 行档第 1/1 颗・零实锤・两观察项不扩围）
 
-
-
-
-
-
-
-
-
-
-
-
+- **实址**：src\StarMark.Core\Performance\IPerformanceSettingsSource.cs（18 行；档史单笔 6920888 2026-09-18 15:36:26 +0800 feat(core): 新增性能模式与内存门禁核心逻辑）。
+- **全绿面**：接口仅 `PerformanceMode LoadPerformanceMode()`、`double LoadCacheBudgetMb()`、`int LoadMaxImageCacheCount()`，头注旨在与 UI SettingsStore 解耦、便于测试注入假数据。实现两处：生产 `SettingsStore : IPerformanceSettingsSource`（SettingsStore.cs:31；SettingsStore.Performance.cs:27/:56/:72，模式 Enum.IsDefined 回退 Balanced、预算仅 >0 后 Normalize [32,4096] 回 200、缓存仅 >0 后 Normalize [16,4096] 回 256，Save 共用 Normalize），策略内部 `DefaultPerformanceSettingsSource` 全回均衡值（Policy.cs:99-104）。消费唯一在 `PerformanceSettingsPolicy`：`Provider` 默认实现（:63）；`CurrentMode` Try 回退 Balanced（:66）；`EffectiveBudgetMb` ResourceSaver 160/Custom Try LoadCacheBudgetMb 回落 384/Balanced 384（:69-75）；`EffectiveMaxCacheCount` 128/512/512（:78-84）；`ResourceSaverActive`（:87）；`Try` catch Exception 记 StarLog.Error 并回退（:89-97）。`SettingsPageViewModel.cs:378-380` 用 Safe 读三项、`MainWindow.Tray.cs:172` 读模式、`App.xaml.cs:317` 启动期 try 注入真实 fileSettings。测试 `PerformanceTests.cs:14-45` FakeSettings/ThrowingSettings，:80/:101/:110/:119 四档换算，:192-243 五例异常回退与隔离；`PerformanceTierGateTests.cs:97` 钉 VM 两处 Safe 原文。
+- **观察项（不扩围）**：①接口未声明取值范围/默认值，策略 Custom 分支直接转发 Provider 返回值、不调 `NormalizeBudgetMb/NormalizeCacheCount`；夹取仅在 SettingsStore 实现内。若日后注入别的来源返回 0/负/NaN/越界值会原样绕过预算边界；测试只单测 Normalize 纯函数喂合法值，未钉策略对任意 Provider 输出的归一，属契约防御边界。②`Provider` 是公开可写静态单例无锁；生产启动期注入一次可接受，但 `PerformanceTests` 前四例（:80/:101/:110/:119）赋值 FakeSettings 后不恢复，仅异常回退用例（:192-243）保存并 finally 还原；测试稳定依赖 AssemblyInfo.cs:10 `DisableTestParallelization=true` 与顺序碰巧覆盖，若重排/新增用例在覆盖前读策略会看到残留假 Provider，属全局状态隔离观察项。
+- **验证**：build 0/0（66s）＋docgates-781 34/34（39s；文档改后复跑 34/34）＋全量 8341/8341（425s・wi37c-781.trx）；零码改。
+- **档**：src\StarMark.Core\Performance\IPerformanceSettingsSource.cs 零改动；18 行档第 1/1 颗（清完），报告 §1167・交接 §663。
+- 下一刀：片782（17 行档第 1/3 颗——StarMark.Abstractions\ExcerptPolicy.cs）
