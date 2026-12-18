@@ -142,6 +142,21 @@ public sealed class StarAutoTaggerTests : System.IDisposable
         Assert.Equal(new[] { "cli", "static-analysis" }, tags);
     }
 
+    /// <summary>
+    /// 中文简介里紧贴的英文词照样判：词表全是英文，而 CJK 在旧切词里被当成「字母」，
+    /// 「轻量级terminal模拟器」整段并成一个词元、terminal 永远等不到词边界——中文优先的产品里
+    /// 这是一条真实的漏召回（与 CjkTokenizer 那颗 a15c6b9 的跨界口径同源）。全角括号同理。
+    /// </summary>
+    [Theory]
+    [InlineData("轻量级terminal模拟器", "terminal")]
+    [InlineData("命令行cli工具", "cli")]
+    [InlineData("带雪花屏的终端emulator", "emulator")]
+    public void TagsOf_DescriptionCjkGluedLatin_StillJudged(string description, string expected)
+    {
+        var tags = StarAutoTagger.TagsOf(new GitHubStarMeta(), description);
+        Assert.Contains(expected, tags);
+    }
+
     [Fact]
     public void TagsOf_MetaNull_DescriptionStillJudged()
     {

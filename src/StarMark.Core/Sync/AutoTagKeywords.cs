@@ -25,7 +25,8 @@ public sealed record AutoTagKeyword(string Words, string Tag);
 /// git、docker、kubernetes 这类被高频顺带提及的词打上去等于全库一片同色；
 /// browser 这类歧义词不收（browser extension 会假阳）。复数与时态<b>刻意不折算</b>：
 /// databases 不当 database——归一每多走一步就多一颗猜。词组按整组词边界匹配，
-/// 连字符当分隔符：<c>command-line</c> 与 <c>command line</c> 同命中 <c>command line</c> 那条。
+/// 连字符与 CJK 都当分隔符：<c>command-line</c> 与 <c>command line</c> 同命中 <c>command line</c> 那条，
+/// 中文简介里紧贴的英文词（<c>轻量级terminal模拟器</c>）照样判得出 <c>terminal</c>。
 /// </para>
 /// <para>词表序＝置信度序：命中按序取前若干颗，颗数由调用方封顶
 /// （<see cref="StarAutoTagger.MaxDescriptionTags"/>）。两行同指一颗标签只留一颗。</para>
@@ -88,9 +89,14 @@ public static class AutoTagKeywords
     }
 
     /// <summary>
-    /// 切词：非字母数字一律当分隔符（空格、标点、连字符同族），切成小写词。
-    /// 连字符当分隔符是刻意的：<c>command-line</c> 切成两颗词，与 <c>command line</c> 同形，
-    /// 词组判据两条同命中。切完的表只进内存判据用，不落库不进 extra_json。
+    /// 切词：<b>ASCII 字母数字成词</b>，其余一律当分隔符（空格、标点、连字符、CJK、全角字符、
+    /// 带音标字母同族），切成小写词。
+    /// <para>连字符当分隔符是刻意的：<c>command-line</c> 切成两颗词，与 <c>command line</c> 同形，
+    /// 词组判据两条同命中。</para>
+    /// <para><b>CJK 也是词边界</b>：词表全是英文，而 <see cref="char.IsLetterOrDigit(char)"/> 把汉字/假名/韩文
+    /// 也算「字母」——旧写法下「轻量级terminal模拟器」整段并成一个词元，terminal 永远等不到词边界
+    /// （中文简介里紧贴的英文词全部漏判）。与 <c>CjkTokenizer</c> 那颗「数字/字母紧贴中文的跨界漏召回」
+    /// （a15c6b9）同一条口径；带音标字母同理不并词。切完的表只进内存判据用，不落库不进 extra_json。</para>
     /// </summary>
     private static List<string> Tokenize(string text)
     {
@@ -98,7 +104,7 @@ public static class AutoTagKeywords
         var sb = new StringBuilder();
         foreach (var ch in text)
         {
-            if (char.IsLetterOrDigit(ch))
+            if (ch is >= 'a' and <= 'z' or >= 'A' and <= 'Z' or >= '0' and <= '9')
             {
                 sb.Append(char.ToLowerInvariant(ch));
             }

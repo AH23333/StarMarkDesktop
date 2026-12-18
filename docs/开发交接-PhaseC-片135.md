@@ -5506,3 +5506,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（41s）＋旧码红 red815.trx 0/2＋定向 MaterialTintTableGateTests|MaterialTintTests|SurfaceReadabilityTests|ThemeAccentWordGateTests|BackdropFingerprintGateTests|AppearanceRangeGateTests|AppearanceSettingsPolicyTests 118/118（target815.trx）＋docgates-815 34/34（20s）＋文档后复跑 docgates-815b 34/34＋全量 8376/8376（4m21s・wi37c-815.trx；8374＋新 2 格）。
 - **档**：MaterialTint.cs:43、:46-59、:61-68、:71-79、:89-100、:102-107（159 行）、MaterialTintTableGateTests.cs:23-40（新档 41 行）；报告 §1201・交接 §697。
 - 下一刀：片816（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百九十八、片816：AutoTagKeywords.cs 深读（Core/Sync・131→137 行・实锤 1 颗 behavior 已修＋1 组 3 例门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Sync\AutoTagKeywords.cs（131→137 行；档史 02965a5 2026-12-02 15:07:36 片355 P-311 第三刀；#nullable enable，LF 无 BOM）。
+- **全绿面**：Defaults 28 条判 24 颗标签（cli/web-server/regex 各两行同指一颗）；Match 三守卫（空白简介、maxTags<=0、词元空）→ 空表，按词表序取前 maxTags、同标签 OrdinalIgnoreCase 去重不回填；MatchesPhrase 连续段 Ordinal 等值；Tokenize 只进内存；既有 6 组判据矩阵＋真库全链全绿；AutoTagBadgeGateTests／StarAutoTagUiGateTests 参照面全绿。
+- **实锤（1 颗 behavior 已修，旧码先红）**：旧 Tokenize 用 char.IsLetterOrDigit 判词元字符，CJK 汉字/假名/韩文在 Unicode 里都是字母——「轻量级terminal模拟器」「命令行cli工具」「带雪花屏的终端emulator」整段成一个词元，MatchesPhrase 等不到词边界，中文简介里紧贴的英文词全部漏判（第三路信号对中文条目失效）。修法：词元收窄到 ASCII（a-z/A-Z/0-9），其余全作分隔（CJK、全角、带音标字母），与 CjkTokenizer 那颗 a15c6b9 跨界漏召回同口径；类注 :26-29 与 Tokenize 注释 :90-100 同步。131→137 行。补 StarAutoTaggerTests.cs:145-158 TagsOf_DescriptionCjkGluedLatin_StillJudged（Theory 3 例）；旧码 red816 29/32，修后定向 101/101、全量 8379/8379。
+- **观察项（不扩围）**：①Match 的 new List<string>(maxTags) 对超大 maxTags（int.MaxValue）会抛 OutOfMemory，生产唯一调用方传 2，未另加上限；②带音标字母（café）从此断成 caf 两段也命不中规则（词表全英文），与旧码「整段不命中」等价。
+- **验证**：build 0/0（44s）＋旧码红 red816.trx 29/32＋定向 StarAutoTaggerTests|AutoTagBadgeGateTests|StarAutoTagUiGateTests|CjkSearchTests 101/101（target816.trx）＋docgates-816 34/34（20s）＋文档后复跑 docgates-816b 34/34＋全量 8379/8379（4m24s・wi37c-816.trx；8376＋新 3 格）。
+- **档**：AutoTagKeywords.cs:26-29、:90-113（137 行）、StarAutoTaggerTests.cs:145-158（+3 例）；报告 §1202・交接 §698。
+- 下一刀：片817（新真未深读清单续审扫描定档——余档候选扫描后定档）
