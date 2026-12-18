@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Security.Cryptography;
 using System.Text;
 using StarMark.Abstractions;
+using StarMark.Abstractions.Ai;
 using StarMark.Abstractions.I18n;
 
 namespace StarMark.Core.Ai;
@@ -32,6 +33,11 @@ public static class SummaryPrompt
 
     /// <summary>描述上限。描述常是抓来的 README 首段，与摘录重复的那部分留给摘录本身。</summary>
     public const int MaxDescriptionChars = 1200;
+
+    /// <summary>Uri 上限（片835）：链接是地址不是正文，但可以被粘成一整段（data: / 带超长 query）。
+    /// 帽定在 1000：正常书签链接远低于它，进提示词只用来指认「哪一条」；不设帽时一条 30k 的 URI
+    /// 单独就能把 System＋User 顶出 <see cref="AiRequest.MaxPromptChars"/>，总结与问答两腿一起哑火。</summary>
+    public const int MaxUriChars = 1000;
 
     /// <summary>进提示词的摘抄段数上限（片387·P-337 第三刀「摘抄面联动」）：item_excerpts 新挂的在前，
     /// 只取最近的几段——老摘抄让位给新摘抄（与往轮同一取舍：再长是把 token 烧在模型读不完的旧账上）。</summary>
@@ -77,11 +83,13 @@ public static class SummaryPrompt
             "Title: " + TextTrim.Ellipsize(input.Title.Trim(), MaxTitleChars),
         };
         if (!string.IsNullOrWhiteSpace(input.Uri))
-            lines.Add("Uri: " + input.Uri.Trim());
+            lines.Add("Uri: " + TextTrim.Ellipsize(input.Uri.Trim(), MaxUriChars));
         if (!string.IsNullOrWhiteSpace(input.Description))
             lines.Add("Description: " + TextTrim.Ellipsize(input.Description.Trim(), MaxDescriptionChars));
         AddExcerpts(lines, input.Excerpts);
-        if (input.ReadmeExcerpt is { } readme)
+        // README 的收口（TrimReadme）在 Fields 自己这道也过一遍（片835）：服务侧读档时已收过一次，
+        // 这里对已收口的串是恒等（幂等）；漏过服务侧、直接构造 SummaryInput 的调用也不许整篇灌进来。
+        if (TrimReadme(input.ReadmeExcerpt) is { } readme)
             lines.Add("README excerpt (offline snapshot):\n" + readme);
         return lines;
     }
@@ -130,17 +138,48 @@ public static class SummaryPrompt
         var trimmedSummary = TrimHistoryPiece(summary);
         if (trimmedSummary.Length > 0)
             lines.Add("Summary: " + trimmedSummary);
-        if (turns.Count > 0)
+        var questionLine = "Question: " + TextTrim.Ellipsize(question.Trim(), MaxQuestionChars);
+
+        // 合预算（片835）：System＋User 必须整个落进 AiRequest.MaxPromptChars。各帽同时顶满时
+        // 字段＋总结＋往轮＋问题＋系统提示是 24 078（英文 24 081），超窗一发都发不出去——
+        // 这里按「老问题让位给新问题」从最旧的往轮开始丢，丢到落进窗内为止；一轮不剩时
+        // 正文最坏 ≈15.4k（字段各自有帽 ＋ Uri 有帽），稳在窗内。
+        var used = 0;
+        foreach (var line in lines) used += line.Length + 1;          // 每行各带自己后面那枚 '\n'
+        used += questionLine.Length;                                  // 末行不带 '\n'，正好相等
+        var room = AiRequest.MaxPromptChars - AskSystem(input.Language).Length - used;
+        var history = PickHistory(turns, room);
+        if (history.Count > 0)
         {
             lines.Add("Earlier questions and answers:");
-            for (var i = Math.Max(0, turns.Count - MaxHistoryTurns); i < turns.Count; i++)
-            {
-                lines.Add("Q: " + TrimHistoryPiece(turns[i].Question));
-                lines.Add("A: " + TrimHistoryPiece(turns[i].Answer));
-            }
+            lines.AddRange(history);
         }
-        lines.Add("Question: " + TextTrim.Ellipsize(question.Trim(), MaxQuestionChars));
+        lines.Add(questionLine);
         return string.Join("\n", lines);
+    }
+
+    /// <summary>往轮让位挑法（片835）：最多最近 <see cref="MaxHistoryTurns"/> 轮，且节头＋各轮 Q/A 行
+    /// （每行连带前面那枚换行）合计不超 <paramref name="budget"/>；从最新往回挑，第一轮放不下就停
+    /// （只留连续的一段最近往轮，不跳过新的去捡旧的）。返回按时间正序排好的行。</summary>
+    private static List<string> PickHistory(IReadOnlyList<ChatTurn> turns, int budget)
+    {
+        var picked = new List<string>();
+        if (turns.Count == 0 || budget <= 0) return picked;
+        var start = Math.Max(0, turns.Count - MaxHistoryTurns);
+        var used = 0;
+        for (var i = turns.Count - 1; i >= start; i--)
+        {
+            var q = "Q: " + TrimHistoryPiece(turns[i].Question);
+            var a = "A: " + TrimHistoryPiece(turns[i].Answer);
+            var cost = 1 + q.Length + 1 + a.Length;
+            if (picked.Count == 0) cost += "Earlier questions and answers:".Length + 1;
+            if (used + cost > budget) break;
+            used += cost;
+            picked.Add(a);
+            picked.Add(q);
+        }
+        picked.Reverse();
+        return picked;
     }
 
     /// <summary>往轮问/答与开场总结进提示词的收口：空白→空串（那一行只剩标签，不占上下文）、超长截到

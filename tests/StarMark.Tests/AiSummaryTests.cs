@@ -23,8 +23,8 @@ public sealed class AiSummaryTests
     private static SummaryInput Input(
         long id = 7, string title = "star desktop", string? description = "A desktop bookmarks app",
         string? readme = "# StarMark\nDesktop bookmarks with AI.",
-        IReadOnlyList<string>? excerpts = null) => new(
-        id, title, "https://github.com/a/star-desktop", description, readme, excerpts, AppLanguage.Chinese);
+        IReadOnlyList<string>? excerpts = null, string? uri = "https://github.com/a/star-desktop") => new(
+        id, title, uri, description, readme, excerpts, AppLanguage.Chinese);
 
     /// <summary>假通道：按序吐出预置的答复，把每一发请求都记下来（帽/超时/提示词的断言全靠它）。</summary>
     private sealed class FakeCall
@@ -408,5 +408,76 @@ public sealed class AiSummaryTests
         var chinese = SummaryPrompt.MaterialKey(Input());
         var japanese = SummaryPrompt.MaterialKey(Input() with { Language = AppLanguage.Japanese });
         Assert.NotEqual(chinese, japanese);
+    }
+
+    // ────────── 合预算（片835）：System＋User 必须整个落进 AiRequest.MaxPromptChars ──────────
+
+    /// <summary>每个字段都顶到帽（Uri 也顶到自己的帽）的满材料；语言可换。</summary>
+    private static SummaryInput FullCapsInput(AppLanguage language) => new(
+        7,
+        new string('标', SummaryPrompt.MaxTitleChars + 50),
+        "https://example.com/?q=" + new string('u', SummaryPrompt.MaxUriChars + 50),
+        new string('描', SummaryPrompt.MaxDescriptionChars + 50),
+        new string('读', SummaryPrompt.MaxReadmeChars + 50),
+        Enumerable.Range(0, SummaryPrompt.MaxExcerpts)
+            .Select(i => i + new string('抄', SummaryPrompt.MaxExcerptChars + 50)).ToArray(),
+        language);
+
+    [Theory]
+    [InlineData(AppLanguage.Chinese)]
+    [InlineData(AppLanguage.English)]
+    [InlineData(AppLanguage.Japanese)]
+    public void AskUserAtEveryCapSimultaneously_StillFitsTheRequestWindow(AppLanguage language)
+    {
+        // 每颗帽同时顶满：旧实现把这些帽各自相加以为 ≈23 600「稳在 24000 窗内」，实际连系统提示、
+        // 标签与换行算进去是 24 078——Problem() 报 tooLong，这一条问答一发都发不出去（片835）。
+        // 修后：窗不够时从最旧的往轮开始让位（老问题让位给新问题），系统＋用户提示整个落进窗内。
+        var input = FullCapsInput(language);
+        var turns = Enumerable.Range(0, SummaryPrompt.MaxHistoryTurns)
+            .Select(i => new ChatTurn("第" + i + new string('问', SummaryPrompt.MaxHistoryChars + 50),
+                new string('答', SummaryPrompt.MaxHistoryChars + 50)))
+            .ToArray();
+        var prompt = SummaryPrompt.AskUser(input, new string('总', SummaryPrompt.MaxHistoryChars + 50), turns,
+            new string('啥', SummaryPrompt.MaxQuestionChars + 50));
+        var request = new AiRequest(SummaryPrompt.AskSystem(language), prompt);
+        Assert.Null(request.Problem());
+        // 当前提问与最新一轮一个不少；被让位的是最旧那轮
+        Assert.Contains("Question: 啥", prompt);
+        Assert.Contains("Q: 第" + (SummaryPrompt.MaxHistoryTurns - 1), prompt);
+        Assert.DoesNotContain("Q: 第0", prompt);
+    }
+
+    [Fact]
+    public void LongUriIsCapped_SoNeitherLegBlowsTheWindow()
+    {
+        // 链接是地址不是正文，但可以被粘成一整段（data: / 带超长 query）；旧实现原样灌进提示词，
+        // 一条 30k 字符的 URI 单独就把 System＋User 顶出 24000——总结与问答两腿一起哑火（片835）。
+        var longUri = "https://example.com/?q=" + new string('x', 30_000);
+        var input = Input(title: "bookmark with a data uri", description: "一段描述", uri: longUri);
+        var user = SummaryPrompt.User(input);
+        var uriLine = user.Split('\n').Single(l => l.StartsWith("Uri: ", StringComparison.Ordinal));
+        Assert.EndsWith("…", uriLine);
+        Assert.True(uriLine.Length <= "Uri: ".Length + SummaryPrompt.MaxUriChars + 1, "Uri 要留在自己的帽内（＋省略号）");
+        Assert.Null(new AiRequest(SummaryPrompt.System(AppLanguage.Chinese), user).Problem());
+        var ask = SummaryPrompt.AskUser(input, null, Array.Empty<ChatTurn>(), "这是什么？");
+        Assert.Null(new AiRequest(SummaryPrompt.AskSystem(AppLanguage.Chinese), ask).Problem());
+    }
+
+    [Fact]
+    public void FieldsCapsRawReadmeAndSkipsBlank_EvenWhenCalledDirectly()
+    {
+        // README 的收口（TrimReadme）此前只在服务侧调：直接构造 SummaryInput 传原文进 Fields 就整篇灌
+        // 进提示词（快照可达 20 MB），纯空白的 readme 也会发一段空节——Fields 自己也要过同一道收口（片835）。
+        var huge = Input(readme: new string('R', SummaryPrompt.MaxReadmeChars * 3));
+        var user = SummaryPrompt.User(huge);
+        const string header = "README excerpt (offline snapshot):\n";
+        var idx = user.IndexOf(header, StringComparison.Ordinal);
+        Assert.True(idx >= 0);
+        var readme = user[(idx + header.Length)..];
+        Assert.True(readme.Length <= SummaryPrompt.MaxReadmeChars + 1, "README 进提示词要过帽（直接传原文也不许整篇灌进去）");
+        Assert.Null(new AiRequest(SummaryPrompt.System(AppLanguage.Chinese), user).Problem());
+
+        var blank = SummaryPrompt.User(Input(readme: "   \n  "));
+        Assert.DoesNotContain("README", blank);
     }
 }

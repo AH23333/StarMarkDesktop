@@ -5681,3 +5681,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red834.trx 4/4（Assert.NotNull null；NonObjectCurrent 首跑照出 now.Code 默认 0）＋定向 Weather|I18nContract|Locale 156/156（target834.trx）＋docgates-834 34/34＋docgates-834b 34/34＋全量 8428/8428（wi37c-834.trx；8424＋新 4 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片835（余档续审）
+
+## 七百一十七、片835：SummaryPrompt.cs 深读（Core/Ai・179→218 行）——各帽加满顶出 24000 窗＋Uri 无帽＋README 收口只在服务侧（实锤 1 颗 behavior 已修〔三处同根〕＋5 例门测・两观察项不扩围）
+- **档**：src/StarMark.Core/Ai/SummaryPrompt.cs:40／86／92／135-183（现 218 行）；tests/StarMark.Tests/AiSummaryTests.cs:414-482（+73 行，文件 483 行）。
+- **实锤**：AskUser 注释称各帽合计 ≈23 600「稳在 MaxPromptChars 24000 窗内」，实测三语顶满 24 071–24 081 字，Problem() 回 ai.request.tooLong（AiProviders:51/122 落 NotConfigured）问答发不出；Fields 的 Uri 无帽（一条 30k 链接两腿一起哑火）；README 收口只在服务侧，Fields 直接传原文整篇灌、空白 readme 还发空节。
+- **修法**：新增 MaxUriChars=1000（:40）并 Ellipsize（:86）；Fields 里 README 过 TrimReadme（:92，对已收口串幂等，MaterialKey 不变）；AskUser 精确量字段＋总结＋问题＋系统提示字数（:147-150），余量交 PickHistory（:164-183）从最新往轮回溯挑、放不下即停（老问题让位给新问题）。补 AiSummaryTests 5 例（Theory 三语＋2 Fact）：AskUserAtEveryCapSimultaneously_StillFitsTheRequestWindow（:430）、LongUriIsCapped_SoNeitherLegBlowsTheWindow（:451）、FieldsCapsRawReadmeAndSkipsBlank_EvenWhenCalledDirectly（:467）。
+- **观察项**：①MaxTitleChars/MaxDescriptionChars 未被门测钉值，未动；②turns[i] 或参数为 null 仍 NRE，调用方契约非空。
+- **验证**：build 0/0＋旧码红 red835.trx 5/5（Problem 报 tooLong 25202/25199/25198；Uri 无省略号；README 18000 字）＋定向 Ai|I18nContract|Locale 1351/1351（target835.trx）＋docgates-835 34/34＋docgates-835b 34/34＋全量 8433/8433（wi37c-835.trx；8428＋新 5 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片836（余档续审）
