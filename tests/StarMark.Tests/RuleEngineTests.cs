@@ -277,6 +277,53 @@ public sealed class RuleEngineTests : IDisposable
         Assert.Equal(0, Scalar(ctx, "SELECT COUNT(*) FROM tags WHERE name = 'bad';"));
     }
 
+    /// <summary>
+    /// 规则动作集「第一条失败后面的不再执行」：add_tag 先收集、循环后批量落；若后续动作失败，
+    /// 这条命中记 error 的同时⛔ 把它之前收集的标签照落——半套动作已经改了用户数据却报 error。
+    /// </summary>
+    [Fact]
+    public async Task FailingRuleDiscardsItsCollectedTagsInsteadOfApplyingHalfTheActionSet()
+    {
+        var ctx = New();
+        var star = await SeedStarAsync(ctx.Items, "me/rag-chat", "rust", 500, 1_700_000_000);
+        InsertRule(ctx, "半套动作规则",
+            """{"logic":"AND","conditions":[{"field":"type","op":"eq","value":"githubstar"}]}""",
+            """[{"actionType":"add_tag","params":{"tag":"should-not-stick"}},{"actionType":"move_file"}]""");
+
+        Assert.True(await ctx.Engine.RunAsync(CancellationToken.None));
+
+        Assert.Equal(1, Scalar(ctx, "SELECT COUNT(*) FROM rule_runs WHERE result = 'error' AND item_id = @id;", ("@id", star.Id)));
+        Assert.Equal(0, Scalar(ctx, "SELECT COUNT(*) FROM item_tags it JOIN tags t ON t.id = it.tag_id WHERE it.item_id = @id AND t.name = 'should-not-stick';", ("@id", star.Id)));
+    }
+
+    /// <summary>
+    /// add_tag 批量落库失败只该降级「等这批标签」的命中；同轮 add_todo 规则没等标签，
+    /// ⛔ 被连坐改 error 下轮重跑（幂等只是第二道保险，台账的 ok/error 是真实性的事）。
+    /// </summary>
+    [Fact]
+    public async Task AddTagBatchFailureDowngradesOnlyRunsThatWaitedOnTheTags()
+    {
+        var ctx = New();
+        await SeedStarAsync(ctx.Items, "me/rag-chat", "rust", 500, 1_700_000_000);
+        using (var conn = ctx.Factory.Open())
+        using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = "CREATE TRIGGER fail_item_tags BEFORE INSERT ON item_tags BEGIN SELECT RAISE(ABORT, 'boom'); END;";
+            cmd.ExecuteNonQuery();
+        }
+        InsertRule(ctx, "打标签规则",
+            """{"logic":"AND","conditions":[{"field":"type","op":"eq","value":"githubstar"}]}""",
+            """[{"actionType":"add_tag","params":{"tag":"rust-lang"}}]""");
+        InsertRule(ctx, "入队规则",
+            """{"logic":"AND","conditions":[{"field":"type","op":"eq","value":"githubstar"}]}""",
+            """[{"actionType":"add_todo"}]""");
+
+        Assert.True(await ctx.Engine.RunAsync(CancellationToken.None));
+
+        Assert.Equal(1, Scalar(ctx, "SELECT COUNT(*) FROM rule_runs r JOIN rules ru ON ru.id = r.rule_id WHERE r.result = 'error' AND ru.name = '打标签规则';"));
+        Assert.Equal(1, Scalar(ctx, "SELECT COUNT(*) FROM rule_runs r JOIN rules ru ON ru.id = r.rule_id WHERE r.result = 'ok' AND ru.name = '入队规则';"));
+    }
+
     [Fact]
     public async Task ZeroRules_RunIsSilent()
     {

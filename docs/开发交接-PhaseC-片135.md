@@ -5816,3 +5816,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red849.trx 1 红 61 绿＋定向 Backup|AutoBackup 269/269（target849.trx）＋docgates-849 34/34＋docgates-849b 34/34＋全量 8450/8450（wi37c-849.trx；8449＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片850（余档续审）
+
+## 七百三十二、片850：RuleEngine.cs 深读（Core/Rules・180→195 行）——失败规则半套标签照落库＋add_tag 批量失败连坐无关 ok 命中（实锤 2 颗 behavior 已修＋2 例门测）
+- **档**：src/StarMark.Core/Rules/RuleEngine.cs:88-117,136-141,154-178（现 195 行）；tests/StarMark.Tests/RuleEngineTests.cs:280-325（新 Fact :285,:304，+47 行，文件 337 行）。
+- **实锤**：① RunCoreAsync 用全局 pendingTags 收集 add_tag，ExecuteActionsAsync 一遇 add_tag 直接写表；后续动作失败时 run 记 error 但 collected 标签仍被循环后的 ApplyRuleTagsAsync 落库。② 批量落库 catch 遍历整个 runs 把所有 ok 降级 error，同轮无标签依赖的 add_todo 规则被连坐，明明成功却记 error 下轮重跑。
+- **修法**：ExecuteActionsAsync 改收局部 collectedTags，只在本条命中 error==null 时并入 pendingTags；新增 tagRunIndices 记录等标签的 ok 命中下标，批量失败只降级这些下标。补 RuleEngineTests Fact FailingRuleDiscardsItsCollectedTagsInsteadOfApplyingHalfTheActionSet（:285：add_tag+move_file 半套规则，断言 error 且标签 0 行）与 AddTagBatchFailureDowngradesOnlyRunsThatWaitedOnTheTags（:304：触发器让 item_tags 插入 ABORT，打标签规则 error、入队规则 ok）；旧码 red850.trx 2 红 10 绿；修后定向 Rule 137/137。
+- **观察项**：add_todo 即时建待办，动作集非真事务（后续失败/批量失败时待办已建，靠幂等+error 账收敛）；pendingTags 按 item_id 合并同批标签，批量失败连坐同批依赖命中符合批量原子性；done.Add 在批量落库前写局部集合无跨轮偏差。
+- **验证**：build 0/0＋旧码红 red850.trx 2 红 10 绿＋定向 Rule 137/137（target850.trx）＋docgates-850 34/34＋docgates-850b 34/34＋全量 8452/8452（wi37c-850.trx；8450＋新 2 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片851（余档续审）

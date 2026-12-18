@@ -86,6 +86,8 @@ public sealed class RuleEngine
             // 动作收集与台账：add_tag 先收集后批量落（省往返），add_todo 即时建（幂等现成）；
             // 一条命中只有动作集全成才算 ok（见类注「一条命中＝一条 run」）。
             var pendingTags = new Dictionary<long, List<string>>();
+            // 等这批标签落库的 ok 命中下标：批量失败时只降级它们（同轮 add_todo 等无关 ok 不连坐）。
+            var tagRunIndices = new List<int>();
             var runs = new List<RuleRunRecord>();
             var todosCreated = 0;
             foreach (var rule in rules)
@@ -97,9 +99,23 @@ public sealed class RuleEngine
                     if (!RuleEvaluator.Matches(rule.Condition, item, now)) continue;
                     matched++;
 
-                    var error = await ExecuteActionsAsync(rule, item, pendingTags, () => todosCreated++, ct);
-                    if (error is null) { okCount++; done.Add((rule.Id, item.Id)); }
+                    // 这条命中的标签先收在本地：动作集中途失败＝整条 error，半套收集⛔ 并进 pendingTags
+                    // （否则失败的规则照样把前面 add_tag 的标签落库，改完数据还留 error 账）。
+                    var collectedTags = new List<string>();
+                    var error = await ExecuteActionsAsync(rule, item, collectedTags, () => todosCreated++, ct);
                     runs.Add(new RuleRunRecord(rule.Id, item.Id, error is null ? "ok" : "error", error));
+                    if (error is null)
+                    {
+                        okCount++;
+                        done.Add((rule.Id, item.Id));
+                        if (collectedTags.Count > 0)
+                        {
+                            tagRunIndices.Add(runs.Count - 1);
+                            if (!pendingTags.TryGetValue(item.Id, out var list)) pendingTags[item.Id] = list = new List<string>();
+                            foreach (var tag in collectedTags)
+                                if (!list.Any(has => string.Equals(has, tag, StringComparison.OrdinalIgnoreCase))) list.Add(tag);
+                        }
+                    }
                 }
                 if (matched > 0)
                     StarLog.Info($"rules：规则「{rule.Name}」本轮命中 {matched} 条（成功 {okCount}）");
@@ -118,10 +134,10 @@ public sealed class RuleEngine
                 catch (Exception ex)
                 {
                     StarLog.Warn("rules：add_tag 批量落库失败，本轮相关命中记 error 下轮重试：" + ex.Message);
-                    // record 不可变——按下标换新实例（with），标签没打不许记成功账
-                    for (var i = 0; i < runs.Count; i++)
-                        if (runs[i].Result == "ok")
-                            runs[i] = runs[i] with { Result = "error", ErrorMessage = "add_tag batch failed: " + ex.Message };
+                    // record 不可变——按下标换新实例（with），标签没打不许记成功账；只降级等标签的命中
+                    foreach (var index in tagRunIndices)
+                        if (runs[index].Result == "ok")
+                            runs[index] = runs[index] with { Result = "error", ErrorMessage = "add_tag batch failed: " + ex.Message };
                 }
             }
 
@@ -138,11 +154,11 @@ public sealed class RuleEngine
 
     /// <summary>
     /// 执行一条规则的动作集。返回 <see langword="null"/>＝全部成功；返回字符串＝第一条失败的错因
-    /// （后面的不再执行——半套动作比没做更难对账）。<c>add_tag</c> 只收集（批量在循环后落）；
-    /// 空转也是成功：标签已挂＝目标状态已达成，研究待办已在队（<see cref="ResearchQueueService.EnqueueAsync"/>
-    /// 幂等回 null）＝同。
+    /// （后面的不再执行——半套动作比没做更难对账）。<c>add_tag</c> 只收集进本次调用的
+    /// <paramref name="collectedTags"/>（全成才由调用方并进批量表），空转也是成功：标签已挂＝目标状态已达成，
+    /// 研究待办已在队（<see cref="ResearchQueueService.EnqueueAsync"/> 幂等回 null）＝同。
     /// </summary>
-    private async Task<string?> ExecuteActionsAsync(Rule rule, Item item, Dictionary<long, List<string>> pendingTags,
+    private async Task<string?> ExecuteActionsAsync(Rule rule, Item item, List<string> collectedTags,
         Action onTodoCreated, CancellationToken ct)
     {
         foreach (var action in rule.Actions)
@@ -157,8 +173,7 @@ public sealed class RuleEngine
                     tag = tag.Trim();
                     // 已挂跳过：目标状态已达成＝空转成功（真正的幂等差集在 ApplyRuleTagsAsync 那层还有一道）。
                     if (item.Tags.Any(has => string.Equals(has, tag, StringComparison.OrdinalIgnoreCase))) break;
-                    if (!pendingTags.TryGetValue(item.Id, out var list)) pendingTags[item.Id] = list = new List<string>();
-                    if (!list.Any(has => string.Equals(has, tag, StringComparison.OrdinalIgnoreCase))) list.Add(tag);
+                    if (!collectedTags.Any(has => string.Equals(has, tag, StringComparison.OrdinalIgnoreCase))) collectedTags.Add(tag);
                     break;
                 }
                 case "add_todo":
