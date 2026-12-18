@@ -32,6 +32,10 @@ public sealed class GitHubRepoIdTests
     [InlineData("octocat/", null)]
     [InlineData("a b/c", null)]                                          // 空格
     [InlineData("../../etc/passwd", null)]                               // 路径穿越
+    [InlineData("../repo", null)]                                        // 单层路径穿越也只两段，必须按点段拒
+    [InlineData("octocat/..", null)]
+    [InlineData("./repo", null)]
+    [InlineData("octocat/.", null)]
     [InlineData("own%2Fer/repo", null)]                                  // 编码后的斜杠
     [InlineData("octocat/hello?x=1", null)]
     [InlineData("octocat/hello#frag", null)]

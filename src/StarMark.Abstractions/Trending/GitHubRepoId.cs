@@ -60,6 +60,7 @@ public static class GitHubRepoId
     private static bool IsSegment(string s)
     {
         if (s.Length == 0 || s.Length > 100) return false;
+        if (s is "." or "..") return false;   // 点段是路径穿越（../repo 两段仍过 / 拆分），不是仓库名
         foreach (var c in s)
         {
             var ok = (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9')

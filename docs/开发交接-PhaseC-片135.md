@@ -5386,3 +5386,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（34s）＋定向 TwoStageCaptureTests＋CaptureReasonGateTests＋PinEditTests 80/80（1s・target803.trx）＋docgates-803 34/34（18s）＋全量 8351/8351（264s・wi37c-803.trx；8350＋新 1 Fact）。
 - **档**：BitmapTransform.cs:104（129 行未变）、TwoStageCaptureTests.cs:333-355（+1 Fact）；报告 §1189・交接 §685。
 - 下一刀：片804（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百八十六、片804：GitHubRepoId.cs 深读（Abstractions/Trending・137→138 行・实锤 1 颗 behavior 已修＋4 用例・三观察项不扩围）
+
+- **实址**：src\StarMark.Abstractions\Trending\GitHubRepoId.cs（137→138 行；档史 9f0bcfd 2026-09-30 00:48:28 +0800 批次 RZ、7a245d7 2026-09-23 13:54:59 +0800 docs 组件功能扩展实现详解；#nullable enable，LF 无 BOM）。
+- **全绿面**：Normalize(:21-32) Trim/Trim('/') 后必须恰好一个 / 且非首尾，拒多段/空格/编码/查询片段；TryFromUri(:35-55) 限绝对 http/https、github.com/www.github.com、恰两段、剥 .git 后交 Normalize；Comparer(:58) OrdinalIgnoreCase；IsSegment(:60-71) 长度 1..100、仅 ASCII 字母数字与 -_.；TrendingItemDraft(:89-111) 书签固定 Type=Bookmark/Source=Local、SourceId=trending-bookmark:、副标题 NumberText.Grouped；TrendingStarIndex(:124-137) FromItems 用 TryFromUri(URI) ?? Normalize(Title) 入大小写无关集合，IsStarred 先 Normalize 再 Contains，与写接口同口径。定向四类 102/102 过✓。
+- **实锤（1 颗 behavior 已修＋4 用例）**：头注 :17-19 称 Normalize 是挡外部串拼 REST 路径的安全边界，但原 IsSegment 只查长度/字符集，`.`/`..` 全合法点段且两段拆分恰好通过「恰好两段」——Normalize("../repo") 返回 "../repo"、"octocat/.."、"./repo"、"octocat/." 均返回非 null，拼进 PUT /user/starred/{fullName} 后按相对段归一可离开目标层级，属路径穿越；原测试只钉三段串 "../../etc/passwd"（因多斜杠被拒）。修法 :63 加 `if (s is "." or "..") return false;`，保留仓库名中的普通点（Hello.World）与字符集；137→138 行。补 TrendingStarAndBookmarkTests.cs:35-38 四条 InlineData：../repo、octocat/..、./repo、octocat/. 均期望 null，旧码返回原串即红。
+- **观察项（不扩围）**：①TrendingStarIndex.FromItems 头注称只取本机已同步 star 条目却不过滤 Item.Type，任何带 GitHub URI/标题的条目都算已 Star；TrendingCardPolicyTests.cs:314 注释自述候选行整批传入会误判书签候选，既有 StarIndex_IsCaseInsensitiveAndSkipsUnusableRows 又以未设 Type 的默认 Item 期望命中，类型筛选靠调用方（改会破旧测）。②TrendingItemDraft.ForBookmark(:96) 在 Normalize 失败时回退 repo.FullName.Trim().Trim('/')，坏 fullName（../repo、含空格）仍原样写进 SourceId/Title，BookmarkSourceId 也不校验；本地键无穿越但脏标识入库、与安全边界口径不一致。③IsSegment 对 GitHub 真实命名偏宽：owner 允许 ./_、统一长度 100（owner 实际 ≤39 且不含 ./_），foo./repo 可通过但只会 404；点段已拒，不构成路径安全。
+- **验证**：build 0/0（36s）＋定向 GitHubRepoIdTests|GitHubParentFetchTests|TrendingCardPolicyTests|GitHubStarWriteTests 102/102（466ms・target804.trx）＋docgates-804 34/34（30s）＋文档后复跑 docgates-804b 34/34＋全量 8355/8355（281s・wi37c-804.trx；8351＋新 4 InlineData）。
+- **档**：GitHubRepoId.cs:63（137→138 行）、TrendingStarAndBookmarkTests.cs:35-38（+4 InlineData）；报告 §1190・交接 §686。
+- 下一刀：片805（新真未深读清单续审扫描定档——余档候选扫描后定档）
