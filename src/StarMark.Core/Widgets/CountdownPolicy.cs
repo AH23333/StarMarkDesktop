@@ -129,15 +129,43 @@ public static class CountdownPolicy
         var occurrence = NextOccurrence(item, now);
         var until = occurrence - now;
         if (until > TimeSpan.Zero)
+        {
+            // 每年项刚跨过本轮那一刻：NextOccurrence 按定义只交"今年或明年"的未来时刻 ⇒ 过了那一秒就跳到
+            // 明年的倒数。若就这样交出去，Tick 拿 Occurrence 去问 ShouldNotify 永远是 now < occurrence：
+            // 纪念日的提醒（右下角提示卡）永远不响、IsDueNow 高亮永远不亮、"第 N 个年头"只在正好那一刻闪一格。
+            // 提醒窗口内本轮仍是"已过"那一支（Occurrence 留在刚过去的那一次），窗口过了才回下一年的倒数。
+            if (item.Yearly && PreviousYearlyOccurrence(item, now) is { } passed && now - passed <= NotifyWindow)
+                return PastView(item, passed, now - passed);
             return new CountdownView(FormatRemaining(until), OccurrenceMessage(item, occurrence), false, occurrence, false);
+        }
 
-        var since = -until;
-        return new CountdownView(
-            LocMessage.Of("widget.cd.past", FormatDuration(since)),
-            AnniversaryMessage(item, occurrence, now),
-            true,
-            occurrence,
-            since <= NotifyWindow);
+        return PastView(item, occurrence, -until);
+    }
+
+    /// <summary>已到点那一支的呈现（一次性项的"已过 N 天"与每年项刚跨过本轮时的"第 N 个年头"共用）。</summary>
+    private static CountdownView PastView(CountdownItem item, DateTimeOffset occurrence, TimeSpan since) => new(
+        LocMessage.Of("widget.cd.past", FormatDuration(since)),
+        AnniversaryMessage(item, occurrence),
+        true,
+        occurrence,
+        since <= NotifyWindow);
+
+    /// <summary>
+    /// 每年项目"上一个已经过去的同一月日"（≤ now 的最近一次）。<b>要看去年</b>：12-31 23:30 的纪念日，
+    /// 1 月 1 日 00:10 还在提醒窗口里，只试今年会拿到未来那个（今年 12-31）。没有可用的上一轮（公元 1 年）交 null。
+    /// </summary>
+    private static DateTimeOffset? PreviousYearlyOccurrence(CountdownItem item, DateTimeOffset now)
+    {
+        var zone = WorldClockPolicy.TryResolve(item.ZoneId) ?? TimeZoneInfo.Local;
+        var localNow = now.ToOffset(zone.GetUtcOffset(now.UtcDateTime));
+        for (var back = 0; back <= 1; back++)
+        {
+            var year = localNow.Year - back;
+            if (year < 1) break;
+            var at = ToInstant(OccurrenceWallClock(item.At, year), zone.Id);
+            if (at <= localNow) return at;
+        }
+        return null;
     }
 
     /// <summary>剩余量：<c>3 天 05:20</c>｜<c>05:20</c>｜<c>不足 1 分钟</c>。不到一分钟仍要说，不能显示 00:00 让人以为卡住。</summary>
@@ -169,11 +197,12 @@ public static class CountdownPolicy
         return years <= 0 ? LocMessage.Of("widget.cd.thisYearAt", at) : LocMessage.Of("widget.cd.annivAt", at, years);
     }
 
-    /// <summary>已经过了：非每年项念"几点 已到期"，每年项念"哪天几点 · 第 N 个年头"。</summary>
-    private static LocMessage AnniversaryMessage(CountdownItem item, DateTimeOffset occurrence, DateTimeOffset now)
+    /// <summary>已经过了：非每年项念"几点 已到期"，每年项念"哪天几点 · 第 N 个年头"。
+    /// 年数按<b>本轮发生年</b>算：跨年那 1 小时里 now.Year 已翻年，按它算会多数一年。</summary>
+    private static LocMessage AnniversaryMessage(CountdownItem item, DateTimeOffset occurrence)
     {
         if (!item.Yearly) return LocMessage.Of("widget.cd.expiredAt", DateTimeText.Minute(occurrence));
-        return LocMessage.Of("widget.cd.annivCount", DateTimeText.MonthDayMinute(occurrence), now.Year - item.At.Year + 1);
+        return LocMessage.Of("widget.cd.annivCount", DateTimeText.MonthDayMinute(occurrence), occurrence.Year - item.At.Year + 1);
     }
 
     /// <summary>提醒键：本轮发生时刻的 UTC ISO 串。同一轮只提醒一次，换一轮（下一年/新时刻）自动失效。</summary>

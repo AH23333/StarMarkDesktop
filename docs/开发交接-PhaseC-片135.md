@@ -5600,3 +5600,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red825.trx 2/2（InvalidOperationException：Number cannot be converted to String；The node must be of type 'JsonValue'）＋定向 Clipboard|ClipAssets|ClipDrop 677/677（target825.trx）＋docgates-825 34/34＋docgates-825b 34/34＋全量 8393/8393（wi37c-825.trx；8391＋新 2 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片826（BackupEnvelope/ClipboardDropFileStore/StarLog/HotkeyGate 等未深读面续审）
+
+## 七百零八、片826：CountdownPolicy.cs 深读（Core.Widgets・267→296 行）——每年纪念日过了那一刻就永远不提醒（实锤 1 颗 behavior 已修＋2 例门测・两观察项不扩围）
+- **档**：src/StarMark.Core/Widgets/CountdownPolicy.cs:127-168／200-206；tests/StarMark.Tests/CountdownPolicyTests.cs:190-235（+46 行）。
+- **实锤**：Describe 在 until>0 只交 NextOccurrence（按定义只交「今年或明年」的未来时刻，at >= localNow）⇒ 每年项过了本轮那一刻的下一拍 Occurrence 已是明年那一次，Tick 的 ShouldNotify(item, view.Occurrence, now) 被 now < occurrence 挡住 ⇒ 纪念日提醒永不响、IsDueNow／row.IsDue 永不亮、annivCount 只在整刻闪一格（CountdownWordGateTests 注释自证「过了那一刻就直接跳下一年倒数」）。跨年那 1 小时若按 now.Year 算年数还会多数一年。
+- **修法**：until>0 时每年项查 `PreviousYearlyOccurrence(item, now)`（:157：今年 ≤ now 取今年否则退去年，year<1 交 null），`now - passed <= NotifyWindow` 走新抽的 `PastView(item, passed, now - passed)`（:146，IsPast/IsDueNow=true、Occurrence=passed），窗口过了才回下一年倒数；`AnniversaryMessage`（:202）年数改按 occurrence.Year（删 now 参数）。
+- **观察项**：①NextOccurrence 每个候选都 ToInstant→TryResolve 一次时区（TimeZoneInfo 有缓存，无感，不改形）；②NextOccurrence 的 localNow.Year+2 在 9999 年会 new DateTime(10000,…) 抛（非现实输入，不扩）。
+- **验证**：build 0/0＋旧码红 red826.trx 2/2（Assert.True() Failure @ IsPast）＋定向 Countdown|WidgetReclaim|WorldClock|FocusTimer|WidgetLayout 175/175（target826.trx）＋docgates-826 34/34＋docgates-826b 34/34＋全量 8395/8395（wi37c-826.trx；8393＋新 2 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片827（BackupEnvelope/ClipboardDropFileStore/StarLog/HotkeyGate 等未深读面续审）

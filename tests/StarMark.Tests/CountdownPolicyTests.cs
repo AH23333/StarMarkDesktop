@@ -188,6 +188,52 @@ public sealed class CountdownPolicyTests
     }
 
     [Fact]
+    public void YearlyAnniversary_JustPassed_StaysInTheDueRoundSoTheReminderCanFire()
+    {
+        // 每年项过了本轮那一刻之后，NextOccurrence 按定义只交"今年或明年"的未来时刻 ⇒ 下一秒就是明年的倒数。
+        // Tick 拿 Describe 的 Occurrence 去问 ShouldNotify ⇒ 旧码立刻变成 now < 明年那一刻：纪念日的提醒永远不响、
+        // IsDueNow 永远不亮（"第 N 个年头"也只在正好那一刻闪一格）。提醒窗口内本轮得仍是"已过"那一支。
+        var item = Item("结婚纪念日", new DateTime(2020, 6, 6, 9, 0, 0), yearly: true);
+        var thisRound = new DateTimeOffset(2026, 6, 6, 9, 0, 0, TimeSpan.FromHours(8));
+        var justAfter = thisRound.AddMinutes(30);
+
+        var view = CountdownPolicy.Describe(item, justAfter);
+
+        Assert.True(view.IsPast);
+        Assert.True(view.IsDueNow);
+        Assert.Equal(thisRound, view.Occurrence);
+        Assert.Equal("widget.cd.past", view.Headline.Key);
+        Assert.Equal("widget.cd.annivCount", view.Subline.Key);
+        Assert.True(CountdownPolicy.ShouldNotify(item, view.Occurrence, justAfter));   // 提醒真的会响
+
+        // 提醒窗口一过：回到下一年的倒数、不再高亮
+        var afterWindow = justAfter.AddMinutes(31);
+        var next = CountdownPolicy.Describe(item, afterWindow);
+        Assert.False(next.IsPast);
+        Assert.False(next.IsDueNow);
+        Assert.Equal(new DateTimeOffset(2027, 6, 6, 9, 0, 0, TimeSpan.FromHours(8)), next.Occurrence);
+        Assert.False(CountdownPolicy.ShouldNotify(item, next.Occurrence, afterWindow));
+    }
+
+    [Fact]
+    public void YearlyAnniversary_AcrossNewYear_IsStillDueInTheFirstHour()
+    {
+        // 12-31 23:30 的纪念日：1 月 1 日 00:10 还在提醒窗口里——"上一个"得看去年那一次；
+        // 年数按本轮发生年算（2026-12-31 → 第 8 个年头），⛔ 按 now.Year 算成第 9 个。
+        var item = Item("跨年纪念日", new DateTime(2019, 12, 31, 23, 30, 0), yearly: true);
+        var justAfter = new DateTimeOffset(2027, 1, 1, 0, 10, 0, TimeSpan.FromHours(8));
+
+        var view = CountdownPolicy.Describe(item, justAfter);
+
+        Assert.True(view.IsPast);
+        Assert.True(view.IsDueNow);
+        Assert.Equal(new DateTimeOffset(2026, 12, 31, 23, 30, 0, TimeSpan.FromHours(8)), view.Occurrence);
+        Assert.Equal("widget.cd.annivCount", view.Subline.Key);
+        Assert.Equal(8, view.Subline.Args![1]);
+        Assert.True(CountdownPolicy.ShouldNotify(item, view.Occurrence, justAfter));
+    }
+
+    [Fact]
     public void LongPastTarget_DoesNotNotifyOnTheTickThatLoadsIt()
     {
         // 补录一条早已过去的截止日：按下保存的那一刻不该弹泡。
