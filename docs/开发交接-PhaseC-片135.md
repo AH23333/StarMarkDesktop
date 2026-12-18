@@ -5198,3 +5198,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（42s）＋docgates-783 34/34（29s；文档改后复跑 34/34）＋全量 8341/8341（282s・wi37c-783.trx）；零码改。
 - **档**：src\StarMark.UI\Helpers\InverseBoolConverter.cs 零改动；17 行档第 2/3 颗（已清），报告 §1169・交接 §665。
 - 下一刀：片784（17 行档第 3/3 颗——StarMark.UI\Helpers\RelativeTimeHelper.cs）
+
+## 六百六十六、片784：RelativeTimeHelper.cs 深读（UI/Helpers・17 行・17 行档第 3/3 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\RelativeTimeHelper.cs（17 行；档史单笔 f6090de 2026-09-30 16:18:36 +0800 [SJ 代码] 「多久以前」四档措辞收成一颗判据，并修掉三处用户可见读数）。
+- **全绿面**：`public static string Format(long unixSeconds) => DateTimeText.Relative(unixSeconds, DateTimeOffset.UtcNow, TimeZoneInfo.Local);`，头注只负责本机此刻/本机时区，四档措辞/档位/超 30 天日期全在 DateTimeText.Relative（SJ 并掉活动列表第二份 if 链、修两处差一天）。判据本体 `RelativeMessage`（DateTimeText.cs:253-262）：diff<60 刚刚（未来值也落此档不印负）→<3600 分截断→<86400 时截断→<AppConstants.ThirtyDaysInSeconds 天截断→否则 ConvertTime 后 Day 走 common.rawValue；三语键 UiStrings.cs:2790-2792。宿主两处：ActivityItemViewModel.cs:65 AtText=>Format(At)（:57-64 明言显示侧不构造取词）、ItemCardViewModel.cs:476-477 RelativeTime 仅 ShowsTimeAndStarsLines 时 Format(UpdatedAt) 否则空（热榜不印 1970）；ItemCard.xaml:199 OneWay；ActivityPage.xaml.cs:26 Locale.Changed 重贴行。门：RelativeTimeTextGateTests:109-116 钉 Helper 体含 Relative(、活动构造不调 getter 调、卡片 getter 调；:144-165 传入时区换算且壳只转发；:167-177 两分钟留热榜/RSS；:180-187 三十天常量；:198-209 禁未换算 unix。行为：RelativeTimeTextTests 覆盖 0/59/60/119/3599/3600/86399/86400/截断/30d−1、未来、+8/−5 跨日、恰好 30 天、builder 措辞无千分位。
+- **观察项（不扩围）**：①Format 写死 DateTimeOffset.UtcNow/TimeZoneInfo.Local 无注入参数；全 tests 无调用 RelativeTimeHelper.Format 的运行体（都直接测 DateTimeText.Relative），源码门 :111 只 Contains("DateTimeText.Relative(") 不钉实参；若误改固定时钟或 Utc 仍绿，属可测性/门测覆盖观察项。②无时间推进通知：AtText 与 RelativeTime 均为按需 getter，ItemCardViewModel 不在分钟/日期边界发 OnPropertyChanged 也无定时器，x:Bind OneWay 不随挂钟重算，卡片停留期间「刚刚/N 分钟前」停在首次取值档位直到重刷；活动列表仅 Locale.Changed 重贴时重算，属刷新时效观察项。
+- **验证**：build 0/0（72s）＋docgates-784 34/34（26s；文档改后复跑 34/34）＋全量 8341/8341（298s・wi37c-784.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\RelativeTimeHelper.cs 零改动；17 行档第 3/3 颗（清完），报告 §1170・交接 §666。
+- 下一刀：片785（16 行档第 1/2 颗——StarMark.Integrations\Bookmarks\EdgeBookmarksSource.cs）
