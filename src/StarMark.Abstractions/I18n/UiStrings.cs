@@ -3059,6 +3059,7 @@ public static class UiStrings
         new Entry("calc.quick.rej.currentNegative", "当前值不能是负数（本计算按价格/市值这类非负数算百分比）", "Current value cannot be negative - this computes percentages over prices or values", "現在値は負にできません（価格・時価など非負の比率として計算します）"),
         new Entry("calc.quick.rej.prices", "两个价格都要大于 0", "Both prices must be above 0", "価格はどちらも 0 より大きくしてください"),
         new Entry("calc.quick.rej.quantities", "两个数量都要大于 0（0 除不出单价）", "Both quantities must be above 0 (0 gives no unit price)", "数量はどちらも 0 より大きく（0 では単価が出せません）"),
+        new Entry("calc.quick.rej.overflow", "数字跨度太大，结果超出可表示范围（把输入改小或拉近些）", "The numbers are too far apart - the result is out of range", "数値の桁が離れすぎており、結果が表せる範囲を超えています"),
         new Entry("calc.quick.noMode", "没有序号为 {0} 的速算", "There is no quick calculation numbered {0}", "{0} 番の速算はありません"),
         new Entry("calc.quick.badDate", "「{0}」没认出日期（写成 2026-12-31，或 12-31 按今年）", "\"{0}\" is not a date - write 2026-12-31, or 12-31 for this year", "「{0}」は日付として読めません（2026-12-31、または 12-31 で当年）"),
         new Entry("calc.quick.badNumber", "「{0}」没认出数字：{1}", "\"{0}\" is not a number: {1}", "「{0}」は数字として読めません：{1}"),

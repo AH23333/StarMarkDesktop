@@ -146,13 +146,22 @@ public static class QuickCalculator
             money[i] = value;
         }
 
-        return modeIndex switch
+        try
         {
-            0 => QuickMath.Bargain(money[0], money[1], money[2], money[3]),
-            1 => QuickMath.Change(money[0], money[1]),
-            2 => QuickMath.UnitPriceCompare(money[0], money[1], money[2], money[3]),
-            _ => QuickMath.DateSpan(date[0] ?? today.Date, date[1] ?? today.Date),
-        };
+            return modeIndex switch
+            {
+                0 => QuickMath.Bargain(money[0], money[1], money[2], money[3]),
+                1 => QuickMath.Change(money[0], money[1]),
+                2 => QuickMath.UnitPriceCompare(money[0], money[1], money[2], money[3]),
+                _ => QuickMath.DateSpan(date[0] ?? today.Date, date[1] ?? today.Date),
+            };
+        }
+        catch (OverflowException)
+        {
+            // 每格文本单独都解析成了合法 decimal，但跨度太大的两数相除/相乘（最小正 decimal 是 1e-28）会越过 decimal 上界：
+            // 这是输入不成立，交一句拒绝句；⛔ 让异常从逐键回调里穿出去（全局兜底记 ERROR、结果框停在上一笔旧数）。
+            return Fail(LocMessage.Of("calc.quick.rej.overflow"));
+        }
     }
 
     /// <summary>

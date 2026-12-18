@@ -5609,3 +5609,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red826.trx 2/2（Assert.True() Failure @ IsPast）＋定向 Countdown|WidgetReclaim|WorldClock|FocusTimer|WidgetLayout 175/175（target826.trx）＋docgates-826 34/34＋docgates-826b 34/34＋全量 8395/8395（wi37c-826.trx；8393＋新 2 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片827（BackupEnvelope/ClipboardDropFileStore/StarLog/HotkeyGate 等未深读面续审）
+
+## 七百零九、片827：QuickCalculator.cs 深读（Core.Calc・168→177 行）——合法 decimal 跨度一大，QuickMath 溢出异常从逐键回调穿出（实锤 1 颗 behavior 已修＋4 例门测・两观察项不扩围）
+- **档**：src/StarMark.Core/Calc/QuickCalculator.cs:149-164（177 行）；src/StarMark.Abstractions/I18n/UiStrings.cs:3062（新增 calc.quick.rej.overflow）；tests/StarMark.Tests/QuickMathTests.cs:556-571（+17 行）；tests/StarMark.Tests/CalcWordGateTests.cs:392（+1 行）。
+- **实锤**：Evaluate 每格文本单独都过 decimal.TryParse（最小正 decimal 1e-28 也合法），但跨度大的两数相除/相乘越过 decimal 上界（≈7.9e28）抛 OverflowException；Evaluate 不接，经 RecalcQuick → SetQuickText → QuickBox_TextChanged 穿到 UI 线程，由 App 全局 UnhandledException 兜住记 ERROR：这一拍 _quick 与结果框停在上一笔旧数、QuickCopyText 照旧交旧结果。
+- **修法**：switch 包 try（:149），catch (OverflowException)（:159）回 Fail(LocMessage.Of("calc.quick.rej.overflow"))（:163）；UiStrings 加 calc.quick.rej.overflow 中英日三列零槽（:3062）；补 QuickMathTests:556-571 Theory 4 例 ValidDecimalsWhoseMathOverflows_AreRefusedNotThrown（模式 0 折后÷每满 2e-28、模式 1 涨跌÷1e-28、模式 1 回本 1e28÷1e-28、模式 2 单价÷1e-28）；CalcWordGateTests:392 给 RenderedByTheQuickFamily 加一行真调用。
+- **观察项**：①AllowThousands 下 invariant 的 1,23 认成 123（既有门测钉 1,000=1000，不改解析形状）；②拒绝句零实参不点名字段（两数跨度共同导致）。
+- **验证**：build 0/0＋旧码红 red827.trx 4/4（System.OverflowException）＋定向 Calc|QuickMath|I18nContract|Locale 197/197（target827.trx）＋docgates-827 34/34＋docgates-827b 34/34＋全量 8399/8399（wi37c-827.trx；8395＋新 4 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片828（EyeRestPolicy/StartupProfile/ItemCardPolicy 等未深读面续审）

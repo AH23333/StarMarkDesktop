@@ -553,6 +553,23 @@ public sealed class QuickCalculatorTests
         QuickAssert.Value(r, QuickMathTests.K.Change, "calc.num.percent", "-20");
     }
 
+    /// <summary>
+    /// 文本本身是<b>合法 decimal</b>（解析得过），但两端跨度大到中间那步除法/乘法超出 decimal 上界
+    /// （最小正 decimal 1e-28 起步）：旧码让 <see cref="OverflowException"/> 直接从逐键回调里穿出去，
+    /// 全局兜底记一条 ERROR、结果框停在上一笔旧数上。输入不成立就该交一句拒绝句，不是抛。
+    /// </summary>
+    [Theory]
+    [InlineData(0, "100|7.5|0.0000000000000000000000000002|0.0000000000000000000000000001")]   // 折后 75 ÷ 每满 2e-28
+    [InlineData(1, "0.0000000000000000000000000001|100")]                                     // 涨跌：delta ÷ 起始值
+    [InlineData(1, "10000000000000000000000000000|0.0000000000000000000000000001")]           // 回本：(起始 − 现价) ÷ 现价
+    [InlineData(2, "100|0.0000000000000000000000000001|10|2")]                                // A 单价：价格 ÷ 数量
+    public void ValidDecimalsWhoseMathOverflows_AreRefusedNotThrown(int mode, string joined)
+    {
+        var r = QuickCalculator.Evaluate(mode, joined.Split('|'), Today);
+        QuickAssert.Reject(r, "calc.quick.rej.overflow");
+        Assert.False(string.IsNullOrWhiteSpace(r.MultiLine));   // 拒绝句真渲染得出来（⛔ 悬空键）
+    }
+
     [Fact]
     public void UnknownModeIndex_IsRefusedNotCrashed()
     {

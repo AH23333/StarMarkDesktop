@@ -389,6 +389,7 @@ public sealed class CalcWordGateTests : IDisposable
         messages.Add(ErrorOf(QuickCalculator.Evaluate(3, new[] { "2026-01-01", "" }, Day)));
         messages.Add(ErrorOf(QuickCalculator.Evaluate(3, new[] { "下周三", "2026-12-31" }, Day)));
         messages.Add(ErrorOf(QuickCalculator.Evaluate(1, new[] { "abc", "80" }, Day)));
+        messages.Add(ErrorOf(QuickCalculator.Evaluate(1, new[] { "0.0000000000000000000000000001", "100" }, Day)));   // 跨度溢出：decimal 合法但商越过上界
         return messages.ToArray();
     }
 
