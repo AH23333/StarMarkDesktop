@@ -27,6 +27,9 @@ public sealed class AutoBackupPolicyTests : IDisposable
 {
     private readonly string _snapshotDir;
     private readonly string _db;
+    private readonly string _settingsDir;
+    private readonly string _widgetsPath;
+    private readonly string? _savedSettingsPath;
     private readonly List<string> _siblingDirs = new();
 
     public AutoBackupPolicyTests()
@@ -34,12 +37,19 @@ public sealed class AutoBackupPolicyTests : IDisposable
         _snapshotDir = Path.Combine(Path.GetTempPath(), $"starmark_autobk_{Guid.NewGuid():N}");
         Directory.CreateDirectory(_snapshotDir);
         _db = Path.Combine(Path.GetTempPath(), $"starmark_autobk_{Guid.NewGuid():N}.db");
+        _settingsDir = Path.Combine(Path.GetTempPath(), $"starmark_autobk_settings_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(_settingsDir);
+        _widgetsPath = Path.Combine(_settingsDir, "widgets.json");
+        _savedSettingsPath = Environment.GetEnvironmentVariable(UserDataPaths.SettingsVariable);
+        Environment.SetEnvironmentVariable(UserDataPaths.SettingsVariable, Path.Combine(_settingsDir, "settings.json"));
         BackupService.SnapshotDirectoryOverride = _snapshotDir;
     }
 
     public void Dispose()
     {
         BackupService.SnapshotDirectoryOverride = null;
+        Environment.SetEnvironmentVariable(UserDataPaths.SettingsVariable, _savedSettingsPath);
+        try { Directory.Delete(_settingsDir, recursive: true); } catch { /* 临时目录清理失败不影响断言 */ }
         try { Directory.Delete(_snapshotDir, recursive: true); } catch { /* 临时目录清理失败不影响断言 */ }
         foreach (var dir in _siblingDirs)
             try { Directory.Delete(dir, recursive: true); } catch { }
@@ -195,6 +205,59 @@ public sealed class AutoBackupPolicyTests : IDisposable
     {
         // 空库落一份"空备份"不只是噪声：它会把"最近一份"的时钟推后 24h，
         // 于是用户第一次真正写入数据后的当天反而没有备份。
+        Assert.Null(await RunDefaultAsync(NewBackup()));
+        Assert.Empty(AutoFiles());
+    }
+
+    [Fact]
+    public async Task RunAutoBackup_OnlyGistBookmark_StillWritesRestorableFile()
+    {
+        // 空库不等于没有内容：gist 收藏是独立于 items 的用户数据，备份载荷专门带它，
+        // 自动落盘的空库判据若只看 items/userState/tags，就会让只有 gist 收藏的库永远没有自动备份。
+        var factory = new DbConnectionFactory(_db);
+        new MigrationRunner(factory).EnsureSchema();
+        await new ItemRepository(factory).AddGistBookmarkAsync(new GistBookmark
+        {
+            GistId = "gist-only-852",
+            Url = "https://gist.github.com/gist-only-852",
+            Description = "只有一条 gist 收藏",
+            Owner = "alice",
+            IsPublic = true,
+            FileNames = new List<string> { "a.cs" },
+            UpdatedAtUnix = 1_800_000_000,
+            CollectedAt = 1_800_000_100,
+        }, CancellationToken.None);
+
+        var path = await RunDefaultAsync(NewBackup());
+        Assert.NotNull(path);
+        Assert.Single(AutoFiles());
+        var env = await BackupService.ReadAsync(path!);
+        var gist = Assert.Single(env.Payload.GistBookmarks!);
+        Assert.Equal("gist-only-852", gist.GistId);
+    }
+
+    [Fact]
+    public async Task RunAutoBackup_OnlyWidgetUserContent_StillWritesBackup()
+    {
+        // 组件快照里的快捷入口/倒计时/闹钟等只住在 widgets.json，不在 items 表；
+        // 空库判据漏掉 WidgetsJson 时，这类用户数据同样永远触达不到自动备份。
+        await File.WriteAllTextAsync(_widgetsPath,
+            """{"Version":3,"Instances":[{"Id":"ql1","Kind":4,"Links":[{"Id":1,"Title":"Docs","Uri":"https://example.com/docs","CreatedAt":1800000000}]}]}""");
+
+        var path = await RunDefaultAsync(NewBackup());
+        Assert.NotNull(path);
+        var env = await BackupService.ReadAsync(path!);
+        Assert.NotNull(env.Payload.WidgetsJson);
+        Assert.Contains("Docs", env.Payload.WidgetsJson);
+    }
+
+    [Fact]
+    public async Task RunAutoBackup_DefaultClockWidgetsOnly_StillWritesNothing()
+    {
+        // 首启预置的那个默认时钟实例只是空壳：不能因此把空库判成有内容，否则每台新机都会写占位件。
+        await File.WriteAllTextAsync(_widgetsPath,
+            """{"Version":3,"Instances":[{"Id":"clock1","Kind":0,"X":120,"Y":120,"Width":300,"Height":360}]}""");
+
         Assert.Null(await RunDefaultAsync(NewBackup()));
         Assert.Empty(AutoFiles());
     }

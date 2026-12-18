@@ -5834,3 +5834,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red851.trx 1 红 62 绿＋定向 Backup|AutoBackup 270/270（target851.trx）＋docgates-851 34/34＋docgates-851b 34/34＋全量 8453/8453（wi37c-851.trx；8452＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片852（余档续审）
+
+## 七百三十四、片852：BackupService.cs 续读（Core/Backup・1168→1248 行）——RunAutoBackupAsync 空库判据漏掉 gist 收藏与 widgets.json 用户数据（实锤 1 颗 behavior 已修＋3 例门测）
+- **档**：src/StarMark.Core/Backup/BackupService.cs:865-870,1122-1198（现 1248 行）；tests/StarMark.Tests/AutoBackupPolicyTests.cs:27-53,212-263（新 Fact :213,:240,:255，+63 行，文件 567 行）。
+- **实锤**：RunAutoBackupAsync 空库判据只数 Items/UserState/Tags；但 ExportAsync 载荷还带独立成表的 GistBookmarks 与只在 widgets.json 的组件用户数据（快捷入口/倒计时/闹钟/世界时钟点位/计算器历史等）。只有这类数据的库每次都被判空直接 return null，自动备份永不落盘；而简单把非空 WidgetsJson 算内容又会让首启默认时钟空壳触发占位备份。
+- **修法**：抽取 HasBackupContent(env.Payload) 覆盖载荷全部集合节与 WidgetsJsonHasUserContent；后者只认用户内容字段（顶层 Layouts/Snapshots/DefaultLayoutId/旧 Todos/Notes/Links 与实例 Todos/Notes/Links/CalcHistory/WorldClockZones/Countdowns/Alarms/Focus/Appearance/DailyStar/MonitorMetrics/GridTag/Title），默认空数组/时钟空壳不算，坏 JSON 按有内容备份原文。AutoBackupPolicyTests 构造器改道 STARMARK_SETTINGS_PATH 到临时目录隔离 widgets.json 并在 Dispose 恢复，新增三例 Fact（gist-only、widget-only、默认时钟空壳）；旧码 red852.trx 2 红 64 绿（Assert.NotNull() Failure: Value is null），修后定向 Backup|AutoBackup 273/273。
+- **观察项**：RunAutoBackupAsync 仍直接 File.WriteAllTextAsync 非原子写（片849 起登记）；纯组件几何移动/缩放不算独立内容；ReadWidgetsJson 读盘异常返回 null 时本轮按无 widgets 处理，库内也无数据则跳过、下次巡查重试。
+- **验证**：build 0/0＋旧码红 red852.trx 2 红 64 绿＋定向 Backup|AutoBackup 273/273（target852.trx）＋docgates-852 34/34＋docgates-852b 34/34＋全量 8456/8456（wi37c-852.trx；8453＋新 3 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片853（余档续审）

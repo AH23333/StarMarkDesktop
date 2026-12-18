@@ -864,7 +864,9 @@ public sealed class BackupService
 
         var env = await ExportAsync(ct);
         // 空库不落盘：首次运行的"空备份"只是占位噪声，还会把"最近一份"的时钟推后 24h。
-        if (env.Payload.Items.Count == 0 && env.Payload.UserState.Count == 0 && env.Payload.Tags.Count == 0)
+        // 但"空库"不能只看 items/userState/tags：gist 收藏独立成表，组件快捷入口/倒计时/闹钟等
+        // 只住在 widgets.json；这些同样会进备份载荷，漏判会让只剩这类数据的库永远没有自动备份。
+        if (!HasBackupContent(env.Payload))
             return null;
 
         Directory.CreateDirectory(dir);
@@ -1116,6 +1118,84 @@ public sealed class BackupService
     private static bool IsKnownIssueKind(string? kind)
         => kind == IssueBookmarkKinds.Issue || kind == IssueBookmarkKinds.PullRequest
         || kind == IssueBookmarkKinds.Discussion;
+
+    /// <summary>
+    /// 这次导出的载荷里有没有值得自动落盘的用户内容。
+    /// 除了条目/元数据/标签这三张"主库"表，还要把独立成表的 gist 收藏与 widgets.json 里的
+    /// 组件用户数据（快捷入口、倒计时、闹钟、世界时钟点位、计算器历史等）算进来；
+    /// 首启预置的默认时钟空壳不算内容，否则新装机器会立刻写一份占位自动备份。
+    /// </summary>
+    private static bool HasBackupContent(BackupPayload p)
+        => p.Items.Count > 0
+           || p.UserState.Count > 0
+           || p.Tags.Count > 0
+           || p.ItemTags.Count > 0
+           || p.Excerpts is { Count: > 0 }
+           || p.ReleaseNotes is { Count: > 0 }
+           || p.IssueBookmarks is { Count: > 0 }
+           || p.GistBookmarks is { Count: > 0 }
+           || p.AiChatTurns is { Count: > 0 }
+           || p.ItemBoards is { Count: > 0 }
+           || WidgetsJsonHasUserContent(p.WidgetsJson);
+
+    /// <summary>
+    /// widgets.json 原文里是否带着用户自己的数据。只认真正的用户内容字段，不把实例几何/默认空数组
+    /// 当内容；读不懂的原文（解析失败）视作有内容——那可能是用户仅剩的可挽回字节，备份原样带走。
+    /// </summary>
+    private static bool WidgetsJsonHasUserContent(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return false;
+        try
+        {
+            using var doc = JsonDocument.Parse(json);
+            var root = doc.RootElement;
+            if (root.ValueKind == JsonValueKind.Array) return root.GetArrayLength() > 0;
+            if (root.ValueKind == JsonValueKind.Null) return false;
+            if (root.ValueKind != JsonValueKind.Object) return true;
+
+            if (HasNonEmptyArray(root, "Layouts") || HasNonEmptyArray(root, "Snapshots")
+                || HasNonEmptyString(root, "DefaultLayoutId")
+                || HasNonEmptyArray(root, "Todos") || HasNonEmptyArray(root, "Notes")
+                || HasNonEmptyArray(root, "Links"))
+                return true;
+
+            if (!root.TryGetProperty("Instances", out var instances) || instances.ValueKind != JsonValueKind.Array)
+                return false;
+            foreach (var instance in instances.EnumerateArray())
+            {
+                if (instance.ValueKind != JsonValueKind.Object) continue;
+                if (HasNonEmptyArray(instance, "Todos") || HasNonEmptyArray(instance, "Notes")
+                    || HasNonEmptyArray(instance, "Links") || HasNonEmptyArray(instance, "CalcHistory")
+                    || HasNonEmptyArray(instance, "WorldClockZones") || HasNonEmptyArray(instance, "Countdowns")
+                    || HasNonEmptyArray(instance, "Alarms")
+                    || HasNonNullObject(instance, "Focus") || HasNonNullObject(instance, "Appearance")
+                    || HasNonNullObject(instance, "DailyStar")
+                    || HasNonNullScalar(instance, "MonitorMetrics")
+                    || HasNonEmptyString(instance, "GridTag") || HasNonEmptyString(instance, "Title"))
+                    return true;
+            }
+            return false;
+        }
+        catch (JsonException)
+        {
+            return true;
+        }
+    }
+
+    private static bool HasNonEmptyArray(JsonElement parent, string name)
+        => parent.TryGetProperty(name, out var value)
+           && value.ValueKind == JsonValueKind.Array && value.GetArrayLength() > 0;
+
+    private static bool HasNonEmptyString(JsonElement parent, string name)
+        => parent.TryGetProperty(name, out var value)
+           && value.ValueKind == JsonValueKind.String && !string.IsNullOrWhiteSpace(value.GetString());
+
+    private static bool HasNonNullObject(JsonElement parent, string name)
+        => parent.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Object;
+
+    private static bool HasNonNullScalar(JsonElement parent, string name)
+        => parent.TryGetProperty(name, out var value)
+           && value.ValueKind is not (JsonValueKind.Null or JsonValueKind.Undefined);
 
     private static string? ReadWidgetsJson()
     {
