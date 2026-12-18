@@ -5396,3 +5396,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（36s）＋定向 GitHubRepoIdTests|GitHubParentFetchTests|TrendingCardPolicyTests|GitHubStarWriteTests 102/102（466ms・target804.trx）＋docgates-804 34/34（30s）＋文档后复跑 docgates-804b 34/34＋全量 8355/8355（281s・wi37c-804.trx；8351＋新 4 InlineData）。
 - **档**：GitHubRepoId.cs:63（137→138 行）、TrendingStarAndBookmarkTests.cs:35-38（+4 InlineData）；报告 §1190・交接 §686。
 - 下一刀：片805（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百八十七、片805：ClipboardDropAudit.cs 深读（Integrations/Clipboard・130→132 行・实锤 1 颗 behavior 已修＋1 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Integrations\Clipboard\ClipboardDropAudit.cs（130→132 行；档史 4780a1b 2026-11-28 19:07:59 +0800 片292 P-307 乙遗留四件（clip-drops）补齐；#nullable enable，LF 无 BOM）。
+- **全绿面**：ScanAsync(:34-53) null 守卫、读认领名单与目录清单、空则 Empty 否则 ClipDropAssets.Reconcile；BytesOf(:56-68) 大小写无关集合累计孤儿/临时字节；RunAsync(:74-84) 只读只记三类计数不删不写；CleanAsync(:93-107) 自重扫、零目标返全零、分删孤儿与临时件；DeleteAll(:109-127) 逐件 ct 检查/删前取长/TryDelete 名册闸、失败计 Failed 并 Warn；CleanupOutcome 分族报件数/字节/失败；App 启动 3s 顺跑两族、设置页 ComputeClipboardUsage/CleanClipboardAssetsAsync 两族合判 CanClean 并依次 CleanAsync。定向 93/93 过✓。
+- **实锤（1 颗 behavior 已修＋1 门测）**：ScanAsync 传 ct 给 GetClipboardDropClaimsAsync，但原 catch(Exception) 把取消的 OperationCanceledException/TaskCanceledException 也吞成 null 并写 Error「对账没跑成」；类注称 null＝权限/杀软/库占等失败，UI 据此显示差集受阻/清理失败；同档 DeleteAll(:112) 却让 ct.ThrowIfCancellationRequested() 的 OCE 原样抛出，扫描/删除两段取消口径不一致。修法 :37 加 ct.ThrowIfCancellationRequested()，:47 在兜底前加 catch(OperationCanceledException){throw;}，:23 类注补取消原样上抛；130→132 行。补 ClipboardDropOrphanCleanupTests.cs:108-122 CancelledAuditPropagatesInsteadOfReturningNull：预取消 CTS，断言 ScanAsync/RunAsync/CleanAsync 均抛 OperationCanceledException；旧码三处返回 null 即红。
+- **观察项（不扩围）**：①类注承诺权限失败返回 null，但 ScanAsync 调用的 ClipboardDropFileStore.ListFiles()(:122-137) 把目录枚举异常吞成空表：权限/IO 失败永不进 null 分支，有认领行时全判 MissingNames、无认领时返 Empty 当正常空目录。②Reconcile 把目录里任意非 .tmp 文件算孤儿，BytesOf/预览显示并点亮清理钮；但 TryDelete 要严格名册（12 位小写 hex＋_），用户自带普通文件名必删不动、计 Failed 且日志说「多半正被别的程序占用」；安全仍守住不删名册外文件，但预览可清与实际不可清不一致，既有测试特意只用名册形状名。
+- **验证**：build 0/0（102s）＋定向 ClipboardDrop*|ClipboardOrphanCleanupGateTests|ClipboardOrphanCleanupTests 93/93（6s・target805.trx）＋docgates-805 34/34（24s）＋文档后复跑 docgates-805b 34/34＋全量 8356/8356（314s・wi37c-805.trx；8355＋新 1 Fact）。
+- **档**：ClipboardDropAudit.cs:23、37、47（130→132 行）、ClipboardDropOrphanCleanupTests.cs:108-122（+1 Fact）；报告 §1191・交接 §687。
+- 下一刀：片806（新真未深读清单续审扫描定档——余档候选扫描后定档）

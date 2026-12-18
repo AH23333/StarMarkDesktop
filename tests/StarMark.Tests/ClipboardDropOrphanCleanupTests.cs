@@ -106,6 +106,22 @@ public sealed class ClipboardDropOrphanCleanupTests : IDisposable
     }
 
     [Fact]
+    public async Task CancelledAuditPropagatesInsteadOfReturningNull()
+    {
+        // 取消是调用方的正当收手（与 DeleteAll 里的 ct.ThrowIfCancellationRequested 同一口径）：
+        // 折成 null 会把"我取消了"伪装成"对账没跑成"，还会写一条 Error 假警报。
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => ClipboardDropAudit.ScanAsync(_repo, cts.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => ClipboardDropAudit.RunAsync(_repo, cts.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => ClipboardDropAudit.CleanAsync(_repo, cts.Token));
+    }
+
+    [Fact]
     public async Task OneRowClaimingManyFilesHasEachFileJudgedOnItsOwn()
     {
         // "一行认 N 件"在扫描这一层也要成立：缺一件只报那一件，其余的在就继续有主。

@@ -20,7 +20,7 @@ namespace StarMark.Integrations.Clipboard;
 /// 件被用户放回来，"认领缺失"那一类自动归零（§3-Q6 第三类反向免费得到）。
 /// 删除只发生在 <see cref="CleanAsync"/>：那条路由设置页的确认框触发，且删前<b>自己重扫一次</b>。
 /// </para>
-/// <para>返回 null＝<b>没跑成</b>（权限、杀软、库被占）。调用方不许把 null 当成"一切正常"。</para>
+/// <para>返回 null＝<b>没跑成</b>（权限、杀软、库被占）。调用方不许把 null 当成"一切正常"；取消令牌触发时 <see cref="OperationCanceledException"/> 原样上抛，不在这里折成 null。</para>
 /// </summary>
 public static class ClipboardDropAudit
 {
@@ -34,6 +34,7 @@ public static class ClipboardDropAudit
     public static async Task<Scan?> ScanAsync(IItemRepository repo, CancellationToken ct = default)
     {
         if (repo is null) throw new ArgumentNullException(nameof(repo));
+        ct.ThrowIfCancellationRequested();
         try
         {
             var claims = await repo.GetClipboardDropClaimsAsync(ct);
@@ -43,6 +44,7 @@ public static class ClipboardDropAudit
 
             return new Scan(ClipDropAssets.Reconcile(claims, files.Select(f => f.Name)), files);
         }
+        catch (OperationCanceledException) { throw; }   // 取消是调用方的正当收手，不当"对账没跑成"
         catch (Exception ex)
         {
             StarLog.Error("拖入文件对账没跑成（不影响使用，下次启动再来）", ex);
