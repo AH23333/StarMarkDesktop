@@ -140,6 +140,17 @@ public sealed class WeeklyDigestUiGateTests
         Assert.Contains("if (!Path.HasExtension(path)) path += \".md\";", code);
     }
 
+    [Fact]
+    public void FallbackPrompt_BlankInputNeverOverwritesDefaultPath()
+    {
+        var code = Code(ReadRepoFile(ActionsCs));
+        // 空白输入只是"再来一次"：text 是带建议文件名的默认路径，若在空白分支写回 text = input，
+        // 下一次输入框的占位与预填会被清空，用户失去可直接改一个字符的默认路径。
+        Assert.Contains("var text = Path.Combine(BackupService.SnapshotDirectory, suggestedName);", code);
+        Assert.Contains("defaultText: text", code);
+        Assert.DoesNotContain("text = input", code);
+    }
+
     // ────────── 节 E：一颗键一个主人（.cs 问的键量 .cs 语料，表不算） ──────────
 
     [Fact]

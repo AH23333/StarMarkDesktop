@@ -5466,3 +5466,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（22s）＋定向 UriNormalizerTests|RssFeedCacheTests|RssSourceListTests|BackupServiceTests 155/155（target811.trx）＋旧码红 red811.trx 37/40（3 败）＋docgates-811 34/34（33s）＋文档后复跑 docgates-811b 34/34＋全量 8366/8366（296s・wi37c-811.trx；8363＋新 3 例 Theory）。
 - **档**：UriNormalizer.cs:45-52（110→112 行）、UriNormalizerTests.cs:232-247（+1 Theory 3 例）；报告 §1197・交接 §693。
 - 下一刀：片812（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百九十四、片812：WeeklyDigestActions.cs 深读（UI/Helpers・160 行・实锤 1 颗 behavior 已修＋1 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\WeeklyDigestActions.cs（160 行不变；档史 635832f 2026-12-04 17:43:48 片378 P-332 谱⑲ 每周 digest 一刀全链结案；#nullable enable，LF 无 BOM）。
+- **全绿面**：ShowAsync(:34-46) xamlRoot null 回、异常只记日志；ShowDigestAsync(:48-111) 同份 markdown 供预览+写盘、TextBlock Consolas 12/Wrap、导出按钮点击禁用/finally 恢复、取消 null、成功 digest.exported(target)/失败 digest.exportFailed(ex.Message) 内联回执、CenteredDialog.ShowContentAsync dedupeKey weekly-digest 560x480 cancelText dialog.close、一次性不订 Locale.Changed；RequestDigestPathAsync(:120-159) 非提权 FileSavePicker（HWND/类型 digest.weekly/.md/SuggestedFileName 去后缀/异常落兜底）、提权直接兜底、PromptAsync 复用四键 exportTo/pickerBlocked/pathExample/export、默认路径 SnapshotDirectory+BackupStamp、Trim、无扩展名补 .md、空白重问、取消 null；定向 WeeklyDigestUiGateTests|WeeklyDigestExporterTests 14/14 过✓。
+- **实锤（1 颗 behavior 已修＋1 门测）**：旧 RequestDigestPathAsync :157 空白输入分支 `text = input;` 把 text 默认路径覆盖成空白（input is null 已在上一步 return，走到这里必为非 null 空白串），下一轮 PromptAsync 的 defaultText 与 pathExample {0} 都丢建议文件名，与注释「带着默认值再问一次，他要改的只是一个字符」矛盾；用户误按回车一次就失去可直接改一个字符的默认路径。修法删赋值，保留注释「空白输入：保留原默认路径再问一次，他要改的只是一个字符」继续循环；160 行不变。补 WeeklyDigestUiGateTests.cs:143-152 FallbackPrompt_BlankInputNeverOverwritesDefaultPath（断言默认路径初始化与 defaultText: text 在源码且无 text = input）；旧码 red812b 0/1 红，修后定向 14/14。测试工程不引用 StarMark.UI，门测走 SourceGate 读源码形状，非运行时行为测试。
+- **观察项（不扩围）**：①FileSavePicker 原生分支直接返回 PickSaveFileAsync()?.Path，不在此强制 .md（靠 FileTypeChoices/SuggestedFileName 约定，用户手改其它后缀或返回无后缀未兜底；仅兜底输入框 Path.HasExtension 补 .md）。②兜底循环不预检目录/写权限、空白无限重弹直到取消，写失败由调用方 catch 转 digest.exportFailed；非提权 picker 异常一律降级输入框，可能把系统保存框其它真实错误也吞进兜底路径（日志有记录）。
+- **验证**：build 0/0（42s）＋定向 WeeklyDigestUiGateTests|WeeklyDigestExporterTests 14/14（target812b.trx）＋旧码红 red812b.trx 0/1＋docgates-812 34/34（25s）＋文档后复跑 docgates-812b 34/34＋全量 8367/8367（321s・wi37c-812.trx；8366＋新 1 Fact）。
+- **档**：WeeklyDigestActions.cs:140-159（160 行不变，:157 赋值行删改为注释）、WeeklyDigestUiGateTests.cs:143-152（+1 Fact）；报告 §1198・交接 §694。
+- 下一刀：片813（新真未深读清单续审扫描定档——余档候选扫描后定档）

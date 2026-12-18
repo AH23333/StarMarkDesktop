@@ -154,7 +154,7 @@ public static class WeeklyDigestActions
                 if (!Path.HasExtension(path)) path += ".md";
                 return path;
             }
-            text = input;   // 空白输入：带着默认值再问一次，他要改的只是一个字符
+            // 空白输入：保留原默认路径再问一次，他要改的只是一个字符
         }
     }
 }
