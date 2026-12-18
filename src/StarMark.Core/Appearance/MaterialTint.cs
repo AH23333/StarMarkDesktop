@@ -40,34 +40,42 @@ public static class MaterialTint
         double solidOpacity,
         Color? tintOverride = null)
         => WithAlpha(
-            tintOverride is { } custom ? Opaque(custom) : SurfaceRgb(isDark, accent, kind, solidOpacity),
+            tintOverride is { } custom ? Opaque(custom) : SurfaceRgb(isDark, accent, kind),
             BackdropAlpha(kind, solidOpacity));
 
     /// <summary>
     /// 那一档材质的<b>透明度性格</b>（背衬的 alpha）。
-    /// <para>固定数值的来历：薄亚克力最通透 &lt; 厚亚克力 &lt; 云母 Alt &lt; 云母（偏实哑光），
-    /// 与 <see cref="SurfaceRgb"/> 里各档的 (Alpha 下限, 上限, 强调色偏向) 同表——<b>只许住在这一颗</b>，
-    /// 写两遍就会出现「换了颜色顺手换了材质」。</para>
+    /// <para>固定数值的来历：薄亚克力最通透 &lt; 厚亚克力 &lt; 云母 Alt &lt; 云母（偏实哑光）。
+    /// 各档的 (Alpha 下限, 上限, 强调色偏向) <b>只在 <see cref="RangeFor"/> 那一张表里写一遍</b>——
+    /// 这里读它的前两格、<see cref="Tinted"/> 读第三格；写两遍就会出现「换了颜色顺手换了材质」。</para>
     /// </summary>
-    public static byte BackdropAlpha(WidgetBackdropKind kind, double solidOpacity) => kind switch
+    public static byte BackdropAlpha(WidgetBackdropKind kind, double solidOpacity)
     {
-        WidgetBackdropKind.Solid => AlphaOf(NormalizeOpacity(solidOpacity)),
-        WidgetBackdropKind.AcrylicBase => AlphaOf(Lerp(0.12, 0.92, OpacityOfAcrylicBase)),
-        WidgetBackdropKind.Mica => AlphaOf(Lerp(0.30, 0.98, OpacityOfMica)),
-        WidgetBackdropKind.MicaAlt => AlphaOf(Lerp(0.38, 0.99, OpacityOfMicaAlt)),
-        WidgetBackdropKind.None => 0xFF,                          // 实色：没有透明可保留
-        _ => AlphaOf(Lerp(0.06, 0.80, OpacityOfAcrylicThin)),     // 薄亚克力
+        if (kind == WidgetBackdropKind.None) return 0xFF;                  // 实色：没有透明可保留
+        if (kind == WidgetBackdropKind.Solid) return AlphaOf(NormalizeOpacity(solidOpacity));
+
+        var (alphaFloor, alphaCeiling, _) = RangeFor(kind);
+        return AlphaOf(Lerp(alphaFloor, alphaCeiling, FixedOpacityOf(kind)));
+    }
+
+    /// <summary>各档材质固定的那颗「浓度」（批次 K 的性格表）；实色（None／Solid）另有来路，不走这里。</summary>
+    private static double FixedOpacityOf(WidgetBackdropKind kind) => kind switch
+    {
+        WidgetBackdropKind.AcrylicBase => OpacityOfAcrylicBase,
+        WidgetBackdropKind.Mica => OpacityOfMica,
+        WidgetBackdropKind.MicaAlt => OpacityOfMicaAlt,
+        _ => OpacityOfAcrylicThin,                                         // 薄亚克力
     };
 
     /// <summary>不掺染料时那一档材质的 RGB（alpha 由 <see cref="BackdropAlpha"/> 单独决定）。</summary>
-    private static Color SurfaceRgb(bool isDark, Color accent, WidgetBackdropKind kind, double solidOpacity) => kind switch
+    private static Color SurfaceRgb(bool isDark, Color accent, WidgetBackdropKind kind) => kind switch
     {
-        WidgetBackdropKind.Solid => SolidRgb(isDark, accent, solidOpacity),
-        WidgetBackdropKind.AcrylicBase => Tinted(isDark, accent, OpacityOfAcrylicBase, kind),
-        WidgetBackdropKind.Mica => Tinted(isDark, accent, OpacityOfMica, kind),
-        WidgetBackdropKind.MicaAlt => Tinted(isDark, accent, OpacityOfMicaAlt, kind),
+        WidgetBackdropKind.Solid => SolidRgb(isDark, accent),
+        WidgetBackdropKind.AcrylicBase => Tinted(isDark, accent, kind),
+        WidgetBackdropKind.Mica => Tinted(isDark, accent, kind),
+        WidgetBackdropKind.MicaAlt => Tinted(isDark, accent, kind),
         WidgetBackdropKind.None => isDark ? Color.FromArgb(0xFF, 0x00, 0x00, 0x00) : Color.FromArgb(0xFF, 0xFF, 0xFF, 0xFF),
-        _ => Tinted(isDark, accent, OpacityOfAcrylicThin, kind),
+        _ => Tinted(isDark, accent, kind),
     };
 
     // ─────────────── 各档材质固定的透明度输入（批次 K 的性格表） ───────────────
@@ -78,10 +86,10 @@ public static class MaterialTint
     private const double OpacityOfMicaAlt = 0.82;
 
     /// <summary>半透明那一族的染色底：主题基色 → 掺染料 → 覆一层同族灰。</summary>
-    private static Color Tinted(bool isDark, Color accent, double surfaceOpacity, WidgetBackdropKind kind)
+    private static Color Tinted(bool isDark, Color accent, WidgetBackdropKind kind)
     {
-        // 各材质的 (Alpha 下限, Alpha 上限, 强调色偏向)。alpha 的两端只服务于 <see cref="BackdropAlpha"/>，
-        // 这里取的是那颗「强调色偏向」——两半同表，加一档材质时⛔ 只改一处。
+        // 各材质的 (Alpha 下限, Alpha 上限, 强调色偏向)。alpha 的两端由 <see cref="BackdropAlpha"/> 读，
+        // 这里只取第三格「强调色偏向」——两半同表，加一档材质时⛔ 只改一处。
         var (_, _, accentBias) = RangeFor(kind);
         return BuildAccentSurfaceColor(
             isDark,
@@ -91,7 +99,7 @@ public static class MaterialTint
             overlayMix: Lerp(0.02, 0.12, AppearanceSettingsPolicy.MaterialIntensityDefault));
     }
 
-    private static Color SolidRgb(bool isDark, Color accent, double solidOpacity) => BuildAccentSurfaceColor(
+    private static Color SolidRgb(bool isDark, Color accent) => BuildAccentSurfaceColor(
         isDark,
         accent,
         isDark ? Color.FromArgb(0xFF, 0x21, 0x24, 0x2A) : Color.FromArgb(0xFF, 0xFF, 0xFF, 0xFF),

@@ -5496,3 +5496,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（59s）＋旧码红 red814.trx 7/8＋定向 WeeklyDigestExporterTests|WeeklyDigestUiGateTests 15/15（target814.trx）＋docgates-814 34/34（24s）＋文档后复跑 docgates-814b 34/34＋全量 8374/8374（5m24s・wi37c-814.trx；8373＋新 1 Fact）。
 - **档**：WeeklyDigestExporter.cs:49-57（124 行）、WeeklyDigestExporterTests.cs:84-96（+1 Fact）；报告 §1200・交接 §696。
 - 下一刀：片815（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百九十七、片815：MaterialTint.cs 深读（Core/Appearance・151→159 行・实锤 1 颗〔码收编：单一真值表失守＋两处死参数〕已修＋2 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Appearance\MaterialTint.cs（151→159 行；档史 b47874e 2026-10-17 01:28:57 批次 WI-81 落地腿·代码线从 WidgetMaterialVisualCalculator 整颗搬来；#nullable enable，LF 无 BOM）。
+- **全绿面**：BackdropColor(:36-44) tintOverride 只顶 RGB、alpha 仍交 BackdropAlpha；BackdropAlpha(:52-59) None 恒 0xFF、Solid 吃滑杆、四档读 RangeFor 前两格 × FixedOpacityOf；SurfaceRgb(:71-79)/Tinted(:89-100)/SolidRgb(:102-107)/RangeFor(:117-123) 分层清楚；BlendColors/AlphaOf/Lerp/NormalizeOpacity 未动；既有 MaterialTintTests 六组契约（换色不换 alpha、None 恒 FF、六档读数、仅 Solid 吃滑杆、NaN 不出隐形面板、逐位对拍旧算式 36 格）全绿；ThemeAccentWordGateTests／SurfaceReadabilityTests／BackdropFingerprintGateTests／AppearanceRangeGateTests 参照面全绿。
+- **实锤（1 颗〔码收编〕已修＋2 门测，旧码先红）**：类注旧两处声称各档 (Alpha 下限, 上限, 偏向) 同表、加一档只改一处，实际 BackdropAlpha 又抄了四对上下限（Lerp(0.12, 0.92/0.30, 0.98/0.38, 0.99/0.06, 0.80)），RangeFor 前两格无读者；同次搬迁留下死参数 Tinted 的 surfaceOpacity 与 SolidRgb 的 solidOpacity。修法：BackdropAlpha 改读 RangeFor(kind) 前两格 + FixedOpacityOf(kind)（None/Solid 前置短路），删两处死参数，类注与 Tinted 注释改成如实；151→159 行。补 MaterialTintTableGateTests.cs:23-28（四对区间各只出现一次）、:32-40（BackdropAlpha 体内读 RangeFor 且无数字区间）；旧码 red815 0/2，修后定向 7 族 118/118、全量 8376/8376（36 格逐位对拍全等＝行为零变）。
+- **观察项（不扩围）**：①BackdropAlpha 的 Solid 臂用 MaterialTint.NormalizeOpacity([0,1])，生产调用方另按 policy [0.3,1] 夹一次（两层口径不同、滑杆下限由 policy 保证）；②Tinted 读 MaterialIntensityDefault 常量，存档 WidgetMaterialIntensity 今天没有取色路径读——将来接滑杆把浓度作参数传入，⛔ 再读默认值。
+- **验证**：build 0/0（41s）＋旧码红 red815.trx 0/2＋定向 MaterialTintTableGateTests|MaterialTintTests|SurfaceReadabilityTests|ThemeAccentWordGateTests|BackdropFingerprintGateTests|AppearanceRangeGateTests|AppearanceSettingsPolicyTests 118/118（target815.trx）＋docgates-815 34/34（20s）＋文档后复跑 docgates-815b 34/34＋全量 8376/8376（4m21s・wi37c-815.trx；8374＋新 2 格）。
+- **档**：MaterialTint.cs:43、:46-59、:61-68、:71-79、:89-100、:102-107（159 行）、MaterialTintTableGateTests.cs:23-40（新档 41 行）；报告 §1201・交接 §697。
+- 下一刀：片816（新真未深读清单续审扫描定档——余档候选扫描后定档）
