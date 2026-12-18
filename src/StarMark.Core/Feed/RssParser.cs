@@ -85,9 +85,12 @@ public static class RssParser
         if (root is null) return new RssParseResult(Array.Empty<RssEntry>(), null, LocMessage.Of("rss.parse.noRoot"));
 
         var isAtom = root.Name == Atom + "feed";
+        // channel 按本地名找（片832）：带默认命名空间的 RSS 2.0 里 channel/item 都住在那个 xmlns 里，
+        // 按「无命名空间」找会把整条频道当不存在 ⇒ 解析"成功"却 0 条。RSS 1.0（RDF）的 item 更是与 channel 并排住在根下。
+        var channel = isAtom ? null : Child(root, "channel");
         if (!isAtom && !root.Name.LocalName.Equals("rss", StringComparison.OrdinalIgnoreCase)
                    && !root.Name.LocalName.Equals("rdf", StringComparison.OrdinalIgnoreCase)
-                   && root.Element("channel") is null)
+                   && channel is null)
         {
             // 根节点既不是 RSS 也不是 Atom：多半是用户填了个普通网页地址。
             // 这条要说得出口，否则"加了个源结果是空的"与"加错了"在用户那边是同一个谜。
@@ -95,9 +98,11 @@ public static class RssParser
                 LocMessage.Of("rss.parse.notFeed", root.Name.LocalName));
         }
 
-        var entries = isAtom ? FromAtom(root, source) : FromRss(root, source);
+        var entries = isAtom ? FromAtom(root, source) : FromRss(root, channel, source);
         // RSS 的频道名在 rss/channel/title 下，Atom 的在 feed/title 下——只看根节点的直接子元素会永远读不到
-        var title = isAtom ? root.Element(Atom + "title") : root.Element("channel")?.Element("title") ?? root.Element("title");
+        var title = isAtom
+            ? root.Element(Atom + "title")
+            : (channel is null ? null : Child(channel, "title")) ?? Child(root, "title");
         return new RssParseResult(entries, TextOf(title), null);
     }
 
@@ -129,12 +134,13 @@ public static class RssParser
 
     // ────────── RSS 2.0 / RDF ──────────
 
-    private static IReadOnlyList<RssEntry> FromRss(XElement root, RssSourceConfig source)
+    private static IReadOnlyList<RssEntry> FromRss(XElement root, XElement? channel, RssSourceConfig source)
     {
-        var channel = root.Element("channel");
-        var items = channel is null
-            ? root.Elements().Where(e => e.Name.LocalName.Equals("item", StringComparison.OrdinalIgnoreCase))
-            : channel.Elements().Where(e => e.Name.LocalName.Equals("item", StringComparison.OrdinalIgnoreCase));
+        // RSS 2.0 的 item 在 channel 里；RSS 1.0（RDF）的 item 与 channel 并排住在根下（片832）——两处都收。
+        var items = (channel is null ? Enumerable.Empty<XElement>() : channel.Elements())
+            .Concat(root.Elements())
+            .Where(e => e.Name.LocalName.Equals("item", StringComparison.OrdinalIgnoreCase))
+            .Take(RssSourceConfig.MaxEntries);
         var list = new List<RssEntry>();
         foreach (var item in items.Take(RssSourceConfig.MaxEntries))
         {
@@ -197,6 +203,10 @@ public static class RssParser
     }
 
     // ────────── 公共小工具（每一条都对应一种真实源的做法）──────────
+
+    /// <summary>按本地名找<b>直接子元素</b>（命名空间不参与匹配，口径同 <see cref="LocalText"/>）：RSS 1.0／带默认命名空间的 RSS 2.0 都靠它。</summary>
+    private static XElement? Child(XElement parent, string localName)
+        => parent.Elements().FirstOrDefault(e => e.Name.LocalName.Equals(localName, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// 按本地名取子元素文本。<b>命名空间不参与匹配</b>：RSS 里 <c>dc:creator</c>、Atom 里带默认命名空间的

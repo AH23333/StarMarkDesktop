@@ -5654,3 +5654,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red831.trx 3/3（System.OverflowException: too large or too small for a Decimal）＋定向 Calc|UnitTables|I18nContract|Locale 156/156（target831.trx）＋docgates-831 34/34＋docgates-831b 34/34＋全量 8410/8410（wi37c-831.trx；8407＋新 3 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片832（余档续审：OcrPipeline/GlideCalendar/WidgetDescriptor 等未深读面）
+
+## 七百一十四、片832：RssParser.cs 深读（Core/Feed・319→329 行）——带命名空间的频道/RDF 条目读不到（实锤 1 颗 behavior 已修＋3 例门测・两观察项不扩围）
+- **档**：src/StarMark.Core/Feed/RssParser.cs:89-105／137-142／207-209（现 329 行）；tests/StarMark.Tests/RssParserTests.cs:54-128（+75 行）。
+- **实锤**：Parse 认 rss/rdf 根，但 channel 按无命名空间精确名找（root.Element("channel")），items 只扫 channel 子元素、标题同样精确名找 ⇒ ①带默认命名空间的 RSS 2.0（<rss xmlns=…><channel>…）整条频道当不存在 → Ok=true 但 0 条、FeedTitle null；②RSS 1.0（RDF）的 item 与 channel 并排在根下 → 找得到 channel 也 0 条；规范 RDF（默认 xmlns=http://purl.org/rss/1.0/）频道名还丢成 null。
+- **修法**：新增 Child(parent, localName) 按本地名找直接子元素（:208-209）；Parse 用它找 channel（:90）、频道名改「channel 的 title 子元素 ?? root 的 title」（:103-105）；FromRss 改收 channel 参数（:137），items＝channel 子元素与根直接子元素两路并起来后截断（:139-142）。补 RssParserTests 3 例：NamespacedRss2ChannelIsStillReadThroughItsDefaultNamespace（:59）、RdfFeedItemsLiveBesideTheChannelAtTheRoot（:81）、NamespacedRdfFeedFindsChannelTitleAndRootItems（:104）。
+- **观察项**：①根校验仍按根本地名认 rss/rdf（怪根带 channel 照旧放行）；②两路 item 拼接后截断（channel 先、根下后），正常文档只有一路。
+- **验证**：build 0/0＋旧码红 red832.trx 3/3（FeedTitle null／collection empty／FeedTitle null）＋定向 Rss|Feed|I18nContract|Locale 305/305（target832.trx）＋docgates-832 34/34＋docgates-832b 34/34＋全量 8413/8413（wi37c-832.trx；8410＋新 3 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片833（余档续审：CanvasInk/WidgetSnapCalculator/SyncCoordinator 等未深读面）

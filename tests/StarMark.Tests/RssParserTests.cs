@@ -51,6 +51,81 @@ public sealed class RssParserTests
         Assert.Equal("示例源", result.Entries[0].SourceName);
     }
 
+    /// <summary>
+    /// 带默认命名空间的 RSS 2.0（片832）：<c>&lt;rss xmlns="…"&gt;&lt;channel&gt;…</c>。channel 与 item 都住在
+    /// 那个命名空间里，旧码按「无命名空间的 channel」找，找不到 ⇒ 当根下没有 channel，条目一颗也读不到、频道名也丢。
+    /// </summary>
+    [Fact]
+    public void NamespacedRss2ChannelIsStillReadThroughItsDefaultNamespace()
+    {
+        var result = Parse("""
+            <rss version="2.0" xmlns="http://backend.userland.com/rss2">
+              <channel>
+                <title>带命名空间的频道</title>
+                <item><title>第一篇</title><link>https://blog.example.com/ns-1</link></item>
+              </channel>
+            </rss>
+            """);
+        Assert.True(result.Ok, result.Error?.Render());
+        Assert.Equal("带命名空间的频道", result.FeedTitle);
+        var entry = Assert.Single(result.Entries);
+        Assert.Equal("第一篇", entry.Title);
+        Assert.Equal("https://blog.example.com/ns-1", entry.Link);
+    }
+
+    /// <summary>
+    /// RSS 1.0（RDF）的条目是根的直接子元素（与 channel 并排），不在 channel 里（片832）：
+    /// 旧码只扫 channel 的子元素 ⇒ 这种源永远「解析成功但 0 条」。
+    /// </summary>
+    [Fact]
+    public void RdfFeedItemsLiveBesideTheChannelAtTheRoot()
+    {
+        var result = Parse("""
+            <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+              <channel><title>RDF 频道</title><link>https://blog.example.com/rdf</link></channel>
+              <item>
+                <title>RDF 第一篇</title>
+                <link>https://blog.example.com/rdf-1</link>
+              </item>
+            </rdf:RDF>
+            """);
+        Assert.True(result.Ok, result.Error?.Render());
+        Assert.Equal("RDF 频道", result.FeedTitle);
+        var entry = Assert.Single(result.Entries);
+        Assert.Equal("RDF 第一篇", entry.Title);
+        Assert.Equal("https://blog.example.com/rdf-1", entry.Link);
+    }
+
+    /// <summary>
+    /// 规范的 RSS 1.0：RDF 根 + 默认命名空间（channel/title/item 全在 <c>http://purl.org/rss/1.0/</c> 里）（片832）。
+    /// 条目靠「根下找 item」侥幸不漏，频道名却因按无命名空间找 channel 而丢；两处都得按本地名找。
+    /// </summary>
+    [Fact]
+    public void NamespacedRdfFeedFindsChannelTitleAndRootItems()
+    {
+        var result = Parse("""
+            <?xml version="1.0" encoding="utf-8"?>
+            <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+                     xmlns="http://purl.org/rss/1.0/">
+              <channel rdf:about="https://blog.example.com/rdf">
+                <title>RDF 频道</title>
+                <link>https://blog.example.com/rdf</link>
+              </channel>
+              <item rdf:about="https://blog.example.com/rdf-1">
+                <title>RDF 第一篇</title>
+                <link>https://blog.example.com/rdf-1</link>
+                <dc:creator xmlns:dc="http://purl.org/dc/elements/1.1/">李四</dc:creator>
+              </item>
+            </rdf:RDF>
+            """);
+        Assert.True(result.Ok, result.Error?.Render());
+        Assert.Equal("RDF 频道", result.FeedTitle);
+        var entry = Assert.Single(result.Entries);
+        Assert.Equal("RDF 第一篇", entry.Title);
+        Assert.Equal("https://blog.example.com/rdf-1", entry.Link);
+        Assert.Equal("李四", entry.Author);
+    }
+
     [Fact]
     public void EmptyTitleFallsBackToLinkThenSourceName()
     {
