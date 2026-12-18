@@ -274,6 +274,35 @@ public sealed class StarHealthAuditTests : System.IDisposable
             rows.Single(r => r.SourceId == "trending-bookmark:PowerShell/PowerShell").Health);
     }
 
+    [Fact]
+    public async Task ProbeBudget_BadSourceIdsDoNotConsumeSlots_ValidRowsBehindStillGetProbed()
+    {
+        // 50 颗形状不合的失联行排在前面：它们不发请求、不该占「每轮 50 颗」的预算槽位，
+        // 否则后面的合法行每轮都被裁在预算外、永远轮不到分型（片842）。
+        var seeds = new List<Item>();
+        for (var i = 0; i < StarHealthAuditor.MaxProbesPerRun; i++)
+            seeds.Add(new Item
+            {
+                Type = ItemType.GitHubStar, Source = ItemSources.GitHub,
+                SourceId = $"trending-bookmark:bad-{i}",
+                Title = $"bad-{i}", Subtitle = $"bad-{i}",
+                Uri = $"https://github.com/bad/{i}",
+                CreatedAt = 100, UpdatedAt = 100, SyncedAt = 100,
+            });
+        seeds.Add(StarRow(101));
+        await _repo.UpsertAsync(seeds, CancellationToken.None);
+        await MarkStaleAsync();
+
+        var handler = new ProbeScriptHandler(id => Ok(id));
+        using var client = new GitHubClient(ConfiguredOptions(), new HttpClient(handler));
+        var auditor = new StarHealthAuditor(_repo, () => client);
+
+        Assert.True(await auditor.RunAsync(CancellationToken.None));
+
+        Assert.Equal(1, handler.Requests);
+        Assert.Equal(StarHealth.Unstarred, await HealthOfAsync(101));
+    }
+
     // ============================================================
     // 片353·P-309 第三刀：改名侦测 → 活动流入账
     // ============================================================

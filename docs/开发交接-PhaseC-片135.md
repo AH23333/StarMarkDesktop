@@ -5744,3 +5744,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red841.trx 3 红 0 绿＋定向 Alarm|Widget|I18nContract|Locale 479/479（target841.trx）＋docgates-841 34/34＋docgates-841b 34/34＋全量 8442/8442（wi37c-841.trx；8439＋新 3 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片842（余档续审）
+
+## 七百二十四、片842：StarHealthAuditor.cs 深读（Core/Sync・248→251 行）——坏 SourceId 先占预算槽位，合法行被永久挤出（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Core/Sync/StarHealthAuditor.cs:86 / :105-116 / :149-155（现 251 行）；tests/StarMark.Tests/StarHealthAuditTests.cs:277-304（新 Fact :278，+29 行，文件 740 行）。
+- **实锤**：RunCoreAsync 先把全部失联候选塞进 toProbe（List<StarHealthRow>），按 MaxProbesPerRun=50 裁剪后才在探针循环里 ParseRepoId 跳过坏 SourceId；坏行不发请求却占掉预算槽位，排在前 50 的坏行凑满后合法行每轮都被裁掉、永远停在 Unknown。既有 StaleRow_BadSourceIdShape_SkippedWithoutProbe 只有 1 合法+1 坏且合法在前，没露。
+- **修法**：候选收集阶段就 ParseRepoId，形状不合当场告警不入选；toProbe 改为 List<(StarHealthRow Row, long RepoId)>，预算裁剪只数合法可探行，探针循环直接用元组里的 repoId（去掉重复解析）。补 ProbeBudget_BadSourceIdsDoNotConsumeSlots_ValidRowsBehindStillGetProbed（:278）：先种 50 条坏 SourceId 失联行、再种合法 StarRow(101)，标记失联后跑一轮，断 Requests==1 且 101 变 Unstarred。旧码 red842.trx 1 红 26 绿（Requests 期望 1 实际 0），修后 27/27 绿。
+- **观察项**：budgetSkipped 在未配 Token/配额让路清空 toProbe 前算好，与 :131-132 注释「budgetSkipped 不掺这批」不符（仅日志偏差，未改）；ReleaseAuditor.RunCoreAsync 把预算裁进 SQL limit 50，坏 SourceId 在取回后 continue 且不刷 checked_at，同类可能永久占轮转槽位（未扩围，留作下片候选）；坏 SourceId 告警改在候选收集期，未配 Token 时也会逐行打日志。
+- **验证**：build 0/0＋旧码红 red842.trx 1 红 26 绿＋定向 StarHealth|GitHubRateLimit|I18nContract|Locale 113/113（target842.trx）＋docgates-842 34/34＋docgates-842b 34/34＋全量 8443/8443（wi37c-842.trx；8442＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片843（余档续审）

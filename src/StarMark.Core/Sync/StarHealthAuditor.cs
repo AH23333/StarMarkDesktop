@@ -83,7 +83,7 @@ public sealed class StarHealthAuditor
             // 失联行里还没分出终态（Unknown，或失联前留下的 Alive/Archived——失联那一刻起旧值
             // 只描述「还在册时的它」）的那些，才有资格吃探针；Unstarred/Dead 是终态，不重探
             // （预算优先给没分过型的）。
-            var toProbe = new List<StarHealthRow>();
+            var toProbe = new List<(StarHealthRow Row, long RepoId)>();
             int inSyncSeen = 0;
 
             foreach (var row in rows)
@@ -102,7 +102,18 @@ public sealed class StarHealthAuditor
                 }
                 else if (row.Health != StarHealth.Unstarred && row.Health != StarHealth.Dead)
                 {
-                    toProbe.Add(row);
+                    var repoId = ParseRepoId(row.SourceId);
+                    if (repoId is null)
+                    {
+                        // 形状不对的 SourceId：不探不改，日志留个案底（哪一行、长什么样）。
+                        // 在预算裁剪之前剔掉：它一颗请求都不会发，不许占掉「每轮 50 颗」的预算槽位，
+                        // 否则排在前面的脏行会把后面的合法行永远挤在预算外（片842）。
+                        StarLog.Warn($"star.health.audit：SourceId 形状不合（期望 repo-{{id}}）：「{row.SourceId}」（item {row.ItemId}），本轮跳过");
+                    }
+                    else
+                    {
+                        toProbe.Add((row, repoId.Value));
+                    }
                 }
             }
 
@@ -135,21 +146,13 @@ public sealed class StarHealthAuditor
                 }
                 else
                 {
-                    foreach (var row in toProbe)
+                    foreach (var (row, repoId) in toProbe)
                     {
                         ct.ThrowIfCancellationRequested();
-                        var repoId = ParseRepoId(row.SourceId);
-                        if (repoId is null)
-                        {
-                            // 形状不对的 SourceId：不探不改，日志留个案底（哪一行、长什么样）。
-                            StarLog.Warn($"star.health.audit：SourceId 形状不合（期望 repo-{{id}}）：「{row.SourceId}」（item {row.ItemId}），本轮跳过");
-                            continue;
-                        }
-
                         RepoProbeResult probe;
                         try
                         {
-                            probe = await client.ProbeRepoAsync(repoId.Value, ct);
+                            probe = await client.ProbeRepoAsync(repoId, ct);
                         }
                         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
                         {
