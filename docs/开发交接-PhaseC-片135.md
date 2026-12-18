@@ -5288,3 +5288,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（51s）＋docgates-793 34/34（37s）＋全量 8341/8341（411s・wi37c-793.trx）；零码改。
 - **档**：src\StarMark.UI\Views\FolderTreePage.xaml 零改动；65 行补扫余档首颗，报告 §1179・交接 §675。
 - 下一刀：片794（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百七十六、片794：FolderPathUtil.cs 深读（Abstractions・116 行・实锤 1 颗 doc-only 改口已修・两观察项不扩围）
+
+- **实址**：src\StarMark.Abstractions\FolderPathUtil.cs（116 行；档史 d4ab454 2026-10-26 11:33:07 +0800 片113 P-210；#nullable enable，LF 无 BOM）。
+- **全绿面**：六 const `GitHubGroup=github-stars`/`ClipboardGroup=clipboard`/`PinnedGroup=pinned`/`OtherGroup=other`/`OtherBookmarkGroup=other-bookmarks`/`OtherFileGroup=other-files`（:19-24）；GetSegments（:30-41）switch Bookmark→BookmarkSegments、File→FileSegments、GitHubStar→GitHubGroup、Clipboard→ClipboardGroup、_→OtherGroup，空数组兜 OtherGroup；BookmarkSegments（:43-59）ExtraJson 空白/解析异常/空层级回 OtherBookmarkGroup，FolderPaths 数组逐元素 Trim、滤空与全斜杠、不按 '/' 切分；FileSegments（:70-84）仅 file:// IgnoreCase，PreferredPathFromUri 按磁盘事实择格，TrimStart 后切 '/'\、>=2 取前 Length-1 去文件名盘符作根，否则 OtherFileGroup；RootOrder（:87-96）-1/0/1/2/3/4 其余 100；DisplayName（:105-115）六 id＋RssFolders.Root 念表，默认原样透传，取词贴屏时现取、RSS 根真写库零迁移。消费：FolderTreePageViewModel:204 GetSegments(item, LauncherEx.ExistsOnDisk)→:205 GetOrCreateNode→:238-257 内存节点；pinned 根 :217 内存 new；书签 FolderPaths 由 BookmarkItemFactory 落真层级；RSS 走 RssRowDraft:67-72 PathFor(sourceName)（根 RSS订阅）。测试：FolderPathUtilTests 260 行 LocaleGlobal 覆盖书签/文件/真临时目录编码态 URI 解码/中英 DisplayName/用户文件夹名透传；FolderPseudoRootGateTests 钉六 id、RootOrder、DisplayName 七臂、SourceGate.Code 剥注释零 ScreenWords、树页仅 DisplayName 且订退 Locale.Changed、RssFeed/ItemCard 走 DisplayName、RssFolders.Root。
+- **实锤（1 颗 doc-only 改口已修）**：多文件注释称六颗伪根 id「会落进库（FolderPaths）」「落盘」「值即落盘键，改任何一颗＝旧收藏查不回分组、要走库迁移」，且 FolderPathUtil:10 称 FolderPaths「'/' 分隔」——均与实现/消费/档史相反：代码只在内存算（GetSegments 无写库引用，树现算节点 map，书签落库 FolderPaths 是真实文件夹层级，RSS 根为 RSS订阅）；DisplayName :102-103 自述只有 RSS 根真写库；报告 :75376/:77126 与待决策事项 :7391/:7397/:7405/:7407 及提交 d4ab454 均记「六颗⛔落盘⇒免迁移免回滚」；:51-53 与测试明确数组逐元素即一级不拆 '/'。已改 4 文件 8 行注释（净 0 行）：FolderPathUtil.cs:10-15（改不落盘/数组逐元素，删旧行错论）、UiStrings.cs:4046、FolderPseudoRootGateTests.cs:16/:36、FolderPathUtilTests.cs:222；零行为改；既有行为测试已覆盖，不另补门测。
+- **观察项（不扩围）**：①BookmarkSegments :57 裸 catch 吞掉 JSON 反序列化与数组 null 元素 NRE 等全部异常，整行静默回 OtherBookmarkGroup 无日志，测试只钉结果不钉异常面。②FileSegments :72-80 对 UNC 无覆盖：LocalFileIdentity 注释记 file://server/share 可解成 \\server\share，随后 TrimStart('\\') 削掉 UNC 前缀，server 成顶层根、share 变子文件夹，与盘符作根语义不同，现测试只有本地盘/裸盘符，无 UNC 例也无闸门。
+- **验证**：build 0/0（96s）＋docgates-794 34/34（33s）＋全量 8341/8341（314s・wi37c-794.trx）。
+- **档**：4 文件 8 行注释改口（净 0 行），零行为改，报告 §1180・交接 §676。
+- 下一刀：片795（新真未深读清单续审扫描定档——余档候选扫描后定档）

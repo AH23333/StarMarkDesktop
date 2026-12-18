@@ -13,7 +13,7 @@ namespace StarMark.Tests;
 
 /// <summary>
 /// ✅P-210 文件夹树伪根 id 化那一批的形状闸门：<b>六颗伪根的身份是稳定 ASCII id</b>
-/// （落盘／<see cref="FolderPathUtil.RootOrder"/> 排序／树节点合并键全是身份用途），<b>显示侧唯一出口
+/// （不落盘；只做 <see cref="FolderPathUtil.RootOrder"/> 排序与树节点合并键），<b>显示侧唯一出口
 /// <see cref="FolderPathUtil.DisplayName"/> 念表</b>；RSS 根在库里钉死「RSS订阅」零迁移、只有显示念表；
 /// AI 提示词与内置分类标签<b>始终为英文</b>（他裁，与界面语言无关）。
 /// <para>本把尺防的是<b>半搬</b>：身份换了 id 而某一处显示/排序/标签还念着旧中文——
@@ -33,7 +33,7 @@ public sealed class FolderPseudoRootGateTests : IDisposable
     [Fact]
     public void PseudoRootIdentitiesAreStableAsciiIds()
     {
-        // 身份逐颗钉死（值即落盘键）：改任何一颗＝旧收藏查不回自己的分组，那一刀要走库迁移而不是改 const。
+        // 身份逐颗钉死（六颗不落盘——树每次按条目现算；改任何一颗即排序位与树节点合并键一起换）。
         Assert.Equal("github-stars", FolderPathUtil.GitHubGroup);
         Assert.Equal("clipboard", FolderPathUtil.ClipboardGroup);
         Assert.Equal("pinned", FolderPathUtil.PinnedGroup);

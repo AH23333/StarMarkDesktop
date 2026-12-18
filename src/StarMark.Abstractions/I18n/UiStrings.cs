@@ -4043,7 +4043,7 @@ public static class UiStrings
                   "選択したタグに該当する項目がありません。上のフィルターバーで外すかクリアしてください"),
         new Entry("page.folder.noRows", "暂无条目，请先同步数据", "No items yet — sync your data first",
                   "項目がありません。まずデータを同期してください"),
-        // ✅P-210：文件夹树六颗伪根的显示名。分组身份是 FolderPathUtil 里的稳定 ASCII id（落盘、排序、合并键），
+        // ✅P-210：文件夹树六颗伪根的显示名。分组身份是 FolderPathUtil 里的稳定 ASCII id（不落盘；只做排序、合并键），
         // 显示侧唯一出口是 FolderPathUtil.DisplayName——这一族就是它念的表，换语言由树页订阅 Locale.Changed 重建跟随。
         // ⚠ zh 列与换 id 之前的屏幕逐字相同：这一批对中文界面零视觉变化（改的是身份，不是话）。
         new Entry("folder.group.githubStars", "⭐ GitHub Stars", "⭐ GitHub Stars", "⭐ GitHub Stars"),

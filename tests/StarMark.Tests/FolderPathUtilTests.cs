@@ -219,7 +219,7 @@ public sealed class FolderPathUtilTests : IDisposable
     [Fact]
     public void DisplayName_PseudoRootsFollowLocale_NotTheStoredId()
     {
-        // 身份落盘是 ASCII id，屏幕上那一格念的是表：换语言（TrySet 触发 Changed）后同一 id 念出不同的话。
+        // 身份是不落盘的 ASCII id，屏幕上那一格念的是表：换语言（TrySet 触发 Changed）后同一 id 念出不同的话。
         Locale.TrySet(AppLanguage.Chinese);
         Assert.Equal("⭐ GitHub Stars", FolderPathUtil.DisplayName("github-stars"));
         Assert.Equal("📋 剪贴板", FolderPathUtil.DisplayName("clipboard"));

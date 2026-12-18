@@ -7,10 +7,10 @@ namespace StarMark.Abstractions;
 
 /// <summary>
 /// 文件夹树分组路径计算（纯函数，便于单元测试）。
-/// 书签 → ExtraJson.BookmarkMeta.FolderPaths（'/' 分隔）；文件 → file:// 目录层级；GitHub/剪贴板 → 伪根分组。
-/// <para><b>六颗伪根的名字是稳定 ASCII id，不是界面话</b>（✅P-210）：这一串会落进库（FolderPaths）、
-/// 做排序（<see cref="RootOrder"/>）与树节点合并的键，全是<b>身份</b>用途——身份里装一门语言，
-/// 换语言那天就多出一批"查无此组"的旧行。显示侧唯一出口是 <see cref="DisplayName"/>：当场念表，
+/// 书签 → ExtraJson.BookmarkMeta.FolderPaths（数组逐元素即一级）；文件 → file:// 目录层级；GitHub/剪贴板 → 伪根分组。
+/// <para><b>六颗伪根的名字是稳定 ASCII id，不是界面话</b>（✅P-210）：这六颗<b>不落盘</b>（那棵
+/// 树每次按条目现算，库里只存书签真实 FolderPaths 层级），只用于排序（<see cref="RootOrder"/>）
+/// 与树节点合并的键，全是<b>身份</b>用途。显示侧唯一出口是 <see cref="DisplayName"/>：当场念表，
 /// 换语言由订阅 <c>Locale.Changed</c> 的那一页重建树来跟随（坑表 #386）。id 与用户文件夹名撞车
 /// （用户恰好建了名为 <c>clipboard</c> 的文件夹）属于预先存在的同形碰撞——从前的「已置顶」同形状。</para>
 /// </summary>
