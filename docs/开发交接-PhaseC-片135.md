@@ -5261,3 +5261,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（44s）＋docgates-790 34/34（34s；文档改后复跑 34/34）＋全量 8341/8341（311s・wi37c-790.trx）；零码改。
 - **档**：src\StarMark.Core\Performance\PerformanceMode.cs 零改动；13 行档第 1/1 颗（清完），报告 §1176・交接 §672。
 - 下一刀：片791（11 行档第 1/2 颗——StarMark.Integrations\Bookmarks\ChromeBookmarksSource.cs）
+
+## 六百七十三、片791：ChromeBookmarksSource.cs 深读（Integrations/Bookmarks・11 行・11 行档第 1/2 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.Integrations\Bookmarks\ChromeBookmarksSource.cs（11 行；档史：7e82ef0 2026-09-15 16:34:52 +0800 首个稳定版基线；77c0ba1 2026-10-09 21:50:06 +0800 批次 WI-57 删去旧 `DisplayName => "Chrome 书签"` 一行）。
+- **全绿面**：sealed ChromeBookmarksSource : BrowserBookmarksSource，头注 `%LOCALAPPDATA%\Google\Chrome\User Data\Default\Bookmarks`；仅两覆写：`SourceId => ItemSources.Chrome`（ItemModel.cs:49="chrome"；SourceNames.cs:26→"source.name.chrome"；UiStrings 三语）、`BrowserSubPath => Path.Combine("Google","Chrome")`；隐式无参构造走基类 DefaultPath（LocalApplicationData＋BrowserSubPath＋User Data\Default\Bookmarks），与头注逐段吻合；DI App.xaml.cs:238-239 Singleton 注册＋IItemSource 转发；基类实现全部 IItemSource 契约（IsAvailable/Sources/Profile * 发现/缺装前置/逐档 ParseFile→MapItem 写 Source/坏档 Warn/全败 SourceReadException/Truncated=false/SupportsStaleReconciliation/FilePresent/AvailabilityHint 键＋截短路径/Search 空）。测试：BrowserBookmarksSourceTests:112-123 Chrome SourceId（其 Fetch 分支只对 edge 跑）、:132-136 Chrome/Edge 名字键不同；诊断词门 DiagnosticsWordGateTests:144/:210-216 三语；基类行为由 Edge 注入路径用例覆盖。
+- **观察项（不扩围）**：①无路径注入构造器＋默认路径/BrowserSubPath 零直接测试：Chrome 无 `ChromeBookmarksSource(string)`（对比 Edge），所有真实临时文件端到端测试（BrowserBookmarksSourceTests :60-183、BrowserProfileAbsenceGateTests、SourceReadFailureGateTests）全走 EdgeBookmarksSource(path)；Chrome 无参实例只在 :118 验 SourceId、:134 验名字键，不触文件；BrowserSubPath 为 protected，无断言钉 `Google/Chrome` 或默认路径尾段；目录名写错仍可全绿而真机静默不可用，且缺注入无法直测 Chrome 取数/多 profile，属可测试性/门测覆盖观察项。②只认稳定版 Chrome 目录 `Google\Chrome`；Chrome Beta/Dev/Canary/SxS 各自 User Data 在兄弟目录，不会被发现，用户只见 IsAvailable=false 与稳定版路径提示，属安装频道覆盖观察项。
+- **验证**：build 0/0（36s）＋docgates-791 34/34（24s）＋全量首跑 8332/8341（288s・wi37c-791.trx：9 例无关 WidgetStorageTests/BackupServiceTests 瞬时同刻落盘失败）→ 定向复跑 25/25（retry791-widgetall.trx）→ 全量复跑 8341/8341（304s・wi37c-791b.trx）；零码改。
+- **档**：src\StarMark.Integrations\Bookmarks\ChromeBookmarksSource.cs 零改动；11 行档第 1/2 颗（余 SummaryServing.cs），报告 §1177・交接 §673。
+- 下一刀：片792（11 行档第 2/2 颗——StarMark.UI\Services\SummaryServing.cs）
