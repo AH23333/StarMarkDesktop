@@ -5636,3 +5636,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red829.trx 1/1（Assert.Empty() Failure）＋定向 StarHygiene 38/38（target829.trx）＋docgates-829 34/34＋docgates-829b 34/34＋全量 8405/8405（wi37c-829.trx；8404＋新 1 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片830（StartupProfile/ItemCardPolicy/LocalItemState 等未深读面续审）
+
+## 七百一十二、片830：LocalItemState.cs 深读（Abstractions・301→307 行）——附件行 p/n 被改成数字/布尔，一颗坏行把整份好附件清单藏没（实锤 1 颗 behavior 已修＋2 例门测・两观察项不扩围）
+- **档**：src/StarMark.Abstractions/LocalItemState.cs:151-160／290-293（现 307 行）；tests/StarMark.Tests/LocalItemStateTests.cs:534-548（+16 行）。
+- **实锤**：GetAttachments 逐行容错只挡非对象行与缺 p；某行 p/n 类型不对（手改成数字/布尔）时 o["p"]?.GetValue<string>() 抛 InvalidOperationException，被整档 catch 接走 ⇒ 返回空清单，一颗坏行把同份清单里好附件全藏没，与「缺 p 跳过那一行」「非对象行跳过」的逐行口径相反。
+- **修法**：新增 StringField(JsonObject, string)（:292-293，JsonValue.TryGetValue<string> 不抛；缺键/非字符串当没有），GetAttachments 两处改用（:156/158）：p 非字符串当缺 p 跳行、n 非字符串当缺 n 回落路径；整档 catch 只留坏 JSON/非数组。补 LocalItemStateTests:534-548 Theory 2 例 GetAttachments_WrongTypedField_SkipsRowOrFallsBack_NotWipeWholeList（p:42 坏行+好行只剩好行；n:true 名字回落路径）。
+- **观察项**：①其余读取（done/color/due/order/research）坏类型各走 catch 回落默认，单值语义下当没设成立，不动；②DescribeDue「一周内星期X」跨自然周（周五看 6 天后只说星期四），档位命名如此且既有门测钉着，不改。
+- **验证**：build 0/0＋旧码红 red830.trx 2/2（Assert.Single() Failure: empty）＋定向 LocalItemState|TodoAttachment|TodoWriter|IsOverdue|DescribeDue 103/103（target830.trx）＋docgates-830 34/34＋docgates-830b 34/34＋全量 8407/8407（wi37c-830.trx；8405＋新 2 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片831（StartupProfile/ItemCardPolicy 等未深读面续审）

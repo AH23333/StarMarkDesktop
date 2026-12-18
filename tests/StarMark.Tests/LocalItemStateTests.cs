@@ -530,4 +530,20 @@ public class LocalItemStateTests
     [Fact]
     public void GetAttachments_NonObjectRow_Skips()
         => Assert.Empty(LocalItemState.GetAttachments(NewTodo(extra: """{"attachments":["裸字符串",42]}""")));
+
+    /// <summary>
+    /// 坏数据臂（片830）：某一行 p/n 的<b>类型</b>不对（手改成数字/布尔）——旧码 <c>GetValue&lt;string&gt;()</c>
+    /// 在循环里抛 InvalidOperationException，被整档那层 catch 接走 ⇒ 返回空清单：一颗坏行把同一份清单里
+    /// 其余好附件全藏没了（与「非对象行跳过」「缺 p 跳过那一行」的逐行口径相反）。
+    /// 逐行口径：路径不是字符串跳过那一行，名字不是字符串回落路径，好行照常返回。
+    /// </summary>
+    [Theory]
+    [InlineData("""{"attachments":[{"n":"坏行","p":42},{"n":"好.txt","p":"C:\\好.txt"}]}""", "好.txt", @"C:\好.txt")]
+    [InlineData("""{"attachments":[{"n":true,"p":"C:\\好.txt"}]}""", @"C:\好.txt", @"C:\好.txt")]
+    public void GetAttachments_WrongTypedField_SkipsRowOrFallsBack_NotWipeWholeList(string extra, string name, string path)
+    {
+        var only = Assert.Single(LocalItemState.GetAttachments(NewTodo(extra: extra)));
+        Assert.Equal(name, only.Name);
+        Assert.Equal(path, only.Path);
+    }
 }

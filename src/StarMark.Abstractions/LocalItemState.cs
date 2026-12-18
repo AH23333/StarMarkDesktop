@@ -151,9 +151,11 @@ public static class LocalItemState
             foreach (var node in raw)
             {
                 if (node is not JsonObject o) continue;
-                var path = o["p"]?.GetValue<string>();
+                // 逐行读字符串要经 StringField：⛔ o["p"]?.GetValue<string>() —— p/n 被手改成数字/布尔时
+                // 它抛 InvalidOperationException，被整档那层 catch 接走⇒一颗坏行把整份好附件清单藏没。
+                var path = StringField(o, "p");
                 if (string.IsNullOrWhiteSpace(path)) continue;
-                var name = o["n"]?.GetValue<string>();
+                var name = StringField(o, "n");
                 list.Add(new TodoAttachment(string.IsNullOrWhiteSpace(name) ? path : name!, path!));
             }
             return list;
@@ -285,6 +287,10 @@ public static class LocalItemState
         var todayUnix = DayStartUnix(now ?? DateTimeOffset.Now);
         return due.Value < todayUnix;
     }
+
+    /// <summary>附件行里某个字符串字段：缺键／不是字符串都当没有（不抛），调用方按「缺」的口径逐行处置。</summary>
+    private static string? StringField(JsonObject row, string key)
+        => row[key] is JsonValue cell && cell.TryGetValue<string>(out var text) ? text : null;
 
     private static JsonObject ParseObject(Item item)
     {
