@@ -5234,3 +5234,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（43s）＋docgates-787 34/34（28s；文档改后复跑 34/34）＋全量 8341/8341（302s・wi37c-787.trx）；零码改。
 - **档**：src\StarMark.Abstractions\TodoAttachment.cs 零改动；15 行档第 1/2 颗（已清），报告 §1173・交接 §669。
 - 下一刀：片788（15 行档第 2/2 颗——StarMark.UI\Helpers\ThemeAccent.cs）
+
+## 六百七十、片788：ThemeAccent.cs 深读（UI/Helpers・15 行・15 行档第 2/2 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\ThemeAccent.cs（15 行；档史最近单笔 144c096 2026-10-31 01:12:16 +0800 feat(StarMark画板) 片144–148 收口腿）。
+- **全绿面**：internal static ThemeAccent 仅 `public static Color? Custom { get; private set; }`＋`Apply(string? hexFromSettings) => Custom = AppPalette.ParseArgb(hexFromSettings);`；null=系统默认；头注缓存避免每次刷材质重复读设置，认不出当没设过。ParseArgb（AppPalette.cs:79-100）只收 #RRGGBB/#AARRGGBB 逐字符校验非法 null，MaterialTintTests 钉不可读 null/往返/alpha。写口恰两处：App.xaml.cs:352 启动首个窗口前预热；SettingsPageViewModel.cs:521/535/570 保存链先 SaveThemeAccent(accentText) 再 Apply(accentText) 随后才 DispatcherQueue.TryEnqueue 排主窗防抖刷新与组件 RefreshAppearanceAsync；两门钉全 src 恰两处 Apply 原文。读口恰两处：WidgetAppearance.cs:73-74 ResolveAccent(Custom,系统色)＋FallbackAccent 兜底；MainWindow.Theme.cs:43 取 customTint 发背衬/实色/兜底三腿；门钉读者名单仅两文件、ThemeBrush 不读。测试钉主窗三腿吃同一 tint、资源同步与两叫点。
+- **观察项（不扩围）**：①静态全局缓存无同步/重置/通知：private setter，读写现均 UI 线程，但无锁无 volatile，Nullable<Color> 8 字节结构，后台并发读无可见性/原子保证；写盘失败仍 Apply 使本次会话生效（注释设计），测试进程无重置入口（现测试不直接调用），属全局状态/并发与可测性边界。②行为靠源码门＋借测 ParseArgb：全 tests 零运行体调 Apply，状态转换（合法→值/非法→null/再 Apply(null) 清空）无直接单测，仅 MaterialTintTests 纯函数兜底；文档称「自定义背景色」而类名/读者语义为 Accent 染料兼主窗背景 tint，术语轻度漂移，属门测覆盖/文档观察项。
+- **验证**：build 0/0（54s）＋docgates-788 34/34（39s；文档改后复跑 34/34）＋全量 8341/8341（425s・wi37c-788.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\ThemeAccent.cs 零改动；15 行档第 2/2 颗（清完），报告 §1174・交接 §670。
+- 下一刀：片789（14 行档第 1/1 颗——StarMark.UI\Services\ServiceLookup.cs）
