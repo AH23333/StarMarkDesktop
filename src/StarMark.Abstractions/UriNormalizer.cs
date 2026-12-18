@@ -42,9 +42,11 @@ public static class UriNormalizer
         // GitHub 只服务 https；http://github.com/... 是书签里手打的旧形，不升级同样裂两行。
         if (github) scheme = "https";
         var authority = host;
-        // 默认端口清零：http:80 / https:443 不出现在重建串里
-        if (uri.Port > 0
-            && !((uri.Scheme == "http" && uri.Port == 80) || (uri.Scheme == "https" && uri.Port == 443)))
+        // 默认端口清零：升级前后两种协议各自的默认端口都要认——
+        // GitHub 的 http 会被升成 https，http://github.com:443 升级后 443 已是默认端口，仍留着 :443 会裂键。
+        var defaultPort = ((uri.Scheme == "http" || scheme == "http") && uri.Port == 80)
+            || ((uri.Scheme == "https" || scheme == "https") && uri.Port == 443);
+        if (uri.Port > 0 && !defaultPort)
         {
             authority += ":" + uri.Port;
         }

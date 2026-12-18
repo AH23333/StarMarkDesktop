@@ -5456,3 +5456,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（30s）＋定向 StarAutoTaggerTests|AutoTagBadgeGateTests|StarAutoTagUiGateTests 45/45（target810.trx）＋旧码红 red810.trx 0/2＋docgates-810 34/34（22s）＋文档后复跑 docgates-810b 34/34＋全量 8363/8363（266s・wi37c-810.trx；8361＋新 2 Fact）。
 - **档**：StarAutoTagger.cs:150-163（170→175 行）、StarAutoTaggerTests.cs:84-92、316-331（+2 Fact）；报告 §1196・交接 §692。
 - 下一刀：片811（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百九十三、片811：UriNormalizer.cs 深读（Abstractions・110→112 行・实锤 1 颗 behavior 已修＋1 组 3 例门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Abstractions\UriNormalizer.cs（110→112 行；档史 2bcb574 2026-09-29 21:45:14 [批次 RW] GitHub URL 归一回灌桌面 P-118 三折+v6 迁移、b7219aa 2026-09-21 03:24:52 R9 多斜杠根恢复幂等、c6508ed 2026-09-16 20:30:41 P1-3/P1-5 URL 归一化；#nullable enable，LF 无 BOM）。
+- **全绿面**：null/空串→空；空白/坏 URL/非 http(s)/file:///本地文件 source_id 原样透传；主机小写、www.github→github.com、IsGitHub 只认 github.com 与 .github.com 后缀（notgithub.com、github.com.evil.com 不命中）、gist 只升 https 不折主域与大小写、主域 /owner/repo 收窄折小写；GitHub tab 存在清 query、追踪参数 10 名单剥除保序；尾斜杠去、根/多斜杠根钳 / 幂等、IPv6 保留方括号、fragment 丢；既有 37 例全绿；定向 UriNormalizerTests|RssFeedCacheTests|RssSourceListTests|BackupServiceTests 155/155 过✓。
+- **实锤（1 颗 behavior 已修＋1 组 3 例门测）**：旧 :43 先把 GitHub scheme 改 "https"，但 :46-47 默认端口判断仍只读原始 uri.Scheme：http://github.com:443/owner/repo 的 443 不是 http 默认端口 ⇒ 保留 :443，重建得 https://github.com:443/owner/repo，标准形应无端口，同一仓库裂成两个 source_id（www 折主域、gist 子域同样中招）；http://github.com:80 却因原协议默认端口被丢后收敛。修法 :45-52 计算 defaultPort 时同时认升级前 uri.Scheme 与升级后 scheme 的默认端口（http:80/https:443），再 gate uri.Port>0 && !defaultPort；非默认端口（:8080、https:80）仍保留；110→112 行。补 UriNormalizerTests.cs:232-247 Normalize_GithubUpgradedHttp_DropsHttpsDefaultPort（Theory 3 例：github:443、www.github:443/Owner/Repo/、gist.github:443/alice/AbC123，断言标准形+幂等）；旧码 red811 37/40（3 败，实得保留 :443）。
+- **观察项（不扩围）**：①端口守卫 uri.Port>0 会把显式 :0（Port=0）当无端口丢掉，0 不是可用 Web 端口保留现状。②GitHub query 出现 tab 时整段清空（?tab=repositories&q=x 的 q 也丢），合注释但粗粒度；追踪参数固定 10 名单不含 igshid/spm 新家，按源清单一致即可。
+- **验证**：build 0/0（22s）＋定向 UriNormalizerTests|RssFeedCacheTests|RssSourceListTests|BackupServiceTests 155/155（target811.trx）＋旧码红 red811.trx 37/40（3 败）＋docgates-811 34/34（33s）＋文档后复跑 docgates-811b 34/34＋全量 8366/8366（296s・wi37c-811.trx；8363＋新 3 例 Theory）。
+- **档**：UriNormalizer.cs:45-52（110→112 行）、UriNormalizerTests.cs:232-247（+1 Theory 3 例）；报告 §1197・交接 §693。
+- 下一刀：片812（新真未深读清单续审扫描定档——余档候选扫描后定档）

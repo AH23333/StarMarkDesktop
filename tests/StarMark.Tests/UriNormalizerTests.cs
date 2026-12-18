@@ -228,4 +228,21 @@ public sealed class UriNormalizerTests
         Assert.Equal(input, once);
         Assert.Equal(once, UriNormalizer.Normalize(once));
     }
+
+    /// <summary>
+    /// GitHub 强制升 https 时端口默认判定必须同时看升级前后的协议：
+    /// 旧实现只看 uri.Scheme，于是 http://github.com:443（升级后 443 是默认端口）把 :443 留在键里，
+    /// 与 https://github.com 裂成两个 source_id；http://github.com:80 又因原协议默认端口被丢掉。
+    /// 同一仓库的两种显式端口写法都应落到无端口的 https 标准形。
+    /// </summary>
+    [Theory]
+    [InlineData("http://github.com:443/owner/repo", "https://github.com/owner/repo")]
+    [InlineData("http://www.github.com:443/Owner/Repo/", "https://github.com/owner/repo")]
+    [InlineData("http://gist.github.com:443/alice/AbC123", "https://gist.github.com/alice/AbC123")]
+    public void Normalize_GithubUpgradedHttp_DropsHttpsDefaultPort(string input, string expected)
+    {
+        var once = UriNormalizer.Normalize(input);
+        Assert.Equal(expected, once);
+        Assert.Equal(once, UriNormalizer.Normalize(once));
+    }
 }
