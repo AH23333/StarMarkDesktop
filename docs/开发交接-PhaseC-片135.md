@@ -5672,3 +5672,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red833.trx 11/11（InvalidOperationException：JsonObject×7／JsonArray×4）＋定向 Ai|I18nContract|Locale 1344/1344（target833.trx）＋docgates-833 34/34＋docgates-833b 34/34＋全量 8424/8424（wi37c-833.trx；8413＋新 11 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片834（余档续审）
+
+## 七百一十六、片834：OpenMeteoClient.cs 深读（Integrations/Weather・525→528 行）——null/错型分区把整份预报炸成 null（实锤 1 颗 behavior 已修＋4 例门测・两观察项不扩围）
+- **档**：src/StarMark.Integrations/Weather/OpenMeteoClient.cs:364／376-380／385-387／419-421／508-519（现 528 行）；tests/StarMark.Tests/WeatherTests.cs:475-532（+58 行）。
+- **实锤**：ParseReport 里 TryGetProperty 对 JSON null 也 true，随后对 null/非对象元素 TryGetProperty 或对数字元素 GetString() 抛 InvalidOperationException，被外层 catch 吞成整份 null：有 current 却因 daily:null／hourly:null／current:"n/a"／时间数组混数字而整份丢成「暂时无法获取」；且 current 整区缺/坏时 now.Code 默认 0＝WMO 晴。
+- **修法**：current/daily/hourly 三块先验 ValueKind==Object（:364/:385/:419）；time 投影改走 ReadStringArray（:387/:421）；四颗 Get* 助手加 ValueKind==Object 守卫（:509/:512/:516/:519）；current 缺/坏时 now.Code = WeatherCodeUnknown（:376-380）。补 WeatherTests 4 例：ParseReport_NullDailySection_StillKeepsCurrent（:481）、ParseReport_NullHourlySection_StillKeepsCurrentAndDaily（:492）、ParseReport_NonObjectCurrent_IsSkippedNotWholeReportWiped（:503）、ParseReport_NonStringTimeEntry_DoesNotWipeWholeReport（:519）。
+- **观察项**：①200+{"error":true} 仍产默认报告（协议外，记账不动）；②SearchCityAsync 结果数组非对象元素随 Get* 守卫受益，未另加门测。
+- **验证**：build 0/0＋旧码红 red834.trx 4/4（Assert.NotNull null；NonObjectCurrent 首跑照出 now.Code 默认 0）＋定向 Weather|I18nContract|Locale 156/156（target834.trx）＋docgates-834 34/34＋docgates-834b 34/34＋全量 8428/8428（wi37c-834.trx；8424＋新 4 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片835（余档续审）

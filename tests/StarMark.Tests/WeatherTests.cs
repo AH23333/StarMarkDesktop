@@ -472,6 +472,64 @@ public class WeatherTests
     public void ParseReport_MalformedJson_ReturnsNull()
         => Assert.Null(OpenMeteoClient.ParseReport("{ not json", London()));
 
+    /// <summary>
+    /// 分区形状换了（null/非对象）只该跳过那一区，不该把整份报告连 current 一起炸成 null（片834）：
+    /// `root.TryGetProperty("daily", out var daily)` 对 JSON null 也返回 true，接着 daily.TryGetProperty
+    /// 在 Null 元素上抛 InvalidOperationException，被外层 catch 吞成「整份解析失败」。
+    /// </summary>
+    [Fact]
+    public void ParseReport_NullDailySection_StillKeepsCurrent()
+    {
+        var json = """{"utc_offset_seconds":3600,"current":{"temperature_2m":21,"weather_code":1},"daily":null}""";
+        var report = OpenMeteoClient.ParseReport(json, London());
+        Assert.NotNull(report);
+        Assert.Equal(21.0, report!.Now.TemperatureC);
+        Assert.Equal(1, report.Now.Code);
+        Assert.Empty(report.Days);
+    }
+
+    [Fact]
+    public void ParseReport_NullHourlySection_StillKeepsCurrentAndDaily()
+    {
+        var json = """{"utc_offset_seconds":3600,"current":{"temperature_2m":21,"weather_code":1},"daily":{"time":["2026-09-20"],"temperature_2m_max":[25],"temperature_2m_min":[15],"weather_code":[3]},"hourly":null}""";
+        var report = OpenMeteoClient.ParseReport(json, London());
+        Assert.NotNull(report);
+        Assert.Single(report!.Days);
+        Assert.Equal(25.0, report.Days[0].MaxC);
+        Assert.Empty(report.Hours);
+    }
+
+    [Fact]
+    public void ParseReport_NonObjectCurrent_IsSkippedNotWholeReportWiped()
+    {
+        var json = """{"utc_offset_seconds":3600,"current":"n/a","daily":{"time":["2026-09-20"],"temperature_2m_max":[25],"temperature_2m_min":[15],"weather_code":[3]}}""";
+        var report = OpenMeteoClient.ParseReport(json, London());
+        Assert.NotNull(report);
+        Assert.Equal(0.0, report!.Now.TemperatureC);
+        Assert.Equal(OpenMeteoClient.WeatherCodeUnknown, report.Now.Code);
+        Assert.Single(report.Days);
+        Assert.Equal(25.0, report.Days[0].MaxC);
+    }
+
+    /// <summary>
+    /// 数组里混进非字符串元素（代理篡改/新版本换形）：旧码 `x.GetString()` 在数字元素上抛
+    /// InvalidOperationException，整份报告被外层 catch 吞成 null；按行兜成空串/跳过即可（片834）。
+    /// </summary>
+    [Fact]
+    public void ParseReport_NonStringTimeEntry_DoesNotWipeWholeReport()
+    {
+        var json = """{"utc_offset_seconds":3600,"current":{"temperature_2m":21,"weather_code":1},"daily":{"time":[123,"2026-09-20"],"temperature_2m_max":[null,25],"temperature_2m_min":[null,15],"weather_code":[null,3]},"hourly":{"time":[456,"2026-09-20T10:00"],"temperature_2m":[null,20],"weather_code":[null,1]}}""";
+        var report = OpenMeteoClient.ParseReport(json, London());
+        Assert.NotNull(report);
+        Assert.Equal(2, report!.Days.Count);
+        Assert.Equal(new DateOnly(2026, 9, 20), report.Days[1].Date);
+        Assert.Equal(25.0, report.Days[1].MaxC);
+        Assert.Equal(3, report.Days[1].Code);
+        Assert.Single(report.Hours);
+        Assert.Equal(20.0, report.Hours[0].TemperatureC);
+        Assert.Equal(1, report.Hours[0].Code);
+    }
+
     [Fact]
     public void ParseReport_ParsesDailyDatesWithInvariantCultureUnderBuddhistLocale()
     {

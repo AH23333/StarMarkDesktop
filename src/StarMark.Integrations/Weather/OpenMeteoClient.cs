@@ -361,7 +361,7 @@ public sealed class OpenMeteoClient : IDisposable
                 : TimeSpan.Zero;
 
             var now = new WeatherNow();
-            if (root.TryGetProperty("current", out var cur))
+            if (root.TryGetProperty("current", out var cur) && cur.ValueKind == JsonValueKind.Object)
             {
                 now.TemperatureC = GetDouble(cur, "temperature_2m");
                 now.FeelsLikeC = GetDouble(cur, "apparent_temperature");
@@ -373,13 +373,18 @@ public sealed class OpenMeteoClient : IDisposable
                 now.UvIndex = GetDouble(cur, "uv_index");
                 now.PressureHpa = GetDouble(cur, "surface_pressure");
             }
+            else
+            {
+                // 整区缺/坏：缺测天气码不能落到默认 0（WMO「晴」），与逐时码表同一条判据（片834）。
+                now.Code = WeatherCodeUnknown;
+            }
 
             var days = new List<WeatherDay>();
-            if (root.TryGetProperty("daily", out var daily))
+            // 分区先验形状（片834）：TryGetProperty 对 JSON null 也返回 true，Non-Object 的 TryGetProperty/GetString
+            // 抛 InvalidOperationException，被外层 catch 吞成「整份解析失败」——把 current 与另一区一起抹掉。
+            if (root.TryGetProperty("daily", out var daily) && daily.ValueKind == JsonValueKind.Object)
             {
-                var times = daily.TryGetProperty("time", out var t) && t.ValueKind == JsonValueKind.Array
-                    ? t.EnumerateArray().Select(x => x.GetString() ?? string.Empty).ToList()
-                    : [];
+                var times = ReadStringArray(daily, "time");
                 var codes = ReadCodeArray(daily, "weather_code");
                 var maxs = ReadNumberArray(daily, "temperature_2m_max");
                 var mins = ReadNumberArray(daily, "temperature_2m_min");
@@ -411,11 +416,9 @@ public sealed class OpenMeteoClient : IDisposable
             }
 
             var hours = new List<WeatherHour>();
-            if (root.TryGetProperty("hourly", out var hourly))
+            if (root.TryGetProperty("hourly", out var hourly) && hourly.ValueKind == JsonValueKind.Object)
             {
-                var stamps = hourly.TryGetProperty("time", out var ht) && ht.ValueKind == JsonValueKind.Array
-                    ? ht.EnumerateArray().Select(x => x.GetString() ?? string.Empty).ToList()
-                    : [];
+                var stamps = ReadStringArray(hourly, "time");
                 var hourTemps = ReadNumberArray(hourly, "temperature_2m");
                 var hourCodes = ReadCodeArray(hourly, "weather_code");
 
@@ -454,7 +457,7 @@ public sealed class OpenMeteoClient : IDisposable
     private static List<string> ReadStringArray(JsonElement parent, string name)
     {
         var list = new List<string>();
-        if (!parent.TryGetProperty(name, out var arr) || arr.ValueKind != JsonValueKind.Array) return list;
+        if (parent.ValueKind != JsonValueKind.Object || !parent.TryGetProperty(name, out var arr) || arr.ValueKind != JsonValueKind.Array) return list;
         foreach (var e in arr.EnumerateArray())
         {
             list.Add(e.ValueKind == JsonValueKind.String ? e.GetString() ?? string.Empty : string.Empty);
@@ -477,7 +480,7 @@ public sealed class OpenMeteoClient : IDisposable
     private static List<double> ReadNumberArray(JsonElement parent, string name)
     {
         var list = new List<double>();
-        if (!parent.TryGetProperty(name, out var arr) || arr.ValueKind != JsonValueKind.Array) return list;
+        if (parent.ValueKind != JsonValueKind.Object || !parent.TryGetProperty(name, out var arr) || arr.ValueKind != JsonValueKind.Array) return list;
         foreach (var e in arr.EnumerateArray())
         {
             // 缺测值 Open-Meteo 会给 null，用 0 兜底（展示层再判空意义不大，0℃ 也不误导）
@@ -494,7 +497,7 @@ public sealed class OpenMeteoClient : IDisposable
     private static List<int> ReadCodeArray(JsonElement parent, string name)
     {
         var list = new List<int>();
-        if (!parent.TryGetProperty(name, out var arr) || arr.ValueKind != JsonValueKind.Array) return list;
+        if (parent.ValueKind != JsonValueKind.Object || !parent.TryGetProperty(name, out var arr) || arr.ValueKind != JsonValueKind.Array) return list;
         foreach (var e in arr.EnumerateArray())
         {
             list.Add(e.ValueKind == JsonValueKind.Number ? (int)e.GetDouble() : WeatherCodeUnknown);
@@ -503,17 +506,17 @@ public sealed class OpenMeteoClient : IDisposable
     }
 
     private static string GetString(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? string.Empty : string.Empty;
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? string.Empty : string.Empty;
 
     private static double GetDouble(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : 0;
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? v.GetDouble() : 0;
 
     /// <summary>当前天气码：缺测（字段缺失或非数字/null）返回未知哨兵，而不是 0（晴）。</summary>
     private static int GetCode(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? (int)v.GetDouble() : WeatherCodeUnknown;
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? (int)v.GetDouble() : WeatherCodeUnknown;
 
     private static long GetLong(JsonElement e, string name) =>
-        e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? (long)v.GetDouble() : 0;
+        e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.Number ? (long)v.GetDouble() : 0;
 
     public void Dispose()
     {
