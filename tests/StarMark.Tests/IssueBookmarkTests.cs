@@ -159,6 +159,23 @@ public sealed class IssueBookmarkTests : System.IDisposable
         }
     }
 
+    [Fact]
+    public void Parse_Rejects_SignedIssueNumber_NotIssueNumber()
+    {
+        // 编号必须是纯正整数：URL 里的「+5」不是 GitHub 会认的编号；long.TryParse 默认 Integer 样式
+        // 会吞掉正号并映射成 #5，等于把一条坏地址猜成另一颗 issue 收藏——必须拒绝而不是归一化。
+        var rejects = new[]
+        {
+            "https://github.com/dotnet/runtime/issues/+5",
+            "https://github.com/dotnet/runtime/pull/+5",
+            "https://github.com/dotnet/runtime/discussions/+5",
+        };
+        foreach (var r in rejects)
+        {
+            Assert.True(IssueUrlParser.TryParse(r) is null, $"带正号编号不该收：「{r}」");
+        }
+    }
+
     // ============================================================
     // 节 B・GitHubClient.GetIssueAsync：探针族三态（脚本 handler・不触网）
     // ============================================================

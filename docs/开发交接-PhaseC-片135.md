@@ -5870,3 +5870,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red855.trx 1 红 0 绿＋定向 Backup|AutoBackup 274/274（target855.trx）＋docgates-855 34/34＋docgates-855b 34/34＋全量 8463/8463（wi37c-855.trx；8462＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片856（余档续审）
+
+## 七百三十八、片856：IssueBookmark.cs 深读（Abstractions・196→199 行）——IssueUrlParser 编号段默认 long.TryParse 吞正号，`/issues/+5` 被猜成 #5（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Abstractions/IssueBookmark.cs:90-121（现 199 行）；tests/StarMark.Tests/IssueBookmarkTests.cs:162-177（新 Fact :163，原 760→777 行）。
+- **实锤**：IssueUrlParser.TryParse 第 :117 行 long.TryParse(parts[3], out number) 默认 NumberStyles.Integer 允许正号/首尾空白，`https://github.com/dotnet/runtime/issues/+5` 被映射成 #5 并规范成 `/issues/5`；与注释「编号必须是正整数…不猜近亲」冲突，坏地址会静默变成另一颗收藏（且默认文化相关）。
+- **修法**：改 `long.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var number)`（using System.Globalization），只认纯十进制数字；0/负数/溢出/非数字照拒，007 仍按 7。新 Fact Parse_Rejects_SignedIssueNumber_NotIssueNumber 对 issue/pull/discussions 三门 `/...+5` 断言 null；旧码 red856.trx 1 用例 1 红，修后定向 IssueBookmark|GistBookmark 89/89。
+- **观察项**：只查 parts.Count<4，额外路径段不验（issues/123/comments/9、pull/5/commits/abc、discussions/5/extra、pull/5/files/abc 都收，PR commits 是真实视图需产品拍板）；`/o/r//issues/5` 空段经 trim 跳过折叠后放行；`%35` 解码成 5 放行；任意端口 github.com:8080 不拒；IssueRef 公开可直接构造 Number≤0；parts[2] 大小写敏感未核。
+- **验证**：build 0/0＋旧码红 red856.trx 1 红 0 绿＋定向 IssueBookmark|GistBookmark 89/89（target856.trx）＋docgates-856 34/34＋docgates-856b 34/34＋全量 8464/8464（wi37c-856.trx；8463＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片857（余档续审）

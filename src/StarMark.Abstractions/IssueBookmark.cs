@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Globalization;
 
 namespace StarMark.Abstractions;
 
@@ -112,7 +113,9 @@ public static class IssueUrlParser
         else return null;
 
         // 第四段必须是正整数编号（/pull/{n}/files 子视图的第 5 段不拦——diff 页是真实会复制的地址）。
-        if (!long.TryParse(parts[3], out var number) || number <= 0) return null;
+        // 只认纯十进制数字：默认 Integer 样式会吞掉正号（+5→5），把坏地址猜成另一颗 issue。
+        if (!long.TryParse(parts[3], NumberStyles.None, CultureInfo.InvariantCulture, out var number) || number <= 0)
+            return null;
 
         // owner/repo 过 GitHubRepoId.Normalize：安全边界＋规范形（多段路径/异字符/越界长度都不收）。
         var fullName = Trending.GitHubRepoId.Normalize(parts[0] + "/" + parts[1]);
