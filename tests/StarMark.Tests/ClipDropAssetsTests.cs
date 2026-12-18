@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text;
 using StarMark.Abstractions.Clipboard;
@@ -87,6 +88,21 @@ public sealed class ClipDropAssetsTests : IDisposable
         Assert.Equal(new string('名', ClipDropAssets.MaxOriginalNameChars), sanitized);
     }
 
+    [Fact]
+    public void SanitizeOriginalName_TruncationDoesNotSplitSurrogatePair()
+    {
+        // 79 个 ASCII＋1 个 emoji（UTF-16 长度 2）＝81 个码元：截到 80 时不能留下半个代理对。
+        var raw = new string('a', 79) + "😀";
+        var sanitized = ClipDropAssets.SanitizeOriginalName(raw);
+
+        Assert.Equal(79, sanitized.Length);
+        Assert.Equal(new string('a', 79), sanitized);
+        for (var i = 0; i < sanitized.Length; i++)
+            Assert.False(char.IsSurrogate(sanitized[i]), $"截断后残留孤立代理码元 @{i}");
+        // 对照：恰好 80 码元（78 ASCII＋emoji）完整保留。
+        Assert.Equal(new string('a', 78) + "😀", ClipDropAssets.SanitizeOriginalName(new string('a', 78) + "😀"));
+    }
+
     // ────────── 组名与名册：我们写的形状只有一种 ──────────
 
     [Fact]
@@ -99,6 +115,23 @@ public sealed class ClipDropAssetsTests : IDisposable
             Assert.True(ClipDropAssets.IsSafeFileName(name), $"名册拒了自己写的名字：{name}");
             Assert.NotNull(ClipDropAssets.FullPathOf(name));
         }
+    }
+
+    [Fact]
+    public void FileNameOf_OriginalNameEndingTmp_NotMistakenForTempFile()
+    {
+        // 原始名以 .tmp 结尾（大小写不限）：最终件名绝不能被 IsTempName 当半写残货，否则对账/清理会误删活件。
+        var name = ClipDropAssets.FileNameOf(ClipDropAssets.HashOf(new byte[] { 1 }), "report.tmp");
+        Assert.False(ClipDropAssets.IsTempName(name), $"最终件名被当成临时件：{name}");
+
+        IReadOnlyList<string>[] claims = { new[] { name } };
+        var rec = ClipDropAssets.Reconcile(claims, new[] { name });
+        Assert.Empty(rec.TempNames);      // 清理路只会删 TempNames；Claimed 活件不能混进去
+        Assert.Empty(rec.MissingNames);
+        Assert.Empty(rec.OrphanNames);
+
+        var upper = ClipDropAssets.FileNameOf(ClipDropAssets.HashOf(new byte[] { 1 }), "REPORT.TMP");
+        Assert.False(ClipDropAssets.IsTempName(upper), $"大小写不同的 .TMP 也被当成临时件：{upper}");
     }
 
     [Theory]
@@ -120,6 +153,14 @@ public sealed class ClipDropAssetsTests : IDisposable
     [InlineData("   ", false)]
     public void IsSafeFileName_AcceptsOnlyOurOwnShape(string? name, bool expected)
         => Assert.Equal(expected, ClipDropAssets.IsSafeFileName(name));
+
+    [Fact]
+    public void IsSafeFileName_RejectsTrailingSpaceWindowsWouldStrip()
+    {
+        // Windows 会静默剥掉末尾空格；带尾空格的名能过名册就会指向另一个文件（甚至剥成 .tmp 残件）。
+        Assert.False(ClipDropAssets.IsSafeFileName("0123456789ab_报告 "));
+        Assert.False(ClipDropAssets.IsSafeFileName("0123456789ab_报告.tmp "));
+    }
 
     [Fact]
     public void SafeFileNamesFitWithin120Chars_LongerOnesAreRefused()

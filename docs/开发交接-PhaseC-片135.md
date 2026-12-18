@@ -5888,3 +5888,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red857.trx 2 红 0 绿＋定向 ClipboardPolicy|ClipboardCapture 86/86（target857.trx）＋docgates-857 34/34＋docgates-857b 34/34＋全量 8466/8466（wi37c-857.trx；8464＋新 2 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片858（余档续审）
+
+## 七百四十、片858：ClipDropAssets.cs 深读（Abstractions/Clipboard・270→281 行）——原始名尾 .tmp 被当半写残件、代理对截半、尾空格过名册（实锤 3 颗 behavior 已修＋3 例门测）
+- **档**：src/StarMark.Abstractions/Clipboard/ClipDropAssets.cs:79-147（现 281 行）；tests/StarMark.Tests/ClipDropAssetsTests.cs:91-163（新 Fact :92/:121/:158，原 158→199 行）。
+- **实锤 ①**：FileNameOf 用 SanitizeOriginalName；拖源名 `report.tmp`/`REPORT.TMP` 使最终件名尾 .tmp，被 IsTempName 当临时件，Reconcile 归 TempNames、Summarize 不计正式件、CleanAsync 真删活件。修法：SanitizeOriginalName 截断修剪后若尾 .tmp（忽略大小写），满 80 退 1 再补 `_`，最终名永不以 .tmp 收。新 Fact FileNameOf_OriginalNameEndingTmp_NotMistakenForTempFile。
+- **实锤 ②**：SanitizeOriginalName 截 80 码元时切进 emoji 代理对留下孤立高代理。修法：若 cut 前一位是高代理则 cut--。新 Fact SanitizeOriginalName_TruncationDoesNotSplitSurrogatePair。
+- **实锤 ③**：IsSafeFileName 注释说挡 Windows 静默剥字符却漏 EndsWith(' ')，`0123456789ab_报告 `、`0123456789ab_报告.tmp ` 都过名册。修法：末字符闸补 EndsWith(' ')。新 Fact IsSafeFileName_RejectsTrailingSpaceWindowsWouldStrip。
+- **观察项**：DescribeUsage 首判 `FileCount==0 && tempBytes==0` 漏报 `tempCount>0,tempBytes=0` 的 0 字节临时件；FileNameOf 不校验 hash12 实参；`name.tmp.tmp` 剥一层仍可过名册；Reconcile 返回顺序不保证；SanitizeOriginalName 取末段依赖平台 Path.GetFileName。
+- **验证**：build 0/0＋旧码红 red858.trx 3 红 0 绿＋定向 ClipDropAssets|ClipboardDrop 114/114（target858.trx）＋docgates-858 34/34＋docgates-858b 34/34＋全量 8469/8469（wi37c-858.trx；8466＋新 3 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片859（余档续审）

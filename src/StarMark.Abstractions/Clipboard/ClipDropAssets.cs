@@ -93,7 +93,18 @@ public static class ClipDropAssets
             sb.Append(c);
         }
         var name = sb.ToString().TrimEnd(' ', '.');
-        if (name.Length > MaxOriginalNameChars) name = name[..MaxOriginalNameChars].TrimEnd(' ', '.');
+        if (name.Length > MaxOriginalNameChars)
+        {
+            var cut = MaxOriginalNameChars;
+            if (char.IsHighSurrogate(name[cut - 1])) cut--;   // 别把 emoji 等代理对截成半个码元
+            name = name[..cut].TrimEnd(' ', '.');
+        }
+        // 最终件名不能以 .tmp 结尾，否则与「写成 *.tmp 再改名」的临时件同名，对账清理会误删活件。
+        if (name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase))
+        {
+            if (name.Length >= MaxOriginalNameChars) name = name[..^1];
+            name += "_";
+        }
         return name.Length == 0 ? FallbackOriginalName : name;
     }
 
@@ -131,7 +142,7 @@ public static class ClipDropAssets
         foreach (var c in name[(HashPrefixChars + 1)..])
             if (IsBadNameChar(c)) return false;
         if (name.Contains("..", StringComparison.Ordinal)) return false;
-        if (name.StartsWith(' ') || name.EndsWith('.')) return false;   // Windows 会静默剥它们
+        if (name.StartsWith(' ') || name.EndsWith(' ') || name.EndsWith('.')) return false;   // Windows 会静默剥它们
         return true;
     }
 
