@@ -153,9 +153,18 @@ public sealed class GitHubUpdatePackageSource : IUpdatePackageSource, IDisposabl
                 var failure = ClassifyFailure(response, status);
                 if (failure is not null) return failure;
 
-                return staging is null
-                    ? await ReadIntoMemoryAsync(response, cap, bounded.Token).ConfigureAwait(false)
-                    : await WriteToDiskAsync(response, cap, staging, bounded.Token, progress).ConfigureAwait(false);
+                try
+                {
+                    return staging is null
+                        ? await ReadIntoMemoryAsync(response, cap, bounded.Token).ConfigureAwait(false)
+                        : await WriteToDiskAsync(response, cap, staging, bounded.Token, progress).ConfigureAwait(false);
+                }
+                catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+                {
+                    // 有界时限也可能在读正文/写盘途中到点：那是 TimedOut 这一格，不是调用方取消，
+                    // 不许穿透 FetchAsync（片847）；用户取消仍原样上抛。
+                    return Failed(PackageFetchStatus.TimedOut, $"{gap.TotalSeconds:0} 秒内没送完");
+                }
             }
         }
         return Failed(PackageFetchStatus.OffHostRedirect, $"跳了 {MaxHops} 跳还没拿到东西");

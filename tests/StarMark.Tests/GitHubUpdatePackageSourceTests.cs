@@ -303,6 +303,21 @@ public sealed class GitHubUpdatePackageSourceTests : IDisposable
             () => source.FetchAsync(_addresses, cts.Token));
     }
 
+    [Fact]
+    public async Task ATimeoutWhileReadingTheBodyIsAnAnswerNotAnException()
+    {
+        // 有界时限挂在读流上时，正文读取抛出的取消异常必须折成 TimedOut，而不是穿透 FetchAsync；
+        // 外部 Token 没取消，所以这里只能算超时（片847）。
+        using var transport = new FakeTransport(Route());
+        using var source = new GitHubUpdatePackageSource(transport, () => _staging,
+            (_, _) => new ValueTask<Stream>(new TimeoutDuringReadStream()));
+
+        var result = await source.FetchAsync(_addresses);
+
+        Assert.Equal(PackageFetchStatus.TimedOut, result.Status);
+        Assert.Empty(Directory.GetFiles(_staging));              // 半截 .part 照样清掉
+    }
+
     /// <summary>
     /// 载荷那一发必须<b>把字节读数报出来</b>（批次 VW）。四个方向各判一次：
     /// ① 有东西可报（一格都没有的那种坏，界面上只会永远停在"正在下载…"，别的格子全看不出来）；
@@ -512,6 +527,31 @@ public sealed class GitHubUpdatePackageSourceTests : IDisposable
         {
             length = PayloadBytes.LongLength;
             return true;
+        }
+    }
+
+    /// <summary>
+    /// 模拟有界时限在读正文途中掐断（不真等 10 分钟）：ReadAsync 直接抛取消异常，
+    /// 外部传入的 CancellationToken 本身并未取消（片847）。
+    /// </summary>
+    private sealed class TimeoutDuringReadStream : Stream
+    {
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override void Flush() { }
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default)
+        {
+            await Task.Yield();
+            throw new TaskCanceledException("有界时限到点");
         }
     }
 

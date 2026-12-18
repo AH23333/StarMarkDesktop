@@ -5789,3 +5789,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red846.trx 1 红 33 绿＋定向 Update|Release|I18nContract|Locale 805/805（target846.trx）＋docgates-846 34/34＋docgates-846b 34/34＋全量 8447/8447（wi37c-846.trx；8446＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片847（余档续审）
+
+## 七百二十九、片847：GitHubUpdatePackageSource.cs 深读（Integrations/Updates・374→383 行）——正文读取阶段超时异常穿透 FetchAsync，未折成 TimedOut（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Integrations/Updates/GitHubUpdatePackageSource.cs:156-167（现 383 行）；tests/StarMark.Tests/GitHubUpdatePackageSourceTests.cs:306-319 与 :533-556（新 Fact :307，+40 行，文件 637 行）。
+- **实锤**：GetAsync 只给 SendAsync 包了 catch(TaskCanceledException when !ct.IsCancellationRequested)→TimedOut；正文读取阶段 ReadIntoMemoryAsync 不接 OCE、WriteToDiskAsync 的 catch(OCE){throw;} 清完 .part 继续上抛，时限到点会让 TaskCanceledException 穿透 FetchAsync 而非返回 PackageFetchStatus.TimedOut；既有取消测试只覆盖外部 Token 取消与发送阶段。
+- **修法**：GetAsync 在正文读取外层 try/catch 接 OperationCanceledException when (!ct.IsCancellationRequested) 返回 Failed(TimedOut, "N 秒内没送完")；外部取消仍透传，WriteToDisk finally 仍清 .part。补 GitHubUpdatePackageSourceTests Fact ATimeoutWhileReadingTheBodyIsAnAnswerNotAnException（:307）：packageStreamProvider 注入 TimeoutDuringReadStream（ReadAsync 抛 TaskCanceledException 模拟时限到点，不真等 10 分钟），外部 Token 未取消，断返回 TimedOut 且 _staging 无残留。旧码 red847.trx 1 红 42 绿（TaskCanceledException 穿透）；修后定向 Update|I18nContract|Locale 637/637。
+- **观察项**：TryValidate 第三项 Array.IndexOf 白名单区分大小写、第一跳用 OrdinalIgnoreCase，Uri.Host 通常已小写当前无实害；正文/发送超时共用一句 Detail 未细分阶段；调用方对非取消异常的兜底未扩围。
+- **验证**：build 0/0＋旧码红 red847.trx 1 红 42 绿＋定向 Update|I18nContract|Locale 637/637（target847.trx）＋docgates-847 34/34＋docgates-847b 34/34＋全量 8448/8448（wi37c-847.trx；8447＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片848（余档续审）
