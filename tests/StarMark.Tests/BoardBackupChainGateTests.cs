@@ -359,4 +359,33 @@ public sealed class BoardBackupChainGateTests : IDisposable
         Assert.Contains("PathOf(string sceneId) => BoardPolicy.ScenePath(sceneId)", store, StringComparison.Ordinal);
         Assert.Contains("TempSuffix = BoardPolicy.SceneTempSuffix", store, StringComparison.Ordinal);
     }
+
+    /// <summary>
+    /// 取消是调用方的命令，⛔ 能落进「包打不开」那一档被吞掉：四族解包都收着 CancellationToken，
+    /// 取消时必须以 <see cref="OperationCanceledException"/> 结束，⛔ 当作已完整读完的计数回给恢复流程。
+    /// </summary>
+    [Fact]
+    public async Task CancellationDuringAttachmentExtractionIsNotSwallowedAsAnOpenedPackage()
+    {
+        var package = PackagePath("cancelled.zip");
+        using (var fs = new FileStream(package, FileMode.Create))
+        using (var zip = new ZipArchive(fs, ZipArchiveMode.Create))
+        {
+            var m = zip.CreateEntry(BackupContainer.ManifestEntryName);
+            using var w = new StreamWriter(m.Open());
+            await w.WriteAsync("{}");
+        }
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var claimed = new HashSet<string> { "0123456789ab_x.png" };
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => BackupContainer.ExtractClipsAsync(package, claimed, cts.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => BackupContainer.ExtractDropsAsync(package, claimed, cts.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => BackupContainer.ExtractBoardsAsync(package, cts.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(
+            () => BackupContainer.ExtractReadmesAsync(package, new Dictionary<long, long> { [1] = 2 }, cts.Token));
+    }
 }

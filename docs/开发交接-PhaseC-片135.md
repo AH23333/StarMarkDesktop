@@ -5798,3 +5798,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red847.trx 1 红 42 绿＋定向 Update|I18nContract|Locale 637/637（target847.trx）＋docgates-847 34/34＋docgates-847b 34/34＋全量 8448/8448（wi37c-847.trx；8447＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片848（余档续审）
+
+## 七百三十、片848：BackupContainer.cs 深读（Core/Backup・532→542 行）——恢复侧四族解包口把调用方取消吞成失败/包打不开，RestoreAsync 误报成功（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Core/Backup/BackupContainer.cs:290,305,348,363,414,430,438,495,510,518（现 542 行）；tests/StarMark.Tests/BoardBackupChainGateTests.cs:365-390（新 Fact :368，+29 行，文件 391 行）。
+- **实锤**：ExtractClipsAsync/ExtractDropsAsync/ExtractBoardsAsync/ExtractReadmesAsync 的条目内层 catch(Exception) 与外层 catch(Exception) 把 ct.ThrowIfCancellationRequested()/CopyToAsync(ct)/WriteBackFromBackupAsync(ct) 抛出的 OperationCanceledException 当成单条失败/包打不开吞掉并返回 opened=true；BackupService.RestoreAsync 依赖 OCE 跳 CancelledResult(snapshotPath)，被吞后继续落库、广播并返回 Success=true（附件半截）。
+- **修法**：四个解包口在条目内层与外层 catch(Exception) 之前各补 catch(OperationCanceledException) when (ct.IsCancellationRequested) { throw; }（boards/readmes 读取与写盘两处内层都堵）；非取消异常照旧记失败/包打不开。补 BoardBackupChainGateTests Fact CancellationDuringAttachmentExtractionIsNotSwallowedAsAnOpenedPackage（:368）：预取消 Token 下四口依次断言 ThrowsAnyAsync<OperationCanceledException>；旧码 red848.trx 1 红 11 绿（No exception was thrown）；修后定向 131/131。
+- **观察项**：boards/readmes 写盘半途失败或取消时 target+TempSuffix 残件未删；体积闸按 zip 条目声明长度先过滤；四个 Extract* 的 catch(Exception) 其他异常仍归包打不开未细分。
+- **验证**：build 0/0＋旧码红 red848.trx 1 红 11 绿＋定向 131/131（target848.trx）＋docgates-848 34/34＋docgates-848b 34/34＋全量 8449/8449（wi37c-848.trx；8448＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片849（余档续审）

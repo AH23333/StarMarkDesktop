@@ -287,6 +287,7 @@ public static class BackupContainer
                     await using var es = entry.Open();
                     ok = await ClipboardImageStore.WriteBackFromBackupAsync(name, es, claimedNames, ct);
                 }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
                     StarLog.Warn($"备份恢复：解出一条附件时出错（{name}）：{ex.GetType().Name} {ex.Message}");
@@ -301,6 +302,7 @@ public static class BackupContainer
                 else failed++;
             }
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             StarLog.Error("备份恢复：附件包打不开（条目本体已按无附件处理）", ex);
@@ -343,6 +345,7 @@ public static class BackupContainer
                     await using var es = entry.Open();
                     ok = await ClipboardDropFileStore.WriteBackFromBackupAsync(name, es, claimedNames, ct);
                 }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
                     StarLog.Warn($"备份恢复：解出一件拖入文件时出错（{name}）：{ex.GetType().Name} {ex.Message}");
@@ -357,6 +360,7 @@ public static class BackupContainer
                 else failed++;
             }
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             StarLog.Error("备份恢复：拖入文件附件包打不开（条目本体已按无附件处理）", ex);
@@ -407,6 +411,7 @@ public static class BackupContainer
                     await es.CopyToAsync(buffer, ct);
                     bytes = buffer.ToArray();
                 }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
                     StarLog.Warn($"备份恢复：解出一块画板时出错（{fileName}）：{ex.GetType().Name} {ex.Message}");
@@ -422,6 +427,7 @@ public static class BackupContainer
                     File.Move(temp, target, overwrite: true);
                     written++;
                 }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
                     StarLog.Warn($"备份恢复：画板写不回盘（{fileName}）：{ex.GetType().Name} {ex.Message}");
@@ -429,6 +435,7 @@ public static class BackupContainer
                 }
             }
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             StarLog.Error("备份恢复：画板附件包打不开（条目本体已按无附件处理）", ex);
@@ -485,6 +492,7 @@ public static class BackupContainer
                     await es.CopyToAsync(buffer, ct);
                     bytes = buffer.ToArray();
                 }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
                     StarLog.Warn($"备份恢复：解出一份 README 快照时出错（{name}）：{ex.GetType().Name} {ex.Message}");
@@ -499,6 +507,7 @@ public static class BackupContainer
                     File.Move(temp, target, overwrite: true);
                     written++;
                 }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
                 catch (Exception ex)
                 {
                     StarLog.Warn($"备份恢复：README 快照写不回盘（{name}）：{ex.GetType().Name} {ex.Message}");
@@ -506,6 +515,7 @@ public static class BackupContainer
                 }
             }
         }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             StarLog.Error("备份恢复：README 快照附件包打不开（条目本体已按无附件处理）", ex);
