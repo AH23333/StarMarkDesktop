@@ -138,6 +138,24 @@ public sealed class AlarmPolicyTests : IDisposable
             AlarmPolicy.NextOccurrence(Item(360, AlarmDays.None), Tue0700()));
 
     [Theory]
+    [InlineData(0)]
+    [InlineData(-5)]
+    [InlineData(9)]
+    public void NextOccurrence_UsesTheCallersOffset_NotTheMachineLocalOne(int offsetHours)
+    {
+        // AtMinute 的契约是「偏移量沿用传进来的那一个」；NextOccurrence 用 now.Date 算日子时
+        // 曾把 DateTime（Kind=Unspecified）交给隐式转 DateTimeOffset——那一步按运行机器的本地时区补偏移，
+        // 与调用方 now.Offset 无关：跨时区/测试固定偏移下会算出错误的一天，甚至把今天还没到的钟点判成已过。
+        var offset = TimeSpan.FromHours(offsetHours);
+        var now = new DateTimeOffset(2026, 9, 29, 7, 0, 0, offset);   // 周二 07:00
+
+        var next = AlarmPolicy.NextOccurrence(Item(450), now);
+
+        Assert.Equal(new DateTimeOffset(2026, 9, 29, 7, 30, 0, offset), next);
+        Assert.Equal(offset, next!.Value.Offset);
+    }
+
+    [Theory]
     [InlineData(-1)]
     [InlineData(1440)]
     [InlineData(99999)]

@@ -150,7 +150,10 @@ public static class AlarmPolicy
         if (!HasValidMinute(item.MinuteOfDay)) return null;
         for (var extra = 0; extra <= 7; extra++)
         {
-            var day = now.Date.AddDays(extra);
+            // ⛔ 不能写 now.Date.AddDays(extra)：now.Date 是 DateTime（Kind=Unspecified），隐式转
+            // DateTimeOffset 时会按运行机器的本地时区补偏移，丢掉调用方传进来的 now.Offset；
+            // 显式带上 now.Offset，与 AtMinute「偏移量沿用传进来的那一个」同一口径。
+            var day = new DateTimeOffset(now.Date, now.Offset).AddDays(extra);
             if (item.Days != AlarmDays.None && !Matches(item.Days, day.DayOfWeek)) continue;
             var at = AtMinute(day, item.MinuteOfDay);
             if (at > now) return at;

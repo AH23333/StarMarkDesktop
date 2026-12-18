@@ -5735,3 +5735,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red840.trx 1/1 红＋定向 GitHub|Release|Sync|I18nContract|Locale 665/665（target840.trx）＋docgates-840 34/34＋docgates-840b 34/34＋全量 8439/8439（wi37c-840.trx；8438＋新 1 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片841（余档续审）
+
+## 七百二十三、片841：AlarmPolicy.cs 深读（Core/Widgets・402→405 行）——NextOccurrence 丢调用方偏移、借机器本地时区（实锤 1 颗 behavior 已修＋3 格 Theory 门测）
+- **档**：src/StarMark.Core/Widgets/AlarmPolicy.cs:151-160（现 405 行）；tests/StarMark.Tests/AlarmPolicyTests.cs:140-156（+18 行，文件 615 行）。
+- **实锤**：NextOccurrence 用 `var day = now.Date.AddDays(extra);`（now.Date 返回 DateTime Kind=Unspecified），传给 AtMinute(DateTimeOffset) 时隐式转 DateTimeOffset 按机器本地时区补偏移，丢掉 now.Offset，违背 AtMinute「偏移量沿用传进来的那一个」注。本机 +08 下：now 07:00Z（周二）的 07:30 每天档被算成 07:30+08 已过期→跳明天 07:30+08；now +09 时偏移回成 +08。既有 Tue0700() 也用 +08 与机器偏移撞上所以一直没露。
+- **修法**：:151-160 改为 `var day = new DateTimeOffset(now.Date, now.Offset).AddDays(extra);`，显式保留 now.Offset，day.DayOfWeek 匹配与 at>now 比较同偏移。补 AlarmPolicyTests Theory NextOccurrence_UsesTheCallersOffset_NotTheMachineLocalOne（:144，3 格 0/-5/9）：now 固定 2026-09-29 07:00 周二带各自偏移，断回当天 07:30 同偏移且 Offset 相等。旧码 red841.trx 3 红 0 绿（offset0→2026-09-30 07:30+08；offset9→当天 07:30+08），修后 3/3 绿。
+- **观察项**：无新增；TodayOccurrence／ShouldNotify 直接用 now 调 AtMinute（取 thatDay.Offset）正确，同文件未见其他 DateTime 隐式转换丢偏移。
+- **验证**：build 0/0＋旧码红 red841.trx 3 红 0 绿＋定向 Alarm|Widget|I18nContract|Locale 479/479（target841.trx）＋docgates-841 34/34＋docgates-841b 34/34＋全量 8442/8442（wi37c-841.trx；8439＋新 3 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片842（余档续审）
