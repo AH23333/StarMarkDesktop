@@ -5708,3 +5708,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red837.trx 1 红 9 绿＋定向 Ai|I18nContract|Locale 1353/1353（target837.trx）＋docgates-837 34/34＋docgates-837b 34/34＋全量 8436/8436（wi37c-837.trx；8435＋新 1 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片838（余档续审）
+
+## 七百二十、片838：SyncCoordinator.cs 深读（Core/Sync・436→453 行）——全量空清单跳过失联对账（实锤 1 颗 behavior 已修＋1 例门测・两观察项不扩围）
+- **档**：src/StarMark.Core/Sync/SyncCoordinator.cs:119-144（现 453 行）；tests/StarMark.Tests/SyncCoordinatorTests.cs:390-420（+32 行，文件 533 行）。
+- **实锤**：ReconcileStaleAsync 契约与 StaleReconcileTests 都写明「presentSourceIds 空＝该源全部行标失联」，但 SyncAllCoreAsync 对账块只 foreach present.GroupBy(i => i.Type)；全量清单真的空了（浏览器书签全删光，BrowserBookmarksSource 回合法全量空清单、Truncated=false）时一组都没有，Reconcile 从未被调，旧书签永远 stale=0、设置页失联计数卡与标灰不出。
+- **修法**：:119-144 先把分组落成 groups=present.GroupBy(i => i.Type).ToList()；groups.Count==0 时按 Enum.GetValues<ItemType>() 逐类调 ReconcileStaleAsync(source.SourceId, type, Array.Empty<string>(), ct)，有新标灰照旧记日志；非空仍走原逐组对账。双门锚、i.Source != ItemSources.Local、GroupBy(i => i.Type)、LivingSourcePointer 换锚全保留。补 SyncCoordinatorTests Fact SyncAll_ReconcilesWhenFullListIsEmpty_MarksOldRowsStale（:391）：预置旧书签＋Reconciles=true 空 Result，断言 CountStaleAsync==1 且旧行 Stale；旧码 red838.trx 20 例 1 红 19 绿（:417 Expected 1 Actual 0），修后绿，双门截断空载荷那格仍绿。
+- **观察项**：①非空清单只按本轮出现的类型分组，多类型可对账源某类整类消失时仍会漏对账（当前唯一举手源 BrowserBookmarksSource 只产 Bookmark，不可达）；②零条时按全部 ItemType 各发一次空清单对账（探到无行即提前 commit 不广播），代价是空清单轮多几趟轻量连接，仅在 groups.Count==0 发生。
+- **验证**：build 0/0＋旧码红 red838.trx 1 红 19 绿＋定向 Sync|Stale|I18nContract|Locale 299/299（target838.trx）＋docgates-838 34/34＋docgates-838b 34/34＋全量 8437/8437（wi37c-838.trx；8436＋新 1 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片839（余档续审）

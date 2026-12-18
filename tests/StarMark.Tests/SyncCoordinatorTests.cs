@@ -388,6 +388,38 @@ public sealed class SyncCoordinatorTests : IDisposable
     }
 
     [Fact]
+    public async Task SyncAll_ReconcilesWhenFullListIsEmpty_MarksOldRowsStale()
+    {
+        // 用户在浏览器里把书签全删光：源这一轮回的是全量空清单（未截断），库里旧行仍要按
+        // 空现值清单逐类对账标失联——IItemRepository.ReconcileStaleAsync 的契约写明
+        // 「presentSourceIds 为空＝源里真的一个都没有 ⇒ 该源全部行标失联」，协调器不能因为
+        // 清单里没有类型可 GroupBy 就把这次对账整个跳过。
+        var repo = new ItemRepository(_factory);
+        await repo.UpsertAsync(new[]
+        {
+            new Item
+            {
+                Type = ItemType.Bookmark, Source = "fake", SourceId = "old",
+                Title = "清空后剩下的旧书签", CreatedAt = FixedTime(), UpdatedAt = FixedTime(),
+            },
+        }, CancellationToken.None);
+        var source = new FakeSource
+        {
+            SourceId = "fake",
+            DisplayName = "Fake",
+            Reconciles = true,
+            Result = Array.Empty<Item>(),
+        };
+        var coordinator = new SyncCoordinator(repo, new[] { source });
+
+        await coordinator.SyncAllAsync(CancellationToken.None);
+
+        Assert.Equal(1, await repo.CountStaleAsync(CancellationToken.None));
+        var all = await repo.GetAllAsync(new BrowseFilter { Limit = 100 }, CancellationToken.None);
+        Assert.True(all.Single(i => i.SourceId == "old").Stale, "全量清单清空后旧书签没被标失联");
+    }
+
+    [Fact]
     public async Task SyncAll_ReconcileRequiresBothGates_SupportAndUntruncated()
     {
         // 双门钉死：源不声明全量（SupportsStaleReconciliation=false）⇒ 不对账；

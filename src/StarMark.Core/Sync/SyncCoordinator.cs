@@ -117,12 +117,29 @@ public sealed class SyncCoordinator
                 if (source.SupportsStaleReconciliation && !fetch.Truncated)
                 {
                     var present = items.Where(i => i.Source != ItemSources.Local).ToList();
-                    foreach (var group in present.GroupBy(i => i.Type))
+                    var groups = present.GroupBy(i => i.Type).ToList();
+                    if (groups.Count == 0)
                     {
-                        var newlyStale = await _repository.ReconcileStaleAsync(source.SourceId, group.Key,
-                            group.Select(i => i.SourceId).Distinct().ToList(), ct);
-                        if (newlyStale > 0)
-                            StarLog.Info($"源 {source.SourceId} 对账：{newlyStale} 条旧条目已不在源清单中，标为失联");
+                        // 全量清单真的空了（如浏览器书签被用户删光）：清单里没有「这一轮见到的类型」可分组，
+                        // 但空现值清单同样是对账依据——ReconcileStaleAsync 的契约写明「空清单＝该源全部行标失联」，
+                        // 因此按全部类型逐一递空清单，不能因为 GroupBy 没组可转就把这次对账整个跳过。
+                        foreach (var type in Enum.GetValues<ItemType>())
+                        {
+                            var newlyStale = await _repository.ReconcileStaleAsync(source.SourceId, type,
+                                Array.Empty<string>(), ct);
+                            if (newlyStale > 0)
+                                StarLog.Info($"源 {source.SourceId} 对账：{newlyStale} 条旧条目已不在源清单中，标为失联");
+                        }
+                    }
+                    else
+                    {
+                        foreach (var group in groups)
+                        {
+                            var newlyStale = await _repository.ReconcileStaleAsync(source.SourceId, group.Key,
+                                group.Select(i => i.SourceId).Distinct().ToList(), ct);
+                            if (newlyStale > 0)
+                                StarLog.Info($"源 {source.SourceId} 对账：{newlyStale} 条旧条目已不在源清单中，标为失联");
+                        }
                     }
                 }
                 results.Add(new SourceSyncResult
