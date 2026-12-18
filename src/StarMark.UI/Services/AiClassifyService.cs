@@ -273,7 +273,7 @@ public sealed class AiClassifyService
                     await ledger.LogAsync(new AiUsageEntry(
                         DateTimeOffset.UtcNow, "classify",
                         settings.Provider.ToString().ToLowerInvariant(),
-                        string.IsNullOrWhiteSpace(settings.Model) ? null : settings.Model.Trim(), used),
+                        string.IsNullOrWhiteSpace(settings.EffectiveClassifyModel) ? null : settings.EffectiveClassifyModel.Trim(), used),
                         CancellationToken.None);   // <b>记账不跟叫停走</b>：这一批 token 已经花掉，
                                                    // 若账随 ct 取消，停在检查点上的那一批会"花了钱没留账"，
                                                    // 还会连累后面的方案落盘——账本必须比取消更硬。

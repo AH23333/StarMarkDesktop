@@ -154,6 +154,27 @@ public sealed class AiDashboardGateTests
             SourceGate.MethodBody(repo, "Task<IReadOnlyList<AiUsageDay>> ByDaySinceAsync("));
     }
 
+    // ────────── 计量口径：记「当时实际用的配置」 ──────────
+
+    /// <summary>
+    /// 整理与即时分类两路发请求都走 <c>ForClassify()</c>（实际模型＝<c>EffectiveClassifyModel</c>，
+    /// 没单配分类模型时才沿用主模型）；账本记的是「当时实际用的配置」，⛔ 把主模型记到分类账上——
+    /// 否则仪表盘按模型摊出来的消耗会把小模型的分费算给主模型，与即时分类那一路也对不上。
+    /// </summary>
+    [Fact]
+    public void UsageLedgerRecordsTheModelThatActuallyAnswered_ClassifyUsesEffectiveClassifyModel()
+    {
+        var code = SourceGate.Code(SourceGate.ReadRepoFile(ServiceCode));
+        var organise = SourceGate.MethodBody(code, "private async Task<OrganiseOutcome> OrganiseCoreAsync");
+        var instant = SourceGate.MethodBody(code, "public async Task TryInstantClassifyAsync(");
+        Assert.Contains("CompleteAsync(settings.ForClassify(), request, ct)", organise);
+        Assert.Contains("CompleteAsync(settings.ForClassify(), request, ct)", instant);
+        Assert.Contains("settings.EffectiveClassifyModel", organise);
+        Assert.DoesNotContain("settings.Model", organise);
+        Assert.Contains("settings.EffectiveClassifyModel", instant);
+        Assert.DoesNotContain("settings.Model", instant);
+    }
+
     // ────────── 机制 (C)：行与条存「键＋实参」 ──────────
 
     /// <summary>

@@ -5699,3 +5699,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red836.trx 1 红 18 绿（TaskCanceledException 从 FetchOneAsync 穿出）＋定向 Readme|Sync|I18nContract|Locale 269/269（target836.trx）＋docgates-836 34/34＋docgates-836b 34/34＋全量 8435/8435（wi37c-836.trx；8433＋新 2 格）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片837（余档续审）
+
+## 七百一十九、片837：AiClassifyService.cs 深读（UI/Services・505 行不变）——批量整理记账把主模型写到分类账上（实锤 1 颗 behavior 已修＋1 例门测・一观察项不扩围）
+- **档**：src/StarMark.UI/Services/AiClassifyService.cs:276（现 505 行，行数不变）；tests/StarMark.Tests/AiDashboardGateTests.cs:157-176（+21 行，文件 194 行）。
+- **实锤**：批量整理请求走 settings.ForClassify()（:263，实际模型＝EffectiveClassifyModel，分类单配才生效），入账却写 settings.Model（:276，主模型），违背 AiUsageEntry「记当时实际用的配置」；即时分类那一路 :390 请求 ForClassify()、:398 入账 EffectiveClassifyModel 是对的，同一本账两路口径分岔，仪表盘按模型分摊把分类消耗算给主模型。
+- **修法**：:276 两处 settings.Model → settings.EffectiveClassifyModel（同行内替换，行数不变，186 行钉账未挪）。测试工程不引用 StarMark.UI，按守门惯例在 AiDashboardGateTests 补 Fact UsageLedgerRecordsTheModelThatActuallyAnswered_ClassifyUsesEffectiveClassifyModel（:165）：切 OrganiseCoreAsync／TryInstantClassifyAsync 方法体，断言两路请求为 CompleteAsync(settings.ForClassify(), request, ct)、记账含 settings.EffectiveClassifyModel 且不含 settings.Model。旧码 red837.trx 1 红 9 绿（:172 断言 OrganiseCoreAsync 不含 EffectiveClassifyModel 红了）。
+- **观察项**：①TryInstantClassifyAsync 不过预算熔断闸（OrganiseCoreAsync 有 BudgetVerdictAsync／BudgetBlockMessage），却同记 _usage 账；额度耗尽后收藏是否仍发单条请求属预算口径未裁定，不扩围。
+- **验证**：build 0/0＋旧码红 red837.trx 1 红 9 绿＋定向 Ai|I18nContract|Locale 1353/1353（target837.trx）＋docgates-837 34/34＋docgates-837b 34/34＋全量 8436/8436（wi37c-837.trx；8435＋新 1 格）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片838（余档续审）
