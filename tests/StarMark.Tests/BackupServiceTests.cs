@@ -313,6 +313,31 @@ public sealed class BackupServiceTests : IDisposable
         Assert.Equal(BackupEnvelope.CurrentVersion, Convert.ToInt32(LocAssert.Arg(ex.Reason, 1)!));
     }
 
+    /// <summary>
+    /// payload 显式为 null 且校验和恰好等于「null」规范序列化的哈希：读取闸必须按载荷缺失拒绝，
+    /// ⛔ 放行成 Payload=null 的信封——UI 在读取后立刻调 <see cref="BackupService.Summarize"/> 取确认框计数，
+    /// 那一格会当场 NRE，轮不到 RestoreAsync 的 ValidatePayload。
+    /// </summary>
+    [Fact]
+    public async Task ReadAsync_RejectsNullPayloadEvenWhenChecksumMatchesItsHash()
+    {
+        var checksum = BackupService.ComputeChecksum(null!);
+        var file = Path.Combine(Path.GetTempPath(), $"bk_{Guid.NewGuid():N}.json");
+        try
+        {
+            await File.WriteAllTextAsync(file,
+                $"{{\"app\":\"{BackupEnvelope.AppId}\",\"version\":{BackupEnvelope.CurrentVersion},\"exportedAt\":0,\"checksum\":\"{checksum}\",\"payload\":null}}");
+
+            var ex = await Assert.ThrowsAsync<BackupFormatException>(
+                () => BackupService.ReadAsync(file, CancellationToken.None));
+            Assert.Equal("settings.data.backup.payloadMissing", ex.Reason.Key);
+        }
+        finally
+        {
+            try { File.Delete(file); } catch { /* 临时件清理失败不影响断言 */ }
+        }
+    }
+
     [Fact]
     public async Task Summarize_CountsMatchExportedPayload()
     {

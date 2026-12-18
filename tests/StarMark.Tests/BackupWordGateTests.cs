@@ -198,8 +198,9 @@ public sealed class BackupWordGateTests : IDisposable
             if (hits == 2) namedTwice.Add(full);
             Assert.Equal(0, Times(host, Quoted(full)));        // 句子⛔ 由宿主递：那一侧只该拿身份去取词
         }
-        // 现场只有那颗"导入失败"有两位主人（状态行与详情卡各回一次）；多一颗就是有人另起了一处措辞出处。
-        Assert.Equal(new[] { "settings.data.backup.importFailed" }, namedTwice);
+        // 现场两颗：那颗"导入失败"有两位主人（状态行与详情卡各回一次）；片849 起"载荷缺失"
+        // 在 BackupService 的读取闸（ReadAsync）与恢复前闸（ValidatePayload）各回一次同一句身份。
+        Assert.Equal(new[] { "settings.data.backup.payloadMissing", "settings.data.backup.importFailed" }, namedTwice);
     }
 
     /// <summary>
@@ -225,7 +226,7 @@ public sealed class BackupWordGateTests : IDisposable
             }
         }
         Assert.Empty(offenders);
-        Assert.Equal(59, watched);        // 2026-10-11 现场（bin/WI62/callsites_62.py 同一形状复算）
+        Assert.Equal(60, watched);        // 2026-10-11 现场 59；片849 ReadAsync 增补 payloadMissing 一处调用点 → 60
     }
 
     /// <summary>

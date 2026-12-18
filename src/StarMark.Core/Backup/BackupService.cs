@@ -362,6 +362,11 @@ public sealed class BackupService
             throw new BackupFormatException(
                 LocMessage.Of("settings.data.backup.tooNew", env.Version, BackupEnvelope.CurrentVersion));
 
+        // JSON 里的 "payload": null 会把属性覆盖成 null：若放行，校验和按「null」算过页，
+        // 但 UI 读完立刻 Summarize(env) 就会在 Payload.Items 上 NRE，轮不到 RestoreAsync 的 ValidatePayload。
+        if (env.Payload is null)
+            throw new BackupFormatException(LocMessage.Of("settings.data.backup.payloadMissing"));
+
         if (string.IsNullOrEmpty(env.Checksum))
             throw new BackupFormatException(LocMessage.Of("settings.data.backup.noChecksum"));
 

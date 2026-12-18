@@ -5807,3 +5807,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red848.trx 1 红 11 绿＋定向 131/131（target848.trx）＋docgates-848 34/34＋docgates-848b 34/34＋全量 8449/8449（wi37c-848.trx；8448＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片849（余档续审）
+
+## 七百三十一、片849：BackupService.cs 深读（Core/Backup・1158→1163 行）——ReadAsync 放行 payload:null 且校验和匹配的信封，UI 读取后立即 Summarize NRE（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Core/Backup/BackupService.cs:364-368（现 1163 行）；tests/StarMark.Tests/BackupServiceTests.cs:316-339（新 Fact :322，+25 行，文件 2093 行）；tests/StarMark.Tests/BackupWordGateTests.cs:201-203,228（现 417 行）。
+- **实锤**：ReadAsync 校验链 app→version→checksum 未判 Payload null；STJ 把 JSON 显式 "payload":null 覆成 null，ComputeChecksum(null) 按 "null" 规范序列化算出哈希，文件 checksum 写这个哈希即可通过读取闸并返回 Payload=null 信封；SettingsPage.Backup 读完立即 BackupService.Summarize(env) 在 Payload.Items 上 NRE（只 catch BackupFormatException），轮不到 RestoreAsync 的 ValidatePayload。
+- **修法**：ReadAsync 在版本闸后、校验和闸前补 if (env.Payload is null) throw new BackupFormatException(LocMessage.Of("settings.data.backup.payloadMissing")); 补 BackupServiceTests Fact ReadAsync_RejectsNullPayloadEvenWhenChecksumMatchesItsHash（:322）：ComputeChecksum(null!) 生成匹配哈希、写 payload:null 清单，断言抛 BackupFormatException 且 Reason.Key=payloadMissing；旧码 red849.trx 1 红 61 绿（No exception was thrown）；修后定向 Backup|AutoBackup 269/269。BackupWordGateTests 更新现场：namedTwice 加 payloadMissing（ReadAsync 与 ValidatePayload 两处同身份），watched 59→60。
+- **观察项**：RunAutoBackupAsync 直接 File.WriteAllTextAsync 写 auto-*.json，非临时件+改名且无取消清理，半截件会被盘点当备份并推后下轮间隔；ReadAsync 未拒 version<=0；WriteWidgetsJson 失败不删 .tmp；Summarize 对调用方手搓 Payload=null 未防御。
+- **验证**：build 0/0＋旧码红 red849.trx 1 红 61 绿＋定向 Backup|AutoBackup 269/269（target849.trx）＋docgates-849 34/34＋docgates-849b 34/34＋全量 8450/8450（wi37c-849.trx；8449＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片850（余档续审）
