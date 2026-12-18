@@ -66,6 +66,22 @@ public sealed class LocalFileIdentityTests
         Assert.Equal("file://C:/Data/demo/readme.md", item.Uri);
     }
 
+    /// <summary>
+    /// 目录名里的点<b>不是扩展名</b>：拖入 <c>my.project</c> 这种文件夹时旧码按文件剥扩展名，
+    /// 卡片标题成了 "my"（search_text 也只剩 "my"，按文件夹全名搜不到）；<c>.git</c> 更绝——
+    /// 整段都算扩展名，剥完是空串，退回<b>整条路径</b>当标题。目录一侧由宿主交 <c>isDirectory: true</c>。
+    /// </summary>
+    [Fact]
+    public void FromPath_DirectoryKeepsItsDotsInsteadOfBeingTreatedAsAnExtension()
+    {
+        Assert.Equal("my.project", LocalFileIdentity.FromPath(@"D:\work\my.project", null, isDirectory: true).Title);
+        Assert.Equal(".git", LocalFileIdentity.FromPath(@"D:\repo\.git", null, isDirectory: true).Title);
+        // 尾斜杠是资源管理器拖进来的常见形态（GetFileName 对 "…\" 会返回空串）
+        Assert.Equal("my.project", LocalFileIdentity.FromPath(@"D:\work\my.project\", null, isDirectory: true).Title);
+        // 文件那一侧口径不变：标题仍是去掉扩展名的文件名
+        Assert.Equal("readme", LocalFileIdentity.FromPath(@"C:\Data\demo\readme.md").Title);
+    }
+
     [Fact]
     public void TryPathFromUri_RoundTripsBothSlashForms()
     {

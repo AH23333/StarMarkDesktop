@@ -156,11 +156,17 @@ public static class LocalFileIdentity
     /// 由磁盘路径构造一条<b>未入库</b>（<c>Id=0</c>）的文件条目：<c>source_id</c>/<c>uri</c> 走本类基元，
     /// 标题取文件名、副标题取所在目录。供「拖入即登记」等按路径写入主库的入口使用；
     /// 落库交给 <c>IItemRepository.RecordItemAsync</c>（幂等 upsert，重建 search_text、保留用户态）。
+    /// <para><paramref name="isDirectory"/> 由宿主交进来（本类不碰磁盘）：目录名里的点<b>不是扩展名</b>，
+    /// 标题要原样保留；只有文件才剥最后一段扩展名。</para>
     /// </summary>
-    public static Item FromPath(string fullPath, string? title = null)
+    public static Item FromPath(string fullPath, string? title = null, bool isDirectory = false)
     {
-        var name = Path.GetFileNameWithoutExtension(fullPath);
-        if (string.IsNullOrWhiteSpace(name)) name = fullPath;   // 目录或根：GetFileName 可能为空，退回整路径
+        // 目录名里的点不是扩展名（my.project／.git）：目录整段都是名字，尾斜杠先剥掉再取末段；
+        // 文件仍按"去掉最后一段扩展名"取名。空（盘根、UNC 根）退回整条路径。
+        var leaf = isDirectory
+            ? Path.GetFileName(Path.TrimEndingDirectorySeparator(fullPath))
+            : Path.GetFileNameWithoutExtension(fullPath);
+        var name = string.IsNullOrWhiteSpace(leaf) ? fullPath : leaf;
         var dir = Path.GetDirectoryName(fullPath) ?? string.Empty;
         var shown = string.IsNullOrWhiteSpace(title) ? name : title!;
         return new Item

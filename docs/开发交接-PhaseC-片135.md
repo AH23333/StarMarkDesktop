@@ -5536,3 +5536,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red818.trx 2/2＋定向 RuleEvaluatorTests|RuleEngineTests|RuleRepositoryCrudTests|RuleEditorViewGateTests|RulesUiGateTests 61/61（target818.trx）＋docgates-818 34/34（21s）＋文档后复跑 docgates-818b 34/34＋全量 8382/8382（wi37c-818.trx；8380＋新 2 格）。
 - **档**：RuleEvaluator.cs:29-55（190 行）、RuleEvaluatorTests.cs:138-175（+39 行）；报告 §1204・交接 §700。
 - 下一刀：片819（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 七百零一、片819：LocalFileIdentity.cs 深读（Abstractions・177→183 行・实锤 1 颗 behavior 已修＋1 例门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Abstractions\LocalFileIdentity.cs（177→183 行；档史 fcbc08b 2026-09-30 14:54:31 批次 SH 收成一颗 file://→路径判据、6497f23 2026-10-03 22:00:02 只改注释；`#nullable enable`，LF 无 BOM）。身份基元＋`FromPath`（:155-183）拖入登记条目构造；调用点 src\StarMark.UI\Services\WidgetManager.QuickLaunch.cs:105-109。
+- **全绿面**：SourceIdForPath（UTF8 小写→SHA256→前 8 字节 16 位 hex）、UriForPath（两斜杠正斜杠）、TryPathFromUri（两/三斜杠、scheme 大小写、裸盘符根、缺盘符/UNC 拒、不解 %XX、不在 # 截断）、PathCandidates/TryExistingPath（原始优先/解码次之、都要磁盘事实）、PreferredPathFromUri/DisplayPath（无 % 短路、非 file:// 原样）；既有 7 族 103 格全绿。
+- **实锤（1 颗 behavior 已修，旧码先红）**：旧 FromPath 一律 GetFileNameWithoutExtension，可路径含目录（ItemCardPolicy :126-128 明写 File 类含文件夹）——my.project 标题成 "my"、.git 剥成空串退回整条路径、尾斜杠同样空；SearchText 一起错，按文件夹全名搜不到；launcher 那侧 TitleOf(:154-159) 用 GetFileName 显示 "my.project"，两处名字分岔。修法：FromPath 收 isDirectory（默认 false，宿主交磁盘事实），目录走 GetFileName(TrimEndingDirectorySeparator(…))、文件仍剥扩展名；调用点传 Directory.Exists(path)。补 LocalFileIdentityTests.cs:69-83 1 例；旧码 red819 1/1 红（"my" ≠ "my.project"），修后定向 103/103 绿。177→183 行。
+- **观察项（不扩围）**：①RecordPathsToLibraryAsync 的 SourceIdForPath 仍用原样 path：带尾斜杠与不带会算出两个 source_id（同一目录可登记两行）——动键牵历史行合并，另账。②尾斜杠形态下 GetDirectoryName 返回目录自身，Subtitle 与 Title 重复一层；展示层小事，未改。
+- **验证**：build 0/0＋旧码红 red819.trx 1/1＋定向 LocalFileIdentityTests|LocalPathResolutionTests|LocalPathResolutionGateTests|LocalFileIndexGateTests|BulkDropWritesTests|QuickLaunchDropBatchGateTests|EncodedPathDisplayGateTests 103/103（target819.trx）＋docgates-819 34/34（24s）＋文档后复跑 docgates-819b 34/34＋全量 8383/8383（wi37c-819.trx；8382＋新 1 格）。
+- **档**：LocalFileIdentity.cs:155-183（183 行）、WidgetManager.QuickLaunch.cs:105-109、LocalFileIdentityTests.cs:69-83（+16 行）；报告 §1205・交接 §701。
+- 下一刀：片820（新真未深读清单续审扫描定档——余档候选扫描后定档）

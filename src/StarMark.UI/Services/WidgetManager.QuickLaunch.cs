@@ -104,7 +104,9 @@ public sealed partial class WidgetManager
         {
             var drafts = new List<Item>(paths.Count);
             foreach (var (title, path) in paths)
-                if (!string.IsNullOrWhiteSpace(path)) drafts.Add(LocalFileIdentity.FromPath(path, title));
+                // 目录与文件在这里分岔：目录名里的点不是扩展名（my.project／.git），交磁盘事实给基元取标题。
+                if (!string.IsNullOrWhiteSpace(path))
+                    drafts.Add(LocalFileIdentity.FromPath(path, title, isDirectory: Directory.Exists(path)));
             if (drafts.Count == 0) return 0;
             return await _repo.RecordItemsAsync(drafts, CancellationToken.None);
         }
