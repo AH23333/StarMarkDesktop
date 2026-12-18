@@ -5252,3 +5252,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（98s）＋docgates-789 34/34（33s；文档改后复跑 34/34）＋全量 8341/8341（294s・wi37c-789.trx）；零码改。
 - **档**：src\StarMark.UI\Services\ServiceLookup.cs 零改动；14 行档第 1/1 颗（清完），报告 §1175・交接 §671。
 - 下一刀：片790（13 行档第 1/1 颗——StarMark.Core\Performance\PerformanceMode.cs）
+
+## 六百七十二、片790：PerformanceMode.cs 深读（Core/Performance・13 行・13 行档第 1/1 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Performance\PerformanceMode.cs（13 行；档史单笔 6920888 2026-09-18 15:36:26 +0800 feat(core): 新增性能模式与内存门禁核心逻辑）。
+- **全绿面**：`enum PerformanceMode { Balanced=0, ResourceSaver=1, Custom=2 }` 显式序号三档齐备、无重复/Flags；同目录 IPerformanceSettingsSource/Policy 与 UI SettingsStore 共用无平行枚举。Policy：CurrentMode Try 回退 Balanced；EffectiveBudgetMb 160/Custom Provider 回退 384/384；EffectiveMaxCacheCount 128/512/512；ResourceSaverActive 判 ==ResourceSaver；未知落均衡默认。Store Load Enum.IsDefined 过滤否则 Balanced、Save 写 (int)mode。UI：SettingsPage.Options PerformanceOptions 三行顺序对齐序号；VM CustomBudgetVisible 判 (int)Custom、:378 Load、:536 强转保存；Tray :172/:201-202/:311-314 按枚举比较。测试 PerformanceTests :80/:101/:110/:119 三档换算与 :197 异常回退；I18nWiringGateTests:352 按类型现场钉 PerformanceOptions 行数＝成员数。
+- **观察项（不扩围）**：①序号耦合存档 int 与 ComboBox SelectedIndex（SettingsPage.xaml:765 TwoWay）：中间插入/重排会静默错位；门只数 LocOption.T 行数不核顺序与序号对应；无字符串持久化，属格式耦合/门测覆盖观察项。②保存侧 `(PerformanceMode)PerformanceModeIndex` 无 Enum.IsDefined（TwoWay 可能传 -1/越界落档，读侧才过滤回 Balanced）；运行期 CurrentMode 对未知枚举原样透传而预算分支落均衡、ResourceSaverActive=false，出现 CurrentMode 未知但按均衡跑的不一致；测试未覆盖未知枚举，属输入防御边界。
+- **验证**：build 0/0（44s）＋docgates-790 34/34（34s；文档改后复跑 34/34）＋全量 8341/8341（311s・wi37c-790.trx）；零码改。
+- **档**：src\StarMark.Core\Performance\PerformanceMode.cs 零改动；13 行档第 1/1 颗（清完），报告 §1176・交接 §672。
+- 下一刀：片791（11 行档第 1/2 颗——StarMark.Integrations\Bookmarks\ChromeBookmarksSource.cs）
