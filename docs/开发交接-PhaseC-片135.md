@@ -5189,3 +5189,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（76s）＋docgates-782 34/34（33s；文档改后复跑 34/34）＋全量 8341/8341（324s・wi37c-782.trx）；零码改。
 - **档**：src\StarMark.Abstractions\ExcerptPolicy.cs 零改动；17 行档第 1/3 颗（已清），报告 §1168・交接 §664。
 - 下一刀：片783（17 行档第 2/3 颗——StarMark.UI\Helpers\InverseBoolConverter.cs）
+
+## 六百六十五、片783：InverseBoolConverter.cs 深读（UI/Helpers・17 行・17 行档第 2/3 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Helpers\InverseBoolConverter.cs（17 行；档史单笔 7e82ef0 2026-09-15 16:34:52 +0800 chore: StarMarkDesktop 首个稳定版基线）。
+- **全绿面**：`public sealed class InverseBoolConverter : IValueConverter` 无头注无状态；`Convert` 与 `ConvertBack` 同为 `return value is bool b ? !b : value;`——bool 双向取反、自反可 TwoWay、非 bool/null 原样透传不抛；忽略 parameter/language。App.xaml:18 全局资源 `x:Key="InverseBool"`，build 0/0 证 XAML 合法；全仓无第二颗取反 bool 转换器（现有 13 处可见性取反走 BoolToVis+Invert）；仅 using Microsoft.UI.Xaml.Data，无外部状态。
+- **观察项（不扩围）**：①注册零消费：git grep InverseBool 全 src/tests 只命中本档与 App.xaml:18，无任何 StaticResource/resources 索引绑定，属悬挂全局资源/清理候选，无孤儿资源门。②非 bool 原样返回而非 UnsetValue/false 或抛错，误绑 bool 目标且源非 bool 时运行期可能绑定失败（不同于 BoolToVisibility 落 false）；全 tests 零引用、无往返/透传行为单测，属契约与门测覆盖观察项。
+- **验证**：build 0/0（42s）＋docgates-783 34/34（29s；文档改后复跑 34/34）＋全量 8341/8341（282s・wi37c-783.trx）；零码改。
+- **档**：src\StarMark.UI\Helpers\InverseBoolConverter.cs 零改动；17 行档第 2/3 颗（已清），报告 §1169・交接 §665。
+- 下一刀：片784（17 行档第 3/3 颗——StarMark.UI\Helpers\RelativeTimeHelper.cs）
