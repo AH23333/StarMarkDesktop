@@ -231,6 +231,22 @@ public sealed class StarListExporterTests : System.IDisposable
     }
 
     [Fact]
+    public async Task ExportHtml_DescriptionWithBracketsAndBackslashes_IsNotMarkdownEscaped()
+    {
+        await _repo.UpsertAsync(new[]
+        {
+            StarRow(101, "owner/repo", "Use [v2] C:\\Tools\nnext"),
+        }, CancellationToken.None);
+
+        var html = await _exporter.ExportHtmlAsync(CancellationToken.None);
+
+        // HTML 文本不需要 Markdown 方括号/反斜杠转义：SanitizeDescription 会把 [ ] 和 \ 加上可见反斜杠
+        Assert.Contains("<span class=\"desc\">— Use [v2] C:\\Tools next</span>", html);
+        Assert.DoesNotContain(@"\[v2\]", html);
+        Assert.DoesNotContain(@"C:\\Tools", html);
+    }
+
+    [Fact]
     public async Task ExportHtml_EmptyDescription_OmitsDashTail()
     {
         await _repo.UpsertAsync(new[]

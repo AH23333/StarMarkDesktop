@@ -19,8 +19,12 @@ public static class MarkdownText
     public static string EscapeLinkText(string text)
         => text.Replace("\\", "\\\\").Replace("[", "\\[").Replace("]", "\\]");
 
-    /// <summary>描述清洗：换行折成空格（列表项里的换行会把一条 star 劈成两条列表项）＋方括号转义（描述里链接形文本不该变成真链接）；反斜杠先转义以免吞掉后续的挡括号反斜杠。</summary>
+    /// <summary>描述折行（markdown 与 HTML 导出共用，只做首尾 Trim＋CR/LF 折空格，⛔ 做 Markdown 转义——HTML 文本不需要反斜杠转义，套了会让读者看见多出来的 \）。</summary>
+    public static string NormalizeDescription(string subtitle)
+        => subtitle.Trim().Replace("\r", " ").Replace("\n", " ");
+
+    /// <summary>描述清洗（Markdown 用）：先 <see cref="NormalizeDescription"/> 折行，再把反斜杠翻倍并挡方括号，避免 Markdown 链接形文本变成真链接或吞掉挡括号反斜杠。</summary>
     public static string SanitizeDescription(string subtitle)
-        => subtitle.Trim().Replace("\r", " ").Replace("\n", " ")
+        => NormalizeDescription(subtitle)
             .Replace("\\", "\\\\").Replace("[", "\\[").Replace("]", "\\]");
 }

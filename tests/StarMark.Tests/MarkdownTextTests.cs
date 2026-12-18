@@ -30,4 +30,10 @@ public sealed class MarkdownTextTests
     {
         Assert.Equal(@"path \\\[x\]", MarkdownText.SanitizeDescription("  path \\[x]  "));
     }
+
+    [Fact]
+    public void NormalizeDescription_TrimsAndFoldsLines_WithoutMarkdownEscapes()
+    {
+        Assert.Equal("Use [v2] C:\\Tools next", MarkdownText.NormalizeDescription("  Use [v2] C:\\Tools\nnext  "));
+    }
 }

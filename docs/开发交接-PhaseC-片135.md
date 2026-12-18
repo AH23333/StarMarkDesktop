@@ -5307,3 +5307,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（64s）＋docgates-795 34/34（35s）＋全量 8341/8341（267s・wi37c-795.trx）；零码改。
 - **档**：src\StarMark.UI\ViewModels\SettingsPageViewModel.StaleBookmarks.cs 零改动，报告 §1181・交接 §677。
 - 下一刀：片796（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百七十八、片796：StarListExporter.cs 深读（Core/Exchange・120 行・实锤 1 颗已修＋两门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Exchange\StarListExporter.cs（120 行；档史 3a94510 片362 第一刀／8d41420 片363 第二刀／635832f 片378 转义抽 MarkdownText）。
+- **全绿面**：GetLiveStarsAsync(:109-119) 走 GetAllAsync(TypeFilter="githubstar"/IncludeHidden=false/Limit=int.MaxValue/Sort="starred") 后内存滤 Stale；隐藏/stale/StarMemorial 均排除，排序与主界面最近 Star 同口径。Markdown(:42-57) `# GitHub Stars (N)`＋`- [EscapeLinkText(Title)](Uri)`［非空 ` — SanitizeDescription(Subtitle)`］；HTML(:65-102) 自包含 DOCTYPE/lang=en/charset/viewport/内嵌 CSS 零外链脚本、h1 计数、`<li><a href=EscapeHtml(Uri)>EscapeHtml(Title)</a>`＋可选 desc span、EscapeHtml 防注入。消费：SettingsPage.Backup.cs:349-368 ExportList_Click 闸 IsBackupBusy、RequestListPathAsync picker(.md/.html)/提权 PromptAsync(补 .md)、按扩展名忽略大小写分流 HTML/MD、WriteAllTextAsync、listExported/listExportFailed 回执；App.xaml.cs:152 Singleton、SettingsPage.xaml.cs:90 取件；ListExportUiGateTests 5 例；WeeklyDigestUiGateTests:181-188 唯一主人门。测试 StarListExporterTests 原 12 例＋MarkdownTextTests。
+- **实锤（1 颗 behavior 已修＋两门测）**：HTML 分支 :93 原调 MarkdownText.SanitizeDescription(star.Subtitle)（Trim→CR/LF 折空格→反斜杠翻倍→方括号前置反斜杠），随后 EscapeHtml 不动反斜杠，页面文本节点显示可见反斜杠（`Use [v2]`→`Use \[v2\]`、`C:\Tools`→`C:\\Tools`）；Markdown 语法转义误用于 HTML 文本。修法：MarkdownText 新增 NormalizeDescription(:23，Trim+CR/LF→空格)，SanitizeDescription(:27-29) 复用 NormalizeDescription＋Markdown 转义（markdown 行为不变）；StarListExporter:93 HTML 改调 NormalizeDescription 再 EscapeHtml，:51 markdown 仍 SanitizeDescription。补测试：MarkdownTextTests.cs:35 NormalizeDescription_TrimsAndFoldsLines_WithoutMarkdownEscapes；StarListExporterTests.cs:234 ExportHtml_DescriptionWithBracketsAndBackslashes_IsNotMarkdownEscaped；定向导出族 35/35（target796b.trx）。片768 只记 HTML 链为全绿，本次深读修正该漏判。
+- **观察项（不扩围）**：①链接目标无格式/协议层清洗：md :50 原样拼 star.Uri，含 `)`/空白/空串会破链；HTML :91 只 EscapeHtml 不校验 scheme，本地库/导入含 javascript: 时导出页点击可执行（GitHub API 正常 https 不受影响）；测试只用干净 https。②GetLiveStarsAsync :115 Limit=int.MaxValue 全量取回含 stale 再内存滤，渲染 foreach 后不再检查 CancellationToken；大库同持 List<Item>＋StringBuilder/成品串，取消只在查库阶段，属容量/取消粒度边界。
+- **验证**：build 0/0（39s）＋docgates-796 34/34（27s）＋定向 35/35（7s・target796b.trx）＋全量 8343/8343（308s・wi37c-796.trx；8341＋新 2 Facts）。
+- **档**：MarkdownText.cs（+NormalizeDescription，26→30 行）、StarListExporter.cs（:93 改用 NormalizeDescription）、MarkdownTextTests.cs（+1）、StarListExporterTests.cs（+1）；报告 §1182・交接 §678。
+- 下一刀：片797（新真未深读清单续审扫描定档——余档候选扫描后定档）

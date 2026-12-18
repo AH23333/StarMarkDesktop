@@ -90,7 +90,7 @@ public sealed class StarListExporter
         {
             sb.Append("<li><a href=\"").Append(MarkdownText.EscapeHtml(star.Uri)).Append("\">")
               .Append(MarkdownText.EscapeHtml(star.Title)).Append("</a>");
-            var description = MarkdownText.SanitizeDescription(star.Subtitle);
+            var description = MarkdownText.NormalizeDescription(star.Subtitle);
             if (description.Length > 0)
                 sb.Append(" <span class=\"desc\">— ").Append(MarkdownText.EscapeHtml(description)).Append("</span>");
             sb.Append("</li>").AppendLine();
