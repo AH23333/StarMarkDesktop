@@ -91,6 +91,20 @@ public sealed class SyncWriteTxnGateTests : IDisposable
         Assert.Equal(0L, ProbeRows());
     }
 
+    /// <summary>连接已关/已坏后 Dispose 不得再抛 InvalidOperationException/ObjectDisposedException
+    /// 盖掉原始错误，且 Dispose 是一次性的：第二次不得再试回滚。</summary>
+    [Fact]
+    public void DisposingImmediateTxnAfterConnectionClosed_DoesNotThrowAndIsIdempotent()
+    {
+        var conn = _factory.Open();
+        var tx = conn.BeginImmediate();
+        conn.Close();   // 连接先收掉（SQLite 关连接时自己回滚），事务包装随后才 Dispose
+
+        Assert.Null(Record.Exception(() => tx.Dispose()));
+        Assert.Null(Record.Exception(() => tx.Dispose()));
+        conn.Dispose();
+    }
+
     // ===== 行为证人：(C) 重入＝排队 =====
 
     /// <summary>行为③：第二轮排队等第一轮收尾，然后自己跑——每个请求都被兑现（丢弃会让

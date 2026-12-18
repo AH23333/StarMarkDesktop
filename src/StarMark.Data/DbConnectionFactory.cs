@@ -20,7 +20,10 @@ public sealed class DbConnectionFactory
         // （避免沙盒限制 %APPDATA% 写入；生产环境走 %APPDATA%\StarMark\starmark.db）。
         // 两个变量的名字与优先顺序只写在 StarMark.Abstractions.UserDataPaths 那一处。
         DbPath = dbPath ?? StarMark.Abstractions.UserDataPaths.Database();
-        Directory.CreateDirectory(Path.GetDirectoryName(DbPath)!);
+        // 裸相对文件名（如 "t.db"）时 GetDirectoryName 返回 "" 而非 null：无目录可建，构造照收，
+        // 真正落盘由 SQLite 按当前工作目录处理；只有空串/ null 才跳过 CreateDirectory（否则抛 ArgumentException）。
+        var dbDir = Path.GetDirectoryName(DbPath);
+        if (!string.IsNullOrEmpty(dbDir)) Directory.CreateDirectory(dbDir);
         // SQLite 数据库文件位于 %APPDATA%\StarMark\starmark.db。
         // 用 builder 而非裸拼接：路径里的 ';' / '=' 是连接串保留字符（Windows 文件名合法，如用户名含 ';'），
         // 裸拼会被解析成关键字分隔符而抛 ArgumentException，导致应用在自己的库上都打不开。builder 会自动加引号转义。
@@ -144,7 +147,7 @@ public sealed class ImmediateTxn : IDisposable
     {
         if (_finished) return;
         try { Rollback(); }
-        catch (SqliteException) { }   // 回滚本身失败（连接已坏）时不再叠一层异常盖掉原始错误
+        catch (Exception) { _finished = true; }   // 连接已关/已坏时 Rollback 可能抛 InvalidOperationException/ObjectDisposedException：不叠异常盖原始错误，且一次处置即终局，不再重试
     }
 
     private void Exec(string sql)

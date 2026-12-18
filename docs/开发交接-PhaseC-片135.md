@@ -5416,3 +5416,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（31s）＋定向 OcrTextTests|TextTrimTests|CaptureNoticeWiringGateTests|EllipsisFamilyGateTests|DialogWordGateTests 77/77（1s・target806.trx）＋docgates-806 34/34（16s）＋文档后复跑 docgates-806b 34/34＋全量 8357/8357（270s・wi37c-806.trx；8356＋新 1 Fact）。
 - **档**：OcrText.cs:75-76、79、82、92-93（133→136 行）、OcrTextTests.cs:112-122（+1 Fact）；报告 §1192・交接 §688。
 - 下一刀：片807（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百八十九、片807：DbConnectionFactory.cs 深读（Data・163→166 行・实锤 2 颗 behavior 已修＋2 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Data\DbConnectionFactory.cs（163→166 行；档史 e51a472 2026-11-02 13:31:06 +0800 片191 P-31 (A)+(C)、81cff47 2026-10-01 00:57:29 +0800 [SS 代码] 用户数据档落点收成一颗、7581d35 2026-09-21 08:57:58 +0800 fix(data) AY-1 用 SqliteConnectionStringBuilder；#nullable enable，LF 无 BOM）。
+- **全绿面**：构造(:17-31) DbPath 解析＋目录非空才建＋SqliteConnectionStringBuilder；Open(:44-64) 每连接重下 journal_mode=WAL/foreign_keys=ON/synchronous=NORMAL/busy_timeout=5000，外键级联与 ;/= 路径测过；DbActivityCounter(:74-89) 按实例 Interlocked 计数+Reset；ImmediateTxn(:108-159) BEGIN IMMEDIATE 占写锁、Commit/Rollback 置 finished、未提交 Dispose 回滚，写锁保持/回滚/排队/取消行为证人＋形状闸过；定向 20/20（DbConnectionFactoryTests|SyncWriteTxnGateTests|SourceReadFailureGateTests）✓。
+- **实锤（2 颗 behavior 已修＋2 门测，旧码双红）**：①裸相对文件名 `new DbConnectionFactory("t.db")`：GetDirectoryName 返回 "" 非 null，旧 Directory.CreateDirectory("") 抛 ArgumentException；:23-26 改取 dbDir 并 `if (!string.IsNullOrEmpty(dbDir))` 才建目录；补 DbConnectionFactoryTests.cs:43-50 Constructor_BareRelativeFileName_IsAccepted（只构造断言 DbPath，不落盘）。②ImmediateTxn.Dispose 旧只 catch SqliteException；连接先 Close/Dispose 后 Rollback 抛 InvalidOperationException/ObjectDisposedException 逃出 Dispose 掩盖原始错误，且 _finished 仍 false 会重试；:150 改 `catch (Exception) { _finished = true; }`；补 SyncWriteTxnGateTests.cs:94-106 DisposingImmediateTxnAfterConnectionClosed_DoesNotThrowAndIsIdempotent（conn.Close 后两次 Dispose 均不抛）。旧码 red807.trx 10/12（2 败，栈落 ImmediateTxn.Exec:154/Rollback），修后双绿。
+- **观察项（不扩围）**：①Open(:60) PRAGMA 批里 busy_timeout=5000 排最后，前面 journal_mode=WAL 等仍默认 0ms，撞锁可能未等超时先 SQLITE_BUSY；:47-53 还在 conn.Open 前计 Counter，失败打开也计入，且 Open/PRAGMA 抛异常不 Dispose conn 有句柄泄漏观察。②ImmediateTxn.Commit/Rollback/Async 包装不查 _finished（重复 Commit/Commit 后 Rollback 直接抛裸 SQL 错）；CommitAsync/RollbackAsync 收 ct 却忽略且未写取消契约。
+- **验证**：旧码红证 red807.trx（10/12，2 败）；修复后 build 0/0（30s）＋定向 20/20（32s・target807.trx）＋docgates-807 34/34（19s）＋文档后复跑 docgates-807b 34/34＋全量 8359/8359（321s・wi37c-807.trx；8357＋新 2 Fact）。
+- **档**：DbConnectionFactory.cs:23-26、150（163→166 行）、DbConnectionFactoryTests.cs:43-50（+1 Fact）、SyncWriteTxnGateTests.cs:94-106（+1 Fact）；报告 §1193・交接 §689。
+- 下一刀：片808（新真未深读清单续审扫描定档——余档候选扫描后定档）

@@ -41,6 +41,15 @@ public sealed class DbConnectionFactoryTests
     }
 
     [Fact]
+    public void Constructor_BareRelativeFileName_IsAccepted()
+    {
+        // SQLite DataSource 允许相对文件名；Path.GetDirectoryName("t.db") 返回 "" 而非 null，
+        // 旧写法 Directory.CreateDirectory("") 会在构造阶段抛 ArgumentException。构造本身不落盘。
+        var factory = new DbConnectionFactory("starmark-relative-probe.db");
+        Assert.Equal("starmark-relative-probe.db", factory.DbPath);
+    }
+
+    [Fact]
     public void Open_EnablesForeignKeys_OnEveryConnection()
     {
         // EI：Open:39 每连接下发 `PRAGMA foreign_keys=ON`。SQLite 该开关默认【关】、且是 per-connection
