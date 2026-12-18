@@ -126,6 +126,14 @@ public sealed class RssPageWiringGateTests
         Assert.Empty(strays);
     }
 
+    /// <summary>卡片/右键的「预览」属性必须把两枚候选旗都交给政策层，漏掉 IsTrendingRepo 就会把热榜行放进门。</summary>
+    [Fact]
+    public void PreviewFlag_PassesBothRssAndTrendingFlags()
+    {
+        var vm = ReadRepoFile("src/StarMark.UI/ViewModels/ItemCardViewModel.cs");
+        Assert.Contains("ItemCardPolicy.ShowsPreview(IsRssCandidate, IsTrendingRepo)", vm, StringComparison.Ordinal);
+    }
+
     /// <summary>收藏动作只有一个分流口。绕开它直接调热榜那份，RSS 行点收藏就会去写 GitHub 书签。</summary>
     [Fact]
     public void CollectHasExactlyOneRoutingDoor()

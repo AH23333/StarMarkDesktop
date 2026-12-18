@@ -293,9 +293,10 @@ public partial class ItemCardViewModel : ObservableObject
     /// <summary>是否显示"库管理"类动作（置顶 / 隐藏 / 笔记 / 标签 / 发送到桌面）——单一判据，取代逐处写条件。</summary>
     public bool ShowsLibraryActions => ItemCardPolicy.ShowsLibraryActions(IsLauncherMode, IsTrendingRepo, IsRssCandidate);
 
-    /// <summary>是否给「预览」：RSS 候选不给（用户裁决：点条目直接跳文章，网页正文解析暂不做）。
+    /// <summary>是否给「预览」：RSS 候选不给（用户裁决：点条目直接跳文章，网页正文解析暂不做）；
+    /// 热榜候选也不给（只有仓库主页，预览等于再开一次浏览器）。两枚旗分开交政策层，不在宿主里合并。
     /// 菜单项与操作栏按钮<b>读同一个属性</b>，两处各判一次就会出现"菜单里没有、按钮上却有"。</summary>
-    public bool ShowsPreview => ItemCardPolicy.ShowsPreview(IsRssCandidate);
+    public bool ShowsPreview => ItemCardPolicy.ShowsPreview(IsRssCandidate, IsTrendingRepo);
 
     /// <summary>是否给「收藏」（热榜与 RSS 两类候选共用这一个动作位，文案按种类分流）。</summary>
     public bool ShowsCollect => ItemCardPolicy.ShowsCollect(IsTrendingRepo, IsRssCandidate);

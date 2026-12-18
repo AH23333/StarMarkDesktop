@@ -83,6 +83,18 @@ public sealed class TrendingCardPolicyTests
     public void TimeAndStarsLines_DoNotInventValuesForCandidateRows(bool trending, bool expected)
         => Assert.Equal(expected, ItemCardPolicy.ShowsTimeAndStarsLines(trending));
 
+    /// <summary>
+    /// 预览按钮同样不给两类候选行：RSS 不给是要先抓正文、热榜不给是它只有仓库主页（预览＝再开一次浏览器）；
+    /// 两枚旗各自保留，别把热榜漏在门外。
+    /// </summary>
+    [Theory]
+    [InlineData(false, false, true)]    // 普通库条目：有预览
+    [InlineData(false, true, false)]    // 热榜候选：没有本机/抓取内容可预览
+    [InlineData(true, false, false)]    // RSS 候选：先抓正文暂不做
+    [InlineData(true, true, false)]
+    public void Preview_IsHiddenForBothCandidateRows(bool rss, bool trending, bool expected)
+        => Assert.Equal(expected, ItemCardPolicy.ShowsPreview(rss, trending));
+
     /// <summary>关掉星数行的前提：副标题一定带着它。两处的判据若哪天分开，这条会红。</summary>
     [Fact]
     public void Subtitle_CarriesTheStarCount_ThatTheStarsLineSurrenders()

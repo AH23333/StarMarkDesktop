@@ -106,7 +106,8 @@ public static class ItemCardPolicy
     /// "暂不提供预览，网页解析太麻烦" ⇒ 与其给一个十有八九打不开的按钮，不如没有（点条目直接跳文章）。
     /// 热榜不给是另一个理由（它只有仓库主页，预览等于再开一次浏览器）——两件事别混成一个判据。
     /// </summary>
-    public static bool ShowsPreview(bool isRssCandidate) => !isRssCandidate;
+    public static bool ShowsPreview(bool isRssCandidate, bool isTrendingRepo = false)
+        => !isRssCandidate && !isTrendingRepo;
 
     /// <summary>RSS 那一行的动作文案。<b>已经收藏过的不再提供"从库里移除"</b>（P-88 的裁决：
     /// 这一栏的职责是"把看中的收进来"，移除属于资料库自己的页面），所以收过之后它是一颗说明性的灰按钮，

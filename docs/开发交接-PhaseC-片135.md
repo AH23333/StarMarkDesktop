@@ -5852,3 +5852,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red853.trx 1 红 22 绿＋定向 145/145（target853.trx）＋docgates-853 34/34＋docgates-853b 34/34＋全量 8457/8457（wi37c-853.trx；8456＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片854（余档续审）
+
+## 七百三十六、片854：ItemCardPolicy.cs 深读（Abstractions・246→247 行）——ShowsPreview 漏传热榜旗，热榜候选仍拿到预览按钮（实锤 1 颗 behavior 已修＋5 例门测）
+- **档**：src/StarMark.Abstractions/ItemCardPolicy.cs:104-110（现 247 行）；src/StarMark.UI/ViewModels/ItemCardViewModel.cs:296-299；tests/StarMark.Tests/TrendingCardPolicyTests.cs:86-96（新 Theory :95，+12 行，文件 341 行）；tests/StarMark.Tests/RssPageWiringGateTests.cs:129-135（新 Fact :131，+8 行，文件 367 行）。
+- **实锤**：政策注释明写预览 RSS/热榜两类候选都不给，但 ShowsPreview 只接 isRssCandidate 且返回 !isRssCandidate，宿主 ItemCardViewModel 也只传 IsRssCandidate；热榜候选（source=trending）因此 ShowsPreview=true，卡片和右键都出现预览入口，点开只是对仓库主页再开一次浏览器/网页预览。
+- **修法**：ShowsPreview 增加 bool isTrendingRepo=false 并改 !isRssCandidate && !isTrendingRepo；ItemCardViewModel.ShowsPreview 传 (IsRssCandidate, IsTrendingRepo)；新增 TrendingCardPolicyTests.Preview_IsHiddenForBothCandidateRows（四组合 Theory）与 RssPageWiringGateTests.PreviewFlag_PassesBothRssAndTrendingFlags（源码门禁）。旧码 red854.trx 78 用例 2 红 76 绿（热榜组合期望 False 实得 True；宿主门禁缺两旗调用），修后定向 150/150。
+- **观察项**：第二参可选默认 false 保留旧单参调用；两枚旗分开传不在宿主合并；PreviewHost 行为未改，本刀只拦候选行入口。
+- **验证**：build 0/0＋旧码红 red854.trx 2 红 76 绿＋定向 150/150（target854.trx）＋docgates-854 34/34＋docgates-854b 34/34＋全量 8462/8462（wi37c-854.trx；8457＋新 5 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片855（余档续审）
