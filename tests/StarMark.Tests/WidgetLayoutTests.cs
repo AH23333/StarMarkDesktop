@@ -52,6 +52,25 @@ public sealed class WidgetLayoutTests
     }
 
     [Fact]
+    public void Normalize_Deduplication_PreservesLiteralNumberedName_WhenItComesLaterInInput()
+    {
+        // 顺序反过来的同一组：重名 "A" 不能先抢走 "A (2)" 的槽位，把本就名为 "A (2)" 的布局改名成 "A (2) (2)"。
+        var literal = new WidgetLayout { Name = "A (2)" };
+        var layouts = new List<WidgetLayout>
+        {
+            new() { Name = "A" },
+            new() { Name = "A" },
+            literal,
+        };
+
+        var result = WidgetLayoutCollection.Normalize(layouts);
+        var names = result.Select(l => l.Name).ToList();
+
+        Assert.Equal(new[] { "A", "A (2)", "A (3)" }, names);
+        Assert.Equal("A (2)", literal.Name);
+    }
+
+    [Fact]
     public void Normalize_SortsEntriesByKindThenIndex()
     {
         var layout = new WidgetLayout

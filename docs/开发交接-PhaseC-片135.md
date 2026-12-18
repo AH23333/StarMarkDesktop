@@ -5366,3 +5366,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（109s）＋定向 UpdateCheckTests 177/177（1s・target801.trx）＋docgates-801 34/34（36s）＋全量 8349/8349（361s・wi37c-801.trx；8345＋新 4 用例）。
 - **档**：AppVersion.cs:31-47/:97-123（150→169 行）、UpdateCheckTests.cs:66-68/:85（+4 行 InlineData）；报告 §1187・交接 §683。
 - 下一刀：片802（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百八十四、片802：WidgetLayout.cs 深读（Core/Widgets・149→157 行・实锤 1 颗 behavior 已修＋1 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Widgets\WidgetLayout.cs（149→157 行；档史 564d398 2026-10-14 13:00:40 +0800 WI-67 片6、5880cb1 00:32:03 WI-67 片5、828e279 2026-09-20 20:02:46 批次 U 层1、d670241 2026-09-20 01:59:14 fix 布局重名去重按最终名；#nullable enable，LF 无 BOM）。
+- **全绿面**：IWidgetGeometryEntry(:14-24) 几何契约；WidgetLayoutEntry(:30-58) 按 Kind+Index 匹配、Appearance null＝无覆盖/非 null＝还原、JsonIgnore WhenWritingNull；WidgetLayout(:66-84) Id 默认 GUID N、Summary JsonIgnore 交 key+arg（summaryEmpty/summaryCount）不在 Core 拼词；Normalize(:90-138) null 集合返空、跳 null 布局、补 Id、null Entries 物化、剔 null 条目、按 Kind→Index 排序、Neutralize 留空串不写兜底词、末尾 Name OrdinalIgnoreCase 排序；MakeUniqueName(:144-156) Neutralize desired/空白返空、既有名 OrdinalIgnoreCase、2..999 追加 (i)、4 位 GUID 兜底。测试 WidgetLayoutTests 摘要/键参/Trim 去重/排序/缺 Id/异序字面编号/空白 desired/大小写碰撞/null 护栏/最终序等，本片前 24 例全绿。
+- **实锤（1 颗 behavior 已修＋1 门测）**：原单遍去重只查 used：输入 `["A","A","A (2)"]` 时第二个 A 抢走 `A (2)`，后到字面 `A (2)` 被改名成 `A (2) (2)`，与既有测试注释「原本名为 A (2) 不被改名」相反且结果依赖输入顺序。修法 :110-117 先收所有非空中性化原名 `literalNames`（OrdinalIgnoreCase），:130 生成后缀同时避开 used 与 literalNames；补 WidgetLayoutTests.cs:54-71 Normalize_Deduplication_PreservesLiteralNumberedName_WhenItComesLaterInInput（按 A、A、A (2) 顺序并持 literal 引用，断言排序名 A/A (2)/A (3) 且 literal 仍 A (2)；旧码 A/A (2)/A (2) (2)）；149→157 行，零 API 改，既有 A(2)、A、A 用例仍过。
+- **观察项（不扩围）**：①MakeUniqueName 既有名未中性化/未防损坏：:148 裸 `existing.Select(e => e.Name)`，脏空白 `" 专注 "` 不撞 desired `"专注"` 返回 `"专注"`（待 Normalize 再改）；existing 含 null 元素 NRE；:155 千次后 GUID 兜底未查 names.Contains，现有测试明确不测该路。②Normalize 只去 null＋排序，不去重同一 `(Kind, Index)` 重复几何条目：坏模板保留两条，Summary.Count 多算且按类型+序号套用可能同实例应用两次；无测试/闸门钉该语义，属坏数据契约观察项。
+- **验证**：build 0/0（71s）＋定向 WidgetLayoutTests＋WidgetDisplayNameTests 25/25（1s・target802.trx）＋docgates-802 34/34（27s）＋全量 8350/8350（255s・wi37c-802.trx；8349＋新 1 Fact）。
+- **档**：WidgetLayout.cs:108-135（149→157 行）、WidgetLayoutTests.cs:54-71（+1 Fact，236→255 行）；报告 §1188・交接 §684。
+- 下一刀：片803（新真未深读清单续审扫描定档——余档候选扫描后定档）

@@ -107,6 +107,14 @@ public static class WidgetLayoutCollection
 
         // 名称去重：以「最终名」为准防碰撞。同名追加 (2)(3)…；生成的 "X (N)"
         // 不得再与某个本就叫 "X (N)" 的布局撞车（旧实现只记基名，会出现两个同名）。
+        // 先收下输入里所有非空原名的字面集合：生成后缀时必须同时避开 used 与这份字面集合，
+        // 否则输入顺序靠前的重名 "A" 会先抢走 "A (2)"，把后面本就名为 "A (2)" 的布局改名成 "A (2) (2)"。
+        var literalNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var l in result)
+        {
+            var desiredName = WidgetDisplayName.Neutralize(l.Name);
+            if (desiredName.Length > 0) literalNames.Add(desiredName);
+        }
         // ⚠ 空白名一律留<b>空串</b>＝中性形状：⛔ 在这里写「未命名布局」——那是会被冻进 widgets.json 的界面语言内容
         //   （P-199 那颗形状；✅P-200 他裁 (A)）。词与屏幕上的序号都归 <see cref="WidgetDisplayName"/> 现算。
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -119,7 +127,7 @@ public static class WidgetLayoutCollection
                 for (var n = 2; ; n++)
                 {
                     name = $"{desired} ({n})";
-                    if (!used.Contains(name)) break;
+                    if (!used.Contains(name) && !literalNames.Contains(name)) break;
                 }
             }
             if (name.Length > 0) used.Add(name);
