@@ -74,6 +74,9 @@ public static class UpdatePolicy
         // 放宽一次形状就变成"能让程序去问任意主机的一条注入面"。
         if (slash <= 0 || slash != trimmed.LastIndexOf('/') || slash == trimmed.Length - 1) return DefaultRepository;
         if (trimmed.IndexOf("://", StringComparison.Ordinal) >= 0) return DefaultRepository;
+        // owner/name 两段还必须只含 GitHub 允许字符且限长（问号/井号/百分号/空白/非 ASCII 等
+        // 都会改写拼出来的 URL 路径或查询，片844）：复用仓库路径那套唯一判据。
+        if (!IsPlainRepositoryPath(trimmed)) return DefaultRepository;
         return trimmed;
     }
 
@@ -264,6 +267,10 @@ public static class UpdatePolicy
     private static bool IsPlainRepositoryPath(string? value)
     {
         if (string.IsNullOrEmpty(value) || value!.Length > 200) return false;
+        if (value[0] == '/' || value[^1] == '/') return false;   // 斜杠只许夹在 owner 与 name 之间
+        var slash = value.IndexOf('/');
+        if (slash <= 0 || slash != value.LastIndexOf('/')) return false;
+        if (value[..slash] is "." or ".." || value[(slash + 1)..] is "." or "..") return false;
         var slashes = 0;
         foreach (var c in value)
         {

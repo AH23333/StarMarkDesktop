@@ -5762,3 +5762,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red843.trx 1 红 24 绿＋定向 Release|GitHubRateLimit|I18nContract|Locale 272/272（target843.trx）＋docgates-843 34/34＋docgates-843b 34/34＋全量 8444/8444（wi37c-843.trx；8443＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片844（余档续审）
+
+## 七百二十六、片844：UpdatePolicy.cs 深读（Core/Updates・454→461 行）——RepositoryOf 未校验 owner/name 字符集与点段，拼出的 URL 可含 ?/#/%/空白/..（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Core/Updates/UpdatePolicy.cs:79 / :267-275（现 461 行）；tests/StarMark.Tests/UpdateCheckTests.cs:292-309（新 Fact :293，+19 行，文件 787 行）。
+- **实锤**：RepositoryOf 只查单斜杠/不在首尾/不含 ://，未查 owner/name 字符集与限长；bad repo/x、owner/name?x=1、owner/name#frag、owner/na%2Fme、owner/na\me、owner/名字、owner/..、../repo、./repo 全被原样返回并拼进 API 路径/ReleasePageUrl；已有 IsPlainRepositoryPath（字符集+200 上限）只在 ReleaseAssetUrl 用，口径割裂。
+- **修法**：RepositoryOf 末尾调用 IsPlainRepositoryPath(trimmed) 不合格折回默认仓库；IsPlainRepositoryPath 补拒首尾斜杠与 "."/".." 段（防 URI 点段归一化改路径），保留字符集与 200 上限。补 UpdateCheckTests Fact TheRepositoryRejectsUrlPunctuationAndNonAsciiCharacters（:293）：9 种坏形+201 字符超长串都折回默认仓，且 ReleasePageUrl(RepositoryOf("owner/name?x=1"),"v1.1.0") 落回默认仓发布页。旧码 red844.trx 1 红 177 绿（期望默认仓实际 bad repo/x）；修后定向 Update|I18nContract|Locale 636/636。
+- **观察项**：GitHubReleaseSource.IsPlainRepositoryName 另有一套判据且仍放行 owner/.. 点段（真路径已被 RepositoryOf 挡住，直接调用 ProbeAsync 仍可改 /repos 路径，下片候选）；Describe(RepositoryNotVisible) 文案写死 DefaultRepository 不随覆盖仓变化（纯措辞）；期间一次瞬时磁盘写满致 docgates 首跑 ResourceUnavailable，清日志重跑 34/34。
+- **验证**：build 0/0＋旧码红 red844.trx 1 红 177 绿＋定向 Update|I18nContract|Locale 636/636（target844.trx）＋docgates-844 34/34＋docgates-844b 34/34＋全量 8445/8445（wi37c-844.trx；8444＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片845（余档续审）

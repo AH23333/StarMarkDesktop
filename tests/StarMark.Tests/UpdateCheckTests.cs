@@ -289,6 +289,25 @@ public sealed class UpdateCheckTests
     public void TheRepositoryIsEitherOwnerSlashNameOrTheDefault(string? environment, string expected)
         => Assert.Equal(expected, UpdatePolicy.RepositoryOf(environment));
 
+    [Fact]
+    public void TheRepositoryRejectsUrlPunctuationAndNonAsciiCharacters()
+    {
+        // 会拼进 API 路径和浏览器落地页的那串：问号/井号/百分号/空白/反斜杠/非 ASCII 都不是
+        // GitHub owner 或 repo 的合法字符，形状不对一律折回默认仓库；"."/".." 段会被 URL
+        // 归一化吃掉一级路径，同样不收（片844）。
+        foreach (var bad in new[]
+                 {
+                     "bad repo/x", "owner/name?x=1", "owner/name#frag",
+                     "owner/na%2Fme", "owner/na\\me", "owner/名字",
+                     "owner/..", "../repo", "./repo",
+                 })
+            Assert.Equal(UpdatePolicy.DefaultRepository, UpdatePolicy.RepositoryOf(bad));
+        var tooLong = new string('a', 100) + "/" + new string('b', 100);
+        Assert.Equal(UpdatePolicy.DefaultRepository, UpdatePolicy.RepositoryOf(tooLong));
+        Assert.Equal($"https://github.com/{UpdatePolicy.DefaultRepository}/releases/tag/v1.1.0",
+            UpdatePolicy.ReleasePageUrl(UpdatePolicy.RepositoryOf("owner/name?x=1"), "v1.1.0"));
+    }
+
     // ===== 编排：一次检查只写一次盘、离线不写、手动不吵、并发只发一发 =====
 
     [Fact]
