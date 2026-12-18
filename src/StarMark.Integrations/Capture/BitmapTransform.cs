@@ -101,7 +101,7 @@ public static class BitmapTransform
         if (width <= 0 || height <= 0 || bgra.Length < (long)width * height * 4)
             throw new CaptureFailureException(LocMessage.Of("capture.geom.bufferMismatch"));
         var keep = 255 - alpha;
-        if (keep <= 0) return;
+        if (keep >= 255) return;   // alpha==0 才是不改；alpha==255 时 keep==0 必须进循环把洞外压成全黑
         var x0 = Math.Clamp(hole.X, 0, width);
         var y0 = Math.Clamp(hole.Y, 0, height);
         var x1 = Math.Clamp(hole.Right, 0, width);

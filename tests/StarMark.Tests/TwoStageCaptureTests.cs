@@ -331,6 +331,30 @@ public sealed class TwoStageCaptureTests
     }
 
     [Fact]
+    public void DimOutsideWithFullAlphaBlacksOutsideOnly_AndPreservesHoleAndAlpha()
+    {
+        const int w = 3, h = 2;
+        var bgra = new byte[w * h * 4];
+        for (var i = 0; i < w * h; i++)
+        {
+            bgra[i * 4] = 200;      // B
+            bgra[i * 4 + 1] = 150;  // G
+            bgra[i * 4 + 2] = 100;  // R
+            bgra[i * 4 + 3] = 255;
+        }
+
+        BitmapTransform.DimOutside(bgra, w, h, new IntRect(1, 0, 1, h), 255);
+
+        int At(int x, int y) => (y * w + x) * 4;
+        // 洞内中间一列原样保留
+        Assert.Equal((200, 150, 100, 255), (bgra[At(1, 0)], bgra[At(1, 0) + 1], bgra[At(1, 0) + 2], bgra[At(1, 0) + 3]));
+        Assert.Equal(200, bgra[At(1, 1)]);
+        // alpha=255 ⇒ keep=0：洞外必须压成全黑，而不是被早退原样留下
+        Assert.Equal((0, 0, 0, 255), (bgra[At(0, 0)], bgra[At(0, 0) + 1], bgra[At(0, 0) + 2], bgra[At(0, 0) + 3]));
+        Assert.Equal((0, 0, 0, 255), (bgra[At(2, 1)], bgra[At(2, 1) + 1], bgra[At(2, 1) + 2], bgra[At(2, 1) + 3]));
+    }
+
+    [Fact]
     public void DimOutsideHandlesHolesThatLeaveTheBuffer()
     {
         var bgra = new byte[4 * 4 * 4];

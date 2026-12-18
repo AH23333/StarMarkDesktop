@@ -5376,3 +5376,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（71s）＋定向 WidgetLayoutTests＋WidgetDisplayNameTests 25/25（1s・target802.trx）＋docgates-802 34/34（27s）＋全量 8350/8350（255s・wi37c-802.trx；8349＋新 1 Fact）。
 - **档**：WidgetLayout.cs:108-135（149→157 行）、WidgetLayoutTests.cs:54-71（+1 Fact，236→255 行）；报告 §1188・交接 §684。
 - 下一刀：片803（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百八十五、片803：BitmapTransform.cs 深读（Integrations/Capture・129 行・实锤 1 颗 behavior 已修＋1 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Integrations\Capture\BitmapTransform.cs（129 行；档史 3f77739 2026-10-26 18:41:49 +0800 i18n 片118 落地腿、ce7cb9e 2026-09-26 00:57:54 修复批次 PU、fcc05f4 2026-09-25 23:03:35 修复批次 PT、d92d8a8 2026-09-25 21:39:48 功能批次 SP；#nullable enable，LF 无 BOM）。
+- **全绿面**：Rotate90(:19-45) 校验尺寸/长 `(long)w*h*4` 抛 capture.geom.bufferMismatch，换轴、顺/逆时针映射(x,y)→(H-1-y,x)/(y,W-1-x)、逐像素拷 BGRA；Flip(:48-68) 横翻/纵翻同校验无插值不改源；Crop(:75-92) 夹 left/top/w/h、空则抛 capture.geom.cropEmpty 带六参、long 尺寸逐行 BlockCopy；DimOutside(:99-128) keep=255-alpha，夹洞边，按行压洞外 RGB（*keep/255），alpha 不动；消费 PinEditTests 源码门钉 Rotate90 调用、TwoStageCaptureTests 源码门钉 Crop/DimOutside(0x66)、CaptureReasonGateTests 钉语言键。
+- **实锤（1 颗 behavior 已修＋1 门测）**：原 :104 `if (keep <= 0) return;` 在 alpha=255（最大压暗，keep=0）时早退，洞外本应全黑却完全不变（最大压暗=不压暗），条件写反。改 `if (keep >= 255) return;`（alpha=0 才不改，alpha=255 进循环压成 RGB=0、alpha 保留）。补 TwoStageCaptureTests.cs:333-355 DimOutsideWithFullAlphaBlacksOutsideOnly_AndPreservesHoleAndAlpha：3×2 全图 200/150/100/255，洞留中列，alpha=255，断言洞内原样、洞外 (0,0)/(2,1)=(0,0,0,255)；旧码洞外仍 200/150/100/255 即红。129 行未变零 API 改。
+- **观察项（不扩围）**：①Rotate90/Flip 无任何像素级直接测试：Rotate90 只在 PinEditTests 源码字符串出现、Flip 零测试；且只校验下界 `src.Length < required`，超长 buffer 按 src.Length 分配且尾部留 0，指数/换轴/尾部回归不会红。②Crop 夹法是原点与宽高各自夹、非矩形求交：源宽 8 时 x=-1,w=2 得 left=0,w=2（取 x=0..1 两格），按矩形相交应只 1 格；头注只说「夹进源图」，现有测试只钉右侧/下侧越界（2,2,99,99）与空抛，负原点语义未钉。
+- **验证**：build 0/0（34s）＋定向 TwoStageCaptureTests＋CaptureReasonGateTests＋PinEditTests 80/80（1s・target803.trx）＋docgates-803 34/34（18s）＋全量 8351/8351（264s・wi37c-803.trx；8350＋新 1 Fact）。
+- **档**：BitmapTransform.cs:104（129 行未变）、TwoStageCaptureTests.cs:333-355（+1 Fact）；报告 §1189・交接 §685。
+- 下一刀：片804（新真未深读清单续审扫描定档——余档候选扫描后定档）
