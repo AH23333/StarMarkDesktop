@@ -341,9 +341,24 @@ public static class ClipboardPolicy
 
     /// <summary>PEM / OpenSSH / PGP 私钥头。私钥块永远不该进历史记录。</summary>
     public static bool ContainsPrivateKey(string text)
-        => text.Contains("-----BEGIN ", StringComparison.Ordinal)
-           || text.Contains("BEGIN OPENSSH PRIVATE KEY", StringComparison.Ordinal)
+    {
+        // 只看 BEGIN 头里的标签是否含 PRIVATE KEY：CERTIFICATE / PUBLIC KEY / CERTIFICATE REQUEST 等
+        // 公钥材料是日常会复制的正常内容，不能被「-----BEGIN 」这个笼统前缀一并误伤。
+        const string begin = "-----BEGIN ";
+        var i = 0;
+        while ((i = text.IndexOf(begin, i, StringComparison.Ordinal)) >= 0)
+        {
+            var labelStart = i + begin.Length;
+            var labelEnd = text.IndexOf("-----", labelStart, StringComparison.Ordinal);
+            var label = labelEnd > labelStart
+                ? text.AsSpan(labelStart, labelEnd - labelStart)
+                : text.AsSpan(labelStart);
+            if (label.Contains("PRIVATE KEY", StringComparison.Ordinal)) return true;
+            i = labelStart;
+        }
+        return text.Contains("BEGIN OPENSSH PRIVATE KEY", StringComparison.Ordinal)
            || text.Contains("BEGIN PGP PRIVATE KEY", StringComparison.Ordinal);
+    }
 
     /// <summary>
     /// JWT：<c>eyJ…​.eyJ…​.…</c> 三段 base64url。判定要求三段齐全且每段够长——
@@ -375,11 +390,14 @@ public static class ClipboardPolicy
         {
             var from = i;
             while (i < text.Length && IsBase64Url(text[i])) i++;
-            if (i - from >= 8) segments++;
+            // 从 eyJ 起的每一段都必须够长：短首段不能跳过不计数，再拿后面的长段凑满三段。
+            if (i - from < 8) return false;
+            segments++;
+            if (segments == 3) return true;
             if (i < text.Length && text[i] == '.') { i++; continue; }
             break;
         }
-        return segments >= 3;
+        return false;
     }
 
     private static bool IsBase64Url(char c)

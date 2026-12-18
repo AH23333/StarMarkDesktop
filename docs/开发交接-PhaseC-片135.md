@@ -5879,3 +5879,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red856.trx 1 红 0 绿＋定向 IssueBookmark|GistBookmark 89/89（target856.trx）＋docgates-856 34/34＋docgates-856b 34/34＋全量 8464/8464（wi37c-856.trx；8463＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片857（余档续审）
+
+## 七百三十九、片857：ClipboardPolicy.cs 深读（Abstractions/Clipboard・463→481 行）——公钥/证书被 `-----BEGIN ` 误判私钥 + JWT 短首段凑数（实锤 2 颗 behavior 已修＋2 例门测）
+- **档**：src/StarMark.Abstractions/Clipboard/ClipboardPolicy.cs:343-401（现 481 行）；tests/StarMark.Tests/ClipboardPolicyTests.cs:113-143（新 Fact :114/:135，原 262→294 行）。
+- **实锤 ①**：ContainsPrivateKey 首条 `text.Contains("-----BEGIN ")` 把一切 PEM 头当私钥，CERTIFICATE/PUBLIC KEY/RSA PUBLIC KEY/CERTIFICATE REQUEST/PGP PUBLIC KEY 全被 IsSensitive 拦下（ShouldRecord 拒记），与注释「私钥头」「宁少不误挡普通复制」相悖；另两条 OpenSSH/PGP 私有头也含 `-----BEGIN ` 实为冗余。修法：逐个取 `-----BEGIN ` 到下一个 `-----` 的标签，仅标签含 `PRIVATE KEY` 判真（保留无横线 OpenSSH/PGP 兜底）。新 Fact IsSensitive_PublicKeyAndCertificate_NotBlockedAsPrivateKey 五公钥形 false＋三私钥形 true。
+- **实锤 ②**：IsJwtRun 段长 <8 时不计 segments 却继续数后面的段，`eyJhbGc.aaaaaaaaaaaa.aaaaaaaaaaaa.aaaaaaaaaaaa` 首段 7 字符仍判 JWT；注释要求每段 ≥8。修法：每段（含首段）<8 立即 false、收满 3 段即 true。新 Fact ContainsJwt_FirstSegmentMustAlsoBeAtLeastEightChars 短首段 false＋标准三段 true。
+- **观察项**：ShouldRecord MinStoredChars 按 UTF-16 单元计，单 emoji 长 2 可过；IsExcludedApp 按首个点截扩展名；ContainsPrivateKey 只认大写头；ContainsJwt 依赖 eyJ 前缀且 4 段长 run 中载荷段 eyJ 起仍可能命中；BuildImageSourceId/PassesLuhn 边界无护栏；残缺 BEGIN 头无 `-----` 时 label 取到文末。
+- **验证**：build 0/0＋旧码红 red857.trx 2 红 0 绿＋定向 ClipboardPolicy|ClipboardCapture 86/86（target857.trx）＋docgates-857 34/34＋docgates-857b 34/34＋全量 8466/8466（wi37c-857.trx；8464＋新 2 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片858（余档续审）

@@ -111,6 +111,38 @@ public sealed class ClipboardPolicyTests
         => Assert.True(ClipboardPolicy.IsSensitive(text));
 
     [Fact]
+    public void IsSensitive_PublicKeyAndCertificate_NotBlockedAsPrivateKey()
+    {
+        // 公钥/证书/CSR 是日常开发会复制的正常材料；它们没有私钥头，不能被「-----BEGIN 」前缀误伤。
+        var publicMaterials = new[]
+        {
+            "-----BEGIN CERTIFICATE-----\nMIIDXTCCAkWgAwIBAgIJAJC1HiIAZAiIMA0GCSqGSIb3DQEBBQUAA4ICAQ\n-----END CERTIFICATE-----",
+            "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE\n-----END PUBLIC KEY-----",
+            "-----BEGIN RSA PUBLIC KEY-----\nMIIBCgKCAQEA\n-----END RSA PUBLIC KEY-----",
+            "-----BEGIN CERTIFICATE REQUEST-----\nMIICWzCCAcQCAQAwCzEJMAkGA1UEBhMC\n-----END CERTIFICATE REQUEST-----",
+            "-----BEGIN PGP PUBLIC KEY BLOCK-----\nmQENBF\n-----END PGP PUBLIC KEY BLOCK-----",
+        };
+        foreach (var text in publicMaterials)
+            Assert.False(ClipboardPolicy.IsSensitive(text), $"公钥材料不该按敏感内容拦下：{text[..Math.Min(30, text.Length)]}");
+
+        // 私钥家族仍全拦（含通用 PKCS#8 与加密私钥头），不能因收紧而漏掉。
+        Assert.True(ClipboardPolicy.IsSensitive("-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBg\n-----END PRIVATE KEY-----"));
+        Assert.True(ClipboardPolicy.IsSensitive("-----BEGIN EC PRIVATE KEY-----\nMHcCAQEE\n-----END EC PRIVATE KEY-----"));
+        Assert.True(ClipboardPolicy.IsSensitive("-----BEGIN ENCRYPTED PRIVATE KEY-----\nMIIFHzBJBgkqhkiG9w0BB\n-----END ENCRYPTED PRIVATE KEY-----"));
+    }
+
+    [Fact]
+    public void ContainsJwt_FirstSegmentMustAlsoBeAtLeastEightChars()
+    {
+        // 首段仅 7 个 base64url 字符（eyJhbGc）：后面即使还挂着三个长段，也不是「三段每段≥8」的 JWT。
+        Assert.False(ClipboardPolicy.ContainsJwt(
+            "eyJhbGc.abcdefgh1234.abcdefgh1234.abcdefgh1234"));
+        // 对照：同样长度但首段够长且恰好三段 ⇒ 仍识别。
+        Assert.True(ClipboardPolicy.ContainsJwt(
+            "eyJhbGciOiJub25lIn0.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefgh"));
+    }
+
+    [Fact]
     public void IsSensitive_JwtBlocked_ButEyhAloneIsNot()
     {
         Assert.True(ClipboardPolicy.IsSensitive(
