@@ -5243,3 +5243,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（54s）＋docgates-788 34/34（39s；文档改后复跑 34/34）＋全量 8341/8341（425s・wi37c-788.trx）；零码改。
 - **档**：src\StarMark.UI\Helpers\ThemeAccent.cs 零改动；15 行档第 2/2 颗（清完），报告 §1174・交接 §670。
 - 下一刀：片789（14 行档第 1/1 颗——StarMark.UI\Services\ServiceLookup.cs）
+
+## 六百七十一、片789：ServiceLookup.cs 深读（UI/Services・14 行・14 行档第 1/1 颗・零实锤・两观察项不扩围）
+
+- **实址**：src\StarMark.UI\Services\ServiceLookup.cs（14 行；档史单笔 445114f 2026-09-19 20:20:14 +0800 refactor: di cleanup（Phase 3 DI 规范化））。
+- **全绿面**：`public static class ServiceLookup` 仅扩展 `public static IItemRepository GetRequiredItemRepository(this IServiceProvider sp) => sp.GetRequiredService<IItemRepository>();`；头注禁止散落 GetService 模式匹配、统一扩展、GetRequired 取不到直接抛。DI App.xaml.cs:145 注册单例 IItemRepository，:314 BuildServiceProvider；扩展 7 处消费（BoardSceneIndex:77、ItemCardActions:28 GetRepo 转口、ItemContextMenu:46、RssItemActions:51、TrendingItemActions:81/:133、RssPageViewModel:389）；无 IItemRepository 的 GetService(typeof) 残留，build 0/0、全量绿。
+- **观察项（不扩围）**：①收口只一小半：该扩展消费 7 处，仍有约 20 处直呼 GetRequiredService<IItemRepository>()（App.xaml.cs 十处＋CompareActions/ExcerptActions/GistBookmarkActions/IssueBookmarkActions/ItemBoardActions/ItemResearchActions/VersionNoteActions/MainWindow.Search/ActivityPage/ClipboardSelectorWindow 等）与 11 处 raw GetService(typeof(...)) is/as（AnnotationHub、CanvasService/.Hotkey、ScreenshotService、SettingsPageVM AutoTag/.Rules、RuleEditorView），注释口径非现实现不变量。②全 tests 零引用 ServiceLookup/扩展，无门禁新增 raw 模式，未测未注册抛异常及 App.Services 启动前 null!（App.xaml.cs:24）时序；7 处消费依赖启动后可用隐式时序，属门测覆盖与时序边界。
+- **验证**：build 0/0（98s）＋docgates-789 34/34（33s；文档改后复跑 34/34）＋全量 8341/8341（294s・wi37c-789.trx）；零码改。
+- **档**：src\StarMark.UI\Services\ServiceLookup.cs 零改动；14 行档第 1/1 颗（清完），报告 §1175・交接 §671。
+- 下一刀：片790（13 行档第 1/1 颗——StarMark.Core\Performance\PerformanceMode.cs）
