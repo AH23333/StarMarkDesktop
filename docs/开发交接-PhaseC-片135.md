@@ -5406,3 +5406,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（102s）＋定向 ClipboardDrop*|ClipboardOrphanCleanupGateTests|ClipboardOrphanCleanupTests 93/93（6s・target805.trx）＋docgates-805 34/34（24s）＋文档后复跑 docgates-805b 34/34＋全量 8356/8356（314s・wi37c-805.trx；8355＋新 1 Fact）。
 - **档**：ClipboardDropAudit.cs:23、37、47（130→132 行）、ClipboardDropOrphanCleanupTests.cs:108-122（+1 Fact）；报告 §1191・交接 §687。
 - 下一刀：片806（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百八十八、片806：OcrText.cs 深读（Core/Ocr・133→136 行・实锤 1 颗 behavior 已修＋1 门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Ocr\OcrText.cs（133→136 行；档史 0a20905 2026-11-07 03:36:57 +0800 片217 P-82 识别语言选择器、c3fd64e 2026-10-12 22:48:32 +0800 WI-65 片3b、69fb98d 2026-09-30 09:46:09 +0800 批次 SC、0936025 2026-09-24 01:25:24 +0800 批次 MX；#nullable enable，LF 无 BOM）。
+- **全绿面**：JoinWords(:34-46) 逐词 Trim 跳空、按 NeedsSpace 接缝决定空格（CJK/全角黏、前全角标点不空格、其余空格）；Assemble(:49-61) 丢空行 LF 拼行；CountMeaningful(:67-73) 数非空白 char；Preview(:76-101) 折叠空白、按有效字截断、非正返空、高代理退格、仅 CountMeaningful>maxChars 加…；ResultProblem(:105-110) 空文本交 noText/noTextBy；IsGlue(:117) 复用 CjkTokenizer.IsCjk＋全角标点三区间，NeedsSpace(:125-126)/HasMoreThan(:132) 同口径；消费 OcrPipeline(:77-90)、OcrService(:45,64) 与冒烟 Preview(...,26)。定向 77/77 过✓。
+- **实锤（1 颗 behavior 已修＋1 门测）**：Preview 原用 sb.Length>=maxChars 截断，折叠出来的空格也占名额，而 HasMoreThan 按有效字比较：Preview("a b c",3) 得 "a b"（丢 c 且总有效=3 无省略号）；40 有效字夹 19 空格的英文行在 48 上限下 ~24 字处截断且无…；maxChars<=0 时 Preview("abc",0) 返回 "a…"。修法 :79 守卫加 maxChars<=0 返空；:82 加 shown 计数；:92-93 每枚非空白字 shown++ 到 maxChars 停；:75-76 注补口径；133→136 行。补 OcrTextTests.cs:112-122 Preview_CountsMeaningfulCharsSoCollapsedSpacesDoNotHideOmittedText：钉 "a b c" 全留、"a b c d e"→"a b c…"、20 组 ab 空格串(40 有效/59 字符)在 48 下全留、maxChars=0 返空；旧码对应 "a b"/"a b…"/截尾无…/"a…" 即红。既有 "aa\n\nbb"→"aa b…" 与 TextTrimTests 代理对边界仍过。
+- **观察项（不扩围）**：①CountMeaningful/Preview 按 UTF-16 char 计，代理对（emoji/罕见字）算 2 字，Preview 退高代理后实际槽位可能少 1 再补…；两处一致，属字数口径观察。②ResultProblem 只判 Length==0，纯空白串判可用（null）；生产 Assemble 已丢空行故当前入口难触达，但公开判据未 Trim。
+- **验证**：build 0/0（31s）＋定向 OcrTextTests|TextTrimTests|CaptureNoticeWiringGateTests|EllipsisFamilyGateTests|DialogWordGateTests 77/77（1s・target806.trx）＋docgates-806 34/34（16s）＋文档后复跑 docgates-806b 34/34＋全量 8357/8357（270s・wi37c-806.trx；8356＋新 1 Fact）。
+- **档**：OcrText.cs:75-76、79、82、92-93（133→136 行）、OcrTextTests.cs:112-122（+1 Fact）；报告 §1192・交接 §688。
+- 下一刀：片807（新真未深读清单续审扫描定档——余档候选扫描后定档）

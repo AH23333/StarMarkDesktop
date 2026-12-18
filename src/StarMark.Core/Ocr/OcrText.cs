@@ -72,12 +72,14 @@ public static class OcrText
         return count;
     }
 
-    /// <summary>压成一行、截到 <see cref="PreviewChars"/> 字的预览（气泡用；剪贴板里始终是全文）。</summary>
+    /// <summary>压成一行、截到 <see cref="PreviewChars"/> 字的预览（气泡用；剪贴板里始终是全文）。
+    /// 上限按有内容的字符数（同 <see cref="CountMeaningful"/> 口径），折叠出来的空格不占名额；maxChars 非正返空。</summary>
     public static string Preview(string? text, int maxChars = PreviewChars)
     {
-        if (string.IsNullOrWhiteSpace(text)) return string.Empty;
+        if (string.IsNullOrWhiteSpace(text) || maxChars <= 0) return string.Empty;
         var sb = new StringBuilder(text.Length);
         var pending = false;
+        var shown = 0;
         foreach (var c in text)
         {
             if (char.IsWhiteSpace(c))
@@ -87,7 +89,8 @@ public static class OcrText
             }
             if (pending) { sb.Append(' '); pending = false; }
             sb.Append(c);
-            if (sb.Length >= maxChars) break;
+            shown++;
+            if (shown >= maxChars) break;
         }
         // 只有"确实还有内容没显示"才加省略号：正好在结尾处截断会给出一个假"还有更多"
         var cut = sb.ToString();

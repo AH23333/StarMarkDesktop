@@ -110,6 +110,18 @@ public sealed class OcrTextTests
     }
 
     [Fact]
+    public void Preview_CountsMeaningfulCharsSoCollapsedSpacesDoNotHideOmittedText()
+    {
+        // 旧写法用 sb.Length>=maxChars 计上限：折叠出来的空格也占名额，于是英文里第 3 枚有内容字符
+        // 还没进来就停住；同时 HasMoreThan 又按有内容字符数比，恰好 3 枚时连省略号都不给。
+        Assert.Equal("a b c", OcrText.Preview("a b c", 3));
+        Assert.Equal("a b c…", OcrText.Preview("a b c d e", 3));
+        var spaced = string.Join(" ", Enumerable.Repeat("ab", 20));   // 59 字符、40 枚有内容字符
+        Assert.Equal(spaced, OcrText.Preview(spaced, 48));            // 没超过 48 枚 ⇒ 不许被空格挤掉尾巴
+        Assert.Equal(string.Empty, OcrText.Preview("abc", 0));        // 非正上限返空
+    }
+
+    [Fact]
     public void ResultProblem_EmptyCaseNamesTheLimits()
     {
         // ✅片3b：那颗交「键＋实参」⇒ 比句子；✅P-82：引擎没报语言时仍落这颗不带语言的兜底
