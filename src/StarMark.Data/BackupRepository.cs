@@ -117,10 +117,12 @@ public sealed class BackupRepository : IBackupRepository
         using var cmd = conn.CreateCommand();
         // 孤儿行（条目已删）JOIN 不上就没行：主人不跟着走就别带——与 README 快照认领同一口径（片388·P-336）。
         // 序＝rowid（挂抄先后）：恢复侧按载荷序重建行 id，挂抄顺序跨机存续。
+        // id 是 AUTOINCREMENT 主键＝rowid 别名；必须显式 ORDER BY，不能赌查询计划永远是 e 表扫。
         cmd.CommandText = @"
             SELECT i.source, IFNULL(i.source_id, ''), e.content, e.created_at
             FROM item_excerpts e
-            JOIN items i ON i.id = e.item_id;";
+            JOIN items i ON i.id = e.item_id
+            ORDER BY e.id ASC;";
         var list = new List<ExcerptRecord>();
         using var reader = cmd.ExecuteReader();
         while (reader.Read())

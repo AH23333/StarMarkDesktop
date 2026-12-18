@@ -5861,3 +5861,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red854.trx 2 红 76 绿＋定向 150/150（target854.trx）＋docgates-854 34/34＋docgates-854b 34/34＋全量 8462/8462（wi37c-854.trx；8457＋新 5 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片855（余档续审）
+
+## 七百三十七、片855：BackupRepository.cs 深读（Data・944→946 行）——ExportExcerptsAsync 注释承诺 rowid 序却缺 ORDER BY，查询计划可倒序导出（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Data/BackupRepository.cs:114-126（现 946 行）；tests/StarMark.Tests/BackupExportOrderGateTests.cs:1-69（新 Fact :32，新文件 69 行）。
+- **实锤**：ExportExcerptsAsync 注释承诺「序＝rowid（挂抄先后）：恢复侧按载荷序重建行 id，挂抄顺序跨机存续」，SQL 却没有 ORDER BY；SQLite 默认计划 SCAN e 碰巧按 rowid 出，一旦库里有覆盖索引＋ANALYZE，规划器可改走 SCAN items 外循环 + SEARCH e USING COVERING INDEX (item_id, id DESC)，同一份库按条目分组倒序导出，恢复后摘抄行 id/挂抄顺序倒置，校验和随计划漂移。
+- **修法**：ExportExcerptsAsync SQL 补 ORDER BY e.id ASC（id 为 AUTOINCREMENT 主键＝rowid 别名）并注明不赌执行计划；新增 BackupExportOrderGateTests（10 条目+30 段全局挂抄，建 (item_id,id DESC,content,created_at) 覆盖索引并 ANALYZE，断言导出仍为第00段…第29段）。旧码 red855.trx 1 用例 1 红（Actual 第20段,第10段,第00段…），修后定向 Backup|AutoBackup 274/274。
+- **观察项**：ExportItemsAsync/ExportUserStateAsync/ExportTagsAsync/ExportItemTagLinksAsync 仍无 ORDER BY（无显式序契约，本次不扩围）；ExportReleaseNotesAsync 同 updated_at+tag 跨条目缺业务键兜底；覆盖索引只在测试临时库创建，生产 schema 不变，未用连接级 PRAGMA。
+- **验证**：build 0/0＋旧码红 red855.trx 1 红 0 绿＋定向 Backup|AutoBackup 274/274（target855.trx）＋docgates-855 34/34＋docgates-855b 34/34＋全量 8463/8463（wi37c-855.trx；8462＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片856（余档续审）
