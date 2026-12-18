@@ -5516,3 +5516,13 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（44s）＋旧码红 red816.trx 29/32＋定向 StarAutoTaggerTests|AutoTagBadgeGateTests|StarAutoTagUiGateTests|CjkSearchTests 101/101（target816.trx）＋docgates-816 34/34（20s）＋文档后复跑 docgates-816b 34/34＋全量 8379/8379（4m24s・wi37c-816.trx；8376＋新 3 格）。
 - **档**：AutoTagKeywords.cs:26-29、:90-113（137 行）、StarAutoTaggerTests.cs:145-158（+3 例）；报告 §1202・交接 §698。
 - 下一刀：片817（新真未深读清单续审扫描定档——余档候选扫描后定档）
+
+## 六百九十九、片817：QuickMath.cs 深读（Core/Calc・269→277 行・实锤 1 颗 behavior 已修＋1 例门测・两观察项不扩围）
+
+- **实址**：src\StarMark.Core\Calc\QuickMath.cs（269→277 行；档史 d9babcd 2026-09-24 00:32:20 批次 MT 落地、5d1efde 2026-10-09 16:32:03 批次 WI-55b 交键；`#nullable enable`，LF 无 BOM）。四式算法档：Bargain／Change／UnitPriceCompare／DateSpan＋Money／Number／ParseDate／CountWorkdays。
+- **全绿面**：Bargain 折扣 ≤10 读「几折」、10–100 读百分比、满减次数按折后价向下取整、reduceEach<everyFull 门槛与配对拒绝；Change from>0／to≥0／to==0 归零支、回本方向交句子；DateSpan 抹时间、工作日含首含尾且与方向无关；ParseDate 四种年月日写法＋≤5 字月-日补当年＋宽松回退（2-30／13-45 返 null）；既有 QuickMathTests 全组＋QuickCalculatorTests 目录自洽＋CalcWordGateTests 全绿。
+- **实锤（1 颗 behavior 已修，旧码先红）**：UnitPriceCompare 旧码先 Math.Round(price/qty,4) 再 gap=|unitA-unitB|/Math.Min(unitA,unitB)*100。单价 <0.00005 元/件时四位读数落 0.0000，一侧 0.0000、另一侧 0.0001（30 元/100 万件 vs 60 元/100 万件）时 Math.Min 就是 0 ⇒ decimal 除零抛 DivideByZeroException。可达链 CalcWidgetViewModel.SetQuickText(:220-225)→RecalcQuick(:227-233)→QuickCalculator.Evaluate(:230)，无 try/catch，异常直穿 XAML 回调。修法：先算 exactA/exactB，展示与比较仍走四位读数，仅 Math.Min(unitA,unitB)==0 时比例按未取整单价算（价格/数量入口已挡 0）；类注 :164-170 补「唯一例外」一句。补 QuickMathTests.cs:238-248 1 例（读数 0.0000／0.0001、判「B 贵 100」）；旧码 red817 1/1 红（DivideByZeroException），修后绿。269→277 行。
+- **观察项（不扩围）**：①QuickCalculator.Evaluate(:149-155) 末支 `_ =>` 把任意 ≥3 的模式号当日程，Modes 现 4 条、越界已由 :112-113 挡住，加第 5 条模式忘补 case 会静默跑 DateSpan（改表陷阱，非现值缺陷）；②两侧都落 0.0000 时按四位读数判「一样」，实际可能差数倍（0.00003 vs 0.00004），是四位可复核口径的精度边界，未改。
+- **验证**：build 0/0＋旧码红 red817.trx 1/1＋定向 QuickMathTests|QuickCalculatorTests|UnitTablesTests|CalcWordGateTests|WidgetSnapCalculatorTests 145/145（target817.trx）＋docgates-817 34/34（25s；首跑未设 PSModulePath，verify-tree 里 Get-FileHash 找不到假红 1 次，重跑即绿）＋文档后复跑 docgates-817b 34/34＋全量 8380/8380（wi37c-817.trx；8379＋新 1 格）。
+- **档**：QuickMath.cs:164-201（277 行）、QuickMathTests.cs:238-248（+12 行）；报告 §1203・交接 §699。
+- 下一刀：片818（新真未深读清单续审扫描定档——余档候选扫描后定档）

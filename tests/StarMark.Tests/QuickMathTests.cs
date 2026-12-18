@@ -236,6 +236,18 @@ public sealed class QuickMathTests
     }
 
     [Fact]
+    public void UnitPriceCompare_TinyUnitPrices_BelowFourDecimalsStillGiveAVerdict()
+    {
+        // 每件 0.00003 与 0.00006 元：四位读数分别是 0.0000 与 0.0001，便宜那一侧取整成了 0。
+        // 旧实现拿这颗 0 当分母 ⇒ 逐键重算（CalcWidgetViewModel.RecalcQuick）时直接除零，整页在用户打字那一刻抛异常。
+        var r = QuickMath.UnitPriceCompare(30m, 1_000_000m, 60m, 1_000_000m);
+        QuickAssert.ValueArg(r, K.UnitPrice, "A", "calc.num", "0.0000");
+        QuickAssert.ValueArg(r, K.UnitPrice, "B", "calc.num", "0.0001");
+        // 比例按未取整的单价算：0.00006 是 0.00003 的两倍 ⇒ B 贵 100%
+        QuickAssert.Value(r, K.Verdict, "calc.quick.value.cheaper", "A", "B", "100");
+    }
+
+    [Fact]
     public void UnitPriceCompare_EqualUnits_SaySoInsteadOfPickingASide()
     {
         var r = QuickMath.UnitPriceCompare(10m, 2m, 15m, 3m);

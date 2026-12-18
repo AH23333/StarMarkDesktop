@@ -165,14 +165,18 @@ public static class QuickMath
     /// 两种包装谁便宜：A 组（价 <paramref name="priceA"/> / 量 <paramref name="qtyA"/>）与 B 组。
     /// 单价按 <b>4 位小数</b>比较后展示（1 位会让 12.345 与 12.344 判成"一样"，而 200g 与 250g 的差常常就卡在那一档）。
     /// 比较与显示用<b>同一个取整后的值</b>：结论说"B 便宜 19.84%"时，读者手上能复核的就是界面上那两个单价。
+    /// <para>唯一例外是便宜那一侧的四位读数落到 <c>0.0000</c>（每件不到 0.00005 元）：那一档的比例改按<b>未取整</b>的单价算——
+    /// 拿显示出来的 0 当分母会在逐键重算时直接抛除零异常，而两颗 0.0000／0.0001 之间的比例本来也读不出人话。</para>
     /// </summary>
     public static QuickResult UnitPriceCompare(decimal priceA, decimal qtyA, decimal priceB, decimal qtyB)
     {
         if (priceA <= 0 || priceB <= 0) return Fail(LocMessage.Of("calc.quick.rej.prices"));
         if (qtyA <= 0 || qtyB <= 0) return Fail(LocMessage.Of("calc.quick.rej.quantities"));
 
-        var unitA = Math.Round(priceA / qtyA, 4, MidpointRounding.AwayFromZero);
-        var unitB = Math.Round(priceB / qtyB, 4, MidpointRounding.AwayFromZero);
+        var exactA = priceA / qtyA;
+        var exactB = priceB / qtyB;
+        var unitA = Math.Round(exactA, 4, MidpointRounding.AwayFromZero);
+        var unitB = Math.Round(exactB, 4, MidpointRounding.AwayFromZero);
         var lines = new List<QuickLine>
         {
             // 组名 A／B 是数据（与输入槽那一排同一个字母），⛔ 为它开一行：那一格三语都写 A
@@ -185,7 +189,11 @@ public static class QuickMath
         {
             var cheaper = diff > 0 ? "B" : "A";
             var dearer = diff > 0 ? "A" : "B";
-            var gap = Math.Abs(diff) / Math.Min(unitA, unitB) * 100m;
+            var basis = Math.Min(unitA, unitB);
+            // 价格与数量都在上面挡过 0 ⇒ 两个未取整单价都 > 0，退到这一支也不会再除零。
+            var gap = basis > 0m
+                ? Math.Abs(diff) / basis * 100m
+                : Math.Abs(exactA - exactB) / Math.Min(exactA, exactB) * 100m;
             lines.Add(new QuickLine(LocMessage.Of("calc.quick.line.verdict"),
                 LocMessage.Of("calc.quick.value.cheaper", cheaper, dearer, Number(gap))));
         }
