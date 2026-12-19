@@ -62,6 +62,8 @@ public sealed class OllamaProvider : IAiProvider, IDisposable
             return AiModelInventory.Fail(transport.Failure, transport.Problem);
         if (!transport.Succeeded)
             return AiModelInventory.Fail(AiFailures.FromStatus(transport.Status, transport.Body), AiHttp.DetailOf(transport));
+        if (transport.Truncated)
+            return AiModelInventory.Fail(AiFailureKind.BadResponse, AiHttp.DetailOf(transport));
 
         var names = AiWire.ReadOllamaModelNames(transport.Body);
         // 答了但读不出清单：这既不是"没模型"也不是"连不上"，必须单列，否则会把版本不匹配说成没装
@@ -77,6 +79,8 @@ public sealed class OllamaProvider : IAiProvider, IDisposable
         if (!transport.Succeeded)
             return AiReply.Fail(AiFailures.FromStatus(transport.Status, transport.Body),
                 AiHttp.DetailOf(transport), transport.RetryAfterSeconds);
+        if (transport.Truncated)
+            return AiReply.Fail(AiFailureKind.BadResponse, AiHttp.DetailOf(transport));
         var text = AiWire.ReadOllamaText(transport.Body);
         var usage = AiWire.ReadOllamaUsage(transport.Body);
         var cut = AiWire.ReadOllamaDoneReason(transport.Body) == AiWire.CutOffReason;
@@ -127,6 +131,7 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
         if (!transport.Succeeded)
             return AiReply.Fail(AiFailures.FromStatus(transport.Status, transport.Body),
                 AiHttp.DetailOf(transport), transport.RetryAfterSeconds);
+        if (transport.Truncated) return AiReply.Fail(AiFailureKind.BadResponse, AiHttp.DetailOf(transport));
         return Read(transport, request);
     }
 
@@ -159,6 +164,8 @@ public sealed class OpenAiCompatibleProvider : IAiProvider, IDisposable
             return AiModelInventory.Fail(transport.Failure, transport.Problem);
         if (!transport.Succeeded)
             return AiModelInventory.Fail(AiFailures.FromStatus(transport.Status, transport.Body), AiHttp.DetailOf(transport));
+        if (transport.Truncated)
+            return AiModelInventory.Fail(AiFailureKind.BadResponse, AiHttp.DetailOf(transport));
 
         var names = AiWire.ReadOpenAiModelNames(transport.Body);
         if (names.Count == 0)

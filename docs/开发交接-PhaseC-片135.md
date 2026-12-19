@@ -6223,3 +6223,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red898.trx 1 红 13 绿（总计 14）＋定向 14/14（target898.trx）＋docgates-898 34/34＋docgates-898b 34/34＋全量 8543/8543（wi37c-898.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片899（余档续审）
+## 七百八十一、片899：AiProviders.cs 深读（Integrations/Ai・179→186 行）——两家 provider 的 2xx 路径忽略 4 MB 限长截断标志，把超大答复误报成空正文/清单读不出，补 Truncated 闸统一落 replyTooBig，实锤 1 颗 behavior 已修＋2 例门测
+- **档**：src/StarMark.Integrations/Ai/AiProviders.cs:65-66（现 186 行；同档 :82-83／:134／:167-168）；tests/StarMark.Tests/AiLayerTests.cs:550-582（现 583 行；Fact :550/:567）。
+- **实锤**：`AiHttp.ReadBoundedAsync` 读到第 4 MB+1 字节即返回 `(null,truncated:true)`；`AiTransport.Succeeded` 仍判 `Connected && 2xx`，两家 provider 的补全与清点四条 2xx 路径都没看 `Truncated`，直接拿 null 正文去解析，落成 `ai.transport.emptyReply`／`ai.transport.noChoices`／`ai.transport.notModelList`／`ai.transport.emptyInventory`，把「答复超过 4 MB」误报成协议形状不对。修法：四条 2xx 路径的 `!Succeeded` 分支之后各补 `if (transport.Truncated)`，统一 `BadResponse`＋`AiHttp.DetailOf(transport)`＝`ai.transport.replyTooBig`；放在 `!Succeeded` 之后保证 5xx 超长响应体仍保留原状态码分型。
+- **门测**：`AiLayerTests.cs:550` `AnOversized200ChatReplyIsRefusedAsTooBigInsteadOfAnEmptyReply`、`AiLayerTests.cs:567` `AnOversized200ModelListIsRefusedAsTooBigInsteadOfAnUnreadableList`（4 MB+1 字符正文驱动两家 provider，断言 `BadResponse` 且 `Detail.Key` 为 `ai.transport.replyTooBig`）；旧码 red899.trx 2 红 94 绿（总计 96），修后定向 145/145（target899.trx）。
+- **观察项**：① 只收口四条 2xx 成功分支把截断当正文解析这一颗；② `Truncated` 只表示超过 4 MB，与 token 截断的 `AiFailureKind.Truncated` 分属两事；③ 恰好 4 MiB 仍读全；④ 修改仅在 `AiProviders.cs` 内，未动 `AiWire.cs` 等 Living 文档行号指针文件。以上只记录不扩围。
+- **验证**：build 0/0＋旧码红 red899.trx 2 红 94 绿（总计 96）＋定向 145/145（target899.trx）＋docgates-899 34/34＋docgates-899b 34/34＋全量 8545/8545（wi37c-899.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片900（余档续审）

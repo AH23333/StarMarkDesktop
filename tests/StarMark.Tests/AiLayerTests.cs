@@ -546,4 +546,38 @@ public sealed class AiLayerTests
         }
         injected.Dispose();
     }
+
+    [Fact]
+    public async Task AnOversized200ChatReplyIsRefusedAsTooBigInsteadOfAnEmptyReply()
+    {
+        var huge = new string('x', (int)AiHttp.MaxReplyBytes + 1);
+        using var openAi = OpenAiOver(huge);
+        var openAiReply = await openAi.CompleteAsync(UsableOpenAi, new AiRequest("s", "u"), CancellationToken.None);
+        Assert.False(openAiReply.Ok);
+        Assert.Equal(AiFailureKind.BadResponse, openAiReply.Failure);
+        Assert.Equal("ai.transport.replyTooBig", openAiReply.Detail!.Key);
+
+        using var ollama = OllamaOver(huge);
+        var ollamaReply = await ollama.CompleteAsync(UsableOllama, new AiRequest("s", "u"), CancellationToken.None);
+        Assert.False(ollamaReply.Ok);
+        Assert.Equal(AiFailureKind.BadResponse, ollamaReply.Failure);
+        Assert.Equal("ai.transport.replyTooBig", ollamaReply.Detail!.Key);
+    }
+
+    [Fact]
+    public async Task AnOversized200ModelListIsRefusedAsTooBigInsteadOfAnUnreadableList()
+    {
+        var huge = new string('x', (int)AiHttp.MaxReplyBytes + 1);
+        using var openAi = OpenAiOver(huge);
+        var openAiInventory = await openAi.ListModelsAsync(UsableOpenAi, CancellationToken.None);
+        Assert.False(openAiInventory.Ok);
+        Assert.Equal(AiFailureKind.BadResponse, openAiInventory.Failure);
+        Assert.Equal("ai.transport.replyTooBig", openAiInventory.Detail!.Key);
+
+        using var ollama = OllamaOver(huge);
+        var ollamaInventory = await ollama.ListModelsAsync(UsableOllama, CancellationToken.None);
+        Assert.False(ollamaInventory.Ok);
+        Assert.Equal(AiFailureKind.BadResponse, ollamaInventory.Failure);
+        Assert.Equal("ai.transport.replyTooBig", ollamaInventory.Detail!.Key);
+    }
 }
