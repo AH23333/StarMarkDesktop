@@ -349,10 +349,10 @@ public static partial class ClipboardPayload
         while (((mask >> shift) & 1) == 0) shift++;
         var bits = 0;
         for (var m = mask >> shift; m != 0; m >>= 1) bits++;
-        var raw = (value >> shift) & ((1u << bits) - 1);
+        var raw = bits == 32 ? value : (value >> shift) & ((1u << bits) - 1);
         return bits switch
         {
-            >= 8 => (byte)(raw & 0xFF),
+            >= 8 => (byte)(bits == 8 ? raw : raw >> (bits - 8)),
             7 => (byte)((raw << 1) | (raw >> 5)),
             6 => (byte)((raw * 255 + 31) / 63),
             5 => (byte)((raw * 255 + 15) / 31),

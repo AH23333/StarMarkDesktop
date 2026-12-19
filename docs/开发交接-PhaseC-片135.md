@@ -6327,3 +6327,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red911.trx 1 红（总计 15）＋定向 113/113（target911.trx）＋docgates-911 34/34＋docgates-911b 34/34＋全量 8557/8557（wi37c-911.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片912（余档续审）
+## 七百九十四、片912：ClipboardPayload.cs 续读（Abstractions・370 行・实锤 1 颗 behavior 已修＋1 例门测）：Channel 对位宽 >8 的通道把 raw & 0xFF 当结果，10-10-10-2 掩码中灰 512 被读成 0；32 位全 1 掩码移位回绕同修。
+- **档**：src/StarMark.Abstractions/Clipboard/ClipboardPayload.cs:352-355（现 370 行）；tests/StarMark.Tests/ClipboardImagePayloadTests.cs:611-623（现 624 行）。
+- **实锤**：`ClipboardPayload.cs:345-363` 的 Channel 原 `:352` 用 `(1u << bits) - 1`，`:355` 对 `bits >= 8` 直接 `(byte)(raw & 0xFF)`；10-10-10-2 的 32 位 BI_BITFIELDS 中 R/G=512 被读成 0。修法 `:352` bits==32 直取 value 其余掩码、`:355` `bits == 8 ? raw : raw >> (bits - 8)`；文件仍 370 行，旧行号指针零漂移。
+- **门测**：`ClipboardImagePayloadTests.cs:611-623` Fact `Bitfields32TenBitChannelsUseHighEightBitsInsteadOfLowWrap`（10-10-10-2 掩码 1×1 像素 `(512<<20)|(512<<10)`，断言 BGRA `{0,128,128,255}`）；旧码 red912.trx 1 红 63 绿（总计 64，实得 `{0,0,0,255}`），修后定向 101/101（target912.trx，含 ClipboardPngCodecTests）。
+- **观察项**：① 8 位及以下路径不变；② bits==32 直取 value 顺手消掉全 1 掩码回绕；③ 文件 370 行、旧指针零漂移。
+- **验证**：build 0/0＋旧码红 red912.trx 1 红（总计 64）＋定向 101/101（target912.trx）＋docgates-912 34/34＋docgates-912b 34/34＋全量 8558/8558（wi37c-912.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片913（余档续审）

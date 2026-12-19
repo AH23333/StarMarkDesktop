@@ -607,4 +607,18 @@ public sealed class ClipboardImagePayloadTests
         Assert.False(ok);
         Assert.Contains("过大", reason, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void Bitfields32TenBitChannelsUseHighEightBitsInsteadOfLowWrap()
+    {
+        // 10-10-10-2 掩码（HDR 截图常见）：通道取满 10 位后要取高 8 位，
+        // 不能把低的 8 位直接当结果（raw & 0xFF 会让中灰 512 变成 0）。
+        var head = Header(40, 1, 1, 32, 3);
+        AppendU32(head, 0x3FF00000);
+        AppendU32(head, 0x000FFC00);
+        AppendU32(head, 0x000003FF);
+        AppendU32(head, (512u << 20) | (512u << 10));
+        Assert.True(DibOk(head.ToArray(), out var f, out _));
+        Assert.Equal(new byte[] { 0, 128, 128, 255 }, f.Bgra);
+    }
 }
