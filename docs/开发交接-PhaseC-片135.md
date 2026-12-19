@@ -6383,3 +6383,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red918.trx 1 红（总计 19）＋定向 53/53（target918.trx）＋docgates-918 34/34＋docgates-918b 34/34＋全量 8564/8564（wi37c-918.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片919（余档续审）
+## 八百零一、片919：WidgetStorage.cs 续读（Core.Widgets・845→849 行・实锤 1 颗 behavior 已修＋1 例门测）：Normalize 逐实例补 Todos/Notes/Links 空集并滤 null，漏掉 CalcHistory/WorldClockZones/Countdowns/Alarms 数组内 null 元素；`[null]` 照收，UI 组件装载逐项取属性即 NRE。
+- **档**：src/StarMark.Core/Widgets/WidgetStorage.cs:696-699（现 849 行）；tests/StarMark.Tests/WidgetStorageTests.cs:573-586（现 587 行）。
+- **实锤**：`WidgetStorage.cs:677-702` 的实例 foreach 原只滤 Todos/Notes/Links；JSON `{"Version":3,"Instances":[{"Kind":0,"CalcHistory":[null],"WorldClockZones":[null],"Countdowns":[null],"Alarms":[null]}]}` 反序列化后四集合各含 null。生产可达性：`WidgetStorage.Load` :475 调 Normalize，UI `CalcWidget.xaml.cs:44`→`CalcWidgetViewModel.cs:136` 读 `i.Expression`、`CountdownWidget.xaml.cs:37`→`CountdownViewModel.cs:74` 读 `item.At`、`WorldClockWidget.xaml.cs:42`→`WorldClockViewModel.cs:82` 读 `city.ZoneId` 均 NRE；Alarms 装载侧 `ClockWidgetViewModel.cs:159` 已有 null 兜底但脏元素会随存回驻留。修法 :696-699 四集合 `?.Where(... is not null).ToList()`；文件 845→849 行，`:11/:159/:372/:647` 旧/Living 指针因插在 :696 后零漂移。
+- **门测**：`WidgetStorageTests.cs:573-586` Fact `Normalize_DropsNullElementsFromInstanceNestedLists`（JSON→Normalize→四集合 Assert.Empty）；旧码 red919.trx 1 红 24 绿（总计 25，实得 Collection [null]），修后定向 131/131（target919.trx，含 WidgetStorage/WidgetLayout/WidgetSnapshot/AlarmWiringGate/SnapshotLocalItemScope/SnapshotInstancePrefix）。
+- **观察项**：① 四个可空列表属性保留 null 原值，只滤数组内 null；② 正常条目保序；③ 增 4 行只位于 :696-699，docgates 34/34 确认 Living 指针无落空。
+- **验证**：build 0/0＋旧码红 red919.trx 1 红（总计 25）＋定向 131/131（target919.trx）＋docgates-919 34/34＋docgates-919b 34/34＋全量 8565/8565（wi37c-919.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片920（余档续审）

@@ -693,6 +693,10 @@ public sealed class WidgetStorage
                 .Where(l => l is not null && !string.IsNullOrWhiteSpace(l.Uri))
                 .OrderByDescending(l => l.CreatedAt)
                 .ToList();
+            inst.CalcHistory = inst.CalcHistory?.Where(h => h is not null).ToList();
+            inst.WorldClockZones = inst.WorldClockZones?.Where(c => c is not null).ToList();
+            inst.Countdowns = inst.Countdowns?.Where(c => c is not null).ToList();
+            inst.Alarms = inst.Alarms?.Where(a => a is not null).ToList();
         }
         return data;
     }

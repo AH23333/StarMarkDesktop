@@ -569,5 +569,19 @@ public sealed class WidgetStorageTests : IDisposable
         Assert.Equal(snap.Id, Assert.Single(Store().GetSnapshots()).Id);
         Assert.False(File.Exists(_path + ".tmp"));                  // 失败路径不留残渣
     }
+
+    [Fact]
+    public void Normalize_DropsNullElementsFromInstanceNestedLists()
+    {
+        var parsed = System.Text.Json.JsonSerializer.Deserialize<WidgetStoreData>(
+            """{"Version":3,"Instances":[{"Kind":0,"CalcHistory":[null],"WorldClockZones":[null],"Countdowns":[null],"Alarms":[null]}]}""")!;
+
+        var inst = Assert.Single(WidgetStorage.Normalize(parsed).Instances);
+
+        Assert.Empty(inst.CalcHistory!);
+        Assert.Empty(inst.WorldClockZones!);
+        Assert.Empty(inst.Countdowns!);
+        Assert.Empty(inst.Alarms!);
+    }
 }
 
