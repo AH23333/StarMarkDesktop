@@ -114,7 +114,26 @@ public static class EverythingDownloadTrust
     /// </summary>
     public static bool IsVoidtoolsSigned(string path)
         => IsAuthenticodeTrusted(path)
-            && TryGetSignerSubject(path)?.Contains("voidtools", StringComparison.OrdinalIgnoreCase) == true;
+            && IsVoidtoolsSubject(TryGetSignerSubject(path));
+
+    internal static bool IsVoidtoolsSubject(string? subject)
+    {
+        if (string.IsNullOrWhiteSpace(subject)) return false;
+        try
+        {
+            var dn = new X500DistinguishedName(subject);
+            foreach (var rdn in dn.EnumerateRelativeDistinguishedNames())
+            {
+                if (rdn.HasMultipleElements || rdn.GetSingleElementType().Value != "2.5.4.10") continue;   // O
+                var org = rdn.GetSingleElementValue();
+                if (string.Equals(org, "voidtools", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(org, "voidtools PTY LTD", StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+        catch (CryptographicException) { return false; }
+    }
 
     /// <summary>读签名者 Subject（无签名 / 读不出证书＝null，不抛——调用方拿 null 当验不过）。</summary>
     internal static string? TryGetSignerSubject(string path)

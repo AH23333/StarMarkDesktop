@@ -121,6 +121,24 @@ public sealed class EverythingDownloadTrustTests : IDisposable
         Assert.Null(EverythingDownloadTrust.TryGetSignerSubject(TempFile(Guid.NewGuid().ToByteArray())));
     }
 
+    [Fact]
+    public void IsVoidtoolsSubjectMatchesTheWholeOrganizationNotASubstring()
+    {
+        const string current = "CN=voidtools PTY LTD, O=voidtools PTY LTD, L=Wilmington, S=South Australia, C=AU, SERIALNUMBER=624 373 397, OID.2.5.4.15=Private Organization, OID.1.3.6.1.4.1.311.60.2.1.3=AU";
+        const string older = "CN=voidtools, O=voidtools, L=Willington, S=South Australia, C=AU";
+        Assert.True(EverythingDownloadTrust.IsVoidtoolsSubject(current));
+        Assert.True(EverythingDownloadTrust.IsVoidtoolsSubject(older));
+        Assert.True(EverythingDownloadTrust.IsVoidtoolsSubject("CN=signer, O=VoidTools Pty Ltd"));
+
+        Assert.False(EverythingDownloadTrust.IsVoidtoolsSubject(null));
+        Assert.False(EverythingDownloadTrust.IsVoidtoolsSubject(""));
+        Assert.False(EverythingDownloadTrust.IsVoidtoolsSubject("CN=voidtools.attacker.example, O=Evil Ltd"));
+        Assert.False(EverythingDownloadTrust.IsVoidtoolsSubject("CN=notvoidtools, O=notvoidtools"));
+        Assert.False(EverythingDownloadTrust.IsVoidtoolsSubject("CN=evil, O=voidtools PTY LTD Holdings"));
+        Assert.False(EverythingDownloadTrust.IsVoidtoolsSubject("CN=voidtools PTY LTD, O=Evil Corp"));
+        Assert.False(EverythingDownloadTrust.IsVoidtoolsSubject("not a dn"));
+    }
+
     /// <summary>行为⑦（坑 #1141）：删除核销的三态读数——被握着删不动＝如实回 false（⛔ 假报「已删」）、
     /// 松手后删净＝true、本来就不存在＝true（「此刻不在」就是目标态）。</summary>
     [Fact]

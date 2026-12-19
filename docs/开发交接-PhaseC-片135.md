@@ -6239,3 +6239,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red900.trx 1 红 96 绿（总计 97）＋定向 370/370（target900.trx）＋docgates-900 34/34＋docgates-900b 34/34＋全量 8546/8546（wi37c-900.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片901（余档续审）
+## 七百八十三、片901：EverythingDownloadTrust.cs 深读（Integrations/Everything・177→196 行・实锤 1 颗 security 已修＋1 例门测）：`IsVoidtoolsSigned` 把签名者 Subject 做子串 `Contains("voidtools")` 判定，受信任链但 Subject 含该串旁串的证书可冒充 SDK 签名者；改按 X500 RDN 的 O 字段整值精确比对。
+- **档**：src/StarMark.Integrations/Everything/EverythingDownloadTrust.cs:115-136（现 196 行）；tests/StarMark.Tests/EverythingDownloadTrustTests.cs:124-140（现 318 行）。
+- **实锤**：`EverythingDownloadTrust.cs:115-136` 原 `IsVoidtoolsSigned` 对 `TryGetSignerSubject(path)` 做 `Contains("voidtools", OrdinalIgnoreCase)`，任何链验通过但 Subject 含 `voidtools` 的证书（`CN=voidtools.attacker.example, O=Evil Ltd` 等）都能冒充官方签名者。修法：抽 `IsVoidtoolsSubject(string? subject)`，用 `X500DistinguishedName.EnumerateRelativeDistinguishedNames()` 只认 OID `2.5.4.10`（O）整值精确等于 `voidtools`（旧证书）或 `voidtools PTY LTD`（现行官方证书实测 Subject），大小写不敏感；空值/畸形 DN 捕获 `CryptographicException` 回 false，`IsVoidtoolsSigned` 改为链验＋该判定。
+- **门测**：`EverythingDownloadTrustTests.cs:124-140` Fact `IsVoidtoolsSubjectMatchesTheWholeOrganizationNotASubstring`——现行官方 Subject、旧式 Subject、大小写变体通过；null、空串、含串冒充（域名/前缀/后缀/仅 CN）与畸形 DN 拒绝；旧码 red901.trx 1 红 20 绿（总计 21，`CN=voidtools.attacker.example` 实得 true），修后定向 21/21（target901.trx）。
+- **观察项**：① 仅接受目前官方证书的两个 O 值，未来改名会 fail-closed 需同步维护名单；② 保留旧 `O=voidtools` 以兼容旧证书；③ 未改 `IsAuthenticodeTrusted`、`TryGetSignerSubject` 与既有形状门；④ 真实官方 SDK zip 证书 Subject 经外部只读核对，测试不联网；⑤ 未触碰 Living 文档行号指针。
+- **验证**：build 0/0＋旧码红 red901.trx 1 红 20 绿（总计 21）＋定向 21/21（target901.trx）＋docgates-901 34/34＋docgates-901b 34/34＋全量 8547/8547（wi37c-901.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片902（余档续审）
