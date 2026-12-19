@@ -369,4 +369,19 @@ public sealed class WidgetSnapshotTests : IDisposable
 
         Assert.Equal(new[] { "", "" }, names);
     }
+
+    [Fact]
+    public void Normalize_Deduplication_PreservesLiteralNumberedName_WhenItComesLaterInInput()
+    {
+        // 与 WidgetLayoutCollection 同一策略（:169 注释承诺）：名字去重不能让先出现的重名 "A"
+        // 抢走后面本来就名为 "A (2)" 的快照的名字。
+        var first = new WidgetSnapshot { Name = "A", CreatedAt = 3 };
+        var second = new WidgetSnapshot { Name = "A", CreatedAt = 2 };
+        var literal = new WidgetSnapshot { Name = "A (2)", CreatedAt = 1 };
+
+        var normalized = WidgetSnapshotCollection.Normalize(new[] { first, second, literal });
+
+        Assert.Equal(new[] { "A", "A (3)", "A (2)" }, normalized.Select(s => s.Name).ToArray());
+        Assert.Equal("A (2)", literal.Name);
+    }
 }

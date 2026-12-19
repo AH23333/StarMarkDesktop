@@ -165,10 +165,10 @@ public static class WidgetSnapshotCollection
             }
             result.Add(s);
         }
-
         // 名称去重：与 WidgetLayoutCollection 同策略——以「最终名」为准防碰撞；
         // 空白名一律留<b>空串</b>＝中性形状（⛔ 在这里写「未命名快照」，那是会冻进 widgets.json 的界面语言内容＝✅P-200 (A)）。
         var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var literalNames = new HashSet<string>(result.Select(s => WidgetDisplayName.Neutralize(s.Name)).Where(n => n.Length > 0), StringComparer.OrdinalIgnoreCase);
         foreach (var s in result)
         {
             var desired = WidgetDisplayName.Neutralize(s.Name);
@@ -178,7 +178,7 @@ public static class WidgetSnapshotCollection
                 for (var n = 2; ; n++)
                 {
                     name = $"{desired} ({n})";
-                    if (!used.Contains(name)) break;
+                    if (!used.Contains(name) && !literalNames.Contains(name)) break;
                 }
             }
             if (name.Length > 0) used.Add(name);

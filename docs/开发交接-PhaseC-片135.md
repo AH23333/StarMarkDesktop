@@ -6191,3 +6191,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red894.trx 2 红 29 绿（总计 31）＋定向 65/65（target894.trx）＋docgates-894 34/34＋docgates-894b 34/34＋全量 8539/8539（wi37c-894.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片895（余档续审）
+## 七百七十七、片895：WidgetSnapshot.cs 深读（Core/Widgets・212→212 行）——名称去重预收原名字面集合，重名不再抢走本就叫 A (2) 的快照名，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Core/Widgets/WidgetSnapshot.cs:171-181（现 212 行，净增 0 行）；tests/StarMark.Tests/WidgetSnapshotTests.cs:373-386（现 387 行；Fact :373）。
+- **实锤**：`WidgetSnapshotCollection.Normalize`（:140-193）名称去重旧逻辑只查 `used`，输入 `["A", "A", "A (2)"]` 时第二条 `A` 先占走 `A (2)`，落单的字面 `A (2)` 被改成 `A (2) (2)`，与 :168 注释「与 WidgetLayoutCollection 同策略」矛盾（布局侧早已修同类 bug）。修法：:171 预收所有非空中性化原名入 `literalNames`（OrdinalIgnoreCase），:181 候选名同时避开 `used` 与 `literalNames`；去重块前空行挪作新行，保持整档 212 行与原 Living 指针 `:162/:186`。
+- **门测**：`WidgetSnapshotTests.cs:373` `Normalize_Deduplication_PreservesLiteralNumberedName_WhenItComesLaterInInput`（按 `A、A、A (2)` 顺序、CreatedAt 3/2/1，断言名字为 `A、A (3)、A (2)` 且 literal 引用仍为 `A (2)`）；旧码 red895.trx 1 红 16 绿（总计 17，line384 实测 `A、A (2)、A (2) (2)`），修后定向 `WidgetSnapshot|WidgetLayoutTests|SnapshotLocalItemScopeTests` 50/50（target895.trx）。
+- **观察项**：① `MakeUniqueName` 未改：它直接查现有全名（含字面名）选空位，本就是正确语义；② `literalNames`/`used` 均 OrdinalIgnoreCase，空白名不入集合、仍按 P-200(A) 留空串；③ `Normalize` 后缀循环无 999 上限原样保留；④ 重复名来自手改 `widgets.json`／合并备份等外部输入，UI 追加走 `MakeUniqueName` 不会新增；`Normalize` 就地改 `Name` 后随保存落盘。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red895.trx 1 红 16 绿（总计 17）＋定向 50/50（target895.trx）＋docgates-895 34/34＋docgates-895b 34/34＋全量 8540/8540（wi37c-895.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片896（余档续审）
