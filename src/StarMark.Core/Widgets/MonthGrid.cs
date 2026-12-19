@@ -68,8 +68,14 @@ public static class MonthGrid
         return rows;
     }
 
-    /// <summary>合法年月：越界一律拒绝（界面拿到空网格，而不是让 DateOnly 构造函数把异常抛到 UI 线程）。</summary>
-    public static bool IsValidMonth(int year, int month) => year is >= 1 and <= 9999 && month is >= 1 and <= 12;
+    /// <summary>
+    /// 合法年月：越界一律拒绝（界面拿到空网格，而不是让 DateOnly 构造函数把异常抛到 UI 线程）。
+    /// 首尾两个月（0001-01／9999-12）的补齐格落在 DateOnly 范围外，也算不可排网格、一并拒绝。
+    /// </summary>
+    public static bool IsValidMonth(int year, int month)
+        => year is >= 1 and <= 9999 && month is >= 1 and <= 12
+           && !(year == 1 && month == 1)
+           && !(year == 9999 && month == 12);
 
     /// <summary>上一月/下一月（跨年自然进位），供"翻月"用。</summary>
     public static (int Year, int Month) Shift(int year, int month, int delta)

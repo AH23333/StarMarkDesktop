@@ -6087,3 +6087,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red881.trx 4 红 29 绿＋定向 33/33（target881.trx）＋docgates-881 34/34＋docgates-881b 34/34＋全量 8518/8518（wi37c-881.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片882（余档续审）
+## 七百六十四、片882：MonthGrid.cs 深读（Core/Widgets・80→86 行）——日历边界月网格补齐越界抛异常，实锤 1 颗 behavior 已修＋2 例门测
+- **档**：src/StarMark.Core/Widgets/MonthGrid.cs:71-78（现 86 行）；tests/StarMark.Tests/MonthGridTests.cs:95-109（+14 行，95→109 行）。
+- **实锤**：`IsValidMonth` 只查 year 1..9999 / month 1..12，放行 `0001-01` 与 `9999-12`；`Build` 通过校验后调 `FirstCell`/`AddDays` 补满整周，头尾分别需要 `0000-12` 与 `10000-01`，超出 `DateOnly` 范围直接抛 `ArgumentOutOfRangeException` 到 UI 线程，违背「越界回空网格不抛」的契约（片634 纯深读漏掉）。修法：`IsValidMonth` 显式排除首尾两个无法补齐的月份。
+- **门测**：`MonthGridTests.cs:95-109` 新增 Theory `CalendarBoundaryMonths_ReturnEmptyGridInsteadOfThrowingFromOutOfRangePadding`（2 例：1/1、9999/12，用 `Record.Exception` 钉不抛＋空网格＋`IsValidMonth=false`）；旧码 red882.trx 2 红 16 绿（总计 18），修后定向 18/18（target882.trx）。
+- **观察项**：① `Shift` 入参不校验，极端 delta 可返回 `(0,12)`/`(10000,1)`，调用方须过 `IsValidMonth`；② `FirstCell(1,1)` 等低层函数仍会抛，本片只在 `IsValidMonth`/`Build` 收口；③ `IsValidMonth` 现同时表达「整周网格可排」，正常年月逐格输出不变。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red882.trx 2 红 16 绿＋定向 18/18（target882.trx）＋docgates-882 34/34＋docgates-882b 34/34＋全量 8520/8520（wi37c-882.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片883（余档续审）

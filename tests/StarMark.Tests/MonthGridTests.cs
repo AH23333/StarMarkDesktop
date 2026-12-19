@@ -91,4 +91,19 @@ public sealed class MonthGridTests
         Assert.False(MonthGrid.IsValidMonth(year, month));
         Assert.Empty(MonthGrid.Build(year, month, AnyToday));
     }
+
+    // 片634 纯深读漏掉的两颗边界月：0001-01 要补 0000-12、9999-12 要补 10000-01，
+    // DateOnly 表示不了；旧 IsValidMonth 却放行，Build 里的 AddDays 直接抛到 UI 线程。
+    [Theory]
+    [InlineData(1, 1)]
+    [InlineData(9999, 12)]
+    public void CalendarBoundaryMonths_ReturnEmptyGridInsteadOfThrowingFromOutOfRangePadding(int year, int month)
+    {
+        IReadOnlyList<IReadOnlyList<MonthCell>>? rows = null;
+        var ex = Record.Exception(() => rows = MonthGrid.Build(year, month, AnyToday));
+        Assert.Null(ex);
+        Assert.NotNull(rows);
+        Assert.Empty(rows!);
+        Assert.False(MonthGrid.IsValidMonth(year, month));
+    }
 }
