@@ -5966,3 +5966,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red866.trx 2 红 60 绿＋定向 160/160（target866.trx）＋docgates-866 34/34＋docgates-866b 34/34＋全量 8484/8484（wi37c-866.trx；8482＋新 2 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片867（余档续审）
+## 七百四十九、片867：UpdatePolicy.cs 深读（Core/Updates・460→464 行）——路径分量白名单放行 `.`/`..` 相对段（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Core/Updates/UpdatePolicy.cs:257-266（现 464 行）；tests/StarMark.Tests/UpdateCheckTests.cs:648-656（+1 Fact，787→797 行）。
+- **实锤**：`IsPlainPath` 只看非空、长度与字符白名单，`"."` 与 `".."` 的每个字符都在白名单内；`ReleasePageUrl` 因此对远端标签 `"."`/`".."` 拼出会触发 URI 相对段规范化的地址（与片845 修仓库相对段同族），`ReleaseAssetUrl` 也对 `..` 的 tag/assetName 返回非 null 地址。
+- **修法**：`:263` 增 `if (value is "." or "..") return false;`，`:257-259` 写清理由。新门测 `UpdateCheckTests.cs:648-656` Fact `DotSegmentsInTagOrAssetNameAreRefused`（:649）断言两个标签都退回 releases 总页、两个资产地址入口都返回 null；旧码 red867.trx 1 红 178 绿（总计 179），修后定向 UpdateCheckTests|UpdaterEngineTests|GitHubReleaseSourceTests|UpdateIntegrityTests|UpdateStagingTests|UpdateWiringGateTests 468/468。
+- **观察项**：`...`/`.foo`/`foo.`/`a..b` 仍合法（非相对段）；`ReleaseAssetUrl` 调用方需自行保证 tag 已过版本判；`IsPlainRepositoryPath` 的 owner/name 相对段检查未改；IssueUrlParser/GistUrlParser 端口与空段观察项留后档。
+- **验证**：build 0/0＋旧码红 red867.trx 1 红 178 绿＋定向 468/468（target867.trx）＋docgates-867 34/34＋docgates-867b 34/34＋全量 8485/8485（wi37c-867.trx；8484＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片868（余档续审）

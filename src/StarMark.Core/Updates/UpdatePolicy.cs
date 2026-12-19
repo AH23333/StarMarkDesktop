@@ -254,10 +254,13 @@ public static class UpdatePolicy
             : new PackageAssetAddresses(manifest, signature, package);
     }
 
-    /// <summary>"一段光秃秃的路径分量"：非空、限长、只含 GitHub 实际允许的字符（<b>不含斜杠</b>）。</summary>
+    /// <summary>"一段光秃秃的路径分量"：非空、限长、只含 GitHub 实际允许的字符（<b>不含斜杠</b>）。
+    /// 单个点与双点段必须拒：字符都在白名单里，但把它们放进 URL 路径会被规范化成"上一级/当前目录"，
+    /// 把发布页或资产地址悄悄改到别处去（同片845 对仓库相对段的处置）。</summary>
     private static bool IsPlainPath(string? value, int maxLength)
     {
         if (string.IsNullOrEmpty(value) || value!.Length > maxLength) return false;
+        if (value is "." or "..") return false;
         foreach (var c in value)
             if (!char.IsAsciiLetterOrDigit(c) && c is not ('.' or '-' or '_')) return false;
         return true;

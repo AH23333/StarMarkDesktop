@@ -646,6 +646,16 @@ public sealed class UpdateCheckTests
             UpdatePolicy.ReleasePageUrl(UpdatePolicy.DefaultRepository, new string('x', 101)));
 
     [Fact]
+    public void DotSegmentsInTagOrAssetNameAreRefused()
+    {
+        var fallback = $"https://github.com/{UpdatePolicy.DefaultRepository}/releases";
+        Assert.Equal(fallback, UpdatePolicy.ReleasePageUrl(UpdatePolicy.DefaultRepository, "."));
+        Assert.Equal(fallback, UpdatePolicy.ReleasePageUrl(UpdatePolicy.DefaultRepository, ".."));
+        Assert.Null(UpdatePolicy.ReleaseAssetUrl(UpdatePolicy.DefaultRepository, "..", UpdateAssets.ManifestAssetName));
+        Assert.Null(UpdatePolicy.ReleaseAssetUrl(UpdatePolicy.DefaultRepository, "v1.1.0", ".."));
+    }
+
+    [Fact]
     public void TheReleasePageAlwaysLandsOnGithubOverHttps()
     {
         foreach (var tag in new[] { "v1", "a.b_c-d", "1.2.3-beta.10", "带中文的标签" })
