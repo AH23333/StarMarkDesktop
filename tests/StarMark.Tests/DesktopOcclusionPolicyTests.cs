@@ -129,6 +129,25 @@ public sealed class DesktopOcclusionPolicyTests
         Assert.Equal(0, g.WorkArea);
     }
 
+    /// <summary>整屏跨满 int 坐标范围时，宽/高差先扩 long：int 回绕会把面积算成 0、把全屏交集算成负数。</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ExtremeCoordinateSpansKeepAreasAndFullCoverageIntact(bool vertical)
+    {
+        const long span = (long)int.MaxValue - int.MinValue;
+        var geometry = vertical
+            ? new MonitorGeometry(11, 0, int.MinValue, 100, int.MaxValue, 0, int.MinValue, 90, int.MaxValue)
+            : new MonitorGeometry(11, int.MinValue, 0, int.MaxValue, 100, int.MinValue, 0, int.MaxValue, 90);
+        var candidate = vertical
+            ? new OccluderCandidate(11, false, "Chrome_WidgetWin_1", 0, int.MinValue, 100, int.MaxValue)
+            : new OccluderCandidate(11, false, "Chrome_WidgetWin_1", int.MinValue, 0, int.MaxValue, 100);
+
+        Assert.Equal(span * 100, geometry.MonitorArea);
+        Assert.Equal(span * 90, geometry.WorkArea);
+        Assert.True(DesktopOcclusionPolicy.DoesOccludeMonitor(candidate, geometry));
+    }
+
     // ───────────────── EvaluateOccludedMonitors：整屏口径 ─────────────────
 
     /// <summary>前台是自家窗/桌面壳＝用户正看着桌面：直接空集，候选再多也不看（DeskBox 同款短路）。</summary>

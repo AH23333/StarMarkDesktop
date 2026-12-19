@@ -32,13 +32,13 @@ public sealed record MonitorGeometry(
 {
     /// <summary>整屏面积（物理像素²）。零/负边（异常几何）按 0 算，不让判据拿负数开方。</summary>
     public long MonitorArea =>
-        Math.Max(0L, MonitorRight - MonitorLeft) *
-        Math.Max(0L, MonitorBottom - MonitorTop);
+        Math.Max(0L, (long)MonitorRight - MonitorLeft) *
+        Math.Max(0L, (long)MonitorBottom - MonitorTop);
 
     /// <summary>工作区面积（物理像素²）。</summary>
     public long WorkArea =>
-        Math.Max(0L, WorkRight - WorkLeft) *
-        Math.Max(0L, WorkBottom - WorkTop);
+        Math.Max(0L, (long)WorkRight - WorkLeft) *
+        Math.Max(0L, (long)WorkBottom - WorkTop);
 }
 
 /// <summary>
@@ -163,6 +163,6 @@ public static class DesktopOcclusionPolicy
         var right = Math.Min(rightA, rightB);
         var bottom = Math.Min(bottomA, bottomB);
         if (right <= left || bottom <= top) return 0;
-        return (long)(right - left) * (bottom - top);
+        return ((long)right - left) * ((long)bottom - top);
     }
 }

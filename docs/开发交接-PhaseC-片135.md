@@ -6039,3 +6039,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red875.trx 2 红 52 绿＋定向 64/64（target875.trx）＋docgates-875 34/34＋docgates-875b 34/34＋全量 8503/8503（wi37c-875.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片876（余档续审）
+## 七百五十八、片876：DesktopOcclusionPolicy.cs 深读（Core/Widgets・168 行）——面积/交集 int 减法回绕把全屏遮挡判成否（实锤 1 颗 behavior 已修＋2 例门测）
+- **档**：src/StarMark.Core/Widgets/DesktopOcclusionPolicy.cs:35-41,166（现 168 行）；tests/StarMark.Tests/DesktopOcclusionPolicyTests.cs:132-149（+19 行，194→213 行）。
+- **实锤**：`MonitorGeometry.MonitorArea`／`WorkArea` 与 `ComputeIntersectionArea` 的宽/高差先在 int 内相减（`MonitorRight - MonitorLeft`、`(long)(right - left) * (bottom - top)`）；`left=int.MinValue`、`right=int.MaxValue` 时差回绕成 -1，面积压成 0、交集变负，100% 盖住屏的普通候选被 `DoesOccludeMonitor` 判成不遮挡。修法：面积与交集宽/高差都先扩 long 再相减/相乘，正常坐标结果不变。
+- **门测**：`DesktopOcclusionPolicyTests.cs:132-149` Theory `ExtremeCoordinateSpansKeepAreasAndFullCoverageIntact`（横/纵两行，要求 `span×100`／`span×90` 面积且全屏候选判盖）；旧码 red876.trx 2 红 34 绿（总计 36），修后定向 DesktopOcclusionPolicyTests|DesktopOcclusionWiringGateTests 47/47（target876.trx）。
+- **观察项**：① 宽高同时各跨满 4294967295 像素时 long 面积乘积仍会溢出，未扩面；② `zoomedIntersection * 2` 超 long.MaxValue/2 的理论面积溢出未扩面；③ 真实显示器坐标远小于 int 半程，本片只做边界硬化。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red876.trx 2 红 34 绿＋定向 47/47（target876.trx）＋docgates-876 34/34＋docgates-876b 34/34＋全量 8505/8505（wi37c-876.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片877（余档续审）
