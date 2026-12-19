@@ -44,6 +44,8 @@ public static class GistUrlParser
         var host = parsed.Host;
         if (!host.Equals("gist.github.com", StringComparison.OrdinalIgnoreCase)
             && !host.Equals("www.gist.github.com", StringComparison.OrdinalIgnoreCase)) return null;
+        if (!parsed.IsDefaultPort) return null;              // 非默认端口是另一台服务，不是 gist 网页
+        if (parsed.AbsolutePath.Contains("//")) return null; // 空路径段不能被 Trim 折掉后冒充 /{hash} 或 /{user}/{hash}
 
         var parts = new List<string>();
         foreach (var seg in parsed.Segments)

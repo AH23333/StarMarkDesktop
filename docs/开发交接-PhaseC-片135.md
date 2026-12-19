@@ -5982,3 +5982,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red868.trx 2 红 40 绿＋定向 91/91（target868.trx）＋docgates-868 34/34＋docgates-868b 34/34＋全量 8487/8487（wi37c-868.trx；8485＋新 2 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片869（余档续审）
+## 七百五十一、片869：GistBookmark.cs 深读（Abstractions・135→137 行）——GistUrlParser 放行非默认端口与空路径段（实锤 2 颗 behavior 已修＋2 例门测）
+- **档**：src/StarMark.Abstractions/GistBookmark.cs:47-48（现 137 行）；tests/StarMark.Tests/GistBookmarkTests.cs:123-149（+2 Fact，407→435 行）。
+- **实锤**：`GistUrlParser` 只看 host 与去空段后的 `parts.Count`，不看 `IsDefaultPort`，`https://gist.github.com:8443/{hash}` 被当成 gist 网页；同时 `Trim('/')` 丢空段使 `//{hash}`、`octocat//{hash}`、`{hash}//` 被折成合法 1–2 段收进同一颗 `GistRef`（与注释「1–2 段」口径不符）。
+- **修法**：`:47` 增 `if (!parsed.IsDefaultPort) return null;`；`:48` 增 `if (parsed.AbsolutePath.Contains("//")) return null;`。新门测 `GistBookmarkTests.cs:123-149` 两 Fact（`Parse_Rejects_NonDefaultPort`、`Parse_Rejects_EmptyPathSegmentsBetweenSlashes`）旧码 red869.trx 2 红 20 绿（总计 22），修后定向 IssueBookmarkTests|IssueBookmarkUiGateTests|GistBookmarkTests|GistBookmarkUiGateTests 93/93。
+- **观察项**：user 段未做字符集限制（消费丢弃，正身取回执）；百分号编码 user 段仍按单段收；`www.`、显式默认端口与 http 善意门口径不变；实体与 API 三态未改。
+- **验证**：build 0/0＋旧码红 red869.trx 2 红 20 绿＋定向 93/93（target869.trx）＋docgates-869 34/34＋docgates-869b 34/34＋全量 8489/8489（wi37c-869.trx；8487＋新 2 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片870（余档续审）

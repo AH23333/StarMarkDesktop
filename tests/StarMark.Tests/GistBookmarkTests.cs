@@ -120,6 +120,34 @@ public sealed class GistBookmarkTests : IDisposable
         }
     }
 
+    [Fact]
+    public void Parse_Rejects_NonDefaultPort()
+    {
+        Assert.NotNull(GistUrlParser.TryParse("https://gist.github.com:443/6cad326836d38bd3a7ae"));
+        foreach (var r in new[]
+        {
+            "https://gist.github.com:8443/6cad326836d38bd3a7ae",
+            "http://gist.github.com:8080/octocat/6cad326836d38bd3a7ae",
+        })
+        {
+            Assert.True(GistUrlParser.TryParse(r) is null, $"非默认端口不该收：「{r}」");
+        }
+    }
+
+    [Fact]
+    public void Parse_Rejects_EmptyPathSegmentsBetweenSlashes()
+    {
+        foreach (var r in new[]
+        {
+            "https://gist.github.com//6cad326836d38bd3a7ae",
+            "https://gist.github.com/octocat//6cad326836d38bd3a7ae",
+            "https://gist.github.com/octocat/6cad326836d38bd3a7ae//",
+        })
+        {
+            Assert.True(GistUrlParser.TryParse(r) is null, $"空路径段不该收：「{r}」");
+        }
+    }
+
     // ============================================================
     // 节 B・GitHubClient.GetGistAsync：探针族三态（脚本 handler・不触网）
     // ============================================================
