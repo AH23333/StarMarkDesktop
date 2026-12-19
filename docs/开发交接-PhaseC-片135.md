@@ -6319,3 +6319,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red910.trx 1 红（总计 43）＋定向 99/99（target910.trx）＋docgates-910 34/34＋docgates-910b 34/34＋全量 8556/8556（wi37c-910.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片911（余档续审）
+## 七百九十三、片911：UserDataPaths.cs 续读（Abstractions・108 行・实锤 1 颗 behavior 已修＋1 例门测）：RedirectedDataRoot 对裸文件名 STARMARK_DB_PATH 返回 null（空目录被跳过），主库落当前目录而其它档回落 AppData，改道被拆两处。
+- **档**：src/StarMark.Abstractions/UserDataPaths.cs:76（现 108 行）；tests/StarMark.Tests/UserDataPathsTests.cs:397-415（现 416 行）。
+- **实锤**：`UserDataPaths.cs:66-80` 的 db 分支原在 `:75-76` 只于 `Path.GetDirectoryName(dbOverride)` 非空白时 return，裸文件名得到空串导致 `:79` 返回 null；`:103` RootDirectory 继而回落 AppData，Database `:32-38` 却落当前目录。修法 `UserDataPaths.cs:76` 把空目录归为 `"."`；文件仍 108 行，旧指针零漂移。
+- **门测**：`UserDataPathsTests.cs:397-415` Fact `RelativeDatabaseVariableKeepsTheWholeSetInTheCurrentDirectory`（裸相对 DB 后断言 Database 原样、Settings/Sibling/Subdirectory 完整父目录等于主库当前目录、RedirectedDataRoot 非 null）；旧码 red911.trx 1 红 14 绿（总计 15，实得 Expected 当前目录 / Actual AppData），修后定向 113/113（target911.trx，含 RssFeedCacheTests、WidgetStorageTests、LocalPathResolutionTests）。
+- **观察项**：① 与 settingsOverride 裸文件名的旧有相对当前目录行为对齐；② 环境变量存/还原在 finally、不写文件；③ 文件 108 行、旧指针零漂移。
+- **验证**：build 0/0＋旧码红 red911.trx 1 红（总计 15）＋定向 113/113（target911.trx）＋docgates-911 34/34＋docgates-911b 34/34＋全量 8557/8557（wi37c-911.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片912（余档续审）

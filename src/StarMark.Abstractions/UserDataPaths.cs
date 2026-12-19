@@ -73,7 +73,7 @@ public static class UserDataPaths
         if (!string.IsNullOrWhiteSpace(dbOverride))
         {
             var dir = Path.GetDirectoryName(dbOverride);
-            if (!string.IsNullOrWhiteSpace(dir)) return dir;
+            return string.IsNullOrWhiteSpace(dir) ? "." : dir;
         }
 
         return null;

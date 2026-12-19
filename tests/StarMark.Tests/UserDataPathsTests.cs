@@ -393,4 +393,24 @@ public sealed class UserDataPathsTests
         Assert.Contains("private static string RootDirectory() => RedirectedDataRoot() ?? AppDataDirectory();",
             code, StringComparison.Ordinal);
     }
+
+    [Fact]
+    public void RelativeDatabaseVariableKeepsTheWholeSetInTheCurrentDirectory()
+    {
+        var saved = Capture();
+        try
+        {
+            var db = "starmark-relative-" + Guid.NewGuid().ToString("N") + ".db";
+            Environment.SetEnvironmentVariable(UserDataPaths.SettingsVariable, null);
+            Environment.SetEnvironmentVariable(UserDataPaths.DatabaseVariable, db);
+            var expectedRoot = Path.GetDirectoryName(Path.GetFullPath(db));
+
+            Assert.Equal(db, UserDataPaths.Database());
+            Assert.Equal(expectedRoot, Path.GetDirectoryName(Path.GetFullPath(UserDataPaths.Settings())));
+            Assert.Equal(expectedRoot, Path.GetDirectoryName(Path.GetFullPath(UserDataPaths.Sibling("anything.json"))));
+            Assert.Equal(expectedRoot, Path.GetDirectoryName(Path.GetFullPath(UserDataPaths.Subdirectory("boards"))));
+            Assert.NotNull(UserDataPaths.RedirectedDataRoot());
+        }
+        finally { Restore(saved); }
+    }
 }
