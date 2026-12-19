@@ -6375,3 +6375,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red917.trx 1 红（总计 18）＋定向 52/52（target917.trx）＋docgates-917 34/34＋docgates-917b 34/34＋全量 8563/8563（wi37c-917.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片918（余档续审）
+## 八百、片918：WidgetSnapshot.cs 续读（Core.Widgets・212 行不变・实锤 1 颗 behavior 已修＋1 例门测）：Normalize 只滤 Entries/Links/LocalItems，漏掉 Entry 的 CalcHistory/WorldClockZones/Countdowns 内 null 元素；`[null]` 反序列化后照收，UI ApplySnapshot 投影逐项取属性即 NRE。
+- **档**：src/StarMark.Core/Widgets/WidgetSnapshot.cs:161-165（现 212 行）；tests/StarMark.Tests/WidgetSnapshotTests.cs:400-414（现 415 行）。
+- **实锤**：`WidgetSnapshot.cs:161-165` Normalize 原只处理 Links/LocalItems；JSON `{"Id":"x","Name":"s","Entries":[{"CalcHistory":[null],"WorldClockZones":[null],"Countdowns":[null]}]}` 反序列化后三集合各含 null。生产可达性：`WidgetStorage.cs:655` Load 经 Normalize 收口，UI `WidgetManager.Snapshot.cs:164-166` 的 ApplySnapshot 对三集合 `.Select(...)` 取属性即 NRE。修法 `:165` 补三集合 `Where(... is not null).ToList()`；文件仍 212 行，`:91/:124/:144/:150-152/:162/:171-181/:186` 旧/Living 指针零漂移。
+- **门测**：`WidgetSnapshotTests.cs:400-414` Fact `Normalize_FiltersNullElementsFromCalcHistoryWorldClockAndCountdowns`（JSON→Normalize→三集合 Assert.NotNull+Assert.Empty）；旧码 red918.trx 1 红 18 绿（总计 19，实得 Collection [null]），修后定向 53/53（target918.trx，WidgetSnapshot/WidgetLayout/SnapshotLocalItemScope/SnapshotInstancePrefix）。
+- **观察项**：① null 集合属性保留 null（没配过 vs 删光），只滤数组内 null；② 正常元素保序；③ 文件 212 行，旧行号指针零漂移。
+- **验证**：build 0/0＋旧码红 red918.trx 1 红（总计 19）＋定向 53/53（target918.trx）＋docgates-918 34/34＋docgates-918b 34/34＋全量 8564/8564（wi37c-918.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片919（余档续审）

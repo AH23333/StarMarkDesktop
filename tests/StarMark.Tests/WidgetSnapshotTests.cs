@@ -396,4 +396,20 @@ public sealed class WidgetSnapshotTests : IDisposable
         Assert.Empty(entry.Links);
         Assert.Empty(entry.LocalItems);
     }
+
+    [Fact]
+    public void Normalize_FiltersNullElementsFromCalcHistoryWorldClockAndCountdowns()
+    {
+        var parsed = JsonSerializer.Deserialize<WidgetSnapshot>(
+            """{"Id":"x","Name":"s","Entries":[{"CalcHistory":[null],"WorldClockZones":[null],"Countdowns":[null]}]}""")!;
+
+        var entry = Assert.Single(WidgetSnapshotCollection.Normalize(new[] { parsed })).Entries[0];
+
+        Assert.NotNull(entry.CalcHistory);
+        Assert.Empty(entry.CalcHistory);
+        Assert.NotNull(entry.WorldClockZones);
+        Assert.Empty(entry.WorldClockZones);
+        Assert.NotNull(entry.Countdowns);
+        Assert.Empty(entry.Countdowns);
+    }
 }
