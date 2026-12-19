@@ -76,13 +76,19 @@ public sealed class PinStore
     /// <summary>元数据档的完整路径。</summary>
     public string JsonPath => Path.Combine(_dir, "pins.json");
 
-    /// <summary>某张贴图的 PNG 档完整路径（档名＝<c>pin-{Id}.png</c>，Id 即档名的一部分 ⇒ Id 定了档名就定了）。</summary>
-    public string PngPathOf(string id) => Path.Combine(_dir, $"pin-{id}.png");
+    /// <summary>某张贴图的 PNG 档完整路径（档名＝<c>pin-{Id}.png</c>，Id 即档名的一部分 ⇒ Id 定了档名就定了）。
+    /// 空 Id 或含路径分隔符/非法档名字符的 Id 直接拒收，绝不拼出目录外的路径。</summary>
+    public string PngPathOf(string id)
+    {
+        if (id is null || !IsSafeId(id))
+            throw new ArgumentException("贴图 Id 不能为空或包含路径分隔符/非法档名字符", nameof(id));
+        return Path.Combine(_dir, $"pin-{id}.png");
+    }
 
     /// <summary>
     /// 读档。三种结果各自带一个后续动作：
     /// 缺档→空（首启，允许落盘）；坏 JSON→留 .bak＋空（磁盘上本就无可信数据）；瞬时占用→降级位＋空（Save 拒写防蒸发）。
-    /// 读到的记录逐条滤 null／空 Id／重复 Id（保留首个），并归一化坐标与量程。
+    /// 读到的记录逐条滤 null／空 Id／非法档名 Id／重复 Id（保留首个），并归一化坐标与量程。
     /// </summary>
     public PinStoreData Load()
     {
@@ -184,7 +190,7 @@ public sealed class PinStore
         {
             if (rec is null) continue;
             rec.Id ??= string.Empty;
-            if (rec.Id.Length == 0) continue;
+            if (!IsSafeId(rec.Id)) continue;          // 空 Id／路径分隔符或非法档名字符：不许让 pin-{Id}.png 越出目录
             if (!seen.Add(rec.Id)) continue;          // 重复 Id：保留首个，其余丢弃（手改档/坏写入可达）
             rec.X = SafeCoordinate(rec.X);
             rec.Y = SafeCoordinate(rec.Y);
@@ -197,6 +203,12 @@ public sealed class PinStore
         data.Pins = kept;
         return data;
     }
+
+    /// <summary>Id 会拼进 <c>pin-{Id}.png</c>：非空且不含路径分隔符、盘符冒号或非法档名字符，否则手改档可越出目录。</summary>
+    private static bool IsSafeId(string id)
+        => id.Length > 0
+           && id.IndexOfAny(Path.GetInvalidFileNameChars()) < 0
+           && !id.Contains('/') && !id.Contains('\\') && !id.Contains(':');
 
     /// <summary>坐标归一：NaN/∞（上一状态被算坏/手改档）回落到 0，而不是把 NaN 传进窗口摆位。</summary>
     private static double SafeCoordinate(double value)

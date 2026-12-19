@@ -122,6 +122,22 @@ public sealed class PinStoreTests : IDisposable
     }
 
     [Fact]
+    public void NormalizeDropsIdsThatCouldEscapeThePinDirectory()
+    {
+        var data = new PinStoreData();
+        data.Pins.Add(new PinRecord { Id = "safe" });
+        data.Pins.Add(new PinRecord { Id = "../outside" });
+        data.Pins.Add(new PinRecord { Id = @"..\..\outside" });
+        data.Pins.Add(new PinRecord { Id = @"C:\Windows\evil" });
+
+        var kept = PinStore.Normalize(data).Pins;
+        Assert.Equal("safe", Assert.Single(kept).Id);
+
+        var store = new PinStore(_dir);
+        Assert.Throws<ArgumentException>(() => store.PngPathOf(@"..\..\outside"));
+    }
+
+    [Fact]
     public void NormalizeSanitizesCoordinatesAndRanges()
     {
         var data = new PinStoreData();

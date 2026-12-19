@@ -6111,3 +6111,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red884.trx 1 红 62 绿＋定向 63/63（target884.trx）＋docgates-884 34/34＋docgates-884b 34/34＋全量 8522/8522（wi37c-884.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片885（余档续审）
+## 七百六十七、片885：PinStore.cs 深读（Core/Capture・204→216 行）——非法 Id 可逃出 pins 目录，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Core/Capture/PinStore.cs:79-86,193,207-211（现 216 行）；tests/StarMark.Tests/PinStoreTests.cs:124-138（+16 行，180→196 行）。
+- **实锤**：`Normalize` 只滤空 Id／重复 Id，不查路径分隔符与非法档名字符；手改／坏写的 pins.json 带 `../`、`..\`、盘符的 Id 会被原样收下，`PngPathOf` 拼进 `pin-{Id}.png` 后可借路径段越出 pins 目录，恢复读档、写盘、关窗删除那条链可能碰到目录外的 PNG。修法：新增 `IsSafeId`（非空、不含 `Path.GetInvalidFileNameChars()` 与 `/`、`\`、`:`），`Normalize` 丢弃非法 Id，`PngPathOf` 对非法入参抛 `ArgumentException`。
+- **门测**：`PinStoreTests.cs:124-138` 新增 `NormalizeDropsIdsThatCouldEscapeThePinDirectory`（`../outside`、`..\..\outside`、`C:\Windows\evil` 均丢弃只剩 `safe`，`PngPathOf(@"..\..\outside")` 抛 `ArgumentException`）；旧码 red885.trx 1 红 9 绿（总计 10），修后定向 10/10（target885.trx）。
+- **观察项**：① `PngPathOf` 对 null／空／含路径分隔符或盘符的 Id 改抛 `ArgumentException`，生产 Guid N 与 Normalize 后数据均安全，`abc` 等既有安全短 Id 不变；② 未收紧为 32 位 hex，保留既有单测语义 Id；③ UI 层 PinManager 未改，越界 Id 已在 Normalize 拦下。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red885.trx 1 红 9 绿＋定向 10/10（target885.trx）＋docgates-885 34/34＋docgates-885b 34/34＋全量 8523/8523（wi37c-885.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片886（余档续审）
