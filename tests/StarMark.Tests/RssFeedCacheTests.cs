@@ -434,4 +434,27 @@ public sealed class RssFeedCacheTests : IDisposable
         Assert.Equal(five.Length, five.Select(static m => m.Render()).Distinct(StringComparer.Ordinal).Count());
         Assert.All(five, m => Assert.NotEqual(string.Empty, m.Render()));   // 空标题看着像渲染坏了
     }
+
+    [Fact]
+    public void OutOfRangePersistedTimestampIsReadBackAsNoTimeInsteadOfCrashing()
+    {
+        // 手改/坏档里的 PublishedAtUnix 可超出 DateTimeOffset 可表示范围；
+        // ToEntry 直接 FromUnixTimeSeconds 会抛 ArgumentOutOfRangeException，把整页 RSS 拉崩。
+        var cached = Cached(Now,
+            Entry("https://a.test/high", "太高"),
+            Entry("https://a.test/low", "太低"),
+            Entry("https://a.test/ok", "正常", DateTimeOffset.FromUnixTimeSeconds(Now)));
+        cached.Entries[0].PublishedAtUnix = 253_402_300_800;      // DateTimeOffset.MaxValue 再 +1 秒
+        cached.Entries[1].PublishedAtUnix = -62_135_596_801;      // DateTimeOffset.MinValue 再 -1 秒
+        var stored = new RssCacheFile();
+        stored.Sources.Add(cached);
+
+        var clean = RssFeedCache.Normalize(stored);
+        var entries = RssFeedCache.ToEntries(Assert.Single(clean.Sources), Source());
+
+        Assert.Equal(3, entries.Count);
+        Assert.Null(entries[0].PublishedAt);                      // 认不出就不冒充，也不抛
+        Assert.Null(entries[1].PublishedAt);
+        Assert.Equal(Now, entries[2].PublishedAt!.Value.ToUnixTimeSeconds());
+    }
 }

@@ -6295,3 +6295,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red907.trx 1 红（总计 42）＋定向 83/83（target907.trx）＋docgates-907 34/34＋docgates-907b 34/34＋全量 8553/8553（wi37c-907.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片908（余档续审）
+## 七百九十、片908：RssFeedCache.cs 深读（Core.Feed・209 行・实锤 1 颗 behavior 已修＋1 例门测）：RssCachedEntry.ToEntry 把落盘 PublishedAtUnix 直接交给 DateTimeOffset.FromUnixTimeSeconds，只排除 -1 哨兵；手改/坏档写入超出 DateTimeOffset 可表示范围（-62135596800..253402300799 之外）的秒数时，打开 RSS 页 ToEntries 抛 ArgumentOutOfRangeException 把整页拉崩。
+- **档**：src/StarMark.Core/Feed/RssFeedCache.cs:43-50（现 209 行）；tests/StarMark.Tests/RssFeedCacheTests.cs:438-459（现 460 行）。
+- **实锤**：`RssFeedCache.cs:43-50` 的 ToEntry 原 `:46` 只判 `PublishedAtUnix == NoTime ? null : DateTimeOffset.FromUnixTimeSeconds(PublishedAtUnix)`，落盘值越界即抛（RSS 页 `ToEntries` 直接崩溃）。修法：`RssFeedCache.cs:46` 在同一行加上 `PublishedAtUnix < DateTimeOffset.MinValue.ToUnixTimeSeconds() || PublishedAtUnix > DateTimeOffset.MaxValue.ToUnixTimeSeconds()` 两界判定，越界映射回 null（「没给时间」），合法时间原样保留；文件仍 209 行，`:39/:93/:146/:154` 旧指针零漂移。
+- **门测**：`RssFeedCacheTests.cs:438-459` Fact `OutOfRangePersistedTimestampIsReadBackAsNoTimeInsteadOfCrashing`（同时给 253402300800、-62135596801 两条越界与一条合法条目，断言三者不抛、越界两条 PublishedAt 为 null、合法条目仍为 Now）；旧码 red908.trx 1 红 41 绿（总计 42，实得 ArgumentOutOfRangeException 253402300800），修后定向 98/98（target908.trx）。
+- **观察项**：① -1 哨兵与合法时间语义不变，越界值只降级为「无时间」而非丢条目；② 只改 ToEntry 的单行表达式，文件行数、签名、Normalize 逻辑均不变；③ 未触碰 Living 文档行号指针。
+- **验证**：build 0/0＋旧码红 red908.trx 1 红（总计 42）＋定向 98/98（target908.trx）＋docgates-908 34/34＋docgates-908b 34/34＋全量 8554/8554（wi37c-908.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片909（余档续审）

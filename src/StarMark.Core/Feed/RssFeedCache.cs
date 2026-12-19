@@ -43,7 +43,7 @@ public sealed class RssCachedEntry
     public RssEntry ToEntry(int sourceId, string sourceName) => new(
         string.IsNullOrWhiteSpace(Title) ? Link : Title,
         Link,
-        PublishedAtUnix == NoTime ? null : DateTimeOffset.FromUnixTimeSeconds(PublishedAtUnix),
+        PublishedAtUnix == NoTime || PublishedAtUnix < DateTimeOffset.MinValue.ToUnixTimeSeconds() || PublishedAtUnix > DateTimeOffset.MaxValue.ToUnixTimeSeconds() ? null : DateTimeOffset.FromUnixTimeSeconds(PublishedAtUnix),
         Summary,
         Author,
         sourceId,
