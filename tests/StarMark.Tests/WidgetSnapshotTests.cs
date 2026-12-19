@@ -384,4 +384,16 @@ public sealed class WidgetSnapshotTests : IDisposable
         Assert.Equal(new[] { "A", "A (3)", "A (2)" }, normalized.Select(s => s.Name).ToArray());
         Assert.Equal("A (2)", literal.Name);
     }
+
+    [Fact]
+    public void Normalize_FiltersNullElementsFromEntryLinksAndLocalItems()
+    {
+        var parsed = JsonSerializer.Deserialize<WidgetSnapshot>(
+            """{"Id":"x","Name":"s","Entries":[{"Links":[null],"LocalItems":[null]}]}""")!;
+
+        var entry = Assert.Single(WidgetSnapshotCollection.Normalize(new[] { parsed })).Entries[0];
+
+        Assert.Empty(entry.Links);
+        Assert.Empty(entry.LocalItems);
+    }
 }

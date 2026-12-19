@@ -6367,3 +6367,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red916.trx 1 红（总计 44）＋定向 249/249（target916.trx）＋docgates-916 34/34＋docgates-916b 34/34＋全量 8562/8562（wi37c-916.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片917（余档续审）
+## 七百九十九、片917：WidgetSnapshot.cs 续读（Core.Widgets・212 行不变・实锤 1 颗 behavior 已修＋1 例门测）：Normalize 只给 Entry 的 Links/LocalItems 补空集合、不滤数组内 null 元素；`Links:[null]`/`LocalItems:[null]` 反序列化后照收，Summary 计数虚高、Apply/捕获逐项取字段 NRE。
+- **档**：src/StarMark.Core/Widgets/WidgetSnapshot.cs:161-165（现 212 行）；tests/StarMark.Tests/WidgetSnapshotTests.cs:388-398（现 399 行）。
+- **实锤**：`WidgetSnapshot.cs:161-165` 的 Normalize 原 `:163-164` 只 `e.Links ??= new List<LinkItem>()` 与 `e.LocalItems ??= new List<SnapshotLocalItem>()`，JSON `{"Id":"x","Name":"s","Entries":[{"Links":[null],"LocalItems":[null]}]}` 反序列化后两集合各含 null；`WidgetSnapshotService.cs:42` 等捕获/Apply 路径逐项读字段会 NRE。修法 `:163-164` 改 `Where(l => l is not null).ToList()` / `Where(i => i is not null).ToList()`（两行换两行）；文件仍 212 行，`:124/:144/:150-152/:162/:171-181/:186` 旧/Living 指针零漂移。
+- **门测**：`WidgetSnapshotTests.cs:388-398` Fact `Normalize_FiltersNullElementsFromEntryLinksAndLocalItems`（上述 JSON 反序列化→Normalize→断言两集合均空）；旧码 red917.trx 1 红 17 绿（总计 18，实得 Collection [null]），修后定向 52/52（target917.trx，含 WidgetSnapshot/WidgetLayout/SnapshotLocalItemScope/SnapshotInstancePrefix）。
+- **观察项**：① null 集合属性仍补空集，正常元素原样保序；② Summary 计数、Apply/Capture foreach 不再见到 null 元素；③ 文件 212 行，旧行号指针零漂移。
+- **验证**：build 0/0＋旧码红 red917.trx 1 红（总计 18）＋定向 52/52（target917.trx）＋docgates-917 34/34＋docgates-917b 34/34＋全量 8563/8563（wi37c-917.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片918（余档续审）

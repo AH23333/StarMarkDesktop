@@ -160,8 +160,8 @@ public static class WidgetSnapshotCollection
             // 否则 Summary/Apply/捕获路径上的 .Count / foreach 会 NRE（OneDrive 截断/手改 JSON 可达）。
             foreach (var e in s.Entries)
             {
-                e.Links ??= new List<LinkItem>();
-                e.LocalItems ??= new List<SnapshotLocalItem>();
+                e.Links = (e.Links ?? new List<LinkItem>()).Where(l => l is not null).ToList();
+                e.LocalItems = (e.LocalItems ?? new List<SnapshotLocalItem>()).Where(i => i is not null).ToList();
             }
             result.Add(s);
         }
