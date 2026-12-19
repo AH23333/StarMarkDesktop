@@ -591,4 +591,20 @@ public sealed class ClipboardImagePayloadTests
         Assert.Equal(expectedTotal, s.Args[2]);
         Assert.Equal(ClipAssets.ThumbnailMaxEdge, s.Args[3]);
     }
+
+    [Fact]
+    public void OneBitDibWhoseDecodedBgraExceedsCapIsRefused()
+    {
+        // 1bpp 8192×8193：行跨距 1024，像素数据约 8.0 MB（低于采集侧 20 MB 输入上限），
+        // 但解出来的 BGRA＝8192×8193×4≈256.03 MB，超过 MaxDecodedBytes（256 MB）。
+        // 两边都在 MaxImageDimension 之内，只能由「解出来的帧」上限挡。
+        const int w = 8192, h = 8193;
+        var head = Header(40, w, h, 1, 0, clrUsed: 2);
+        var data = new byte[head.Count + 8 + h * (w / 8)];
+        head.CopyTo(data, 0);
+
+        var ok = ClipboardPayload.TryDecodeDib(data, out _, out var reason);
+        Assert.False(ok);
+        Assert.Contains("过大", reason, StringComparison.Ordinal);
+    }
 }

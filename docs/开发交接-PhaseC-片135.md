@@ -6279,3 +6279,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red905.trx 1 红（总计 32）＋定向 58/58（target905.trx）＋docgates-905 34/34＋docgates-905b 34/34＋全量 8551/8551（wi37c-905.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片906（余档续审）
+## 七百八十八、片906：ClipboardPayload.cs 深读（Abstractions/Clipboard・367→370 行・实锤 1 颗 behavior 已修＋1 例门测）：DIB 解码只校验输入像素字节够不够，没有对最终 BGRA 输出套 MaxDecodedBytes 上限；1bpp 的 8192×8193 输入像素仅约 8 MB（低于采集侧 20 MB 输入闸），解出 256.03 MB bgra 却放行，低色深可把输入放大 32 倍到约 640 MB。
+- **档**：src/StarMark.Abstractions/Clipboard/ClipboardPayload.cs:287-289（现 370 行）；src/StarMark.Abstractions/Clipboard/ClipboardPayload.Png.cs:35（现 251 行）；tests/StarMark.Tests/ClipboardImagePayloadTests.cs:595-609（现 610 行）。
+- **实锤**：`ClipboardPayload.cs:284-290` 原在像素数据长度校验后直接 `new byte[width * height * 4]`，没有按 `MaxDecodedBytes` 判最终输出；1bpp 8192×8193 的行跨距 1024、输入约 8.0 MB 可过采集侧 20 MB 输入闸，但解出 BGRA 为 8192×8193×4≈256.03 MB（上限 256 MB），更低色深可放大 32 倍。修法：`ClipboardPayload.cs:287-289` 先算 `decodedBytes = (long)width * height * 4`，超过 `MaxDecodedBytes` 即以「这一帧过大（w×h）」拒收；`ClipboardPayload.Png.cs:35` 注释同步为两路共用上限（同 line 数）。
+- **门测**：`ClipboardImagePayloadTests.cs:595-609` Fact `OneBitDibWhoseDecodedBgraExceedsCapIsRefused`（1bpp 8192×8193 合法头＋2 色调色板＋约 8 MB 零像素，断言拒收且 reason 含「过大」）；旧码 red906.trx 1 红 62 绿（总计 63，实得 true），修后定向 100/100（target906.trx）。
+- **观察项**：① 共用 `MaxDecodedBytes`，PNG/DIB 两路同一口径；② 上限判断放在输入长度校验后、bgra 分配前，合法小图路径不变；③ 未触碰 Living 文档行号指针（DIB 两处旧指针均在插入点之前）。
+- **验证**：build 0/0＋旧码红 red906.trx 1 红（总计 63）＋定向 100/100（target906.trx）＋docgates-906 34/34＋docgates-906b 34/34＋全量 8552/8552（wi37c-906.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片907（余档续审）

@@ -32,7 +32,7 @@ public static partial class ClipboardPayload
     /// <summary>
     /// 一帧解出来的像素字节数上限。<b>这条必须有，而且与 <see cref="MaxImageDimension"/> 不重复</b>：
     /// 合法尺寸（两边都 ≤16384）配上几十 KB 的 IDAT 就能撑出 GB 级的缓冲——那是解压炸弹，
-    /// 而 DIB 那一路没有这个风险（输入字节本身就那么大）。256 MB 覆盖 8K 截屏（≈134 MB）还有余量，
+    /// 而 DIB 低色深同样可在 20 MB 输入内放大出数倍 BGRA，所以两路共用这一上限。256 MB 覆盖 8K 截屏（≈134 MB）还有余量，
     /// 再大的"历史图片"不是截图，拒收并给原话。
     /// </summary>
     public const long MaxDecodedBytes = 256L * 1024 * 1024;

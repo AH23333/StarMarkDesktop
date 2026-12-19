@@ -284,6 +284,9 @@ public static partial class ClipboardPayload
         var need = (long)pixelOffset + (long)stride * height;
         if (data.Length < need) { reason = $"像素数据不完整（需 {need}，实得 {data.Length}）"; return false; }
 
+        var decodedBytes = (long)width * height * 4;
+        if (decodedBytes > MaxDecodedBytes)
+        { reason = $"这一帧过大（{width}×{height}），不解"; return false; }
         var bgra = new byte[width * height * 4];
         var badIndex = false;
         for (var y = 0; y < height && !badIndex; y++)
