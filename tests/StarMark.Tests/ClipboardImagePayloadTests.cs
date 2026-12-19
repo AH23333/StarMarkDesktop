@@ -260,6 +260,18 @@ public sealed class ClipboardImagePayloadTests
         => AssertRejects(Header(40, ClipboardPayload.MaxImageDimension + 1, 1, 32, 0).ToArray());
 
     [Fact]
+    public void RejectsIntMinHeightInsteadOfThrowingOverflow()
+        => AssertRejects(Header(40, 4, int.MinValue, 32, 0).ToArray());
+
+    [Fact]
+    public void RejectsHeaderLengthBeyondTheBufferInsteadOfOverflowingPixelOffset()
+    {
+        var head = Header(40, 1, 1, 8, 0);
+        SetAt(head, 0, 0x7FFFFFFFu);
+        AssertRejects(head.ToArray());
+    }
+
+    [Fact]
     public void RejectsPixelDataShorterThanTheGeometry()
     {
         // 头说 4×4 的 32 位（=64 字节像素），实际只给了 8 字节。不校验就会在拷贝循环里越界。

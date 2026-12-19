@@ -224,6 +224,7 @@ public static partial class ClipboardPayload
         var header = (int)U32(data, 0);
         if (header == coreHeader) { reason = "16 位时代的 BITMAPCOREHEADER（不支持）"; return false; }
         if (header < InfoHeaderSize) { reason = $"位图头长度异常（{header}）"; return false; }
+        if (header > data.Length) { reason = $"位图头长度超出数据（{header} > {data.Length}）"; return false; }
 
         var width = (int)U32(data, 4);
         var rawHeight = (int)U32(data, 8);              // 符号就是行序，先留着再取绝对值
@@ -231,7 +232,7 @@ public static partial class ClipboardPayload
         var compression = (int)U32(data, 16);
         var clrUsed = (int)U32(data, 32);
 
-        if (width <= 0 || rawHeight == 0) { reason = $"尺寸不合法（{width}×{rawHeight}）"; return false; }
+        if (width <= 0 || rawHeight == 0 || rawHeight == int.MinValue) { reason = $"尺寸不合法（{width}×{rawHeight}）"; return false; }
         var topDown = rawHeight < 0;
         var height = Math.Abs(rawHeight);
         if (width > MaxImageDimension || height > MaxImageDimension)
@@ -253,7 +254,9 @@ public static partial class ClipboardPayload
         var paletteEntries = maxPalette;
         if (maxPalette > 0 && clrUsed > 0 && clrUsed <= maxPalette) paletteEntries = clrUsed;
         var stride = (((bitCount * width) + 31) & ~31) / 8;
-        var pixelOffset = header + paletteEntries * 4;
+        var paletteBytes = (long)paletteEntries * 4;
+        if ((long)header + paletteBytes > data.Length) { reason = "调色板数据不完整"; return false; }
+        var pixelOffset = (int)((long)header + paletteBytes);
 
         uint redMask, greenMask, blueMask;
         if (compression == BiBitFields)

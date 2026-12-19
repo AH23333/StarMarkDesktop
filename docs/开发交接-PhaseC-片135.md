@@ -5958,3 +5958,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red865.trx 1 红 0 绿＋定向 ClipboardDrop|ClipboardBackupAttachmentGateTests|ClipboardAssetDeletionTests 111/111（target865.trx）＋docgates-865 34/34＋docgates-865b 34/34＋全量 8482/8482（wi37c-865.trx；8481＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片866（余档续审）
+## 七百四十八、片866：ClipboardPayload.cs 深读（Abstractions/Clipboard・364→367 行）——DIB 畸形头两处抛穿契约（实锤 2 颗 behavior 已修＋2 例门测）
+- **档**：src/StarMark.Abstractions/Clipboard/ClipboardPayload.cs:227、:235、:257-259（现 367 行）；tests/StarMark.Tests/ClipboardImagePayloadTests.cs:262-272（新 2 Fact，582→594 行）。
+- **实锤**：`TryDecodeDib` 对外承诺失败时只回 false 与非空 `reason`，但 `biHeight = int.MinValue` 时 `Math.Abs(rawHeight)` 抛 `OverflowException`；`biSize = 0x7FFFFFFF` 时 `header + paletteEntries * 4` 在 int 里溢出成负的 `pixelOffset`，`need` 变负绕过数据长度闸，像素循环负索引 `data[src]` 抛 `IndexOutOfRangeException`——两条都能让一份畸形剪贴板 DIB 把异常打穿调用方。
+- **修法**：`:227` 加 `header > data.Length` 上界拒收；`:235` 尺寸非法条件补 `rawHeight == int.MinValue`；`:257-259` 用 `(long)header + paletteBytes` 先校验再转 int。新门测 `ClipboardImagePayloadTests.cs:262-272` 两 Fact（`RejectsIntMinHeightInsteadOfThrowingOverflow`、`RejectsHeaderLengthBeyondTheBufferInsteadOfOverflowingPixelOffset`）旧码 red866.trx 2 红 60 绿（总计 62），修后定向 ClipboardImagePayloadTests|ClipboardPayloadTests|ClipboardPngCodecTests|ClipboardImageCaptureTests|ClipboardImageIntakeTextTests 160/160。
+- **观察项**：`biSizeImage` 仍不作判据；`BI_BITFIELDS` 掩码偏移未改；`MaxImageDimension=16384` 下 `width*height*4` 仍可能申请到 1 GB（既有像素上限口径，不在本轮扩）；调色板数据不足现在提前报「调色板数据不完整」。
+- **验证**：build 0/0＋旧码红 red866.trx 2 红 60 绿＋定向 160/160（target866.trx）＋docgates-866 34/34＋docgates-866b 34/34＋全量 8484/8484（wi37c-866.trx；8482＋新 2 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片867（余档续审）
