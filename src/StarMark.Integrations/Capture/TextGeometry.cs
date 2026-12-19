@@ -18,11 +18,13 @@ public static class TextGeometry
     /// <summary>字块中心的纵坐标。</summary>
     public static double CentreY(int atY, int height) => atY + height / 2.0;
 
-    /// <summary>角度归一：0 ≤ a &lt; 360。</summary>
+    /// <summary>角度归一：0 ≤ a &lt; 360。NaN/∞ 没有可旋转的角度，回落 0；极小负角加回 360 舍入成 360 时也收回 0。</summary>
     public static double Normalise(double angle)
     {
+        if (!double.IsFinite(angle)) return 0d;
         var wrapped = angle % 360d;
-        return wrapped < 0 ? wrapped + 360d : wrapped;
+        if (wrapped < 0d) wrapped += 360d;
+        return wrapped >= 360d ? 0d : wrapped;
     }
 
     /// <summary>

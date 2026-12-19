@@ -6119,3 +6119,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red885.trx 1 红 9 绿＋定向 10/10（target885.trx）＋docgates-885 34/34＋docgates-885b 34/34＋全量 8523/8523（wi37c-885.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片886（余档续审）
+## 七百六十八、片886：TextGeometry.cs 深读（Integrations/Capture・99→101 行）——角度归一带宽，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Integrations/Capture/TextGeometry.cs:21-28（现 101 行）；tests/StarMark.Tests/TextGeometryTests.cs:1-22（新建，22 行）。
+- **实锤**：`Normalise` 对极小负角（-1e-15）在 `wrapped + 360` 时因双精度舍入得到 360.0，违反 doc 的「0 ≤ a < 360」；对 NaN/∞ 直接返回 NaN，连带 `RotationOf` 得 NaN、`RotatedBox` 用 NaN 做 Floor/Ceiling 转 int。修法：非有限角回落 0；加回 360 后 `>= 360` 收回 0。
+- **门测**：`TextGeometryTests.cs:10-21` 新增 `NormaliseNeverReturns360AndNonFiniteAnglesFallBackToZero`（`Normalise(-1e-15)=0`、NaN/∞=0、`RotationOf(∞)=(1,0)`、`RotatedBox(10,20,100,30,∞)=(10,20,110,50)`）；旧码 red886.trx 1 红 0 绿（总计 1），修后定向 1/1（target886.trx）。
+- **观察项**：① NaN/∞ 统一按 0°（不旋转）处理；② `Normalise(-0.0)` 仍回 -0.0（数值等于 0）未改符号；③ UI 调用面 `GdiTextDrawer`／`Annotation.Bounds` 未改，共用本 API。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red886.trx 1 红 0 绿＋定向 1/1（target886.trx）＋docgates-886 34/34＋docgates-886b 34/34＋全量 8524/8524（wi37c-886.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片887（余档续审）
