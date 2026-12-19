@@ -6095,3 +6095,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red882.trx 2 红 16 绿＋定向 18/18（target882.trx）＋docgates-882 34/34＋docgates-882b 34/34＋全量 8520/8520（wi37c-882.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片883（余档续审）
+## 七百六十五、片883：ClipboardPayload.Png.cs 深读（Abstractions/Clipboard・244→248 行）——16 位索引色 PNG 越位放行，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Abstractions/Clipboard/ClipboardPayload.Png.cs:107-113（现 248 行）；tests/StarMark.Tests/ClipboardPngCodecTests.cs:224-232（+10 行，430→440 行）。
+- **实锤**：纯托管 PNG 解码只挡 1/2/4 位深，`colorType=3`、`depth=16` 这种 PNG 规范根本不存在的 16 位索引图会通过闸门；解码按每样本 2 字节算行跨距与 BPP，取色时 `Sample` 却只取首字节当调色板下标，非法图被当正常帧解出并静默给错色。修法：位深门后补 `colorType == 3 && depth != 8` 拒收（reason 含「不支持的位深（索引图不支持 16 位）」）。
+- **门测**：`ClipboardPngCodecTests.cs:224-232` 新增 `SixteenBitIndexedPngIsRefused`（1×1、depth=16、colorType=3、合法 PLTE 的 PNG，断言拒收且 reason 含「不支持的位深」）；旧码 red883.trx 1 红 35 绿（总计 36），修后定向 36/36（target883.trx）。
+- **观察项**：① 其余 PNG 非法形状（PLTE 长度/数量、IHDR 重复、未知关键块等）未逐项校验，本片不扩；② `TryReadPngSize` 只读尺寸仍回 true，未改；③ 索引色仍只支持 8 位，与既有裁决一致。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red883.trx 1 红 35 绿＋定向 36/36（target883.trx）＋docgates-883 34/34＋docgates-883b 34/34＋全量 8521/8521（wi37c-883.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片884（余档续审）

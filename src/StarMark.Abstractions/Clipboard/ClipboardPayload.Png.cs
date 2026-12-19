@@ -107,6 +107,10 @@ public static partial class ClipboardPayload
         // 1/2/4 位深只存在于索引/灰度小图：从剪贴板进来的那一路系统早已把它展成 DIB，
         // CF_PNG 单发的小图 v1 明确不接——为它写一遍"半个字节"的拆装，多的是可以写错的地方。
         if (depth is not (8 or 16)) { reason = $"不支持的位深（{depth}）"; return false; }
+        // PNG 规范的索引色只许 1/2/4/8 位；16 位索引图是非法形状，
+        // 不能拿高字节当调色板下标（Sample 只取每样本首字节）解出一张错色图。
+        if (colorType == 3 && depth != 8)
+        { reason = $"不支持的位深（索引图不支持 {depth} 位）"; return false; }
         var paletteEntries = palette?.Length / 3 ?? 0;             // PLTE 每项 3 字节；不足一项的按项数截断
         if (colorType == 3 && paletteEntries == 0) { reason = "索引图没有调色板"; return false; }
 

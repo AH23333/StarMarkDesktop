@@ -222,6 +222,16 @@ public sealed class ClipboardPngCodecTests
     }
 
     [Fact]
+    public void SixteenBitIndexedPngIsRefused()
+    {
+        // PNG 规范的索引色只许 1/2/4/8 位；16 位索引图是非法形状，
+        // 不能拿高字节当调色板下标解出一张错色图。
+        var png = PngRaw(1, 1, 16, 3, new byte[] { 0, 0, 0 }, Palette(), null);
+        Assert.False(ClipboardPayload.TryDecodePng(png, out _, out var reason));
+        Assert.Contains("不支持的位深", reason, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void BothReadPathsAskThisOneDecoder()
     {
         // 采集与读档必须共用同一份解码：各一份的话"同一帧两个哈希"＝用户每点一次重复制，历史多一条。
