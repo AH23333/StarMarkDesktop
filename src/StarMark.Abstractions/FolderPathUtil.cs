@@ -50,7 +50,12 @@ public static class FolderPathUtil
             {
                 // FolderPaths 数组本身即层级（每个元素 = 一级文件夹名），
                 // 不再按 '/' 自动切分——文件夹名含 '/' 时不应被拆出错误层级。
-                var segs = paths.Select(p => p.Trim()).Where(s => !string.IsNullOrEmpty(s) && s.Trim('/').Length > 0).ToArray();
+                // null/空白元素单独跳过，不能让一条坏元素连累同数组里其它有效层级一起整行兜底。
+                var segs = paths
+                    .Where(p => !string.IsNullOrWhiteSpace(p))
+                    .Select(p => p.Trim())
+                    .Where(s => s.Trim('/').Length > 0)
+                    .ToArray();
                 if (segs.Length > 0) return segs;
             }
         }

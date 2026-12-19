@@ -6207,3 +6207,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red896.trx 1 红 60 绿（总计 61）＋定向 84/84（target896.trx）＋docgates-896 34/34＋docgates-896b 34/34＋全量 8541/8541（wi37c-896.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片897（余档续审）
+## 七百七十九、片897：FolderPathUtil.cs 深读（Abstractions・116→121 行）——BookmarkSegments 的 FolderPaths 里 null 元素触发 NRE 连累整行回落其他书签，改逐元素跳过、保留有效兄弟层级，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Abstractions/FolderPathUtil.cs:53-58（现 121 行）；tests/StarMark.Tests/FolderPathUtilTests.cs:77-86（现 268 行；Fact :77）。
+- **实锤**：`BookmarkSegments`（:43-64）反序列化 `BookmarkMeta.FolderPaths` 后旧 :53 `paths.Select(p => p.Trim())` 遇数组内运行时 `null` 抛 NRE，被 :57 外层 `catch { }` 静默吞掉回 `other-bookmarks`：`{"FolderPaths":["书签栏",null,"技术"]}` 整条书签从「书签栏/技术」掉进「其他书签」，有效层级全丢。修法：:53-58 先 `Where(p => !string.IsNullOrWhiteSpace(p))` 再 `Select(p => p.Trim())` 再 `Where(s => s.Trim('/').Length > 0)`，坏元素单独跳过、好元素全保留；空/全空白/全斜杠数组仍兜底 `other-bookmarks`。
+- **门测**：`FolderPathUtilTests.cs:77` `Bookmark_NullElementInFolderPaths_IsSkippedWithoutLosingSiblings`（raw JSON `["书签栏",null,"技术"]` 断言 `["书签栏","技术"]`）；旧码 red897.trx 1 红 21 绿（总计 22，line85 实测 `["other-bookmarks"]`），修后定向 `FolderPathUtilTests|FolderPseudoRootGateTests|FolderTreeRenderGateTests|BookmarksFileParserTests|BrowserBookmarksSourceTests|BookmarkItemFactoryTests` 63/63（target897.trx）。
+- **观察项**：① 坏 JSON/类型不匹配等仍按既有契约整条回 `other-bookmarks`，本轮只收口数组内个别 null 连坐有效元素；② 空白/只含 `/` 元素继续跳过，全数组无有效元素时仍兜底；③ 修改在 :53-58，Living 文档引用的 `FolderPathUtil.cs:25/26/37` 行号未动；④ 静默兜底不写日志是既定口径，本轮不扩。以上只记录不扩围。
+- **验证**：build 0/0＋旧码红 red897.trx 1 红 21 绿（总计 22）＋定向 63/63（target897.trx）＋docgates-897 34/34＋docgates-897b 34/34＋全量 8542/8542（wi37c-897.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片898（余档续审）

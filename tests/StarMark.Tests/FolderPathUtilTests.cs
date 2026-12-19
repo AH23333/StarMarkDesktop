@@ -75,6 +75,17 @@ public sealed class FolderPathUtilTests : IDisposable
     }
 
     [Fact]
+    public void Bookmark_NullElementInFolderPaths_IsSkippedWithoutLosingSiblings()
+    {
+        var item = new Item
+        {
+            Type = ItemType.Bookmark,
+            ExtraJson = "{\"FolderPaths\":[\"书签栏\",null,\"技术\"]}",
+        };
+        Assert.Equal(new[] { "书签栏", "技术" }, FolderPathUtil.BookmarkSegments(item));
+    }
+
+    [Fact]
     public void File_Uri_DirectorySegmentsExcludeFileName()
     {
         var item = new Item { Type = ItemType.File, Uri = "file:///C:/a/b/file.txt" };
