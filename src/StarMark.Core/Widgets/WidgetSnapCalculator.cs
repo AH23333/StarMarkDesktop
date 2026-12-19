@@ -216,7 +216,7 @@ public static class WidgetSnapCalculator
             return null;
         }
 
-        int delta = Math.Abs(proposedOrigin - match.ResolvedOrigin);
+        int delta = ClampToIntMax(Math.Abs((long)proposedOrigin - match.ResolvedOrigin));
         return delta <= releaseThreshold
             ? match with { Delta = delta }
             : null;
@@ -255,8 +255,8 @@ public static class WidgetSnapCalculator
             ? IntervalGap(source.Y, source.Y + source.Height, other.Y, other.Y + other.Height)
             : IntervalGap(source.X, source.X + source.Width, other.X, other.X + other.Width);
         int perpendicularCenterDistance = sourceEdge is WidgetSnapEdge.Left or WidgetSnapEdge.Right
-            ? Math.Abs(source.Y + source.Height / 2 - (other.Y + other.Height / 2))
-            : Math.Abs(source.X + source.Width / 2 - (other.X + other.Width / 2));
+            ? ClampToIntMax(Math.Abs((long)source.Y + source.Height / 2 - ((long)other.Y + other.Height / 2)))
+            : ClampToIntMax(Math.Abs((long)source.X + source.Width / 2 - ((long)other.X + other.Width / 2)));
 
         switch (sourceEdge)
         {
@@ -351,7 +351,7 @@ public static class WidgetSnapCalculator
             WidgetSnapEdge.Bottom => coordinate - source.Height,
             _ => 0
         };
-        int delta = Math.Abs(currentCoordinate - coordinate);
+        int delta = ClampToIntMax(Math.Abs((long)currentCoordinate - coordinate));
         return new SnapCandidate(
             new WidgetSnapMatch(
                 sourceEdge,
@@ -402,9 +402,12 @@ public static class WidgetSnapCalculator
     /// <summary>两个区间在另一轴上的距离：重叠为 0，否则为间隔像素。</summary>
     public static int IntervalGap(int firstStart, int firstEnd, int secondStart, int secondEnd)
     {
-        if (firstEnd < secondStart) return secondStart - firstEnd;
-        return secondEnd < firstStart ? firstStart - secondEnd : 0;
+        if (firstEnd < secondStart) return ClampToIntMax((long)secondStart - firstEnd);
+        return secondEnd < firstStart ? ClampToIntMax((long)firstStart - secondEnd) : 0;
     }
+
+    // 极端坐标差值可能超出 int 范围；间距/delta 为非负量，溢出时夹到 int.MaxValue 而非回绕成负数。
+    private static int ClampToIntMax(long value) => value >= int.MaxValue ? int.MaxValue : (int)value;
 
     private readonly record struct SnapCandidate(
         WidgetSnapMatch Match,

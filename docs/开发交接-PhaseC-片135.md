@@ -6079,3 +6079,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red880.trx 1 红 15 绿＋定向 25/25（target880.trx）＋docgates-880 34/34＋docgates-880b 34/34＋全量 8514/8514（wi37c-880.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片881（余档续审）
+## 七百六十三、片881：WidgetSnapCalculator.cs 深读（Core/Widgets・414→417 行）——极端坐标 Math.Abs/离区差值溢出（sticky/candidate/轴心距/IntervalGap 四处），实锤 1 颗 behavior 已修＋4 例门测
+- **档**：src/StarMark.Core/Widgets/WidgetSnapCalculator.cs:219,257-259,354,403-406,410（现 417 行）；tests/StarMark.Tests/WidgetSnapCalculatorTests.cs:369-436（+68 行，396→464 行）。
+- **实锤**：`ResolveStickyMoveMatch`（:219）、`CreateCandidate`（:354）、`EvaluateWidgetCandidates` 轴心距（:257-259）三处 `Math.Abs(int - int)` 在差值恰为 `int.MinValue` 时 `Math.Abs(int.MinValue)` 负号溢出抛 `OverflowException`，一次普通拖动会崩；`IntervalGap`（:403-406）两条离区臂直接 int 相减，跨满 int 范围回绕成 -1 负 gap，候选 delta 相等时 `IsBetter` 据负 gap 选错贴合边（静默错位）。修法：差值先扩 long 再 `ClampToIntMax` 夹到 int.MaxValue（间距/delta 皆非负量），新增私有 `ClampToIntMax(long)`（:410），正常坐标结果不变。
+- **门测**：`WidgetSnapCalculatorTests.cs:369-436` 新增 `IntervalGap_ExtremeDisjoint_ClampsInsteadOfWrapping`（Theory 2 例，对称极值两离区臂皆要 int.MaxValue）＋`ResolveMove_StickyDeltaExtreme_ClampsAndReleasesWithoutThrowing`＋`ResolveMove_CandidateDeltaExtreme_ClampsWithoutThrowing`；旧码 red881.trx 4 红 29 绿（总计 33），修后定向 33/33（target881.trx）。
+- **观察项**：① `InsetWorkArea` 的 `margin * 2` 与 `GetEdgeCoordinate`/`CreateWorkAreaCandidate` 的 `x + width` 在极值坐标仍会 int 回绕（静默错值、不抛），正确夹取口径未定，本片不收；② `perpendicularCenterDistance` 已随本片夹取，未来改口径需同步；③ 真实显示器坐标远小于 int 半程，本片为边界硬化、正常输入结果不变。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red881.trx 4 红 29 绿＋定向 33/33（target881.trx）＋docgates-881 34/34＋docgates-881b 34/34＋全量 8518/8518（wi37c-881.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片882（余档续审）

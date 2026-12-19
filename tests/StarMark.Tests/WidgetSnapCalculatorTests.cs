@@ -366,6 +366,74 @@ public sealed class WidgetSnapCalculatorTests
         Assert.Equal(110, pastBoundary.Bounds.X);
     }
 
+    // ───────── 极端坐标整型溢出（片881）：差值/Math.Abs 先扩 long，避免回绕或抛穿 ─────────
+
+    /// <summary>
+    /// 契约护栏（DV-1）：<see cref="WidgetSnapCalculator.IntervalGap"/> 的两条离区臂此前直接以 int
+    /// 相减（<c>secondStart - firstEnd</c> / <c>firstStart - secondEnd</c>）。两端跨度跨满 int 范围时
+    /// 结果回绕成负值（-1），而间距是非负距离；负 gap 会在候选 delta 相等时让 <c>IsBetter</c>
+    /// 选中错误候选边（用户看到的贴合边静默错位）。修复后差值先扩 long 再夹到 <see cref="int.MaxValue"/>。
+    /// 下列对称极值两臂各覆盖一次。
+    /// </summary>
+    [Theory]
+    [InlineData(int.MinValue, int.MinValue, int.MaxValue, int.MaxValue, int.MaxValue)]
+    [InlineData(int.MaxValue, int.MaxValue, int.MinValue, int.MinValue, int.MaxValue)]
+    public void IntervalGap_ExtremeDisjoint_ClampsInsteadOfWrapping(
+        int firstStart, int firstEnd, int secondStart, int secondEnd, int expected)
+    {
+        Assert.Equal(expected, WidgetSnapCalculator.IntervalGap(firstStart, firstEnd, secondStart, secondEnd));
+    }
+
+    /// <summary>
+    /// 契约护栏（DV-2）：迟滞求解 <c>ResolveStickyMoveMatch</c> 用
+    /// <c>Math.Abs(proposedOrigin - ResolvedOrigin)</c> 算 delta（<c>WidgetSnapCalculator.cs:219</c>）。
+    /// 差值恰为 <see cref="int.MinValue"/> 时 <c>Math.Abs(int.MinValue)</c> 抛 <see cref="OverflowException"/>，
+    /// 让一次普通拖动直接崩。修复后差值先扩 long：极值 delta 夹到 int.MaxValue → 远超 release → 正常脱附。
+    /// </summary>
+    [Fact]
+    public void ResolveMove_StickyDeltaExtreme_ClampsAndReleasesWithoutThrowing()
+    {
+        var sticky = new WidgetSnapMatch(
+            WidgetSnapEdge.Left, WidgetSnapEdge.Left, 0, 0, IntPtr.Zero, UsesSpacing: false, Delta: 0);
+
+        WidgetMoveSnapResult result = WidgetSnapCalculator.ResolveMove(
+            new RectInt32(int.MinValue, 0, 100, 100),
+            [],
+            workArea: null,
+            spacing: 5,
+            engageThreshold: 8,
+            releaseThreshold: 12,
+            stickyHorizontal: sticky);
+
+        Assert.Null(result.HorizontalMatch);
+        Assert.Equal(int.MinValue, result.Bounds.X);
+    }
+
+    /// <summary>
+    /// 契约护栏（DV-3）：候选管线里另两处 <c>Math.Abs</c>——<c>CreateCandidate</c> 的
+    /// <c>Math.Abs(currentCoordinate - coordinate)</c>（<c>WidgetSnapCalculator.cs:354</c>）与
+    /// <c>EvaluateWidgetCandidates</c> 的轴心距 <c>Math.Abs(source.X + source.Width/2 - ...)</c>
+    /// （<c>WidgetSnapCalculator.cs:258-259</c>）——在极值坐标下都会抛 OverflowException。
+    /// 这里 source 左缘取 <see cref="int.MinValue"/>、目标左缘取 0：横向候选 delta 与纵向轴心距
+    /// 的差值均恰为 int.MinValue。修复后二者都夹到 int.MaxValue → 超阈值不收候选，返回未吸附且不抛异常。
+    /// </summary>
+    [Fact]
+    public void ResolveMove_CandidateDeltaExtreme_ClampsWithoutThrowing()
+    {
+        var target = new WidgetSnapTarget(new RectInt32(0, 0, 100, 100), IntPtr.Zero);
+
+        WidgetMoveSnapResult result = WidgetSnapCalculator.ResolveMove(
+            new RectInt32(int.MinValue, 0, 100, 100),
+            [target],
+            workArea: null,
+            spacing: 5,
+            engageThreshold: 8,
+            releaseThreshold: 12);
+
+        Assert.Null(result.HorizontalMatch);
+        Assert.Equal(int.MinValue, result.Bounds.X);
+    }
+
     // ───────── 辅助 ─────────
 
     private static WidgetMoveSnapResult Move(RectInt32 proposedBounds) =>
