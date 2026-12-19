@@ -344,4 +344,21 @@ public sealed class RssParserTests
     [InlineData("not a url", "not a url")]              // 兜底也不能给空白
     public void FallbackNameUsesTheHost(string url, string expected)
         => Assert.Equal(expected, RssSourceConfig.FallbackName(url));
+
+    [Fact]
+    public void AtomLinkWithoutHrefIsSkippedForTheNextUsableLink()
+    {
+        // 源方可能吐出一条没有 href 的 alternate（或空 href），后面才跟正文那条；
+        // 选链不能只看 rel 命中就返回空 href，否则整条变成不可点，还会盖掉后面的有效 alternate。
+        var result = Parse("""
+            <feed xmlns="http://www.w3.org/2005/Atom"><entry>
+              <title>空 href</title>
+              <link rel="alternate"/>
+              <link rel="icon" href="https://blog.example.com/icon.png"/>
+              <link rel="alternate" href="/posts/real"/>
+            </entry></feed>
+            """);
+        Assert.True(result.Ok, result.Error?.Render());
+        Assert.Equal("https://blog.example.com/posts/real", Assert.Single(result.Entries).Link);
+    }
 }

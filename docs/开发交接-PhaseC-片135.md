@@ -6287,3 +6287,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red906.trx 1 红（总计 63）＋定向 100/100（target906.trx）＋docgates-906 34/34＋docgates-906b 34/34＋全量 8552/8552（wi37c-906.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片907（余档续审）
+## 七百八十九、片907：RssParser.cs 深读（Core.Feed・329 行・实锤 1 颗 behavior 已修＋1 例门测）：Atom 选链的 HrefWithRel 只看 rel 命中就取 href，不看该 href 是否存在或非空白；一条缺 href（或空 href）的 alternate 会直接返回 null，既选不中后面的有效 alternate，也可能落到 links[0] 的空 href，整条链接变空。
+- **档**：src/StarMark.Core/Feed/RssParser.cs:190-196（现 329 行）；tests/StarMark.Tests/RssParserTests.cs:348-363（现 364 行）。
+- **实锤**：`RssParser.cs:190-196` 原 `HrefWithRel`（190-192）在 `FirstOrDefault` 后直接 `?.Attribute("href")?.Value`，rel 命中但没写 href 就返回 null；无 rel 回退（194）与末档 `links[0]`（196）也不筛空/空白 href。修法：`RssParser.cs:190-196` 三档查询统统加 `!string.IsNullOrWhiteSpace(href)` 谓词，HrefWithRel 与无 rel/self/兜底同口径；只重写原 7 行、文件仍 329 行，旧行号指针零漂移。
+- **门测**：`RssParserTests.cs:348-363` Fact `AtomLinkWithoutHrefIsSkippedForTheNextUsableLink`（alternate 缺 href → icon → alternate `/posts/real`，期望补成 `https://blog.example.com/posts/real`）；旧码 red907.trx 1 红 41 绿（总计 42，实得 ""），修后定向 83/83（target907.trx）。
+- **观察项**：① 只改选链谓词，不改任何文案、签名或行数；② 空/空白 href 与缺 href 同视作不可用；③ RssParser 的 Living 行号指针 `:89-105`／`:137-142`／`:207-209` 保持原行。
+- **验证**：build 0/0＋旧码红 red907.trx 1 红（总计 42）＋定向 83/83（target907.trx）＋docgates-907 34/34＋docgates-907b 34/34＋全量 8553/8553（wi37c-907.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片908（余档续审）

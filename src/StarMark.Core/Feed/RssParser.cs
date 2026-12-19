@@ -188,12 +188,12 @@ public static class RssParser
         var links = entry.Elements().Where(e => e.Name.LocalName.Equals("link", StringComparison.OrdinalIgnoreCase)).ToList();
         if (links.Count == 0) return null;
         string? HrefWithRel(string rel) => links.FirstOrDefault(l =>
-            (l.Attribute("rel")?.Value ?? string.Empty).Trim().Equals(rel, StringComparison.OrdinalIgnoreCase))?
-            .Attribute("href")?.Value;
+            (l.Attribute("rel")?.Value ?? string.Empty).Trim().Equals(rel, StringComparison.OrdinalIgnoreCase)
+            && !string.IsNullOrWhiteSpace(l.Attribute("href")?.Value))?.Attribute("href")?.Value;
         return HrefWithRel("alternate")
-            ?? links.FirstOrDefault(l => l.Attribute("rel") is null)?.Attribute("href")?.Value
+            ?? links.FirstOrDefault(l => l.Attribute("rel") is null && !string.IsNullOrWhiteSpace(l.Attribute("href")?.Value))?.Attribute("href")?.Value
             ?? HrefWithRel("self")
-            ?? links[0].Attribute("href")?.Value;
+            ?? links.FirstOrDefault(l => !string.IsNullOrWhiteSpace(l.Attribute("href")?.Value))?.Attribute("href")?.Value;
     }
 
     private static string? AtomAuthor(XElement entry)
