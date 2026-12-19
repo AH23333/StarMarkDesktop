@@ -337,6 +337,29 @@ public sealed class InsightsServiceTests
         Assert.Equal(100, r.Score);                                                      // 全打标签、标题互异、非超阈
     }
 
+    /// <summary>
+    /// 坏备份／手改库可注入荒谬的 <c>updated_at</c>（同文件 AnchorDate 注释明说 long 越界值会来）：
+    /// 判「老」不能写 <c>nowSec - UpdatedAt > StaleSeconds</c>——<c>long.MinValue</c> 让减法溢出回绕成负数，
+    /// 把最老的条目当成未来新鲜货，整格 stale 因子静默消失。改成与阀值比大小（不减法）后，
+    /// 极负值照样算陈旧，极端数据不许把报表的结论算反。
+    /// </summary>
+    [Fact]
+    public void Stale_ExtremeNegativeUpdatedAt_StillCountedAsStale()
+    {
+        var items = new List<Item>
+        {
+            MakeItem("ancient a", updatedAt: long.MinValue, tags: new() { "t" }),
+            MakeItem("ancient b", updatedAt: long.MinValue, tags: new() { "t" }),
+            MakeItem("ancient c", updatedAt: long.MinValue, tags: new() { "t" }),
+            MakeItem("ancient d", updatedAt: long.MinValue, tags: new() { "t" }),
+            MakeItem("ancient e", updatedAt: long.MinValue, tags: new() { "t" }),
+            MakeItem("fresh", updatedAt: DaysAgo(1), tags: new() { "t" }),
+        };
+        var r = InsightsService.BuildHealthReport(items, now: FixedNow);
+        Assert.Contains(r.Factors, f => f.Key == "stale" && f.Deduction == 15);           // 5/6 > 0.4，顶格 15
+        Assert.Equal(85, r.Score);                                                       // 仅扣 stale 15
+    }
+
     // ── 片310·P-314 第三刀：Star 活跃度直方图 ──
     // 分型的身份级断言（哪一档是僵尸/边界逐秒）在 RepoActivityProfileTests；这里钉
     // 直方图这一层：只数 star 行、坏 JSON 归 Unknown、质量序排布、零档不出现。

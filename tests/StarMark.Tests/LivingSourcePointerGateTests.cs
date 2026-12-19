@@ -114,7 +114,7 @@ public sealed class LivingSourcePointerGateTests
     {
             (@"src/StarMark.Abstractions/IItemSource.cs", @"public string? ContinuationToken { get; init; }"),
             (@"src/StarMark.Core/Diagnostics/DiagnosticsService.cs", @"private static string ShortenEtag(string value)"),
-            (@"src/StarMark.Core/Insights/InsightsService.cs", @"var stale = items.Count(i => nowSec - i.UpdatedAt > StaleSeconds);"),
+            (@"src/StarMark.Core/Insights/InsightsService.cs", @"var stale = items.Count(i => i.UpdatedAt < nowSec - StaleSeconds);"),
             (@"src/StarMark.Core/Search/SearchService.cs", @"public async Task<SearchResult> SearchAsync(string keyword, SearchFilter filter, CancellationToken ct)"),
             (@"src/StarMark.Core/Search/SearchService.cs", @"var ftsResult = await SafeAwait(ftsTask, ct);"),
             (@"src/StarMark.Core/Search/SearchService.cs", @"var realTimeTasks = usable"),

@@ -6014,3 +6014,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red872.trx 2 红 149 绿＋定向 453/453（target872.trx）＋docgates-872 34/34＋docgates-872b 34/34＋全量 8497/8497（wi37c-872.trx；8495＋新 2 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片873（余档续审）
+## 七百五十五、片873：InsightsService.cs 深读（Core/Insights・292→295 行）——stale 判龄减法溢出把最老条目算成新鲜（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Core/Insights/InsightsService.cs:86-89（现 295 行）；tests/StarMark.Tests/InsightsServiceTests.cs:340-361（+1 例，492→515 行）。
+- **实锤**：`BuildHealthReport` stale 计数原写 `nowSec - i.UpdatedAt > StaleSeconds`；`UpdatedAt = long.MinValue` 时减法回绕为负，stale=0、stale 因子静默消失，违背「坏备份可注入荒谬 long」下最老时间仍应判陈旧。修法：改 `i.UpdatedAt < nowSec - StaleSeconds`（不减法、语义等价、无溢出）。
+- **门测**：`InsightsServiceTests.cs:340-361` Fact `Stale_ExtremeNegativeUpdatedAt_StillCountedAsStale`（:347，五条 long.MinValue＋一条新鲜，断 stale 扣 15、score 85）；旧码 red873.trx 1 红 31 绿（总计 32），修后定向 InsightsServiceTests|InsightsAnchorDateTests|RepoActivityProfileTests|NumberTextTests|GitHubStarExtraTests 84/84。
+- **活锚**：`待决策事项.md:1522` 与 `LivingSourcePointerGateTests.cs:117` 的逐字锚同步刷成新行（否则 docgates 的 LivingSourcePointer 红），刷后 docgates-873 34/34。
+- **观察项**：`AnchorDate` 的 `clock` 形参未用；`days` 极大无上限；未来时间不算 stale 的既有裁决；P-34 按上游 `UpdatedAt` 计龄口径未改。
+- **验证**：build 0/0＋旧码红 red873.trx 1 红 31 绿＋定向 84/84（target873.trx）＋docgates-873 34/34＋docgates-873b 34/34＋全量 8498/8498（wi37c-873.trx；8497＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片874（余档续审）

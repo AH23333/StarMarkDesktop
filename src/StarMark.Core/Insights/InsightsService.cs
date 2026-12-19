@@ -83,7 +83,10 @@ public static class InsightsService
         if (total > 0)
         {
             var nowSec = clock().ToUnixTimeSeconds();
-            var stale = items.Count(i => nowSec - i.UpdatedAt > StaleSeconds);
+            // 与阀值比大小而不是做减法：UpdatedAt 是坏备份／手改库可注入的 long，long.MinValue 会让
+            // nowSec - UpdatedAt 溢出回绕成负数、把最老的条目算成新鲜货（同 AnchorDate 那条越界铁律）。
+            // nowSec 来自 DateTimeOffset，范围远小于 long 两端，nowSec - StaleSeconds 既不溢出也保持严格大于语义。
+            var stale = items.Count(i => i.UpdatedAt < nowSec - StaleSeconds);
             var ratio = (double)stale / total;
             if (ratio > 0.4)
             {
