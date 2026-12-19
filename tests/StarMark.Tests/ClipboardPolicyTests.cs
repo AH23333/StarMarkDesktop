@@ -184,6 +184,14 @@ public sealed class ClipboardPolicyTests
     }
 
     [Fact]
+    public void ContainsCardNumber_FindsCardAfterSeparateLeadingNumber()
+    {
+        // 空格前的独立数字是另一个词，不该把后面的合法卡号一起吞进 Luhn 失败后整段跳过
+        Assert.True(ClipboardPolicy.ContainsCardNumber("2 4111111111111111"));
+        Assert.True(ClipboardPolicy.ContainsCardNumber("123 4111 1111 1111 1111"));
+    }
+
+    [Fact]
     public void PassesLuhn_KnownVectors()
     {
         Assert.True(ClipboardPolicy.PassesLuhn("4111111111111111".ToCharArray(), 16));

@@ -5990,3 +5990,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red869.trx 2 红 20 绿＋定向 93/93（target869.trx）＋docgates-869 34/34＋docgates-869b 34/34＋全量 8489/8489（wi37c-869.trx；8487＋新 2 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片870（余档续审）
+## 七百五十二、片870：ClipboardPolicy.cs 深读（Abstractions/Clipboard・481→489 行）——ContainsCardNumber 吞掉空格前独立数字后漏检后面卡号（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Abstractions/Clipboard/ClipboardPolicy.cs:423-460（现 489 行）；tests/StarMark.Tests/ClipboardPolicyTests.cs:186-192（+1 Fact，294→302 行）。
+- **实锤**：`ContainsCardNumber` 把「单个空格/连字符＋后接数字」当同卡分组；`"2 4111111111111111"` 被拼成 17 位 `24111111111111111`，Luhn 不过后 `i = Math.Max(j + 1, i + 1)` 直接跳到整段末尾，把后面 16 位合法卡号一并跳过，隐私过滤返回 false。
+- **修法**：`:433` 记 `overflowed`、`:443` 记 `firstSeparator`、`:455-460` 对 ≤19 位非溢出失败候选从第一处分隔符后重扫；超 19 位数字组仍整段跳过。新门测 `ClipboardPolicyTests.cs:186-192` Fact `ContainsCardNumber_FindsCardAfterSeparateLeadingNumber`（:187）断言两条前缀场景；旧码 red870.trx 1 红 69 绿（总计 70），修后定向 ClipboardPolicyTests|ClipboardEntryTests|ClipboardCaptureTests|ClipboardRepositoryTests 135/135。
+- **观察项**：超过 19 位带空格数字串仍不拆窗；仅单空格/连字符分组；私钥大小写与 JWT 长度口径未改；ShouldRecord UTF-16 最短长度留后档。
+- **验证**：build 0/0＋旧码红 red870.trx 1 红 69 绿＋定向 135/135（target870.trx）＋docgates-870 34/34＋docgates-870b 34/34＋全量 8490/8490（wi37c-870.trx；8489＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片871（余档续审）

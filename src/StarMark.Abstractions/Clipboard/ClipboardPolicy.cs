@@ -423,12 +423,14 @@ public static class ClipboardPolicy
             var count = 0;
             var j = i;
             var lastWasDigit = false;
+            var firstSeparator = -1;
+            var overflowed = false;
             while (j < text.Length)
             {
                 var c = text[j];
                 if (char.IsAsciiDigit(c))
                 {
-                    if (count == digits.Length) break;      // 超过 19 位 ⇒ 不是卡号，交给下面的收尾判定拒掉
+                    if (count == digits.Length) { overflowed = true; break; }  // 超过 19 位 ⇒ 不是卡号，交给下面的收尾判定拒掉
                     digits[count++] = c;
                     lastWasDigit = true;
                     j++;
@@ -438,6 +440,7 @@ public static class ClipboardPolicy
                 if (lastWasDigit && (c == ' ' || c == '-')
                     && j + 1 < text.Length && char.IsAsciiDigit(text[j + 1]))
                 {
+                    if (firstSeparator < 0) firstSeparator = j;
                     lastWasDigit = false;
                     j++;
                     continue;
@@ -449,7 +452,12 @@ public static class ClipboardPolicy
                               || (!char.IsAsciiDigit(text[j]) && !char.IsAsciiLetter(text[j]));
             if (count is >= 13 and <= 19 && endsCleanly && PassesLuhn(digits, count)) return true;
 
-            i = Math.Max(j + 1, i + 1);
+            // 整段（≤19 位）Luhn 不过且吞过分组分隔符时，空格/连字符前的数字可能是独立前缀
+            //（"2 4111 1111 1111 1111"）；从第一处分隔符后重扫，别把后面真卡号一起跳掉。
+            // 超 19 位的连续数字组仍整段跳过，保住"更长的编号里不截子串"的边界。
+            i = !overflowed && firstSeparator >= 0
+                ? firstSeparator + 1
+                : Math.Max(j + 1, i + 1);
         }
         return false;
     }
