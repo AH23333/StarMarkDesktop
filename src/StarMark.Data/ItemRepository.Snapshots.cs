@@ -24,7 +24,7 @@ public sealed partial class ItemRepository
         using var conn = _factory.Open();
         using var cmd = conn.CreateCommand();
         // source_id 形如 "instanceId|localId"，用 LIKE 前缀精确圈定本实例。
-        // instanceId 为十六进制 GUID，不含 LIKE 通配符（% _），无需转义；'|' 作为边界避免 "12" 命中 "123|…"。
+        // instanceId 可能来自旧配置/手改 JSON（不保证只有十六进制 GUID）：LIKE 的 %/_/\ 须转义并配 ESCAPE '\'，否则读与整实例替换会波及兄弟实例。
         cmd.CommandText = @"
             SELECT i.id, i.type, i.source, i.source_id, i.title, i.subtitle, i.uri,
                    i.description, i.stars_count, i.file_size, i.created_at, i.updated_at,
@@ -33,10 +33,10 @@ public sealed partial class ItemRepository
                     JOIN tags t ON t.id = it.tag_id
                     WHERE it.item_id = i.id) AS tag_names
             FROM items i
-            WHERE i.source = @source AND i.source_id LIKE @prefix
+            WHERE i.source = @source AND i.source_id LIKE @prefix ESCAPE '\'
             ORDER BY i.created_at ASC;";
         cmd.Parameters.AddWithValue("@source", ItemSources.Local);
-        cmd.Parameters.AddWithValue("@prefix", instanceId + "|%");
+        cmd.Parameters.AddWithValue("@prefix", EscapeLikePrefix(instanceId) + "|%");
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         while (await reader.ReadAsync(ct))
             result.Add(MapItem(reader));
@@ -52,9 +52,9 @@ public sealed partial class ItemRepository
         // 1) 前缀删除本实例既有本地条目（连带 item_tags 级联）。只动本实例，其它实例不受影响。
         using (var del = conn.CreateCommand())
         {
-            del.CommandText = "DELETE FROM items WHERE source = @source AND source_id LIKE @prefix;";
+            del.CommandText = "DELETE FROM items WHERE source = @source AND source_id LIKE @prefix ESCAPE '\\';";
             del.Parameters.AddWithValue("@source", ItemSources.Local);
-            del.Parameters.AddWithValue("@prefix", instanceId + "|%");
+            del.Parameters.AddWithValue("@prefix", EscapeLikePrefix(instanceId) + "|%");
             await del.ExecuteNonQueryAsync(ct);
         }
 
@@ -112,6 +112,10 @@ public sealed partial class ItemRepository
         await tx.CommitAsync(ct);
         DataChangeHub.Notify(DataChangeKind.Items);
     }
+
+    /// <summary>把 instanceId 转成 LIKE 字面量（配合 ESCAPE '\'），避免 '_'/'%' 通配相邻实例。</summary>
+    private static string EscapeLikePrefix(string value)
+        => value.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
 
     /// <summary>取或建标签并按 (item_id, tag_id) 幂等关联。在调用方的事务连接内执行（自动 enlist）。</summary>
     private static async Task LinkTagByNameAsync(Microsoft.Data.Sqlite.SqliteConnection conn, long itemId, string tagName, CancellationToken ct)

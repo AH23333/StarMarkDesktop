@@ -6159,3 +6159,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red890.trx 1 红 0 绿＋定向 41/41（target890.trx）＋docgates-890 34/34＋docgates-890b 34/34＋全量 8528/8528（wi37c-890.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片891（余档续审）
+## 七百七十三、片891：ItemRepository.Snapshots.cs 深读（Data・145→149 行）——实例前缀 LIKE 通配转义，读写不再波及兄弟实例，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Data/ItemRepository.Snapshots.cs:27,36,39,55,57,116-118（现 149 行）；tests/StarMark.Tests/SnapshotInstancePrefixTests.cs:1-76（新建，76 行；Fact :48）。
+- **实锤**：`GetLocalItemsForInstanceAsync` / `ReplaceLocalItemsForInstanceAsync` 把 instanceId 原样拼进 LIKE 模式（instanceId + "|%"），未转义 `%`/`_`/`\`，违背接口「按 instanceId + "|" 精确圈定本实例」的契约：读会捞出兄弟实例行，整实例替换的 DELETE 会连带删除兄弟实例本地条目。修法：新增 `EscapeLikePrefix`（先 `\` 后 `%`/`_`），两处 `LIKE @prefix` 补 `ESCAPE '\'`，两处参数绑转义后的前缀。
+- **门测**：`SnapshotInstancePrefixTests.cs:48` 新增 `WildcardCharsInInstanceId_DoNotLeakOrDeleteSiblingInstance`（建 `a_b`/`axb`、`p%q`/`pZZq` 对照实例，Get 按字面只回本实例单条，Replace `a_b` 后兄弟 `axb` 仍存活）；旧码 red891.trx 1 红 0 绿（总计 1，Get 捞出 2 条），修后定向 `SnapshotInstancePrefixTests|WidgetSnapshotServiceTests|SnapshotLocalItemScopeTests` 15/15（target891.trx）。
+- **观察项**：① 默认实例 ID 是 Guid N 十六进制，日常不命中通配符；手改 widgets.json/旧配置/公共 API 不保证，故仓储层兜底；② `|` 分隔符仍按原编码直接拼（instanceId 自带 `|` 属编码层既有约束）；③ Replace 仍要求调用方传已编码且唯一的 source_id；④ docgates 首跑因拆注释行令活档 `ItemRepository.Snapshots.cs:104-105` 两处指针落空，压回单行注释复位行号后 34/34。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red891.trx 1 红 0 绿＋定向 15/15（target891.trx）＋docgates-891 34/34＋docgates-891b 34/34＋全量 8529/8529（wi37c-891.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片892（余档续审）
