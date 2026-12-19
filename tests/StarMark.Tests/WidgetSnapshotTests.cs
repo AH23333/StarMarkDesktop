@@ -313,6 +313,22 @@ public sealed class WidgetSnapshotTests : IDisposable
         Assert.Contains("1 个组件", snap.Summary.Render());
     }
 
+    [Fact]
+    public void Normalize_RegeneratesDuplicateIds_SoDeleteAndFindStaySingleValued()
+    {
+        // 手改 JSON／合并备份可能把同一颗 Id 写进多条快照；FindSnapshot/DeleteSnapshot 按 Id
+        // 只认第一条，不重派 Id 时删掉一条后同 Id 仍在，界面/落盘像「删了又回来」。
+        var first = new WidgetSnapshot { Id = "same", Name = "先", CreatedAt = 2 };
+        var second = new WidgetSnapshot { Id = "same", Name = "后", CreatedAt = 1 };
+        var third = new WidgetSnapshot { Id = "same", Name = "再", CreatedAt = 0 };
+
+        var norm = WidgetSnapshotCollection.Normalize(new[] { first, second, third });
+
+        Assert.Equal(3, norm.Select(s => s.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(norm, s => Assert.False(string.IsNullOrWhiteSpace(s.Id)));
+        Assert.Equal("same", norm.Single(s => s.Name == "先").Id);
+    }
+
     // ───────── DM：Normalize 的两处「从未被进入」输出分支——同刻名序平局臂 + 空名那条归一臂 ─────────
     // 既有排序/去重测（GetSnapshots_OrdersNewestFirst 10/30/20、Append_DedupsNames 1/2/3、Append_IsImmutable 100/200）
     // 的时间戳两两不同，故 :165 的 .ThenBy(Name, OrdinalIgnoreCase) 平局臂一次都未走；且所有构造快照皆带非空名，

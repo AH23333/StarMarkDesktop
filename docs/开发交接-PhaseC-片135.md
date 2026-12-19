@@ -6071,3 +6071,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red879.trx 5 红 64 绿＋定向 69/69（target879.trx）＋docgates-879 34/34＋docgates-879b 34/34＋全量 8513/8513（wi37c-879.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片880（余档续审）
+## 七百六十二、片880：WidgetSnapshot.cs 深读（Core/Widgets・208→212 行）——Normalize 不重派重复 Id，Find/Delete 只认第一条（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Core/Widgets/WidgetSnapshot.cs:144,150-152（现 212 行）；tests/StarMark.Tests/WidgetSnapshotTests.cs:316-330（+16 行，356→372 行）。
+- **实锤**：`WidgetSnapshotCollection.Normalize` 只补空白 Id，不检查重复 Id；手改 JSON／合并备份中同 Id 的多条快照归一后仍撞号，`WidgetStorage.FindSnapshot`／`DeleteSnapshot` 按 Id 只认第一条，删掉第一条后同 Id 的后者仍在，像「删了又回来」。修法：`usedIds`（Ordinal）先占先得，空白 Id 补 Guid，重复 Id 用 `while (!usedIds.Add(s.Id))` 重派，保留先出现的那条原 Id，与 `WidgetStorage` 的 `==` 口径一致。
+- **门测**：`WidgetSnapshotTests.cs:316-330` 新增 `Normalize_RegeneratesDuplicateIds_SoDeleteAndFindStaySingleValued`：三条同 Id「same」归一后共 3 个互异非空 Id，且首条仍为「same」；旧码 red880.trx 1 红 15 绿（总计 16），修后定向 25/25（target880.trx）。
+- **观察项**：① `MakeUniqueName` 满 999 次撞名后拼 4 位随机 hex 未复核重名，极端手工命名场景不扩；② Id 去重按 Ordinal 大小写敏感，与存储侧 `==` 一致；③ `Normalize` 就地改对象沿用约定。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red880.trx 1 红 15 绿＋定向 25/25（target880.trx）＋docgates-880 34/34＋docgates-880b 34/34＋全量 8514/8514（wi37c-880.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片881（余档续审）

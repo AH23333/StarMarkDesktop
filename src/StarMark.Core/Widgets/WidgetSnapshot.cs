@@ -141,11 +141,15 @@ public static class WidgetSnapshotCollection
     {
         var result = new List<WidgetSnapshot>();
         if (snapshots is null) return result;
+        var usedIds = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var s in snapshots)
         {
             if (s is null) continue;
             if (string.IsNullOrWhiteSpace(s.Id)) s.Id = Guid.NewGuid().ToString("N");
+            // 手改 JSON／合并备份可能带来重复 Id；FindSnapshot/DeleteSnapshot 按 Id 只认第一条，
+            // 不重派时删掉一条后同 Id 仍在，像「删了又回来」。保留先出现的，后来者换新 Id。
+            while (!usedIds.Add(s.Id)) s.Id = Guid.NewGuid().ToString("N");
             s.Entries ??= new List<WidgetSnapshotEntry>();
             s.Entries = s.Entries
                 .Where(e => e is not null)
