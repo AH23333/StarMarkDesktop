@@ -470,4 +470,17 @@ public sealed class RssFeedCacheTests : IDisposable
 
         Assert.Empty(clean.Sources);
     }
+
+    [Fact]
+    public void CachedLineWithExtremeFetchedAt_RendersInsteadOfOverflowingThePage()
+    {
+        var old = Cached(-8_000_000_000_000_000_000L, Entry("https://a.test/x"));
+        var future = Cached(8_000_000_000_000_000_000L, Entry("https://a.test/x"));
+
+        var oldText = RssSourceStatus.FromCache(old, Now).Render();
+        var futureText = RssSourceStatus.FromCache(future, Now).Render();
+
+        Assert.Contains("现在到期", oldText);
+        Assert.Contains("刚刚", futureText);
+    }
 }

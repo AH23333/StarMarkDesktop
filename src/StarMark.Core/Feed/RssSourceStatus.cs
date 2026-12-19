@@ -32,7 +32,7 @@ public static class RssSourceStatus
     /// </summary>
     public static LocMessage FromCache(RssCachedSource cached, long nowUnix)
     {
-        var age = TimeSpan.FromSeconds(Math.Max(0, nowUnix - cached.FetchedAtUnix));
+        var age = TimeSpan.FromSeconds(Math.Min(RssFeedCache.SaturatingElapsedSeconds(cached.FetchedAtUnix, nowUnix), (long)TimeSpan.MaxValue.TotalSeconds));
         // 档位（两分钟内都算"刚刚"）是这一页的判断；四档措辞与取整归 DateTimeText（批次 SJ）。
         var when = age < TimeSpan.FromMinutes(2) ? DateTimeText.JustNowMessage()
             : age < TimeSpan.FromHours(1) ? DateTimeText.MinutesAgoMessage((long)age.TotalMinutes)

@@ -101,8 +101,8 @@ public static class RssFeedCache
     /// <summary>还有多久到期（给状态行说"下次自动刷新 X 小时后"，让用户知道它不是坏了）。</summary>
     public static TimeSpan UntilDue(RssCachedSource? cached, long nowUnix)
     {
-        var elapsed = nowUnix - (cached?.FetchedAtUnix ?? 0);
-        var left = (int)AutoRefreshGap.TotalSeconds - elapsed;
+        var elapsed = SaturatingElapsedSeconds(cached?.FetchedAtUnix ?? 0, nowUnix);
+        var left = (long)AutoRefreshGap.TotalSeconds - elapsed;
         return left <= 0 ? TimeSpan.Zero : TimeSpan.FromSeconds(left);
     }
 
@@ -205,5 +205,13 @@ public static class RssFeedCache
             result.Sources.Add(source);
         }
         return result;
+    }
+
+    /// <summary>两个 Unix 秒之间已过去的秒数，饱和到 [0, long.MaxValue]——坏档里的极端 FetchedAtUnix 不把算术掀翻。</summary>
+    internal static long SaturatingElapsedSeconds(long fetchedAtUnix, long nowUnix)
+    {
+        if (nowUnix <= fetchedAtUnix) return 0;
+        var diff = unchecked(nowUnix - fetchedAtUnix);
+        return diff > 0 ? diff : long.MaxValue;
     }
 }

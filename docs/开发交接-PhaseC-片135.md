@@ -6359,3 +6359,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red915.trx 1 红（总计 15）＋定向 119/119（target915.trx）＋docgates-915 34/34＋docgates-915b 34/34＋全量 8561/8561（wi37c-915.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片916（余档续审）
+## 七百九十八、片916：RssSourceStatus.cs＋RssFeedCache.cs 续读（Core.Feed・RssSourceStatus 85 行不变／RssFeedCache 209→217 行・实锤 1 颗 behavior 已修＋1 例门测）：FromCache 与 UntilDue 对坏档极端 FetchedAtUnix 的差值直接交给 TimeSpan.FromSeconds，过去负数超大值与超大未来值都抛 OverflowException 打崩 RSS 状态行。
+- **档**：src/StarMark.Core/Feed/RssSourceStatus.cs:35（现 85 行）；src/StarMark.Core/Feed/RssFeedCache.cs:102-106、211（现 217 行）；tests/StarMark.Tests/RssFeedCacheTests.cs:474-485（现 486 行）。
+- **实锤**：`RssSourceStatus.cs:35` 原 `TimeSpan.FromSeconds(Math.Max(0, nowUnix - cached.FetchedAtUnix))` 在 FetchedAtUnix=-8e18 时拿到 8e18 秒抛 OverflowException；`RssFeedCache.cs:102` UntilDue 同样在未来 8e18 时算出 8e18+ 的 left 抛；坏档经 `RssPageViewModel.cs:178` 状态行即中。修法 `RssFeedCache.cs:211` 新增 SaturatingElapsedSeconds（now≤fetched 归 0，负回绕饱和 long.MaxValue），`:104-105` UntilDue 改走它并改 long；`RssSourceStatus.cs:35` 同 helper 且用 `(long)TimeSpan.MaxValue.TotalSeconds` 夹顶；RssSourceStatus 保持 85 行、`:61` Living 指针在原行，RssFeedCache 209→217 行、旧指针零漂移。
+- **门测**：`RssFeedCacheTests.cs:474-485` Fact `CachedLineWithExtremeFetchedAt_RendersInsteadOfOverflowingThePage`（过去 -8e18 与未来 8e18 两档 FromCache.Render 断言不抛、旧档现在到期、未来档刚刚）；旧码 red916.trx 1 红 43 绿（总计 44，实得 TimeSpan overflowed），修后定向 249/249（target916.trx，含全部 Rss 测试）。
+- **观察项**：① 正常值、刚抓过、未来小钟差等既有四档措辞与到期提示全绿；② 极端过去值年龄夹到 TimeSpan 可表示最大约 1067 万天、到期判现在到期，极端未来值按刚抓过计 24 小时后到期；③ FromCache 与 UntilDue 共用同一饱和时钟算术。
+- **验证**：build 0/0＋旧码红 red916.trx 1 红（总计 44）＋定向 249/249（target916.trx）＋docgates-916 34/34＋docgates-916b 34/34＋全量 8562/8562（wi37c-916.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片917（余档续审）
