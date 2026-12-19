@@ -6303,3 +6303,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red908.trx 1 红（总计 42）＋定向 98/98（target908.trx）＋docgates-908 34/34＋docgates-908b 34/34＋全量 8554/8554（wi37c-908.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片909（余档续审）
+## 七百九十一、片909：ClipboardWatcher.cs 深读（Integrations.Clipboard・702 行・实锤 1 颗 behavior 已修＋1 例门测）：ClipboardCapture.CaptureImageAsync 的图片门禁把 f.Bgra.Length（解码后展开 BGRA）当字节数，与「将要落盘的 PNG 字节数」口径矛盾；3000×2000 纯白图展开 24,000,000 字节（>20 MB）但 PNG 仅几十 KB，旧码误拒，CF_PNG 路线展开后超 20 MB 的图直接丢历史。
+- **档**：src/StarMark.Integrations/Clipboard/ClipboardWatcher.cs:119-154（现 702 行）；tests/StarMark.Tests/ClipboardImageCaptureTests.cs:407-437（现 438 行）。
+- **实锤**：`ClipboardWatcher.cs:135-147` 原采集链先解像素，再拿 `f.Bgra.Length` 调 `ClipboardPolicy.ShouldRecordImage`，之后才取 `pngBytes`；这与同档 `:135-136`「字节数记的是将要落盘的那份」及拖入路 `ClipboardWatcher.cs:176-178` 的 `png.LongLength` 口径矛盾。3000×2000 纯白画面解码 BGRA 24,000,000 字节（>20 MB）压缩 PNG 仅几十 KB，旧码直接拒收；CF_PNG 路线（输入 PNG ≤20 MB）只要解码展开超 20 MB 就丢。修法：`ClipboardWatcher.cs:135-147` 把取 `pngBytes`（PNG 路线原样、DIB 路线唯一编码器）提前，`:143` 门禁改吃 `pngBytes.LongLength`；`:148-154` 去重/身份/落库/写盘顺序与共享尾段不变，文件仍 702 行，旧行号指针零漂移，`:104` 顺序注释同步改口。
+- **门测**：`ClipboardImageCaptureTests.cs:407-437` Fact `CaptureGateMeasuresStoredPngBytes_NotDecodedBgra`（3000×2000 全白 BGRA 24 MB：DIB 路线与 CF_PNG 路线各采一次，断言都非 null、落盘主图 ≤20 MB 且尺寸正确、同一像素合并成一行两文件）；旧码 red909.trx 1 红 37 绿（总计 38，实得 Assert.NotNull Failure），修后定向 66/66（target909.trx）。
+- **观察项**：① 门禁统一吃落盘 PNG 字节，三层判据与 `MaxImageBytes` 值本身不变；② 编码失败日志、去重/身份/共享尾段与写盘顺序不变；③ 文件 702 行、旧指针零漂移，仅门禁前多一次编码（密码管理器/回声路径也会先编码，但结果仍拒收/跳过且不落库不写盘）。
+- **验证**：build 0/0＋旧码红 red909.trx 1 红（总计 38）＋定向 66/66（target909.trx）＋docgates-909 34/34＋docgates-909b 34/34＋全量 8555/8555（wi37c-909.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片910（余档续审）

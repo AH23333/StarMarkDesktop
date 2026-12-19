@@ -403,4 +403,36 @@ public sealed class ClipboardImageCaptureTests : IDisposable
         await Assert.ThrowsAsync<ArgumentNullException>(() =>
             DropImage(null!, frame, "空字节.png"));
     }
+
+    [Fact]
+    public async Task CaptureGateMeasuresStoredPngBytes_NotDecodedBgra()
+    {
+        // 3000×2000 的解码后 BGRA 是 24,000,000 字节（> 20 MB 上限），但纯白图压成 PNG 只有几十 KB。
+        // 门禁口径是"将要落盘的那份"，不是内存里展开的像素：两条采集进路都必须收下。
+        const int width = 3000, height = 2000;
+        var bgra = new byte[width * height * 4];
+        Array.Fill(bgra, (byte)255);
+
+        var dib = new ClipboardNative.ImageRead(
+            new ClipboardPayload.ImageFrame(width, height, bgra), null, width, height, ClipboardPayload.FormatDib);
+        var first = await Cap(new ClipboardDedupe(), dib);
+
+        Assert.NotNull(first);
+        Assert.Equal(1, await Rows());
+        var saved = File.ReadAllBytes(MainPath(first!));
+        Assert.True(saved.LongLength <= ClipboardPolicy.MaxImageBytes);
+        Assert.True(ClipboardPayload.TryReadPngSize(saved, out var w, out var h));
+        Assert.Equal((width, height), (w, h));
+
+        var png = await ClipboardImageStore.EncodePngAsync(bgra, width, height, CancellationToken.None);
+        Assert.NotNull(png);
+        Assert.True(png!.LongLength <= ClipboardPolicy.MaxImageBytes);
+        var pngFrame = new ClipboardNative.ImageRead(null, png, width, height, ClipboardPayload.FormatPng);
+        var second = await Cap(new ClipboardDedupe(), pngFrame);
+
+        Assert.NotNull(second);
+        Assert.Equal(first!.Id, second!.Id);
+        Assert.Equal(1, await Rows());
+        Assert.Equal(2, Files().Length);
+    }
 }

@@ -101,7 +101,7 @@ public static class ClipboardCapture
     /// <summary>
     /// 处理一帧<b>图片</b>。被挡掉（回声、突发重复、门禁、密码管理器来源、解不出像素）时返回 null。
     /// <para>
-    /// 顺序是刻意的：<b>先解像素 → 门禁 → 去重 → 算身份 → 落库 → 最后才写文件</b>。
+    /// 顺序是刻意的：<b>先解像素并拿到将要落盘的 PNG → 门禁 → 去重 → 算身份 → 落库 → 最后才写文件</b>。
     /// 写盘放最后，是因为落库会告诉我们"这一条其实早就在历史里、该用哪个文件名"
     /// （<see cref="ClipboardEntry.MergeForReplay"/> 保住旧名字）——先写文件就会每次回放都落一个新名字，
     /// 旧文件立刻变孤儿，而 §3-Q6 明令不许在用户目录里攒没人认领的东西。
@@ -132,15 +132,6 @@ public static class ClipboardCapture
             return null;
         }
 
-        if (!ClipboardPolicy.ShouldRecordImage(f.Width, f.Height, f.Bgra.Length, foregroundApp, out var why))
-        {
-            StarLog.Info($"[剪贴板] 图片未记录：{why}");
-            return null;
-        }
-        var nowMs = now.ToUnixTimeMilliseconds();
-        if (dedupe.ShouldSkip(f.Bgra, nowMs)) return null;
-
-        var sourceId = ClipboardPolicy.BuildImageSourceId(f.Bgra);
         // PNG 路线原样存字节（§2：不重编码，省下一次全图编解码，也保证"库里那份就是系统里那份"）；
         // DIB 路线才走全仓唯一那处编码器。字节数记的是**将要落盘的那份**，不是 DIB 的原始大小。
         var pngBytes = frame.Png ?? await ClipboardImageStore.EncodePngAsync(f.Bgra, f.Width, f.Height, ct);
@@ -149,6 +140,15 @@ public static class ClipboardCapture
             StarLog.WarnThrottled("clip:image-encode", "PNG 编码失败，这一帧图片没有进历史", windowMs: 60_000);
             return null;
         }
+        if (!ClipboardPolicy.ShouldRecordImage(f.Width, f.Height, pngBytes.LongLength, foregroundApp, out var why))
+        {
+            StarLog.Info($"[剪贴板] 图片未记录：{why}");
+            return null;
+        }
+        var nowMs = now.ToUnixTimeMilliseconds();
+        if (dedupe.ShouldSkip(f.Bgra, nowMs)) return null;
+
+        var sourceId = ClipboardPolicy.BuildImageSourceId(f.Bgra);
 
         return await WriteImageEntryAsync(repo, sourceId, pngBytes, f, foregroundApp, now,
             imageMaxEntries, frame.Container, ct);
