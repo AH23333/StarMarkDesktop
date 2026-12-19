@@ -5925,3 +5925,12 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red861.trx 6 红 0 绿＋定向 ClipAssets|ClipboardImage|ClipboardAsset|ClipboardReconcile|ClipboardOrphan|ClipboardCopyImage|ClipboardCleanup|ClipboardBackupAttachment 312/312（target861.trx）＋docgates-861 34/34＋docgates-861b 34/34＋全量 8477/8477（wi37c-861.trx；8471＋新 6 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片862（余档续审）
+
+## 七百四十四、片862：ClipboardImageStore.cs 续读（Integrations/Clipboard・475→477 行）——WritePairAsync 主图失败不清主图 .tmp（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Integrations/Clipboard/ClipboardImageStore.cs:63-92（现 477 行）；tests/StarMark.Tests/ClipboardImageWritePairTempGateTests.cs:1-48（新 Fact :29）。
+- **实锤**：WritePairAsync 缩略图分支失败时会在 catch 里 TryDelete 缩略图 .tmp（注释承诺当场清、别等启动对账），但主图 await WriteAtomicAsync(mainName, png) 抛错时外层 catch(Exception ex) 只返回 (false, ex.Message)，主图 *.tmp 残件留在 clip 目录。
+- **修法**：外层 catch 补 TryDelete(ClipAssets.TempNameOf(mainName)) 再返回 false；只清临时件不碰同名目录/旧文件。新门测 ClipboardImageWritePairTempGateTests（新建 48 行）在目标主图名下放同名目录迫使 File.Move 失败，断言 ok=false、错误句非空、主图 .tmp 不存在且目录仍在；旧码 red862.trx 1 红 0 绿（Assert.False Failure），修后定向 ClipboardImage|ClipboardCopyImage|ExtractClips 199/199。
+- **观察项**：WriteAtomicAsync 自身不清临时件、清残责任全在 WritePairAsync；ex.Message 为系统原话仅落日志；EncodeThumbnailAsync/EncodePngFromBytesAsync 的 catch(Exception) 仍吞 OCE（前片观察同项）；写侧 overwrite:true 覆盖同名属既定约定。
+- **验证**：build 0/0＋旧码红 red862.trx 1 红 0 绿＋定向 ClipboardImage|ClipboardCopyImage|ExtractClips 199/199（target862.trx）＋docgates-862 34/34＋docgates-862b 34/34＋全量 8478/8478（wi37c-862.trx；8477＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片863（余档续审）

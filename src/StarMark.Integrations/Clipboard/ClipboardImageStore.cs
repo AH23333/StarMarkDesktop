@@ -86,6 +86,8 @@ public static class ClipboardImageStore
         }
         catch (Exception ex)
         {
+            // 主图改名失败同样只把半件留在 *.tmp 上：当场清，别等启动对账（与缩略图失败分支同口径）。
+            TryDelete(ClipAssets.TempNameOf(mainName));
             return (false, ex.Message);
         }
     }
