@@ -1,5 +1,6 @@
 #nullable enable
 using System;
+using System.Net;
 using StarMark.Abstractions.I18n;
 
 namespace StarMark.Abstractions.Ai;
@@ -109,14 +110,17 @@ public sealed record AiSettings(
         return null;
     }
 
-    /// <summary>本机地址（明文的唯一豁免）。含 <c>localhost</c> 与常见拼法，避免"本机代理"被误判成公网。
-    /// <b>不含 <c>0.0.0.0</c></b>：那是监听地址，作为目标地址连不出去，放行等于给明文开口子。</summary>
+    /// <summary>本机地址（明文的唯一豁免）。含 <c>localhost</c> 与真正落在回环地址上的 IP 字面量，
+    /// 避免"本机代理"被误判成公网。<b>不含 <c>0.0.0.0</c></b>：那是监听地址，作为目标地址连不出去，
+    /// 放行等于给明文开口子；也⛔ 按字符串前缀放行 <c>127.*</c> 的域名——<c>127.attacker.example</c>
+    /// 这类 DNS 名不是本机，前缀判法会让公网明文带着 API Key 出去。</summary>
     public static bool IsLocalHost(string url)
     {
         if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var parsed)) return false;
         var host = parsed.Host.ToLowerInvariant();
-        return host is "localhost" or "127.0.0.1" or "::1" or "[::1]"
-            || host.StartsWith("127.", StringComparison.Ordinal);
+        if (host == "localhost") return true;
+        var literal = host.StartsWith('[') && host.EndsWith(']') ? host[1..^1] : host;
+        return IPAddress.TryParse(literal, out var address) && IPAddress.IsLoopback(address);
     }
 
     /// <summary>给日志与界面用的一行说明：<b>说清"按哪个通道、发到哪儿、用哪个模型"</b>。

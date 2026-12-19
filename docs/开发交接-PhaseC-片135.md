@@ -6167,3 +6167,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red891.trx 1 红 0 绿＋定向 15/15（target891.trx）＋docgates-891 34/34＋docgates-891b 34/34＋全量 8529/8529（wi37c-891.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片892（余档续审）
+## 七百七十四、片892：AiSettings.cs 深读（Abstractions/Ai・145→149 行）——本机判据改为真实回环 IP，伪造 127.* 域名不再绕过 HTTPS/Key 闸，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Abstractions/Ai/AiSettings.cs:3,113-124（现 149 行）；tests/StarMark.Tests/AiLocalHostGateTests.cs:1-34（新建，34 行；Theory :17/:32）。
+- **实锤**：`IsLocalHost` 旧用 `host.StartsWith("127.", StringComparison.Ordinal)` 把任何 127. 前缀 Host 当本机，`127.attacker.example`/`127.0.0.1.evil.example` 等 DNS 名命中后 `Problem()` 的免 Key/明文豁免直接放行，带 ApiKey 的 http 公网端点绕过 `ai.problem.insecureUrl`。修法：仅 `localhost` 或去 IPv6 括号后的 IP 字面量经 `IPAddress.TryParse` 且 `IPAddress.IsLoopback` 判本机（127/8 与 `::1` 照旧）。
+- **门测**：`AiLocalHostGateTests.cs:17` 两条前缀伪装域名断言 `IsLocalHost=false` 且 `Problem().Key == "ai.problem.insecureUrl"`，`:32` 五形真回环仍 true；旧码 red892.trx 2 红 5 绿（总计 7，line19 `Assert.False` 失败），修后定向 `AiLocalHostGateTests|AiLayerTests` 101/101（target892.trx）。
+- **观察项**：① `IsLocalHost` 仍不认 `::ffff:127.0.0.1` 映射地址、`host.docker.internal` 别名与带尾点/非规范 IPv4（保守需 Key+HTTPS，非本片引入）；② `IsLocalHost(null!)` 未兜空白（non-null 契约，Problem/UrlProblem 先判空白）；③ `0.0.0.0`/`::` 继续不放行；④ Problem 分层与 UrlProblem 签名未动。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red892.trx 2 红 5 绿＋定向 101/101（target892.trx）＋docgates-892 34/34＋docgates-892b 34/34＋全量 8536/8536（wi37c-892.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片893（余档续审）
