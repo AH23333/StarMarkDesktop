@@ -6151,3 +6151,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red889.trx 1 红 0 绿＋定向 16/16（target889.trx）＋docgates-889 34/34＋docgates-889b 34/34＋全量 8527/8527（wi37c-889.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片890（余档续审）
+## 七百七十二、片890：DittoSource.cs 深读（Integrations/Ditto・234→240 行）——多文件剪贴板全部路径进 Description 可检索，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Integrations/Ditto/DittoSource.cs:189-194,207,214（现 240 行）；tests/StarMark.Tests/DittoMultiFileSearchTests.cs:1-91（新建，91 行；Fact :35）。
+- **实锤**：`Map` 的文件剪贴板（CF_HDROP）分支把全部文件路径只拼进 `SearchText`，`Description` 只放 Main.mText 的 `text`；仓储 `UpsertOne` 重算 `search_text` 时无条件忽略 `SearchText`，多文件剪贴板只有第一颗路径借 `Title` 进索引，第二颗起在 SQLite/FTS 路径永远搜不到，与内置剪贴板文件条目 Description＝全部路径逐行的口径分叉。修法：抽出 `filesText`＋`description`（文件条目＝全部路径逐行，`text` 非空且不同于路径表时另起一行附后；文本条目不变），`Description = description`，`SearchText` 复用 `filesText`。
+- **门测**：`DittoMultiFileSearchTests.cs:35` 新增 `SecondFileOfMultiFileClip_IsSearchableAfterPersist`（自建 Ditto 库 clip31：mText 空、CF_HDROP 两颗路径 `C:\Data\FIRSTFILE.txt` 与 `D:\Other\SECONDKEYWORD.txt`；Fetch 后 Description 含 `SECONDKEYWORD`，Upsert 进真 StarMark 库后 `SearchAsync("SECONDKEYWORD")` 命中 `ditto:31`）；旧码 red890.trx 1 红 0 绿（总计 1，Description 为空串），修后定向 `Ditto` 过滤 41/41（target890.trx）。
+- **观察项**：① `SearchText` 仍填充但仓储落库忽略，权威正文只认 `Description`；② mText 与路径表逐字相同只存一份，其它表示则在路径表后附原文（可能重复路径文本，无害）；③ 实时 Ditto LIKE 只查 Main.mText 不查 CF_HDROP，多文件第二颗在实时腿仍可能不命中，本片只修落库后 FTS；`ToFileUri` UNC 四斜杠经 .NET Uri 归一为 `file://server/...`，未改。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red890.trx 1 红 0 绿＋定向 41/41（target890.trx）＋docgates-890 34/34＋docgates-890b 34/34＋全量 8528/8528（wi37c-890.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片891（余档续审）

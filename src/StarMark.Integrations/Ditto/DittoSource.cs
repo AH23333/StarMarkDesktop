@@ -186,6 +186,12 @@ public sealed class DittoSource : IItemSource
         var text = clip.Text ?? string.Empty;
         var firstLine = FirstLine(text, 140);
         var isFiles = clip.Files.Count > 0;
+        var filesText = isFiles ? string.Join("\n", clip.Files) : string.Empty;
+        // 与内置剪贴板的文件条目同口径：Description 必须覆盖全部路径（仓储只索引 title+description+notes+tags，
+        // SearchText 会被忽略）；否则多文件剪贴的第二颗起只留在 SearchText 里，FTS 永远搜不到。
+        var description = isFiles
+            ? (string.IsNullOrWhiteSpace(text) || text == filesText ? filesText : filesText + "\n" + text)
+            : text;
 
         var item = new Item
         {
@@ -198,15 +204,15 @@ public sealed class DittoSource : IItemSource
             // 文件行照存路径——那是中性事实，⛔ 语言内容（口径同 ✅P-199）。
             Subtitle = isFiles ? clip.Files[0] : string.Empty,
             Uri = isFiles ? ToFileUri(clip.Files[0]) : string.Empty,
-            SearchText = isFiles ? string.Join("\n", clip.Files) + "\n" + text : text,
+            SearchText = isFiles ? filesText + "\n" + text : text,
             CreatedAt = clip.Date,
             UpdatedAt = clip.Date,
             // 正文必须落在 Description：ItemRepository.UpsertOne 落库时用 title+description+notes+tags
             // 重算 search_text（并 CJK 展开），**无条件忽略**来源自带的 SearchText。旧实现把整段正文只塞进
             // SearchText、文本 clip 的 Description 留 null → 首行(≤140字符)之外的正文永远进不了 FTS 索引，
             // 表现为「关键词写在第二行，SQLite 侧搜不到；但 Ditto 实时 LIKE 能搜到」两路径结果不一致，
-            // 且 Ditto 未运行/DB 被占用时彻底搜不到。文件 clip 本就把 text 放 Description，故仅文本分支受害。
-            Description = text,
+            // 且 Ditto 未运行/DB 被占用时彻底搜不到。文件 clip 还要覆盖全部文件路径（同内置剪贴板口径）。
+            Description = description,
         };
         return item;
     }
