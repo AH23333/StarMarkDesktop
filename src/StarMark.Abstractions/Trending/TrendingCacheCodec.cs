@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Text.Json;
 using StarMark.Abstractions.I18n;
 
@@ -47,7 +48,9 @@ public static class TrendingCacheCodec
         try
         {
             var e = JsonSerializer.Deserialize<TrendingCachedEntry>(json, Opts);
-            return e is null || e.Repos is null ? null : e with { FetchedAt = Math.Max(0, e.FetchedAt) };
+            return e is null || e.Repos is null || e.Repos.Any(static repo => repo is null)
+                ? null
+                : e with { FetchedAt = Math.Max(0, e.FetchedAt) };
         }
         catch (JsonException) { return null; }
         catch (NotSupportedException) { return null; }   // 旧版本留下的完全不同形状

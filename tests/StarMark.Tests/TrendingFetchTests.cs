@@ -376,6 +376,13 @@ public sealed class TrendingCacheCodecTests
         => Assert.Null(TrendingCacheCodec.Decode(json));
 
     [Fact]
+    public void Decode_WithNullRepoElement_TreatsCacheAsMissing()
+    {
+        const string json = """{"repos":[null],"fetched_at":1800000000,"via":"trending-html"}""";
+        Assert.Null(TrendingCacheCodec.Decode(json));
+    }
+
+    [Fact]
     public void StateKey_IsNamespacedAndLanguageNormalised()
     {
         Assert.Equal("trending:weekly|rust", TrendingCacheCodec.CacheStateKey(TrendingPeriod.Weekly, " Rust "));

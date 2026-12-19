@@ -6343,3 +6343,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red913.trx 1 红（总计 10）＋定向 85/85（target913.trx）＋docgates-913 34/34＋docgates-913b 34/34＋全量 8559/8559（wi37c-913.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片914（余档续审）
+## 七百九十六、片914：TrendingCacheCodec.cs（Abstractions.Trending・84→87 行・实锤 1 颗 behavior 已修＋1 例门测）：Decode 只判 Repos 容器是否为 null，不查数组元素；`{"repos":[null],...}` 解码返回 HasContent=True 的条目，界面逐行读仓库字段时崩溃；坏缓存应一律当缺失。
+- **档**：src/StarMark.Abstractions/Trending/TrendingCacheCodec.cs:45-53（现 87 行）；tests/StarMark.Tests/TrendingFetchTests.cs:378-383（现 464 行）。
+- **实锤**：`TrendingCacheCodec.cs:45` Decode 原 `:49-50` 只判 `e is null || e.Repos is null`，数组内 null 元素照收；`{"repos":[null],"fetched_at":1800000000,"via":"trending-html"}` 返回非空条目（HasContent=True），`TrendingService.cs:65` 直接交出 cached.Repos 与界面逐行取字段会崩。修法 `:51-53` 补 `e.Repos.Any(static repo => repo is null)` 返回 null，并补 `:5` using System.Linq；文件 84→87 行。
+- **门测**：`TrendingFetchTests.cs:378-383` Fact `Decode_WithNullRepoElement_TreatsCacheAsMissing`（上串 Decode 断言 null）；旧码 red914.trx 1 红 13 绿（总计 14，实得非 null 条目 HasContent=True），修后定向 118/118（target914.trx，含全部 Trending 测试）。
+- **观察项**：① 空数组 `[]` 与正常数组不受影响；② 文件 87 行，旧文档无 `TrendingCacheCodec.cs` 行号指针依赖；③ 坏档返回 null 后走正常抓取并覆盖新缓存。
+- **验证**：build 0/0＋旧码红 red914.trx 1 红（总计 14）＋定向 118/118（target914.trx）＋docgates-914 34/34＋docgates-914b 34/34＋全量 8560/8560（wi37c-914.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片915（余档续审）
