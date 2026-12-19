@@ -6047,3 +6047,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red876.trx 2 红 34 绿＋定向 47/47（target876.trx）＋docgates-876 34/34＋docgates-876b 34/34＋全量 8505/8505（wi37c-876.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片877（余档续审）
+## 七百五十九、片877：OcrImagePrep.cs 深读（Core/Ocr・169→180 行）——对比拉伸小图分位取整为 0／同色早退漏灰度化与 alpha（实锤 2 颗 behavior 已修＋2 例门测）
+- **档**：src/StarMark.Core/Ocr/OcrImagePrep.cs:113,121-133（现 180 行）；tests/StarMark.Tests/OcrImagePrepTests.cs:118-152（+38 行，209→247 行）。
+- **实锤**：`StretchContrast` 原写 `var cut = count / 100`，count<100 时 cut=0 让 lo/hi 停在 0/255，小图窄范围对比拉伸失效；`if (hi <= lo) return;` 在 ≥100 像素同色块（或 1% 两端截完中段同色）上命中后跳过灰度化与 alpha=255，GDI 透明彩色块原样留下。修法：`cut = Math.Max(1, count / 100)`；`hi <= lo` 分支逐像素写回自身 luma 到 BGR 三通道并置 alpha=255 后返回，不把均匀灰硬映射成黑。
+- **门测**：`OcrImagePrepTests.cs:118-152` 新增 `StretchContrast_StillExpandsANarrowRangeInImagesUnder100Pixels`（8×8 灰 100＋一像素 150→要求 0/255）与 `StretchContrast_NormalizesAFlatColouredBlockWithoutStretchingItsBrightness`（10×10 红 200 透明块→三通道 59＋alpha255）；旧码 red877.trx 2 红 28 绿（总计 30），修后定向 30/30（target877.trx）。
+- **观察项**：① `hi <= lo` 也可由两端各削掉不足 1% 离群点形成，此时保留各像素原 luma 只做灰/不透明化，不再拉平中段；② `Upscale` factor≤1 原样返回（含 null），width/height≤0 且 factor>1 未显式挡板，生产只经 UpscaleFactor 传 1..4；③ `Pad` 极端坐标加减仍可能 int 回绕。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red877.trx 2 红 28 绿＋定向 30/30（target877.trx）＋docgates-877 34/34＋docgates-877b 34/34＋全量 8507/8507（wi37c-877.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片878（余档续审）

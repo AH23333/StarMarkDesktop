@@ -110,16 +110,27 @@ public static class OcrImagePrep
             histogram[v]++;
         }
 
-        var cut = count / 100;                       // 1% 分位
+        var cut = Math.Max(1, count / 100);          // 1% 分位（不足 100 像素也至少削 1 像素，否则小图拉伸失效）
         var lo = 0;
         var seen = 0;
         while (lo < 255 && (seen += histogram[lo]) < cut) lo++;
         var hi = 255;
         seen = 0;
         while (hi > lo && (seen += histogram[hi]) < cut) hi--;
-        // 整块同色（纯色底、空白区）时没什么可拉伸的：直接返回。
-        // 硬映射会把一块 128 灰"拉"成全黑——引擎不会因此多认出字，贴图却会因此变黑。
-        if (hi <= lo) return;
+        // 整块同色（或 1% 两端截完后中段同色）时没什么可拉伸的：保持原亮度，但仍按出口契约写成不透明 BGR 灰。
+        if (hi <= lo)
+        {
+            for (var i = 0; i < count; i++)
+            {
+                var value = luma[i];
+                var p = i * 4;
+                bgra[p] = value;
+                bgra[p + 1] = value;
+                bgra[p + 2] = value;
+                bgra[p + 3] = 255;
+            }
+            return;
+        }
         var span = hi - lo;
 
         for (var i = 0; i < count; i++)

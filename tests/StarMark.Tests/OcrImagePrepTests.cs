@@ -113,6 +113,44 @@ public sealed class OcrImagePrepTests
         Assert.Equal(pixels[8], pixels[8 + 2]);   // 灰必须三通道相同
     }
 
+    /// <summary>不足 100 像素的小图 1% 分位不能取整成 0：否则 lo/hi 停在 0/255，窄范围对比拉伸整个失效。</summary>
+    [Fact]
+    public void StretchContrast_StillExpandsANarrowRangeInImagesUnder100Pixels()
+    {
+        var pixels = Block(8, 8, 100);
+        pixels[(63 * 4)] = 150; pixels[(63 * 4) + 1] = 150; pixels[(63 * 4) + 2] = 150;
+
+        OcrImagePrep.StretchContrast(pixels, 8, 8);
+
+        Assert.Equal(0, pixels[0]);           // 灰底 100 落在下界：拉到 0
+        Assert.Equal(255, pixels[63 * 4]);    // 唯一亮点 150 成为上界：拉到 255
+        Assert.Equal(255, pixels[63 * 4 + 3]);
+    }
+
+    /// <summary>整块同色走「无可拉伸」早退时仍须按出口契约写成三通道相同的灰并置 alpha=255，不能原样留下彩色/透明。</summary>
+    [Fact]
+    public void StretchContrast_NormalizesAFlatColouredBlockWithoutStretchingItsBrightness()
+    {
+        var pixels = new byte[10 * 10 * 4];
+        for (var i = 0; i < 100; i++)
+        {
+            pixels[i * 4] = 0;       // B
+            pixels[i * 4 + 1] = 0;   // G
+            pixels[i * 4 + 2] = 200; // R ⇒ luma = 59
+            pixels[i * 4 + 3] = 0;   // GDI 抓来的透明 alpha
+        }
+
+        OcrImagePrep.StretchContrast(pixels, 10, 10);
+
+        for (var i = 0; i < 100; i++)
+        {
+            Assert.Equal(59, pixels[i * 4]);
+            Assert.Equal(59, pixels[i * 4 + 1]);
+            Assert.Equal(59, pixels[i * 4 + 2]);
+            Assert.Equal(255, pixels[i * 4 + 3]);
+        }
+    }
+
     [Fact]
     public void StretchContrast_LeavesAUniformBlockAlone()
     {
