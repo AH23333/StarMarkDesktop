@@ -6031,3 +6031,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red874.trx 3 红 105 绿＋定向 623/623（target874.trx）＋docgates-874 34/34＋docgates-874b 34/34＋全量 8501/8501（wi37c-874.trx；8498＋新 3 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片875（余档续审）
+## 七百五十七、片875：ExternalText.cs 深读（Abstractions.Text・258 行）——编码名表 US-ASCII 码页 2012 错号（应为 20127）（实锤 1 颗 behavior 已修＋2 例门测）
+- **档**：src/StarMark.Abstractions/Text/ExternalText.cs:110-111（现 258 行）；tests/StarMark.Tests/ExternalTextDecodeTests.cs:186-187（+2 行，348→350 行）。
+- **实锤**：`CodePagesByLabel` 把 `ascii`／`usascii` 登记成 2012，而 Win32 的 US-ASCII 码页是 20127（2012 未被系统登记，`MultiByteToWideChar(2012, …)` 会拒收）；声明 `encoding="ascii"`／`"us-ascii"` 的文档被交进错号，`AnsiText.Decode` 解码失败退回逐字节宽化，码页读数与真 US-ASCII 路径都不对。修法：两格改 20127 并注明依据，其余标签表不动。
+- **门测**：`ExternalTextDecodeTests.cs:186-187` Theory `KnownEncodingNamesMapToWin32CodePages` 新增 `ascii`／`us-ascii` 两行要求 20127；旧码 red875.trx 2 红 52 绿（总计 54），修后定向 ExternalTextDecodeTests|ExternalTextWiringGateTests 64/64（target875.trx）。
+- **观察项**：① `Decode`／`PrologLabel` 未把 `length` 夹到 `data.Length`，超长入参越界，生产调用方均传实际长度，未扩面；② `PrologLabel` 前 200 字节上限与 UTF-32／UTF-7 不接属既有裁决；③ 纯 ASCII 在旧码下碰巧同形，本片只修码页常量。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red875.trx 2 红 52 绿＋定向 64/64（target875.trx）＋docgates-875 34/34＋docgates-875b 34/34＋全量 8503/8503（wi37c-875.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片876（余档续审）

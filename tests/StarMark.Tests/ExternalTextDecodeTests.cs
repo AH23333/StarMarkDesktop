@@ -183,6 +183,8 @@ public sealed class ExternalTextDecodeTests
     [InlineData("utf-8", 65001)]
     [InlineData("UTF8", 65001)]
     [InlineData("utf-16", 1200)]
+    [InlineData("ascii", 20127)]
+    [InlineData("us-ascii", 20127)]
     public void KnownEncodingNamesMapToWin32CodePages(string label, uint want)
         => Assert.Equal(want, ExternalText.CodePageForLabel(label));
 

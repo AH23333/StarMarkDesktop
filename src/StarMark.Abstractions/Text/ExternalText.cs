@@ -107,8 +107,8 @@ public static class ExternalText
         ["cp1251"] = 1251,
         ["cp1252"] = 1252,
         ["ansi1252"] = 1252,
-        ["ascii"] = 2012,
-        ["usascii"] = 2012,
+        ["ascii"] = 20127,                    // US-ASCII 的 Win32 码页是 20127（2012 未登记，MultiByteToWideChar 会拒收）
+        ["usascii"] = 20127,
     };
 
     /// <summary>把编码名归一到表键的写法：转小写并丢掉 <c>-</c> <c>_</c> <c>.</c> 与空白。
