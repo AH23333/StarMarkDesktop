@@ -6183,3 +6183,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red893.trx 1 红 12 绿（总计 13）＋定向 50/50（target893.trx）＋docgates-893 34/34＋docgates-893b 34/34＋全量 8537/8537（wi37c-893.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片894（余档续审）
+## 七百七十六、片894：SummaryRunner.cs 深读（Core/Ai・179→181 行）——发回路顶部补 ct 闸，已取消/退避中叫停不再照发模型，实锤 1 颗 behavior 已修＋2 例门测
+- **档**：src/StarMark.Core/Ai/SummaryRunner.cs:119-120（现 181 行）；tests/StarMark.Tests/AiSummaryTests.cs:484-522（现 523 行；Fact :485/:500）。
+- **实锤**：`SummarizeAsync`/`AskAsync` 共用 `SendAsync`；旧 `while` 首行直接 `attempts++` 后 `call(request)`，入口无 `ct` 检查、退避 `wait` 返回后也不复检，已取消令牌照发模型，wait 中取消若返回完成还会再发下一发。修法：`while` 顶部 `:119-120` 加 `ct.ThrowIfCancellationRequested()`，统一在入口和每次重发前拦截，`OperationCanceledException` 原样上抛。
+- **门测**：`AiSummaryTests.cs:485` `AlreadyCanceledToken_ThrowsBeforeCallingModel`（calls=0 且抛 OCE）＋`:500` `CancellationDuringRetryWait_ThrowsInsteadOfSendingAnotherAttempt`（wait 内取消，calls=1/waits=1 且抛 OCE）；旧码 red894.trx 2 红 29 绿（总计 31，line490/line505 均 No exception thrown），修后定向 `AiSummaryTests|AiSummaryUiGateTests|AiLocalHostGateTests` 65/65（target894.trx）。
+- **观察项**：① `call(request)` 签名不带 ct，模型调用本身响应取消仍靠注入方（生产 AiGateway 捕获同一 ct）；② `call` 返回非 Ok 后 ct 才取消仍走 `:151` break 交末发失败 Outcome（与 ClassifyRunner 同口径）；③ `call` 成功返回且 ct 随即取消保留成功回执；④ `wait` 仍向 Task.Delay 透传 ct。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red894.trx 2 红 29 绿（总计 31）＋定向 65/65（target894.trx）＋docgates-894 34/34＋docgates-894b 34/34＋全量 8539/8539（wi37c-894.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片895（余档续审）

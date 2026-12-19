@@ -480,4 +480,44 @@ public sealed class AiSummaryTests
         var blank = SummaryPrompt.User(Input(readme: "   \n  "));
         Assert.DoesNotContain("README", blank);
     }
+
+    [Fact]
+    public async Task AlreadyCanceledToken_ThrowsBeforeCallingModel()
+    {
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        var calls = 0;
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            SummaryRunner.SummarizeAsync(Input(), _ =>
+            {
+                calls++;
+                return Task.FromResult(AiReply.Success("不该发出去"));
+            }, cts.Token));
+        Assert.Equal(0, calls);
+    }
+
+    [Fact]
+    public async Task CancellationDuringRetryWait_ThrowsInsteadOfSendingAnotherAttempt()
+    {
+        using var cts = new CancellationTokenSource();
+        var calls = 0;
+        var waits = 0;
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            SummaryRunner.SummarizeAsync(
+                Input(),
+                _ =>
+                {
+                    calls++;
+                    return Task.FromResult(new AiReply(false, null, AiFailureKind.TimedOut, RetryAfterSeconds: 1));
+                },
+                cts.Token,
+                wait: (_, _) =>
+                {
+                    waits++;
+                    cts.Cancel();
+                    return Task.CompletedTask;
+                }));
+        Assert.Equal(1, calls);
+        Assert.Equal(1, waits);
+    }
 }

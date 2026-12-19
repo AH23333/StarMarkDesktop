@@ -116,6 +116,8 @@ public static class SummaryRunner
         AiUsage? spent = null;
         while (true)
         {
+            // 入口与每轮重发前都先看令牌：已叫停的轮不许再打一次模型/再等一轮退避。
+            ct.ThrowIfCancellationRequested();
             attempts++;
             try
             {
