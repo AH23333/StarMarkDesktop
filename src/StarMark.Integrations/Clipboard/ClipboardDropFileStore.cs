@@ -204,29 +204,37 @@ public static class ClipboardDropFileStore
         if (!claimed.Contains(name)) return false;                     // 条目不认它：不是我们的文件，别碰
         var path = ClipDropAssets.FullPathOf(name);
         if (path is null) return false;
+        await WriteLock.WaitAsync(ct).ConfigureAwait(false);            // 与 TryWriteAsync 共用一把锁：临时名同源，写半件撞车会把对方半截搬成正式件
         try
         {
-            if (File.Exists(path)) return false;                       // 本机已有：不覆盖
-            // clip-drops 目录是第一次拖放时才建的（TryWriteAsync 里那句 CreateDirectory），
-            // 换机/新机器上它可能还不存在——少这一句，恢复就变成"条目都回来了、每件都报没能写入"。
-            Directory.CreateDirectory(Folder);
-            var temp = Path.Combine(Folder, ClipDropAssets.TempNameOf(name));
-            await using (var fs = File.Create(temp))
-                await source.CopyToAsync(fs, ct).ConfigureAwait(false);
-            File.Move(temp, path, overwrite: false);
-            return true;
+            try
+            {
+                if (File.Exists(path)) return false;                   // 本机已有：不覆盖
+                // clip-drops 目录是第一次拖放时才建的（TryWriteAsync 里那句 CreateDirectory），
+                // 换机/新机器上它可能还不存在——少这一句，恢复就变成"条目都回来了、每件都报没能写入"。
+                Directory.CreateDirectory(Folder);
+                var temp = Path.Combine(Folder, ClipDropAssets.TempNameOf(name));
+                await using (var fs = File.Create(temp))
+                    await source.CopyToAsync(fs, ct).ConfigureAwait(false);
+                File.Move(temp, path, overwrite: false);
+                return true;
+            }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested)
+            {
+                // 取消是正当收手，不是写失败：清掉半件后原样递出去（调用方 ExtractDropsAsync 靠它停整轮）。
+                TryDeleteTemp(Path.Combine(Folder, ClipDropAssets.TempNameOf(name)));
+                throw;
+            }
+            catch (Exception ex)
+            {
+                TryDeleteTemp(Path.Combine(Folder, ClipDropAssets.TempNameOf(name)));   // 半件不如没有：别让残货占着名册
+                StarLog.Warn($"备份恢复：拖入文件写不进去（{name}）：{ex.GetType().Name} {ex.Message}");
+                return false;
+            }
         }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        finally
         {
-            // 取消是正当收手，不是写失败：清掉半件后原样递出去（调用方 ExtractDropsAsync 靠它停整轮）。
-            TryDeleteTemp(Path.Combine(Folder, ClipDropAssets.TempNameOf(name)));
-            throw;
-        }
-        catch (Exception ex)
-        {
-            TryDeleteTemp(Path.Combine(Folder, ClipDropAssets.TempNameOf(name)));   // 半件不如没有：别让残货占着名册
-            StarLog.Warn($"备份恢复：拖入文件写不进去（{name}）：{ex.GetType().Name} {ex.Message}");
-            return false;
+            WriteLock.Release();
         }
     }
 }

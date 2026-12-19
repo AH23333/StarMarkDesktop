@@ -5950,3 +5950,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red864.trx 2 红 0 绿＋定向 StartupProfileTests|StartupRestoreSliceGateTests|WidgetLightupCheckpointGateTests|DiagnosticsWordGateTests|LogOnlyWordGateTests|StallEvidenceGateTests 58/58（target864.trx）＋docgates-864 34/34＋docgates-864b 34/34＋全量 8481/8481（wi37c-864.trx；8479＋新 2 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片865（余档续审）
+## 七百四十七、片865：ClipboardDropFileStore.cs 深读（Integrations/Clipboard・232→240 行）——备份恢复写回绕过临时名共享写锁（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Integrations/Clipboard/ClipboardDropFileStore.cs:207-238（现 240 行）；tests/StarMark.Tests/ClipboardDropBackupWriteLockGateTests.cs:1-61（新 Fact :33）。
+- **实锤**：`TryWriteAsync` 用静态 `WriteLock` 串行化同临时名的写入（类注释：两条并发腿各写一半再改名，先改名者会把对方半截搬成正式件），但 `WriteBackFromBackupAsync` 写同一个 `ClipDropAssets.TempNameOf(name)` 却没拿这把锁，备份恢复与拖放物化并发时会出现同样的半件抢名窗口。
+- **修法**：`FullPathOf` 过名册后 `await WriteLock.WaitAsync(ct)`，`try/finally` 包住原写回体并在 finally 释放；新门测 `ClipboardDropBackupWriteLockGateTests` 反射取私有静态 `WriteLock` 占住，断言恢复写在锁未放行前 200ms 内不完成且目录为空，放锁后返回 true 且文件落盘；旧码 red865.trx 1 红 0 绿（Assert.NotSame Failure），修后定向 ClipboardDrop|ClipboardBackupAttachmentGateTests|ClipboardAssetDeletionTests 111/111。
+- **观察项**：同名早退路径也先等锁；`WriteLock` 仅进程内，跨进程靠 `File.Move(overwrite:false)`；`TryOpenForPackage` 的 `FileShare.Read` 遇写侧改文件会打开失败返回 null；`PlanBackup` 的 `seen` OrdinalIgnoreCase 与原名册在 Windows 上暂时自洽；`TryWriteAsync` 的 `catch (IOException) when (File.Exists(final))` 在磁盘满同时撞名时会计成功（撞名优先为设计）。
+- **验证**：build 0/0＋旧码红 red865.trx 1 红 0 绿＋定向 ClipboardDrop|ClipboardBackupAttachmentGateTests|ClipboardAssetDeletionTests 111/111（target865.trx）＋docgates-865 34/34＋docgates-865b 34/34＋全量 8482/8482（wi37c-865.trx；8481＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片866（余档续审）
