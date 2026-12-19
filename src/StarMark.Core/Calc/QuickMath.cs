@@ -232,15 +232,26 @@ public static class QuickMath
         return new QuickResult(lines, null);
     }
 
-    /// <summary>周一到周五的天数，区间<b>含首含尾</b>；两端先后顺序无关（内部会交换）。</summary>
+    /// <summary>
+    /// 周一到周五的天数，区间<b>含首含尾</b>；两端先后顺序无关（内部会交换）。
+    /// 整周按「7 天 5 个工作日」折算，余数只数前 0–6 天，不逐日 <c>AddDays(1)</c>：
+    /// 旧循环在 end 为 <c>9999-12-31</c>（DateTime.MaxValue.Date）时末次自增越界抛 ArgumentOutOfRangeException，
+    /// 且整段 DateTime 值域要空转 365 万次。
+    /// </summary>
     public static int CountWorkdays(DateTime from, DateTime to)
     {
         var start = from.Date;
         var end = to.Date;
         if (end < start) (start, end) = (end, start);
-        var count = 0;
-        for (var day = start; day <= end; day = day.AddDays(1))
-            if (day.DayOfWeek != DayOfWeek.Saturday && day.DayOfWeek != DayOfWeek.Sunday) count++;
+        var totalDays = (end - start).Days + 1;
+        var count = (totalDays / 7) * 5;
+        var remainder = totalDays % 7;
+        var firstDow = (int)start.DayOfWeek;   // Sunday=0 … Saturday=6
+        for (var i = 0; i < remainder; i++)
+        {
+            var dow = (firstDow + i) % 7;
+            if (dow != (int)DayOfWeek.Sunday && dow != (int)DayOfWeek.Saturday) count++;
+        }
         return count;
     }
 

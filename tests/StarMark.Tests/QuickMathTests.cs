@@ -332,6 +332,17 @@ public sealed class QuickMathTests
         Assert.Equal(expected, QuickMath.CountWorkdays(b, a));   // 与两端先后无关
     }
 
+    [Fact]
+    public void CountWorkdays_LastRepresentableDate_DoesNotOverflow()
+    {
+        var max = DateTime.MaxValue.Date;   // 9999-12-31 周五
+        Assert.Equal(1, QuickMath.CountWorkdays(max, max));
+        Assert.Equal(2, QuickMath.CountWorkdays(max.AddDays(-1), max));   // 周四+周五
+
+        // 整条 DateTime 值域也不该靠逐日累加撞 AddDays 上界：0001-01-01 周一，共 3,652,059 天
+        Assert.Equal(2_608_615, QuickMath.CountWorkdays(DateTime.MinValue, DateTime.MaxValue));
+    }
+
     // ────────── 日期解析 ──────────
 
     [Theory]

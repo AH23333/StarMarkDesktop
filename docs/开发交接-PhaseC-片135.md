@@ -6199,3 +6199,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red895.trx 1 红 16 绿（总计 17）＋定向 50/50（target895.trx）＋docgates-895 34/34＋docgates-895b 34/34＋全量 8540/8540（wi37c-895.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片896（余档续审）
+## 七百七十八、片896：QuickMath.cs 深读（Core/Calc・277→288 行）——CountWorkdays 逐日 AddDays 在 9999-12-31 越界抛穿速算页，改 O(1) 整周折算，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Core/Calc/QuickMath.cs:235-256（现 288 行）；tests/StarMark.Tests/QuickMathTests.cs:335-344（现 639 行；Fact :335）。
+- **实锤**：`DateSpan`（:212-233）对任意合法日期调 `CountWorkdays`；旧 `CountWorkdays`（旧 :236-245）逐日 `for (var day = start; day <= end; day = day.AddDays(1))`，end 为 `9999-12-31`（`DateTime.MaxValue.Date`）时处理完末日仍自增，抛 `ArgumentOutOfRangeException`；`QuickMath.ParseDate` 放行 `"9999-12-31"`，`QuickCalculator.Evaluate`（:149-164）只 catch `OverflowException`，`CalcWidgetViewModel.SetQuickText→RecalcQuick`（:220-233）无 catch，逐键输入即把异常抛上 UI 线程（同片817/827 形状）。修法：:241-256 改 O(1)——`totalDays=(end-start).Days+1`，整周 `(totalDays/7)*5`，余数 0–6 天按 `((int)start.DayOfWeek+i)%7` 判周末，全程不逐日 `AddDays`。
+- **门测**：`QuickMathTests.cs:335` `CountWorkdays_LastRepresentableDate_DoesNotOverflow`：`(max,max)=1`、`(max-1,max)=2`、整段 `DateTime.MinValue..DateTime.MaxValue = 2_608_615`；旧码 red896.trx 1 红 60 绿（总计 61，line339 抛 ArgumentOutOfRangeException），修后定向 `QuickMathTests|CalcTests|CalcWordGateTests` 84/84（target896.trx）。
+- **观察项**：① `(end-start).Days` 最大 3,652,058，`+1` 与 `(totalDays/7)*5` 均不溢出；② `DateTime.MinValue`/`MaxValue` 均不再抛；③ `ParseDate` 松散格式归 `.Date` 后走同一修好路径；④ `Evaluate` 只 catch `OverflowException` 是片827 既有口径，本轮不扩。以上只记录不扩围。
+- **验证**：build 0/0＋旧码红 red896.trx 1 红 60 绿（总计 61）＋定向 84/84（target896.trx）＋docgates-896 34/34＋docgates-896b 34/34＋全量 8541/8541（wi37c-896.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片897（余档续审）
