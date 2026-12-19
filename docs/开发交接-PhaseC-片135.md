@@ -6135,3 +6135,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red887.trx 1 红 0 绿＋定向 1/1（target887.trx）＋关联 202/202（target887clip.trx）＋docgates-887 34/34＋docgates-887b 34/34＋全量 8525/8525（wi37c-887.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片888（余档续审）
+## 七百七十、片888：UpdateService.cs 深读（Core/Updates・357→363 行）——更新后说明卡取探针被取消时不再抢盖版本号，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Core/Updates/UpdateService.cs:299,341-350（现 363 行）；tests/StarMark.Tests/UpdateCheckTests.cs:581-597（现 815 行）。
+- **实锤**：`ChangelogAfterUpdateAsync` 的 `finally` 无条件 `StampLastRunVersion(local)`，连 `catch (OperationCanceledException) { throw; }` 原样上抛的取消也盖章——被叫停的这一场还没弹卡却把 `LastRunVersion` 记成新版，下次启动按同版处理，刚更新那版的说明卡永远补不到；同档 `RunAsync` 已钉「取消不写状态」口径。修法：增 `canceled` 标记＋外层 `catch (OperationCanceledException)` 记为取消后重抛，`finally` 仅 `!canceled` 才盖章（正常返回/开关关/首次运行/其它异常照旧盖章）。
+- **门测**：`UpdateCheckTests.cs:581-597` 新增 `ACanceledChangelogProbeDoesNotStampTheVersionAsSeen`（`LastRunVersion=1.0.8`、本机 `1.0.9`、已取消 token 调 `ChangelogAfterUpdateAsync` 抛 `OperationCanceledException`，随后 `LastRunVersion` 仍 `1.0.8`、`Writes=0`）；旧码 red888.trx 1 红 0 绿（总计 1，实际盖章 `1.0.9`），修后 `UpdateCheckTests` 180/180（target888.trx）。
+- **观察项**：① 生产接线 `UpdateScheduler.cs:125` 当前省略 ct 传默认 `None`，取消路径暂不由 UI 触发；但公开服务面接受 ct 且同档 `RunAsync` 已立先例，按 P-55 堵死；② `CheckAsync` 复用在飞任务时忽略后到调用者的 `manual` 与 ct（既有单发设计）；③ `TryAutoProbeAsync` 读档与 `CheckAsync` 之间开关并发关闭的窄窗仍可能问这一发；④ 手动检查仍把新标签记进 `AnnouncedTag`（原设计防次日重弹）。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red888.trx 1 红 0 绿＋定向 180/180（target888.trx）＋docgates-888 34/34＋docgates-888b 34/34＋全量 8526/8526（wi37c-888.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片889（余档续审）

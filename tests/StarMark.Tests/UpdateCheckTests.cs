@@ -578,6 +578,24 @@ public sealed class UpdateCheckTests
         Assert.Equal("1.0.9", store.Latest.LastRunVersion);
     }
 
+    [Fact]
+    public async Task ACanceledChangelogProbeDoesNotStampTheVersionAsSeen()
+    {
+        var store = new FakeStore(new UpdateState(true, LastRunVersion: "1.0.8"));
+        var source = new FakeSource(Found("v1.0.9"));
+        var service = new UpdateService(source, store,
+            localVersion: () => "1.0.9", environment: () => null, now: () => Noon);
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            service.ChangelogAfterUpdateAsync(cts.Token));
+
+        // 取消不是"卡已经看过"：没机会弹出来的这一版，下次启动还得补上。
+        Assert.Equal("1.0.8", store.Latest.LastRunVersion);
+        Assert.Equal(0, store.Writes);
+    }
+
     // ===== 分层与边界 =====
 
     /// <summary>版本解析只读装配属性一处，且不许掺进任何互操作（层次闸门同口径）。</summary>

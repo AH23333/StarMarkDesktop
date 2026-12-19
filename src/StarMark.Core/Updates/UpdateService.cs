@@ -296,6 +296,7 @@ public sealed class UpdateService
     {
         var local = LocalText();
         if (local is null) return null;
+        var canceled = false;
         try
         {
             var stored = _state.Read();
@@ -337,9 +338,15 @@ public sealed class UpdateService
             return new PostUpdateChangelog(local, LocMessage.Of("upd.changelog.fetchMissed"),
                 UpdatePolicy.ReleasePageUrl(repository, local));
         }
+        catch (OperationCanceledException)
+        {
+            // 取消不是"这一场已经看过说明卡"：不盖章，下次启动还能补上刚更新这一版的说明。
+            canceled = true;
+            throw;
+        }
         finally
         {
-            StampLastRunVersion(local);
+            if (!canceled) StampLastRunVersion(local);
         }
     }
 
