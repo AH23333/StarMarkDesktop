@@ -6247,3 +6247,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red901.trx 1 红 20 绿（总计 21）＋定向 21/21（target901.trx）＋docgates-901 34/34＋docgates-901b 34/34＋全量 8547/8547（wi37c-901.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片902（余档续审）
+## 七百八十四、片902：FileSizeText.cs 深读（Abstractions・27→34 行・实锤 1 颗显示边界已修＋1 例门测）：`Human` 按原始字节选单位后直接舍入，`1048525..1048575` 印成 `1024 KB`、`1073689395..1073741823` 印成 `1024 MB`，现按已舍入文本判断，落到 `"1024"` 时晋升下一单位。
+- **档**：src/StarMark.Abstractions/FileSizeText.cs:18-33（现 34 行）；tests/StarMark.Tests/EverythingSortAndSizeTests.cs:53-63（现 64 行）。
+- **实锤**：`FileSizeText.cs:18-33` 原 `Human` 用 `< 1024*1024`/`< 1024L*1024*1024` 选单位后直接 `NumberText.UpTo1`；`0.#` 舍入到 1024 时未换单位 ⇒ 1 MiB 前最后 51 字节显示 `1024 KB`，1 GiB 前最后约 51 KiB 显示 `1024 MB`。修法：先算 `kb`/`mb` 的显示串，仅在其不等于 `"1024"` 时留在原单位，否则落入下一单位（`1 MB`/`1 GB`），所有取整口径仍唯一走 `NumberText`。
+- **门测**：`EverythingSortAndSizeTests.cs:53-63` Fact `FileSizeText_Human_PromotesUnitWhenRoundingReaches1024`——1048524 → `1023.9 KB`、阈值 1048525 → `1 MB`、1048575/1048576 → `1 MB`、1073741823/1073741824 → `1 GB`、`ClipAssets.DescribeBytes(1048575)` 同口径；旧码 red902.trx 1 红 18 绿（总计 19，实得 `1024 KB`），修后定向 68/68（target902.trx）。
+- **观察项**：① 仅 KB/MB 有上一级晋升，GB 之上无 TB 单位沿用既有契约；② 判据用渲染串 `"1024"` 与 `UpTo1` 舍入口径同源，不另写阈值常量；③ `ClipAssets.DescribeBytes` 转发自动受益，未改消费点；④ 未触碰 Living 文档行号指针。
+- **验证**：build 0/0＋旧码红 red902.trx 1 红 18 绿（总计 19）＋定向 68/68（target902.trx）＋docgates-902 34/34＋docgates-902b 34/34＋全量 8548/8548（wi37c-902.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片903（余档续审）

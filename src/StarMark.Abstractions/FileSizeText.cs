@@ -16,12 +16,19 @@ namespace StarMark.Abstractions;
 public static class FileSizeText
 {
     public static string Human(long bytes)
-        => bytes switch
+    {
+        if (bytes < 0) return string.Empty;
+        if (bytes < 1024) return $"{bytes} B";
+        if (bytes < 1024L * 1024)
         {
-            < 0 => string.Empty,
-            < 1024 => $"{bytes} B",
-            < 1024 * 1024 => $"{NumberText.UpTo1(bytes / 1024.0)} KB",
-            < 1024L * 1024 * 1024 => $"{NumberText.UpTo1(bytes / (1024.0 * 1024))} MB",
-            _ => $"{NumberText.UpTo2(bytes / (1024.0 * 1024 * 1024))} GB",
-        };
+            var kb = NumberText.UpTo1(bytes / 1024.0);
+            if (kb != "1024") return $"{kb} KB";
+        }
+        if (bytes < 1024L * 1024 * 1024)
+        {
+            var mb = NumberText.UpTo1(bytes / (1024.0 * 1024));
+            if (mb != "1024") return $"{mb} MB";
+        }
+        return $"{NumberText.UpTo2(bytes / (1024.0 * 1024 * 1024))} GB";
+    }
 }

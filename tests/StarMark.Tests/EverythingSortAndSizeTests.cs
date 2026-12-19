@@ -49,4 +49,16 @@ public sealed class EverythingSortAndSizeTests
     [InlineData(2147483648L, "2 GB")]
     public void FileSizeText_Human_Format(long bytes, string expected)
         => Assert.Equal(expected, FileSizeText.Human(bytes));
+
+    [Fact]
+    public void FileSizeText_Human_PromotesUnitWhenRoundingReaches1024()
+    {
+        Assert.Equal("1023.9 KB", FileSizeText.Human(1_048_524));
+        Assert.Equal("1 MB", FileSizeText.Human(1_048_525));
+        Assert.Equal("1 MB", FileSizeText.Human(1_048_575));
+        Assert.Equal("1 MB", FileSizeText.Human(1_048_576));
+        Assert.Equal("1 GB", FileSizeText.Human(1_073_741_823));
+        Assert.Equal("1 GB", FileSizeText.Human(1_073_741_824));
+        Assert.Equal("1 MB", StarMark.Abstractions.Clipboard.ClipAssets.DescribeBytes(1_048_575));
+    }
 }
