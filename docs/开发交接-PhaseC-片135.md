@@ -6271,3 +6271,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red904.trx 1 红（总计 37）＋定向 37/37（target904.trx）＋docgates-904 34/34＋docgates-904b 34/34＋全量 8550/8550（wi37c-904.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片905（余档续审）
+## 七百八十七、片905：FocusTimer.cs 深读（Core.Widgets・177→191 行・实锤 1 颗 behavior 已修＋1 例门测）：番茄钟配置的属性赋值没有走合法区间夹取，手改/坏备份/旧档 widgets.json 反序列化出的 0、负数或 999 会直接进入状态机；现 FocusTimerConfig.FocusMinutes/RestMinutes 在属性 setter 统一夹到 1..180，空闲读数、Start 与 EnterRest 全部只读归一后的值。
+- **档**：src/StarMark.Core/Widgets/FocusTimer.cs:23-38（现 191 行）；tests/StarMark.Tests/FocusTimerTests.cs:248-273（现 274 行）。
+- **实锤**：`FocusTimer.cs:23-24` 原为自动属性，仅 `ClampFocus/ClampRest` 方法存在且只有界面 `ApplyDurations` 调用；widgets.json、备份快照或旧档直接构造 `FocusTimerConfig` 时无任何夹取，`FocusTimer.cs:76` 原样持有，`:87` 空闲读数、`:129` Start、`:172` EnterRest 都按原值计时（0 分钟立刻结束、负数得负数剩余、999 分钟超上限）。修法：`FocusTimer.cs:23-38` 改私有字段＋显式属性，setter 分别走 `ClampFocus/ClampRest`，反序列化与对象初始化器赋值即归一。
+- **门测**：`FocusTimerTests.cs:248-273` Fact `PersistedOutOfRangeDurations_AreClampedBeforeTiming`（0/-5 → 1/1 且空闲/开始/进休息都 1 分钟；999/9999 → 180/180 且开始/跳过到 180 分钟）；旧码 red905.trx 1 红 31 绿（总计 32，实得 00:00:00 对 00:01:00），修后定向 58/58（target905.trx）。
+- **观察项**：① 夹取在配置类型边界完成，不依赖 UI 数字框或状态机构造；② `ClampFocus/ClampRest` 方法与 1..180 常量保留，既有调用面不变；③ 未触碰 Living 文档行号指针。
+- **验证**：build 0/0＋旧码红 red905.trx 1 红（总计 32）＋定向 58/58（target905.trx）＋docgates-905 34/34＋docgates-905b 34/34＋全量 8551/8551（wi37c-905.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片906（余档续审）

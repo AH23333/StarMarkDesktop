@@ -244,4 +244,31 @@ public sealed class FocusTimerTests
         Assert.Equal(50, back.FocusMinutes);
         Assert.Equal(10, back.RestMinutes);
     }
+
+    [Fact]
+    public void PersistedOutOfRangeDurations_AreClampedBeforeTiming()
+    {
+        // 手改/坏备份/旧档里的 widgets.json 可以直接给出 0、负数或 999；
+        // 不经数字框也要夹到 1..180，否则空闲读数/开始/进休息都会拿原值计时。
+        var low = new FocusTimerConfig { FocusMinutes = 0, RestMinutes = -5 };
+        var lowTimer = new FocusTimer(low);
+        Assert.Equal(TimeSpan.FromMinutes(1), lowTimer.Remaining(T0));
+        Assert.Equal(1, low.FocusMinutes);
+        Assert.Equal(1, low.RestMinutes);
+        Assert.True(lowTimer.Start(T0));
+        Assert.Equal(TimeSpan.FromMinutes(1), lowTimer.Remaining(T0));
+        lowTimer.Tick(T0.AddMinutes(1));
+        Assert.Equal(FocusPhase.Resting, lowTimer.Phase);
+        Assert.Equal(TimeSpan.FromMinutes(1), lowTimer.Remaining(T0.AddMinutes(1)));
+
+        var high = new FocusTimerConfig { FocusMinutes = 999, RestMinutes = 9999 };
+        var highTimer = new FocusTimer(high);
+        Assert.Equal(TimeSpan.FromMinutes(180), highTimer.Remaining(T0));
+        Assert.Equal(180, high.FocusMinutes);
+        Assert.Equal(180, high.RestMinutes);
+        Assert.True(highTimer.Start(T0));
+        Assert.Equal(TimeSpan.FromMinutes(180), highTimer.Remaining(T0));
+        Assert.Equal(FocusPhase.Resting, highTimer.Skip(T0));
+        Assert.Equal(TimeSpan.FromMinutes(180), highTimer.Remaining(T0));
+    }
 }

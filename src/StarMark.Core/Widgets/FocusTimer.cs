@@ -20,8 +20,22 @@ public enum FocusPhase
 /// <summary>番茄钟时长设置（随实例持久化；统计量刻意不持久化——第一版不做统计）。</summary>
 public sealed class FocusTimerConfig
 {
-    public int FocusMinutes { get; set; } = DefaultFocusMinutes;
-    public int RestMinutes { get; set; } = DefaultRestMinutes;
+    private int _focusMinutes = DefaultFocusMinutes;
+    private int _restMinutes = DefaultRestMinutes;
+
+    /// <summary>专注时长；读档/备份恢复/手改 JSON 的赋值也要夹到合法区间，状态机不另做兜底。</summary>
+    public int FocusMinutes
+    {
+        get => _focusMinutes;
+        set => _focusMinutes = ClampFocus(value);
+    }
+
+    /// <summary>休息时长；同 <see cref="FocusMinutes"/>，在属性边界夹到合法区间。</summary>
+    public int RestMinutes
+    {
+        get => _restMinutes;
+        set => _restMinutes = ClampRest(value);
+    }
 
     public const int DefaultFocusMinutes = 25;
     public const int DefaultRestMinutes = 5;
