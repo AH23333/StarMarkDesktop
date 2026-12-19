@@ -455,6 +455,28 @@ public sealed class BoardBridgeProtocolTests
         Assert.Equal("board-261017-071500-abcd.png", name);
     }
 
+    /// <summary>
+    /// Windows 设备名看的是<b>第一个点之前</b>那一段：<c>CON.tar.gz</c> 与 <c>NUL.a.b</c> 与单段同名一样
+    /// 都是保留设备名（微软文档明说 <c>NUL.tar.gz</c> 等价于 <c>NUL</c>）。此前只对去掉最后一颗扩展的
+    /// 主干查设备名表，取 <c>CON.tar.gz</c> 的主干得 <c>CON.tar</c> 漏过保留名闸，交回 <c>CON.tar.png</c>——
+    /// 落盘时被 Windows 当控制台设备，导出当场炸。多段点名的第一段是保留名时必须与单段一样换兜底名；
+    /// 普通多点名（<c>notes.v2.final.png</c>）仍原样保留。
+    /// </summary>
+    [Theory]
+    [InlineData("CON.tar.gz")]
+    [InlineData("nul.backup.txt")]
+    [InlineData("COM1.a.b")]
+    [InlineData("LPT9.x.y")]
+    public void ReservedDeviceNameBeforeFirstDotFallsBack(string suggested)
+    {
+        var name = BridgeProtocol.SanitizeExportName(suggested, "FB-STEM", "png");
+        Assert.Equal("FB-STEM.png", name);
+    }
+
+    [Fact]
+    public void OrdinaryMultiDotNameSurvives()
+        => Assert.Equal("notes.v2.final.png", BridgeProtocol.SanitizeExportName("notes.v2.final.png", "FB-STEM", "png"));
+
     // ────────── ⑥ 外链闸门 ──────────
 
     [Theory]

@@ -292,13 +292,25 @@ public static class BridgeProtocol
         var stem = System.IO.Path.GetFileNameWithoutExtension(name);
         var ext = ExtensionForKind(kind) ?? ".png";
 
+        var deviceStem = stem is null ? string.Empty : DeviceStemOf(stem);
         if (string.IsNullOrWhiteSpace(stem)
             || stem!.Length > MaxStemLength
-            || Files.DeviceNamePolicy.IsReservedStem(stem)
+            || Files.DeviceNamePolicy.IsReservedStem(deviceStem)
             || stem.IndexOfAny(InvalidFileNameChars) >= 0)
             stem = fallbackStem;
 
         return stem + ext;
+    }
+
+    /// <summary>
+    /// Windows 设备名认的是<b>第一颗点之前</b>那一段：<c>NUL.tar.gz</c> 与 <c>NUL</c> 等价。
+    /// <c>Path.GetFileNameWithoutExtension</c> 只剥掉最后一颗扩展，故 <c>CON.tar.gz</c> 取出的主干是
+    /// <c>CON.tar</c>，必须再截到第一颗点才问得中 <see cref="Files.DeviceNamePolicy.IsReservedStem"/>。
+    /// </summary>
+    private static string DeviceStemOf(string stem)
+    {
+        var dot = stem.IndexOf('.');
+        return dot < 0 ? stem : stem[..dot];
     }
 
     /// <summary>那颗设备名表住在 <see cref="Files.DeviceNamePolicy"/>（⛔ 在这里再抄一份＝第二个主人）。</summary>

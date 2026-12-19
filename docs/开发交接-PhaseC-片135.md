@@ -5998,3 +5998,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red870.trx 1 红 69 绿＋定向 135/135（target870.trx）＋docgates-870 34/34＋docgates-870b 34/34＋全量 8490/8490（wi37c-870.trx；8489＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片871（余档续审）
+## 七百五十三、片871：BridgeProtocol.cs 深读（Core/Boards・402→414 行）——导出档名多段点名保留设备名漏闸（实锤 1 颗 behavior 已修＋5 例门测）
+- **档**：src/StarMark.Core/Boards/BridgeProtocol.cs:286-314（现 414 行）；tests/StarMark.Tests/BoardBridgeProtocolTests.cs:458-478（+5 例，498→520 行）。
+- **实锤**：`SanitizeExportName` 先 `Path.GetFileNameWithoutExtension` 只剥最后一颗扩展，`CON.tar.gz` 得主干 `CON.tar`，`DeviceNamePolicy.IsReservedStem("CON.tar")` 为 false 漏过保留名闸，交回 `CON.tar.png`；Windows 认第一颗点之前的 `CON` 为控制台设备（`NUL.tar.gz` 等价于 `NUL`），落盘炸。
+- **修法**：新增私有 `DeviceStemOf` 把主干截到第一颗点（`CON.tar`→`CON`），`:295/:298/:310-314` 在过保留名闸前先截；`DeviceNamePolicy` 仍是唯一名单主人，普通多点名 `notes.v2.final.png` 原样保留。新门测 `BoardBridgeProtocolTests.cs:458-478`：`ReservedDeviceNameBeforeFirstDotFallsBack`（:470，CON.tar.gz／nul.backup.txt／COM1.a.b／LPT9.x.y 四行）＋`OrdinaryMultiDotNameSurvives`（:477 一行）；旧码 red871.trx 4 红 105 绿（总计 109），修后定向 BoardBridgeProtocolTests|BoardExportNameTests|BoardBridgeShapeGateTests|BoardWindowBridgeGateTests 152/152。
+- **观察项**：`DeviceNamePolicy` 的调用约定仍写先取一次 `GetFileNameWithoutExtension`，`BackupPathPolicy`／`UpdateManifestCodec` 等多段点名调用点是否同病未扩围；`fallbackStem` 由调用方保证；主干尾空格／收尾点沿用既有口径。
+- **验证**：build 0/0＋旧码红 red871.trx 4 红 105 绿＋定向 152/152（target871.trx）＋docgates-871 34/34＋docgates-871b 34/34＋全量 8495/8495（wi37c-871.trx；8490＋新 5 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片872（余档续审）
