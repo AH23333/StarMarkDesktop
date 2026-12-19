@@ -302,7 +302,7 @@ public static class ClassifyRunner
             var parsed = ClassifyPrompt.Parse(reply.Text, batch, catalog);
             if (!parsed.Readable)
                 return new ClassifyBatchReport(index, batch.Count, false, parsed.Error, Array.Empty<TagProposal>(),
-                    batch.Count, parsed.UnknownIds.Count);
+                    batch.Count, parsed.UnknownIds.Count, Usage: reply.Usage);
 
             return new ClassifyBatchReport(index, batch.Count, true, null, parsed.Proposals,
                 parsed.MissingIds.Count, parsed.UnknownIds.Count, reply.Usage,

@@ -6103,3 +6103,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red883.trx 1 红 35 绿＋定向 36/36（target883.trx）＋docgates-883 34/34＋docgates-883b 34/34＋全量 8521/8521（wi37c-883.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片884（余档续审）
+## 七百六十六、片884：ClassifyRunner.cs 深读（Core/Ai・322 行）——不可读答复漏入账，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Core/Ai/ClassifyRunner.cs:303-305（现 322 行）；tests/StarMark.Tests/AiClassifyTests.cs:576-593（+19 行，848→867 行）。
+- **实锤**：`OneAsync` 的 `!parsed.Readable` 分支返回失败批报告时漏传 `Usage: reply.Usage`；`OneWithRetryAsync` 只逐轮并账 `report.Usage`，服务已回给标签却读不出的那一发 token 账整笔丢失，重试救回时只剩救回那一发，连续读不出全败时 Usage 为 null。修法：该分支补传 `Usage: reply.Usage`，与 `!reply.Ok` 及成功分支同口径。
+- **门测**：`AiClassifyTests.cs:576-593` 新增 `AnUnreadableReplyStillBooksItsUsageWhenTheRetrySavesTheBatch`（首发不可读带 Usage(120,30)，重试成功带 Usage(100,20)，断言成功、2 次尝试、InputTokens=220、OutputTokens=50）；旧码 red884.trx 1 红 62 绿（总计 63），修后定向 63/63（target884.trx）。
+- **观察项**：① 不可读答复仍用默认 Failure=Unknown（可重试），会走满 3 次退避，本片只补账不改分型；② `firstFailure` 的 Unknown 占位在「首坏批 Unknown＋后续批其它型」时会被覆盖，本片不扩；③ 异常兜底分支无服务答复仍不记 Usage，未改。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red884.trx 1 红 62 绿＋定向 63/63（target884.trx）＋docgates-884 34/34＋docgates-884b 34/34＋全量 8522/8522（wi37c-884.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片885（余档续审）

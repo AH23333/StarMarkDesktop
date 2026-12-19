@@ -573,6 +573,25 @@ public sealed class AiClassifyTests
         Assert.False(report.Batches[0].Usage!.Estimated);           // 两发都是服务实报：并账不降口径
     }
 
+    /// <summary>读不出标签的一段答复也是服务真答过、真花了 token 的一发：重试救回这一批时，
+    /// 这一发的账必须并进总账（与 P-300 撞帽那发同一条口径）。</summary>
+    [Fact]
+    public async Task AnUnreadableReplyStillBooksItsUsageWhenTheRetrySavesTheBatch()
+    {
+        var calls = 0;
+        var report = await ClassifyRunner.RunAsync(new[] { Item(1, "A") }, Array.Empty<string>(),
+            _ => Task.FromResult(++calls == 1
+                ? AiReply.Success("这里没有编号也没有标签", new AiUsage(120, 30, Estimated: false))
+                : AiReply.Success("1: 工具", new AiUsage(100, 20, Estimated: false))),
+            null, CancellationToken.None, wait: (_, _) => Task.CompletedTask);
+
+        Assert.True(report.Batches[0].Ok);
+        Assert.Equal(2, report.Batches[0].Attempts);
+        Assert.NotNull(report.Batches[0].Usage);
+        Assert.Equal(120 + 100, report.Batches[0].Usage!.InputTokens);
+        Assert.Equal(30 + 20, report.Batches[0].Usage!.OutputTokens);
+    }
+
     /// <summary>升帽那发撞上限流：照 P-297 的退避档重试（总试数仍夹在 3）——升帽改的是帽，不动退避的分界。</summary>
     [Fact]
     public async Task ARaisedAttemptHittingARateLimitGetsTheStandardBackoff()
