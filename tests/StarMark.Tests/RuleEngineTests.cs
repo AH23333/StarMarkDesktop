@@ -334,4 +334,25 @@ public sealed class RuleEngineTests : IDisposable
         Assert.True(await ctx.Engine.RunAsync(CancellationToken.None));
         Assert.Equal(0, Scalar(ctx, "SELECT COUNT(*) FROM rule_runs;"));
     }
+
+    [Fact]
+    public async Task NullParamsRule_RecordsErrorAndDoesNotKillOtherRules()
+    {
+        // 手改库／编辑器合法 JSON 里的 "params":null：缺 tag 的 add_tag 应按单条错误记账，
+        // 不许一颗 NullReferenceException 把同轮其余规则一并带走。
+        var ctx = New();
+        var star = await SeedStarAsync(ctx.Items, "me/rag-chat", "rust", 500, 1_700_000_000);
+        InsertRule(ctx, "坏动作规则",
+            """{"logic":"AND","conditions":[{"field":"type","op":"eq","value":"githubstar"}]}""",
+            """[{"actionType":"add_tag","params":null}]""");
+        InsertRule(ctx, "好规则",
+            """{"logic":"AND","conditions":[{"field":"extra.language","op":"eq","value":"rust"}]}""",
+            """[{"actionType":"add_tag","params":{"tag":"good"}}]""");
+
+        Assert.True(await ctx.Engine.RunAsync(CancellationToken.None));
+
+        Assert.Equal(1, Scalar(ctx, "SELECT COUNT(*) FROM rule_runs r JOIN rules ru ON ru.id = r.rule_id WHERE r.result = 'error' AND ru.name = '坏动作规则' AND r.item_id = @id;", ("@id", star.Id)));
+        Assert.Equal(1, Scalar(ctx, "SELECT COUNT(*) FROM item_tags it JOIN tags t ON t.id = it.tag_id WHERE it.item_id = @id AND t.name = 'good';", ("@id", star.Id)));
+        Assert.Equal(1, Scalar(ctx, "SELECT COUNT(*) FROM rule_runs r JOIN rules ru ON ru.id = r.rule_id WHERE r.result = 'ok' AND ru.name = '好规则' AND r.item_id = @id;", ("@id", star.Id)));
+    }
 }

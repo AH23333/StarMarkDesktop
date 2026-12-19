@@ -6175,3 +6175,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red892.trx 2 红 5 绿＋定向 101/101（target892.trx）＋docgates-892 34/34＋docgates-892b 34/34＋全量 8536/8536（wi37c-892.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片893（余档续审）
+## 七百七十五、片893：RuleEngine.cs 深读（Core/Rules・195→195 行）——"params":null 的 add_tag 从整轮吞异常改为单条 error 台账，好规则不再连坐，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Core/Rules/RuleEngine.cs:171（现 195 行）；tests/StarMark.Tests/RuleEngineTests.cs:338-357（现 358 行；Fact :339）。
+- **实锤**：`actions_json` 合法 JSON `"params":null` 反序列化使 `RuleActionDef.Params` 为 null（初始化器保护不了显式 null）；`add_tag` 旧 `:171` 直接 `action.Params.GetValueOrDefault("tag")` NRE，冒泡到 `RunCoreAsync` 整轮 catch，本轮无台账、同轮好规则一起哑火。修法：改 `action.Params?.GetValueOrDefault("tag")`，按既有 `add_tag: Params.tag missing` 返回单条 error，循环继续。
+- **门测**：`RuleEngineTests.cs:339` `NullParamsRule_RecordsErrorAndDoesNotKillOtherRules`（`params:null` 坏动作规则＋`tag=good` 好规则：坏规则记 1 条 error、好规则挂 tag 并记 1 条 ok）；旧码 red893.trx 1 红 12 绿（总计 13，line354 期望 1 实得 0），修后定向 `RuleEngineTests|RuleEvaluatorTests|RuleRepositoryCrudTests|RulesUiGateTests` 50/50（target893.trx）。
+- **观察项**：① `GetEnabledRulesAsync` 仍只 catch `JsonException`（schema NOT NULL，null 列未证实可达）；② `actions_json="[null]"` 已由 `action is null` 兜住；③ `Params` 键比较仍区分大小写；④ 外层整轮 catch 未拆成逐规则兜底，后续新增异常点仍可能连坐。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red893.trx 1 红 12 绿（总计 13）＋定向 50/50（target893.trx）＋docgates-893 34/34＋docgates-893b 34/34＋全量 8537/8537（wi37c-893.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片894（余档续审）

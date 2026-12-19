@@ -168,7 +168,7 @@ public sealed class RuleEngine
             {
                 case "add_tag":
                 {
-                    var tag = RuleEvaluator.Normalize(action.Params.GetValueOrDefault("tag")) as string;
+                    var tag = RuleEvaluator.Normalize(action.Params?.GetValueOrDefault("tag")) as string;
                     if (string.IsNullOrWhiteSpace(tag)) return "add_tag: Params.tag missing";
                     tag = tag.Trim();
                     // 已挂跳过：目标状态已达成＝空转成功（真正的幂等差集在 ApplyRuleTagsAsync 那层还有一道）。
