@@ -34,6 +34,12 @@ public sealed class SearchService
             // 无关键词 + 有标签过滤 → 退化为「按标签浏览」，与扩展浏览态的 tagFilters 行为一致。
             if (filter.HasTags)
             {
+                var tagPageFrom = Math.Max(0, filter.Offset);
+                var take = Math.Max(0, filter.MaxResults);
+                if (take == 0)
+                    return new SearchResult { Items = Array.Empty<Item>(), Total = 0, ElapsedMs = 0 };
+                // 多取 1 行用来精确判 HasMore；浏览侧没有 OFFSET，只能按窗口取回后再在合并侧切片。
+                var fetch = (int)Math.Min(int.MaxValue, (long)tagPageFrom + take + 1);
                 var browsed = await _repository.GetAllAsync(new BrowseFilter
                 {
                     TagFilters = filter.Tags,
@@ -46,9 +52,16 @@ public sealed class SearchService
                     // 生命周期同族（片372·P-327 第二刀）：持久化全局工具栏控件，浏览态同样收窄。
                     Lifecycle = filter.Lifecycle,
                     Sort = filter.Sort ?? "recent",
-                    Limit = filter.MaxResults,
+                    Limit = fetch,
                 }, ct);
-                return new SearchResult { Items = browsed, Total = browsed.Count, ElapsedMs = 0 };
+                var tagPage = browsed.Skip(tagPageFrom).Take(take).ToList();
+                return new SearchResult
+                {
+                    Items = tagPage,
+                    Total = tagPage.Count,
+                    ElapsedMs = 0,
+                    HasMore = browsed.Count > tagPageFrom + tagPage.Count,
+                };
             }
 
             // 无关键词但勾了「类型」多选 → 不返回，继续往下查实时源：Everything 收到纯检索式

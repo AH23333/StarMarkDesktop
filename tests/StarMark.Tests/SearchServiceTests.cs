@@ -106,6 +106,38 @@ public sealed class SearchServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task TagBrowse_HonoursOffsetAndReportsHasMore()
+    {
+        // 空关键词 + 标签浏览此前只把 MaxResults 转成 BrowseFilter.Limit；Offset 被丢掉、
+        // HasMore 恒 false。带标签的列表第一页之后永远翻不动（UI 的加载更多按钮也永远不出现）。
+        var repo = new ItemRepository(_factory);
+        await repo.UpsertAsync(Enumerable.Range(1, 5).Select(i => new Item
+        {
+            Type = ItemType.GitHubStar, Source = ItemSources.GitHub, SourceId = $"t/x{i}",
+            Title = $"tagged {i:00}",
+        }).ToList(), CancellationToken.None);
+        var stored = await repo.GetAllAsync(new BrowseFilter { Limit = 100, Sort = "name" }, CancellationToken.None);
+        foreach (var it in stored)
+            await repo.AddTagAsync(it.Id, "shared", CancellationToken.None);
+
+        var svc = new SearchService(repo, Array.Empty<IItemSource>());
+        var first = await svc.SearchAsync("",
+            new SearchFilter { Tags = new[] { "shared" }, Sort = "name", MaxResults = 2 }, CancellationToken.None);
+        Assert.Equal(new[] { "tagged 01", "tagged 02" }, first.Items.Select(i => i.Title));
+        Assert.True(first.HasMore);
+
+        var second = await svc.SearchAsync("",
+            new SearchFilter { Tags = new[] { "shared" }, Sort = "name", MaxResults = 2, Offset = 2 }, CancellationToken.None);
+        Assert.Equal(new[] { "tagged 03", "tagged 04" }, second.Items.Select(i => i.Title));
+        Assert.True(second.HasMore);
+
+        var third = await svc.SearchAsync("",
+            new SearchFilter { Tags = new[] { "shared" }, Sort = "name", MaxResults = 2, Offset = 4 }, CancellationToken.None);
+        Assert.Equal(new[] { "tagged 05" }, third.Items.Select(i => i.Title));
+        Assert.False(third.HasMore);
+    }
+
+    [Fact]
     public async Task KeywordSearch_AppliesLanguageFilterToRealTimeItems()
     {
         // 关键词路径下的「语言兜底过滤」臂（SearchService.cs:105-109）：SQL 只过滤已入库条目，

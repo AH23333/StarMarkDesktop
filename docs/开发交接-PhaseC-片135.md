@@ -6055,3 +6055,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red877.trx 2 红 28 绿＋定向 30/30（target877.trx）＋docgates-877 34/34＋docgates-877b 34/34＋全量 8507/8507（wi37c-877.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片878（余档续审）
+## 七百六十、片878：SearchService.cs 深读（Core/Search・253→266 行）——空关键词＋标签浏览丢 Offset 且 HasMore 恒 false（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Core/Search/SearchService.cs:35-66（现 266 行）；tests/StarMark.Tests/SearchServiceTests.cs:108-138（+32 行，452→484 行）。
+- **实锤**：`SearchAsync` 的 `filter.HasTags` 分支原直接把 `filter.MaxResults` 当 `BrowseFilter.Limit` 全量返回，未接收 `filter.Offset`、`HasMore` 走默认 false；标签列表第一页之后永远翻不动，`SearchPageViewModel` 的加载更多也不会出现。修法：`tagPageFrom = Math.Max(0, filter.Offset)`、`take = Math.Max(0, filter.MaxResults)`，取 `tagPageFrom+take+1` 行窗口后 `Skip/Take` 切页，`HasMore = browsed.Count > tagPageFrom + tagPage.Count`；`take==0` 直接回空。
+- **门测**：`SearchServiceTests.cs:108-138` 新增 `TagBrowse_HonoursOffsetAndReportsHasMore`（5 条同标签 Sort=name，MaxResults=2，Offset 0/2/4 三页依次 01-02／03-04／05，HasMore true/true/false）；旧码 red878.trx 1 红 16 绿（总计 17），修后定向 SearchService 18/18（target878.trx）。
+- **观察项**：① 标签浏览仍按浏览侧无 OFFSET 参数取窗口再切，大 Offset 会先取回窗口行（与关键词腿同口径）；② 标签浏览 `ExactCount` 仍 0，卡片全进相关段，UI 分段语义未动；③ `MaxResults<=0` 从走 SQLite 负 LIMIT（-1 不限）收口为回空。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red878.trx 1 红 16 绿＋定向 18/18（target878.trx）＋docgates-878 34/34＋docgates-878b 34/34＋全量 8508/8508（wi37c-878.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片879（余档续审）
