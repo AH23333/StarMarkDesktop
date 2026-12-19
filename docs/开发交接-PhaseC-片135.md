@@ -6215,3 +6215,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red897.trx 1 红 21 绿（总计 22）＋定向 63/63（target897.trx）＋docgates-897 34/34＋docgates-897b 34/34＋全量 8542/8542（wi37c-897.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片898（余档续审）
+## 七百八十、片898：UserDataPaths.cs 深读（Abstractions・104→108 行）——Database() 空白数据库路径环境变量原样当路径、与 Settings()/RedirectedDataRoot() 口径分岔，改 IsNullOrWhiteSpace 回落默认目录，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Abstractions/UserDataPaths.cs:32-38（现 108 行）；tests/StarMark.Tests/UserDataPathsTests.cs:142-154（现 396 行；Fact :142）。
+- **实锤**：旧 `Database()` 用 `Environment.GetEnvironmentVariable(DatabaseVariable) ?? Path.Combine(AppDataDirectory(), "starmark.db")`；`STARMARK_DB_PATH="   "` 时返回 `"   "` 当路径（red898.trx line151 实测 Actual `"   "`），同档 `Settings()`（:43-44）和 `RedirectedDataRoot()`（:68-73）却把空白当未设置，导致主库与其余档各落一处、沙盒改道失效。修法：:32-38 用 `string.IsNullOrWhiteSpace` 判空，空白与 null 都回落 `%APPDATA%\StarMark\starmark.db`；非空白原样使用、仍不读 settings 变量（既有优先级测试钉死）。
+- **门测**：`UserDataPathsTests.cs:142` `WhitespaceDatabaseVariable_FallsBackToDefaultInsteadOfBlankPath`（存/还原环境变量，断言回 `Path.Combine(appData,"starmark.db")`）；旧码 red898.trx 1 红 13 绿（总计 14），修后定向 `UserDataPathsTests` 14/14（target898.trx）。
+- **观察项**：① 其余两出口空白口径正确，本轮只收口 Database()；② 主库不受 settings 路径影响是既有设计；③ 空白环境值可由带空格引号或第三方启动器留下；④ 本档无 Living 文档行号指针，改动不撞指针闸门。以上只记录不扩围。
+- **验证**：build 0/0＋旧码红 red898.trx 1 红 13 绿（总计 14）＋定向 14/14（target898.trx）＋docgates-898 34/34＋docgates-898b 34/34＋全量 8543/8543（wi37c-898.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片899（余档续审）

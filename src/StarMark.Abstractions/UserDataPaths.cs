@@ -28,10 +28,14 @@ public static class UserDataPaths
     /// <summary>只把设置档指走；它的值是 settings.json 的完整路径，其余各档跟着它的目录走。</summary>
     public const string SettingsVariable = "STARMARK_SETTINGS_PATH";
 
-    /// <summary>数据库档本身：只认 <see cref="DatabaseVariable"/>，不被 settings 的路径顶掉。</summary>
+    /// <summary>数据库档本身：只认 <see cref="DatabaseVariable"/>，不被 settings 的路径顶掉。空白值＝没设，回默认目录。</summary>
     public static string Database()
-        => Environment.GetEnvironmentVariable(DatabaseVariable)
-            ?? Path.Combine(AppDataDirectory(), "starmark.db");
+    {
+        var databaseOverride = Environment.GetEnvironmentVariable(DatabaseVariable);
+        return string.IsNullOrWhiteSpace(databaseOverride)
+            ? Path.Combine(AppDataDirectory(), "starmark.db")
+            : databaseOverride!;
+    }
 
     /// <summary>settings.json：环境变量给整条路径时原样用它（历史约定，改成取目录会顶掉用户自设的设置档路径）。</summary>
     public static string Settings()

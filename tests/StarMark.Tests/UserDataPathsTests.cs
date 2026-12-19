@@ -139,6 +139,20 @@ public sealed class UserDataPathsTests
         finally { Restore(saved); }
     }
 
+    [Fact]
+    public void WhitespaceDatabaseVariable_FallsBackToDefaultInsteadOfBlankPath()
+    {
+        var saved = Capture();
+        try
+        {
+            Environment.SetEnvironmentVariable(UserDataPaths.DatabaseVariable, "   ");
+            var appData = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), AppConstants.AppName);
+            Assert.Equal(Path.Combine(appData, "starmark.db"), UserDataPaths.Database());
+        }
+        finally { Restore(saved); }
+    }
+
     /// <summary>
     /// 约定只剩一处：两个变量名在 <c>src</c> 的代码行里只许出现在 <see cref="UserDataPaths"/>。
     /// <para>只看代码行——"为什么用这两个变量"的解释本来就该写在注释里，连注释一起数会变成守门
