@@ -182,10 +182,15 @@ public sealed class UpdateTrustAnchor
 
     private UpdateTrustAnchor(ECDsa key) => _key = key;
 
+    /// <summary>NIST P-256（secp256r1）的曲线 OID——内嵌公钥用的那一档，也是唯一放行的一档。</summary>
+    private const string NistP256Oid = "1.2.840.10045.3.1.7";
+
     /// <summary>
     /// 从 SPKI base64 造一个信任根。<b>只认 256 位那一档曲线</b>：钥匙曲线与签名格式必须钉死一种，
     /// 否则"能构造出验得过的密钥"的参数替换类问题就会开一条口子（同 #17 那族：常量要有一条真调用的测）。
     /// 读不懂／不是 EC／曲线不对 ⇒ null（不抛：这是启动期就会走到的一格）。
+    /// <para>判据必须钉曲线 OID 而不只是 <c>KeySize == 256</c>：secp256k1、brainpoolP256r1 同样是 256 位，
+    /// 只看位数会把它们放进来（"换一条曲线换出一把能验过的钥匙"）；失败路径同时收走临时钥匙句柄。</para>
     /// </summary>
     public static UpdateTrustAnchor? FromSpki(string? base64Spki)
     {
@@ -197,20 +202,25 @@ public sealed class UpdateTrustAnchor
         }
         catch (FormatException) { return null; }
 
+        ECDsa? key = null;
         try
         {
-            var key = ECDsa.Create();
+            key = ECDsa.Create();
             key.ImportSubjectPublicKeyInfo(der, out _);
-            if (key.KeySize != 256)
-            {
-                key.Dispose();
+            var curveOid = key.ExportParameters(includePrivateParameters: false).Curve.Oid.Value;
+            if (key.KeySize != 256 || !string.Equals(curveOid, NistP256Oid, StringComparison.Ordinal))
                 return null;
-            }
-            return new UpdateTrustAnchor(key);
+            var anchor = new UpdateTrustAnchor(key);
+            key = null;   // 所有权交给信任根，finally 不再收走
+            return anchor;
         }
         catch (CryptographicException) { return null; }
         catch (FormatException) { return null; }
         catch (ArgumentException) { return null; }
+        finally
+        {
+            key?.Dispose();
+        }
     }
 
     /// <summary>

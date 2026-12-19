@@ -6006,3 +6006,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red871.trx 4 红 105 绿＋定向 152/152（target871.trx）＋docgates-871 34/34＋docgates-871b 34/34＋全量 8495/8495（wi37c-871.trx；8490＋新 5 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片872（余档续审）
+## 七百五十四、片872：UpdateIntegrity.cs 深读（Core/Updates・243→253 行）——更新信任根曲线闸只比 KeySize 放行同位数异曲线（实锤 1 颗 behavior 已修＋2 例门测）
+- **档**：src/StarMark.Core/Updates/UpdateIntegrity.cs:185-224（现 253 行）；tests/StarMark.Tests/UpdateIntegrityTests.cs:301-314（+2 例，751→766 行）。
+- **实锤**：`UpdateTrustAnchor.FromSpki` 导入 SPKI 后只判 `key.KeySize != 256`，而 `secp256k1`／`brainpoolP256r1` 的 ECDSA 钥匙同为 256 位，导入成功即被收作信任根，违背注释承诺的「只认 256 位那一档曲线」；另 `ImportSubjectPublicKeyInfo` 抛异常时临时 `ECDsa` 未 `Dispose` 漏句柄。
+- **修法**：`:185-186` 新 `NistP256Oid = 1.2.840.10045.3.1.7`，`:205-223` 取 `ExportParameters(false).Curve.Oid.Value` 与常量 Ordinal 比对（`KeySize == 256` 并行保留），并改 `try/finally` 收走失败路径临时钥匙，成功交给信任根后置 null。新门测 `UpdateIntegrityTests.cs:301-314`：`AKeyOnAnother256BitCurveIsRefused`（:309，两行 `secp256k1`／`brainpoolP256r1`，先断言 `KeySize == 256` 再要求 null）；旧码 red872.trx 2 红 149 绿（总计 151），修后定向 UpdateIntegrityTests|UpdateCheckTests|UpdateApplierTests|UpdaterEngineTests|UpdateStagingTests 453/453。
+- **观察项**：`FromSpki` 仍不校验 SPKI DER 尾随字节；曲线 OID 常量与 `EmbeddedPublicKeySpki` 配对；`Verify` 异常签名兜底口径未动。
+- **验证**：build 0/0＋旧码红 red872.trx 2 红 149 绿＋定向 453/453（target872.trx）＋docgates-872 34/34＋docgates-872b 34/34＋全量 8497/8497（wi37c-872.trx；8495＋新 2 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片873（余档续审）

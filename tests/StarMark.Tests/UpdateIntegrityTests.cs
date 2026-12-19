@@ -298,6 +298,21 @@ public sealed class UpdateIntegrityTests
         Assert.Null(UpdateTrustAnchor.FromSpki(Convert.ToBase64String(key.ExportSubjectPublicKeyInfo())));
     }
 
+    /// <summary>
+    /// 曲线判据不能只比 KeySize：secp256k1／brainpoolP256r1 都是 <b>256 位</b>，KeySize 闸会把它们放进来——
+    /// 那正是注释要挡的「换一条曲线换出一把能验过的钥匙」。只认内嵌公钥所在的 NIST P-256 那一档曲线，
+    /// 其它 256 位曲线必须与 P-384 一样拒收。断言先钉 KeySize=256（证明红的是曲线判据而非位数巧合）。
+    /// </summary>
+    [Theory]
+    [InlineData("secp256k1")]
+    [InlineData("brainpoolP256r1")]
+    public void AKeyOnAnother256BitCurveIsRefused(string curveName)
+    {
+        using var key = ECDsa.Create(ECCurve.CreateFromFriendlyName(curveName));
+        Assert.Equal(256, key.KeySize);
+        Assert.Null(UpdateTrustAnchor.FromSpki(Convert.ToBase64String(key.ExportSubjectPublicKeyInfo())));
+    }
+
     [Fact]
     public void SomethingThatIsNotAnSpkiAtAllIsRefused()
         => Assert.Null(UpdateTrustAnchor.FromSpki(Convert.ToBase64String(new byte[] { 1, 2, 3, 4 })));
