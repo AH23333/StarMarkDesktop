@@ -6231,3 +6231,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red899.trx 2 红 94 绿（总计 96）＋定向 145/145（target899.trx）＋docgates-899 34/34＋docgates-899b 34/34＋全量 8545/8545（wi37c-899.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片900（余档续审）
+## 七百八十二、片900：AiGateway.cs＋AiSettings.cs 深读（Integrations/Ai＋Abstractions/Ai・104→116／149→156 行）——ProbeAsync 只过 UrlProblem 没堵公网明文带 Key，测试连接会把 Bearer Key 裸发；抽 InsecureTransportProblem 单一闸让 Problem 与 Probe 共用，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Abstractions/Ai/AiSettings.cs:91-103（现 156 行）；src/StarMark.Integrations/Ai/AiGateway.cs:34-40,82-85（现 116 行）；tests/StarMark.Tests/AiLayerTests.cs:495-513（现 607 行；Fact :495，StubbedHandler `Calls` :346-354）。
+- **实锤**：`ProbeAsync` 原只过 `AiSettings.UrlProblem`（只验绝对地址＋http/https＋host），随后直接 `ListModelsAsync`；OpenAI 兼容 provider 经 `Auth(settings)` 把 `Authorization: Bearer ApiKey` 放上请求头，公网 `http://`＋Key 会在「测试连接」时明文外发，比正式 `CompleteAsync`（`Problem` 会回 `ai.problem.insecureUrl`）更松。修法：`AiSettings.InsecureTransportProblem(url, provider, apiKey)` 收口「Ollama／回环／空白 Key／https 放行，其余非 https 回 insecureUrl」，`Problem` 调用它；`AiGateway.cs:82-85` 在 `UrlProblem` 后、任何网络前命中直接 `AiProbe.Bad(insecure)`；`AiGateway.cs:34-40` 加 `HttpClient` 注入构造缝，无参构造行为与归属不变。
+- **门测**：`AiLayerTests.cs:495` `ProbeRefusesToSendAnApiKeyOverPublicPlainHttpButStillProbesLoopback`——公网明文＋Key 断言 `ai.problem.insecureUrl` 且 `handler.Calls==0`，回环明文再断言 `Ok` 且 `handler.Calls==1`；旧码 red900.trx 1 红 96 绿（总计 97），修后定向 370/370（target900.trx）。
+- **观察项**：① 只堵公网明文带 Key 的外发；公网无 Key 探测与回环带 Key 探测维持原行为；② Ollama 免检因它从不发 Authorization 头；③ Probe 仍刻意不看 `Enabled`；④ 未新增 i18n 键，`ai.problem.insecureUrl` 仍只在 `AiSettings` 出现一次，词闸全绿；⑤ 未改 `Problem` 判定结果。
+- **验证**：build 0/0＋旧码红 red900.trx 1 红 96 绿（总计 97）＋定向 370/370（target900.trx）＋docgates-900 34/34＋docgates-900b 34/34＋全量 8546/8546（wi37c-900.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片901（余档续审）

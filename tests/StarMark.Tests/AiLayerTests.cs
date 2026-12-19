@@ -344,12 +344,16 @@ public sealed class AiLayerTests
     {
         private readonly string _body;
         public StubbedHandler(string body) => _body = body;
+        public int Calls { get; private set; }
 
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
-            => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Calls++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
             {
                 Content = new StringContent(_body, Encoding.UTF8, "application/json"),
             });
+        }
     }
 
     private static OpenAiCompatibleProvider OpenAiOver(string body)
@@ -486,6 +490,26 @@ public sealed class AiLayerTests
         Assert.False(probe.Ok);
         Assert.Contains("127.0.0.1:1", probe.Report.Render());
         Assert.Contains("没在服务端口上监听", probe.Report.Render());
+    }
+
+    [Fact]
+    public async Task ProbeRefusesToSendAnApiKeyOverPublicPlainHttpButStillProbesLoopback()
+    {
+        var handler = new StubbedHandler("""{"data":[{"id":"m"}]}""");
+        using var http = new HttpClient(handler);
+        using var gateway = new AiGateway(http);
+        var publicPlain = new AiSettings(Enabled: true, Provider: AiProviderKind.OpenAiCompatible,
+            Model: "m", ApiKey: "sk-secret", BaseUrl: "http://api.example.com/v1");
+
+        var blocked = await gateway.ProbeAsync(publicPlain, CancellationToken.None);
+        Assert.False(blocked.Ok);
+        Assert.Equal("ai.problem.insecureUrl", blocked.Report.Key);
+        Assert.Equal(0, handler.Calls);   // 旧码这里已把 Bearer Key 明文发出（Calls=1）
+
+        var allowed = await gateway.ProbeAsync(publicPlain with { BaseUrl = "http://127.0.0.1:9/v1" },
+            CancellationToken.None);
+        Assert.True(allowed.Ok);
+        Assert.Equal(1, handler.Calls);
     }
 
     [Fact]

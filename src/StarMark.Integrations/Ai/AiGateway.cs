@@ -1,6 +1,7 @@
 #nullable enable
 using System;
 using System.Collections.Generic;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using StarMark.Abstractions;
@@ -27,8 +28,16 @@ public sealed record AiProbe(bool Ok, LocMessage Report, IReadOnlyList<string> M
 /// </summary>
 public sealed class AiGateway : IDisposable
 {
-    private readonly OllamaProvider _ollama = new();
-    private readonly OpenAiCompatibleProvider _openAi = new();
+    private readonly OllamaProvider _ollama;
+    private readonly OpenAiCompatibleProvider _openAi;
+
+    public AiGateway() : this(null) { }
+
+    public AiGateway(HttpClient? http)
+    {
+        _ollama = new OllamaProvider(http);
+        _openAi = new OpenAiCompatibleProvider(http);
+    }
 
     public IAiProvider Of(AiProviderKind kind) => kind switch
     {
@@ -71,6 +80,9 @@ public sealed class AiGateway : IDisposable
     {
         var url = settings.EffectiveBaseUrl;
         if (AiSettings.UrlProblem(url, settings.Provider) is { } bad) return AiProbe.Bad(LocMessage.Of("ai.probe.urlMalformed", bad));
+        // 自检可以绕过“还没配好”，但不能绕过“公网明文会把 Key 送出去”：否则点一下测试连接就把凭据裸发
+        if (AiSettings.InsecureTransportProblem(url, settings.Provider, settings.ApiKey) is { } insecure)
+            return AiProbe.Bad(insecure);
 
         try
         {

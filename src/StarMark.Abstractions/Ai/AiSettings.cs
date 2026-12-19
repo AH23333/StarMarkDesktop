@@ -90,9 +90,16 @@ public sealed record AiSettings(
 
         if (string.IsNullOrWhiteSpace(ApiKey)) return LocMessage.Of("ai.problem.noApiKey");
         // Key 会随请求头长期外发，明文走公网等于把凭据送给路径上任何人
-        if (!url.StartsWith("https://", StringComparison.OrdinalIgnoreCase) && !IsLocalHost(url))
-            return LocMessage.Of("ai.problem.insecureUrl");
-        return null;
+        return InsecureTransportProblem(url, Provider, ApiKey);
+    }
+
+    /// <summary>公网明文 HTTP 会把 Authorization 头里的 Key 送给路径上任何人；本机回环与 Ollama 免检。</summary>
+    public static LocMessage? InsecureTransportProblem(string url, AiProviderKind provider, string? apiKey)
+    {
+        if (provider == AiProviderKind.Ollama || IsLocalHost(url)) return null;
+        if (string.IsNullOrWhiteSpace(apiKey)) return null;
+        if (url.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) return null;
+        return LocMessage.Of("ai.problem.insecureUrl");
     }
 
     public bool IsUsable => Problem() is null;
