@@ -6127,3 +6127,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red886.trx 1 红 0 绿＋定向 1/1（target886.trx）＋docgates-886 34/34＋docgates-886b 34/34＋全量 8524/8524（wi37c-886.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片887（余档续审）
+## 七百六十九、片887：ClipboardImageStore.cs 深读（Integrations/Clipboard・477→487 行）——异步编码取消不再被兜底吞，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Integrations/Clipboard/ClipboardImageStore.cs:163,181-184,276,341-344（现 487 行）；tests/StarMark.Tests/ClipboardImageCancelTests.cs:1-29（新建，29 行）。
+- **实锤**：`EncodeThumbnailAsync` 与 `EncodePngFromBytesAsync` 的 `catch (Exception)` 把 ct 触发的 `OperationCanceledException` 吞成 null——已叫停的采集继续当"没缩略图"写主图，转码取消被说成 `clip.img.undecodable`，截断 `TryReadFileAsPngAsync` 的 `clip.img.canceled`。修法：两处入口 `ThrowIfCancellationRequested`＋在通用 catch 前对 `ct.IsCancellationRequested` 的 OCE 原样重抛。
+- **门测**：`ClipboardImageCancelTests.cs:16-28` 新增 `EncodingHonorsCancellationInsteadOfTurningItIntoAFailure`（已取消 token 下 `EncodeThumbnailAsync(2×2 BGRA)` 与 `TryReadBytesAsPngAsync(非 PNG 字节)` 均抛 `OperationCanceledException`）；旧码 red887.trx 1 红 0 绿（总计 1），修后定向 1/1（target887.trx），关联 202/202（target887clip.trx）。
+- **观察项**：① `TryReadFileAsPngAsync` 外层仍把取消收成 `clip.img.canceled` 原因不抛；② `EncodeThumbnailAsync` 对取消改回抛，当前生产 watcher 入口传 `CancellationToken.None`，本片不改调用面；③ 非取消 WinRT 失败仍返回 null，`EncodePngAsync` 走 Gdi 本来重抛取消；④ 备份写回取消清半件与白名单未改。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red887.trx 1 红 0 绿＋定向 1/1（target887.trx）＋关联 202/202（target887clip.trx）＋docgates-887 34/34＋docgates-887b 34/34＋全量 8525/8525（wi37c-887.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片888（余档续审）

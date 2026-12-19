@@ -160,6 +160,7 @@ public static class ClipboardImageStore
     public static async Task<byte[]?> EncodeThumbnailAsync(byte[] bgra, int width, int height, CancellationToken ct)
     {
         if (width <= 0 || height <= 0 || bgra.Length < (long)width * height * 4) return null;
+        ct.ThrowIfCancellationRequested();
         var edge = ClipAssets.ThumbnailEdge(width, height);
         var scale = Math.Min(1.0, (double)ClipAssets.ThumbnailMaxEdge / edge);
         var sw = Math.Max(1, (int)Math.Round(width * scale));
@@ -176,6 +177,10 @@ public static class ClipboardImageStore
             encoder.BitmapTransform.InterpolationMode = BitmapInterpolationMode.Fant;
             await encoder.FlushAsync().AsTask(ct);
             return await ToBytesAsync(stream).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;              // 取消是正当收手，⛔ 被兜底吞成"没缩略图"
         }
         catch (Exception)
         {
@@ -268,6 +273,7 @@ public static class ClipboardImageStore
             return (null, default,
                 LocMessage.Of("clip.img.overCap",
                     ClipAssets.DescribeBytes(bytes.LongLength), ClipAssets.DescribeBytes(ClipboardPolicy.MaxImageBytes)));
+        ct.ThrowIfCancellationRequested();
         if (TryHandOutPng(bytes, out var png, out var frame, out _)) return (png, frame, null);
 
         // 到这里只剩两种可能：格式本来就不是 PNG（正常，走转码），或它带 PNG 头却解不开（坏文件）。
@@ -331,6 +337,10 @@ public static class ClipboardImageStore
             encoder.SetSoftwareBitmap(bitmap);
             await encoder.FlushAsync().AsTask(ct).ConfigureAwait(false);
             return await ToBytesAsync(output).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            throw;              // 取消是正当收手，⛔ 被兜底吞成"读不出来"
         }
         catch (Exception)
         {
