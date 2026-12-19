@@ -6255,3 +6255,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red902.trx 1 红 18 绿（总计 19）＋定向 68/68（target902.trx）＋docgates-902 34/34＋docgates-902b 34/34＋全量 8548/8548（wi37c-902.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片903（余档续审）
+## 七百八十五、片903：ItemRepository.UpsertOne 复同步保住旧标签进全文索引（Data・228→235 行・实锤 1 颗 behavior 已修＋1 例门测）：源侧标签非空时不再跳过库内既有标签，用户手动标签与旧源标签都继续参与 search_text 重算，复同步后仍可被全文搜到。
+- **档**：src/StarMark.Data/ItemRepository.cs:107-121（现 235 行）；tests/StarMark.Tests/ItemRepositoryTests.cs:167-193（现 1251 行）。
+- **实锤**：`ItemRepository.cs:100-121` 原 D4 分支仅在 `item.Tags.Count == 0` 时读取库内既有标签；GitHub 同步每轮携带非空 topics 作 Tags，复同步时 item_tags 虽仍保留用户标签（及旧源标签），但 `searchText` 只按新 Tags 整写，表现为标签列表里看得见、`SearchAsync("userkepttag")` 却查无此条。修法：`ItemRepository.cs:107-121` 无论本轮是否带标签都把库内既有标签并入 item.Tags（忽略大小写去重），随后沿用既有 `searchText` 拼接与标签 upsert。
+- **门测**：`ItemRepositoryTests.cs:167-193` Fact `Upsert_ResyncWithNewSourceTags_KeepsExistingUserTagSearchable`——首轮 topicone → AddTag userkepttag → 带 topictwo 复同步 → 标签表仍含 userkepttag/topictwo 且全文搜索 userkepttag 命中；旧码 red903.trx 1 红（总计 1，实得搜索空集），修后定向 91/91（target903.trx）。
+- **观察项**：① 修复仅补齐 search_text 的来源标签集合，未改 item_tags 合并语义与标签筛选 SQL；② 去重使用 OrdinalIgnoreCase，与 `tags.name` NOCASE 及既有标签归一保持一致；③ 未触碰 Living 文档行号指针。
+- **验证**：build 0/0＋旧码红 red903.trx 1 红（总计 1）＋定向 91/91（target903.trx）＋docgates-903 34/34＋docgates-903b 34/34＋全量 8549/8549（wi37c-903.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片904（余档续审）

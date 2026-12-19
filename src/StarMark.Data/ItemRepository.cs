@@ -104,13 +104,20 @@ public sealed partial class ItemRepository : IItemRepository
                 item.Notes = reader.IsDBNull(1) ? null : reader.GetString(1);
                 item.Pinned = !reader.IsDBNull(2) && reader.GetInt64(2) != 0;
                 oldExtraJson = reader.IsDBNull(4) ? null : reader.GetString(4);
-                // D4：同步不应把用户已加的标签从索引里冲掉——内存未带标签时用库中既有标签兜底，
-                // 否则 AddTagAsync 刚重建好的 search_text 会在下一次 re-sync 被空 Tags 覆盖。
-                if (item.Tags.Count == 0 && !reader.IsDBNull(3))
+                // D4：同步不应把用户已加的标签（以及旧源侧标签）从索引里冲掉——无论本轮内存是否带标签，
+                // 都把库中既有标签并回 item，否则源侧 topics 非空时下一次 re-sync 会按新 Tags 整写
+                // search_text，用户标签虽还在 item_tags 里却搜不到；合并去重后 searchText 才能带全。
+                if (!reader.IsDBNull(3))
                 {
                     var dbTagsRaw = reader.GetString(3);
                     if (!string.IsNullOrEmpty(dbTagsRaw))
-                        item.Tags.AddRange(dbTagsRaw.Split(new[] { (char)31 }, StringSplitOptions.RemoveEmptyEntries));
+                    {
+                        foreach (var dbTag in dbTagsRaw.Split(new[] { (char)31 }, StringSplitOptions.RemoveEmptyEntries))
+                        {
+                            if (!item.Tags.Any(t => string.Equals(t, dbTag, StringComparison.OrdinalIgnoreCase)))
+                                item.Tags.Add(dbTag);
+                        }
+                    }
                 }
                 oldExcerptText = reader.IsDBNull(5) ? null : reader.GetString(5);
             }

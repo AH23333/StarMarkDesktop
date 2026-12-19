@@ -164,6 +164,34 @@ public sealed class ItemRepositoryTests : IDisposable
         Assert.Equal(item.Id, search.Items[0].Id);
     }
 
+    [Fact]
+    public async Task Upsert_ResyncWithNewSourceTags_KeepsExistingUserTagSearchable()
+    {
+        var repo = new ItemRepository(_factory);
+        var item = new Item
+        {
+            Type = ItemType.GitHubStar,
+            Source = ItemSources.GitHub,
+            SourceId = "owner/tag-keep",
+            Title = "Repo tag keep",
+            Uri = "https://github.com/owner/tag-keep",
+            Tags = new List<string> { "topicone" },
+        };
+        await repo.UpsertAsync(new[] { item }, CancellationToken.None);
+        await repo.AddTagAsync(item.Id, "userkepttag", CancellationToken.None);
+
+        // 下一轮同步带着新的源侧 topics 回来（非空 Tags 会命中不读旧标签的分支）。
+        item.Tags = new List<string> { "topictwo" };
+        await repo.UpsertAsync(new[] { item }, CancellationToken.None);
+
+        var tags = await repo.GetTagsForItemAsync(item.Id, CancellationToken.None);
+        Assert.Contains("userkepttag", tags);
+        Assert.Contains("topictwo", tags);
+        var search = await repo.SearchAsync("userkepttag", new SearchFilter { MaxResults = 10 }, CancellationToken.None);
+        Assert.Single(search.Items);
+        Assert.Equal(item.Id, search.Items[0].Id);
+    }
+
     /// <summary>
     /// 标签过滤必须是 AND：原实现用 `JOIN + t.name IN(...) + GROUP BY` 实际是 OR，
     /// 多选标签时结果反而变多，与「多选收窄」的预期相反。此用例钉死 AND 语义。
