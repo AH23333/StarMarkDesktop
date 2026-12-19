@@ -6023,3 +6023,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red873.trx 1 红 31 绿＋定向 84/84（target873.trx）＋docgates-873 34/34＋docgates-873b 34/34＋全量 8498/8498（wi37c-873.trx；8497＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片874（余档续审）
+## 七百五十六、片874：CanvasInk.cs 深读（Core/Canvas・291→293 行）——CanvasStroke.AddPoint 距离平方 int 溢出把远点当近点丢掉（实锤 1 颗 behavior 已修＋3 例门测）
+- **档**：src/StarMark.Core/Canvas/CanvasInk.cs:242-246（现 293 行）；tests/StarMark.Tests/CanvasInkTests.cs:55-69（+3 例，636→652 行）。
+- **实锤**：`AddPoint` 原写 `dx * dx + dy * dy < MinPointDistance * MinPointDistance`（int 平方），dx=46341 起平方溢出回绕成负数 <4 → 远处点被当「太近」丢掉，笔迹断开；减法本身也未扩 long。修法：`(long)p.X - last.X` 与 long 平方/阈值，2px 合并语义不变。
+- **门测**：`CanvasInkTests.cs:55-69` Theory `APointBeyondTheSquaredIntLimitIsStillAccepted`（:64，46341／50000／-50000 三行要求 AddPoint 为真且点数 2）；旧码 red874.trx 3 红 105 绿（总计 108），修后定向 Canvas 族十二档 623/623。
+- **观察项**：`FromPoints` null 入参为 NRE；RectAround／TailBounds／CanvasCompositor.Walk 的极端坐标加减与 `Math.Abs` 仍可能 int 溢出，未扩面；正常指针坐标不受影响，本片为边界硬化。
+- **验证**：build 0/0＋旧码红 red874.trx 3 红 105 绿＋定向 623/623（target874.trx）＋docgates-874 34/34＋docgates-874b 34/34＋全量 8501/8501（wi37c-874.trx；8498＋新 3 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片875（余档续审）

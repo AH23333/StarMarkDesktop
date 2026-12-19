@@ -239,9 +239,11 @@ public sealed class CanvasStroke
     public bool AddPoint(PixelPoint p)
     {
         var last = _points[^1];
-        var dx = p.X - last.X;
-        var dy = p.Y - last.Y;
-        if (dx * dx + dy * dy < MinPointDistance * MinPointDistance) return false;
+        // 距离平方用 long 算：dx/dy 超过 46340 像素时 int 乘法溢出会回绕成负数，
+        // 「< 4 ⇒ 太近丢掉」反而把远处的点丢掉（笔迹在那里断成两截）。减法先扩到 long，顺带防坐标差溢出。
+        long dx = (long)p.X - last.X;
+        long dy = (long)p.Y - last.Y;
+        if (dx * dx + dy * dy < (long)MinPointDistance * MinPointDistance) return false;
         _points.Add(p);
         Bounds = Union(Bounds, RectAround(p));
         return true;

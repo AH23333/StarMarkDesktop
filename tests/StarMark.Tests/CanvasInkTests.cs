@@ -52,6 +52,22 @@ public sealed class CanvasInkTests
         Assert.Equal(2, stroke.Points.Count);
     }
 
+    /// <summary>
+    /// 「太近的点直接丢」的判据是距离平方 &lt; 4；用 int 算平方在 46341 像素起就溢出成负数，
+    /// 于是<b>远处的点反而被当成"太近"丢掉</b>（dx=46341 → dx² 回绕为负 &lt; 4），笔迹从那儿断掉。
+    /// 距离平方必须用 long 算：越过 46340 像素仍照收，只有真正近于 2px 的才合并。
+    /// </summary>
+    [Theory]
+    [InlineData(46_341)]
+    [InlineData(50_000)]
+    [InlineData(-50_000)]
+    public void APointBeyondTheSquaredIntLimitIsStillAccepted(int x)
+    {
+        var stroke = Pen(0, 0);
+        Assert.True(stroke.AddPoint(new PixelPoint(x, 0)));
+        Assert.Equal(2, stroke.Points.Count);
+    }
+
     [Fact]
     public void BoundsPadByTheBrushRadiusPlusOne()
     {
