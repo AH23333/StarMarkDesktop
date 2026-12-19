@@ -6143,3 +6143,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red888.trx 1 红 0 绿＋定向 180/180（target888.trx）＋docgates-888 34/34＋docgates-888b 34/34＋全量 8526/8526（wi37c-888.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片889（余档续审）
+## 七百七十一、片889：BookmarksFileParser.cs 深读（Integrations/Bookmarks・128→127 行）——匿名/空白文件夹名不再占路径与空白标签，实锤 1 颗 behavior 已修＋1 例门测
+- **档**：src/StarMark.Integrations/Bookmarks/BookmarksFileParser.cs:107-109（现 127 行）；tests/StarMark.Tests/BookmarksFileParserTests.cs:59（现 157 行）。
+- **实锤**：`WalkNode` 给文件夹建路径链时把 `GetString(node, "name")` 原样追加到 `FolderPaths`，`name` 缺失、非字符串、空串或纯空白都会占一层空/空白名，违背 `BookmarkEntry.FolderPaths` 仅含真实文件夹名的契约，并让 `BookmarkItemFactory.MapItem` 取最深层文件夹作标签时把空白名挂成书签标签。修法：先复制 `ancestors`，再取 `folderName`，仅 `!isRoot && !string.IsNullOrWhiteSpace(folderName)` 才追加（命名祖先层保留）。
+- **门测**：`BookmarksFileParserTests.cs:59` 新增 `ParseJson_BlankOrMissingFolderName_DoesNotLeaveBlankSegmentInPath`（空白名文件夹下书签路径只剩 `技术`，根下匿名文件夹下书签路径为空）；旧码 red889.trx 1 红 0 绿（总计 1，实际 `["技术", "   "]`），修后定向 `BookmarksFileParserTests|BookmarkItemFactoryTests` 16/16（target889.trx）。
+- **观察项**：① `BookmarkItemFactory.MapItem` 仍按既有契约信任 `FolderPaths` 取最深层作标签，本片只在解析源头堵空白层；② 非空白但首尾带空格的文件夹名保持原样不裁剪；③ `type` 缺失/非字符串的文件夹节点整棵子树仍按既有契约跳过；④ `ParseJson("not json")` 等坏 JSON 返回空的既有契约未动。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red889.trx 1 红 0 绿＋定向 16/16（target889.trx）＋docgates-889 34/34＋docgates-889b 34/34＋全量 8527/8527（wi37c-889.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片890（余档续审）

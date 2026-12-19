@@ -56,6 +56,41 @@ public sealed class BookmarksFileParserTests
     }
 
     [Fact]
+    public void ParseJson_BlankOrMissingFolderName_DoesNotLeaveBlankSegmentInPath()
+    {
+        const string json = """
+        {
+          "roots": {
+            "bookmark_bar": {
+              "type": "folder", "name": "Bookmarks bar", "children": [
+                {
+                  "type": "folder", "name": "技术", "children": [
+                    {
+                      "type": "folder", "name": "   ", "children": [
+                        { "type": "url", "name": "A", "url": "https://a.example" }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "folder", "children": [
+                    { "type": "url", "name": "B", "url": "https://b.example" }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+        """;
+        var entries = BookmarksFileParser.ParseJson(json);
+
+        var a = Assert.Single(entries, e => e.Url == "https://a.example");
+        Assert.Equal(new[] { "技术" }, a.FolderPaths);   // 空白文件夹名不占一层路径
+        var b = Assert.Single(entries, e => e.Url == "https://b.example");
+        Assert.Empty(b.FolderPaths);                     // 缺 name 的匿名文件夹不进路径
+    }
+
+    [Fact]
     public void ParseFile_MissingFile_ReturnsEmpty()
     {
         Assert.Empty(BookmarksFileParser.ParseFile(Path.Combine(Path.GetTempPath(), "does_not_exist.json")));

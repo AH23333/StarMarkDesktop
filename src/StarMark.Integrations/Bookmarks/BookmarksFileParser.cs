@@ -104,10 +104,9 @@ public static class BookmarksFileParser
                  children.ValueKind == JsonValueKind.Array)
         {
             // 根级文件夹（bookmark_bar / other / synced）名称不参与路径，避免带出本地化根名
-            var sub = isRoot ? new List<string>(ancestors) : new List<string>(ancestors)
-            {
-                GetString(node, "name"),
-            };
+            var sub = new List<string>(ancestors);
+            var folderName = GetString(node, "name");
+            if (!isRoot && !string.IsNullOrWhiteSpace(folderName)) sub.Add(folderName);
 
             foreach (var child in children.EnumerateArray())
             {
