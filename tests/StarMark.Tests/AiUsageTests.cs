@@ -98,6 +98,21 @@ public sealed class AiUsageWireTests
         Assert.Equal(8, usage.InputTokens);      // 8 个汉字，逐字=1——口径钉死在此：谁改折算规则谁先看这条红
         Assert.Equal(1, usage.OutputTokens);     // "ok" 2 字符 → ⌈2/4⌉ = 1
     }
+
+    [Fact]
+    public void UsageTotalsAndCombine_ClampAtIntMax_InsteadOfWrappingNegative()
+    {
+        var hogs = new AiUsage(int.MaxValue, int.MaxValue, Estimated: false);
+        Assert.Equal(int.MaxValue, hogs.TotalTokens);
+
+        var combined = AiUsage.Combine(
+            new AiUsage(int.MaxValue - 1, int.MaxValue - 1, Estimated: false),
+            new AiUsage(5, 5, Estimated: false));
+        Assert.NotNull(combined);
+        Assert.Equal(int.MaxValue, combined!.InputTokens);
+        Assert.Equal(int.MaxValue, combined.OutputTokens);
+        Assert.Equal(int.MaxValue, combined.TotalTokens);
+    }
 }
 
 /// <summary>Runner 的接线：<b>账随答复走</b>——成功批透传 usage，失败批一个数字都不造。</summary>

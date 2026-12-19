@@ -6335,3 +6335,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red912.trx 1 红（总计 64）＋定向 101/101（target912.trx）＋docgates-912 34/34＋docgates-912b 34/34＋全量 8558/8558（wi37c-912.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片913（余档续审）
+## 七百九十五、片913：AiResults.cs（Abstractions・84→86 行・实锤 1 颗 behavior 已修＋1 例门测）：AiUsage.TotalTokens 与 Combine 的 int 直接相加在两侧都接近 int.MaxValue 时溢出回绕成负数；改用 long 求和夹回 int 范围。
+- **档**：src/StarMark.Abstractions/Ai/AiResults.cs:16、27-32（现 86 行）；tests/StarMark.Tests/AiUsageTests.cs:102-115（现 348 行）。
+- **实锤**：`AiResults.cs:14` 的 AiUsage 原 `:16` TotalTokens 直接 int 相加，`:21-29` Combine 原 `:27` 两个分量同样直接相加；`AiWire.AsInt` 放行到 int.MaxValue，两笔合法读数相加回绕负值（双 int.MaxValue 得 -2）。修法 `:16` 与 `:27-28` 统一走 `:31-32` ClampSum，以 long 求和后 Math.Clamp 回 int 区间；文件 84→86 行，旧指针零漂移。
+- **门测**：`AiUsageTests.cs:102-115` Fact `UsageTotalsAndCombine_ClampAtIntMax_InsteadOfWrappingNegative`（双 int.MaxValue 断言 TotalTokens 饱和，Combine 两笔接近满值断言输入/输出/合计均饱和）；旧码 red913.trx 1 红 9 绿（总计 10，实得 -2），修后定向 85/85（target913.trx，含 AiUsage* 与 AiClassifyTests）。
+- **观察项**：① 正常量级账目与 5000 两发并账用例全绿；② 负值输入也夹在 int.MinValue；③ 文件 86 行、旧行号指针零漂移。
+- **验证**：build 0/0＋旧码红 red913.trx 1 红（总计 10）＋定向 85/85（target913.trx）＋docgates-913 34/34＋docgates-913b 34/34＋全量 8559/8559（wi37c-913.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片914（余档续审）

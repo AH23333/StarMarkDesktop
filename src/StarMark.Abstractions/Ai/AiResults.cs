@@ -13,7 +13,7 @@ namespace StarMark.Abstractions.Ai;
 /// <param name="Estimated">true＝服务没回 usage，这是按字符数折算的估计值；false＝服务报的原数。</param>
 public sealed record AiUsage(int InputTokens, int OutputTokens, bool Estimated)
 {
-    public int TotalTokens => InputTokens + OutputTokens;
+    public int TotalTokens => ClampSum(InputTokens, OutputTokens);
 
     /// <summary>两笔账并一笔（P-300 升帽重试）：撞墙那一发已花的真账不许在救回之后消失——
     /// §20.1 入账的那一行得是这一批的<b>总账</b>。任一侧是估算，并起来就按估算报
@@ -24,9 +24,12 @@ public sealed record AiUsage(int InputTokens, int OutputTokens, bool Estimated)
             (null, null) => null,
             (null, { } only) => only,
             ({ } only, null) => only,
-            ({ } l, { } r) => new AiUsage(l.InputTokens + r.InputTokens, l.OutputTokens + r.OutputTokens,
-                l.Estimated || r.Estimated),
+            ({ } l, { } r) => new AiUsage(ClampSum(l.InputTokens, r.InputTokens),
+                ClampSum(l.OutputTokens, r.OutputTokens), l.Estimated || r.Estimated),
         };
+
+    private static int ClampSum(int left, int right)
+        => (int)Math.Clamp((long)left + right, int.MinValue, int.MaxValue);
 }
 
 /// <summary>一次补调的结果。<b>失败必须带种类，而且种类与原文原因都要留</b>：
