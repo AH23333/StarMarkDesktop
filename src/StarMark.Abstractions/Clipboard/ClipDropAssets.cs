@@ -262,7 +262,7 @@ public static class ClipDropAssets
     /// </summary>
     public static LocMessage DescribeUsage(DropFootprint footprint, long tempBytes, int tempCount)
     {
-        if (footprint.FileCount == 0 && tempBytes == 0) return LocMessage.Of("drop.usage.empty");
+        if (footprint.FileCount == 0 && tempCount == 0 && tempBytes == 0) return LocMessage.Of("drop.usage.empty");
         return LocMessage.Of("drop.usage.full",
             LocMessage.Of("drop.usage.files", footprint.FileCount, ClipAssets.DescribeBytes(footprint.FileBytes)),
             tempCount > 0

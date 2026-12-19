@@ -5934,3 +5934,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red862.trx 1 红 0 绿＋定向 ClipboardImage|ClipboardCopyImage|ExtractClips 199/199（target862.trx）＋docgates-862 34/34＋docgates-862b 34/34＋全量 8478/8478（wi37c-862.trx；8477＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片863（余档续审）
+## 七百四十五、片863：ClipDropAssets.cs 续读（Abstractions/Clipboard・281 行）——DescribeUsage 零字节临时件误报空（实锤 1 颗 behavior 已修＋1 例门测）
+- **档**：src/StarMark.Abstractions/Clipboard/ClipDropAssets.cs:263-271（现 281 行）；tests/StarMark.Tests/ClipboardDropZeroByteTempUsageGateTests.cs:1-28（新 Fact :14）。
+- **实锤**：DescribeUsage 早退 `FileCount == 0 && tempBytes == 0` 只看字节，tempCount 参数已传入却没参与空档判定；零字节 .tmp 时（FileCount=0,tempCount=1,tempBytes=0）返回 drop.usage.empty，与注解/既有测试「有临时件就不是空」相悖，也与 Summarize 数出的 tempCount=1 矛盾。
+- **修法**：早退补 `tempCount == 0`；新门测 ClipboardDropZeroByteTempUsageGateTests（新建 28 行）断言 drop.usage.full、files 臂 0 件、temps 臂 1 件 0 字节；旧码 red863.trx 1 红 0 绿（Expected drop.usage.full / Actual drop.usage.empty），修后定向 ClipboardDrop|ClipDrop|ClipboardOrphan 134/134。
+- **观察项**：ClipAssets.Summarize/DescribeUsage 仍只带 tempBytes 不带 tempCount，同形漏报待另片；DescribeUsage 不校验入参字节/件数自洽，tempCount=0 且 tempBytes>0 会走 full 但 temps 臂为 null（仅潜在不一致调用方）；早退保留 tempBytes==0 需维持两量纲成对传入；零字节正式件 FileCount=1 已正确。
+- **验证**：build 0/0＋旧码红 red863.trx 1 红 0 绿＋定向 ClipboardDrop|ClipDrop|ClipboardOrphan 134/134（target863.trx）＋docgates-863 34/34＋docgates-863b 34/34＋全量 8479/8479（wi37c-863.trx；8478＋新 1 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片864（余档续审）
