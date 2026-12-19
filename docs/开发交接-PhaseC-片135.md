@@ -6351,3 +6351,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red914.trx 1 红（总计 14）＋定向 118/118（target914.trx）＋docgates-914 34/34＋docgates-914b 34/34＋全量 8560/8560（wi37c-914.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片915（余档续审）
+## 七百九十七、片915：TrendingCacheCodec.cs 续读（Abstractions.Trending・87→90 行・实锤 1 颗 behavior 已修＋1 例门测）：Decode 对 FetchedAt 只做 Math.Max(0, …)，long.MaxValue 这类越界 Unix 秒原样放行；TrendingService 随后的 IsSameLocalDay 抛 ArgumentOutOfRangeException 打崩热榜页。
+- **档**：src/StarMark.Abstractions/Trending/TrendingCacheCodec.cs:45-60（现 90 行）；tests/StarMark.Tests/TrendingFetchTests.cs:385-393（现 474 行）。
+- **实锤**：`TrendingCacheCodec.cs:45` Decode 原 `:53` 只做 `Math.Max(0, e.FetchedAt)`，负数归 0 但超大值照留；`{"repos":[],"fetched_at":9223372036854775807,"via":"trending-html"}` 返回 FetchedAt=9223372036854775807，`TrendingService.cs:64` 的 IsSameLocalDay 在 FromUnixTimeSeconds 抛 ArgumentOutOfRangeException。修法 `:53` 改成 `e.FetchedAt is > 0 and <= MaxUnixSeconds ? e.FetchedAt : 0`，`:59-60` 新增 MaxUnixSeconds=253402300799；文件 87→90 行，旧指针 `:45-53` 零漂移。
+- **门测**：`TrendingFetchTests.cs:385-393` Fact `Decode_WithOutOfRangeFetchedAt_ClampsToZeroInsteadOfLeavingAnUnusableTimestamp`（long.MaxValue 解码断言 FetchedAt 归 0 且后续 IsSameLocalDay 不抛）；旧码 red915.trx 1 红 14 绿（总计 15，实得 9223372036854775807），修后定向 119/119（target915.trx，含全部 Trending 测试）。
+- **观察项**：① 合法正时间戳与负/零口径不变；② 归 0 后 HasContent 真时判不同日走重抓，抓取失败仍可作 stale 缓存，DescribeAge 对 0 返回 null；③ 文件 90 行，§1300 的 `:45-53` 旧指针零漂移。
+- **验证**：build 0/0＋旧码红 red915.trx 1 红（总计 15）＋定向 119/119（target915.trx）＋docgates-915 34/34＋docgates-915b 34/34＋全量 8561/8561（wi37c-915.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片916（余档续审）

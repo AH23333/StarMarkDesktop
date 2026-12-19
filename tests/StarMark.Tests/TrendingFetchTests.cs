@@ -383,6 +383,16 @@ public sealed class TrendingCacheCodecTests
     }
 
     [Fact]
+    public void Decode_WithOutOfRangeFetchedAt_ClampsToZeroInsteadOfLeavingAnUnusableTimestamp()
+    {
+        var entry = TrendingCacheCodec.Decode(
+            """{"repos":[],"fetched_at":9223372036854775807,"via":"trending-html"}""");
+        Assert.NotNull(entry);
+        Assert.Equal(0, entry!.FetchedAt);
+        Assert.False(TrendingCacheCodec.IsSameLocalDay(entry.FetchedAt, 1_800_000_000, TimeSpan.FromHours(8)));
+    }
+
+    [Fact]
     public void StateKey_IsNamespacedAndLanguageNormalised()
     {
         Assert.Equal("trending:weekly|rust", TrendingCacheCodec.CacheStateKey(TrendingPeriod.Weekly, " Rust "));

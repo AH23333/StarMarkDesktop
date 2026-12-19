@@ -50,11 +50,14 @@ public static class TrendingCacheCodec
             var e = JsonSerializer.Deserialize<TrendingCachedEntry>(json, Opts);
             return e is null || e.Repos is null || e.Repos.Any(static repo => repo is null)
                 ? null
-                : e with { FetchedAt = Math.Max(0, e.FetchedAt) };
+                : e with { FetchedAt = e.FetchedAt is > 0 and <= MaxUnixSeconds ? e.FetchedAt : 0 };
         }
         catch (JsonException) { return null; }
         catch (NotSupportedException) { return null; }   // 旧版本留下的完全不同形状
     }
+
+    /// <summary>DateTimeOffset.FromUnixTimeSeconds 可接受的最大 Unix 秒（9999-12-31）；越界会让后续 IsSameLocalDay / DescribeAge 抛穿。</summary>
+    private const long MaxUnixSeconds = 253402300799;
 
     /// <summary>
     /// 是否同一个<b>本地</b>日历日（"每天首次打开才抓一次"的判据）。
