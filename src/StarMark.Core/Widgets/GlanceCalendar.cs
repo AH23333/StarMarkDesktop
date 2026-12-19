@@ -130,7 +130,7 @@ public static class GlanceCalendar
 
     // ─────────────────── 规则表：名字住在表里，这里只排"哪天算" ───────────────────
 
-    private enum RuleKind { Fixed, NthWeekday, LastWeekday, Lunar, EveOfLunarNewYear, Qingming, JapanEquinox, JapanSetsubun }
+    private enum RuleKind { Fixed, NthWeekday, LastWeekday, Lunar, EveOfLunarNewYear, Qingming, JapanEquinox, JapanSetsubun, JapanMarineDay, JapanSportsDay }
 
     /// <summary>
     /// 一颗节日规则。<see cref="Month"/>／<see cref="Day"/> 在 <see cref="RuleKind.Lunar"/> 那一支装的是
@@ -171,6 +171,16 @@ public static class GlanceCalendar
         /// （它连 2020・2024 的立春都读错，这正是这一颗此前一直⛔ 排的原因）。</summary>
         public static FestivalRule JapanSetsubun(string key)
             => new(key, RuleKind.JapanSetsubun, 2, 0, DayOfWeek.Sunday, 0);
+
+        /// <summary>海の日：常规是 7 月第三周一；2020／2021 东京奥运特例挪到 7 月 23／22 日，
+        /// 那两年由 <see cref="JapanOlympicMovedMarineDays"/> 钉住。</summary>
+        public static FestivalRule JapanMarineDay(string key)
+            => new(key, RuleKind.JapanMarineDay, 7, 0, DayOfWeek.Monday, 3);
+
+        /// <summary>スポーツの日：常规是 10 月第二周一；2020／2021 东京奥运特例挪到 7 月 24／23 日，
+        /// 那两年由 <see cref="JapanOlympicMovedSportsDays"/> 钉住。</summary>
+        public static FestivalRule JapanSportsDay(string key)
+            => new(key, RuleKind.JapanSportsDay, 10, 0, DayOfWeek.Monday, 2);
     }
 
 
@@ -242,16 +252,28 @@ public static class GlanceCalendar
         FestivalRule.Fixed("glance.festival.childrensDay", 5, 5),
         FestivalRule.Nth("glance.festival.mothersDay", 5, DayOfWeek.Sunday, 2),
         FestivalRule.Nth("glance.festival.fathersDay", 6, DayOfWeek.Sunday, 3),
-        FestivalRule.Nth("glance.festival.marineDay", 7, DayOfWeek.Monday, 3),
+        FestivalRule.JapanMarineDay("glance.festival.marineDay"),
         FestivalRule.Fixed("glance.festival.qixi", 7, 7),
         FestivalRule.Fixed("glance.festival.mountainDay", 8, 11),
         FestivalRule.Fixed("glance.festival.obon", 8, 15),
         FestivalRule.Nth("glance.festival.respectForAgedDay", 9, DayOfWeek.Monday, 3),
         FestivalRule.JapanEquinox("glance.festival.autumnEquinoxDay", 9),
-        FestivalRule.Nth("glance.festival.sportsDay", 10, DayOfWeek.Monday, 2),
+        FestivalRule.JapanSportsDay("glance.festival.sportsDay"),
         FestivalRule.Fixed("glance.festival.cultureDay", 11, 3),
         FestivalRule.Fixed("glance.festival.labourThanksgivingDay", 11, 23),
         FestivalRule.Fixed("glance.festival.newYearsEve", 12, 31),
+    ];
+
+    /// <summary>2020／2021 东京奥运特例把海の日、スポーツの日挪离常规「第几个周一」——
+    /// 只钉这两年，其他年份照旧走 NthWeekday 的规则。</summary>
+    private static readonly (int Year, int Month, int Day)[] JapanOlympicMovedMarineDays =
+    [
+        (2020, 7, 23), (2021, 7, 22),
+    ];
+
+    private static readonly (int Year, int Month, int Day)[] JapanOlympicMovedSportsDays =
+    [
+        (2020, 7, 24), (2021, 7, 23),
     ];
 
     private static FestivalRule[] RulesOf(AppLanguage language) => language switch
@@ -287,8 +309,19 @@ public static class GlanceCalendar
                                  && TryJapanEquinoxDay(date.Year, rule.Month, out var day) && date.Day == day,
         RuleKind.JapanSetsubun => date.Month == 2
                                  && TryJapanSetsubunDay(date.Year, out var setsubunDay) && date.Day == setsubunDay,
+        RuleKind.JapanMarineDay => MatchesNthWeekdayWithMove(rule, date, JapanOlympicMovedMarineDays),
+        RuleKind.JapanSportsDay => MatchesNthWeekdayWithMove(rule, date, JapanOlympicMovedSportsDays),
         _ => false,
     };
+
+    private static bool MatchesNthWeekdayWithMove(
+        in FestivalRule rule, DateOnly date, (int Year, int Month, int Day)[] movedDays)
+    {
+        foreach (var row in movedDays)
+            if (row.Year == date.Year) return date.Month == row.Month && date.Day == row.Day;
+        return date.Month == rule.Month && date.DayOfWeek == rule.Weekday
+               && (date.Day - 1) / 7 + 1 == rule.Occurrence;
+    }
 
     private static (int Month, int Day, bool IsLeap) GetChineseDate(DateOnly date)
     {

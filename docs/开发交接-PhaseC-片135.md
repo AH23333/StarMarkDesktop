@@ -6063,3 +6063,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red878.trx 1 红 16 绿＋定向 18/18（target878.trx）＋docgates-878 34/34＋docgates-878b 34/34＋全量 8508/8508（wi37c-878.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片879（余档续审）
+## 七百六十一、片879：GlanceCalendar.cs 深读（Core/Widgets・384→417 行）——日文海の日／スポーツの日漏 2020／2021 东京奥运挪动（实锤 1 颗 behavior 已修＋5 例门测）
+- **档**：src/StarMark.Core/Widgets/GlanceCalendar.cs:133,175-183,255,261,267-277,312-324（现 417 行）；tests/StarMark.Tests/GlanceCalendarTests.cs:95-117（+23 行，409→432 行）。
+- **实锤**：日文清单把「海の日」固定成 7 月第三周一、「スポーツの日」固定成 10 月第二周一，漏了 2020／2021 东京奥运特例（2020 海の日 7/23、スポーツの日 7/24；2021 海の日 7/22、スポーツの日 7/23）；`FestivalMessage` 四个真实日期全报 null，原星期位置反而误报，`NextFestival` 也跟着按旧日期倒计时。修法：新增 `RuleKind.JapanMarineDay`／`JapanSportsDay` 与两张只钉 2020／2021 的年表，`MatchesNthWeekdayWithMove` 表内年份只认表内月日，其余年份照旧按第几个周一算，其余语言清单与节日键不动。
+- **门测**：`GlanceCalendarTests.cs:95-117` 新增 Theory `JapanOlympicYears_MoveMarineAndSportsDayIntoJuly`（2020-07-23／2020-07-24／2021-07-22／2021-07-23 四行要求各自键）与 Fact `JapanOlympicYears_DoNotAlsoFireOnTheRegularWeekdays`（2020-07-20、2020-10-12、2021-07-19、2021-10-11 均为 null）；旧码 red879.trx 5 红 64 绿（总计 69），修后定向 69/69（target879.trx）。
+- **观察项**：① 山の日 2020-08-10／2021-08-08＋振替休日 08-09 目前靠 8 月第二个周一恰好显示在 2020-08-10 与 2021-08-09，振替休日体系未纳入，本片不扩；② 年表只钉 2020／2021；③ 其余日文节日键与固定日期不动。以上只记录不扩本轮。
+- **验证**：build 0/0＋旧码红 red879.trx 5 红 64 绿＋定向 69/69（target879.trx）＋docgates-879 34/34＋docgates-879b 34/34＋全量 8513/8513（wi37c-879.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片880（余档续审）

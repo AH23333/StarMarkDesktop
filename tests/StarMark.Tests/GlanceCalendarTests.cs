@@ -92,6 +92,29 @@ public sealed class GlanceCalendarTests : IDisposable
         Assert.Equal(1, hits);
     }
 
+    /// <summary>2020／2021 东京奥运特例：海の日与スポーツの日随开闭幕日挪进 7 月（国立天文台历要项／内阁府）；
+    /// 这两天不再按常规「第几个周一」落位，也⛔ 在原星期位置重复再报一次。</summary>
+    [Theory]
+    [InlineData(2020, 7, 23, "glance.festival.marineDay")]
+    [InlineData(2020, 7, 24, "glance.festival.sportsDay")]
+    [InlineData(2021, 7, 22, "glance.festival.marineDay")]
+    [InlineData(2021, 7, 23, "glance.festival.sportsDay")]
+    public void JapanOlympicYears_MoveMarineAndSportsDayIntoJuly(int y, int m, int d, string expectedKey)
+    {
+        Locale.TrySet(AppLanguage.Japanese);
+        Assert.Equal(expectedKey, GlanceCalendar.FestivalMessage(new DateOnly(y, m, d))?.Key);
+    }
+
+    [Fact]
+    public void JapanOlympicYears_DoNotAlsoFireOnTheRegularWeekdays()
+    {
+        Locale.TrySet(AppLanguage.Japanese);
+        Assert.Null(GlanceCalendar.FestivalMessage(new DateOnly(2020, 7, 20)));    // 7 月第三周一
+        Assert.Null(GlanceCalendar.FestivalMessage(new DateOnly(2020, 10, 12)));  // 10 月第二周一
+        Assert.Null(GlanceCalendar.FestivalMessage(new DateOnly(2021, 7, 19)));
+        Assert.Null(GlanceCalendar.FestivalMessage(new DateOnly(2021, 10, 11)));
+    }
+
     [Fact]
     public void Festival_Qingming_IsInApril()
     {
