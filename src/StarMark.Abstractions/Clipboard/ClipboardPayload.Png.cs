@@ -117,7 +117,10 @@ public static partial class ClipboardPayload
         var sampleBytes = depth / 8;                              // 每样本几字节（8 位＝1，16 位＝2）
         var rowBytes = width * channels * sampleBytes;            // PNG 行内没有 4 字节填充（与 DIB 不同！）
         var rawLen = (long)height * (rowBytes + 1);               // 每行前面还有一字节滤波器号
-        if (rawLen > MaxDecodedBytes) { reason = $"这一帧过大（{width}×{height}），不解"; return false; }
+        // 解码缓冲(raw)与最终 BGRA 都要受同一颗上限管：灰度图的 rawLen 只有像素数×1，但 bgra 恒为 ×4。
+        var bgraLen = (long)width * height * 4;
+        if (rawLen > MaxDecodedBytes || bgraLen > MaxDecodedBytes)
+        { reason = $"这一帧过大（{width}×{height}），不解"; return false; }
         if (idatParts.Count == 0) { reason = "没有像素数据（IDAT）"; return false; }
         if (idatBytes > MaxDecodedBytes) { reason = "像素流过大（压缩态就超了上限）"; return false; }
 

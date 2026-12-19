@@ -6263,3 +6263,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red903.trx 1 红（总计 1）＋定向 91/91（target903.trx）＋docgates-903 34/34＋docgates-903b 34/34＋全量 8549/8549（wi37c-903.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片904（余档续审）
+## 七百八十六、片904：ClipboardPayload.Png.cs 深读（Abstractions・248→251 行・实锤 1 颗 behavior 已修＋1 例门测）：纯托管 PNG 解码只按原始滤波字节 rawLen 卡 256 MB 上限，未按解出来的 BGRA 输出字节数卡；灰度图 rawLen 只有像素数×1，8192×8193 能过旧闸门，却分配约 256.03 MB 的 bgra，绕过 MaxDecodedBytes 的「一帧解出来的像素字节数上限」。
+- **档**：src/StarMark.Abstractions/Clipboard/ClipboardPayload.Png.cs:119-123（现 251 行）；tests/StarMark.Tests/ClipboardPngCodecTests.cs:441-462（现 463 行）。
+- **实锤**：`ClipboardPayload.Png.cs:119-125` 原上限只判 `rawLen`（height×(rowBytes+1)）；灰度 8 位 8192×8193 的 rawLen＝8193×8193≈64 MB 过闸，随后 `bgra = new byte[width * height * 4]` 为 8192×8193×4≈256.03 MB（上限 256 MB），更大灰度图可到约 1 GB。修法：`ClipboardPayload.Png.cs:119-123` 同时算 `bgraLen = (long)width * height * 4`，任一超过 `MaxDecodedBytes` 即以「这一帧过大（w×h）」拒收。
+- **门测**：`ClipboardPngCodecTests.cs:441-462` Fact `GrayscalePngWhoseDecodedBgraExceedsCapIsRefused`（流式压出 8192×8193 灰度 8 位 PNG，断言拒收且 reason 含「过大」）；旧码 red904.trx 1 红 36 绿（总计 37，实得 true），修后定向 37/37（target904.trx）。
+- **观察项**：① 同时保留 rawLen 上限，避免解码缓冲自身被撑爆；bgraLen 用 long 乘，不依赖 int 溢出；② `MaxImageDimension` 与压缩态 idatBytes 上限未动；③ 未触碰 Living 文档行号指针。
+- **验证**：build 0/0＋旧码红 red904.trx 1 红（总计 37）＋定向 37/37（target904.trx）＋docgates-904 34/34＋docgates-904b 34/34＋全量 8550/8550（wi37c-904.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片905（余档续审）

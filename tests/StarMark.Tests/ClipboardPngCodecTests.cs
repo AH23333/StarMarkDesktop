@@ -437,4 +437,27 @@ public sealed class ClipboardPngCodecTests
         bytes.AddRange(Chunk("IEND", Array.Empty<byte>()));
         return bytes.ToArray();
     }
+
+    [Fact]
+    public void GrayscalePngWhoseDecodedBgraExceedsCapIsRefused()
+    {
+        // 灰度 8 位 8192×8193：PNG 滤波前 rawLen＝8193×8193≈64 MB，能过旧的 rawLen 上限；
+        // 但解出来的 BGRA＝8192×8193×4≈256.03 MB，超过 MaxDecodedBytes（256 MB）。
+        // 两边都在 MaxImageDimension 之内，只能由「解出来的帧」上限挡。
+        const int w = 8192, h = 8193;
+        using var packed = new MemoryStream();
+        using (var z = new ZLibStream(packed, CompressionLevel.Fastest, leaveOpen: true))
+        {
+            var row = new byte[w + 1];               // filter 0 + 8192 个灰度 0
+            for (var y = 0; y < h; y++) z.Write(row);
+        }
+        var pngBytes = new List<byte>();
+        pngBytes.AddRange(Signature);
+        pngBytes.AddRange(Chunk("IHDR", IHdr(w, h, 8, 0)));
+        pngBytes.AddRange(Chunk("IDAT", packed.ToArray()));
+        pngBytes.AddRange(Chunk("IEND", Array.Empty<byte>()));
+
+        Assert.False(ClipboardPayload.TryDecodePng(pngBytes.ToArray(), out _, out var reason));
+        Assert.Contains("过大", reason, StringComparison.Ordinal);
+    }
 }
