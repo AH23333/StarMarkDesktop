@@ -457,4 +457,17 @@ public sealed class RssFeedCacheTests : IDisposable
         Assert.Null(entries[1].PublishedAt);
         Assert.Equal(Now, entries[2].PublishedAt!.Value.ToUnixTimeSeconds());
     }
+
+    [Fact]
+    public void Normalize_WithNullSourcesFromJson_TreatsItAsEmptyInsteadOfThrowing()
+    {
+        // 手改/坏档的缓存 JSON 把 Sources 写成 null 时，反序列化后的属性就是 null；
+        // Normalize 应把它当作空缓存清洗掉，而不是在 foreach 上抛 NullReferenceException。
+        var stored = JsonSerializer.Deserialize<RssCacheFile>("{\"Version\":1,\"Sources\":null}");
+        Assert.NotNull(stored);
+
+        var clean = RssFeedCache.Normalize(stored);
+
+        Assert.Empty(clean.Sources);
+    }
 }

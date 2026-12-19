@@ -192,7 +192,7 @@ public static class RssFeedCache
     public static RssCacheFile Normalize(RssCacheFile? stored)
     {
         var result = new RssCacheFile();
-        if (stored is null || stored.Version != CacheVersion) return result;
+        if (stored is null || stored.Version != CacheVersion || stored.Sources is null) return result;
 
         var seen = new HashSet<int>();
         foreach (var source in stored.Sources)

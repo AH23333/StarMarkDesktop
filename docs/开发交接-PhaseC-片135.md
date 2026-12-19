@@ -6311,3 +6311,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red909.trx 1 红（总计 38）＋定向 66/66（target909.trx）＋docgates-909 34/34＋docgates-909b 34/34＋全量 8555/8555（wi37c-909.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片910（余档续审）
+## 七百九十二、片910：RssFeedCache.cs 续读（Core.Feed・209 行・实锤 1 颗 behavior 已修＋1 例门测）：Normalize 对反序列化出的 Sources=null 直接 foreach 抛 NullReferenceException；RssCacheStore.Load 的 catch 把字段形状错误兜成通用读取失败，日志无法归因。
+- **档**：src/StarMark.Core/Feed/RssFeedCache.cs:195（现 209 行）；tests/StarMark.Tests/RssFeedCacheTests.cs:461-472（现 473 行）。
+- **实锤**：`RssFeedCache.cs:192-207` 的 Normalize 在 `:195` 只判 `stored is null || stored.Version != CacheVersion`，随后 `:198` 直接 `foreach (var source in stored.Sources)`；JSON `{"Version":1,"Sources":null}` 反序列化后属性为 null，抛 NullReferenceException。修法 `RssFeedCache.cs:195` 同一行补 `|| stored.Sources is null` 返回空档；文件仍 209 行，旧行号指针零漂移。
+- **门测**：`RssFeedCacheTests.cs:461-472` Fact `Normalize_WithNullSourcesFromJson_TreatsItAsEmptyInsteadOfThrowing`（JsonSerializer 反序列化 `{"Version":1,"Sources":null}` 后调 Normalize，断言不抛且 Sources 为空）；旧码 red910.trx 1 红 42 绿（总计 43，实得 NullReferenceException），修后定向 99/99（target910.trx，含 RssParserTests 与 RssRowPolicyTests）。
+- **观察项**：① 属性声明非空不代表 JSON null 不会置空；② `Load` 兜底、`Save`/`Without`/`Find` 行为不变；③ 文件 209 行、旧指针零漂移。
+- **验证**：build 0/0＋旧码红 red910.trx 1 红（总计 43）＋定向 99/99（target910.trx）＋docgates-910 34/34＋docgates-910b 34/34＋全量 8556/8556（wi37c-910.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片911（余档续审）
