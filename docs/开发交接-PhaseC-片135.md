@@ -5942,3 +5942,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red863.trx 1 红 0 绿＋定向 ClipboardDrop|ClipDrop|ClipboardOrphan 134/134（target863.trx）＋docgates-863 34/34＋docgates-863b 34/34＋全量 8479/8479（wi37c-863.trx；8478＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片864（余档续审）
+## 七百四十六、片864：StartupProfile.cs 深读（Abstractions・268→282 行）——尺子读数/日志出口抛错反噬启动路径（实锤 2 颗 behavior 已修＋2 例门测）
+- **档**：src/StarMark.Abstractions/StartupProfile.cs:89-102/199-202/256/267/280（现 282 行）；tests/StarMark.Tests/StartupProfileTests.cs:94-120（新 Fact :96/:111，原 447→475 行）。
+- **实锤**：文件头承诺「只做观测，不改任何行为」，`SystemMemoryLine`/`ThreadCpuField` 都 catch 读数异常；但 `Mark` 直接调 `MemoryReader()` 与 `Sink`，`Measure`/`Elapsed` 直接调 `Sink`。内存读数委托抛错时 `Mark` 向上抛且丢第二条内存行；日志出口 `Sink` 抛错时 `Mark`/`Measure`/`Elapsed` 全部变成抛错源。
+- **修法**：新增 `ReadMemoryLine()` 捕获委托异常返回「读数不可得（TypeName）」、`Emit()` 包住 `Sink` 吞掉出口异常，五处输出统一改走助手；新门测 2 例分别注入抛 `InvalidOperationException("boom")` 的 `MemoryReader`（断言不抛、两行齐全且内存行为「读数不可得（InvalidOperationException）」）和抛 `IOException("log down")` 的 `Sink`（断言 Mark/Measure/Elapsed 均不抛）；旧码 red864.trx 2 红 0 绿，修后定向 StartupProfileTests|StartupRestoreSliceGateTests|WidgetLightupCheckpointGateTests|DiagnosticsWordGateTests|LogOnlyWordGateTests|StallEvidenceGateTests 58/58。
+- **观察项**：`_cpuUnavailableReported` 无锁/非 volatile 首次并发可能多报一行；`ResetForTests` 不重置该标志与 Sink/MemoryReader/ThreadCpuMsReader；`_lastCheckpoint` 与 `_lastCheckpointAt` 分写有短暂配对窗口；`Mark` 两条 `Emit` 在锁外可能交错；`Emit` 吞日志异常为刻意取舍，日志管道坏时无旁路告警。
+- **验证**：build 0/0＋旧码红 red864.trx 2 红 0 绿＋定向 StartupProfileTests|StartupRestoreSliceGateTests|WidgetLightupCheckpointGateTests|DiagnosticsWordGateTests|LogOnlyWordGateTests|StallEvidenceGateTests 58/58（target864.trx）＋docgates-864 34/34＋docgates-864b 34/34＋全量 8481/8481（wi37c-864.trx；8479＋新 2 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片865（余档续审）

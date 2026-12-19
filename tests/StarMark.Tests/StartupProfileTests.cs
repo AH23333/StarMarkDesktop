@@ -91,6 +91,34 @@ public sealed class StartupProfileTests : IDisposable
         Assert.StartsWith("[耗时] 逐组件的细段", _lines[0], StringComparison.Ordinal);
     }
 
+    /// <summary>片864 门测：尺子只做观测，读数委托自己抛错不许反噬启动路径；成对的启动行与内存行仍要落下。</summary>
+    [Fact]
+    public void AThrowingMemoryReaderDoesNotTakeDownTheMark()
+    {
+        StartupProfile.MemoryReader = () => throw new InvalidOperationException("boom");
+        StartupProfile.ResetForTests(1_000);
+
+        var ex = Record.Exception(() => StartupProfile.Mark("迁移", 1_040));
+
+        Assert.Null(ex);
+        Assert.Equal(2, _lines.Count);
+        Assert.StartsWith("[启动] 迁移：", _lines[0], StringComparison.Ordinal);
+        Assert.Equal("[内存] 迁移：读数不可得（InvalidOperationException）", _lines[1]);
+    }
+
+    /// <summary>片864 门测：日志出口自己坏了也不许把 Mark/Measure/Elapsed 变成抛错源（观测不改行为）。</summary>
+    [Fact]
+    public void AThrowingSinkDoesNotTakeDownMarkMeasureOrElapsed()
+    {
+        StartupProfile.Sink = _ => throw new System.IO.IOException("log down");
+        StartupProfile.ResetForTests(1_000);
+        var from = System.Diagnostics.Stopwatch.GetTimestamp();
+
+        Assert.Null(Record.Exception(() => StartupProfile.Mark("迁移", 1_040)));
+        Assert.Null(Record.Exception(() => StartupProfile.Measure("细段", () => 7)));
+        Assert.Null(Record.Exception(() => StartupProfile.Elapsed("排空", from)));
+    }
+
     // ===== 本线程 CPU（批次 TC：让"首帧→让出"这种不到 1 秒的段也能算出"在算还是在等"） =====
     //
     // 起因（批次 TB）：卡顿恢复行那句"其间用了 843 ms CPU"量的不是"其间"（CPU 基线取在判定为卡顿那一刻，

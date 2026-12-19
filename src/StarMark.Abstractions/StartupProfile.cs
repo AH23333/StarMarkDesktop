@@ -87,6 +87,20 @@ public static class StartupProfile
     /// </summary>
     internal static Func<string> MemoryReader = SystemMemoryLine;
 
+    /// <summary>内存读数委托自己抛错也不许反噬启动路径：照实写"读数不可得"，与 <see cref="SystemMemoryLine"/> 的兜底同形。</summary>
+    private static string ReadMemoryLine()
+    {
+        try { return MemoryReader(); }
+        catch (Exception ex) { return "读数不可得（" + ex.GetType().Name + "）"; }
+    }
+
+    /// <summary>观测出口只做观测：日志管道自己坏了也不能把启动/业务调用变成抛错源。</summary>
+    private static void Emit(string line)
+    {
+        try { Sink(line); }
+        catch (Exception) { }
+    }
+
     /// <summary>
     /// 一条刻度的<b>本线程 CPU 读数</b>从哪来（批次 TC）。<b>由宿主在启动最早处接进来</b>——
     /// <c>UIStallWatchdog.InstallSelfCpuReader()</c>（App 构造里、第一把刻度之前）。
@@ -182,10 +196,10 @@ public static class StartupProfile
             line = $"[启动] {segment}：+{sinceLast} ms（自会话开始累计 {now - _start} ms" +
                    $"｜线程#{Environment.CurrentManagedThreadId} CPU 累计 {ThreadCpuField()}）";
         }
-        Sink(line);
+        Emit(line);
         // 计时行与内存行**成对**：只发一条的话，读表的人得自己猜"这堆内存是在哪一段之间涨的"。
         // Measure 不发——它按阈值过滤噪声、且逐组件高频调用，每段都读一次系统开销就跑到被量的那段里去了。
-        Sink($"[内存] {segment}：{MemoryReader()}");
+        Emit($"[内存] {segment}：{ReadMemoryLine()}");
     }
 
     /// <summary>
@@ -239,7 +253,7 @@ public static class StartupProfile
         // 刻度**不论是否达到写日志的阈值都要记**：低于阈值的段正是卡顿时期仅有的刻度（见 LastCheckpoint）。
         // 抛出的一段不记（它没完成），于是看门狗看到的是"最后一个做完的动作"，而不是卡住的那个。
         NoteCheckpoint(label, ms);
-        if (ms >= logWhenMs) Sink($"[耗时] {label}：{ms} ms");
+        if (ms >= logWhenMs) Emit($"[耗时] {label}：{ms} ms");
         return result;
     }
 
@@ -250,7 +264,7 @@ public static class StartupProfile
         work();
         var ms = NowMs - from;
         NoteCheckpoint(label, ms);
-        if (ms >= logWhenMs) Sink($"[耗时] {label}：{ms} ms");
+        if (ms >= logWhenMs) Emit($"[耗时] {label}：{ms} ms");
     }
 
     /// <summary>
@@ -263,6 +277,6 @@ public static class StartupProfile
     {
         var ms = (long)Stopwatch.GetElapsedTime(fromTimestamp).TotalMilliseconds;
         NoteCheckpoint(label, ms);
-        Sink($"[耗时] {label}：{ms} ms");
+        Emit($"[耗时] {label}：{ms} ms");
     }
 }
