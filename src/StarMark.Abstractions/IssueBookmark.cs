@@ -95,6 +95,7 @@ public static class IssueUrlParser
         var host = parsed.Host;
         if (!host.Equals("github.com", StringComparison.OrdinalIgnoreCase)
             && !host.Equals("www.github.com", StringComparison.OrdinalIgnoreCase)) return null;
+        if (!parsed.IsDefaultPort) return null;                 // 非默认端口是另一台服务，不是 GitHub 网页
 
         var parts = new System.Collections.Generic.List<string>();
         foreach (var seg in parsed.Segments)
@@ -111,6 +112,9 @@ public static class IssueUrlParser
         else if (parts[2] == "pull") kind = IssueBookmarkKind.PullRequest;
         else if (parts[2] == "discussions") kind = IssueBookmarkKind.Discussion;
         else return null;
+        // 唯一允许的第 5 段是 PR 的 /files diff 子视图；issue/discussion 多段或 files 之后再挂段都不认。
+        if (parts.Count > 4 && (kind != IssueBookmarkKind.PullRequest || parts.Count != 5 || parts[4] != "files"))
+            return null;
 
         // 第四段必须是正整数编号（/pull/{n}/files 子视图的第 5 段不拦——diff 页是真实会复制的地址）。
         // 只认纯十进制数字：默认 Integer 样式会吞掉正号（+5→5），把坏地址猜成另一颗 issue。

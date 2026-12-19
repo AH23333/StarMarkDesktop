@@ -176,6 +176,37 @@ public sealed class IssueBookmarkTests : System.IDisposable
         }
     }
 
+    [Fact]
+    public void Parse_Rejects_ExtraPathSegmentsBeyondTheAllowedShapes()
+    {
+        // 只认 /{owner}/{repo}/{门}/{number} 与 PR 的 /files 子视图；多出来的段不是 issue 面。
+        var rejects = new[]
+        {
+            "https://github.com/dotnet/runtime/issues/12345/extra",
+            "https://github.com/dotnet/runtime/discussions/7/extra",
+            "https://github.com/dotnet/runtime/pull/456/commits",
+            "https://github.com/dotnet/runtime/pull/456/files/extra",
+        };
+        foreach (var r in rejects)
+        {
+            Assert.True(IssueUrlParser.TryParse(r) is null, $"多出路径段却收了：「{r}」");
+        }
+    }
+
+    [Fact]
+    public void Parse_Rejects_NonDefaultPort()
+    {
+        Assert.NotNull(IssueUrlParser.TryParse("https://github.com:443/dotnet/runtime/issues/1"));
+        foreach (var r in new[]
+        {
+            "https://github.com:8443/dotnet/runtime/issues/1",
+            "http://github.com:8080/dotnet/runtime/pull/2",
+        })
+        {
+            Assert.True(IssueUrlParser.TryParse(r) is null, $"非默认端口不该收：「{r}」");
+        }
+    }
+
     // ============================================================
     // 节 B・GitHubClient.GetIssueAsync：探针族三态（脚本 handler・不触网）
     // ============================================================

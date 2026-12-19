@@ -5974,3 +5974,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red867.trx 1 红 178 绿＋定向 468/468（target867.trx）＋docgates-867 34/34＋docgates-867b 34/34＋全量 8485/8485（wi37c-867.trx；8484＋新 1 例）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片868（余档续审）
+## 七百五十、片868：IssueBookmark.cs 深读（Abstractions・199→203 行）——IssueUrlParser 放行多余路径段与非默认端口（实锤 2 颗 behavior 已修＋2 例门测）
+- **档**：src/StarMark.Abstractions/IssueBookmark.cs:98、:115-117（现 203 行）；tests/StarMark.Tests/IssueBookmarkTests.cs:179-208（+2 Fact，777→808 行）。
+- **实锤**：`IssueUrlParser` 只检查 `parts.Count < 4`，定门后直接取 `parts[3]` 当编号，`issues/12345/extra`、`pull/456/commits`、`pull/456/files/extra` 等任意多段地址都被收成同一 `IssueRef`（违背注释写明的 `/owner/repo/{门}/{number}` ＋PR `/files` 子视图口径）；host 比较不看端口，`https://github.com:8443/...` 被当成 GitHub 网页。
+- **修法**：`:98` 增 `if (!parsed.IsDefaultPort) return null;`；`:115-117` 定门后只允许 PR 的第 5 段恰为 `files` 且不得再有第 6 段。新门测 `IssueBookmarkTests.cs:179-208` 两 Fact（`Parse_Rejects_ExtraPathSegmentsBeyondTheAllowedShapes`、`Parse_Rejects_NonDefaultPort`）旧码 red868.trx 2 红 40 绿（总计 42），修后定向 IssueBookmarkTests|IssueBookmarkUiGateTests|GistBookmarkTests|GistBookmarkUiGateTests 91/91。
+- **观察项**：连续双斜杠仍被折掉空段放行；`GistUrlParser` 端口检查原样；门名大小写敏感；显式默认端口不额外归一。
+- **验证**：build 0/0＋旧码红 red868.trx 2 红 40 绿＋定向 91/91（target868.trx）＋docgates-868 34/34＋docgates-868b 34/34＋全量 8487/8487（wi37c-868.trx；8485＋新 2 例）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片869（余档续审）
