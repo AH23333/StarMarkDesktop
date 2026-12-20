@@ -161,7 +161,7 @@ public sealed class DiagnosticsService
 
     private static LocMessage FormatUnixSeconds(string? seconds)
     {
-        if (string.IsNullOrEmpty(seconds) || !long.TryParse(seconds, CultureInfo.InvariantCulture, out var sec) || sec <= 0)
+        if (string.IsNullOrEmpty(seconds) || !long.TryParse(seconds, CultureInfo.InvariantCulture, out var sec) || sec <= 0 || sec > DateTimeOffset.MaxValue.ToUnixTimeSeconds())
             return LocMessage.Of("diag.value.never");
         // InvariantCulture：诊断时间戳必须恒为公历数字；否则 th-TH 等区域会把年份显示成佛历（2569），
         // 这是本仓多次踩过的"佛历漂移"坑（见 RelativeTimeHelper / ActivityItemViewModel 的同款修）。

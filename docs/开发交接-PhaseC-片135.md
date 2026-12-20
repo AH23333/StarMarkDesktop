@@ -6447,3 +6447,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build926red.log/build926.log）＋旧码红 red926.trx 1 红（总计 24）＋定向 73/73＋docgates-926 34/34＋docgates-926b 34/34＋全量 8572/8572（wi37c-926.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片927（余档续审）
+## 八百零九、片927：DiagnosticsService.cs 深读（Core.Diagnostics・188 行不变・实锤 1 颗 behavior 已修＋1 例门测）：FormatUnixSeconds 漏挡超过 DateTimeOffset 上限的已解析 long，脏检查点让整份诊断收集抛 ArgumentOutOfRangeException。
+- **档**：src/StarMark.Core/Diagnostics/DiagnosticsService.cs:162-170（现 188 行）；tests/StarMark.Tests/DiagnosticsServiceTests.cs:173-183（现 184 行）。
+- **实锤**：`DiagnosticsService.cs:162-170` 的 :164 原条件只有 `string.IsNullOrEmpty(...) || !long.TryParse(...) || sec <= 0`；`CollectAsync` :100-101 读 `sync_state` 的 `github:last_synced_at` 后直调，:169 调 `DateTimeOffset.FromUnixTimeSeconds(sec)`。值 `9223372036854775807` 能 long.TryParse 且 >0 却超上限 253402300799，抛 `ArgumentOutOfRangeException` 且调用链无 catch，整份诊断崩掉。生产可达性：`_repository.GetSyncStateAsync` 原样读回库内文本，旧版本/手改坏库/坏备份/毫秒级脏值都可留下越界 long；同服务 Scalar/GetSchemaVersion 均有 try catch，唯独这里漏。修法 :164 追加 `|| sec > DateTimeOffset.MaxValue.ToUnixTimeSeconds()` 回落 `diag.value.never`；文件仍 188 行。
+- **门测**：`DiagnosticsServiceTests.cs:173-183` Fact `CollectAsync_OutOfRangeSyncCheckpoint_DoesNotCrashAndShowsNever`；旧码 red927.trx 1 红 6 绿（总计 7），修后定向 20/20（target927.trx）。
+- **观察项**：① `sec <= 0` 与非数字仍同一回落；② 正常 `1700000000` 检查点显示不变；③ 回落复用既有 `diag.value.never` 键，不新增文案。
+- **验证**：build 0/0（build927red.log/build927.log）＋旧码红 red927.trx 1 红（总计 7）＋定向 20/20＋docgates-927 34/34＋docgates-927b 34/34＋全量 8573/8573（wi37c-927.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片928（余档续审）

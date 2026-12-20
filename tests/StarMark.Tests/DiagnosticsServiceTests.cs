@@ -169,4 +169,16 @@ public sealed class DiagnosticsServiceTests : IDisposable
         Assert.Equal("2", schema.Args![0]!.ToString());                              // 读到的真是库里那个 2
         Assert.Equal(MigrationRunner.CurrentVersion.ToString(), schema.Args![1]!.ToString());  // 目标那颗槽给的才是代码常量
     }
+
+    [Fact]
+    public async Task CollectAsync_OutOfRangeSyncCheckpoint_DoesNotCrashAndShowsNever()
+    {
+        await _repo.SetSyncStateAsync("github:last_synced_at", "9223372036854775807", CancellationToken.None);
+        var svc = new DiagnosticsService(_factory, _repo, Array.Empty<IItemSource>());
+
+        var entries = await svc.CollectAsync(CancellationToken.None);
+
+        var row = entries.Single(e => e.Label.Key == "diag.label.lastSync");
+        Assert.Equal("diag.value.never", row.Value.Key);
+    }
 }
