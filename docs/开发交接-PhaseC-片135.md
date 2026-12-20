@@ -6407,3 +6407,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red921.trx 1 红（总计 26）＋定向 133/133（target921.trx）＋docgates-921 34/34＋docgates-921b 34/34＋全量 8567/8567（wi37c-921.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片922（余档续审）
+## 八百零四、片922：MarkdownText.cs 深读（Core.Exchange・30 行不变・实锤 1 颗 behavior 已修＋1 例门测）：NormalizeDescription 先 Replace("\r"," ") 再 Replace("\n"," ")，CRLF 一次折行变两个空格；带 Windows 换行的描述经 StarListExporter 导出 Markdown/HTML 成双空格。
+- **档**：src/StarMark.Core/Exchange/MarkdownText.cs:24（现 30 行）；tests/StarMark.Tests/MarkdownTextTests.cs:40-45（现 46 行）。
+- **实锤**：`MarkdownText.cs:22-24` NormalizeDescription 原 :24 为 `subtitle.Trim().Replace("\r"," ").Replace("\n"," ")`，`"  line1\r\nline2  "` 得 `"line1  line2"` 双空格，违背注释「CR/LF 折空格」一次折行语义。生产可达性：`StarListExporter.cs:51` Markdown 描述走 `SanitizeDescription`（`MarkdownText.cs:28` 委托 NormalizeDescription），:93 HTML 描述直接走 NormalizeDescription；带 Windows 换行的 star 描述来自导入或手改。修法 :24 先 `.Replace("\r\n"," ")` 再把孤立 `\r`/`\n` 各折一空格；文件仍 30 行。
+- **门测**：`MarkdownTextTests.cs:40-45` Fact `NormalizeDescription_CrLfLineBreak_FoldsToSingleSpace`（`"  line1\r\nline2  "`→`"line1 line2"`，另钉 `"a\rb\nc"`→`"a b c"`）；旧码 red922.trx 1 红 4 绿（总计 5，实得双空格），修后定向 26/26（target922.trx，含 MarkdownText/StarListExporter/WeeklyDigestExporter）。
+- **观察项**：① CRLF 折一空格，孤立 CR/LF 仍各一空格；② Trim 与不转义语义不变；③ 文件 30 行未增，无 Living 行号指针变动。
+- **验证**：build 0/0＋旧码红 red922.trx 1 红（总计 5）＋定向 26/26（target922.trx）＋docgates-922 34/34＋docgates-922b 34/34＋全量 8568/8568（wi37c-922.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片923（余档续审）

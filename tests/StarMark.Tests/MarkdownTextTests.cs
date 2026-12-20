@@ -36,4 +36,11 @@ public sealed class MarkdownTextTests
     {
         Assert.Equal("Use [v2] C:\\Tools next", MarkdownText.NormalizeDescription("  Use [v2] C:\\Tools\nnext  "));
     }
+
+    [Fact]
+    public void NormalizeDescription_CrLfLineBreak_FoldsToSingleSpace()
+    {
+        Assert.Equal("line1 line2", MarkdownText.NormalizeDescription("  line1\r\nline2  "));
+        Assert.Equal("a b c", MarkdownText.NormalizeDescription("a\rb\nc"));
+    }
 }
