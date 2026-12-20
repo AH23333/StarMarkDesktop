@@ -6415,3 +6415,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red922.trx 1 红（总计 5）＋定向 26/26（target922.trx）＋docgates-922 34/34＋docgates-922b 34/34＋全量 8568/8568（wi37c-922.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片923（余档续审）
+## 八百零五、片923：Highlighter.cs 深读（Core.Text・68 行不变・实锤 1 颗 behavior 已修＋1 例门测）：Split 多词回退只按 ASCII 空格拆词，全角空格（中文输入法）/Tab 分隔的查询拆不开、命中词一个不亮；搜索后端 CjkTokenizer 按 Unicode 空白断词，口径不一致。
+- **档**：src/StarMark.Core/Text/Highlighter.cs:45-55（现 68 行）；tests/StarMark.Tests/HighlighterTests.cs:110-120（现 121 行）。
+- **实锤**：`Highlighter.cs:45-55` 回退分支原 :48 为 `q.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)`，只认 U+0020；查询 `"rust\u3000async"` 或 `"rust\tasync"` 整串不在 `"learning async rust"` 后拆出的唯一 token 仍含分隔符而无一命中，返回整段无高亮。生产可达性：后端 `CjkTokenizer.cs:106` 按 `char.IsWhiteSpace`（含 U+3000 全角空格、U+00A0）断词，中文输入法全角空格或表格粘贴 Tab 会让后端搜到结果、结果行不亮词。修法 :48 改为 `q.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)`；:47 注释同步；文件仍 68 行。
+- **门测**：`HighlighterTests.cs:110-120` Fact `MultiWordQuery_WithFullWidthSpaceOrTab_FallsBackToTokens`（全角空格与 Tab 两档均须回退命中较长词 "async"）；旧码 red923.trx 1 红 18 绿（总计 19，实得空数组），修后定向 28/28（target923.trx，含 Highlighter/CjkTokenizer/SearchQuery/SearchText）。
+- **观察项**：① 全角空格/Tab/换行等 Unicode 空白现与分词同口径；② 单 token 与无命中语义不变，既有 `Split_IsLossless` 不变量仍绿；③ 文件 68 行未增。
+- **验证**：build 0/0＋旧码红 red923.trx 1 红（总计 19）＋定向 28/28（target923.trx）＋docgates-923 34/34＋docgates-923b 34/34＋全量 8569/8569（wi37c-923.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片924（余档续审）

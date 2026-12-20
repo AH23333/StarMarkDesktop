@@ -106,4 +106,16 @@ public class HighlighterTests
         var match = Assert.Single(segs, s => s.IsMatch);
         Assert.Equal("aa", match.Text); // 高亮片段保留原文大小写、取首个出现
     }
+
+    [Fact]
+    public void MultiWordQuery_WithFullWidthSpaceOrTab_FallsBackToTokens()
+    {
+        var fullWidth = Highlighter.Split("learning async rust", "rust\u3000async")
+            .Where(s => s.IsMatch).Select(s => s.Text).ToArray();
+        Assert.Equal(new[] { "async" }, fullWidth);
+
+        var tabbed = Highlighter.Split("learning async rust", "rust\tasync")
+            .Where(s => s.IsMatch).Select(s => s.Text).ToArray();
+        Assert.Equal(new[] { "async" }, tabbed);
+    }
 }

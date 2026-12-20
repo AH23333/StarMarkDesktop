@@ -44,8 +44,8 @@ public static class Highlighter
         var idx = text.IndexOf(q, StringComparison.OrdinalIgnoreCase);
         if (idx < 0)
         {
-            // 退化为按空格拆词，长词优先（优先高亮信息量更大的词）
-            var parts = q.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+            // 退化为按 Unicode 空白拆词（与 CjkTokenizer 同口径），长词优先（优先高亮信息量更大的词）
+            var parts = q.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
             Array.Sort(parts, (a, b) => b.Length.CompareTo(a.Length));
             foreach (var p in parts)
             {
