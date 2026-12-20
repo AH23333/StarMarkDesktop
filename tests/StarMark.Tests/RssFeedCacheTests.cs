@@ -483,4 +483,13 @@ public sealed class RssFeedCacheTests : IDisposable
         Assert.Contains("现在到期", oldText);
         Assert.Contains("刚刚", futureText);
     }
+
+    [Fact]
+    public void IsDue_WithLongMinFetchedAt_DoesNotWrapNegativeAndAgreesWithUntilDue()
+    {
+        var cached = Cached(long.MinValue);
+
+        Assert.True(RssFeedCache.IsDue(cached, Now));
+        Assert.Equal(TimeSpan.Zero, RssFeedCache.UntilDue(cached, Now));
+    }
 }

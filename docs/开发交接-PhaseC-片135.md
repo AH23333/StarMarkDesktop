@@ -6423,3 +6423,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red923.trx 1 红（总计 19）＋定向 28/28（target923.trx）＋docgates-923 34/34＋docgates-923b 34/34＋全量 8569/8569（wi37c-923.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片924（余档续审）
+## 八百零六、片924：RssFeedCache.cs 深读（Core.Feed・217 行不变・实锤 1 颗 behavior 已修＋1 例门测）：IsDue 裸减法在坏档 FetchedAtUnix=long.MinValue 溢出成负、判成没到期永不自动补抓，与 UntilDue 的“现在到期”矛盾。
+- **档**：src/StarMark.Core/Feed/RssFeedCache.cs:98-99（现 217 行）；tests/StarMark.Tests/RssFeedCacheTests.cs:487-494（现 495 行）。
+- **实锤**：`RssFeedCache.cs:98-99` 原 :99 为 `nowUnix - cached.FetchedAtUnix >= (int)AutoRefreshGap.TotalSeconds`；`long.MinValue` 档可经手改/坏档 `RssCacheStore.Load` :44→`RssFeedCache.Normalize` :192-208 原样带入（只筛 SourceId/条数），`RssPageViewModel.cs:193` DueCount 与 :270 自动刷新都按 IsDue 过滤，溢出为负后该源永远不补抓；`RssSourceStatus.cs:41` 用 UntilDue 却显示“现在到期”。修法 :99 改走同文件 `SaturatingElapsedSeconds(cached.FetchedAtUnix, nowUnix)`；文件仍 217 行，行号未移。
+- **门测**：`RssFeedCacheTests.cs:487-494` Fact `IsDue_WithLongMinFetchedAt_DoesNotWrapNegativeAndAgreesWithUntilDue`；旧码 red924.trx 1 红 44 绿（总计 45），修后定向 45/45（target924.trx）。
+- **观察项**：① 未来极端时间（long.MaxValue）仍按未到期，与 UntilDue 一致；② 正常区间与 FetchedAtUnix==0 语义不变；③ 只换算式无移行无新字段。
+- **验证**：build 0/0（build924red.log/build924.log）＋旧码红 red924.trx 1 红（总计 45）＋定向 45/45＋docgates-924 34/34＋docgates-924b 34/34＋全量 8570/8570（wi37c-924.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片925（余档续审）

@@ -96,7 +96,7 @@ public static class RssFeedCache
     /// <para>从没抓过（<c>FetchedAtUnix == 0</c>）算到期——第一次进这一页必须真去抓一次，
     /// 否则缓存永远是空的，看上去就像"功能没生效"。</para></summary>
     public static bool IsDue(RssCachedSource? cached, long nowUnix)
-        => cached is null || cached.FetchedAtUnix == 0 || nowUnix - cached.FetchedAtUnix >= (int)AutoRefreshGap.TotalSeconds;
+        => cached is null || cached.FetchedAtUnix == 0 || SaturatingElapsedSeconds(cached.FetchedAtUnix, nowUnix) >= (int)AutoRefreshGap.TotalSeconds;
 
     /// <summary>还有多久到期（给状态行说"下次自动刷新 X 小时后"，让用户知道它不是坏了）。</summary>
     public static TimeSpan UntilDue(RssCachedSource? cached, long nowUnix)
