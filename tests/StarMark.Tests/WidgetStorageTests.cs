@@ -583,5 +583,19 @@ public sealed class WidgetStorageTests : IDisposable
         Assert.Empty(inst.Countdowns!);
         Assert.Empty(inst.Alarms!);
     }
+
+    [Fact]
+    public void Normalize_FillsBlankAndDeduplicatesInstanceIds()
+    {
+        var parsed = System.Text.Json.JsonSerializer.Deserialize<WidgetStoreData>(
+            """{"Version":3,"Instances":[{"Id":null,"Kind":3},{"Id":"same","Kind":0},{"Id":"same","Kind":1}]}""")!;
+
+        var result = WidgetStorage.Normalize(parsed);
+
+        Assert.Equal(3, result.Instances.Count);
+        Assert.All(result.Instances, i => Assert.False(string.IsNullOrWhiteSpace(i.Id)));
+        Assert.Equal(3, result.Instances.Select(i => i.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.Contains(result.Instances, i => i.Id == "same");
+    }
 }
 

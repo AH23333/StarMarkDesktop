@@ -674,8 +674,12 @@ public sealed class WidgetStorage
         // 真要收，做的应是<b>看得见、要先确认的清理入口</b>（同 ClipIMG-3a 那条"孤儿只数不删"的口径），
         // 而不是让一次读取替用户做决定。要恢复限量也必须只挂在写路径上，并配一条"裁掉了什么"的可见告知。
         data.Instances.RemoveAll(inst => inst is null);
+        // 实例 Id 是窗口/配置/删除的字典键；显式 null、空白或重复 Id 会让 ShowNow 的字典查找抛错或两实例串成一窗。
+        var usedInstanceIds = new HashSet<string>(StringComparer.Ordinal);
         foreach (var inst in data.Instances)
         {
+            if (string.IsNullOrWhiteSpace(inst.Id)) inst.Id = Guid.NewGuid().ToString("N");
+            while (!usedInstanceIds.Add(inst.Id)) inst.Id = Guid.NewGuid().ToString("N");
             inst.Todos = inst.Todos ?? new List<TodoItem>();
             inst.Notes = inst.Notes ?? new List<QuickNoteItem>();
             inst.Links = inst.Links ?? new List<LinkItem>();

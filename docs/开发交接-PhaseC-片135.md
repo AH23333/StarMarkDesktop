@@ -6399,3 +6399,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red920.trx 1 红（总计 19）＋定向 132/132（target920.trx）＋docgates-920 34/34＋docgates-920b 34/34＋全量 8566/8566（wi37c-920.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片921（余档续审）
+## 八百零三、片921：WidgetStorage.cs 续读（Core.Widgets・849→853 行・实锤 1 颗 behavior 已修＋1 例门测）：Normalize 剔掉 Instances 内 null 元素后不校验 Id；显式 null/空白 Id 留作窗口字典键让 ShowNow 抛 ArgumentNullException（被 catch 吞、组件永不显示），重复 Id 让多实例串一窗、删除只删第一条。
+- **档**：src/StarMark.Core/Widgets/WidgetStorage.cs:677-682（现 853 行）；tests/StarMark.Tests/WidgetStorageTests.cs:587-600（现 601 行）。
+- **实锤**：`WidgetStorage.cs:676-682` 原在 RemoveAll(inst is null) 后直接 foreach，无 Id 校验；JSON `{"Version":3,"Instances":[{"Id":null,"Kind":3},{"Id":"same","Kind":0},{"Id":"same","Kind":1}]}` 得 null Id 与重复 Id。生产可达性：Load :475 调 Normalize；UI `WidgetManager.Lifecycle.cs:143-147` ShowInternal(inst.Id)，`ShowNow` :186 `_windows.TryGetValue(id,...)` 遇 null 键抛 ArgumentNullException 被 :201 catch 吞、组件永不显示；重复 Id 在 `_windows[id]=window` 撞键只建一窗，RemoveInstanceAsync :39-42 只删首条；FindInstance `WidgetStorage.cs:732/737` 只命中首条。修法 :677-682 新增 usedInstanceIds(Ordinal)，空白补 Guid 后 while(!usedInstanceIds.Add) 重派重复者；文件 849→853 行，:11/:159/:372/:647 旧/Living 指针因插在 :676 后零漂移。
+- **门测**：`WidgetStorageTests.cs:587-600` Fact `Normalize_FillsBlankAndDeduplicatesInstanceIds`（JSON→Normalize→3 实例 Id 均非空互异、先出现 "same" 保留）；旧码 red921.trx 1 红 25 绿（总计 26，实得首项 Id=null），修后定向 133/133（target921.trx，含 WidgetStorage/WidgetLayout/WidgetSnapshot/AlarmWiringGate/SnapshotLocalItemScope/SnapshotInstancePrefix）。
+- **观察项**：① null/空白 Id 补 Guid，重复 Id 先到先得；② 正常唯一 Id 原样；③ :700 之后四列表过滤保留不变。
+- **验证**：build 0/0＋旧码红 red921.trx 1 红（总计 26）＋定向 133/133（target921.trx）＋docgates-921 34/34＋docgates-921b 34/34＋全量 8567/8567（wi37c-921.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片922（余档续审）
