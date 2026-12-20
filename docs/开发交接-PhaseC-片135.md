@@ -6391,3 +6391,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0＋旧码红 red919.trx 1 红（总计 25）＋定向 131/131（target919.trx）＋docgates-919 34/34＋docgates-919b 34/34＋全量 8565/8565（wi37c-919.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片920（余档续审）
+## 八百零二、片920：WidgetLayout.cs 深读（Core.Widgets・157→160 行・实锤 1 颗 behavior 已修＋1 例门测）：WidgetLayoutCollection.Normalize 只补空白 Id、不去重重复 Id；多条布局同 Id 时 FindLayout/DeleteLayout/SaveLayout 按 Id 只认第一条，删一条后同 Id 仍在，像「删了又回来」。
+- **档**：src/StarMark.Core/Widgets/WidgetLayout.cs:94-101（现 160 行）；tests/StarMark.Tests/WidgetLayoutTests.cs:256-269（现 270 行）。
+- **实锤**：`WidgetLayout.cs:90-107` 的 Normalize 原 :98 只补空白 Id，无去重；三条 Id="same" 归一后仍同 Id。生产可达性：`WidgetStorage.Load` :475 经 Normalize（:654 布局集合归一），`FindLayout` :760 与 `DeleteLayout` :788 `FirstOrDefault(l => l.Id == id)` 只命中第一条，`SaveLayout` :773-774 只移除第一条再追加，坏 Id 长期残留；手改 JSON／合并备份／OneDrive 截断可达。修法 :94-95 新增 `usedIds`（Ordinal），:101 空白补号后 `while (!usedIds.Add(l.Id)) l.Id = Guid.NewGuid().ToString("N");`；文件 157→160 行。
+- **门测**：`WidgetLayoutTests.cs:256-269` Fact `Normalize_RegeneratesDuplicateIds_SoDeleteAndFindStaySingleValued`（三条同 Id "same"→3 个互异非空 Id、先出现 A 保留 "same"）；旧码 red920.trx 1 红 18 绿（总计 19，实得 Distinct=1），修后定向 132/132（target920.trx，含 WidgetLayout/WidgetStorage/WidgetSnapshot/AlarmWiringGate/SnapshotLocalItemScope/SnapshotInstancePrefix）。
+- **观察项**：① 空白 Id 补齐后再入 usedIds；② 正常唯一 Id 原样、排序不变；③ Living 无 WidgetLayout.cs 行号指针，文件 160 行不影响指针闸门。
+- **验证**：build 0/0＋旧码红 red920.trx 1 红（总计 19）＋定向 132/132（target920.trx）＋docgates-920 34/34＋docgates-920b 34/34＋全量 8566/8566（wi37c-920.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片921（余档续审）

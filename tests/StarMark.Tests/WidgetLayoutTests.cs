@@ -252,4 +252,19 @@ public sealed class WidgetLayoutTests
 
         Assert.Equal(new[] { "apple", "Banana" }, result.Select(l => l.Name).ToArray());
     }
+
+    [Fact]
+    public void Normalize_RegeneratesDuplicateIds_SoDeleteAndFindStaySingleValued()
+    {
+        var result = WidgetLayoutCollection.Normalize(new[]
+        {
+            new WidgetLayout { Id = "same", Name = "A" },
+            new WidgetLayout { Id = "same", Name = "B" },
+            new WidgetLayout { Id = "same", Name = "C" },
+        });
+
+        Assert.Equal(3, result.Select(l => l.Id).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(result, l => Assert.False(string.IsNullOrWhiteSpace(l.Id)));
+        Assert.Equal("same", result.Single(l => l.Name == "A").Id);
+    }
 }

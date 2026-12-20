@@ -91,11 +91,14 @@ public static class WidgetLayoutCollection
     {
         var result = new List<WidgetLayout>();
         if (layouts is null) return result;
+        // 手改 JSON／合并备份可能带来重复 Id；FindLayout/DeleteLayout 按 Id 只认第一条，不重派时删一条像没删。
+        var usedIds = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var l in layouts)
         {
             if (l is null) continue;
             if (string.IsNullOrWhiteSpace(l.Id)) l.Id = Guid.NewGuid().ToString("N");
+            while (!usedIds.Add(l.Id)) l.Id = Guid.NewGuid().ToString("N");
             l.Entries ??= new List<WidgetLayoutEntry>();
             l.Entries = l.Entries
                 .Where(e => e is not null)
