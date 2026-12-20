@@ -58,7 +58,7 @@ public sealed class GitHubRateLimit
             return null;
         if (!long.TryParse(remainingValues.FirstOrDefault() ?? "", out var remaining) || remaining < 0)
             return null;
-        if (!long.TryParse(resetValues.FirstOrDefault() ?? "", out var reset))
+        if (!long.TryParse(resetValues.FirstOrDefault() ?? "", out var reset) || reset < DateTimeOffset.MinValue.ToUnixTimeSeconds() || reset > DateTimeOffset.MaxValue.ToUnixTimeSeconds())
             return null;
         return new GitHubRateLimitSnapshot(remaining, reset, nowUtc);
     }

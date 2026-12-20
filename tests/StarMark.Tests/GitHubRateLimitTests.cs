@@ -218,4 +218,17 @@ public sealed class GitHubRateLimitTests
         }
         return count;
     }
+
+    [Fact]
+    public void Parse_OutOfRangeResetUnixSeconds_IsRejectedLikeOtherBadHeaders()
+    {
+        foreach (var reset in new[] { long.MaxValue.ToString(), long.MinValue.ToString() })
+        {
+            var resp = new HttpResponseMessage(HttpStatusCode.OK);
+            resp.Headers.Add("X-RateLimit-Remaining", "10");
+            resp.Headers.Add("X-RateLimit-Reset", reset);
+
+            Assert.Null(GitHubRateLimit.Parse(resp.Headers, DateTimeOffset.FromUnixTimeSeconds(1_700_000_000)));
+        }
+    }
 }

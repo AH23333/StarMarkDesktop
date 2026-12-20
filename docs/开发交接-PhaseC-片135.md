@@ -6455,3 +6455,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build927red.log/build927.log）＋旧码红 red927.trx 1 红（总计 7）＋定向 20/20＋docgates-927 34/34＋docgates-927b 34/34＋全量 8573/8573（wi37c-927.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片928（余档续审）
+## 八百一十、片928：GitHubRateLimit.cs 深读（Integrations.GitHub・90 行不变・实锤 1 颗 behavior 已修＋1 例门测）：Parse 不校验 X-RateLimit-Reset 的 DateTimeOffset 可表示范围，越界头值进遥测快照，令后台三处 FromUnixTimeSeconds 日志抛异常。
+- **档**：src/StarMark.Integrations/GitHub/GitHubRateLimit.cs:61（现 90 行）；tests/StarMark.Tests/GitHubRateLimitTests.cs:222-233（现 234 行）。
+- **实锤**：`GitHubRateLimit.cs:53-64` 原 :61 只 `long.TryParse(resetValues.FirstOrDefault() ?? "", out var reset)` 即接受，:63 直接建快照；文档 :35 说“头缺/坏＝旧读数原样”，但 `9223372036854775807` 与 `long.MinValue` 都能解析并进快照。生产可达性：`GitHubClient.cs:733/:740/:747` 三处咽喉对每个 HTTP 响应喂 `RateLimit.UpdateFrom`，中间盒/企业代理/上游坏值可注入；Remaining 低时 `ShouldRun` 让路，`ReadmeArchiver.cs:125`、`ReleaseAuditor.cs:124`、`StarHealthAuditor.cs:143` 随即 `DateTimeOffset.FromUnixTimeSeconds(quota.ResetUnixUtc)` 抛 `ArgumentOutOfRangeException`，整轮后台巡检/观察走异常路径而非正常让路；Remaining 高时判据还会按永不重置的伪窗口卡死。修法 :61 追加 `reset < DateTimeOffset.MinValue.ToUnixTimeSeconds() || reset > DateTimeOffset.MaxValue.ToUnixTimeSeconds()` 返回 null；文件仍 90 行。
+- **门测**：`GitHubRateLimitTests.cs:222-233` Fact `Parse_OutOfRangeResetUnixSeconds_IsRejectedLikeOtherBadHeaders`（long.MaxValue 与 long.MinValue 均断言 null）；旧码 red928.trx 1 红 17 绿（总计 18），修后定向 57/57（target928.trx）。
+- **观察项**：① 正常 `1800000000` 解析与策略矩阵不变；② Remaining 负值校验、缺头/非数字回落旧读数口径不变；③ 只拒绝 DateTimeOffset 不可表示的 Reset，无新字段。
+- **验证**：build 0/0（build928red.log/build928.log）＋旧码红 red928.trx 1 红（总计 18）＋定向 57/57＋docgates-928 34/34＋docgates-928b 34/34＋全量 8574/8574（wi37c-928.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片929（余档续审）
