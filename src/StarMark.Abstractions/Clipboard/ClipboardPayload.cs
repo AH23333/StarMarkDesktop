@@ -1,4 +1,4 @@
-﻿#nullable enable
+#nullable enable
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -303,9 +303,9 @@ public static partial class ClipboardPayload
                         Unpack(U32(data, src + x * 4), redMask, greenMask, blueMask, bgra, o);
                         break;
                     case 24:
-                        bgra[o] = data[src + x * 3];
-                        bgra[o + 1] = data[src + x * 3 + 1];
-                        bgra[o + 2] = data[src + x * 3 + 2];
+                        // 24 位没有整双字可读：拼成低 24 位一样交给 Unpack，BI_RGB 才直抄 B,G,R
+                        if (compression == BiBitFields) Unpack((uint)(data[src + x * 3] | data[src + x * 3 + 1] << 8 | data[src + x * 3 + 2] << 16), redMask, greenMask, blueMask, bgra, o);
+                        else { bgra[o] = data[src + x * 3]; bgra[o + 1] = data[src + x * 3 + 1]; bgra[o + 2] = data[src + x * 3 + 2]; }
                         break;
                     case 16:
                         Unpack((uint)U16(data, src + x * 2), redMask, greenMask, blueMask, bgra, o);

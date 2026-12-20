@@ -621,4 +621,18 @@ public sealed class ClipboardImagePayloadTests
         Assert.True(DibOk(head.ToArray(), out var f, out _));
         Assert.Equal(new byte[] { 0, 128, 128, 255 }, f.Bgra);
     }
+
+    [Fact]
+    public void Bitfields24HonorsMasksInsteadOfBlindlyCopyingBgrBytes()
+    {
+        // 24bpp BI_BITFIELDS：低字节是红（0x0000FF）、高字节是蓝（0xFF0000）。
+        // 直接按 B,G,R 抄字节会把红蓝对调；位掩码分支必须和 16/32 位一样走 Unpack。
+        var head = Header(40, 1, 1, 24, 3);
+        AppendU32(head, 0x0000FF);
+        AppendU32(head, 0x00FF00);
+        AppendU32(head, 0xFF0000);
+        head.AddRange(new byte[] { 10, 20, 30, 0 });   // stride=4 的补齐
+        Assert.True(DibOk(head.ToArray(), out var f, out _));
+        Assert.Equal(new byte[] { 30, 20, 10, 255 }, f.Bgra);
+    }
 }

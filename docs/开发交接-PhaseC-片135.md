@@ -6431,3 +6431,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build924red.log/build924.log）＋旧码红 red924.trx 1 红（总计 45）＋定向 45/45＋docgates-924 34/34＋docgates-924b 34/34＋全量 8570/8570（wi37c-924.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片925（余档续审）
+## 八百零七、片925：ClipboardPayload.cs 深读（Abstractions.Clipboard・370 行不变・实锤 1 颗 behavior 已修＋1 例门测）：24 位 BI_BITFIELDS 的像素分支直抄 B,G,R 字节、无视三张位掩码，低字节红/高字节蓝的布局被红蓝对调。
+- **档**：src/StarMark.Abstractions/Clipboard/ClipboardPayload.cs:305-309（现 370 行）；tests/StarMark.Tests/ClipboardImagePayloadTests.cs:625-637（现 638 行）。
+- **实锤**：`ClipboardPayload.cs:305-309` 原 :306-308 直接按 `bgra[o]=byte0` 等抄字节；BI_RGB 24 位（默认 B,G,R）无碍，但 `compression==BiBitFields` 时 :266 读出的三张掩码在 24 位分支未用。掩码 R=0x0000FF/G=0x00FF00/B=0xFF0000、像素 10,20,30 应 BGRA=30,20,10,255，旧码得 10,20,30,255。生产可达性：`ClipboardNative.cs:112` 采集系统剪贴板 CF_DIB/CF_DIBV5 直接调 `TryDecodeDib`，Ditto 库 `Data.ooData` 同走此函数。修法 :307 拼低 24 位走 `Unpack`，:308 BI_RGB 保留直抄，:306 注释；文件仍 370 行，行号零漂移。
+- **门测**：`ClipboardImagePayloadTests.cs:625-637` Fact `Bitfields24HonorsMasksInsteadOfBlindlyCopyingBgrBytes`；旧码 red925.trx 1 红 64 绿（总计 65），修后定向 65/65（target925.trx）。
+- **观察项**：① BI_RGB 24 位 `Dib24SkipsRowPadding` 直抄语义不变；② 16/32 位位掩码与 10-10-10-2 既有路径未动；③ 行跨距补齐不变，文件仍 370 行。
+- **验证**：build 0/0（build925red.log/build925.log）＋旧码红 red925.trx 1 红（总计 65）＋定向 65/65＋docgates-925 34/34＋docgates-925b 34/34＋全量 8571/8571（wi37c-925.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片926（余档续审）
