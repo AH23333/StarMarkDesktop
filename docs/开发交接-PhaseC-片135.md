@@ -6463,3 +6463,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build928red.log/build928.log）＋旧码红 red928.trx 1 红（总计 18）＋定向 57/57＋docgates-928 34/34＋docgates-928b 34/34＋全量 8574/8574（wi37c-928.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片929（余档续审）
+## 八百一十一、片929：IAiUsageRepository.cs 深读（Abstractions・103→108 行・实锤 1 颗 behavior 已修＋1 例门测）：AiUsageTrend.LastDays 对贴着 DateTime.MinValue 的合法 anchor 仍按 end.AddDays(-i) 往前铺日，越界抛 ArgumentOutOfRangeException，整条 AI 仪表盘趋势读被异常收走。
+- **档**：src\StarMark.Abstractions\IAiUsageRepository.cs:65-76（现 108 行）；tests\StarMark.Tests\AiUsageTests.cs:349-360（现 361 行）。
+- **实锤**：`IAiUsageRepository.cs:59-78` 的 `AiUsageTrend.LastDays` 原 `:67-70` 循环 `var key = end.AddDays(-i).ToString(...)`；`:62` 只挡 `dayCount <= 0`，未防 `end` 贴着 `DateTime.MinValue`。`anchor = DateTimeOffset.FromUnixTimeSeconds(-62135596800)`（合法下界＝0001-01-01）且 `dayCount = 7` 时首轮 `end.AddDays(-6)` 直接抛 `ArgumentOutOfRangeException`（red929 实测 1 红）。生产可达性：`AiClassifyService.DashboardSnapshotAsync:494-503` 取 `ai_usage` 的 `MAX(at)`，`:498` 构造 `DateTimeOffset.FromUnixTimeSeconds(max.Value)`，`:503` 交 `AiUsageTrend.LastDays(rawDays, latest, trendDays)`；`ai_usage.at` 是无范围约束的 INTEGER，坏备份/手改/导入留下 `-62135596800`（合法 Unix 秒且 `FromUnixTimeSeconds` 可表示）就能让打开 AI 仪表盘时趋势铺日崩掉整条读。修法：`:65-76` 先算 `back = Math.Min(dayCount - 1, (end - DateTime.MinValue.Date).Days)`，从 `start = end.AddDays(-back)` 只铺 `[0001-01-01, end]` 可表示连续日，不再对不可表示日期 `AddDays(-i)`；正常 anchor 日期序列与原有 3 测逐日一致。文件 103→108 行。
+- **门测**：`AiUsageTests.cs:349-360` Fact `LastDays_AnchorAtRepresentableMinimum_DoesNotThrowAndKeepsAvailableDays`（最小 anchor+7 天窗口断言不抛、返回 1 天 `0001-01-01` 并保留 444 token）；旧码 red929.trx 1 红 3 绿（总计 4），修后定向 33/33（target929.trx）。
+- **观察项**：① 正常 anchor 的升序、缺日补零、窗外丢弃、同名后写胜、dayCount<=0 空表口径均不变；② 贴最小边界只截断到可表示区间、不重复最早日；③ 纯函数面改动，不碰仓储/AI 服务/界面，不改 `AiUsageRepository` 读写契约。
+- **验证**：build 0/0（build929red.log/build929.log）＋旧码红 red929.trx 1 红（总计 4）＋定向 33/33＋docgates-929 34/34＋docgates-929b 34/34＋全量 8575/8575（wi37c-929.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片930（余档续审）

@@ -345,4 +345,17 @@ public sealed class AiUsageTrendTests
         Assert.Empty(AiUsageTrend.LastDays(Array.Empty<AiUsageDay>(), Anchor, 0));
         Assert.Empty(AiUsageTrend.LastDays(Array.Empty<AiUsageDay>(), Anchor, -1));
     }
+
+    [Fact]
+    public void LastDays_AnchorAtRepresentableMinimum_DoesNotThrowAndKeepsAvailableDays()
+    {
+        var anchor = DateTimeOffset.FromUnixTimeSeconds(-62135596800);   // FromUnixTimeSeconds 合法下界（0001-01-01）
+        var raw = new[] { new AiUsageDay("0001-01-01", 4, 444) };
+
+        var days = AiUsageTrend.LastDays(raw, anchor, 7);
+
+        Assert.Single(days);
+        Assert.Equal("0001-01-01", days[0].Day);
+        Assert.Equal(444, days[0].TotalTokens);
+    }
 }

@@ -63,10 +63,15 @@ public static class AiUsageTrend
         var byDay = new System.Collections.Generic.Dictionary<string, AiUsageDay>(System.StringComparer.Ordinal);
         foreach (var day in raw) byDay[day.Day] = day;   // 同名后写胜：仓储侧 GROUP BY 后本无重名，防御一句
         var end = anchor.LocalDateTime.Date;
-        var days = new System.Collections.Generic.List<AiUsageDay>(dayCount);
-        for (var i = dayCount - 1; i >= 0; i--)
+        // 可表示边界：anchor 贴着 DateTime.MinValue 时往前铺不出满 dayCount 天（AddDays(-i) 会抛）；
+        // 只铺 [0001-01-01, end] 这段能表示的连续日，不重复最早日。
+        var back = Math.Min(dayCount - 1, (end - DateTime.MinValue.Date).Days);
+        var start = end.AddDays(-back);
+        var span = back + 1;
+        var days = new System.Collections.Generic.List<AiUsageDay>(span);
+        for (var i = 0; i < span; i++)
         {
-            var key = end.AddDays(-i).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            var key = start.AddDays(i).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
             days.Add(byDay.TryGetValue(key, out var found) ? found : new AiUsageDay(key, 0, 0));
         }
         return days;
