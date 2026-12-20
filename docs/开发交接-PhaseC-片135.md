@@ -6439,3 +6439,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build925red.log/build925.log）＋旧码红 red925.trx 1 红（总计 65）＋定向 65/65＋docgates-925 34/34＋docgates-925b 34/34＋全量 8571/8571（wi37c-925.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片926（余档续审）
+## 八百零八、片926：DateTimeText.cs 深读（Abstractions・274→277 行・实锤 1 颗 behavior 已修＋1 例门测）：RelativeMessage 裸减且日期兜底不夹值，越界历史时间戳抛 ArgumentOutOfRangeException 或回绕误报“刚刚”。
+- **档**：src/StarMark.Abstractions/DateTimeText.cs:264-276（现 277 行）；tests/StarMark.Tests/RelativeTimeTextTests.cs:106-111（现 112 行）。
+- **实锤**：`DateTimeText.cs:264-276` 原 :266 `var diff = now.ToUnixTimeSeconds() - unixSeconds;`、原 :272 直接 `FromUnixTimeSeconds(unixSeconds)`；`unixSeconds=-62135596801`（MinValue 再 -1）差值约 1.77e9≥30 天走日期兜底抛 `ArgumentOutOfRangeException`；`long.MinValue` 减法回绕为负、`diff<60` 误报“刚刚”。生产可达性：`RelativeTimeHelper.cs:16` 转 `DateTimeText.Relative`，被 `ItemCardViewModel.cs:478`（UpdatedAt）与 `ActivityItemViewModel.cs:65`（At）调用；`WeeklyDigestExporter.cs:102` 周报导出直调；库 INTEGER 时间戳无范围约束，备份导入/手改/坏行可带越界旧值。修法 :266-268 先取 nowUnix，未来归 0 差、过去用 `(ulong)nowUnix - (ulong)unixSeconds`；:273 用 `Math.Clamp` 夹到 DateTimeOffset 可表示秒范围再 `FromUnixTimeSeconds`；文件 274→277 行。
+- **门测**：`RelativeTimeTextTests.cs:106-111` Fact `OutOfRangePastTimestampFallsBackToClampedDateInsteadOfThrowingOrSayingJustNow`（MinValue-1 与 long.MinValue 均得 `0001-01-01`）；旧码 red926.trx 1 红 23 绿（总计 24），修后定向 73/73（target926.trx）。
+- **观察项**：① 未来时间（含 long.MaxValue）仍落“刚刚”；② 四档阈值、30 天常量引用与时区换算顺序不变；③ `RelativeTimeTextGateTests` 全文法守门仍绿。
+- **验证**：build 0/0（build926red.log/build926.log）＋旧码红 red926.trx 1 红（总计 24）＋定向 73/73＋docgates-926 34/34＋docgates-926b 34/34＋全量 8572/8572（wi37c-926.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片927（余档续审）

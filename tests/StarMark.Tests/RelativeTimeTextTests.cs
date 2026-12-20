@@ -102,4 +102,11 @@ public sealed class RelativeTimeTextTests
 
     [Fact]
     public void JustNowIsTheTwoCharacterWord() => Assert.Equal("刚刚", DateTimeText.JustNowMessage().Render());
+
+    [Fact]
+    public void OutOfRangePastTimestampFallsBackToClampedDateInsteadOfThrowingOrSayingJustNow()
+    {
+        Assert.Equal("0001-01-01", DateTimeText.Relative(DateTimeOffset.MinValue.ToUnixTimeSeconds() - 1, Now, Plus8));
+        Assert.Equal("0001-01-01", DateTimeText.Relative(long.MinValue, Now, Plus8));
+    }
 }

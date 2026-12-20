@@ -263,12 +263,15 @@ public static class DateTimeText
     /// </summary>
     public static LocMessage RelativeMessage(long unixSeconds, DateTimeOffset now, TimeZoneInfo zone)
     {
-        var diff = now.ToUnixTimeSeconds() - unixSeconds;
+        var nowUnix = now.ToUnixTimeSeconds();
+        if (unixSeconds >= nowUnix) return JustNowMessage();
+        var diff = (ulong)nowUnix - (ulong)unixSeconds;
         if (diff < 60) return JustNowMessage();
-        if (diff < 3_600) return MinutesAgoMessage(diff / 60);
-        if (diff < 86_400) return HoursAgoMessage(diff / 3_600);
-        if (diff < AppConstants.ThirtyDaysInSeconds) return DaysAgoMessage(diff / 86_400);
+        if (diff < 3_600) return MinutesAgoMessage((long)(diff / 60));
+        if (diff < 86_400) return HoursAgoMessage((long)(diff / 3_600));
+        if (diff < (ulong)AppConstants.ThirtyDaysInSeconds) return DaysAgoMessage((long)(diff / 86_400));
+        var clamped = Math.Clamp(unixSeconds, DateTimeOffset.MinValue.ToUnixTimeSeconds(), DateTimeOffset.MaxValue.ToUnixTimeSeconds());
         return LocMessage.Of("common.rawValue",
-            Day(TimeZoneInfo.ConvertTime(DateTimeOffset.FromUnixTimeSeconds(unixSeconds), zone)));
+            Day(TimeZoneInfo.ConvertTime(DateTimeOffset.FromUnixTimeSeconds(clamped), zone)));
     }
 }
