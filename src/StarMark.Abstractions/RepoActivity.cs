@@ -75,7 +75,7 @@ public static class RepoActivityProfile
             && !(latestReleaseAt is long released && starred < released && released <= now))
             return RepoActivity.Zombie;
 
-        var age = now - pushedAt.Value;
+        var age = (decimal)now - pushedAt.Value;
         if (age <= ActiveWindowDays * SecondsPerDay) return RepoActivity.Active;
         if (age <= SlowingWindowDays * SecondsPerDay) return RepoActivity.Slowing;
         return RepoActivity.Dormant;

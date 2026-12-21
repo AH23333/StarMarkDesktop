@@ -254,4 +254,15 @@ public sealed class RepoActivityProfileTests
         item.LatestReleaseAt = null;
         Assert.Equal(RepoActivity.Zombie, RepoActivityProfile.Classify(item, now));
     }
+
+    [Fact]
+    public void ExtremeNegativePushedAt_DoesNotWrapIntoActive()
+    {
+        var now = 1_700_000_000L;
+        // long.MinValue 附近做 long 减法会回绕成负 age，旧码把最老的垃圾值误判 Active（与 -100 落 Dormant 自相矛盾）
+        Assert.Equal(RepoActivity.Dormant,
+            RepoActivityProfile.Classify(false, long.MinValue, null, now));
+        Assert.Equal(RepoActivity.Dormant,
+            RepoActivityProfile.Classify(false, long.MinValue + Day, null, now));
+    }
 }

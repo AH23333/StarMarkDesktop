@@ -6479,3 +6479,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build930red.log/build930.log）＋旧码红 red930.trx 1 红（总计 15）＋定向 86/86＋docgates-930 34/34＋docgates-930b 34/34＋全量 8576/8576（wi37c-930.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片931（Abstractions/Core 边界续审）
+## 八百一十三、片931：RepoActivity.cs 深读（Abstractions・92 行不变・实锤 1 颗 behavior 已修＋1 例门测）：活跃度分型器的 age 用 long 相减，坏 extra_json 的 PushedAt=long.MinValue 附近回绕成负值，把最老的垃圾时间误判成「活跃」。
+- **档**：src\StarMark.Abstractions\RepoActivity.cs:78（现 92 行）；tests\StarMark.Tests\RepoActivityProfileTests.cs:258-267（现 268 行）。
+- **实锤**：`RepoActivity.cs:59-82` 的 `RepoActivityProfile.Classify` 原 `:78` `var age = now - pushedAt.Value;` 裸 long 相减无溢出护栏；`pushedAt = long.MinValue`（或 `long.MinValue + 1d`）、`now = 1_700_000_000` 时数学差 ≈ 9.22e18 + now 超出 long 上限，unchecked 回绕成负数 → `age <= ActiveWindow` 为真、误判 `Active`（red931 实测 1 红），与既有门测 `-100 ⇒ Dormant` 及头注「坏数据 ⛔ 假装新鲜」矛盾。生产可达性：`GitHubStarExtra.TryRead` 从用户可手改/坏备份库的 `extra_json` 把 `PushedAt` 当 long 直读，`RepoActivityProfile.Classify(item, now)`（卡片小签、`InsightsService.cs:123-125` 直方图、`CompareActions.cs:214` 对比列）均走此口。修法：`:78` 改 `var age = (decimal)now - pushedAt.Value;`，精确覆盖 long 全值域差值；未来/超大正值按既有门测仍 Active、`-100` 与 `long.MinValue` 均 Dormant，输出口径不变。`RepoActivity.cs` 92 行不变，测试 257→268 行。
+- **门测**：`RepoActivityProfileTests.cs:258-267` Fact `ExtremeNegativePushedAt_DoesNotWrapIntoActive`（long.MinValue 与 long.MinValue+Day 均断言 Dormant）；旧码 red931.trx 1 红 16 绿（总计 17），修后定向 64/64（target931.trx）。
+- **观察项**：① `starredAt + ZombieGraceDays*86400` 因 `starred <= now` 且 now 正常 Unix 秒，不溢出，不扩围；② 未来 pushedAt 按片308 判例继续容错 Active；③ `Classify(item, now)` / 非星 Unknown 口径原样。
+- **验证**：build 0/0（build931red.log/build931.log）＋旧码红 red931.trx 1 红（总计 17）＋定向 64/64＋docgates-931 34/34＋docgates-931b 34/34＋全量 8577/8577（wi37c-931.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片932（Abstractions 边界续审）
