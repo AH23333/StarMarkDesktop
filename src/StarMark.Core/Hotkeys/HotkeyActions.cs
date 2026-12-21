@@ -254,10 +254,14 @@ public static class HotkeyActions
             case Category.Layout: return "hotkey.cat.layout";
             case Category.Other: return "hotkey.cat.other";
             default:
-                return category.StartsWith(Category.WidgetPrefix, StringComparison.Ordinal)
-                       && Enum.TryParse(category[Category.WidgetPrefix.Length..], out WidgetKind kind)
+                if (!category.StartsWith(Category.WidgetPrefix, StringComparison.Ordinal))
+                    return "hotkey.cat.other";
+                var suffix = category[Category.WidgetPrefix.Length..];
+                return Enum.TryParse(suffix, ignoreCase: false, out WidgetKind kind)
+                       && Enum.IsDefined(kind)
+                       && string.Equals(suffix, kind.ToString(), StringComparison.Ordinal)
                     ? WidgetStorage.KindTitleKey(kind)
-                    : "hotkey.cat.other";   // 认不得的身份：露出"其它"那颗，⛔ 这里替它编一句
+                    : "hotkey.cat.other";   // 认不得的身份（含数字串）：露出"其它"那颗，⛔ 这里替它编一句
         }
     }
 

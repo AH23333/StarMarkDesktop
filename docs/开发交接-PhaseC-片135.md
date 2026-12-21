@@ -6598,3 +6598,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① MergeWithDefaults 仍跳过 null 保留默认；② 空手势仍剔除；③ 既有 42 例全绿。
 - **验证**：build 0/0（build946red.log/build946.log）＋旧码红 red946.trx 1 红（总计 43）＋定向 62/62＋docgates-946 34/34＋docgates-946b 34/34＋全量 8602/8602（wi37c-946.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片947（快捷键合并/归并边界续审）
+## 八百二十九、片947：HotkeyActions.cs 深读（Core/Hotkeys・388→391 行・实锤 1 颗 behavior 已修＋1 例门测）：CategoryTitleKey default 分支的 Enum.TryParse 接受数字串，widget:1 误认成 Todo、widget:999 返回裸数字 999，均未落 hotkey.cat.other。
+- **档**：src\StarMark.Core\Hotkeys\HotkeyActions.cs:256-264（现 391 行）；tests\StarMark.Tests\HotkeyBindingTests.cs:452-459（现 460 行）。
+- **实锤**：旧代码 `Enum.TryParse(..., out WidgetKind kind)` 对 `widget:1` 命中 Todo、对 `widget:999` 由 `KindTitleKey` 退回 `"999"`，违背"认不得的身份交 hotkey.cat.other"；修法加 `ignoreCase:false`＋`Enum.IsDefined(kind)`＋`suffix == kind.ToString()` 三闸。源 388→391 行，测试 451→460 行。
+- **门测**：新增 Fact `CategoryTitleKey_RejectsNumericWidgetIdentitiesAsUnknown`（HotkeyBindingTests.cs:452-459，追加文件末尾）；旧码 red947.trx 1 红 43 绿（总计 44），修后定向 `HotkeyBindingTests|HotkeyOccupancyHintGateTests|HotkeyRowRepasteGateTests|HotkeySectionsGateTests|Win32HotkeySignatureGateTests` 63/63（target947.trx）。
+- **观察项**：① 六个固定分类与规范 `widget:<Enum名>` 身份行为不变；② 非 widget 前缀仍交 other；③ 既有 43 例全绿。
+- **验证**：build 0/0（build947red.log/build947.log）＋旧码红 red947.trx 1 红（总计 44）＋定向 63/63＋docgates-947 34/34＋docgates-947b 34/34＋全量 8603/8603（wi37c-947.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片948（动作目录/身份解析边界续审）

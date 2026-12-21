@@ -448,4 +448,13 @@ public sealed class HotkeyBindingTests
         var group = Assert.Single(HotkeyBindings.GroupByGesture(bindings));
         Assert.Equal(new[] { HotkeyActions.MainToggle, HotkeyActions.MainHide }, group.Actions);
     }
+
+    [Fact]
+    public void CategoryTitleKey_RejectsNumericWidgetIdentitiesAsUnknown()
+    {
+        // 分类身份由 Category.Of(kind) 生成（widget:<枚举名>）；Enum.TryParse 却会接受数字串，
+        // 既能把 "widget:1" 误认成真实组件，也能让 "widget:999" 把裸数字当词面键交出去。
+        Assert.Equal("hotkey.cat.other", HotkeyActions.CategoryTitleKey("widget:1"));
+        Assert.Equal("hotkey.cat.other", HotkeyActions.CategoryTitleKey("widget:999"));
+    }
 }
