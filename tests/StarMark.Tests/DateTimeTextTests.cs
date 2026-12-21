@@ -114,6 +114,15 @@ public sealed class DateTimeTextTests
         Assert.Equal("25:00:00", DateTimeText.Duration(TimeSpan.FromHours(25), withHours: true));
     }
 
+    [Fact]
+    public void Duration_MinValueWithHours_DoesNotOverflowNegating()
+    {
+        // 小时档先取绝对值再拼总小时：TimeSpan.MinValue 取负会溢出，必须饱和成 MaxValue 量级再补负号。
+        Assert.Equal("-256204778:48:05", DateTimeText.Duration(TimeSpan.MinValue, withHours: true));
+        Assert.Equal("-1:02:03", DateTimeText.Duration(-(TimeSpan.FromHours(1) + TimeSpan.FromMinutes(2)
+            + TimeSpan.FromSeconds(3)), withHours: true));
+    }
+
     // ────────── ② 逐字口径：中文用户看到的的样子不许变 ──────────
 
     [Fact]

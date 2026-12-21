@@ -107,7 +107,10 @@ public static class DateTimeText
         if (!withHours)
             return value.ToString(@"m\:ss", CultureInfo.InvariantCulture);
         var sign = value < TimeSpan.Zero ? "-" : string.Empty;
-        var magnitude = value < TimeSpan.Zero ? -value : value;
+        // TimeSpan.MinValue 取负无对应正值（Offsets 非对称），直接 -value 会 OverflowException；
+        // 时间跨度到这一刻只剩「量级已超出 TimeSpan 上界」，用 MaxValue 当幅值再补负号即可。
+        var magnitude = value == TimeSpan.MinValue ? TimeSpan.MaxValue
+            : value < TimeSpan.Zero ? -value : value;
         return sign
             + ((long)magnitude.TotalHours).ToString(CultureInfo.InvariantCulture)
             + ":"

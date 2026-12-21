@@ -6519,3 +6519,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build935red.log/build935.log）＋旧码红 red935.trx 1 红（总计 7）＋定向 20/20＋docgates-935 34/34＋docgates-935b 34/34＋全量 8581/8581（wi37c-935.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片936（Abstractions 边界续审）
+## 八百一十八、片936：DateTimeText.cs 深读（Abstractions・277→280 行・实锤 1 颗 behavior 已修＋1 例门测）：Duration 小时档对 TimeSpan.MinValue 直接取负抛 OverflowException，全应用唯一时长读数入口崩。
+- **档**：src\StarMark.Abstractions\DateTimeText.cs:109-113（现 280 行）；tests\StarMark.Tests\DateTimeTextTests.cs:117-124（现 196 行）。
+- **实锤**：`DateTimeText.cs:105-115` 的 `Duration(TimeSpan, bool withHours)` 是时钟/番茄钟/音乐进度共用的唯一时长入口；原 `:110` `var magnitude = value < TimeSpan.Zero ? -value : value;` 在 `withHours:true` 且 value==TimeSpan.MinValue 时一元取负。TimeSpan 两端 ticks 不对称（Min=-9223372036854775808，Max=...807），`-TimeSpan.MinValue` 无正表示直接抛 OverflowException 从 UI 读数路径穿出；withHours:false 的 `m\\:ss` 分支不取负不受影响。修法：`:110-112` 对 MinValue 先饱和成 TimeSpan.MaxValue 作幅值再保留负号，输出 `-256204778:48:05`（真值 48:05.4775808 截断到秒）；正常正/负时长符号、总小时列与 mm:ss 口径逐字不变。源 277→280 行，测试 187→196 行。
+- **门测**：`DateTimeTextTests.cs:117-124` Fact `Duration_MinValueWithHours_DoesNotOverflowNegating`（MinValue→-256204778:48:05；负 1:02:03 回归）；旧码 red936.trx 1 红 23 绿（总计 24），修后定向 56/56（target936.trx）。
+- **观察项**：① 非小时档 Duration(MinValue,false) 原本不抛不改；② 负时长普通值补回归 -1:02:03；③ 其余 23 例既有日期/星期/文化/相对时间口径原样。
+- **验证**：build 0/0（build936red.log/build936.log）＋旧码红 red936.trx 1 红（总计 24）＋定向 56/56＋docgates-936 34/34＋docgates-936b 34/34＋全量 8582/8582（wi37c-936.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片937（Abstractions 边界续审）
