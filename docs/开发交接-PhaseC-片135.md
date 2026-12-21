@@ -6487,3 +6487,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build931red.log/build931.log）＋旧码红 red931.trx 1 红（总计 17）＋定向 64/64＋docgates-931 34/34＋docgates-931b 34/34＋全量 8577/8577（wi37c-931.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片932（Abstractions 边界续审）
+## 八百一十四、片932：CountdownPolicy.cs 深读（Core・296→303 行・实锤 1 颗 behavior 已修＋1 例门测）：ToInstant 把公元边界墙上时钟按正偏移折成 UTC 会越界抛 ArgumentOutOfRangeException，用户输入 0001-01-01 点添加即崩。
+- **档**：src\StarMark.Core\Widgets\CountdownPolicy.cs:87-95（现 303 行）；tests\StarMark.Tests\CountdownPolicyTests.cs:369-382（现 383 行）。
+- **实锤**：`CountdownPolicy.cs:82-96` 的 `ToInstant` 原仅按 `zone.GetUtcOffset(wallClock)` 直接构造 `DateTimeOffset`；东八区下 `wallClock=0001-01-01 00:00` 折成 UTC 落到公元 0 年，构造抛 `ArgumentOutOfRangeException`（red932 实测 1 红）。生产可达性：`CountdownViewModel.CommitAdd`（`src\StarMark.UI\ViewModels\CountdownViewModel.cs:108`）经 `TryParseInput` 接受 `"0001-01-01"`＋`"00:00"` 后，`:131` 调 `CountdownPolicy.NextOccurrence`→`ToInstant` 无捕获，用户点添加即崩；坏备份/手改库里的边界日期也会在每秒 `Describe` 时触发。修法：`:87-95` 先算 `utcTicks = wall.Ticks - offset.Ticks`，若超出 `DateTime.MinValue/MaxValue.Ticks` 则把偏移退成 `TimeSpan.Zero`，保住墙上时钟且不再抛异常；正偏移在年初、负偏移在年末共用此兜底，普通日期偏移与输出口径不变。`CountdownPolicy.cs` 296→303 行，测试 368→383 行。
+- **门测**：`CountdownPolicyTests.cs:369-382` Fact `ToInstant_MinimumWallClockInPositiveZone_PreservesWallClockWithoutThrowing`（解析 0001-01-01 00:00 后断言 DateTime=原墙上时钟、Offset=Zero）；旧码 red932.trx 1 红 41 绿（总计 42），修后定向 52/52（target932.trx）。
+- **观察项**：① `TryParseInput` 仍接受公元 1 年/9999 年边界日期，经零偏移兜底可安全表示，不改校验口径；② 每年项 `NextOccurrence` 在 `now` 已处 9999 年时 `year+2` 仍属纯逻辑理论边界，生产时钟不可达，不扩围；③ 正常日期偏移/提醒键语义原样。
+- **验证**：build 0/0（build932red.log/build932.log）＋旧码红 red932.trx 1 红（总计 42）＋定向 52/52＋docgates-932 34/34＋docgates-932b 34/34＋全量 8578/8578（wi37c-932.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片933（Core 边界续审）

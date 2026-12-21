@@ -365,4 +365,19 @@ public sealed class CountdownPolicyTests
         Assert.Equal(CountdownPolicy.OccurrenceKey(a), CountdownPolicy.OccurrenceKey(a.AddSeconds(30)));
         Assert.NotEqual(CountdownPolicy.OccurrenceKey(a), CountdownPolicy.OccurrenceKey(b));
     }
+
+    [Fact]
+    public void ToInstant_MinimumWallClockInPositiveZone_PreservesWallClockWithoutThrowing()
+    {
+        // 日期输入框能打出 0001-01-01；东八区把它换算成 UTC 会落到公元 0 年，
+        // DateTimeOffset 构造直接越界抛出，用户点“添加”就崩。
+        Assert.True(CountdownPolicy.TryParseInput("0001-01-01", "00:00", requireTime: true,
+            out var wall, out var error));
+        Assert.Null(error);
+
+        var at = CountdownPolicy.ToInstant(wall, Beijing);
+
+        Assert.Equal(wall, at.DateTime);
+        Assert.Equal(TimeSpan.Zero, at.Offset);
+    }
 }

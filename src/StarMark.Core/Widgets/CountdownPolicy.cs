@@ -85,7 +85,14 @@ public static class CountdownPolicy
         // 夏令时回拨会让本地时间出现两次；GetUtcOffset(DateTime) 取第一次（早的那个），
         // 这与系统对"模糊本地时间"的一致处理相同，不做额外猜测。
         var offset = zone.GetUtcOffset(wallClock);
-        return new DateTimeOffset(DateTime.SpecifyKind(wallClock, DateTimeKind.Unspecified), offset);
+        var wall = DateTime.SpecifyKind(wallClock, DateTimeKind.Unspecified);
+        // 公元边界上带偏移会越出 UTC 可表示范围（如东八区 0001-01-01 00:00 折成 UTC 落到公元 0 年）：
+        // 正偏移在年初溢出、负偏移在年末溢出。此时退成零偏移，至少保住用户输入的墙上时钟而不抛异常。
+        // 坏备份/手改库里的边界日期也会走这条路，故必须在纯逻辑层兜住，不能只靠输入框校验。
+        var utcTicks = wall.Ticks - offset.Ticks;
+        if (utcTicks < DateTime.MinValue.Ticks || utcTicks > DateTime.MaxValue.Ticks)
+            offset = TimeSpan.Zero;
+        return new DateTimeOffset(wall, offset);
     }
 
     /// <summary>
