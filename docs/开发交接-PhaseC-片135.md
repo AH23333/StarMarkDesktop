@@ -6619,3 +6619,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① Tags=null 仍保持 null；② 全空标签列归一为空列表；③ 既有 19 例与忠实字段往返仍绿。
 - **验证**：build 0/0（build949red.log/build949.log）＋旧码红 red949.trx 1 红（总计 20）＋定向 55/55＋docgates-949 34/34＋docgates-949b 34/34＋全量 8605/8605（wi37c-949.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片950（快照/存储边界续审）
+## 八百三十二、片950：BoardPolicy.cs 深读（Core/Boards・881→881 行・实锤 1 颗 behavior 已修＋1 例门测）：CountHiddenEmbeddables 字节快路把半截坏档答成 0。
+- **档**：src\StarMark.Core\Boards\BoardPolicy.cs:500-501（现 881 行）；tests\StarMark.Tests\BoardPolicyTests.cs:691-696（现 697 行）。
+- **实锤**：旧 `:501` 只要字节含 `"elements":[` 且不含 `embeddable` 就提前 return 0，不验 JSON 成形；`{"elements":[{"type":"rectangle"` 与 `{"elements":[}` 均被答成 0 而契约要求读不懂交 null。修法 `:501` 改 `if (raw.Length == 0) return null;`，统一走 JsonDocument.Parse；文件仍 881 行，`:847` 等旧指针零漂移；测试 690→697 行。
+- **门测**：新增 Fact `CountHiddenEmbeddables_UnreadableBytesAreNotFastPathedToZero`（BoardPolicyTests.cs:691-696，追加末尾，断言半截档与坏括弧两形）；旧码 red950.trx 1 红 150 绿（总计 151），修后定向 `BoardPolicyTests|BoardBackupChainTests|BoardSceneStoreGateTests|BoardBridgeProtocolTests|BoardExportNameTests` 277/277（target950.trx）。
+- **观察项**：① 省解析快路退役，1.5 秒节拍计数统一解档换正确性；② 合法紧凑/带空格/值里含 marker/删除态/非数组/非对象形状全过；③ 另两法未改。
+- **验证**：build 0/0（build950red.log/build950.log）＋旧码红 red950.trx 1 红（总计 151）＋定向 277/277＋docgates-950 34/34＋docgates-950b 34/34＋全量 8606/8606（wi37c-950.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片951（板策略/存储边界续审）

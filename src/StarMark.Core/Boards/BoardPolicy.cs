@@ -498,7 +498,7 @@ public static class BoardPolicy
     {
         if (utf8Json is not { Length: > 0 }) return null;
         var raw = utf8Json.AsSpan();
-        if (raw.IndexOf(EmbeddableMarker) < 0 && raw.IndexOf(ElementsOpened) >= 0) return 0;
+        if (raw.Length == 0) return null;
         try
         {
             using var doc = System.Text.Json.JsonDocument.Parse(utf8Json);

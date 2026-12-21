@@ -687,4 +687,11 @@ public sealed class BoardPolicyTests
         Assert.Equal(1, BoardPolicy.ExportScaleDefault);
         Assert.True(BoardPolicy.ExportBackgroundDefault);
     }
+
+    [Fact]
+    public void CountHiddenEmbeddables_UnreadableBytesAreNotFastPathedToZero()
+    {
+        Assert.Null(BoardPolicy.CountHiddenEmbeddables(Utf8("{\"elements\":[{\"type\":\"rectangle\"")));
+        Assert.Null(BoardPolicy.CountHiddenEmbeddables(Utf8("{\"elements\":[}")));
+    }
 }
