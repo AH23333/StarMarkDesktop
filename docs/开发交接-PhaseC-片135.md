@@ -6471,3 +6471,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build929red.log/build929.log）＋旧码红 red929.trx 1 红（总计 4）＋定向 33/33＋docgates-929 34/34＋docgates-929b 34/34＋全量 8575/8575（wi37c-929.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片930（余档续审）
+## 八百一十二、片930：StarFirstSeen.cs＋NumberText.cs 深读（Abstractions・87 行不变＋74→77 行・实锤 1 颗 behavior 已修＋1 例门测）：DescribeDelta 对 FirstSeenStars=long.MinValue 的坏 extra_json 裸做 long 减法回绕后又 Math.Abs(long.MinValue) 抛 OverflowException，物品卡片星数对比 tooltip 崩。
+- **档**：src\StarMark.Abstractions\StarFirstSeen.cs:82-83（现 87 行）；src\StarMark.Abstractions\NumberText.cs:37-38（现 77 行）；tests\StarMark.Tests\StarFirstSeenTests.cs:165-176（现 177 行）。
+- **实锤**：`StarFirstSeen.cs:79-86` 的 `DescribeDelta` 原 `:82` `var delta = now - first;` 未防溢出、`:83` `Math.Abs(delta)` 在 `delta == long.MinValue` 抛 `OverflowException`；`first = long.MinValue, now = 0` 时 `0 - long.MinValue` unchecked 回绕成 `long.MinValue` 随即抛（red930 实测 1 红）。生产可达性：`StarFirstSeen.Ensure:39-42` 从旧 `extra_json` 按 long 原样搬运 `FirstSeenStars` 不验范围，`ItemCardViewModel.cs:600` 取 `starMeta?.FirstSeenStars`，`:575` 调 `StarFirstSeen.DescribeDelta(_firstSeenStars, _item.StarsCount)?.Render()`；坏备份/手改库写入 `-9223372036854775808` 后列表渲染 tooltip 崩。修法：`:82` 改 `var delta = (decimal)now - first;`，`:83` 走新 `NumberText.Grouped(decimal)`（`NumberText.cs:37-38`，锁 InvariantCulture 的 "N0"），负号与普通数输出不变。文件 `StarFirstSeen.cs` 87 行不变，`NumberText.cs` 74→77 行。
+- **门测**：`StarFirstSeenTests.cs:165-176` Fact `DescribeDelta_LongMinAnchor_ComputesExactDeltaWithoutOverflow`：`(long.MinValue, 0)` 产出 `"-9,223,372,036,854,775,808"` 与 `"+9,223,372,036,854,775,808"`，`(0, long.MinValue)` 只出负号；旧码 red930.trx 1 红 14 绿（总计 15），修后定向 86/86（target930.trx）。
+- **观察项**：① `NumberText.Grouped(long/double)` 与既有 86 测不动，新 overload 只解决超 long 精确差；② `Ensure` 仍原样搬运坏负锚，写入侧清洗属另一刀；③ null/相等/缺端语义保持原样。
+- **验证**：build 0/0（build930red.log/build930.log）＋旧码红 red930.trx 1 红（总计 15）＋定向 86/86＋docgates-930 34/34＋docgates-930b 34/34＋全量 8576/8576（wi37c-930.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片931（Abstractions/Core 边界续审）

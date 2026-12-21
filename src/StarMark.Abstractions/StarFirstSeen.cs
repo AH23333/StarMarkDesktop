@@ -79,7 +79,7 @@ public static class StarFirstSeen
     public static LocMessage? DescribeDelta(long? firstSeenStars, long? currentStars)
     {
         if (firstSeenStars is not long first || currentStars is not long now || first == now) return null;
-        var delta = now - first;
+        var delta = (decimal)now - first;
         var signed = (delta > 0 ? "+" : "-") + NumberText.Grouped(Math.Abs(delta));
         return LocMessage.Of("card.tip.starsFirstSeen",
             NumberText.Grouped(first), NumberText.Grouped(now), signed);

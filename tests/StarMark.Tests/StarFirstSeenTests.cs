@@ -161,4 +161,17 @@ public sealed class StarFirstSeenTests
         Assert.Contains("2,001,234", text);
         Assert.Contains("+1,001,234", text);
     }
+
+    [Fact]
+    public void DescribeDelta_LongMinAnchor_ComputesExactDeltaWithoutOverflow()
+    {
+        // 坏 extra_json 可把 FirstSeenStars 注成长最小值；差值 2^63 不能走 long 减法＋Math.Abs(long.MinValue)
+        var up = StarFirstSeen.DescribeDelta(long.MinValue, 0)!.Render();
+        Assert.Contains("-9,223,372,036,854,775,808", up);
+        Assert.Contains("+9,223,372,036,854,775,808", up);
+
+        var down = StarFirstSeen.DescribeDelta(0, long.MinValue)!.Render();
+        Assert.Contains("-9,223,372,036,854,775,808", down);
+        Assert.DoesNotContain("+", down);
+    }
 }

@@ -34,6 +34,9 @@ public static class NumberText
     /// <summary>千分位分组：<c>1,234,567</c>。用于 token 数、星数这类"要一眼看出量级"的整数。</summary>
     public static string Grouped(long value) => value.ToString("N0", CultureInfo.InvariantCulture);
 
+    /// <summary>千分位分组（decimal 版）：给两端相减可能超出 long 的精确整数差值读数。</summary>
+    public static string Grouped(decimal value) => value.ToString("N0", CultureInfo.InvariantCulture);
+
     /// <summary>千分位分组并四舍五入到整数：<c>1,234,567</c>。给"小时数"这类天然是小数、但只想看到整数的量。</summary>
     public static string Grouped(double value) => value.ToString("N0", CultureInfo.InvariantCulture);
 
