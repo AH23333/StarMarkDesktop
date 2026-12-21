@@ -412,4 +412,15 @@ public sealed class WidgetSnapshotTests : IDisposable
         Assert.NotNull(entry.Countdowns);
         Assert.Empty(entry.Countdowns);
     }
+
+    [Fact]
+    public void Normalize_FiltersNullAndBlankTagsOnLocalItems()
+    {
+        var parsed = JsonSerializer.Deserialize<WidgetSnapshot>(
+            """{"Id":"x","Name":"s","Entries":[{"LocalItems":[{"Title":"t","Tags":["ok",null,"   "]}]}]}""")!;
+
+        var item = Assert.Single(Assert.Single(WidgetSnapshotCollection.Normalize(new[] { parsed })).Entries).LocalItems[0];
+
+        Assert.Equal(new[] { "ok" }, item.Tags);
+    }
 }

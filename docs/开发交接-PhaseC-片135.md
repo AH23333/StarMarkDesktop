@@ -6612,3 +6612,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 原合法字体路径仍过；② 反斜杠/盘符/绝对前缀/空段/整段点段仍拒；③ 既有 7 例全绿。
 - **验证**：build 0/0（build948red.log/build948.log）＋旧码红 red948.trx 1 红（总计 8）＋定向 282/282＋docgates-948 34/34＋docgates-948b 34/34＋全量 8604/8604（wi37c-948.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片949（随包资产/画板桥边界续审）
+## 八百三十一、片949：WidgetSnapshot.cs 深读（Core/Widgets・212→212 行・实锤 1 颗 behavior 已修＋1 例门测）：Normalize 漏洗 SnapshotLocalItem.Tags 的 null/空白元素。
+- **档**：src\StarMark.Core\Widgets\WidgetSnapshot.cs:165（现 212 行）；tests\StarMark.Tests\WidgetSnapshotTests.cs:416-425（现 426 行）。
+- **实锤**：旧 Normalize 只清洗 Links/LocalItems/CalcHistory/WorldClockZones/Countdowns，未滤 LocalItems 每条 Tags 中的 null/空白元素；JSON `{"Tags":["ok",null,"   "]}` 反序列化后脏标签直留并随 RestoreLocalItemsAsync 复制进 Item.Tags。修法 `:165` 追加遍历过滤 `!string.IsNullOrWhiteSpace(t)`，文件仍 212 行，旧 Living 指针零漂移；测试 415→426 行。
+- **门测**：新增 Fact `Normalize_FiltersNullAndBlankTagsOnLocalItems`（WidgetSnapshotTests.cs:416-425，追加末尾）；旧码 red949.trx 1 红 19 绿（总计 20），修后定向 `WidgetSnapshot|WidgetLayoutTests|SnapshotLocalItemScope|SnapshotInstancePrefix` 55/55（target949.trx）。
+- **观察项**：① Tags=null 仍保持 null；② 全空标签列归一为空列表；③ 既有 19 例与忠实字段往返仍绿。
+- **验证**：build 0/0（build949red.log/build949.log）＋旧码红 red949.trx 1 红（总计 20）＋定向 55/55＋docgates-949 34/34＋docgates-949b 34/34＋全量 8605/8605（wi37c-949.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片950（快照/存储边界续审）

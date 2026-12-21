@@ -162,7 +162,7 @@ public static class WidgetSnapshotCollection
             {
                 e.Links = (e.Links ?? new List<LinkItem>()).Where(l => l is not null).ToList();
                 e.LocalItems = (e.LocalItems ?? new List<SnapshotLocalItem>()).Where(i => i is not null).ToList();
-                e.CalcHistory = e.CalcHistory?.Where(h => h is not null).ToList(); e.WorldClockZones = e.WorldClockZones?.Where(c => c is not null).ToList(); e.Countdowns = e.Countdowns?.Where(c => c is not null).ToList(); }
+                e.CalcHistory = e.CalcHistory?.Where(h => h is not null).ToList(); e.WorldClockZones = e.WorldClockZones?.Where(c => c is not null).ToList(); e.Countdowns = e.Countdowns?.Where(c => c is not null).ToList(); foreach (var item in e.LocalItems) item.Tags = item.Tags?.Where(t => !string.IsNullOrWhiteSpace(t)).ToList(); }
             result.Add(s);
         }
         // 名称去重：与 WidgetLayoutCollection 同策略——以「最终名」为准防碰撞；
