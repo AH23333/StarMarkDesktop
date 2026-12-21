@@ -53,15 +53,15 @@ public static class InstanceHandoff
             return (HandoffAction.ActivatePeer, alive.Pid, $"pid={alive.Pid} 还留着窗口，是活实例");
 
         var stale = ours.Where(p => !p.HasTopLevelWindow && p.PastGrace).ToList();
-        if (stale.Count == 1)
+        if (ours.Count == 1 && stale.Count == 1)
             return (HandoffAction.RecoverPeer, stale[0].Pid,
                 $"pid={stale[0].Pid} 过了宽限期还一个窗口都没有，判定为退出没收干净的残留");
 
         var reason = ours.Count == 0
             ? "没有同名实例，互斥体被别的程序持有"
-            : stale.Count == 0
+            : ours.Count == 1
                 ? "同名实例起来不到宽限期，窗口可能还在建"
-                : $"有 {stale.Count} 台没有窗口的同名进程，判定不了该结束哪一台";
+                : $"有 {ours.Count} 台没有窗口的同名进程，判定不了该结束哪一台";
         return (HandoffAction.GiveUp, 0, reason);
     }
 }

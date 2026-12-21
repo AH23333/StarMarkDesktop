@@ -6584,3 +6584,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① `IsSafeId` 仍拦空 Id/分隔符/非法档名字符，`pin-` 前缀避开设备名；② 坐标/缩放/透明度归一与不限量语义未动。
 - **验证**：build 0/0（build944red.log/build944.log）＋旧码红 red944.trx 1 红（总计 11）＋定向 92/92＋docgates-944 34/34＋docgates-944b 34/34＋全量 8600/8600（wi37c-944.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片945（贴图持久化/边界续审）
+## 八百二十七、片945：InstanceHandoff.cs 深读（Core/Startup・67→67 行・实锤 1 颗 behavior 已修＋1 例门测）：Decide 只看 stale.Count==1 就回收，未要求同名无窗口进程总共只有一台，会误杀“旧残留＋新启动中实例”里的旧残留。
+- **档**：src\StarMark.Core\Startup\InstanceHandoff.cs:55-65（现 67 行）；tests\StarMark.Tests\InstanceHandoffTests.cs:65-74（现 143 行）。
+- **实锤**：旧 `Decide` 的回收条件仅 `stale.Count == 1`；`ours` 有两台无窗口同名进程（一台 PastGrace=true、一台 false）时旧码返回 `RecoverPeer` 杀 7，而规则要求只有一台时才回收，其余一律 GiveUp。修法：条件改为 `ours.Count == 1 && stale.Count == 1`，失败原因按 `ours.Count` 报“有 N 台没有窗口的同名进程”。源 67→67 行，测试 132→143 行。
+- **门测**：新增 Fact `StaleWindowlessPlusFreshWindowlessPeer_IsAmbiguous_AndNothingIsKilled`（InstanceHandoffTests.cs:65-74）；旧码 red945.trx 1 红 14 绿（总计 15），修后定向 `InstanceHandoffTests|Startup` 80/80（target945.trx）。
+- **观察项**：① 有窗口实例仍优先激活；② 异名进程不参与；③ 单台未过宽限期仍报原句。
+- **验证**：build 0/0（build945red.log/build945.log）＋旧码红 red945.trx 1 红（总计 15）＋定向 80/80＋docgates-945 34/34＋docgates-945b 34/34＋全量 8601/8601（wi37c-945.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片946（启动/单实例边界续审）

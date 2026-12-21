@@ -63,6 +63,17 @@ public sealed class InstanceHandoffTests
     }
 
     [Fact]
+    public void StaleWindowlessPlusFreshWindowlessPeer_IsAmbiguous_AndNothingIsKilled()
+    {
+        // 一共两台同名无窗口实例（一台过宽限期、一台刚起来）：仍属于"同时有两台"，不能挑一台杀。
+        var (action, pid, reason) = InstanceHandoff.Decide(new[] { Peer(7), Peer(8, pastGrace: false) });
+
+        Assert.Equal(HandoffAction.GiveUp, action);
+        Assert.Equal(0, pid);
+        Assert.Contains("2 台", reason);
+    }
+
+    [Fact]
     public void ForeignProcessNames_AreNeverTreatedAsOurs()
         // 任意程序都能把窗口标题设成 StarMark；认"自己人"只认进程名。
         => Assert.Equal(HandoffAction.GiveUp,
