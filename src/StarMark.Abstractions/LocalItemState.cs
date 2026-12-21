@@ -226,7 +226,7 @@ public static class LocalItemState
     {
         var local = t.ToLocalTime();
         // DateTimeOffset(DateTime) 对 Kind=Unspecified 按**本地时区**解释 —— 截止按「本地当天 0 点」比较
-        return new DateTimeOffset(local.Date).ToUnixTimeSeconds();
+        return StartOfDayUnix(local.Date, TimeZoneInfo.Local);
     }
 
     /// <summary>
@@ -246,7 +246,22 @@ public static class LocalItemState
     {
         var z = zone ?? TimeZoneInfo.Local;
         var day = TimeZoneInfo.ConvertTime(now, z).Date.AddDays(dayOffset);
-        return new DateTimeOffset(day, z.GetUtcOffset(day)).ToUnixTimeSeconds();
+        return StartOfDayUnix(day, z);
+    }
+
+    /// <summary>
+    /// 某个日历日 0 点在 <paramref name="zone"/> 里的最早瞬间。午夜回拨会让 0 点出现两次，
+    /// <see cref="TimeZoneInfo.GetUtcOffset(DateTime)"/> 对模糊时间固定回标准偏移（较晚那一颗），
+    /// 会把整天的起点推迟一小时；这里在模糊时挑最大偏移（东侧/DST 偏移）＝最早的那颗 0 点。
+    /// 春令跳过的午夜（invalid）仍沿用标准偏移：它换算出的 UTC 恰是跳变后的首个合法瞬间。
+    /// </summary>
+    private static long StartOfDayUnix(DateTime day, TimeZoneInfo zone)
+    {
+        var offset = zone.GetUtcOffset(day);
+        if (zone.IsAmbiguousTime(day))
+            foreach (var candidate in zone.GetAmbiguousTimeOffsets(day))
+                if (candidate > offset) offset = candidate;
+        return new DateTimeOffset(day, offset).ToUnixTimeSeconds();
     }
 
     /// <summary>

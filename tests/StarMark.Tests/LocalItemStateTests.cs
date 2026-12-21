@@ -395,6 +395,17 @@ public class LocalItemStateTests
         Assert.Equal(expected.ToUnixTimeSeconds(), LocalItemState.DayOffsetStartUnix(now, 1, DstZone));
     }
 
+    [Fact]
+    public void DayOffsetStartUnix_OnMidnightFallBack_ChoosesFirstMidnight()
+    {
+        var cuba = TimeZoneInfo.FindSystemTimeZoneById("Cuba Standard Time");
+        var now = new DateTimeOffset(2024, 11, 3, 12, 0, 0, TimeSpan.FromHours(-5));
+        var firstMidnight = new DateTimeOffset(2024, 11, 3, 0, 0, 0, TimeSpan.FromHours(-4));
+
+        Assert.True(cuba.IsAmbiguousTime(firstMidnight.DateTime));
+        Assert.Equal(firstMidnight.ToUnixTimeSeconds(), LocalItemState.DayOffsetStartUnix(now, 0, cuba));
+    }
+
     [Theory]
     [InlineData(0)]      // 今天
     [InlineData(1)]      // 明天

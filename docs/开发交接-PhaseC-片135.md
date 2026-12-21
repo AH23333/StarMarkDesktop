@@ -6535,3 +6535,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build937red.log/build937.log）＋旧码红 red937.trx 1 红（总计 16）＋定向 26/26＋docgates-937 34/34＋docgates-937b 34/34＋全量 8583/8583（wi37c-937.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片938（缓存/输入边界续审）
+## 八百二十、片938：LocalItemState.cs 深读（Abstractions・307→322 行・实锤 1 颗 behavior 已修＋1 例门测）：待办"今天/明天"日锚在午夜回拨时区取到第二次 0 点，整天起点晚一小时，逾期与到期文案错档。
+- **档**：src\StarMark.Abstractions\LocalItemState.cs:229、:249、:252-265（现 322 行）；tests\StarMark.Tests\LocalItemStateTests.cs:398-407（现 560 行）。
+- **实锤**：`DayOffsetStartUnix` 旧 `new DateTimeOffset(day, z.GetUtcOffset(day))`；午夜回拨时区回拨日 0 点出现两次（Havana 2024-11-03 00:00 -04 与 00:00 -05），`GetUtcOffset` 对模糊 Unspecified 固定回标准偏移 -05＝第二次 0 点，起点晚 1 小时，due 偏 3600 秒、IsOverdue/DescribeDue 错档；`DayStartUnix` 的 `new DateTimeOffset(local.Date)` 同病。修法：新增 `StartOfDayUnix:252-265`，模糊时取 `GetAmbiguousTimeOffsets` 最大偏移（最早 UTC 0 点），普通/invalid 沿用 GetUtcOffset；:229 与 :249 均改走它。源 307→322 行，测试 549→560 行。
+- **门测**：`LocalItemStateTests.cs:398-407` Fact `DayOffsetStartUnix_OnMidnightFallBack_ChoosesFirstMidnight`（Cuba Standard Time，Havana 2024-11-03 正午取当日锚应得首个 00:00 -04 = 1730606400）；旧码 red938.trx 1 红 63 绿（总计 64；实际 1730610000），修后定向 `LocalItemStateTests|TodoWriterWiringGateTests|TodoListTests` 67/67（target938.trx）。
+- **观察项**：① W. Europe 既有 5 例回拨/春令/跨年/默认 zone 等价全绿；② 测试用 Windows 时区别名 Cuba Standard Time 不依赖本机；③ DescribeDue try/catch 与 SetDue 未动。
+- **验证**：build 0/0（build938red.log/build938.log）＋旧码红 red938.trx 1 红（总计 64）＋定向 67/67＋docgates-938 34/34＋docgates-938b 34/34＋全量 8584/8584（wi37c-938.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片939（时区/本地日边界续审）
