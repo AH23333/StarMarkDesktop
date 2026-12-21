@@ -600,6 +600,17 @@ public sealed class AlarmPolicyTests : IDisposable
             Assert.DoesNotContain(word, readings[0], StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void DaysMessage_MasksUnknownBits_InvalidOnlyFallsBackInsteadOfIndexingBelowZero()
+    {
+        // 手改 widgets.json / 旧版本多存一位：Days 是裸 enum int，没有校验。
+        // 只有未知位时 picked 为空会取 PickKeys[-1] 抛异常；全周加未知位时 picked=7 会越上界。
+        Assert.Equal("alarm.timeInvalid", AlarmPolicy.DaysMessage((AlarmDays)(1 << 7)).Key);
+        Assert.Equal("alarm.timeInvalid", AlarmPolicy.DaysMessage((AlarmDays)int.MinValue).Key);
+        Assert.Equal("alarm.days.daily", AlarmPolicy.DaysMessage(AlarmDays.Daily | (AlarmDays)(1 << 7)).Key);
+        Assert.Equal("alarm.days.weekdays", AlarmPolicy.DaysMessage(AlarmDays.Weekdays | (AlarmDays)(1 << 7)).Key);
+    }
+
     /// <summary>按<b>当前</b>那一档去表里取对应的列（对账用；取不到键直接红，不许静默落到 ⟨键⟩）。</summary>
     private static string FromTable(string key)
     {

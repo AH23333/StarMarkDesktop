@@ -6495,3 +6495,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build932red.log/build932.log）＋旧码红 red932.trx 1 红（总计 42）＋定向 52/52＋docgates-932 34/34＋docgates-932b 34/34＋全量 8578/8578（wi37c-932.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片933（Core 边界续审）
+## 八百一十五、片933：AlarmPolicy.cs 深读（Core・405→412 行・实锤 1 颗 behavior 已修＋1 例门测）：闹钟 Days 裸枚举遇到手改存档的未知位，DaysMessage 取 PickKeys[-1] 或越上界抛 IndexOutOfRangeException，时钟组件每秒 FaceRows 崩。
+- **档**：src\StarMark.Core\Widgets\AlarmPolicy.cs:216-223（现 412 行）；tests\StarMark.Tests\AlarmPolicyTests.cs:603-612（现 626 行）。
+- **实锤**：`AlarmPolicy.cs:211-237` 的 `DaysMessage` 原只比较四个预设值后按 `Matches(days, day)` 收集星期名，再直接 `PickKeys[picked.Count - 1]`；`days=(AlarmDays)(1<<7)`（或 `int.MinValue`）时 picked 为空 → 下标 -1 抛 `IndexOutOfRangeException`；`days=Daily|128` 时 picked=7 → `PickKeys[6]` 越上界同样抛。生产可达性：`WidgetStorage.Normalize` 对 `Alarms` 只滤 null 不清洗 `Days`（枚举按整数落 JSON，手改 widgets.json / 坏备份 / 旧版新增位可注入 128/255）；`ClockWidgetViewModel` 每秒 `AlarmPolicy.FaceRows`→`LineMessage`→`DaysMessage`（`AlarmMenu.cs:62/82` 同）一抛就穿出 UI 回调。修法：`:216-223` 先取 `known = days & AlarmDays.Daily`，只用七颗合法位判档；`known==None` 时 `days==None` 原样单次、否则交既有 `alarm.timeInvalid`；预设及逐天组合均按 `known` 判断并收集，未知高位忽略（`Daily|128`→每天、`Weekdays|128`→工作日），合法 0..127 输出不变。`AlarmPolicy.cs` 405→412 行，测试 615→626 行。
+- **门测**：`AlarmPolicyTests.cs:603-612` Fact `DaysMessage_MasksUnknownBits_InvalidOnlyFallsBackInsteadOfIndexingBelowZero`（128/int.MinValue→alarm.timeInvalid，Daily|128→alarm.days.daily，Weekdays|128→alarm.days.weekdays）；旧码 red933.trx 1 红 74 绿（总计 75），修后定向 105/105（target933.trx）。
+- **观察项**：① `MinuteOfDay` 越界既有 `HasValidMinute` 拦截，不改；② `TodayOccurrence/NextOccurrence/Matches` 只按七颗星期位判断、天然忽略未知位，调度口径无需改；③ 无效档复用既有 `alarm.timeInvalid` 不新增语言表行，`DaysLabel`/菜单/组件行显式显示无效而非静默丢弃条目。
+- **验证**：build 0/0（build933red.log/build933.log）＋旧码红 red933.trx 1 红（总计 75）＋定向 105/105＋docgates-933 34/34＋docgates-933b 34/34＋全量 8579/8579（wi37c-933.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片934（Widgets/Core 边界续审）

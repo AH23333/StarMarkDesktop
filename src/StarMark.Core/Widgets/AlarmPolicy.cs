@@ -210,10 +210,17 @@ public static class AlarmPolicy
     /// <summary>星期档怎么说（阅读顺序周一在前，那是习惯不是另一份真值）。</summary>
     public static LocMessage DaysMessage(AlarmDays days)
     {
-        if (days == AlarmDays.None) return LocMessage.Of("alarm.days.once");
-        if (days == AlarmDays.Daily) return LocMessage.Of("alarm.days.daily");
-        if (days == AlarmDays.Weekdays) return LocMessage.Of("alarm.days.weekdays");
-        if (days == AlarmDays.Weekends) return LocMessage.Of("alarm.days.weekends");
+        // 存档里的 Days 是裸枚举整数，手改 JSON / 旧版本多一位会带进未知位：
+        // 只看七颗合法星期位再判档，否则未知位单独存在会走到 PickKeys[-1]、
+        // 全周＋未知位会让 picked.Count==7 越上界。未知位全无已知位时显式交无效句。
+        var known = days & AlarmDays.Daily;
+        if (known == AlarmDays.None)
+            return days == AlarmDays.None
+                ? LocMessage.Of("alarm.days.once")
+                : LocMessage.Of(InvalidMinuteKey);
+        if (known == AlarmDays.Daily) return LocMessage.Of("alarm.days.daily");
+        if (known == AlarmDays.Weekdays) return LocMessage.Of("alarm.days.weekdays");
+        if (known == AlarmDays.Weekends) return LocMessage.Of("alarm.days.weekends");
         // 这里只拥有一件事：列出来的次序（周一在前）。那七个名字归 DateTimeText／那张表，⛔ 在这儿再抄一张。
         var readOrder = new[]
         {
@@ -223,7 +230,7 @@ public static class AlarmPolicy
         };
         var picked = new List<object>();
         foreach (var day in readOrder)
-            if (Matches(days, day)) picked.Add(DateTimeText.WeekdayShortMessage(day));
+            if (Matches(known, day)) picked.Add(DateTimeText.WeekdayShortMessage(day));
         // 勾出来的组合有几格就用几格的那颗键（PickKeys 按下标取，⛔ 拼 `$"alarm.days.pick{n}"`——
         // 拼出来的键在源码里不成串，那颗"表里没有一行没人问"的闸门就看不见它，写错的键名也能静默落到 ⟨键⟩ 之外）。
         return LocMessage.Of(PickKeys[picked.Count - 1], picked.ToArray());
