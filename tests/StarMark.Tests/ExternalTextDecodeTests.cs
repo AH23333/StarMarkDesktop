@@ -144,10 +144,21 @@ public sealed class ExternalTextDecodeTests
     [InlineData(new byte[] { 0xF4, 0x90, 0x80, 0x80 }, ExternalTextBasis.SystemAnsi)]      // 超出 U+10FFFF
     [InlineData(new byte[] { 0x80, 0x41 }, ExternalTextBasis.SystemAnsi)]                  // 落单的变化字节
     [InlineData(new byte[] { 0x41, 0xFF }, ExternalTextBasis.SystemAnsi)]                  // 不存在的首字节
+    [InlineData(new byte[] { 0xF8, 0x90, 0x80, 0x80 }, ExternalTextBasis.SystemAnsi)]      // F8..FF 不存在；掩码曾被折成 F0
+    [InlineData(new byte[] { 0xFC, 0x84, 0x80, 0x80 }, ExternalTextBasis.SystemAnsi)]      // 同上：FC 低三位算出合法范围点
     public void InvalidUtf8ShapesAreRejectedByTheProbe(byte[] data, ExternalTextBasis want)
     {
         var rec = new Recorder();
         Assert.Equal(want, Run(data, null, rec).Basis);
+    }
+
+    [Fact]
+    public void ValidFourByteUtf8AboveU10000StillProbesAsUtf8()
+    {
+        var rec = new Recorder();
+        var data = new byte[] { 0xF0, 0x90, 0x80, 0x80 };                                    // U+10000
+
+        Assert.Equal(ExternalTextBasis.Utf8Probe, Run(data, null, rec).Basis);
     }
 
     [Fact]

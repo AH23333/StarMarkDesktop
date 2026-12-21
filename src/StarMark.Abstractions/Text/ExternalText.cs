@@ -231,13 +231,10 @@ public static class ExternalText
 
             int followings;
             uint minimum;
-            switch (b & 0xF0)
-            {
-                case 0xC0: case 0xD0: followings = 1; minimum = 0x80; break;
-                case 0xE0: followings = 2; minimum = 0x800; break;
-                case 0xF0: followings = 3; minimum = 0x10000; break;
-                default: return (false, sawRealCharacter);       // 落单的变化字节，或 F8..FF 这种不存在的编码
-            }
+            if (b is >= 0xC2 and <= 0xDF) { followings = 1; minimum = 0x80; }
+            else if (b is >= 0xE0 and <= 0xEF) { followings = 2; minimum = 0x800; }
+            else if (b is >= 0xF0 and <= 0xF4) { followings = 3; minimum = 0x10000; }
+            else return (false, sawRealCharacter);             // 落单的变化字节，或 C0/C1 过长与 F5..FF 不存在的首字节
             if (i + followings >= length) return (false, sawRealCharacter);   // 尾部断了：不算"是 UTF-8"
 
             uint point = (uint)(b & (0x3F >> followings));
