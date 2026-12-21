@@ -6605,3 +6605,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 六个固定分类与规范 `widget:<Enum名>` 身份行为不变；② 非 widget 前缀仍交 other；③ 既有 43 例全绿。
 - **验证**：build 0/0（build947red.log/build947.log）＋旧码红 red947.trx 1 红（总计 44）＋定向 63/63＋docgates-947 34/34＋docgates-947b 34/34＋全量 8603/8603（wi37c-947.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片948（动作目录/身份解析边界续审）
+## 八百三十、片948：BoardsAssetPolicy.cs 深读（Core/Boards・149→152 行・实锤 1 颗 behavior 已修＋1 例门测）：IsSafeAssetRelativePath 逐段只拒空段与整段 "."/".."，放行 ".. "、段尾点/空格与 Windows 保留设备名段。
+- **档**：src\StarMark.Core\Boards\BoardsAssetPolicy.cs:126-132（现 152 行）；tests\StarMark.Tests\BoardsAssetGateTests.cs:176-186（现 187 行）。
+- **实锤**：旧循环不查段尾 `.`/空格与设备名，`fonts/.. /escape.woff2`、`a.woff2 `、`a.woff2.`、`NUL/a.woff2`、`COM1/a.woff2`、`NUL .woff2` 全 True；Windows 静默剥段尾点空格可绕过 `..` 闸。修法逐段拒段尾 `.`/空格，并按首个点前词干 `TrimEnd(' ')` 调 `Files.DeviceNamePolicy.IsReservedStem`。源 149→152 行，测试 175→187 行。
+- **门测**：新增 Fact `UnsafeRelativePathsRejectWindowsNormalizedAndDeviceSegments`（BoardsAssetGateTests.cs:176-186，追加末尾）；旧码 red948.trx 1 红 7 绿（总计 8），修后定向 `BoardsAssetGateTests|BoardPolicyTests|BoardBridgeProtocolTests|BoardExportNameTests|BoardNetBoundaryGateTests` 282/282（target948.trx）。
+- **观察项**：① 原合法字体路径仍过；② 反斜杠/盘符/绝对前缀/空段/整段点段仍拒；③ 既有 7 例全绿。
+- **验证**：build 0/0（build948red.log/build948.log）＋旧码红 red948.trx 1 红（总计 8）＋定向 282/282＋docgates-948 34/34＋docgates-948b 34/34＋全量 8604/8604（wi37c-948.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片949（随包资产/画板桥边界续审）

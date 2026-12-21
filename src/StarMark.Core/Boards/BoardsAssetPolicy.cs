@@ -127,6 +127,8 @@ public static class BoardsAssetPolicy
         {
             if (seg.Length == 0) return false;
             if (seg is "." or "..") return false;
+            if (seg[^1] is '.' or ' ') return false;   // Windows 会静默剥掉段尾点/空格（".. " 可绕过 .. 闸）
+            if (Files.DeviceNamePolicy.IsReservedStem(seg.Split('.')[0].TrimEnd(' '))) return false;
         }
         return true;
     }

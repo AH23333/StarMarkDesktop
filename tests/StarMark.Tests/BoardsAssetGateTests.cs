@@ -172,4 +172,16 @@ public sealed class BoardsAssetGateTests
         Assert.DoesNotMatch(@"[\w$]+\.canvasActions\.export\|\|[\w$]+\.openDialog\?\.name!==""imageExport""", text);
         Assert.DoesNotMatch(@"[\w$]+\.canvasActions\.saveAsImage\?\(0,[\w$]+\.jsx\)\(", text);
     }
+
+    [Fact]
+    public void UnsafeRelativePathsRejectWindowsNormalizedAndDeviceSegments()
+    {
+        Assert.False(BoardsAssetPolicy.IsSafeAssetRelativePath("fonts/.. /escape.woff2"));
+        Assert.False(BoardsAssetPolicy.IsSafeAssetRelativePath("fonts/Xiaolai/a.woff2 "));
+        Assert.False(BoardsAssetPolicy.IsSafeAssetRelativePath("fonts/Xiaolai/a.woff2."));
+        Assert.False(BoardsAssetPolicy.IsSafeAssetRelativePath("fonts/NUL/a.woff2"));
+        Assert.False(BoardsAssetPolicy.IsSafeAssetRelativePath("fonts/COM1/a.woff2"));
+        Assert.False(BoardsAssetPolicy.IsSafeAssetRelativePath("fonts/NUL .woff2"));
+        Assert.True(BoardsAssetPolicy.IsSafeAssetRelativePath("fonts/Xiaolai/abc.woff2"));
+    }
 }
