@@ -6549,3 +6549,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 既有 Shift 四档正常区间逐值不变；② Build/IsValidMonth 非法月空网格口径未动；③ 界面到两端原地不动，不再进入不可排年份。
 - **验证**：build 0/0（build939red.log/build939.log）＋旧码红 red939.trx 1 红（总计 19）＋定向 128/128＋docgates-939 34/34＋docgates-939b 34/34＋全量 8585/8585（wi37c-939.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片940（日历/时间边界续审）
+## 八百二十二、片940：BoardPolicy.cs 深读（Core/Boards・880→881 行・实锤 1 颗 behavior 已修＋1 例门测）：IsSceneFileName 先剥目录再判 id，放行带目录段的板档名，伪造备份包可越出 boards 目录写盘。
+- **档**：src\StarMark.Core\Boards\BoardPolicy.cs:737-741（现 881 行）；tests\StarMark.Tests\BoardPolicyTests.cs:110-118（现 690 行）。
+- **实锤**：旧 `IsSceneFileName` 用 `Path.GetFileNameWithoutExtension(fileName)` 剥目录后交 IsSceneId，`../<id>.excalidraw`／`..\\<id>.excalidraw`／`nested/<id>.excalidraw` 都被认成合法板档；`BackupContainer.ExtractBoardsAsync` 拿 `boards/` 后整段作文件名，过闸后 `Path.Combine(ScenesFolder(), fileName)` 写盘并可建目录，伪造包因此能写出 boards 之外。修法：改成 `IsSceneId(fileName[..^SceneExtension.Length])` 只认纯文件名词干。源 880→881 行，测试 680→690 行。
+- **门测**：`BoardPolicyTests.cs:110-118` Fact `SceneFileName_WithDirectorySegments_IsRejected`（`../`、`..\`、`nested/` 三形均拒，合法名仍认）；旧码 red940.trx 1 红 149 绿（总计 150），修后定向 `BoardPolicyTests|BoardBackupChainTests|BoardSceneStoreGateTests` 167/167（target940.trx）。
+- **观察项**：① 合法名与大写扩展名仍认；② 三处调用点本就先 Path.GetFileName 不受影响；③ IsBackupFileName 无同类剥目录。
+- **验证**：build 0/0（build940red.log/build940.log）＋旧码红 red940.trx 1 红（总计 150）＋定向 167/167＋docgates-940 34/34＋docgates-940b 34/34＋全量 8586/8586（wi37c-940.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片941（备份/恢复边界续审）

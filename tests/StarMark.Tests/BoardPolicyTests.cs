@@ -107,6 +107,16 @@ public sealed class BoardPolicyTests
         Assert.Throws<ArgumentException>(() => BoardPolicy.SceneFileName("随手起的名"));
     }
 
+    [Fact]
+    public void SceneFileName_WithDirectorySegments_IsRejected()
+    {
+        var name = BoardPolicy.SceneFileName(Id);
+        Assert.False(BoardPolicy.IsSceneFileName("../" + name));
+        Assert.False(BoardPolicy.IsSceneFileName(@"..\" + name));
+        Assert.False(BoardPolicy.IsSceneFileName("nested/" + name));
+        Assert.True(BoardPolicy.IsSceneFileName(name));
+    }
+
     // ────────── ④ 四拍 autosave ──────────
 
     /// <summary>

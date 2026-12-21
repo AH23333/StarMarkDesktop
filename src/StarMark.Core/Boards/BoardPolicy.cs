@@ -732,12 +732,13 @@ public static class BoardPolicy
     /// <summary>上一份的档名（<c>&lt;id&gt;.excalidraw.bak</c>）。</summary>
     public static string BackupFileName(string id) => SceneFileName(id) + BackupSuffix;
 
-    /// <summary>那颗档名是不是一颗板档（对账三分类的"板在／档在而板缺"靠它认；<c>.bak</c> ⛔ 算）。</summary>
+    /// <summary>那颗档名是不是一颗板档（对账三分类的"板在／档在而板缺"靠它认；<c>.bak</c> ⛔ 算）。
+    /// 只认纯文件名：带目录段的形状（备份包里的 <c>../</c> 等）一律不认，拼回路径前不会被绕过。</summary>
     public static bool IsSceneFileName(string? fileName)
         => fileName is not null
            && fileName.EndsWith(SceneExtension, StringComparison.OrdinalIgnoreCase)
            && !fileName.EndsWith(SceneExtension + BackupSuffix, StringComparison.OrdinalIgnoreCase)
-           && IsSceneId(System.IO.Path.GetFileNameWithoutExtension(fileName));
+           && IsSceneId(fileName[..^SceneExtension.Length]);
 
     /// <summary>那颗上一份档名是不是一颗板档的备份。</summary>
     public static bool IsBackupFileName(string? fileName)
