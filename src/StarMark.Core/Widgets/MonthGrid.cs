@@ -77,10 +77,14 @@ public static class MonthGrid
            && !(year == 1 && month == 1)
            && !(year == 9999 && month == 12);
 
-    /// <summary>上一月/下一月（跨年自然进位），供"翻月"用。</summary>
+    /// <summary>上一月/下一月（跨年自然进位），供"翻月"用；到 <see cref="IsValidMonth"/> 两端就钉住，不落进不可排月份的空白或溢出野值。</summary>
     public static (int Year, int Month) Shift(int year, int month, int delta)
     {
-        var index = year * 12 + (month - 1) + delta;
-        return (index / 12, index % 12 + 1);
+        var index = (long)year * 12 + (month - 1) + delta;
+        var clamped = (int)Math.Clamp(index, FirstValidMonthIndex, LastValidMonthIndex);
+        return (clamped / 12, clamped % 12 + 1);
     }
+
+    private const int FirstValidMonthIndex = 1 * 12 + (2 - 1);      // 0001-02
+    private const int LastValidMonthIndex = 9999 * 12 + (11 - 1);   // 9999-11
 }

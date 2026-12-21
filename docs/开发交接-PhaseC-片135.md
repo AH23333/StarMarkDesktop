@@ -6542,3 +6542,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① W. Europe 既有 5 例回拨/春令/跨年/默认 zone 等价全绿；② 测试用 Windows 时区别名 Cuba Standard Time 不依赖本机；③ DescribeDue try/catch 与 SetDue 未动。
 - **验证**：build 0/0（build938red.log/build938.log）＋旧码红 red938.trx 1 红（总计 64）＋定向 67/67＋docgates-938 34/34＋docgates-938b 34/34＋全量 8584/8584（wi37c-938.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片939（时区/本地日边界续审）
+## 八百二十一、片939：MonthGrid.cs 深读（Core/Widgets・86→90 行・实锤 1 颗 behavior 已修＋1 例门测）：Shift 翻月越过可排月两端时返回 0001-01／公元 0 年或整型溢出野值，月历变空白且标题显示 0 年 13 月。
+- **档**：src\StarMark.Core\Widgets\MonthGrid.cs:81-89（现 90 行）；tests\StarMark.Tests\MonthGridTests.cs:84-91（现 118 行）。
+- **实锤**：旧 `Shift` `var index = year * 12 + (month - 1) + delta; return (index / 12, index % 12 + 1);`；IsValidMonth 已排除 0001-01/9999-12，但 Shift 不认两端也不防溢出：Shift(1,2,-1)→(1,1) 不可排，再点→(0,12)，负数除余朝零截断出月 0/13，Shift(2026,1,int.MinValue) 整型回绕；GlanceWidget.ShiftCalendar:205-209 直接把返回值当年月并写标题，边界即空白月历＋0 年 13 月。修法：:81-89 用 long 算 index，Math.Clamp 到 0001-02/9999-11 的 First/LastValidMonthIndex 再取年月。源 86→90 行，测试 109→118 行。
+- **门测**：`MonthGridTests.cs:84-91` Fact `Shift_ClampsToBuildableMonthsAndNeverOverflows`（(1,2)-1→(1,2)、(9999,11)+1→(9999,11)、(2026,1,int.MinValue)→(1,2)、(2026,1,int.MaxValue)→(9999,11)）；旧码 red939.trx 1 红 18 绿（总计 19；Expected (1,2) Actual (1,1)），修后定向 `MonthGridTests|GlanceCalendarTests|WeekdayNameTests` 128/128（target939.trx）。
+- **观察项**：① 既有 Shift 四档正常区间逐值不变；② Build/IsValidMonth 非法月空网格口径未动；③ 界面到两端原地不动，不再进入不可排年份。
+- **验证**：build 0/0（build939red.log/build939.log）＋旧码红 red939.trx 1 红（总计 19）＋定向 128/128＋docgates-939 34/34＋docgates-939b 34/34＋全量 8585/8585（wi37c-939.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片940（日历/时间边界续审）

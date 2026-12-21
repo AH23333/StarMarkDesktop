@@ -81,6 +81,15 @@ public sealed class MonthGridTests
     public void Shift_CarriesAcrossYearBoundaries(int y, int m, int delta, int ey, int em)
         => Assert.Equal((ey, em), MonthGrid.Shift(y, m, delta));
 
+    [Fact]
+    public void Shift_ClampsToBuildableMonthsAndNeverOverflows()
+    {
+        Assert.Equal((1, 2), MonthGrid.Shift(1, 2, -1));
+        Assert.Equal((9999, 11), MonthGrid.Shift(9999, 11, 1));
+        Assert.Equal((1, 2), MonthGrid.Shift(2026, 1, int.MinValue));
+        Assert.Equal((9999, 11), MonthGrid.Shift(2026, 1, int.MaxValue));
+    }
+
     [Theory]
     [InlineData(0, 1)]
     [InlineData(2026, 0)]
