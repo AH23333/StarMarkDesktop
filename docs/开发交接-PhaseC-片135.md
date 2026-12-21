@@ -6555,4 +6555,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **门测**：`BoardPolicyTests.cs:110-118` Fact `SceneFileName_WithDirectorySegments_IsRejected`（`../`、`..\`、`nested/` 三形均拒，合法名仍认）；旧码 red940.trx 1 红 149 绿（总计 150），修后定向 `BoardPolicyTests|BoardBackupChainTests|BoardSceneStoreGateTests` 167/167（target940.trx）。
 - **观察项**：① 合法名与大写扩展名仍认；② 三处调用点本就先 Path.GetFileName 不受影响；③ IsBackupFileName 无同类剥目录。
 - **验证**：build 0/0（build940red.log/build940.log）＋旧码红 red940.trx 1 红（总计 150）＋定向 167/167＋docgates-940 34/34＋docgates-940b 34/34＋全量 8586/8586（wi37c-940.trx）。
-- **提交**：本地 commit（不 push）；**下一刀**：片941（备份/恢复边界续审）
+- **提交**：本地 commit（不 push）；**下一刀**：片941（备份/恢复边界续审）## 八百二十三、片941：ClipAssets.cs 深读（Abstractions/Clipboard・360→375 行・实锤 1 颗 behavior 已修＋6 例门测）：IsSafeFileName 放行 CON/NUL/COM1 等 Windows 保留设备名，拼出的 clip 路径不是普通文件。
+- **档**：src\StarMark.Abstractions\Clipboard\ClipAssets.cs:148-167（现 375 行）；tests\StarMark.Tests\ClipAssetsFileNameGateTests.cs:27-38（现 39 行）。
+- **实锤**：旧 `IsSafeFileName` 只拦非法字符、`..`、首空格、尾点与扩展名，未拦 Windows DOS 保留设备名：`CON.png`、`nul.jpg`、`PRN.png`、`COM1.png`、`lpt9.tmp`、`CON.tar.png` 全过并让 FullPathOf 拼进 clip 目录；这类名字在 Windows 上指向设备而非普通文件。修法：取首个点前词干 `TrimEnd(' ')` 后过 `IsReservedDeviceName` 拒 `CON/PRN/AUX/NUL/COM1-9/LPT1-9`（忽略大小写）。源 360→375 行，测试 26→39 行。
+- **门测**：`ClipAssetsFileNameGateTests.cs:27-38` Theory `RosterRejectsWindowsReservedDeviceNames` 六形（CON.png/nul.jpg/PRN.png/COM1.png/lpt9.tmp/CON.tar.png）；旧码 red941.trx 6 红 6 绿（总计 12），修后定向 `ClipAssetsFileNameGateTests|ClipboardImageBackupCancelGateTests|ClipboardImageWritePairTempGateTests|ClipboardDrop` 92/92（target941.trx）。
+- **观察项**：① 既有非法字符 6 例与正常日期哈希名不受影响；② `..`／首空格／尾点／120 字上限口径未动；③ ClipDropAssets 名自带哈希前缀不会撞保留设备名。
+- **验证**：build 0/0（build941red.log/build941.log）＋旧码红 red941.trx 6 红（总计 12）＋定向 92/92＋docgates-941 34/34＋docgates-941b 34/34＋全量 8592/8592（wi37c-941.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片942（备份/恢复边界续审）

@@ -23,4 +23,17 @@ public sealed class ClipAssetsFileNameGateTests
         Assert.False(ClipAssets.IsSafeFileName(name));
         Assert.Null(ClipAssets.FullPathOf(name));
     }
+
+    [Theory]
+    [InlineData("CON.png")]
+    [InlineData("nul.jpg")]
+    [InlineData("PRN.png")]
+    [InlineData("COM1.png")]
+    [InlineData("lpt9.tmp")]
+    [InlineData("CON.tar.png")]
+    public void RosterRejectsWindowsReservedDeviceNames(string name)
+    {
+        Assert.False(ClipAssets.IsSafeFileName(name));
+        Assert.Null(ClipAssets.FullPathOf(name));
+    }
 }

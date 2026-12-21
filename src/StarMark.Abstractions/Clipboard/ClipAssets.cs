@@ -152,9 +152,24 @@ public static class ClipAssets
             if (IsBadNameChar(c)) return false;
         if (name.Contains("..", StringComparison.Ordinal)) return false;
         if (name.StartsWith(' ') || name.EndsWith('.')) return false;      // Windows 会静默剥掉它们，两边就不是同一个文件了
+        var dot = name.IndexOf('.');
+        var stem = (dot < 0 ? name : name[..dot]).TrimEnd(' ');
+        if (IsReservedDeviceName(stem)) return false;                     // CON.png 等在 Windows 上指向设备而不是普通文件
         return name.EndsWith(MainExtension, StringComparison.OrdinalIgnoreCase)
                || name.EndsWith(ThumbExtension, StringComparison.OrdinalIgnoreCase)
                || name.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static bool IsReservedDeviceName(string stem)
+    {
+        if (stem.Equals("CON", StringComparison.OrdinalIgnoreCase)
+            || stem.Equals("PRN", StringComparison.OrdinalIgnoreCase)
+            || stem.Equals("AUX", StringComparison.OrdinalIgnoreCase)
+            || stem.Equals("NUL", StringComparison.OrdinalIgnoreCase)) return true;
+        return stem.Length == 4
+               && (stem.StartsWith("COM", StringComparison.OrdinalIgnoreCase)
+                   || stem.StartsWith("LPT", StringComparison.OrdinalIgnoreCase))
+               && stem[3] is >= '1' and <= '9';
     }
 
     /// <summary>Windows 文件名不许出现的字符（含控制符），与 <see cref="ClipDropAssets"/> 的洗名共用一份口径。</summary>
