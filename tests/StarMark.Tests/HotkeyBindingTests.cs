@@ -433,4 +433,19 @@ public sealed class HotkeyBindingTests
     [InlineData("已自动")]
     public void RebindHint_NeverPushesWorkBackToTheUser(string banned)
         => Assert.DoesNotContain(banned, HotkeyErrorText.RebindHint.Render(), StringComparison.Ordinal);
+
+    [Fact]
+    public void GroupByGesture_SkipsExplicitNullValues()
+    {
+        // 手改绑定 JSON 可留下显式 null 值；Merge 已把它当没设过，归并也不能按非空假设崩掉。
+        var bindings = new Dictionary<string, HotkeyGesture>
+        {
+            [HotkeyActions.MainToggle] = CtrlAltSpace,
+            [HotkeyActions.MainShow] = null!,
+            [HotkeyActions.MainHide] = CtrlAltSpace,
+        };
+
+        var group = Assert.Single(HotkeyBindings.GroupByGesture(bindings));
+        Assert.Equal(new[] { HotkeyActions.MainToggle, HotkeyActions.MainHide }, group.Actions);
+    }
 }

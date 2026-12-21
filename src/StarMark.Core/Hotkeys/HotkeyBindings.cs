@@ -156,7 +156,7 @@ public static class HotkeyBindings
         if (bindings is not null)
             foreach (var (action, gesture) in bindings)
             {
-                if (gesture.IsEmpty) continue;
+                if (gesture is null || gesture.IsEmpty) continue;      // 空手势（含手改档显式 null）一律剔除：未绑定／已清除
                 var key = HotkeyGesture.GestureKey(gesture);
                 if (!byKey.TryGetValue(key, out var entry))
                 {

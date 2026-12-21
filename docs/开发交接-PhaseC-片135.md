@@ -6591,3 +6591,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 有窗口实例仍优先激活；② 异名进程不参与；③ 单台未过宽限期仍报原句。
 - **验证**：build 0/0（build945red.log/build945.log）＋旧码红 red945.trx 1 红（总计 15）＋定向 80/80＋docgates-945 34/34＋docgates-945b 34/34＋全量 8601/8601（wi37c-945.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片946（启动/单实例边界续审）
+## 八百二十八、片946：HotkeyBindings.cs 深读（Core/Hotkeys・176→176 行・实锤 1 颗 behavior 已修＋1 例门测）：GroupByGesture 直接读 gesture.IsEmpty，原始字典含手改 JSON 的显式 null 值时抛 NRE，Merge 的跳过承诺未覆盖归并/冲突路径。
+- **档**：src\StarMark.Core\Hotkeys\HotkeyBindings.cs:159（现 176 行）；tests\StarMark.Tests\HotkeyBindingTests.cs:437-450（现 451 行）。
+- **实锤**：旧 `GroupByGesture` 只判 `gesture.IsEmpty`，值 null 直接 NRE；修法改 `gesture is null || gesture.IsEmpty` 并注释含显式 null。源 176→176 行，测试 436→451 行。
+- **门测**：新增 Fact `GroupByGesture_SkipsExplicitNullValues`（HotkeyBindingTests.cs:437-450，放文件末尾避免扰动历史活档行号指针）；旧码 red946.trx 1 红 42 绿（总计 43），修后定向 `HotkeyBindingTests|HotkeyOccupancyHintGateTests|HotkeyRowRepasteGateTests|HotkeySectionsGateTests|Win32HotkeySignatureGateTests` 62/62（target946.trx）。
+- **观察项**：① MergeWithDefaults 仍跳过 null 保留默认；② 空手势仍剔除；③ 既有 42 例全绿。
+- **验证**：build 0/0（build946red.log/build946.log）＋旧码红 red946.trx 1 红（总计 43）＋定向 62/62＋docgates-946 34/34＋docgates-946b 34/34＋全量 8602/8602（wi37c-946.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片947（快捷键合并/归并边界续审）
