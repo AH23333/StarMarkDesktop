@@ -413,6 +413,18 @@ public sealed class TrendingCacheCodecTests
     }
 
     [Fact]
+    public void IsSameLocalDay_AtRepresentableTimestampBoundaries_DoesNotOverflowOffsetShift()
+    {
+        const long max = 253402300799;
+        const long min = -62_135_596_800;
+
+        Assert.True(TrendingCacheCodec.IsSameLocalDay(max, max, TimeSpan.FromHours(8)));
+        Assert.False(TrendingCacheCodec.IsSameLocalDay(max, max - 86_400, TimeSpan.FromHours(8)));
+        Assert.True(TrendingCacheCodec.IsSameLocalDay(min, min, TimeSpan.FromHours(-8)));
+        Assert.False(TrendingCacheCodec.IsSameLocalDay(min, min + 86_400, TimeSpan.FromHours(-8)));
+    }
+
+    [Fact]
     public void IsSameLocalDay_DetectsLocalMidnightCrossing()
     {
         var before = new DateTimeOffset(2026, 9, 22, 23, 50, 0, TimeSpan.FromHours(8)).ToUnixTimeSeconds();

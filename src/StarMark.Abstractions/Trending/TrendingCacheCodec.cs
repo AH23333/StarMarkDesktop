@@ -65,10 +65,17 @@ public static class TrendingCacheCodec
     /// 而"跨日"这件事恰恰是最容易被时区/夏令时带偏的（同一 UTC 瞬间在 +08:00 与 -05:00 下不是同一天）。</para>
     /// </summary>
     public static bool IsSameLocalDay(long aUnixSeconds, long bUnixSeconds, TimeSpan offset)
-        => LocalDate(aUnixSeconds, offset) == LocalDate(bUnixSeconds, offset);
+        => LocalDayNumber(aUnixSeconds, offset) == LocalDayNumber(bUnixSeconds, offset);
 
-    private static DateTime LocalDate(long unixSeconds, TimeSpan offset)
-        => DateTimeOffset.FromUnixTimeSeconds(unixSeconds).ToOffset(offset).Date;
+    // 用 UTC ticks 加偏移后直接按天取整，不落 DateTimeOffset.ToOffset：
+    // 最大/最小可表示秒（Decode 明确放行到 MaxUnixSeconds）在正/负偏移下会把本地钟面
+    // 推到 10000 年或公元 0 年，ToOffset 当场抛 ArgumentOutOfRangeException。
+    private static long LocalDayNumber(long unixSeconds, TimeSpan offset)
+    {
+        var localTicks = DateTimeOffset.FromUnixTimeSeconds(unixSeconds).Ticks + offset.Ticks;
+        var days = localTicks / TimeSpan.TicksPerDay;
+        return localTicks < 0 && localTicks % TimeSpan.TicksPerDay != 0 ? days - 1 : days;
+    }
 
     /// <summary>给界面的一句话："上次更新于 …"。缓存缺失或时刻非法（≤0）时返回 <b>null</b>，
     /// 不显示"1970/1/1"，也不显示一句"0 分钟前"。

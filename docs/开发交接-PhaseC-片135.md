@@ -6527,3 +6527,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build936red.log/build936.log）＋旧码红 red936.trx 1 红（总计 24）＋定向 56/56＋docgates-936 34/34＋docgates-936b 34/34＋全量 8582/8582（wi37c-936.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片937（Abstractions 边界续审）
+## 八百一十九、片937：TrendingCacheCodec.cs 深读（Abstractions/Trending・90→97 行・实锤 1 颗 behavior 已修＋1 例门测）：IsSameLocalDay 在可表示秒边界配合正/负时区偏移时 ToOffset 越出 DateTime 范围抛异常，东八区热榜缓存读取直接崩。
+- **档**：src\StarMark.Abstractions\Trending\TrendingCacheCodec.cs:67-78（现 97 行）；tests\StarMark.Tests\TrendingFetchTests.cs:415-425（现 486 行）。
+- **实锤**：`MaxUnixSeconds=253402300799` 是 Decode 明确放行的缓存时刻上界；旧 `IsSameLocalDay` → `LocalDate` 写 `DateTimeOffset.FromUnixTimeSeconds(unix).ToOffset(offset).Date`，东八区在最大秒把本地钟面推到公元 10000 年抛 ArgumentOutOfRangeException，最小秒配负偏移落到公元 0 年同样抛；`TrendingService.GetAsync:64` 抓取前就调它，坏缓存直接打崩页面加载。修法：`:67-78` 以 UTC ticks 加 offset.Ticks 按 TicksPerDay 取向下取整日序号（负 ticks 含余数减一），不构造越界 DateTime。源 90→97 行，测试 477→486 行。
+- **门测**：`TrendingFetchTests.cs:415-425` Fact `IsSameLocalDay_AtRepresentableTimestampBoundaries_DoesNotOverflowOffsetShift`（max/+8 同日、max 与前一天不同日；min/-8 同日、min 与后一天不同日）；旧码 red937.trx 1 红 15 绿（总计 16），修后定向 `TrendingCacheCodecTests|TrendingServiceTests` 26/26（target937.trx）。
+- **观察项**：① DescribeAge 不改（Decode 已夹 >Max 为 0，边界秒进 DaysAgo）；② 合法 ±14h 偏移下 localTicks 最大约 3.16e18 不溢出 long；③ 既有 15＋11 例全部未动。
+- **验证**：build 0/0（build937red.log/build937.log）＋旧码红 red937.trx 1 红（总计 16）＋定向 26/26＋docgates-937 34/34＋docgates-937b 34/34＋全量 8583/8583（wi37c-937.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片938（缓存/输入边界续审）
