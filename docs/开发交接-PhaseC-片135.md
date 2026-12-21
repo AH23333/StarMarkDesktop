@@ -6570,3 +6570,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 既有过长/代理/超范围/尾断与真实解码器用例全绿；② F0 90 80 80 正例仍 Utf8Probe；③ BOM/声明/前奏口径未动。
 - **验证**：build 0/0（build942red.log/build942.log）＋旧码红 red942.trx 2 红（总计 57）＋定向 79/79＋docgates-942 34/34＋docgates-942b 34/34＋全量 8595/8595（wi37c-942.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片943（文本/编码边界续审）
+## 八百二十五、片943：UpdateManifestCodec.cs 深读（Core/Updates・346→345 行・实锤 1 颗 behavior 已修＋4 例门测）：IsSafeRelativePath 只对叶名做设备名/尾随点空格校验，中间目录 NUL、CON、`.. `、`trailing.` 全溜过。
+- **档**：src\StarMark.Core\Updates\UpdateManifestCodec.cs:319-334（现 345 行）；tests\StarMark.Tests\UpdateIntegrityTests.cs:153-156（现 770 行）。
+- **实锤**：旧 `IsSafeRelativePath` 只检查 leaf 的点开头/尾点/尾空格/保留设备名，中间段仅挡空段与整段 `.`/`..`；`a/NUL/lib.dll`、`a/CON/lib.dll`、`a/.. /lib.dll`、`a/trailing./lib.dll` 全部放行。修法：逐段拒绝尾随点/空格并对每段主干过 `DeviceNamePolicy.IsReservedStem`，仅叶名保留点开头检查。源 346→345 行，测试 766→770 行。
+- **门测**：`UpdateIntegrityTests.cs:153-156` 四行反例加入既有 Theory `OnlyRelativePlainPathsAreAccepted`；旧码 red943.trx 4 红 18 绿（总计 22），修后定向 `UpdateIntegrityTests|UpdateStagingTests|FrozenTreeManifestGateTests|UpdatePolicyTests` 202/202（target943.trx）。
+- **观察项**：① 既有 18 例正反例全绿；② 中间目录点开头普通名仍放行；③ DeviceNamePolicy 唯一主人未动。
+- **验证**：build 0/0（build943red.log/build943.log）＋旧码红 red943.trx 4 红（总计 22）＋定向 202/202＋docgates-943 34/34＋docgates-943b 34/34＋全量 8599/8599（wi37c-943.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片944（清单/路径边界续审）

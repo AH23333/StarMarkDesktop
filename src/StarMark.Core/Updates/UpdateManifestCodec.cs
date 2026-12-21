@@ -322,14 +322,13 @@ public static class UpdateManifestCodec
         if (path!.Contains(':') || path.Contains('\\')) return false;        // 盘符、UNC、NTFS 交替数据流
         if (path.StartsWith('/') || path.EndsWith('/') || path.Contains("//")) return false;
         var leaf = path[(path.LastIndexOf('/') + 1)..];
-        if (leaf.Length == 0 || leaf.EndsWith(".") || leaf.EndsWith(" ") || leaf.StartsWith('.')) return false;
-        // 那颗设备名判断全仓只有一份主人（<c>Files.DeviceNamePolicy</c>，批次 Phase C 片12 并的）
-        if (Files.DeviceNamePolicy.IsReservedStem(leaf.Split('.')[0])) return false;
-
-        foreach (var segment in path!.Split('/'))
+        if (leaf.StartsWith('.')) return false;
+        foreach (var segment in path.Split('/'))
         {
-            if (segment.Length == 0) return false;
-            if (segment is "." or "..") return false;
+            if (segment.Length == 0 || segment is "." or "..") return false;
+            if (segment.EndsWith('.') || segment.EndsWith(' ')) return false;   // Windows 会静默剥掉每段尾随点/空格
+            // 设备名判断全仓只有一份主人（<c>Files.DeviceNamePolicy</c>，批次 Phase C 片12 并的）；中间目录也要过
+            if (Files.DeviceNamePolicy.IsReservedStem(segment.Split('.')[0])) return false;
         }
         return true;
     }

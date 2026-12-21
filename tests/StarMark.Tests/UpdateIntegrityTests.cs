@@ -150,6 +150,10 @@ public sealed class UpdateIntegrityTests
     [InlineData("a/../b.dll", false)]
     [InlineData("NUL.txt", false)]                           // Windows 设备名：解出来就是打不开的东西
     [InlineData("a/NUL.txt", false)]                         // 藏在子目录里也一样打不开
+    [InlineData("a/NUL/lib.dll", false)]                     // 中间目录同样要守设备名与 Windows 分量规范
+    [InlineData("a/CON/lib.dll", false)]
+    [InlineData("a/.. /lib.dll", false)]                     // .. 尾随空格；只查整段相等会放过
+    [InlineData("a/trailing./lib.dll", false)]
     [InlineData("PRN.exe", false)]
     [InlineData("COM1.dll", false)]
     [InlineData("LPT9.dll", false)]
