@@ -91,7 +91,7 @@ public sealed class ClipboardDedupe
             // 先剥过期登记。用 <b>绝对值</b> 而不是 <c>nowMs - AtMs</c>：用户调时钟（或笔记本唤醒后
             // 系统对时）会让带符号差值变负，那样"未来登记"永不过期——与自动备份那条 ShouldRun
             // 判定同一形状的错（时钟漂移不能让护栏变成永久停摆）。
-            _ownWrites.RemoveAll(t => Math.Abs(nowMs - t.AtMs) > _ownWriteTtlMs);
+            _ownWrites.RemoveAll(t => AbsDiff(nowMs, t.AtMs) > _ownWriteTtlMs);
 
             // ① 自己的回声：按值消费**一个**登记（不是只挡队头——多次交替复制时队头可能已不是本条）
             var hit = _ownWrites.FindIndex(t => t.Id == id);
@@ -102,12 +102,24 @@ public sealed class ClipboardDedupe
             }
 
             // ② 突发重复：同内容且未出窗口（同样取绝对值，时钟倒退时不该把真复制误判成"刚复制过"）
-            if (_lastId == id && Math.Abs(nowMs - _lastMs) <= _windowMs) return true;
+            if (_lastId == id && AbsDiff(nowMs, _lastMs) <= _windowMs) return true;
 
             _lastId = id;
             _lastMs = nowMs;
             return false;
         }
+    }
+
+    /// <summary>
+    /// 两个注入时间戳的绝对差（饱和版）。直接 <c>Math.Abs(a - b)</c> 在两数之差恰为
+    /// <see cref="long.MinValue"/> 时会抛 <see cref="OverflowException"/>；此处把不可表示的差值饱和成
+    /// <see cref="long.MaxValue"/>，语义正好是"跨度远超任何去抖/TTL 窗"。
+    /// </summary>
+    private static long AbsDiff(long a, long b)
+    {
+        var d = unchecked(a - b);
+        if (d >= 0) return d;
+        return d == long.MinValue ? long.MaxValue : -d;
     }
 
     /// <summary>用现成的幂等键做身份：与落库键同一口径，避免"两套归一"造成的漏挡/误挡。</summary>

@@ -6503,3 +6503,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build933red.log/build933.log）＋旧码红 red933.trx 1 红（总计 75）＋定向 105/105＋docgates-933 34/34＋docgates-933b 34/34＋全量 8579/8579（wi37c-933.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片934（Widgets/Core 边界续审）
+## 八百一十六、片934：ClipboardDedupe.cs 深读（Abstractions・123→135 行・实锤 1 颗 behavior 已修＋1 例门测）：注入时间戳跨满 long 时 Math.Abs(nowMs - AtMs) 抛 OverflowException，剪贴板去重状态机直接崩。
+- **档**：src\StarMark.Abstractions\Clipboard\ClipboardDedupe.cs:113-124（现 135 行）；tests\StarMark.Tests\ClipboardPayloadTests.cs:269-279（现 280 行）。
+- **实锤**：`ClipboardDedupe.cs:94/105` 原用 `Math.Abs(nowMs - AtMs)` 与 `Math.Abs(nowMs - _lastMs)`；类注释明确 nowMs 由调用方注入且按绝对值容忍时钟正负漂移（`BurstWindow_IsSymmetric_AroundClockDrift`）。当登记 AtMs=0、本次 nowMs=long.MinValue（或反向）时差值恰为 long.MinValue，`Math.Abs(long.MinValue)` 在 `ShouldSkipId` 锁内抛 OverflowException；登记与突发两臂同式。生产现状传 Unix ms 离极端很远，但公开纯状态机契约接受任意 long 且无捕获。修法：`:113-124` 新增 `AbsDiff`，`unchecked(a-b)` 后负数取反、恰为 long.MinValue 饱和成 long.MaxValue；`:94/:105` 改走 `AbsDiff`，正常差与原口径一致。源 123→135 行，测试 268→280 行。
+- **门测**：`ClipboardPayloadTests.cs:269-279` Fact `ExtremeTimestampSpan_ExpiresOwnWriteAndBurstInsteadOfThrowing`（0 登记→long.MinValue 放行过期→0 放行突发过期→1 正常挡）；旧码 red934.trx 1 红 12 绿（总计 13），修后定向 133/133（target934.trx）。
+- **观察项**：① `NoteId` 容量裁剪/过期分工不变；② 普通时钟倒退（±100ms、±1h）与边界 `<=700ms`/`<=5000ms` 语义原样保留；③ `AbsDiff` 饱和只在差超出 long.MaxValue 时生效，正常生产时钟不触及。
+- **验证**：build 0/0（build934red.log/build934.log）＋旧码红 red934.trx 1 红（总计 13）＋定向 133/133＋docgates-934 34/34＋docgates-934b 34/34＋全量 8580/8580（wi37c-934.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片935（Abstractions 边界续审）

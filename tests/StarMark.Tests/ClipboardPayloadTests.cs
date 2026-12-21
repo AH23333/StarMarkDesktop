@@ -265,4 +265,16 @@ public sealed class ClipboardDedupeTests
     [InlineData("   \r\n")]
     public void EmptyAfterNormalization_IsAlwaysSkipped(string? raw)
         => Assert.True(new ClipboardDedupe().ShouldSkip(raw, T0));
+
+    [Fact]
+    public void ExtremeTimestampSpan_ExpiresOwnWriteAndBurstInsteadOfThrowing()
+    {
+        // nowMs 是调用方注入的裸 long：0 与 long.MinValue 之差恰好是 long.MinValue，
+        // 原 Math.Abs(...) 直接 OverflowException；跨满整个 long 应该按"早已过期"处理。
+        var d = new ClipboardDedupe();
+        d.NoteOwnWrite("极端跨度", 0);
+        Assert.False(d.ShouldSkip("极端跨度", long.MinValue)); // 自己写入登记过期，放行并记下本次
+        Assert.False(d.ShouldSkip("极端跨度", 0));              // 突发窗口同样不可达，仍放行
+        Assert.True(d.ShouldSkip("极端跨度", 1));               // 正常邻近时刻的突发去抖原样生效
+    }
 }
