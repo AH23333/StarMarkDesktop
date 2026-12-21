@@ -80,4 +80,24 @@ public sealed class StarLogThrottleTests
         Assert.True(StarLog.TryThrottle(key, 5, 0).Emit);
         Assert.True(StarLog.TryThrottle(key, 5, 0).Emit);
     }
+
+    [Fact]
+    public void ExtremeClockSpan_EmitsInsteadOfWrappingIntoWindow()
+    {
+        // nowMs - Since 在两数跨满 long 时回绕成负数，旧比较 < windowMs 会把
+        // "几百万年没见"误判成"刚说过"永久压低；饱和差值应视为窗口早已过去。
+        var key = Key();
+        Assert.True(StarLog.TryThrottle(key, long.MinValue, Window).Emit);
+
+        var far = StarLog.TryThrottle(key, 0, Window);
+        Assert.True(far.Emit);
+        Assert.Equal(0, far.SuppressedBefore);
+
+        Assert.False(StarLog.TryThrottle(key, 1, Window).Emit);   // 正常窗口仍生效
+
+        // 零窗口的正向契约是"每条都写"，时钟倒退为负时也不能被 < 0 误挡。
+        var zeroKey = Key();
+        Assert.True(StarLog.TryThrottle(zeroKey, 5, 0).Emit);
+        Assert.True(StarLog.TryThrottle(zeroKey, 4, 0).Emit);
+    }
 }

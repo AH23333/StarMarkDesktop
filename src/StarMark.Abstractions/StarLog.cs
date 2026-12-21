@@ -98,7 +98,13 @@ public static class StarLog
         lock (ThrottleGate)
         {
             var known = ThrottleState.TryGetValue(key, out var st);
-            if (known && nowMs - st.Since < windowMs)
+            // nowMs 由调用方注入：两数跨满 long 时直接相减会回绕成负数，把"早已过窗"误判成窗内。
+            // 用 decimal 求真实差再夹回 long 范围（单次差值最大约 1.84e19，decimal 精确装得下）。
+            var elapsed = known
+                ? (long)Math.Clamp((decimal)nowMs - st.Since, long.MinValue, long.MaxValue)
+                : 0;
+            // windowMs<=0 是"节流关掉、每条都写"的正向契约：即便时钟倒退成负 elapsed 也不得挡。
+            if (known && windowMs > 0 && elapsed < windowMs)
             {
                 ThrottleState[key] = (st.Since, st.Suppressed + 1);
                 return (false, 0);

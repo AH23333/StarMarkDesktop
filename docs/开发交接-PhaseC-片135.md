@@ -6511,3 +6511,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证**：build 0/0（build934red.log/build934.log）＋旧码红 red934.trx 1 红（总计 13）＋定向 133/133＋docgates-934 34/34＋docgates-934b 34/34＋全量 8580/8580（wi37c-934.trx）。
 - **提交**：本地 commit（不 push）。
 - **下一刀**：片935（Abstractions 边界续审）
+## 八百一十七、片935：StarLog.cs 深读（Abstractions・230→242 行・实锤 1 颗 behavior 已修＋1 例门测）：TryThrottle 直接相减跨满 long 回绕成负数，把"早已过窗"误判为窗内；零窗口遇时钟倒退也会误挡。
+- **档**：src\StarMark.Abstractions\StarLog.cs:101-107（现 242 行）；tests\StarMark.Tests\StarLogThrottleTests.cs:84-102（现 103 行）。
+- **实锤**：`StarLog.cs:95-115` 的 `TryThrottle` 是按契约单测的纯判定（nowMs 由测试注入），原 `:101` 用 `nowMs - st.Since < windowMs` 裸 long 相减：首次 nowMs=long.MinValue、下一次 0 时真实跨度 9.22e18 远超 60s 窗，unchecked 回绕成 long.MinValue 负数 ⇒ 条件恒真永久压制；反方向 long.Min→long.Max 更会绕成 -1/正值。且 windowMs<=0 契约"每条都写"，原条件对 windowMs=0 且时钟倒退 5→4 仍 `-1<0` 真 ⇒ 误挡。生产传 TickCount64 单调值不会跨满 long，但纯判定入口与测试契约接受任意 long、零窗口无例外。修法：`:101-107` 用 `(decimal)nowMs - st.Since` 求真实差（最大跨度 1.84e19，decimal 精确）再 `Math.Clamp` 回 long 范围；并把 `windowMs > 0` 并入压制前置条件；正常窗内/边界/计数语义不变。源 230→242 行，测试 83→103 行。
+- **门测**：`StarLogThrottleTests.cs:84-102` Fact `ExtremeClockSpan_EmitsInsteadOfWrappingIntoWindow`（min→0 放行且带 0 条被压、邻近 1ms 仍压；零窗口 5→4 两次都放行）；旧码 red935.trx 1 红 6 绿（总计 7），修后定向 20/20（target935.trx）。
+- **观察项**：① 时钟倒退但数学差仍在窗口内时保留旧口径压制（只修溢出与零窗口误挡）；② `ThrottleState` key 有界约束不变；③ `WriteThrottled` 生产传 TickCount64 与固定毫秒窗，正常路径零变化。
+- **验证**：build 0/0（build935red.log/build935.log）＋旧码红 red935.trx 1 红（总计 7）＋定向 20/20＋docgates-935 34/34＋docgates-935b 34/34＋全量 8581/8581（wi37c-935.trx）。
+- **提交**：本地 commit（不 push）。
+- **下一刀**：片936（Abstractions 边界续审）
