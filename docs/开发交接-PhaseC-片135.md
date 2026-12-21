@@ -6577,3 +6577,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 既有 18 例正反例全绿；② 中间目录点开头普通名仍放行；③ DeviceNamePolicy 唯一主人未动。
 - **验证**：build 0/0（build943red.log/build943.log）＋旧码红 red943.trx 4 红（总计 22）＋定向 202/202＋docgates-943 34/34＋docgates-943b 34/34＋全量 8599/8599（wi37c-943.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片944（清单/路径边界续审）
+## 八百二十六、片944：PinStore.cs 深读（Core/Capture・216→216 行・实锤 1 颗 behavior 已修＋1 例门测）：Normalize 用 Ordinal 判重 Id，大小写变体在 Windows 上拼出同一颗 pin-*.png 却双双保留。
+- **档**：src\StarMark.Core\Capture\PinStore.cs:187（现 216 行）；tests\StarMark.Tests\PinStoreTests.cs:124-134（现 208 行）。
+- **实锤**：旧 `Normalize` 用 `HashSet<string>(StringComparer.Ordinal)` 判重 Id，`AbC123` 与 `abc123` 两条都保留，而 Windows 上 `pin-AbC123.png` 与 `pin-abc123.png` 是同一颗文件（档名不区分大小写）；修法改 `StringComparer.OrdinalIgnoreCase`，保留首个 Id 原样。源 216→216 行，测试 197→208 行。
+- **门测**：新增 Fact `NormalizeTreatsCaseVariantIdsAsOnePngFile`（PinStoreTests.cs:124-134）；旧码 red944.trx 1 红 10 绿（总计 11），修后定向 `PinStoreTests|PinPersistenceGateTests|PinEditTests|PinGroupingTests|PinGeometryTests|PinPlacementTests` 92/92（target944.trx）。
+- **观察项**：① `IsSafeId` 仍拦空 Id/分隔符/非法档名字符，`pin-` 前缀避开设备名；② 坐标/缩放/透明度归一与不限量语义未动。
+- **验证**：build 0/0（build944red.log/build944.log）＋旧码红 red944.trx 1 红（总计 11）＋定向 92/92＋docgates-944 34/34＋docgates-944b 34/34＋全量 8600/8600（wi37c-944.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片945（贴图持久化/边界续审）

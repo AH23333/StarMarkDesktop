@@ -184,7 +184,7 @@ public sealed class PinStore
         data.Version = 1;
         data.Pins ??= new List<PinRecord>();
 
-        var seen = new HashSet<string>(StringComparer.Ordinal);
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);   // Windows 档名不区分大小写：AbC 与 abc 是同一颗 pin-*.png
         var kept = new List<PinRecord>(data.Pins.Count);
         foreach (var rec in data.Pins)
         {

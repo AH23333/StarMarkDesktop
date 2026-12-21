@@ -122,6 +122,18 @@ public sealed class PinStoreTests : IDisposable
     }
 
     [Fact]
+    public void NormalizeTreatsCaseVariantIdsAsOnePngFile()
+    {
+        var data = new PinStoreData();
+        data.Pins.Add(new PinRecord { Id = "AbC123", X = 10 });
+        data.Pins.Add(new PinRecord { Id = "abc123", X = 77 }); // Windows 上两条拼出同一个 pin-*.png
+
+        var kept = PinStore.Normalize(data).Pins;
+        Assert.Equal("AbC123", Assert.Single(kept).Id);
+        Assert.Equal(10, kept[0].X);
+    }
+
+    [Fact]
     public void NormalizeDropsIdsThatCouldEscapeThePinDirectory()
     {
         var data = new PinStoreData();
