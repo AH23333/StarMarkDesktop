@@ -12442,3 +12442,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **取消耐久与ETag/配额**：中途取消已入账耐久、未问不动、返回true、不发通知；ETag首问无头、次问原引号回传、304不改基线内容保LatestReleaseAt且零活动、只触checked_at推进轮转、换新锚后下轮送新锚；无ETag下轮无条件；NotModified=3、Unavailable=2；配额剩10整轮让路零基线、回满4000恢复、总请求4。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1783（后续深读候选续审）。
+## 第一千六百六十五、片1783：MigrationRunnerTests.cs 深读（Tests・705→705 行・纯深读片・零码改）：数据库版本闸门与 v4–v17 迁移双轨（旧库补列补表/重建 AUTOINCREMENT/幂等/新库随 Schema.sql 出生）——逐版钉住户状态保留、归一键合并、卫星引用抬水位及 FTS 触发器存活。
+- **档**：tests\StarMark.Tests\MigrationRunnerTests.cs:1-705（705→705 行，未改）；无新测试文件。
+- **版本闸门/v4/v6**：新库写当前版本；未来高版本不倒拨；v4合并重复取最早keeper、hidden/pinned按组OR、长笔记填充、标签迁keeper、source_id归一；v6孤立旧键改名保id/隐藏/笔记/标签，http与https变体按v4合并，v6幂等，非http键不动（trending-bookmark与LocalFileIdentity）。
+- **v7–v12 补列补表与重建**：v7 stale、v8 health旧库补列默认0且幂等、新库随Schema；v9 auto_tag_tombstones、v10 star_release_baselines、v11 issue_bookmarks旧库补建且幂等、新库空；v12 items重建AUTOINCREMENT：保三行与状态笔记标签、空卫星item_id=5抬sqlite_sequence至5、删最大不复用(6再删后7)、FTS触发器存活、幂等；新库出生AUTOINCREMENT删2后新行3。
+- **v14–v17 补列**：v14 star_release_baselines.etag补列NULL且旧tag/checked_at原样、幂等、新库随表；v15 items.auto_tagged补列0标题原样、幂等、新库全0；v16 items.last_opened_at补列NULL、幂等、新库全NULL；v17 items.lifecycle补列NULL、幂等、新库全NULL。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1784（后续深读候选续审）。
