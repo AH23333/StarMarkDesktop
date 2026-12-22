@@ -9746,3 +9746,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **不静默**：读取器源码不得含裸 `catch { }`，须含 `StarLog.WarnThrottled($"ditto-fill:`，键带 clip 号使一整轮各坏条各吵一次互不挤占窗口，便于归因文件列表丢失。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1398（后续深读候选续审）。
+## 第一千二百八十、片1398：GitHubStarExtraTests.cs 深读（Tests・97→97 行・纯深读片・零码改）：GitHubStar 元信息唯一解析器读取 Language/StarredAt、坏/缺/空/错型 JSON 归一为 null、非 Star 类型短路与四份抄本收敛单实现每项只解析一次的契约复核。
+- **档**：tests\StarMark.Tests\GitHubStarExtraTests.cs:1-97（97→97 行，未改）；无新测试文件。
+- **正常读取与容错**：TryRead 对含 Language C# 与 StarredAt 1600000000 的 JSON 正确取值；item 为 null、ExtraJson 为 null/空串/截断 `{`/非 JSON/字面 null 时 TryRead 与 LanguageOf 均返 null 不抛异常。
+- **归一细节**：`{"Language":""}` 空串折叠为 null，避免进语言直方图出现空语言记录或下拉空白项；类型为 Note 且 Cartridge 带 Language:Pascal 字段仍返 null，按 ItemType 短路不猜形状；`{"Language":123}` 经 JsonException 兜底返 null。
+- **单次解析**：`InsightsService.cs` 不得含 `Deserialize<GitHubStarMeta>`，须含 `GitHubStarExtra.TryRead(item)` 与 `in parsed)`，说明语言分布与趋势都取同一批解析结果不再整表×2。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1399（后续深读候选续审）。
