@@ -10173,3 +10173,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **两张单控件卡同排**：TheThemeAndLanguageNamesSitInTheSameRowAsTheirPickers 分别找直接孩子含指定 ComboBox x:Name 的 Rows 恰 1 条，行内名 TextBlock 且带 `Grid.Column="0"` 的恰 1 且其属性含对应标题键，而 ComboBox 直接孩子恰 1 且属性含 `Grid.Column="1"`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1459（后续深读候选续审）。
+## 第一千三百四十一、片1459：ClipboardOrphanCleanupGateTests.cs 深读（Tests・134→134 行・纯深读片・零码改）：ClipIMG-3a 清理孤儿入口门——设置页唯一入口（settings.data.cleanOrphans 按钮、命令与可用性各 1 次、状态元素 ClipboardCleanupStatusText 宿主贴、ClipboardUsage 说明灰因，剪贴板页不得再长入口）；时序先 ScanAsync→ShowContentAsync→判 HostedDialogResult.Committed 与 clip.cleanCancel 键均在 CleanAsync 之前、空名单 settings.data.cleanNothing 键早于弹框；CleanAsync(repo,ct) 签名不收名单且自带 ScanAsync(repo)、走 DeleteAll、不 File.Delete，DeleteAll 逐名 ClipboardImageStore.TryDelete；结果五键 cleanDone/cleanDoneWithTemp/cleanPartlyBlocked/cleanAllBlocked/cleanCancelled 带闭引号点齐并 DescribeBytes 与 ComputeClipboardUsage；扫不出差集走 clip.usage.recountBlocked 不冒充“没有孤儿”，CanClean 赋值前已有 DispatcherQueue；CleanupPreviewLimit 与 DescribeOrphans 各单主、UI 不抄上限不重算 Reconcile 且 Watcher 恰 1 处 Reconcile(rows。
+- **档**：tests\StarMark.Tests\ClipboardOrphanCleanupGateTests.cs:1-134（134→134 行，未改）；无新测试文件。
+- **入口唯一**：SettingsPage.xaml 含 settings.data.cleanOrphans 键、ViewModel.CleanClipboardAssetsCommand 恰 1、ViewModel.CanCleanClipboardAssets, Mode=OneWay 恰 1、0 处旧的 ViewModel.ClipboardCleanupStatus 绑定，含 x:Name="ClipboardCleanupStatusText" 与 ClipboardUsage；ClipboardPage.xaml 两者皆无。
+- **删前必列**：CleanClipboardAssetsAsync 体 scan<dialog<clean 三者索引，HostedDialogResult.Committed 与 clip.cleanCancel 的 LocMessage.Of 均在 clean 前，settings.data.cleanNothing 的 LocMessage.Of 在 dialog 前，防先删后问/空框/未确认照删。
+- **删除自己重扫**：CleanAsync 签名 `public static async Task<CleanupOutcome?> CleanAsync(IItemRepository repo, CancellationToken ct = default)` 不含 IReadOnlyList<string>，体含 ScanAsync(repo 与 DeleteAll( 且无 File.Delete(；DeleteAll(names, ct) 逐名 ClipboardImageStore.TryDelete(name)，不直接删文件绕过名册。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1460（后续深读候选续审）。
