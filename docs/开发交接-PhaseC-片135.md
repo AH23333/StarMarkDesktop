@@ -10601,3 +10601,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **UI 唯一主人与星期**：UI 连已锁不变文化的格式串也不许留（否则卡片 HH:mm、组件 DateTimeText.Clock 显示口径两主人，改一处另一处不红）；ddd 即使锁不变文化也禁——只会把星期日换成 Sunday，在中文界面里是另一种坏，星期名走 DateTimeText.Weekday 表。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1520（后续深读候选续审）。
+## 第一千四百零二、片1520：LocalFileIdentityTests.cs 深读（Tests・172→172 行・纯深读片・零码改）：本地路径身份基元——两斜杠 file URI、16 位十六进制大小写不敏感稳定 source_id、Everything CSV 与拖入登记两侧同身份、FromPath 目录保留点而文件剥扩展名、TryPathFromUri 往返/拒非法/保留井号百分号、scheme 大小写不敏感与短路门界。
+- **档**：tests\StarMark.Tests\LocalFileIdentityTests.cs:1-172（172→172 行，未改）；无新测试文件。
+- **身份三件套**：UriForPath(C:\Data\demo\readme.md) 得 file://C:/Data/demo/readme.md；SourceIdForPath 对大小写不同路径相等、重复稳定、长度固定 16（8 字节十六进制）；不同路径不同 id；FromPath 未入库 Id=0、Type=File、Source=FileSystem、Title/Subtitle/SourceId/Uri 齐。
+- **两侧同身份**：EverythingInterop.ParseCsvLine 解析 Name,Path,Size,Time 行组合全路径后，SourceId/Uri/Source 与 LocalFileIdentity 对同一路径派生逐字相等——items 表 (source,source_id) 唯一索引去重合并的唯一依据，分裂即重复条目。
+- **目录点与 URI 往返**：目录 isDirectory:true 时 my.project 与 .git 保留点（尾斜杠也对，不然 GetFileName 返空），文件侧仍剥扩展名得 readme；TryPathFromUri 收两斜杠与三斜杠、UriForPath 往返含空格中文路径；拒 null、空串、https、缺盘符的 file://server/share 不臆造路径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1521（后续深读候选续审）。
