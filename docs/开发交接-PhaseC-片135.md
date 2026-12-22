@@ -11553,3 +11553,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **单一主人与宿主名册**：Locale.cs Owner 中 if (part is not null) 恰 2、Of(skeletonKey, acc, part) 恰 2；全 src 除 Locale.cs 外四退休串与含 Aggregate 且含 LocMessage 的行命中空；九档 roster 各自计数 2/1/1/1/1/1/2/1/1 总和 11，六骨架 RowSlots 皆 2。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1656（后续深读候选续审）。
+## 第一千五百三十八、片1656：MaterialTintTests.cs 深读（Tests・280→280 行・纯深读片・零码改・含 AppPaletteTests 两档）：批次 WI-81 取色判据下沉 Core——①五档半透明/实色加自定义色只改 RGB 不改 alpha 且 RGB 等于红；②None 档恒 FF；③六档透明度性格钉死实测 0x66/0x9D/0xE9/0xE0/0xFF（None 0.30）/0xB8；④仅 Solid 听滑杆、四半透明档 0.30 与 1.0 相等、Solid 滑杆越大越实且 1.0 满 FF；⑤NaN/±Inf 非有限浓度回落不透明不产 0；范围外有限值夹取（-5→0、9→255）；⑥36 格逐位对拍搬迁前 Legacy 算式全等；AppPalette：自定义赢、无自定义保系统色、系统 alpha 0 落 FallbackAccent；ParseArgb 严格十形坏 hex 返 null（含 #GGHHII、长度错、汉字、空格、负、尾巴、空、空白、null）；可读 hex 四形往返得实色 FF 且 ToHexText 为 #RRGGBB 再解析相等；八位形态可读但写出恒实色；Derived 淡底保持 RGB 只换 alpha（Soft 深浅 alpha 0x2E/0x1A、DropHint 0x33、均与 Custom RGB 等）。
+- **档**：tests\StarMark.Tests\MaterialTintTests.cs:1-280（280→280 行，未改）；无新测试文件。
+- **①—③ 透明度性格**：五档×深浅 Tint 与 Plain alpha 相等、RGB 不等且等于 Red；None 深浅 alpha 与 Tint alpha 均 FF；六档 BackdropAlpha 精确 0x66/0x9D/0xE9/0xE0/0xFF/0xB8（其中 None 传 0.30、Solid 传 0.72）。
+- **④—⑥ 滑杆/NaN/夹取/逐位对拍**：四半透明档 0.30 与 1.0 alpha 相等；Solid 0.30 < 1.0 且 1.0 为 FF；NaN/±Inf 下五档 alpha >0、Solid NaN 为 FF；Solid -5→0x00、9→0xFF；六档×两主题×三档 0.30/默认/1.0 共 36 格 Legacy 与 MaterialTint 全等。
+- **AppPalette 解析与优先级**：ResolveAccent 自定义赢、null 取系统、低 alpha 系统落 FallbackAccent；十个坏文本 ParseArgb 全 null；四可读形解出 FF 3B82F6 且 ToHexText 得井号大写串并再解析相等；八位 80 alpha 可读但写出为六位实色。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1657（后续深读候选续审）。
