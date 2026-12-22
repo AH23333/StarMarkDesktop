@@ -8815,3 +8815,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **布局行**：BuildLayoutRows 清空后从 mgr.GetLayouts() 取列表，名字走 WidgetDisplayName.ForLayouts 的中性形状（空名回落 LayoutFallbackKey+同类序号）当场 Render，Summary.Render；行模型持 string，换语言需重进页（与 Summary 同口径，不注册 LocText）；RaisePropertyChanged HasNoLayouts；ApplyLayout_Click 取 Button.Tag id await mgr.ApplyLayoutAsync；DeleteLayout_Click 先确认（标题/正文带行名或 id 回落、同对 delete/cancel 键、dedupe deletelayout:<id>），删除返回 false 且 LastPersistError 非空时弹 MessageAsync notSavedTitle+why 明说缓存删了盘没删重启会回来，本来没有则静默。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1265（后续深读候选续审）。
+## 第一千一百四十七、片1265：ItemContextMenu.cs 深读（UI/Helpers・254→254 行・纯深读片・零码改）：组件行右键与主窗 ItemCard 单一真源菜单、按 Id 现查+虚拟行 fallback、热榜态现查、三种虚拟行出口收窄、图片三出口同判据、删除按类型分流与启动器删入口事件复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\ItemContextMenu.cs:1-254（254→254 行，未改）；无新测试文件。
+- **入口/取数**：ShowForItem async void 全程 try/catch Error；根 XamlRoot 空直接返；repo.GetByIdAsync(itemId)??fallback——查不到（Everything Id=0 虚拟条目/刚删行）用行内数据兜底照常出菜单；包 ItemCardViewModel；若 IsTrendingRepo 现查 RefreshStatesAsync 单行把 ☆/★ 与 🔖 状态对齐（防右击看到的与点下去语义反）再 Build(vm,root).ShowAt(anchor)。
+- **主菜单顺序/判据**：打开→HasOpenLocation 打开位置→复制链接/文本→CanCopyAsImage：复制图片、贴到桌面（PinImage 按 CanPinAsImage 置灰，标题自带缺文件因）、放到画板（顺序由测试钉）→ShowsPreview 预览→Rss 候选提前 return（只收藏，禁一切按需登记入口）→趋势候选提前 return（Star、收藏，禁本地登记/置顶/笔记/标签/隐藏防污染主库）→Id=0 非启动器给记录到本地→启动器态只给 dialog.delete 删入口 return→置顶→CanDeletePermanently 按 Type==File 走 DeleteFileRow 否则 DeleteClipboard→CanSendToWidget 发送到快捷启动→Todo 才给开始专注→编辑笔记→编辑标签→隐藏。
+- **动作实现**：OpenByRow 统一交 ItemCardActions.Open(root,vm)（虚拟条目按行 URI、失败当场说且只在盘真无时递删行）；PreviewAsync 建 PreviewHost 交 CenteredDialog.ShowContentAsync 同一 dedupe/宽高/主键=打开、Commit 即 OpenByRow；RecordToLocalAsync Id!=0 返，EnsureRecordedAsync==0 返，成功补记 ItemAdd 活动（key Source:SourceId）；SendToQuickLaunch 空 URI 返，AddLinkToQuickLaunchAsync；StartFocusAsync 交 mgr.StartFocusAsync；RemoveLauncherEntry 触发 LauncherEntryRemoved 事件由承载组件删配置；局部方法都自兜异常日志。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1266（后续深读候选续审）。
