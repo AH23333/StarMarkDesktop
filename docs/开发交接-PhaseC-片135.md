@@ -9739,3 +9739,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **临时目录强制复制**：NeedsForcedCopy 对 `Path.Combine(GetTempPath(),"StarMark","抓帧","frame.png")` 返 true，对普通 Documents 文档返 false；临时根同前缀兄弟目录 `TempX` 返 false，空 path 返 false，防 %TEMP% 链接变死链。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1397（后续深读候选续审）。
+## 第一千二百七十九、片1397：DittoFillDataDegradationTests.cs 深读（Tests・97→97 行・纯深读片・零码改）：Ditto FillData 单条附件损坏须仅降级该条回 Main 正文、不影响邻条、Format 清空且 catch 不静默而走节流日志的数据库与源码门复核。
+- **档**：tests\StarMark.Tests\DittoFillDataDegradationTests.cs:1-97（97→97 行，未改）；无新测试文件。
+- **自建脏库**：临时库建 Main 与 Data 两表；插 id=10“坏附件那条的正文”配 `CF_UNICODETEXT` 且 ooData 为 TEXT 字符串“这不是字节”（强转 byte[] 必炸），id=11“好附件那条的正文”配正常 Unicode 字节“宽字符正文\0”。
+- **单条降级**：`DittoDatabaseReader.ReadRecent(50)` 返回 2 条；broken id=10 的 Text 回退 Main 原文、Format 空串（充实半途而废不落半套）；good id=11 正常解出“宽字符正文”，证明坏条不带倒整轮。
+- **不静默**：读取器源码不得含裸 `catch { }`，须含 `StarLog.WarnThrottled($"ditto-fill:`，键带 clip 号使一整轮各坏条各吵一次互不挤占窗口，便于归因文件列表丢失。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1398（后续深读候选续审）。
