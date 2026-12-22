@@ -6689,3 +6689,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 合法代理对截断只会以高代理收尾，退一格足够，低代理孤立不会由切片产生；② 输入本身以孤立高代理结尾时撞名候选也顺手去掉该坏尾字（首项不动），无害收紧；③ 主干超 96 时 Sanitize 已整体换兜底，本缺陷仅在恰 96 且撞名加序号时触发。以上只记录不扩本轮。
 - **验证**：build 0/0（build959red.log/build959.log）＋旧码红 red959.trx 1 红（总计 1）＋定向 153/153＋docgates-959 34/34＋docgates-959b 34/34＋全量 `8615/8615`（wi37c-959.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片960（画板/导出边界续审）
+## 八百四十二、片960：AppVersion.cs 深读（Core/Updates・169→181 行・实锤 1 颗 behavior 已修＋1 例门测）：预发布/构建标识符只查非空不验 SemVer 字符，带 `../../` 的版本串放行并写入清单版本，暂存目录可越出 stagingRoot。
+- **档**：src\StarMark.Core\Updates\AppVersion.cs:35,44,125-136（169→181 行）；tests\StarMark.Tests\AppVersionIdentifierSyntaxTests.cs:1-51（新建，51 行；Fact :12-50）。
+- **实锤**：`:35` 只判 `+` 后非空即剥构建元数据，`:44` 只判 `-` 后预发布串非空，不验字符与点段结构；`1.2.3-../../outside` 等 9 串被 `TryParse` 放行。`UpdateManifestCodec.cs:149` 只靠 `TryParse` 守 version 且保留原串，`UpdateStaging.cs:54` 用 `manifest.Version + ".new"` 在 stagingRoot 下 `Path.Combine`，`:57` 还对该目标递归删除——带 `../` 的版本串能把暂存目标（及删除面）带出根外。修法：`:35`/`:44` 分别验构建与预发布子串，新增 `:125-136` `IsValidIdentifiers`（按 `.` 拆段、每段非空、只许 `0-9A-Za-z-`）；仍 181 行，旧指针 `:31-47`/`:97-123` 零漂移。
+- **门测**：新建 Fact `MalformedPreAndBuildIdentifiersAreRejected`（AppVersionIdentifierSyntaxTests.cs:12-50，新文件 51 行），断言 9 个畸形串（路径穿越/空段/尾点/多 `+`/斜杠）全拒、3 个合法带连字符串全收，并构造带 version `1.2.3-../../outside` 的清单断言 `UpdateManifestCodec.TryRead=false` 且 `ManifestRejectKind.Unreadable`；旧码 red960.trx 1 红 0 绿（总计 1，9/9 放行），修后定向 365/365（target960.trx）。
+- **观察项**：① 未加纯数字标识符前导零禁令（`beta.01` 仍收），只堵结构/非法字符/路径形态避免误伤日期样式标签；② `UpdateStaging.cs:54` 仍直接拿通过清单闸的 `manifest.Version` 作目录名，后续可加安全段兜底；③ 核心段 1/2 段补零、构建元数据丢弃口径未动。以上只记录不扩本轮。
+- **验证**：build 0/0（build960red.log/build960.log）＋旧码红 red960.trx 1 红（总计 1）＋定向 365/365＋docgates-960 34/34＋docgates-960b 34/34＋全量 `8616/8616`（wi37c-960.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片961（版本/更新边界续审）

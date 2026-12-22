@@ -32,7 +32,7 @@ public readonly record struct AppVersion(int Major, int Minor, int Patch, string
         var plus = raw.IndexOf('+');
         if (plus >= 0)
         {
-            if (plus == raw.Length - 1) return false;   // "+" 后空无一物不是构建元数据，不猜成正式版
+            if (plus == raw.Length - 1 || !IsValidIdentifiers(raw[(plus + 1)..])) return false;
             raw = raw[..plus];
         }
 
@@ -41,7 +41,7 @@ public readonly record struct AppVersion(int Major, int Minor, int Patch, string
         if (dash >= 0)
         {
             var preText = raw[(dash + 1)..];
-            if (preText.Length == 0) return false;       // "1.2.3-" 不是稳定版；悬空连字符认不回来
+            if (preText.Length == 0 || !IsValidIdentifiers(preText)) return false;
             pre = preText;
             raw = raw[..dash];
         }
@@ -119,6 +119,18 @@ public readonly record struct AppVersion(int Major, int Minor, int Patch, string
         if (s.Length == 0) return false;
         foreach (var c in s)
             if (c < '0' || c > '9') return false;
+        return true;
+    }
+
+    private static bool IsValidIdentifiers(string text)
+    {
+        foreach (var segment in text.Split('.'))
+        {
+            if (segment.Length == 0) return false;
+            foreach (var c in segment)
+                if (!(c is >= '0' and <= '9' || c is >= 'A' and <= 'Z' || c is >= 'a' and <= 'z' || c == '-'))
+                    return false;
+        }
         return true;
     }
 
