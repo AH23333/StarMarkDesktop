@@ -8920,3 +8920,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **追问/落库/历史**：AskAsync busy 闸、问框 trim 空返、禁用输入并清框，插问题泡+thinking 进度滚底；service.AskAsync(id,title,uri,desc,summaryText,turns,question) 异常收 failure 句；移除进度插答泡（失败也留泡），q+a 入 turnBubbles 供清空收走；仅 outcome.Ok 才 turns.Add(ChatTurn) 并 await service.SaveTurnAsync 落库（失败轮不入上下文/不落库）；回放阶段 LoadTurnsAsync 按 id 升序全量还原，泡也入 turnBubbles 同时接回 turns 上下文；末尾 ScrollToEnd+SetInputEnabled(true)，最后 await dialogTask。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1280（后续深读候选续审）。
+## 第一千一百六十二、片1280：CanvasService.Select.cs 深读（UI/Services・319→319 行・纯深读片・零码改）：选择工具点选/同组拖动/框选与松手一步历史、按实例集合免疫下标失效、拖动烤持久层与框同拍、橡皮筋空拾取留框给 Drop 收、选中框与带逐边求交不画假内线、负原点世界脏区并集复核，记同屏选中+橡皮筋 Drop 漏带脏区观察项。
+- **档**：src\StarMark.UI\Services\CanvasService.Select.cs:1-319（319→319 行，未改）；无新测试文件。
+- **入口/点选**：SelectSlop=8、ChromeExpand=2、SelectionBlue=0xFF2D6EC4（预乘 BGRA）；ToggleSelectTool 先 CommitOpenStroke，翻 _selectTool，关则 DropSelection，发 StateChanged；BeginSelectPress 记 _pressScreen，HitTest(marks,at,8) 命中有效下标：若换屏或命中 mark 不在当前 _selected 则 SetSelection 单条，否则保留整组，置 Press.SelectMove/origin/offset=0；未命中则置 Press.SelectBand、bandFrom/To=at（不清旧选中）；末尾 Flush 把框/带补到提交缓冲。
+- **拖动/落定**：DragSelection/DragBand 仅本屏、按 LastFlushMs 节流 DragThrottleMs（16ms）；拖动选择时取 SelectionFootprint 前快照→偏移=at-origin→后快照→新旧两区入 Dirty→Recomposite 重烤持久层→Flush（框与墨同一拍）；橡皮筋只记 bandTo 前后脏区 Flush 不碰持久层；CommitSelectionMove 原地未拖只清 offset 重烤去拖影保留选中；有位移则按 marks 当前下标收选中实例做 MovedBy(dx,dy)，ReplaceMany 一步写回（撤销一次整组回来），换新选中实例/缓存包围盒、归零偏移、origin=at、并脏重烤；选中集被别的动作动空则 DropSelection。
+- **框选/收尾**：CommitBand 空 bandTo 返；Normalize 起止得 band，marks 中 Bounds 与 band 相交者（部分重叠算）入 picked；空拾取故意不清 bandTo 交 DropSelection 连框带脏一起收；有拾取则先取 BandFootprint、清 bandTo、加脏区、SetSelection（先 Drop 旧选中再记新组并缓存 boxes）再 Flush；DropSelection 记旧框屏/框区/是否有拖动偏移/带屏带区，全字段清空（含 Press.SelectMove/SelectBand 归 None 防迟到事件），旧框屏加框区、有偏移则 Recomposite 复原、Flush；带屏与框屏不同再补带脏区并 Flush。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1281（后续深读候选续审）。
