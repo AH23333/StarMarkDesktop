@@ -9641,3 +9641,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **线号全表冻结**：测试把 QuickLaunch=0 到 ResearchProgress=19 共 20 颗 WidgetKind 整数线号逐一钉死，并断言枚举值总数等于预期长度，追加只能往后不能插队，防旧用户 widgets.json 实例静默变成别的组件。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1383（后续深读候选续审）。
+## 第一千二百六十五、片1383：WidgetPersistSignalGateTests.cs 深读（Tests・87→87 行・纯深读片・零码改）：WidgetStorage 四 CRUD 封装须按 Save 实情报成败、Manager 五出口各清旧值并记录身份、四页宿主分辨“没内容/未保存”两义、表内三键三语齐纯 ASCII 无占位符的接线门复核。
+- **档**：tests\StarMark.Tests\WidgetPersistSignalGateTests.cs:1-87（87→87 行，未改）；无新测试文件。
+- **封装不谎报**：`SaveLayout` 返回 `this.Save(data) ? layout.Name : null`，`DeleteLayout` 与 `DeleteSnapshot` 返回 `this.Save(data)`，`AppendSnapshot` 返回 `this.Save(data) ? snapshot : null`；各方法体不得含旧的恒成功返回（`return layout.Name;`/`return true;`/`return snapshot;`）。
+- **Manager 信号链**：合并所有 partial 后 `LastPersistError` 属性声明恰 1 处；五条存删出口（Capture/Extract/DeleteSnapshot/SaveCurrent/DeleteLayout）各先清旧值，`LastPersistError = null;` 恰 5 处；存失败写 `widget.persist.notSavedBody` 恰 3 处，删失败写 `widget.persist.notDeletedBody` 恰 2 处。
+- **宿主分两义**：`WidgetWindow.Menu.cs` 组与 `SnapshotPage.xaml.cs` 各 2 处、`SettingsPage.Widgets.cs` 1 处 `LastPersistError is { } why`，据此区分“没有内容”（原 none* 文案）与“没写进磁盘”（明说未保存）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1384（后续深读候选续审）。
