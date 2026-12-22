@@ -9851,3 +9851,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **日期解析两尺**：普通日期 `2024-05-01 12:00:00` 按本机本地时间 Parse 后 ToUniversalTime 与 CreatedAt/UpdatedAt 相等；ISO `2024-05-01T12:00:00Z` 固定落 1714564800（与机器时区无关）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1413（后续深读候选续审）。
+## 第一千二百九十五、片1413：SettingsNameKeyGateTests.cs 深读（Tests・107→107 行・纯深读片・零码改）：设置页 20 颗控件可访问名逐颗借自身行标题键、抹 XML 注释后按元素种类＋锚唯一命中、本页 NameKey 计数恰 20、标题键仍挂在页内且禁止 AutomationProperties.Name 字面量的源码门复核。
+- **档**：tests\StarMark.Tests\SettingsNameKeyGateTests.cs:1-107（107→107 行，未改）；无新测试文件。
+- **二十颗清单**：Censused 覆盖 6 颗命名 ComboBox（Theme/Accent/Language/MainBackdrop/WidgetBackdrop/Performance/BoardTheme 与无名的自动备份/EyeRest 两颗共 9 颗 ComboBox）、7 根带 Mode=TwoWay 绑定的 Slider、2 颗 NumberBox（ClipboardImageMaxValue/ClipboardTextMaxValue）、1 颗 Expander（UpdateNotesExpander），逐项给出 (Tag, Anchor, Key)。
+- **注释剥离**：Markup 用正则把 `<!--...-->` 替换为等行数空行，防注释里抄同样标记让门假绿；随后每个锚正则 `<Tag ... Anchor ...>` 必须恰命中 1 个元素，元素含 `i18n:LocText.NameKey` 对应键，且页内存在 `i18n:LocText.Key` 同一键（借名不是起名）。
+- **计数与禁项**：抹注释后全页 `i18n:LocText.NameKey` 属性出现次数恰等于 Censused.Length（20）；全页 `AutomationProperties.Name` 出现 0 次，防写死成品字绕过重贴名单。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1414（后续深读候选续审）。
