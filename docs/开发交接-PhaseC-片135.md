@@ -11441,3 +11441,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **v20 与新库版本**：sqlite_master 中 item_excerpts 表计数 1、idx_item_excerpts_item 索引计数 1，sync_state schema_version 为 23。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1640（后续深读候选续审）。
+## 第一千五百二十二、片1640：FolderPathUtilTests.cs 深读（Tests・268→268 行・纯深读片・零码改・挂 LocaleGlobal）：文件夹树分组路径纯函数——书签 FolderPaths 数组每元素一层、名称内斜杠不切、缺 Meta/坏 JSON/全斜杠落 other-bookmarks、null 元素跳过不丢兄弟、空串元素剔除余层保留；文件 URI 目录段去文件名（file:///C:/a/b/file.txt 得 C:/a/b）、盘符根只 C:、非 file 或裸 C: 落 other-files、目录含 # 保留完整（C#项目）与文件名含 # 不削目录、FILE 大写 scheme 不区分大小写仍解析；GitHubStars/Clipboard 伪根、无 URI 文件落 other-files、Todo/Note 默认臂落 other；编码态 URI 分组问盘：真临时目录 工作 报告 存在时用解码真名不含 %，不在盘（Q:/Never%20Here）保留库中原样不凭空造名；DisplayName：六颗伪根按语言念（中英不同，pinned 带 📌、github-stars 带 ⭐）、RSS 根经表（英文 RSS subscriptions）、用户文件夹名是数据原样透传不查表；Dispose 还原语言。
+- **档**：tests\StarMark.Tests\FolderPathUtilTests.cs:1-268（268→268 行，未改）；无新测试文件。
+- **书签五形**：三元素数组逐层；AI/LLM 资料 单元素不切；无 Meta 与坏 JSON 与 /// 皆 other-bookmarks；含 null 的 书签栏/null/技术 得 书签栏 技术；含空串的 技术/空/AI 得 技术 AI。
+- **文件/伪根/默认臂**：file:///C:/a/b/file.txt 得 C: a b；C:/root.md 得 C:；https 的 File 落 other-files；D:/C#项目/x.txt 得 D: C#项目、docs/C#入门.docx 得 D: docs；GitHubStar 得 github-stars、Clipboard 得 clipboard；无 URI 的 File 经 GetSegments 落 other-files；Todo/Note 落 other；FILE 大写得 C: a b；file:///C: 落 other-files。
+- **编码态问盘**：建临时目录 工作 报告 与 a.md，Uri 用 AbsoluteUri 后 FileSegments（存在性回调）含 工作 报告 且无任何段含 %；Q:/Never%20Here/x.md 两格不在盘得 Q: 与 Never%20Here（不凭空解码）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1641（后续深读候选续审）。
