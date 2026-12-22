@@ -9151,3 +9151,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **顺序要点**：`_running` 幂等位应在计时器真正创建/配置成功之后才占住，失败分支要回滚或保持 0；测试用非法 interval 直接触发这一分支。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1313（后续深读候选续审）。
+## 第一千一百九十五、片1313：GitHubOptionsRelativePathTests.cs 深读（Tests・32→32 行・纯深读片・零码改）：GitHubOptions 保存裸相对文件名须落到当前目录并可原样读回的往返断言复核。
+- **档**：tests\StarMark.Tests\GitHubOptionsRelativePathTests.cs:1-32（32→32 行，未改）；无新测试文件。
+- **往返路由**：用 GUID 生成裸文件名 `starmark_github_options_<guid>.json`，写入 `GitHubOptions{Username="relative-test"}` 后断言 `CurrentDirectory` 下同名文件存在，再 `Load` 读回用户名相等。
+- **路径语义**：测试锁住 `Save(name)` 对无目录部分的相对文件名按 `Environment.CurrentDirectory` 解析，而不是写到程序目录或用户配置目录。
+- **清理**：finally 同时删除目标文件与 `.tmp` 兄弟件，避免中断留下临时件污染当前目录；测试自身不覆盖默认路径逻辑。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1314（后续深读候选续审）。
