@@ -6932,3 +6932,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：fetch 委托不吃 ct，取消依赖调用方接 token；禁源产 Ok 空结果，属签名约定。
 - **验证**：无码改；docgates-995 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片996（Data/Health）。
+## 八百七十八、片996：ItemRepository.Health.cs 深读（Data/Health・170→170 行・纯深读片・零码改）：巡检读面、批量分型事务、四桶计数、硬删与软删全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Health.cs:1-170（170→170 行，未改）；无新测试文件。
+- **全绿面**：全量读 githubstar 不设窗口；批量 UPDATE 双作用域自卫单事务；四桶 SELECT 枚举参数化。
+- **核对**：硬删/软删只处理 stale=1 且 unstarred/dead，软删转 starmemorial 保笔记；命中才 Notify Items。
+- **观察**：重复 ItemId 会重复计数；跨表残留由孤儿清扫/档案链收口，属观察非缺陷。
+- **验证**：无码改；docgates-996 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片997（Core/Guide）。
