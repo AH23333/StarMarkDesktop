@@ -36,7 +36,7 @@ public abstract class BrowserBookmarksSource : IItemSource
         var list = new List<string> { _bookmarksPath };
         // _bookmarksPath 形如 …\User Data\Default\Bookmarks ⇒ 再往上一级就是 User Data
         var defaultDir = Path.GetDirectoryName(_bookmarksPath);
-        if (defaultDir is null || !string.Equals(Path.GetFileName(defaultDir), "Default", StringComparison.Ordinal))
+        if (defaultDir is null || !string.Equals(Path.GetFileName(defaultDir), "Default", StringComparison.OrdinalIgnoreCase))
             return list;
         var userData = Path.GetDirectoryName(defaultDir);
         if (userData is null) return list;

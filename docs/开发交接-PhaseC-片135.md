@@ -6754,3 +6754,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **修法**：`Save` 首行 `Path.GetFullPath(path ?? DefaultConfigPath)` 补齐当前目录，保持 111 行与既有指针零漂移。
 - **验证**：build 0/0；定向 26/26；docgates-969 34/34＋docgates-969b 34/34＋全量 `8624/8624`（wi37c-969.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片970（Integrations 续审）
+## 八百五十二、片970：BrowserBookmarksSource.cs 深读（Integrations/Bookmarks・159→159 行）：Default 目录名判定用 `Ordinal` 与同级 `Profile *` 的 `OrdinalIgnoreCase` 不一致，Windows 下 `default` 目录漏扫全部 Profile，改同口径；旧码红 1/1、修后定向 46/46。
+- **档**：src\StarMark.Integrations\Bookmarks\BrowserBookmarksSource.cs:39（159→159 行）；新增 tests\StarMark.Tests\BrowserBookmarksSourceDefaultCaseTests.cs。
+- **实锤**：`DiscoverProfiles` :39按 `Ordinal` 判 `"Default"`，Windows 下 `…\User Data\default\Bookmarks` 被判非默认目录直接返回，`Profile 1` 等全漏（red970 1/1，期望 2 实际 1）。
+- **修法**：:39改 `StringComparison.OrdinalIgnoreCase`，与第 50/54 行一致，保持 159 行零漂移。
+- **验证**：build 0/0；定向 46/46；docgates-970 34/34＋docgates-970b 34/34＋全量 `8625/8625`（wi37c-970.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片971（Integrations 续审）
