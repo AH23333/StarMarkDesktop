@@ -10201,3 +10201,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **RSS 与预览接线**：RssClient.Decode 体不得 Encoding.UTF8.GetString，含 `ExternalText.PrologLabel(bytes, bytes.Length) ?? httpCharset` 与全参数 Decode 调用；FetchAsync 含 `Decode(bytes, response.Content.Headers.ContentType?.CharSet)` 且不含 `Decode(bytes)`；PreviewHost.ShowTextFileAsync 不含 Encoding.UTF8.GetString，含 `ExternalText.Decode(bytes, read, null, AnsiText.Decode, AnsiText.SystemAnsiCodePage)`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1463（后续深读候选续审）。
+## 第一千三百四十五、片1463：FolderPseudoRootGateTests.cs 深读（Tests・137→137 行・纯深读片・零码改，LocaleGlobal 串行）：文件夹树伪根 id 化门——六颗伪根身份稳定 ASCII（github-stars/clipboard/pinned/other/other-bookmarks/other-files）；RootOrder 按 id 排名（pinned -1、github 0、clipboard 1、other-bookmarks 2、other-files 3、other 4，用户文件夹与旧中文词一律 100）；英文档下 DisplayName 对七颗已知 id（含 RssFolders.Root）均不等于 id 且用户文件夹名原样透传；FolderPathUtil 代码零 ScreenWords；FolderTreePage 只经 DisplayName 上屏不 `Text = node.Name` 且 Locale.Changed 订阅摘除成对；RSS 收藏提示与卡片 tooltip 两条路径均 Select(FolderPathUtil.DisplayName)；RssFolders.Root 存储字面量固定“RSS订阅”零迁移（BuildInfoWordGate 正件）；分类提示词两分支无汉字假名；内置分类标签全英文而 SourceEquals「本地文件」仍中文数据。
+- **档**：tests\StarMark.Tests\FolderPseudoRootGateTests.cs:1-137（137→137 行，未改）；无新测试文件。
+- **六 id 与排序**：六常量逐字相等；RootOrder 按 id 得 -1/0/1/2/3/4，而 “用户文件夹”“⭐ GitHub Stars”“其他”“已置顶” 均 100，防半搬时中文词抢占伪根位。
+- **显示唯一出口**：English 档七 id 经 DisplayName 都换话（≠id），而 DisplayName("技术")=="技术"；FolderPathUtil.cs 抹注释后 ScreenWords 空；FolderTreePage partial 含 `FolderPathUtil.DisplayName(node.Name)` 且不含 `Text = node.Name`，Locale.Changed += 与 -= 各在。
+- **两路与存储钉死**：RssFeed.cs 与 ItemCardViewModel.cs 各含 `Select(FolderPathUtil.DisplayName)`；`RssFolders.Root == "RSS订阅"` 原样保留，只有显示侧念表。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1464（后续深读候选续审）。
