@@ -9676,3 +9676,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **条目预算封顶**：perPage=10 每页都满，结果恰 5000，证明按 item budget 而非固定页数停。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1388（后续深读候选续审）。
+## 第一千二百七十、片1388：LanguageDetectorTests.cs 深读（Tests・91→91 行・纯深读片・零码改）：语言探测按 extra_json 标注优先并归一、否则按源码扩展名大小写不敏感兜底且不误标网页、EnsureLanguage 最小改写保兄弟键与损坏 JSON 原样返回的契约复核。
+- **档**：tests\StarMark.Tests\LanguageDetectorTests.cs:1-91（91→91 行，未改）；无新测试文件。
+- **扩展名推断**：Detect 对 .rs/.PY（大小写不敏感）/.py 带 query+fragment（走 AbsolutePath 排除）/.cs/.go 分别归 Rust/Python/C#/Go；.html、无扩展名、非绝对 URI 均返回 null，不臆测网页语言。
+- **标注优先**：已有 `Language: typescript` 归一为 TypeScript 并压过 .py 扩展名；小写键 `language: ruby` 也归一为 Ruby。
+- **EnsureLanguage 最小写入**：已有 Pascal `Language: Python` 与未知标注 Brainfuck 均逐字节原样透传；小写键改名为 Pascal 并移除 language 键，同时保留 Stars 兄弟键；仅有 URI 时把 Go 并进既有 JSON 而非覆盖其它键。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1389（后续深读候选续审）。
