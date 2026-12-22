@@ -9109,3 +9109,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **泄漏与寿命评估**：闸只有 ReadLoopAsync 一个消费者，不释放不构成争用泄漏；ClipboardWatcher 是 DI 单例，闸与进程同寿命，因此保留到进程退出是明确取舍。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1307（后续深读候选续审）。
+## 第一千一百八十九、片1307：LocaleGateCollection.cs 深读（Tests・27→27 行・纯深读片・零码改）：修改进程级 Locale 的测试类共用 LocaleGlobal 串行集合定义、动态点名门与隔离代价复核。
+- **档**：tests\StarMark.Tests\LocaleGateCollection.cs:1-27（27→27 行，未改）；无新测试文件。
+- **集合定义**：`[CollectionDefinition("LocaleGlobal", DisableParallelization = true)] public sealed class LocaleGlobalCollection`，给所有会调用 `Locale.TrySet` 改全局语言的测试类一颗共同串行集合。
+- **问题现场**：`Locale.Current` 是 static，换语言会连带切换整个测试宿主的取词；工程无 xunit.runner.json 也无 assembly 级并行设置，xunit v2 默认按类分集合并发跑，导致一边换语言、另一边断言当前语言文本时读到别人的档。
+- **动态名册**：注释记 2026-10-10 现场扫到 15 个类会 `Locale.TrySet`，由 `I18nWiringGateTests.EveryLocaleMutatingClassIsInOneSerialCollection` 逐颗点名，禁止凭记忆列名单；只把自己串行不算修好，竞争的另一半必须在同一集合。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1308（后续深读候选续审）。
