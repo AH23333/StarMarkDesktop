@@ -11966,3 +11966,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **三语/套娃**：三语非空、胶水同形且仅占位符 Filled M0M2M1、记号 zh=en≠ja、其余三语互异、带槽 6 且 M0 入句、日≠英；三层各建各贴相等且含目录首名与 11。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1715（后续深读候选续审）。
+## 第一千五百九十七、片1715：AiChannelWordGateTests.cs 深读（Tests・382→382 行・纯深读片・零码改）：WI-67 片7 AI 上屏句子链词门——54 键 ai.* 名单逐颗（不含 settings.ai.*），两颗 NothingToTranslate 为 preview.join/list；①54 颗唯一且全 ai. 前缀；②每颗表恰一行、十一档句厂代码恰点名一次、XAML 零出现；③三语同槽、无全角空格、三语渲染非空无花括号且每槽 M 入句、除两颗外三语互异；④形状禁项：Settings 的 Problem/UrlProblem/DescribeWhere/NameKeyOf、Failures Reason、Results 两处 Explain 与 FinishReason/RetryAfter 尾位、Wire Preview、Http AiTransport 带 Problem/Truncated/RetryAfter、DetailOf、Gateway AiProbe/Bad、Runner Error、Classify Error，六种旧 string 形全族零；⑤死出口 ConfigProblem 与 NameOf(AiFailureKind 全 src 零但真扫到 AiFailures 且 Reason 在；⑥日志专属：Gateway 两处 DescribeWhere().Render() 含两条 StarLog 原文、ArgumentOutOfRangeException、Policy DescribeSkipped 为 string 且 TradeoffNote 为 LocMessage；⑦运行时同一 LocMessage 换语言重念：Reason(Unreachable) 中英异且地址留、英文无汉字；ServiceError 明细 LocMessage 占位、无全角空格，BadResponse 空明细走 noReason；Unknown 空明细中英各含 noReason 且英文无汉字；枚举逐支验六支带明细（NotConfigured/ServiceError/BadResponse/Truncated/QuotaExhausted/Unknown）其余不含 SRV-TEXT 且各非空；⑧Preview：三模型中文顿号串保留名、英文变逗号无顿号、7 模型含 7 无花括号、2 模型不含 7、空清单走 none。
+- **档**：tests\StarMark.Tests\AiChannelWordGateTests.cs:1-382（382→382 行，未改）；无新测试文件。
+- **①—③ 名单/对账/三语**：54 唯一且 ai. 前缀无 settings；逐颗表一/代码一/XAML 零；三语槽数组相等、无 U+3000、渲染无花括号且槽满、非两颗三语互异。
+- **④⑤ 形状禁项/死出口**：五组 LocMessage 签名与旧六 string 全零；全 src 零 ConfigProblem 与旧 NameOf、正件 AiFailures 扫到且 Reason 在。
+- **⑥⑦ 日志/运行时换语**：Gateway 两日志与异常、Policy 两签名；Unreachable 中英异且地址不变英文无汉字；ServiceError、BadResponse、Unknown 兜底双语读数；枚举六带明细五不带。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1716（后续深读候选续审）。
