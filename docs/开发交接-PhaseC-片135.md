@@ -9991,3 +9991,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **首帧退订与一进一出**：MarkFirstComposedFrame 方法体含 `CompositionTarget.Rendering +=`，且 `-=` 索引存在并早于 FrameLabel；全 Main 的 `+=` 与 `-=` 各恰 1 处，防每帧双行日志或永久挂着。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1433（后续深读候选续审）。
+## 第一千三百一十五、片1433：DbConnectionFactoryTests.cs 深读（Tests・120→120 行・纯深读片・零码改）：连接串由 DbPath 用 builder 构造防 ;/= 文件名打不开库、裸相对文件名构造不抛、每连接必须重下 PRAGMA foreign_keys=ON 且真实仓储删条目经级联清空 item_tags 的功能面实库复核。
+- **档**：tests\StarMark.Tests\DbConnectionFactoryTests.cs:1-120（120→120 行，未改）；无新测试文件。
+- **特殊字符路径**：文件名 `we;ird.db` 与 `ba=lance.db` 经 DbConnectionFactory.Open 成功建库且 `PRAGMA journal_mode` 为 wal；旧裸拼接会被 SQLite 当关键字分隔导致含 ;/= 的 %APPDATA% 下完全开不了库。
+- **相对路径构造**：`new DbConnectionFactory("starmark-relative-probe.db")` 被接受且 DbPath 原样，不因 Path.GetDirectoryName 返回空串而 Directory.CreateDirectory("") 抛 ArgumentException；构造不落盘。
+- **每连接 FK=ON**：Open 后查 `PRAGMA foreign_keys` 得 1L；该开关是 per-connection 且默认关，漏设会让 ON DELETE CASCADE 静默失效留下孤儿 item_tags 与幽灵计数。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1434（后续深读候选续审）。
