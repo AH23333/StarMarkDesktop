@@ -9697,3 +9697,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **附着侧说破**：同方法须含 `HasExited` 与“附着在一只读不到正身的既有实例”，刚拉起即退而 IPC 窗口仍在时说明默认实例让给了既有进程，防查询由提权残留常驻应答却静默。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1391（后续深读候选续审）。
+## 第一千二百七十三、片1391：NativeDisposalGateTests.cs 深读（Tests・93→93 行・纯深读片・零码改）：画布 DeleteDC 先于 DeleteObject、构造半途 Dispose 自收尸、宿主 catch 收半成品窗、GDI 字体先反选再删、Everything SDK 半载双路卸载与剪贴板 PNG 流 Dispose 的源码形状复核。
+- **档**：tests\StarMark.Tests\NativeDisposalGateTests.cs:1-93（93→93 行，未改）；无新测试文件。
+- **画布释放序**：压平 `LayeredCanvasWindow.cs` 后 `CanvasNative.DeleteDC(_memDc);` 位置须早于 `NativeMethods.DeleteObject(_dib);`，因位图仍选在 DC 时 DeleteObject 拒删，4K 全屏 DIB 约 33MB 会逐份泄漏。
+- **构造与宿主收尸**：画布窗须含 `catch { Dispose(); throw; }`（登记 Instances 后失败自行回收防死句柄）；`CanvasService.Host.cs` 的 per-monitor catch 须含 `if (window is not null) { try { window.Dispose(); }`，防未进 Screens 的半成品窗悬挂。
+- **GDI 字体反选**：`GdiTextDrawer.cs` 中 `if (oldFont != IntPtr.Zero) SelectObject(dc, oldFont);` 与 `if (font != IntPtr.Zero) DeleteObject(font);` 各恰 3 对（Draw/Measure/旋转），保证 finally 先反选再删 HFONT；`EverythingInterop.cs` 中 `NativeLibrary.Free(module);` 恰 2 处覆盖半载失败双路径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1392（后续深读候选续审）。
