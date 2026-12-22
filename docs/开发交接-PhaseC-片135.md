@@ -9305,3 +9305,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **安全锚点**：`keep.txt` 必须仍存在，验证拒绝发生在任何递归删旧副本动作之前；注释指出旧前缀比较会漏掉相等格，把安装树当旧副本删掉。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1335（后续深读候选续审）。
+## 第一千二百一十七、片1335：BrowserBookmarksSourceDefaultCaseTests.cs 深读（Tests・57→57 行・纯深读片・零码改）：小写 default 资料夹仍须发现兄弟 Profile 目录并合并书签的跨目录扫描回归复核。
+- **档**：tests\StarMark.Tests\BrowserBookmarksSourceDefaultCaseTests.cs:1-57（57→57 行，未改）；无新测试文件。
+- **夹具**：`WriteProfile` 在临时 `User Data/<profileDir>/Bookmarks` 写 JSON；`DefaultJson` 放 GitHub 一条，`SecondJson` 放工作内网一条；Dispose 统一递归删除所有临时根。
+- **路径形态**：首个资料夹名用小写 `default`（而非常见 `Default`），以 `defaultPath` 反推两份父级得到 `User Data` 根，再建 `Profile 1` 目录放第二份书签。
+- **断言**：`EdgeBookmarksSource(defaultPath).FetchAsync` 返回 2 条且包含 `https://work.example/intranet`，证明资料夹大小写不影响向上定位 user data 根，也不妨碍发现兄弟 Profile。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1336（后续深读候选续审）。
