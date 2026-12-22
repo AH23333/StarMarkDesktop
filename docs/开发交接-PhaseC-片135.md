@@ -9753,3 +9753,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **单次解析**：`InsightsService.cs` 不得含 `Deserialize<GitHubStarMeta>`，须含 `GitHubStarExtra.TryRead(item)` 与 `in parsed)`，说明语言分布与趋势都取同一批解析结果不再整表×2。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1399（后续深读候选续审）。
+## 第一千二百八十一、片1399：LicenseGateTests.cs 深读（Tests・97→97 行・纯深读片・零码改）：开源许可证数据面接线门——卡片 bind 与显隐门成对、VM 构造一次解出且不重解 extra_json、取舍留在模型层、映射层原样透传两腿且 API 模型字段在场。
+- **档**：tests\StarMark.Tests\LicenseGateTests.cs:1-97（97→97 行，未改）；无新测试文件。
+- **卡片成对绑定**：`ItemCard.xaml` 须含 `ViewModel.LicenseText` 与 `ViewModel.HasLicense`，且两者在源码中间隔小于 200 字符（同一 TextBlock 内），防无 license 时出空行或半接线。
+- **VM 缓存一次**：`ItemCardViewModel.cs` 含 `_licenseText = starMeta?.LicenseDisplay`、`HasLicense => _licenseText.Length > 0` 与 `LicenseText => _licenseText`，全档 `GitHubStarExtra.TryRead` 恰 1 处（构造），不得在 getter 重解；VM 不得含 NOASSERTION 或字面 "Other"，显示取舍只在 `GitHubStarMeta.LicenseDisplay`。
+- **映射层不裁剪**：`GitHubSource.MapToItem` 不得含 NOASSERTION，且须含 `LicenseSpdxId` 与 `LicenseName` 两腿原样透传，否则 NOASSERTION 进不了模型层退化腿。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1400（后续深读候选续审）。
