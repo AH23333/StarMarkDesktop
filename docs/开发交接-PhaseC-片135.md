@@ -11840,3 +11840,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **⑥⑦⑧⑨ 一步史/橡皮筋/换组/落选**：CommitMove 十形；CommitBand 九形及空臂先于清点；SetSelection 首句落选与缓存脏无 Flush；DropSelection 取先于清、按两态复位、偏移重烤、双屏 Flush；Close 三归零无 Drop。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1697（后续深读候选续审）。
+## 第一千五百七十九、片1697：TrendingCardPolicyTests.cs 深读（Tests・341→341 行・纯深读片・零码改）：批次 KE 热榜候选行复用卡片但动作口径换掉——识别：IsTrendingRepo 只认 trending 源且 Ordinal 大小写敏感；动作真值表：库管理仅非快捷启动且非候选、候选专属动作 true 仅候选且与库动作互斥；发送到桌面仅真库行+有 URI（快捷启动行、热榜候选皆无）；时间星数行仅非候选（防 1970 与副标题重复）；预览非候选且非 RSS（热榜无内容可预览）；副标题一定带星数（StarsText.Total 与时间星数行让位互证）；Star 显示：字形空心/实心随态、标签键随态；StarTip 三层：外层 card.star.tip 两颗实参（状态句+可选缺 Token 提醒），有 Token 时第二槽 null 无空壳，无 Token 时第二槽为 tokenNote 键且渲染真出现、有 Token 渲染不出现；收藏标签两态键、提示句三语皆含 GitHub；星数文案：PeriodGain null 不渲染、0 渲染 ＋0、千分位不变式、Total null/0/负→★ 0、12345→★ 12,345；行草稿：Id=0、源 trending、SourceId 带前缀、星数与 URL 同源、策略互证；副标题语言·★·增益三段序；SearchApi 腿即使有增益也丢该段；缺语言空描述时副标题仅 ★0、描述 null、星数 0；StarState：同步列表+会话覆盖、大小写不敏感、清空白尾斜杠、null 假、覆盖双态、Reload 丢覆盖并复位 HasPending、非法 id（穿越/null/单段）不入且不留 pending；收藏索引只认 local 源+本地书签前缀、大小写不敏感、null/空集安全；书签草稿与索引同键往返且候选行不算已收藏；两集合不对称有意：StarIndex 认候选行（调用方查询限域），但本机书签行不算 star，CollectIndex 不认候选行。
+- **档**：tests\StarMark.Tests\TrendingCardPolicyTests.cs:1-341（341→341 行，未改）；无新测试文件。
+- **识别/动作/显示**：IsTrending 六格+大小写；库动作四格、候选互斥；发送桌面四格；时间星数两格；预览四格；副标题含星数；字形两形与两标签键；收藏两键与提示含 GitHub。
+- **StarTip/星数文案/行草稿**：StarTip 两键、Args 两槽形与渲染出现/不现；PeriodGain 三格与千分位；Total 四格；行草稿七断言、副标题整串；SearchApi 丢增益；缺语言空描述三断言。
+- **StarState/收藏索引**：同步覆盖五态与清空白；Reload 丢覆盖；非法三输入不入；收藏索引四真假与 null 源；书签往返同前缀同源、候选不算。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1698（后续深读候选续审）。
