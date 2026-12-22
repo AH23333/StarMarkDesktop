@@ -12190,3 +12190,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **⑧—⑪ 宿主/托盘/显示名/脏位**：分流五形、快照五形；托盘四计数；显示名七形；脏门六形与 Settle 六形、TryLoad 三出参/旧形零/backup 零自点。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1747（后续深读候选续审）。
+## 第一千六百二十九、片1747：ClipboardPngCodecTests.cs 深读（Tests・463→463 行・纯深读片・零码改）：ClipIMG-2b 纯托管 PNG→BGRA 解码（inflate+defilter，不引 NuGet）——测试内置封装器造产品编码器造不出的形状：CRC32、IHDR、ZLib、逐行五种滤波、Paeth、多块 IDAT、像素四通道随 x/y 变、16 位大端、颜色型 0/2/3/4/6、索引三色调色板；九种形状（8/16 位 × 灰度/真彩/索引8/灰α/真彩α）解码等于已知像素且尺寸 7×5；16 位索引拒（不支持的位深）；单一解码器：watcher 调 TryDecodePng、store 恰 1 次解码、同步/异步读盘各 1、BitmapDecoder 只在转码方法、BitmapEncoder 在、零 BuildImageSourceId；五种滤波逐行与混用皆对；Paeth 用真实 GDI+ 两行字节位（判例 a=232,b=29,c=0 取 a）得精确 BGRA；多块 IDAT 重组 9×9；自家编码器往返 16×9 逐字节等；alpha 一律丢为 255（源含 90 出口无）；头读尺寸与解码一致；13 种坏形状各自原因（签名/缺 IHDR/隔行/位深4/颜色5/调色板缺/索引越界/截断/尺寸炸弹/行长度/未知滤波/空 IDAT/非 deflate）；任意前缀截断全拒不抛且原因非空；灰度 8 位 8192×8193 解出 BGRA 超 256MB 上限拒含过大。
+- **档**：tests\StarMark.Tests\ClipboardPngCodecTests.cs:1-463（463→463 行，未改）；无新测试文件。
+- **该尺寸/单主/滤波/Paeth/IDAT/往返/alpha/头一致**：九形状已知像素；16 位索引拒；store/watcher 计数五形；滤波五格混用；Paeth 真实字节；多块 9×9；自家往返；alpha 全 255 且源 90 存在；头尺寸一致。
+- **十三种拒绝**：签名/缺头/隔行/位深/颜色/调色板缺/索引越界/截断/炸弹/行短/未知滤波/空 IDAT/非流，各带自己原因字串。
+- **任意截断扫描**：good 的每个前缀（0..len-1）全拒且 reason 非空不抛。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1748（后续深读候选续审）。
