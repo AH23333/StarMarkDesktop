@@ -12372,3 +12372,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **预算/重入/配额/坏meta/Accept**：160 两轮各50；无Token零问；重入返false不排队；配额10让路零问；空全名不问不写；Accept raw。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1773（后续深读候选续审）。
+## 第一千六百五十五、片1773：AiLayerTests.cs 深读（Tests・607→607 行・纯深读片・零码改）：AI 基础层无网半场（配置闸门/两家 wire/形状漂移/失败分型/截断分型/网关/HttpClient归属）——闸门：默认关且提示键可渲染；Ollama 免 Key；模型名必填两通道；本机 http 明文可、带 Key 公网明文报 https；本机回环无 Key 可用、公网无 Key 报 noApiKey；四种坏地址早拒；两默认地址钉死且 127.0.0.1 非 localhost；尾斜杠折叠；通道序号 0/1 钉死；DescribeWhere 两家中文出处。请求：Ollama 必 stream:false、字段与 num_predict 1200、中文不转义；OpenAI max_tokens 无串台；引号转义、空批早拒、超长报缩小批量。读答复：Ollama message/response 两形、OpenAI message/text 两形；错类型 message/choices/error/usage 皆读为 null 不抛；坏 JSON 两读 null；错误两形解包与 HTML 原样；模型名单各取 models.name/data.id 并剔坏项；4+4 模型名匹配（Ollama :latest 宽容、远程冒号名先精确）；空列表/预览截断。分型：状态码 13 格含 402 与 429 配额文案变体归 QuotaExhausted；可重试五类集合；404 点名模型归 ModelNotFound；Reason 全类型可读并含出处线索、长文压平截断；模型清单 Explain 命中/未命中。网关与传输：未配置零网络回 NotConfigured；探针允许未配置且报地址未监听；公网明文探针挡 Key 且零调用、回环放行；连不上归 Unreachable；未知 provider 抛参数名；两 provider Dispose 不关注入的 HttpClient；200 超大回复和超大模型表都回 BadResponse+replyTooBig。
+- **档**：tests\StarMark.Tests\AiLayerTests.cs:1-607（607→607 行，未改）；无新测试文件。
+- **配置闸门**：默认关/渲染；Ollama免Key、模型名必填；本机明文与免Key两向、公网各挡；四坏地址；默认地址/尾斜杠/序号/DescribeWhere。
+- **请求与两家读答复**：两家请求体/转义/空批/超长；文本两形；错类型与坏JSON皆null；错误两形/HTML/模型名单；4+4模型匹配；空表预览。
+- **失败分型/Reason/截断三态**：13码含配额五文案；可重试五类；404点名模型；Reason全类型/长文压平；OpenAI/Ollama 空正文length→Truncated带真Usage、半答Ok带CutOff、全答null、Truncated不可重试。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1774（后续深读候选续审）。
