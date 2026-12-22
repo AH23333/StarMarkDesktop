@@ -8878,3 +8878,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **最小差异/重念**：MapRows 用 ClipboardEntry.TitleDisplayOf/SubtitleDisplayOf 现念空标题中性词不直接拿库串，GlyphOf 图标；ReresolveDisplay 只 ApplyRows(MapRows(_lastItems)) 不再打库；ApplyRows 按 id 建 targetIds、尾删淘汰、按序同位同 id 值不同才替换、异位找同 id Move 否则 Insert、尾裁齐；ApplyEvents 同法但同 id 直接 continue（事件标题/时间为快照不重绘）；全程零 Clear 防桌面常驻组件闪白。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1274（后续深读候选续审）。
+## 第一千一百五十六、片1274：SettingsStore.Ai.cs 深读（UI/Helpers・287→287 行・纯深读片・零码改）：AI 配置整组读写与明文首读升级、方案/撤销记录坏档降级+读侧二次消毒、预算/超时读消毒与越界不落坏值、规则/即时/自动/AI分类四开关默认各随史、私有 DTO 隔离存档形状复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\SettingsStore.Ai.cs:1-287（287→287 行，未改）；无新测试文件。
+- **AI 配置**：LoadAiSettings 单次 Load；密文检查在读到明文 Key 时当场 SecretProtector.Protect 并 Save 升级（写盘失败由 SaveCore 记 LastWriteError，本次仍可读不拦）；AiProvider 整型 Enum.IsDefined 不认退回 Ollama（手改数字不炸设置页）；返回 AiSettings Enabled==true、Provider、Model、ApiKey=Unprotect(storedKey)（明文穿行兼容旧档）、OllamaBaseUrl/BaseUrl/ClassifyModel；SaveAiSettings 整组覆盖，空串归 null、各项 Trim、Key 必须明文交进来由这里 Protect（不接受已封串防双封），不提供单字段写防「Ollama 带 http 校验」中间态。
+- **方案/撤销记录**：LoadAiPlan/LoadAiUndoRecord 空串→ClassifyPlan.Empty；读 AiPendingPlanJson/AiUndoRecordJson 反序列化私有 AiPlanRow；逐行跳过 Id<=0 或 Tags 空，Tags 再过 TagText.Sanitize（存档可手改需二次闸门）非空才入 TagProposal；At 缺省用 UtcNow；坏 JSON Warn 后按空（只是缓存/路标，真数据都在库，不炸页）；Save 时空计划→清 null，否则序列化 At+Items(Id+Tags.ToList())；Clear 专清 null；DTO 隔开 ClassifyPlan 记录结构防将来加字段读旧档 null。
+- **预算/超时/规则**：LoadAiBudget 默认 DefaultMonthlyTokens+Paused==true，再 WithMonthlyTokens/WithWarnRatio 读侧统一消毒（手改 1 token 不等关 AI、比例 0.5 不静默失警）；SaveAiBudget 整组写额度/熔断/覆盖比（null 留默认）；LoadAiBatchTimeout 用 ClassifyRunner.NormalizeTimeoutSeconds 收敛，stored 越界/非数返 (seconds, LocMessage settings.ai.timeoutStoredOutOfRange(stored,min,max,seconds)) 交键+实参不预渲染；SaveAiBatchTimeout 仅 Normalize(seconds)==seconds 才存，越界存 null 不把坏值留读侧反复消毒；Load/SaveAiClassifyRulesJson 空白归 null 不二次校验格式（交 Core）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1275（后续深读候选续审）。
