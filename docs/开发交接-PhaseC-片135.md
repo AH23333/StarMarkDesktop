@@ -6876,3 +6876,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：兜底日志仅记阶段与码页，足够归因，当前非缺陷。
 - **验证**：无码改；docgates-987 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片988（Core/Appearance）。
+## 八百七十、片988：AppPalette.cs 深读（Core/Appearance・124→124 行・纯深读片・零码改）：主题色优先级、柔底/提示派生、五档混色与严格 hex 解析全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Appearance\AppPalette.cs:1-124（124→124 行，未改）；无新测试文件。
+- **全绿面**：ResolveAccent custom>系统色(alpha!=0)>兜底蓝；Soft/DropHint 只换 alpha；AccentRamp 五档混白/黑。
+- **核对**：ParseArgb 逐字符验 6/8 位，非法回 null；ToHexText 大写 #RRGGBB 不落 alpha。
+- **观察**：手改 #00RRGGBB 会选透明自定义色不回落系统色，正常保存不产出，登记边界观察不切码。
+- **验证**：无码改；docgates-988 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片989（Core/Weather）。
