@@ -7149,3 +7149,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：未知字符串与 null 同落默认；返回值可空 uint? 明确表达不下发；大小写敏感匹配既定 UI sort 小写值。
 - **验证**：无码改；docgates-1026 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1027（后续深读候选续审）。
+## 第九百零九、片1027：ActivityNames.cs 深读（Abstractions/I18n・28→28 行・纯深读片・零码改）：仓库活跃档名词单真源与延迟取词复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\I18n\ActivityNames.cs:1-28（28→28 行，未改）；无新测试文件。
+- **全绿面**：`:19-27` 将 Active/Slowing/Dormant/Zombie/Archived 映六颗 `activity.name.*` 表键（含 unknown 兜底），全部返回未取词 `LocMessage`。
+- **消费者核对**：star 卡活动小签与健康度直方图共用同一批名词，避免「僵尸/死星」两处各立键撞脸；解释性 tooltip 仍归 `card.tip.activity*`，名词与解释分层。
+- **边界核对**：未知枚举值走 `_` 落 unknown 键不抛；不在 Core/Abstractions 当场取词，换语言由宿主重贴。
+- **验证**：无码改；docgates-1027 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1028（后续深读候选续审）。
