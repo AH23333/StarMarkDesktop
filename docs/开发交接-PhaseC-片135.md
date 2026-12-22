@@ -11798,3 +11798,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **设置栏/旗标/热键名**：设置栏三计数 1、循环与 HotkeyHints 在、构造 1、改键写盘早于重建且读新 Store、重看调用在、栏模板 1 TextBlock 1 Button 无手写插件；Store 缺省 ?? false 写 true 无 null、先关窗后 Mark；首启动作存在、DisplayMessage 非空且渲染非空。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1691（后续深读候选续审）。
+## 第一千五百七十三、片1691：TemplateRowWordGateTests.cs 深读（Tests・326→326 行・纯深读片・零码改）：WI-67 片9c 模板行词门——五档模型/宿主（ActivityItemVM/WorldClockVM/ActivityPage/ItemGrid/WorldClockWidget）抹注释非日志汉字 0；两行模型持键不持句：Activity KindMessage 只读 LocMessage、KindLabel/AtText 皆现算、两处 OnPropertyChanged（名与相对时间同拍）、无旧成品 get；WorldClock _error 为 LocMessage?、ErrorText Render 空兜底、HasError 判 null 不判串；Activity 13 档每档一根箭号（计数 13 且每成员恰 1），键映射已搬 ActivityKindText（行模型仅取件、零本地映射、零八禁词），13 键在排除表的语料中各恰 1；模板七行（ActPage/Grid 各 KindLabel+AtText、Clock ErrorText、Backup MetaText+RestoreLabel）皆 OneWay 无 OneTime 形；本机备份第四族：VM 两键两标签属性、三档类别键、MetaText 刷新、四禁字面、无成品字段，宿主逐行 Repaste 无逐行 SetMessage，三组臂各挂 1 摘 2，五键各 1 且英列无 CJK 日≠中；三宿主各 foreach 逐行 Repaste、零逐行 SetMessage、零 Locale.T/Fmt、各挂摘 1；noZone 键恰 1 且正文抹注释无中文、表自身语料 0；14 键三语互异无 {0} 且换点位换读数、noZone 槽 1；画布热键一览在既有 RepasteHotkeyRows 里刷新、健康三档键 3 处、零旧 Locale.T 取词、ScoreGradeText 现算属性与通知、XAML OneWay 绑 ScoreGradeText 无 ScoreGrade 旧绑。
+- **档**：tests\StarMark.Tests\TemplateRowWordGateTests.cs:1-326（326→326 行，未改）；无新测试文件。
+- **模型零字/持键**：五档 ScreenWords 0；ActVm 六形与两旧 get 0；ClockVm 四形与旧判空 0。
+- **活动 13 档/模板七行**：映射 13/13/13、逐成员 1、ActVm 取件 1 本地映射 0、八词 0；13 键语料各 1；七模板 OneWay 1 无旧形与互串。
+- **备份第四族/三宿主**：BackupVm 九形四禁词；宿主逐行 1 无 SetMessage、三臂挂 1 摘 2；五键各 1 英无 CJK 日≠中；三宿主 foreach 1 无三禁项；三宿主挂摘各 1；noZone 1 与 AskedCode 0/语料 0；14 键三语 Distinct 3 无 {0} 与换点换读。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1692（后续深读候选续审）。
