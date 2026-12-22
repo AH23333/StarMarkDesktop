@@ -7401,3 +7401,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **文化核对**：统一经 NumberText 固定不变文化，消除德式逗号小数与多处分隔符分歧；诊断页 F1 并轨后与全仓统一为至多两位/一位有效小数。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1063（后续深读候选续审）。
+## 第九百四十五、片1063：IntRect.cs 深读（Abstractions/Capture・42→42 行・纯深读片・零码改）：矩形/点值类型与 BGRA 置不透明复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Capture\IntRect.cs:1-42（42→42 行，未改）；无新测试文件。
+- **全绿面**：IntRect(X,Y,Width,Height) 带 Right=X+Width、Bottom=Y+Height、IsEmpty=宽或高<=0；PixelPoint(X,Y) 允许负坐标表选区外标注点。
+- **不变量核对**：宽高非负由 CaptureGeometry.Normalize 从拖动两点产生；负宽高属非法输入不得当容错送进求交，坐标允许负以支持副屏在主屏左/上。
+- **分层核对**：两类型同放 Abstractions，供 Core 几何判据与 Integrations 抓屏/GDI 共用，避免把 WinRT PointInt32 漏进纯判据层。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1064（后续深读候选续审）。
