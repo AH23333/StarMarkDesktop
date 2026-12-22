@@ -7275,3 +7275,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：与 Chrome 子类保持同构，SourceId 走共享常量；Edge 与 Chrome 书签解析共用基类 parser，差异只在路径与来源标识。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1045（后续深读候选续审）。
+## 第九百二十七、片1045：ExcerptPolicy.cs 深读（Abstractions・17→17 行・纯深读片・零码改）：摘抄字符上限与超线拒收语义复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ExcerptPolicy.cs:1-17（17→17 行，未改）；无新测试文件。
+- **全绿面**：唯一常量 MaxChars=10_000；一段摘抄超线由摘抄面拒收并在回执说明上限，不静默截断。
+- **动机核对**：摘抄定位关键代码片段，非整档搬运；整篇有离线快照、整份代码有附件，避免以截断冒充完整保存。
+- **分层核对**：仓储只管存，空内容与超线由调用方/摘抄面守住，与 release_notes 的空笔记/空 tag 同族口径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1046（后续深读候选续审）。
