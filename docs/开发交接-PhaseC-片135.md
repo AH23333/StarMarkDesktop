@@ -10328,3 +10328,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **组件联动与源码闸**：PinChange 模拟仓储 SetPinnedAsync 内 Notify(Items) 后到达组件订阅方；源码普查 src 中 `DataChangeKind.Settings)` 恰 1、`interests: DataChangeKind.All` 恰 1、`DataChangeHub.Notify()` 无参恰 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1481（后续深读候选续审）。
+## 第一千三百六十三、片1481：FloatHoleGateTests.cs 深读（Tests・144→144 行・纯深读片・零码改）：裸内插孔小数文化风险闸门——只判算得出非整值的形状、放过整值读数、防误伤表、提取器自证与格式串分工，并明写能力边界。
+- **档**：tests\StarMark.Tests\FloatHoleGateTests.cs:1-144（144→144 行，未改）；无新测试文件。
+- **两类形状表**：FractionShape 收小数面量、带位数的 Math.Round、Sqrt/Cbrt/Pow/Exp/Log/Sin 等、TimeSpan.Total* 与 (double) 强转；HandledShape 放行 NumberText./FileSizeText./DateTimeText.、int/long 强转与 ToString(；IsFlagged 仅在算出非整值且未处理时为真。
+- **全仓扫描与正反证**：全 src 扫裸内插孔先断言 seen>=800（实测 1287）反空转，再断言 offenders 0；五枚整值读数（TotalCount、Palette[Math.Clamp…].Name、无位数 Round 等）不标，bytes/1024.0、Round(kmPerHour,1)、Sqrt、TotalHours、(double) 除法必标。
+- **提取器自证与分工**：三行 $、@$、$@ 写法内插都认出（共 3 条），普通串与注释里的示例不算；FormattedHolesAreLeftToTheOtherGate 钉带 :0.# / :P0 的孔不归本条管，由 RZ 格式串闸门接。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1482（后续深读候选续审）。
