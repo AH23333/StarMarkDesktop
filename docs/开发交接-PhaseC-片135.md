@@ -12533,3 +12533,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **语言/计数/同步/删除/分页**：GetStarLanguages只取star、Normalize后去重、未收录保留、OrdinalIgnoreCase排序、剔null空白；GetCountsByType排除隐藏并静默丢弃未知type；SyncState往返且缺键null，同键覆盖不抛；DeleteBySourceId以(source,source_id)复合作用域，不误删他源同id或同源他id；搜索过滤谓词下进LIMIT之前，确保取满且标签EXISTS/水合/排序不坏。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1796（后续深读候选续审）。
+## 第一千六百七十八、片1796：BoardWindowBridgeGateTests.cs 深读（Tests・1436→1436 行・纯深读片・零码改）：画板桥回路源码闸门（协议逐颗对账/虚拟宿主与独立userData/导出缩放唯一门/菜单六动作/四拍保存与写闸/关窗冲刷有界/拒绝恢复救援/面板按表与暗升级/入站信封先判后解/超限拒绝分流）——正反钉住唯一写点、唯一解码门与不静默。
+- **档**：tests\StarMark.Tests\BoardWindowBridgeGateTests.cs:1-1436（1436→1436 行，未改）；无新测试文件。
+- **桥协议/页面宿主/导出/崩溃恢复**：bridge.js只喊已接线子集且无paste.query假喊；无未知cmd字面量；BoardPage引asset全局与bundle；BoardWindow用虚拟宿主与独立userData目录、关窗Dispose、默认关闭、不自造白名单；dev钩子经托盘opener起板；Png导出缩放走引擎唯一门；四拍保存剩两拍接Core并询问；恢复页拿宿主已见场景非空；关窗冲刷有界且超时说明；Idle拍等宿主布防词；宿主持写闸；崩溃恢复留运行痕迹；页面仅挂一个React根。
+- **拒绝/复制/静默/退出/flush**：拒arm重试一次后上屏说话；复制拒绝不写而不可用选择器仍回退；恢复与关窗拍不静默；退出前冲刷每扇开板；各板报自身等待；关窗前让笔先达页面；关窗说明页面是否回新；被拒场景只喂救援复制且句子说明落哪路；拒绝时把窗带回；冲刷行区分回波与落地；面板只表内词且随语言重绘；只有声明文件落地才显文件夹出口；链接失败独立面板行且自撤；只有关窗被拒才显留/离选择；导出落宿主指定处而引擎对话框不弹；两导出旋钮同一次询问、只并入自身opts；引擎主菜单改六动作。
+- **导出问/信封/单门/线程/先判**：页面按kind分支且回传每类失败；宿主读nack有界；信封读nack字段不猜；宿主到页面只有一扇门；场景写离UI线程但判据留UI线程；入站信封先判大小再解码；唯一Convert.FromBase64String解码门；超限只留一行痕不摸盘不污染已见/被拒场景不排队；png/svg支说完导出失败即return不再顶已停止保存且顺序在ShowArmStuckNotice前；有人在等则_closingRefused按已落地同步并FinishClosingFlush；上限常量只在Core宿主只调InboundBytesOverCeiling；正件仍走QueueSceneWrite。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1797（后续深读候选续审）。
