@@ -6848,3 +6848,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：空白文件夹名未 Trim，属输入清洗边界，当前无复现缺陷。
 - **验证**：无码改；docgates-983 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片984（Data/Issues）。
+## 八百六十六、片984：ItemRepository.Issues.cs 深读（Data/Issues・115→115 行・纯深读片・零码改）：issue 收藏 upsert、清单读取、单删与孤儿清扫全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Issues.cs:1-115（115→115 行，未改）；无新测试文件。
+- **全绿面**：三元组 upsert 冲突臂保留 collected_at；author 空值显式 DBNull。
+- **核对**：清单按 number 升序并还原 kind/author；单删幂等 false；孤儿清扫 NOT IN 主键非空避 NULL 陷阱。
+- **观察**：写侧无 items 存在性前置检查，由孤儿清扫收口；同 number 跨 kind 无次排序键，当前非缺陷。
+- **验证**：无码改；docgates-984 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片985（Integrations/Ai）。
