@@ -10103,3 +10103,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **分组先于位置**：DISPLAY2 的 Top 900 与 DISPLAY1 的 Top 100 共存时 DISPLAY1 在前，屏幕分组是首要排序键。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1449（后续深读候选续审）。
+## 第一千三百三十一、片1449：BoardWebView2LifecycleGateTests.cs 深读（Tests・129→129 行・纯深读片・零码改）：画板 WebView2 生命周期门——EnsureCoreWebView2Async 只许 BoardWindow.cs 1 处且 CreateWithOptionsAsync 1 处并在 OpenAsync 内；userDataFolder 改道 %LOCALAPPDATA%\StarMark\wbview2 常量唯一；关窗四件套 Remove/Locale 摘/停计时器/_web.Close；new BoardWindow 全 UI 只许 BoardsWindows.cs 两主人（OpenSceneAsync/OpenNewSceneAsync）；OnProcessFailed 先判 _tearingDown、_recovering、MaxRecreatePerWindow 上限、控件出生恰两处，重建只换控件（Remove old/Insert 0）；OpenAsync 七事件先摘再挂、OnClosed 摘回三颗。
+- **档**：tests\StarMark.Tests\BoardWebView2LifecycleGateTests.cs:1-129（129→129 行，未改）；无新测试文件。
+- **引擎挂点唯一**：扫 src/StarMark.UI 抹注释，EnsureCoreWebView2Async 只命中 BoardWindow.cs 且总计 1；CreateWithOptionsAsync( 恰 1 处且在 OpenAsync 方法体内，同体含 CoreWebView2Environment.CreateWithOptionsAsync 与 EnsureCoreWebView2Async(env)，防主窗/组件出现第二挂点致常态驻留。
+- **改道与关窗四件套**：BoardWindow.cs 抹注释后 wbview2 恰 1 处且 `public const string UserDataFolderRelative = @"StarMark\wbview2";`；OpenAsync 含 Environment.SpecialFolder.LocalApplicationData 与 UserDataFolderRelative；ctor 含 `_web = NewWeb();`、`Closed += (_, _) => OnClosed();`、`BoardsWindows.Add(this);`；OnClosed 含 BoardsWindows.Remove(this)、Locale.Changed -= OnLocaleChanged、`_linkNoticeTimer?.Stop();`、`_web.Close();`。
+- **起窗两主人与重建纪律**：扫 UI 树 `new BoardWindow()` 只命中 BoardsWindows.cs 总计 2（分别在 OpenSceneAsync 与 OpenNewSceneAsync）；OnProcessFailed 含 `if (_tearingDown`、`if (_recovering) return;`、`_recreateTries >= BoardPolicy.MaxRecreatePerWindow`；`= NewWeb();` 恰 2 处；RecoverByRecreatingWeb 含 `_stage.Children.Remove(old);` 与 `_stage.Children.Insert(0, _web);`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1450（后续深读候选续审）。
