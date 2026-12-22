@@ -9522,3 +9522,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **标签页筛选条形状**：`TagsPage.xaml` Row0 区段须 `Visibility="{x:Bind ViewModel.HasActiveFilter` 折叠、`Margin="0,0,0,10"` 原形边距、含 ActiveFilterChips，且不含 `MinHeight="36"` 常驻槽（片335 用户裁决撤销常驻空槽）与 EmptyHintText。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1366（后续深读候选续审）。
+## 第一千二百四十八、片1366：WidgetSnapshotSymmetryGateTests.cs 深读（Tests・76→76 行・纯深读片・零码改）：组件快照采集与还原字段集合必须对称、几何外观与 Kind 由统一落位排除、需读整个 partial 类防零差异假绿的源码门复核。
+- **档**：tests\StarMark.Tests\WidgetSnapshotSymmetryGateTests.cs:1-76（76→76 行，未改）；无新测试文件。
+- **读取全 partial**：`ReadManagerSource` 用 `SourceGate.ReadRepoPartials` 合并 `WidgetManager.*.cs`，因 S4-④ 拆件后采集/还原在 `.Snapshot.cs`，只读主文件会两边都扫到 0 字段看似对称。
+- **采集/还原正则**：采集侧匹配行首 `field = inst.target` 收集 target；还原侧匹配行首 `inst.target = entry.field` 收集 target；排除 `ComparedElsewhere` 列表（Kind、X/Y/Width/Height、Topmost、Appearance），它们由身份或 ApplyGeometryCore 统一落位。
+- **反空转与对称**：先断言采集与还原两侧各至少扫到 8 颗字段，防扫描失效假绿；再计算只采集不还原、只还原不采集的差集，任一非空即红并列出字段名，防“应用快照后某项设置悄悄不回落”。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1367（后续深读候选续审）。
