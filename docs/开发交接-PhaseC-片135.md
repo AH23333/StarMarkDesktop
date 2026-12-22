@@ -6918,3 +6918,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：3xx 落 Unknown 判可重试；无响应归 Unreachable，属调用约定。
 - **验证**：无码改；docgates-993 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片994（Abstractions/DataChangeHub）。
+## 八百七十六、片994：DataChangeHub.cs 深读（Abstractions・140→140 行・纯深读片・零码改）：弱引用订阅、兴趣位过滤与逐户异常隔离全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\DataChangeHub.cs:1-140（140→140 行，未改）；无新测试文件。
+- **全绿面**：Subscribe 加锁 Prune+登记弱引用与 interests；Dispose 幂等移除；Notify 锁内快照锁外逐个调。
+- **核对**：单处理器异常记 Error 不连累他人；Flags 位求交；弱引用防静态事件泄漏，订阅方须强持有委托。
+- **观察**：Notify 快照后与 Dispose 竞态可能仍收一次，事件广播常见窗口，非泄漏。
+- **验证**：无码改；docgates-994 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片995（Core/Feed）。
