@@ -7457,3 +7457,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **收敛核对**：合并截图 Segment、马赛克 Walk、画布 CanvasCompositor.Walk 三份步进算式，避免同线截图连/画布断而无测会红。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1071（后续深读候选续审）。
+## 第九百五十三、片1071：TrendingRowDraft.cs 深读（Abstractions/Trending・51→51 行・纯深读片・零码改）：热榜星数文案与不入库行形状复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Trending\TrendingRowDraft.cs:1-51（51→51 行，未改）；无新测试文件。
+- **全绿面**：PeriodGain 对 starsToday=null 回 null 不造「＋0」，有值出 `＋N 周期`；Total 对 null/负数归 0 并带 `★ ` 与千分位。
+- **行形状核对**：ForRow 生成 Id=0、Type=GitHubStar（仅取行首图标）、Source=trending、SourceId=`trending:全名`、Title=全名、Uri=repo.Url、StarsCount 原值。
+- **副标题核对**：依次拼非空白语言 Trim、总数；仅 via==TrendingHtml 且 PeriodGain 非 null 时追加本期新增，Search API 兜底不显示本期段；空白 Description 归 null。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1072（后续深读候选续审）。
