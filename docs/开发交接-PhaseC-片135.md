@@ -10895,3 +10895,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **RSS/AI/剪贴板正文/OCR/标题**：RssParser.Clean(A(398)+两空格+Cat+20) 以…结尾且 TrimEnd('…') 后不以空格结尾、无孤立代理；ClassifyPrompt.ItemLine 40 上限得 A(39)+…、TagText.Normalize 24 上限得 A(23)（都不劈 emoji）；ClipboardPolicy.Truncate 在 MaxStoredChars 处 truncated=true 且长度 MaxStoredChars-1、无孤立代理；OcrText.Preview 把 emoji 高代理正好压在第 200 枚（199 ASCII 在前）无孤立代理且长度 ≤201、短串原样不长省略号（累加式形状闸门看不见 #193）；ItemCardPolicy.TruncatedTitle(A(50)) 等于 TextTrim.Ellipsize(A(50),40)（宽度 40 仍住自己，切法纯转发）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1562（后续深读候选续审）。
+## 第一千四百四十四、片1562：BrowserBookmarksSourceTests.cs 深读（Tests・197→197 行・纯深读片・零码改）：Chrome/Edge 共用书签源壳契约——真实临时文件端到端钉三根树汇聚且逐条带 SourceId、Uri 原样与空名回落 URL 走工厂、缺档 IsAvailable 假且空、坏 JSON 吞成空不炸、SearchAsync 恒空（fetch-only）、两子类身份各落各键、多 profile 读 Default 与 Profile * 兄弟且单档坏不拖垮整源、非浏览器 profile 目录忽略。
+- **档**：tests\StarMark.Tests\BrowserBookmarksSourceTests.cs:1-197（197→197 行，未改）；无新测试文件。
+- **解析→工厂→汇聚**：ValidJson 三根树（bookmark_bar 下 GitHub、Dev 空名 url 于 bar>Dev、other 下 Docs）共 3 条 url；EdgeBookmarksSource 临时文件 IsAvailable 真，FetchAsync 返回 3 条、每条 Source=edge、Type=Bookmark；Uri 保留原始串，空 name 经 BookmarkItemFactory 回落为 https://example.com/a 作 Title（证源壳调 MapItem 非裸拼 BookmarkEntry）。
+- **缺档/坏档/搜索契约**：不存在的路径 IsAvailable 假且 Fetch 空（File.Exists 闸门）；垃圾 JSON 文件在盘上 IsAvailable 仍真，解析吞 JsonException 返回空不冒泡打断整体同步；SearchAsync 对任意 query 恒空（书签名录只做拉取，统一搜索靠既有 items 表）；Chrome 无路径注入构造器，用无参 ChromeBookmarksSource 钉 SourceId 常量。
+- **子类身份与名键**：ChromeBookmarksSource.SourceId=chrome、EdgeBookmarksSource.SourceId=edge，Edge 注入路径后每条 i.Source 为 edge；SourceNames.NameKeyOf 把两者映到 source.name.chrome 与 source.name.edge（WI-57/P-187：身份住 SourceId、念法只住表一处，避免同句两主人）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1563（后续深读候选续审）。
