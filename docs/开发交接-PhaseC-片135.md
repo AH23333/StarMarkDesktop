@@ -8430,3 +8430,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Item/元数据**：Item 含 Id/Type(JsonPropertyName type)/Source(source)/SourceId(source_id)/Title/Subtitle/Uri/SearchText/Description/StarsCount/FileSize/CreatedAt/UpdatedAt/SyncedAt/ExtraJson/Hidden/Pinned/LatestReleaseAt/Stale/Health/AutoTagged/Lifecycle/Notes/Tags 默认新表；GitHubStarMeta 含语言/主题/归档/StarredAt/PushedAt/首见快照 FirstSeenStars+FirstSeenAt/Fork+ParentFullName 三态/许可双字段；LicenseDisplay 优先 SPDX 非空非 NOASSERTION 否则 Name 非空非 Other 否则空串；BookmarkMeta 含文件夹路径/id/收藏时刻/favicon。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1210（后续深读候选续审）。
+## 第一千零九十二、片1210：ItemRepository.Activity.cs 深读（Data/ItemRepository・287→287 行・纯深读片・零码改）：活动 500 条环形裁剪、同步检查点 upsert、标签挂接、MapItem 防御列号、FTS 查询构词与按类活动读复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Activity.cs:1-287（287→287 行，未改）；无新测试文件。
+- **全绿面**：LogActivityAsync 单连接写后被 Notify(Items)；LogActivityOnConnection 插 activity 时 at Unix 秒/kind 小写不变异/item_key 与 uri 空存 DBNull；裁到 500 用 `SELECT COUNT(*)-500` 得 overflow，按 at ASC,id ASC LIMIT overflow 删最旧；GetActivityAsync 按 at DESC,id DESC LIMIT，kind TryParse 未知回落 ItemDelete；GetActivityByKind 低写高读同口径。
+- **SyncState/Tag**：GetSyncState 不存在返 null（标量 null/DBNull 双查）；SetSyncState 用 ON CONFLICT(key) DO UPDATE value 幂等；UpsertTagLink 先 SELECT id COLLATE NOCASE，无则 INSERT 同语句取 last_insert_rowid，再 INSERT OR IGNORE item_tags，时间均 Unix 秒。
+- **MapItem/FTS**：MapItem 0..13 固定列，14 hidden；FieldCount 守卫 15 pinned/16 notes/17 tag_names(char31 拆 RemoveEmptyEntries)/18 stale/19 health 原值强转/20 latest_release_at/21 auto_tagged/22 lifecycle，缺列取默认值；Type TryParse 未知回落 Bookmark；BuildFtsQuery 走 CjkTokenizer.SplitForQuery，CJK 裸拼、含特殊字符加引号并转义引号、普通词附 `*`、四算符 AND/OR/NOT/NEAR 降小写摘掉算符身份，空格隐式 AND。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1211（后续深读候选续审）。
