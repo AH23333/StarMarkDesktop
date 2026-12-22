@@ -9690,3 +9690,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **超屏保可达**：5000×4000 对 1920×1040，(-4000,-3000) 已露头不动；(-9000,-9000) 收至 (-4952,-3952)，keep=48 让右下角恰留 48×48 在屏内；空工作区原样返回 (-9000,-9000)；40×40 窄区不因 Math.Clamp min>max 抛异常得 (-752,-552)；0 尺寸贴图落回屏内。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1390（后续深读候选续审）。
+## 第一千二百七十二、片1390：EverythingElevationHonestyGateTests.cs 深读（Tests・93→93 行・纯深读片・零码改）：提权 Everything 三面说实话——收走侧单列验不了正身跳过计数、产生前警告继承提权、附着既有不可验证实例当场警告，以及 OpenProcessToken 全仓单实现且 UI 只转发的源码门复核。
+- **档**：tests\StarMark.Tests\EverythingElevationHonestyGateTests.cs:1-93（93→93 行，未改）；无新测试文件。
+- **收走侧不低报**：`StopOwnedEverything` 方法体须含 `if (path is null)` 与 `unverifiable++;`，日志格式为 `收走自带 Everything：已停={stopped} · 未停={missed} · 验不了正身跳过={unverifiable}`，防止读不到主模块的跳过与“不是自带那只”混在一起低报成已停=0·未停=0。
+- **产生侧先警告**：`EnsureOwnedRunningAsync` 方法体中“将继承提权”警告位置须早于 `Process.Start`，提权宿主拉起子进程会继承提权令牌、普通会话按宁漏勿误收不走，不拦拉起但后果必须入日志。
+- **附着侧说破**：同方法须含 `HasExited` 与“附着在一只读不到正身的既有实例”，刚拉起即退而 IPC 窗口仍在时说明默认实例让给了既有进程，防查询由提权残留常驻应答却静默。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1391（后续深读候选续审）。
