@@ -8262,3 +8262,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **契约核对**：Find 用 FirstOrDefault；IsAffine 任一单位偏移非零；月/年用平均 30/365 天；米制/英制/市制换算率精确注释；缺汇率离线确定表。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1186（后续深读候选续审）。
+## 第一千零六十八、片1186：RssClient.cs 深读（Integrations/Feed・184→184 行・纯深读片・零码改）：RSS 条件请求、20s 超时链、4MB 限长、声明编码回退与本机化传输错误复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Feed\RssClient.cs:1-184（184→184 行，未改）；无新测试文件。
+- **全绿面**：唯一自有 HttpClient 默认 20s 超时并设 StarMark/1.0 UA 与 rss/atom/xml/html/*/* Accept；注入 HttpClient 不拥有也不改头；FetchAsync 仅收绝对 http/https 否则 rss.fetch.notHttp。
+- **请求/响应**：linked CTS 合并用户 ct 与 HTTP 超时；条件头 If-None-Match/If-Modified-Since；ResponseHeadersRead；304 返 NotModified 并原样带回入参 ETag/LastModified；非成功交 rss.fetch.status(码,短语)；ReadBounded 64KB 分块超 4MB 返 null→rss.fetch.tooBig；成功取 ETag/Last-Modified（先响应头后内容头）与正文。
+- **解码/错误**：Decode 先 XML 前奏声明后 HTTP charset，交 ExternalText.Decode 带 AnsiText 兜底；声明认不得时日志说明按 UTF8 或本机 ANSI；用户取消原样抛，其他异常只日志 RssTransportReason.Detail，屏幕交 RssTransportReason.Classify(ex) 不暴露系统语言 ex.Message。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1187（后续深读候选续审）。
