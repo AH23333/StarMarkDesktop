@@ -12750,3 +12750,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **提交与选择器**：取消走dialog.cancel、保存走widget.ql.add Submit；文件/文件夹两钮走PickFiles_Click/PickFolder_Click，注释解释管理员会话UIPI会静默拦截资源管理器拖放，系统选择器在进程内不受权限过滤影响。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1827（后续深读候选续审）。
+## 第一千七百零九、片1827：CountdownWidget.xaml 深读（StarMark.UI・72→72 行・纯深读片・零码改）：倒数日组件——空提示+行列表（标题/到点与倒数双文本互斥着色/副行/删除）、分隔线、可折叠新建区与添加钮。
+- **档**：src\StarMark.UI\Views\CountdownWidget.xaml:1-72（72→72 行，未改）；无新测试文件。
+- **行模板**：Rows绑ViewModel；每行网格星/自动，底色WidgetSubtleFillBrush圆角4；Title省略、Headline 17粗体、Subline 10弱化、✕按钮Tip=widget.cd.deleteTip且Tag整行。
+- **到点着色**：Headline用两枚互斥Visibility文本（IsDue取反/直取）表达倒数与到点差异，到点用Caution警示色，注释说明不为此另造画笔转换器。
+- **新建区**：由IsAdding控制可见；TitleBox绑NewTitle双向，DateBox与TimeBox占位日期时间示例并分别绑NewDate/NewTime，NewYearly复选框表示每年重复（时刻可空），AddError警示色显示校验原因。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1828（后续深读候选续审）。
