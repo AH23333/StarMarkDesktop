@@ -9725,3 +9725,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **混合大小写不过度降级**：搜 `And` 同时命中 bread and butter 与 android runtime，证明前缀匹配未被破坏。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1395（后续深读候选续审）。
+## 第一千二百七十七、片1395：SyncCheckpointOrderGateTests.cs 深读（Tests・95→95 行・纯深读片・零码改）：GitHub 源 Fetch 禁写检查点、Commit 写本轮暂存 etag 与时间、协调器先 Upsert 后 Commit、契约默认实现 opt-in 与全 src 检查点键单写点的形状门复核。
+- **档**：tests\StarMark.Tests\SyncCheckpointOrderGateTests.cs:1-95（95→95 行，未改）；无新测试文件。
+- **拉取与提交分家**：`GitHubSource.FetchAsync` 不得含 SetSyncStateAsync 且须 `_pendingCheckpoint = null` 清上一轮残留；`CommitCheckpointAsync` 含 2 处 SetSyncStateAsync（etag＋last_synced_at）、含 `if (pending is null) return;`，且写入值为 `pending.Value.Etag` 而非客户端当前缓存，防崩一次永久少一批数据。
+- **提交次序**：协调器 `SyncAllCoreAsync` 中 `FetchAsync` → `_repository.UpsertAsync(syncable, ct)` → `source.CommitCheckpointAsync(ct)`，索引比较保证 Upsert 早于 Commit，载荷未进库前不推进检查点。
+- **契约可选项**：`IItemSource.cs` 中 `Task CommitCheckpointAsync(CancellationToken ct) => Task.CompletedTask;` 恰 1 处声明，默认实现让其他源与测试桩免改签名。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1396（后续深读候选续审）。
