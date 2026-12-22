@@ -8087,3 +8087,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **单位核对**：本类默认值均为 DIP/无量纲比例用户旋钮；WidgetSnapCalculator.Default* 是物理像素求解器兜底，不互寄生，换缩放比不冒险。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1161（后续深读候选续审）。
+## 第一千零四十三、片1161：RssAggregator.cs 深读（Core/Feed・150→150 行・纯深读片・零码改）：RSS 并发四路抓取、下标回填保序、逐源隔离与停止保留已抓结果复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Feed\RssAggregator.cs:1-150（150→150 行，未改）；无新测试文件。
+- **全绿面**：RunAsync 按配置下标回填 outcomes 保顺序；workers 数 clamp(1,maxParallel,sources.Count)；每源独立 OneAsync 捕异常不冒泡；摊平只取 Ok 源，按 PublishedAt 降序（无时间排最后）同源 id 次键，Take(MaxTotalEntries=200)。
+- **状态核对**：RssSourceOutcome.Ok=Error null 且 !Stopped；304 交 NotModified=true 并原样带 ETag/LastModified 不是失败；Stopped 单列不计 FailedCount；Disabled 源返回 Ok 且空表；坏 Url 返回 UrlProblem 错误。
+- **取消核对**：ct 已取消时后续下标记 Stopped 不中断整轮；fetch 抛 OperationCanceledException 且 ct 已取消记 Stopped 保留已抓结果；其他异常包 `rss.fetch.exception` 带消息。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1162（后续深读候选续审）。
