@@ -8192,3 +8192,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清理/分类**：IsAuto 文件名前缀忽略大小写；Classify 先 pre-restore 再 auto 否则 Manual；PrunePlan 仅 auto 按 ModifiedUtc 降序 Skip(max(0,keep))；DeleteRefusal 校验非空、父目录逐字符相等忽略大小写、BackupContainer.IsBackupPath，拒因全交 LocMessage 键。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1176（后续深读候选续审）。
+## 第一千零五十八、片1176：StarAutoTagger.cs 深读（Core/Sync・175→175 行・纯深读片・零码改）：零标签候选、墓碑减法、四路标签判据上限与单飞闸异常收编复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Sync\StarAutoTagger.cs:1-175（175→175 行，未改）；无新测试文件。
+- **全绿面**：SemaphoreSlim WaitAsync(0,ct) 抢不到跳过返回 false 幂等重放；RunCore 仅捕非取消除外异常 Warn 不外抛，finally 释放闸；候选 GetUntagged(GitHubStar,5000)；墓碑集合减掉用户删过的自动标条目；无可用候选或零标签静静收工。
+- **TagsOf 判据**：主语言 Trim 小写 1 颗；官方 topics 非空白 Trim 小写取最多 5 颗，跨路重复不补位；description 经 AutoTagKeywords.Match 取最多 2 颗，与已有大小写忽略去重；meta null 仍可走 description；返回空表表示不碰该条。
+- **写入/日志**：ApplyAutoTagsAsync 单事务无活动流水批量写；日志含候选数/墓碑筛掉数/实际打上条数；重入跳过与异常都注明下轮同步/启动会再触发，不带走其他后台活。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1177（后续深读候选续审）。
