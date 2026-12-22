@@ -12043,3 +12043,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **同形两键/套娃折叠**：row.cpu 与 upRate 三列相等零 CJK、三语同串、槽 1/0 与读数；note.join 两内层中英读数与符号差异、槽=2、VM Fold 与零旧两形。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1726（后续深读候选续审）。
+## 第一千六百零八、片1726：CaptureGeometryTests.cs 深读（Tests・410→410 行・纯深读片・零码改）：截图/贴图几何与上限判据（批次 MO/WQ）——选区 Normalize 四方向归一、负原点不修正、退化点击 0×0 IsEmpty；Intersect 部分重叠裁剪、零面积/边贴报 null、三格永不越界；Overlaps 拖框命中：碰边/圈角/贴边掠过/与自身 true，边贴不叠 false，宽高 0 永不选中，负原点与反向对称；DIP→物理：1.0 恒等、1.5 两缘按远离零四舍五入（1→2、101→152 宽 150）、负偏移保留、scale≤0 抛；CropOffset 相对帧原点（-1920 帧选区 100,200 → 2020,200）与 CropProblem 无问题；帧半屏时外选区/空选区报 Problem；SelectionProblem 2×2 报拖动、1000×2 短边不够、短边=MinSide 可、屏外报显示器之外、屏内 100×0 细条报 tooSmall 且键 capture.select.tooSmall 含 100 不含显示器之外；CommitRegion 优先手拖框、无框取亮窗、皆无 null 且 NoRegionProblem 含还没有选区/拖动；FormatSize 无千分位含 1280 与 720；ClampZoom 夹端点、NaN/∞ 回 1、2.0 保；NextZoom 方向、0 不变、40 次不出上限、两端饱和、越界输入先夹；200 次交替滚始终在区间；ZoomedLength 夹缩放 0.01→2、1 像素保 1、2.0×20、NaN 不 NaN；PinLimit 0/11 无问题、12 报问题含 12 与关掉；常量 12/3/ZoomStep>1/Max>Min；BuildFileName 模式固定、.PNG/空扩展兜底、碰撞 (1)、负序号回原；20 个序号互异；BarOrigin 右缘对齐非居中（(40,406)），下方放得下/恰放/少 1 翻上三格，判侧只看常驻高度而总高度夹屏（1012 vs 30），贴右夹回 1456、超宽夹 4，负原点副屏 -1560/406，workarea 0 时公式位 (40,406)、条子尺寸 0 时 (499,406) 不抛；PixelBuffers.MakeOpaque 每像素 alpha=255 保 RGB、空与截尾不越界。
+- **档**：tests\StarMark.Tests\CaptureGeometryTests.cs:1-410（410→410 行，未改）；无新测试文件。
+- **选区/裁剪/重叠**：Normalize 三类；Intersect 五格；Overlaps 十格含对称与退化；DIP 转换四类；CropOffset/Problem 三格。
+- **可用性/提交/缩放/上限**：SelectionProblem 五格；CommitRegion 三格与 NoRegion 两词；FormatSize 三形；ClampZoom/NextZoom 九格；ZoomedLength 五格；PinLimit 与常量。
+- **文件名/工具条摆位**：BuildFileName 六形与 20 互异；BarOrigin 七组（右对齐、三边界、双高度、夹屏、负原点、无工作区/零尺寸）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1727（后续深读候选续审）。
