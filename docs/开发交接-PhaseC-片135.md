@@ -10972,3 +10972,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **跨实例移植非破坏**：SRC 捕获（含 color:2 的 Todo 与 Note）还原到 DST 后 DST 得 2 条且 Todo ExtraJson 保留 "color":2；再捕 SRC 仍 2 条（捕获非破坏性）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1573（后续深读候选续审）。
+## 第一千四百五十五、片1573：TagEditTests.cs 深读（Tests・200→200 行・纯深读片・零码改）：批次 PA-3 标签编辑写入出口——差集语义与改完即所见、一次编辑一连接而单标签原语各一连接；设清单移除不在者并报 Added/Removed、search_text 只反映最终标签集（新类目留、旧类目退、共享二字组与标题描述保留）、原样保存零写入零活动、解绑不删 tags 行而目录靠 INNER JOIN 屏蔽、洗空白/去重/大小写折叠后差集、0/负/已删 id 报 Unchanged 不动、一次 ItemModify 活动指回条目。
+- **档**：tests\StarMark.Tests\TagEditTests.cs:1-200（200→200 行，未改）；无新测试文件。
+- **差集与索引终态**：te1 原 [留下,去掉] 设为 [留下,新增] 得 Changed=true、Added=1、Removed=1，最终 [新增,留下]；te2 由 [旧类目] 改 [新类目] 后 search_text 含 新类 不含 旧类（去掉的必须退场否则隐藏内容还能搜到），仍含 年度/描述（重建不是只剩标签）；断言用二字组因 CJK 展开为单字＋相邻二字。
+- **原样零足迹与空标签**：te3 用 [乙,甲] 原序保存得 Changed=false、Added+Removed=0、FinalTags.Count=2，且前后 GetActivityAsync 计数不变（不留我改过）；te4 清空标签后 GetTagsForItemAsync 空，目录 GetAllTagsAsync 不含 独用 仍含 共用（无 DELETE FROM tags，孤儿行由 INNER JOIN 挡）。
+- **输入折叠与无效 id**：te5 传 [ 工具 /工具/读书/TOOL/tool/空/空白] 折叠后 Added=2、Removed=0，最终 [TOOL,工具,读书]（已有不算新增、大小写合一、空白丢）；id=0 与 -5 返 Changed=false 且 Assert.Same(TagEditResult.Unchanged)（同实例）；已删除条目再设标签也 Unchanged 且无标签。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1574（后续深读候选续审）。
