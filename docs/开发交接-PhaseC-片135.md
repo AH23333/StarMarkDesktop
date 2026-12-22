@@ -10937,3 +10937,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **协调器认得 Read 类失败**：ThrowingSource 抛 SourceReadException 带 IOException 内因，SyncAllAsync 后 FailedCount=1、单行 Success=false、ErrorKind=SourceSyncErrorKind.Read（非 Unknown）、Error 非空且 Key 为 sync.src.read（为什么走表不拼机器话）；从前 catch 清空表会让协调器记 Success=true PulledCount=0 用户看到同步完成而账号有书签。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1568（后续深读候选续审）。
+## 第一千四百五十、片1568：UpdaterLauncherTests.cs 深读（Tests・198→198 行・纯深读片・零码改）：批次 UG-2 更新器启动侧——真临时目录真复制只有起进程是假的：更新器不许站在要被挪走的树里（整文件夹复制到 home/pid 下再起）、一人一间不覆盖正在跑的、陈旧残留清扫且忙的残留不挡本轮、无随版更新器/无效请求/home 落进安装目录都拒绝且报原因、参数恰为契约编码且可解回、暂存根与安装目录同卷同级。
+- **档**：tests\StarMark.Tests\UpdaterLauncherTests.cs:1-198（198→198 行，未改）；无新测试文件。
+- **不站自己脚下**：安装目录写 Exe 与 StarMark.Updater.dll/runtimeconfig.json 三件套，PrepareAndStart 返 Started，唯一启动项 Exe 以 _home 开头、不以 _install 开头且恰为 home/12345/Updater.exe；复制的是整颗文件夹（dll＋exe＋runtimeconfig 三件排序核对），只带 exe 会起不来且只在用户机器上出现。
+- **一人一间与残留清扫**：pid 111111 与 222222 两轮都 Started 且 RunnerPath 不同（不覆盖正在跑的那颗）；home/999999 旧残留被清扫（目录不再存在）；残留仍被 FileShare.None 占用时删不掉就留着，本轮仍 Started（那是另一条还在走的替换流程）。
+- **何时不许起**：安装目录无 Updater 目录 → NotStarted、未起进程、Detail 含 InInstallDir 路径；pid=0 无效请求 → InvalidRequest 不达 runner；RunnerHomeOverride 落在安装目录内（如 LOCALAPPDATA 被挪）→ NotStarted、Detail 含「安装目录里面」。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1569（后续深读候选续审）。
