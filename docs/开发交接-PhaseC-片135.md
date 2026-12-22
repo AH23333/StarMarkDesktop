@@ -13541,3 +13541,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **模板与快照**：T批核实布局模板仅几何与Appearance绝无条目数据，确认筛选配置不入模板，补JSON护栏与文案订正；U批建WidgetSnapshot不可变模型与存储CRUD，服务按实例捕获/Replace/重编码跨实例移植，抽ApplyGeometryCore共享，主窗加快照页四动作，组件右键存/用快照，应用前自动留回滚点并重建窗口。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1940（后续深读候选续审）。
+## 第一千八百二十二、片1940：前端主题与材质切换审查报告.md 深读（docs・节选 1501→2000 行・纯深读片・零码改）：V–AD批——快照忠实还原、Everything诊断与Startup、虚拟行登记、右键ContextRequested/兜底、排序、10轮数据缺陷与Unix文件身份。
+- **档**：docs\前端主题与材质切换审查报告.md:1501-2000（1501-2000 行，未改）；无新测试文件。
+- **快照与Everything**：V批仓储新增按实例前缀Get/ReplaceLocalItems单事务含标签，快照扩全字段、胶囊取位回退持久化矩形、捕获失败不落半张、回滚点不成不应用、清DefaultLayoutId；V2加诊断后凭日志坐实EverythingInterop漏调Everything_Startup致IPC恒2，补调用与错误语义；W批修标签徽标COUNT排除隐藏、本地upsert补hidden/notes、GROUP_CONCAT改char31分隔。
+- **右键与虚拟行**：X/X1/X3/X3b逐步纠正右键机制：ContextFlyout由ContextRequested触发，改挂ContextRequested并Handled，再给ShowForItem加fallback解决Everything虚拟行Id=0不弹菜单；又改Tag取整行去DataContext依赖，并盘点Glance/Todo/QuickNote右键缺口待裁定；Y批搜索结果格补per-instance GridSort排序贯通视图/快照/护栏，缓做键盘导航不做文件列；Z批建LocalFileIdentity与RecordItemAsync，四触发器记录路径、置顶标签前自动入库、拖入登记、可拖出，声明不移动磁盘。
+- **十轮数据缺陷**：AA批12处修复：还原组件失败并入文案、连接busy_timeout、V4合并后全表重建FTS、本地upsert含notes/tags、GetBySource排除hidden、HttpClient超时归源失败、书签数字date_added与type守卫、洞察重复键加HostPath与天数钳位、诊断实读schema版本、UriNormalizer根斜杠幂等、WidgetStorage区分瞬时占用与损坏防空库抹盘；剔除TryPathFromUri百分号解码与UNC假阳。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1941（后续深读候选续审）。
