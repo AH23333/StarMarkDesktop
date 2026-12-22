@@ -12701,3 +12701,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **行内布局**：整行Button Click=Activity_Click、Tag=x:Bind Uri；内四列网格前有4像素色条（Change经转换器），中间KindLabel同转换器着色、Title省略，右侧AtText弱化显示。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1820（后续深读候选续审）。
+## 第一千七百零二、片1820：SnapshotPage.xaml 深读（StarMark.UI・55→55 行・纯深读片・零码改）：快照页——页头双静态键、快照行卡片含名称/元信息与查看/提取布局/应用布局/删除四钮，空态提示绑HasNoSnapshots。
+- **档**：src\StarMark.UI\Views\SnapshotPage.xaml:1-55（55→55 行，未改）；无新测试文件。
+- **页头**：ScrollViewer内栈最大宽760；20号粗体标题绑nav.snapshot，Muted说明绑snapshot.note可换行。
+- **列表**：ItemsRepeater OneWay绑RowsItems，StackLayout间距6；DataTemplate x:DataType=local:SnapshotRow，卡片Border走卡片背景描边主题笔圆角6。
+- **行结构**：五列星/自动×4；列0名称省略加Meta弱化；四按钮分别View_Click/snapshot.view、Extract_Click/snapshot.extractLayout、Apply_Click/settings.widgets.applyLayout、Delete_Click/dialog.delete，全部Tag绑Id。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1821（后续深读候选续审）。
