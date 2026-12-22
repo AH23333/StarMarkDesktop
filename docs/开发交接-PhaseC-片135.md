@@ -8836,3 +8836,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **贴入/去重/上限**：PasteFromClipboardAsync 用 WinRT 前台口径 Clipboard.GetContent/GetTextAsync（用户点一次读一次），异常 Warn 按读空；trim 后空报 clipboardEmpty；超过 ExcerptPolicy.MaxChars 报 tooLong(上限) 不截断（防以为存全）；先读整表 Any Content==content（精确同文）重复报 duplicate；否则 AddItemExcerptAsync(vm.Id,content,now秒) 后重读计行数 Show added(n) 再刷新；清单行移除走双键 RemoveItemExcerptAsync(ItemId,Id) 防同号跨条误删后刷新。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1268（后续深读候选续审）。
+## 第一千一百五十、片1268：CalcWidget.xaml.cs 深读（UI/Views・270→270 行・纯深读片・零码改）：计算器窗构造三页首算、Loaded/Unloaded 成对订语言重念不抹输入、逐键交接 VM、回车入史回执、类别归位回显、单位值必须交 VM、速算槽复用清字/重铺分离与复制失败显说复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Views\CalcWidget.xaml.cs:1-270（270→270 行，未改）；无新测试文件。
+- **构造/语言**：VM 新建、记 manager/instanceId、InitializeComponent 后接四槽控件数组，SeedHistory 回填；三页先各算一次（RecalcUnit、ApplyQuickMode(0)）避免切过去空白；SyncHistoryEmptyHint；_ready 置真后才启用事件；Loaded/Unloaded 成对 Locale.Changed +=/-= RebuildWords（第六位订阅主人）；RebuildWords 只调 VM.RebuildWords+RepaintQuickSlots(当前字段)+非临时提示时回模式说明，不建控件不落盘不清用户输入。
+- **表达式/历史/复制**：ExprBox_TextChanged 守卫后交 ApplyExpression；ExprBox_KeyDown Enter 先 CommitExpression 失败 ShowHint notCommitted（说清为何没记）成功 Handled+清 hint+SyncHistory+await SaveHistoryAsync；HistoryRow_Click 回填表达式并光标置尾聚焦；ClearHistory_Click 清 VM+空提示+说已清+落盘；ClearExpr 清文本由 TextChanged 回 idle；CopyResult 现求值 !Ok 说无答案，成功 TryCopy Format 值并报 copied，失败报 clip.status.copyFail+why（不静默）；TryCopy 包 DataPackage/SetContent/Flush 失败记日志返原因。
+- **单位换算**：CategoryBox 变化交 CategoryIndex，VM 归位后显式把 FromBox/ToBox.SelectedIndex 回显（否则显示单位与实际算单位不一致）；From/To 变化交索引 RecalcUnit；UnitValueBox_TextChanged **先交 UnitValueText 再算**（注释记 WI-55a 曾漏交接致结果恒为 1 的坑）；Swap_Click 调 SwapUnits 后回显两下拉；下拉事件重入由 _ready 与幂等重算吸收。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1269（后续深读候选续审）。
