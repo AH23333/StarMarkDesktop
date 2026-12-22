@@ -12848,3 +12848,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **DPI感知**：windowsSettings dpiAwareness PerMonitorV2，与截图冒烟及窗口坐标一致，避免系统虚拟化尺寸。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1841（后续深读候选续审）。
+## 第一千七百二十三、片1841：StarMark.SmokeTest.csproj 深读（SmokeTest・26→26 行・纯深读片・零码改）：冒烟可执行工程——net10 x64、依赖注入8.0.1、引用Core/Integrations/Data/Abstractions四层。
+- **档**：tests\StarMark.SmokeTest\StarMark.SmokeTest.csproj:1-26（26→26 行，未改）；无新测试文件。
+- **工程形态**：OutputType Exe、TargetFramework net10.0-windows10.0.19041.0、Platforms x64;AnyCPU、PlatformTarget x64、IsPackable false。
+- **包依赖**：Microsoft.Extensions.DependencyInjection 8.0.1，供冒烟自建服务容器。
+- **项目引用**：Core、Integrations、Data、Abstractions四颗，使单命令可串起全链路自检。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1842（后续深读候选续审）。
