@@ -10068,3 +10068,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **handler 双臂**：SettingsPage.Backup.cs 含 `if (ViewModel.IsBackupBusy) return;` 与 `finally { ViewModel.IsBackupBusy = false; }`；`await File.ReadAllTextAsync(source)` 与 `await _exchange.ImportAsync(json)`；成功 `"settings.data.exchangeImported", result.Imported, result.Skipped`；`catch (BackupFormatException ex)` 贴 `ViewModel.BackupStatus = ex.Reason;`（fail-fast 三张脸已是 LocMessage 不再包键）；意外臂用 exchangeImportFailed 带异常消息作实参。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1444（后续深读候选续审）。
+## 第一千三百二十六、片1444：SettingsTabHighlightGateTests.cs 深读（Tests・127→127 行・纯深读片・零码改）：设置页八颗分类标签选中高亮形状门——接过来的 TabViewItem 模板住应用级 Themes/SettingsTabStyle.xaml 且 App.xaml 合并、页内无 TabViewItem 隐式样式；解析树确认删掉 SelectedBackgroundPath/LeftRightRadiusRenderArc 三零件、接管 Template 由 TabContainer 上选中底色且 BottomBorderLine 折叠、圆角 8,8,0,0；禁抄框架非主题字典 StaticResource 与关闭钮键、内边距写死 8,3,8,3；八颗 TabViewItem 均无 Style/CornerRadius/HeaderTemplate 且各有 Name 与 Tag、页内 8 处 settings.tab. 键且代码消费 SettingsTabs.TabItems。
+- **档**：tests\StarMark.Tests\SettingsTabHighlightGateTests.cs:1-127（127→127 行，未改）；无新测试文件。
+- **字典落点**：App.xaml 含 `Themes/SettingsTabStyle.xaml`；SettingsPage.xaml 不含 `<Style TargetType="TabViewItem">`（页内隐式样式会吃掉应用级那份）；模板住独立档防把设置页后文行号整体推移打乱账本指针。
+- **三零件清零与选中自绘**：解析 SettingsTabStyle.xaml 的 XDocument，按 XName 查无 SelectedBackgroundPath、LeftRadiusRenderArc、RightRadiusRenderArc 的节点与 Target setter（注释里出现不算）；同时原文含 `<Style TargetType="TabViewItem">`、`<Setter Property="Template">`、`Target="TabContainer.Background" Value="{ThemeResource TabViewItemHeaderBackgroundSelected}"`、`Target="BottomBorderLine.Visibility" Value="Collapsed"` 与 `CornerRadius="8,8,0,0"`。
+- **禁回框架私有资源**：不得含 `{StaticResource UseSystemFocusVisuals}`、`TabViewItemHeaderPaddingWithCloseButton`、`TabViewItemHeaderPaddingWithoutCloseButton`、`<CloseButton`；须含 `Padding="8,3,8,3"` 写死无关闭钮内边距；第一版照抄会因框架非主题字典解析不到导致八颗整条不渲染且编译不报。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1445（后续深读候选续审）。
