@@ -8311,3 +8311,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **身份/读取**：IsVoidtoolsSubject 解析 X500DistinguishedName 枚举 RDN，跳过复合元素，仅 OID 2.5.4.10，组织名忽略大小写等于 voidtools 或 voidtools PTY LTD；CryptographicException 返 false；TryGetSignerSubject 用 CreateFromSignedFile 取 Subject，无签名/坏 PE 返 null；AllocHGlobal 均在 finally 释放。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1193（后续深读候选续审）。
+## 第一千零七十五、片1193：SystemMonitorNative.cs 深读（Integrations/SystemMonitor・197→197 行・纯深读片・零码改）：GetSystemTimes/GlobalMemoryStatusEx/GetIfTable2 声明、MIB_IF_ROW2 偏移常量与镜像布局自检复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\SystemMonitor\SystemMonitorNative.cs:1-197（197→197 行，未改）；无新测试文件。
+- **全绿面**：P/Invoke 声明 GetSystemTimes、GlobalMemoryStatusEx(ref MemoryStatusEx)、GetIfTable2(out IntPtr) 与 FreeMibTable；MemoryStatusEx 首字段 dwLength 供系统校验尺寸 fail-closed；RowSize=1352、TableRowsOffset=8 与 8 个字段偏移常量及 MaxTrustedRows=512。
+- **独立镜像**：MibIfRow2Mirror 按 Sequential 再声明同一结构，char[257] 显式 ByValArray+U2（防默认 1 字节少 257×2），byte[32] 物理地址数组、全部 8 个 ulong 计数与 Guid/对齐；MirrorRowSize 经 SafeSizeOf 异常回 0；FlagHardwareInterface=0x01。
+- **布局自检**：LayoutError 先比 MirrorRowSize 与 RowSize，不符返 widget.mon.err.rowSize(实/预期)；再逐个比 InterfaceIndex/Mtu/Type/TunnelType/OperStatus/InterfaceAndOperStatusFlags/InOctets/OutOctets 经 SafeOffsetOf(异常-1)，不符返 widget.mon.err.fieldOffset(字段名,实际,预期)；null=通过；错误全 LocMessage 键+实参。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1194（后续深读候选续审）。
