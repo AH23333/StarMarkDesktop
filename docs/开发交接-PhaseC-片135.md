@@ -9837,3 +9837,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **两笔忠实回挂**：按 snapshot.Id 逐标签 AddTagAsync 并 SetPinnedAsync(true) 后，读取行 Tags 含“工作”、Pinned=true、Title=“带标签的待办”，items 列随快照原样回来。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1411（后续深读候选续审）。
+## 第一千二百九十三、片1411：MainBarNameKeyGateTests.cs 深读（Tests・105→105 行・纯深读片・零码改）：主窗顶栏 11 颗控件可访问名走 LocText.NameKey 贴 AutomationProperties.Name 且摘键清名、不重实现取词，逐颗键配对恰 11 处，新名键三语四串齐的源码门复核。
+- **档**：tests\StarMark.Tests\MainBarNameKeyGateTests.cs:1-105（105→105 行，未改）；无新测试文件。
+- **贴名机制**：`LocText.cs` 注册 `"NameKey", typeof(string), typeof(LocText), new PropertyMetadata(null, OnNameKeyChanged)`；handler 中调用 `Paste(d, AutomationProperties.NameProperty, key, null);` 与 `Drop(d, AutomationProperties.NameProperty);`，不得出现 Locale.T/Locale.Fmt 第二份取词，且含 Automation using。
+- **十一颗逐颗配对**：Six 名单实为 11 对（SyncButton=top.sync、ThemeButton=top.themeLabel、WidgetsButton=top.widgetsTip、GuideButton=top.guideTip、SettingsButton=top.settingsTip、FileKindButton=top.kindFilterLabel、SortCombo=top.sortLabel、LanguageCombo=top.searchLangLabel、HealthCombo=top.healthFilterLabel、LifecycleCombo=top.lifecycleFilterLabel、CompareButton=top.compareLabel）；每颗 `x:Name` 后 600 字符内须带对应 `i18n:LocText.NameKey`，全 XAML NameKey 计数恰 11。
+- **三语四串齐**：八个名键在 UiStrings 中按行截取到 `),`，每行双引号串计数恰 4（键＋zh＋en＋ja），防只写中文或缺列。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1412（后续深读候选续审）。
