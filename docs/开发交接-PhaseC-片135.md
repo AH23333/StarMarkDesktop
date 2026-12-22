@@ -11931,3 +11931,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **前奏/真解码**：PrologLabel 单双引号认、声明外不认、无前奏/无 encoding null、BOM 在前 null；UTF-16BE/LE 读标题、尾半字丢弃；真 UTF8 中文过真解码；声明与系统 936 解剪贴板；ASCII 两页一致。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1710（后续深读候选续审）。
+## 第一千五百九十二、片1710：RssParserTests.cs 深读（Tests・364→364 行・纯深读片・零码改）：RSS/Atom 解析器与源配置判据——RSS 2.0 channel/items：标题/链接/dc:creator 只认本地名/HTML 摘要去标签保留一层实体「这是 摘要」/pubDate 年/GMT 无日期则 null/SourceId 7/SourceName；默认命名空间 RSS2 channel 仍读；RDF 根下 item 与 channel 并排读；带 RSS1.0 默认命名空间的 RDF 读频道名与条目作者；空标题退链接退源名；Atom alternate 链优先非 icon、相对地址按源补全、author name、summary 摘要、ISO 带偏移按自身偏移解释、裸 link（无 rel）当 alternate；ParseDate 接受 RFC1123/带 +0800/ISO Z/ISO 毫秒+偏移四格；星期名写错仍解出日期；不可解析日期（空/空白/昨天/14032026/英文）null；Clean 去 script/style/标签且 &amp;amp; 只解一层为 &amp;；摘要超 MaxSummaryChars 截断加 …；重复链接大小写不敏感保先出现；解析时截到 RssSourceConfig.MaxEntries；DOCTYPE/ENTITY 三形直接拒且错误含 DTD 无条目；HTML 页报不是 RSS 与订阅地址；null/空/空白报没有返回任何内容；坏 XML 错误含 XML；超 MaxDocumentChars 报 MB；空但合法源 Ok 空条目且保留频道名；RssSourceConfig.UrlProblem 拒 null/空白/无 scheme/ftp/javascript，允许 http/https（ftp 报含 ftp）；FallbackName 优先 host 无 host 原串不空白；Atom link 空 href 跳过取后一个可用 alternate。
+- **档**：tests\StarMark.Tests\RssParserTests.cs:1-364（364→364 行，未改）；无新测试文件。
+- **RSS/RDF/命名空间/回退**：RSS2 八断言与摘要；默认 ns 读；RDF 旁置读；RDF 默认 ns 读频道与作者；空标题退链接退源名。
+- **Atom/日期**：alternate 非 icon、相对补全、author、summary、ISO 月日、裸 link；ParseDate 四格、错星期、五种 null。
+- **Clean/去重/上限/安全**：去标签 script/style 与一层实体；超长截断加省略号；链接大小写不敏感保先；条目截到 MaxEntries；DTD 三形拒含 DTD；HTML 报不是 RSS 与订阅地址；空/null 报没内容；坏 XML 含 XML；超文档报 MB；空合法源 Ok 留频道名。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1711（后续深读候选续审）。
