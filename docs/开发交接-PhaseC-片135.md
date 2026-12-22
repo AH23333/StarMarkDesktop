@@ -10222,3 +10222,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **整颗替换与七键**：board-bridge.js 含 `UIOptions: m.args && m.args.uiOptions` 恰 1（抹块/行注释后仍 1），Regex 抓七键 Distinct 数 7，含 `image: false`；页那族会让页面多发 230 颗外站字体的资源维因此不许回来。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1466（后续深读候选续审）。
+## 第一千三百四十八、片1466：BrowserProfileAbsenceGateTests.cs 深读（Tests・138→138 行・纯深读片・零码改）：浏览器未安装是装机差异不是枚举故障——User Data 整个不在场时 EdgeBookmarksSource IsAvailable=false、FetchAsync 空且按日志偏移只看本窗口新增段不含“枚举 edge 的浏览器 profile 目录失败”；User Data 在场时仍发现 Default 两条＋Profile 1 一条（多账号主路径）；DiscoverProfiles 方法体保留 catch(Exception ex)＋StarLog.Warn($"枚举 {SourceId} 的浏览器 profile 目录失败 处理真实权限/网络故障、前置 `if (!Directory.Exists(userData)) return list;` 索引早于 `Directory.EnumerateDirectories(userData)`、仍 `.OrderBy(d => d, StringComparer.Ordinal)` 保幂等。
+- **档**：tests\StarMark.Tests\BrowserProfileAbsenceGateTests.cs:1-138（138→138 行，未改）；无新测试文件。
+- **缺席不 WARN**：造 root/User Data/Default/Bookmarks 但 User Data 目录名不存在，取 StarLog.CurrentLogFile 长度 before；source.IsAvailable 假且 FetchAsync Items 空；StarLog.FlushNow 后若日志在则 Seek 到 before 读出新段不含该 WARN 短语（短语带 edge 防并行集合混行）。
+- **在场全发现**：WriteProfileBookmarks 写 Default ValidJson 两条书签（含 Dev 子夹 Work），同 User Data 下再写 Profile 1 SecondProfileJson 一条；EdgeBookmarksSource 以 Default 路径构造后 FetchAsync 得 3 条且含 https://work2.example/intranet。
+- **真故障仍出声**：DiscoverProfiles 方法体抹注释含 `catch (Exception ex)` 与 `StarLog.Warn($"枚举 {SourceId} 的浏览器 profile 目录失败`，保留“枚举失败只读 Default”的退路不因降噪被拆。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1467（后续深读候选续审）。
