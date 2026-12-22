@@ -12540,3 +12540,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **导出问/信封/单门/线程/先判**：页面按kind分支且回传每类失败；宿主读nack有界；信封读nack字段不猜；宿主到页面只有一扇门；场景写离UI线程但判据留UI线程；入站信封先判大小再解码；唯一Convert.FromBase64String解码门；超限只留一行痕不摸盘不污染已见/被拒场景不排队；png/svg支说完导出失败即return不再顶已停止保存且顺序在ShowArmStuckNotice前；有人在等则_closingRefused按已落地同步并FinishClosingFlush；上限常量只在Core宿主只调InboundBytesOverCeiling；正件仍走QueueSceneWrite。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1797（后续深读候选续审）。
+## 第一千六百七十九、片1797：CanvasWiringGateTests.cs 深读（Tests・1795→1795 行・纯深读片・零码改）：画布分层窗接线闸门（Win32指针与SetCursor/ULW提交结构/脏区按实测变化/截图隐藏与恢复/纯Win32层窗/三态穿透与轮询归鼠/撤销重合成与层序审计/九动作CtrlAlt热键与面板/总开关四读者与两列热键表）——源码形状与行为判据双钉，防重算与假透明。
+- **档**：tests\StarMark.Tests\CanvasWiringGateTests.cs:1-1795（1795→1795 行，未改）；无新测试文件。
+- **Win32/指针/提交/脏区**：SetCursor只收单参且消息回真；右键是唯一纯鼠标退出；穿透切换不重排Z序带SWP_FRAMECHANGED与NOZORDER；画板与贴图穿透两独立维度；工具栏只投影状态不回写，刷新路径不写；工具条待窗布局后按DesiredSize量并夹屏；Present全带ULW_ALPHA且禁dwFlags=0；ULWI槽位对齐Win32头；FrameDirty由实际变化驱动，淡出段重算只由PaintScale≠AlphaScale触发、到期交回脏区；Flush只涂脏矩形且不在已涂外全刷；拖动只脏新扫条带非全Bounds；落尾脏LiveBounds并Clear；慢帧用Stopwatch.GetTimestamp并WarnThrottled。
+- **截图/像素/层窗/状态机**：截图前后隐藏画布放finally恢复；CanvasInScreenshots默认开且从单编辑器读；像素环外提常量与Math.Round；监视器边界用物理像素不DIP；画布是WS_EX_LAYERED纯Win32窗走UpdateLayeredWindowIndirect；Present空脏矩形真no-op且PresentAll调用数钉4；按下SetCapture松放；Paint验证更新区BeginPaint/EndPaint；WM_DISPLAYCHANGE重建层；工具栏不透明；画布四出口（Esc/工具条✕/热键/右键）；CanvasToggle入HotkeyActions.All且归Canvas类；持久与叠加分缓冲；色表统一Annotation.Palette；快照用Persistent墨水不含光标晕；换工具或笔宽先CommitOpenStroke；拖动节流松手必flush；每屏每层物理像素；Sheet隐藏玻璃不拆BoardHost。
+- **三态/归鼠/撤销/层序**：画布开即穿透且重开仍穿透；选工具不改谁拿鼠标、重复选同工具交还；形状预览在临时层提交同几何；折线跨按收一笔；穿透绘制靠轮询发现并还鼠标；快速圆恒用钢笔墨不读当前工具；Recomposite擦旧烤区并重烤；每帧审计ClickThrough与窗样式，旧Reassert不许留；绘制态命中测试让工具条；隐贴图连条收起、现时对称带回；自有件压在画布上用重排不让指针；工具条提示重排Fit；画布唯一命中像素BlankPixel=0x01000000且所有清屏走它；浏览器条先进TOPMOST带再HWND_TOP重排画布永不降；晕圈与幕洞共用判据与半径；半径设置达CursorCircle且Clamp；晕钮两态开关不轮换；绘制态每帧探层下并让鼠且同窗只说一次。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1798（后续深读候选续审）。
