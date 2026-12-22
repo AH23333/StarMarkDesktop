@@ -6820,3 +6820,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：公开 record 构造可传负预算，主路径归一，属调用契约提醒。
 - **验证**：无码改；docgates-979 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片980（Abstractions/Ai）。
+## 八百六十二、片980：AiResults.cs 深读（Abstractions/Ai・86→86 行・纯深读片・零码改）：AI 账本合并、失败种类型与模型清单说明词全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Ai\AiResults.cs:1-86（86→86 行，未改）；无新测试文件。
+- **全绿面**：AiUsage 合计/Combine 用 long 夹 int，Estimated 任一侧真即估算口径。
+- **核对**：AiReply/AiModelInventory Explain 均交 LocMessage 延迟取词；模型清单同时报位置、通道与命中与否。
+- **观察**：AiUsage 负 token 采信原值；DescribeWhere 由调用方传对位置。
+- **验证**：无码改；docgates-980 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片981（Abstractions/Trending）。
