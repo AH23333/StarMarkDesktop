@@ -8493,3 +8493,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **交互分流**：点卡片 Card_OpenRequested 用 sender 的 ItemCard.ViewModel 调 ReuseAsync（剪贴板条目无 URI，再复制一次且成功/失败都落状态行）；复制链接菜单只调 ItemCardActions.CopyUri；Pin/Hide/EditNote/EditTags/AddTag/RemoveTag/TagFilter 逐项转交 ItemCardActions 或导航 tags；Pause_Changed 同步 ViewModel.Paused 与 App.SetClipboardPaused 并写状态句；Clear_Click 先数条数走 CenteredDialog 确认（dedupeKey clearclipboard）再 ClearAllAsync。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1219（后续深读候选续审）。
+## 第一千一百零一、片1219：SettingsStore.Feeds.cs 深读（UI/Helpers・118→118 行・纯深读片・零码改）：热榜开关/周期容错与今日速览、RSS 源列表容错单次读档判定、RssActivation 兜底与保存出口复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\SettingsStore.Feeds.cs:1-118（118→118 行，未改）；无新测试文件。
+- **热榜设置**：LoadTrendingEnabled/LoadTrendingGlanceEnabled 默认 false；周期 LoadTrendingPeriod 走 TrendingPeriods.TryParse 失败回落 Weekly（防手改/老档传异常值把页面变空），LoadTrendingPeriodCode 与缓存键/筛选共用 Code；SaveTrendingPeriod 对不可解析代码直接 return 不写盘；各 Save 均 Load()??new SettingsData() 后赋值 Save。
+- **RSS 读容错**：LoadRssSources → DeserializeRssSources：空白返空表；反序列化失败吞异常 Warn 返空表（坏档原样留盘，不让设置页整页打不开，只有用户真改源列表才重写）；解析成功交 Core RssSourceList.Normalize 统一清洗空/重/撞 id，读侧唯一解析路径。
+- **开关单次读**：LoadRssEnabled 只调用一次 Load()，同时取 RssEnabled 与 RssSourcesJson 交 RssActivation.IsOn，避免两次读档间被改造成开关 A 表 B 撕裂；SaveRssEnabled 写显式表态覆盖未表态兜底；SaveRssSources 序列化传入列表写回。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1220（后续深读候选续审）。
