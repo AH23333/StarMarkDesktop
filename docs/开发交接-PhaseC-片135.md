@@ -12358,3 +12358,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Accept/envelope/HttpClient所有权与头**：Accept单颗；解信封与裸repo炸；注入不代释放且仍可用、自建释放后必抛；主人UA保留、缺省补两默认头、两客户端不叠头。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1771（后续深读候选续审）。
+## 第一千六百五十三、片1771：WidgetStorageTests.cs 深读（Tests・601→601 行・纯深读片・零码改）：桌面组件 v3 多实例持久化（预置/迁移/容错/原子写/四个 CRUD 诚实回报）——首启：版本3、只预置时钟且当场落盘身份稳定、未存尺寸取类型默认（QuickLaunch 320×460）；已有空表非首启不补种、Save 也不补；实例往返含位置/置顶/尺寸；PrivacyMode 默认 false 且 true 往返；同类多实例 2 Todo+1 Clock 皆存；待办保存按未完成前（时间倒序）已完成后倒序且剔空白；随记、快捷入口均新前旧后且剔坏 URI。迁移：v1 开关在顶层或在 Config 内都迁成 LegacyV1Kinds 五实例且是真子集、位置给 QuickLaunch、遗留字段清空；v1 false 保持空；坏 JSON 回默认空。写盘：Save 两次原子无 .tmp；目标被独占时 Save 不抛无残渣；Load 被占用降级后 Save 拒绝抹盘、成功 Load 复位后恢复写入；实例数组 null 元素 Normalize 剔除且 Load 不降级可保；SaveLayout 往返逐项外观/未改保持 null；布局模板序列化无 Todos/Notes/Links/SourceId/GridTag/ItemKey/PrivacyMode/ChromeMode；v2 全局 Todos/Notes/Links 各归同类型首实例其余留空、Todo 取真实 WindowConfig 几何、QuickNote 回默认 X120、遗留字段清空；降级闩下 SaveLayout/AppendSnapshot 回 null 且新 Store 直读盘无、写失败时 DeleteLayout/DeleteSnapshot 回 false 且盘保留无 tmp；嵌套列表 null 元素滤掉；空白/重复 Id 补全去重。
+- **档**：tests\StarMark.Tests\WidgetStorageTests.cs:1-601（601→601 行，未改）；无新测试文件。
+- **首启/往返/多实例/条目序**：首启只时钟且身份落盘、空表不补种；两类往返；PrivacyMode 默认与往返；同类2+1；待办序+剔空、随记与链接倒序+剔坏。
+- **v1/v2 迁移与坏档**：v1 两处开关、五 kinds 真子集、位置与遗留清；false 留空；坏 JSON 默认；v2 三类内容按类归首实例、Todo 真几何、QuickNote 默认、遗留六字段清空。
+- **原子写/锁/降级保护/模板边界**：两写无 tmp；Save 被锁吞异常无残；降级读后 Save 拒抹盘且成功读复位；布局外观往返/未改 null；模板禁八字段；坏数组 null 剔除且不触发降级。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1772（后续深读候选续审）。
