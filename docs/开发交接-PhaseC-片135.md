@@ -7429,3 +7429,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **动机核对**：解决「修好的代码在树里但跑的是旧产物」误判，用运行 exe 写入时间证明是否新构建，无需构建脚本注入 git 哈希。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1067（后续深读候选续审）。
+## 第九百四十九、片1067：ItemRepository.Research.cs 深读（Data/Research・44→44 行・纯深读片・零码改）：研究队列 SQL 判据下推与坏 JSON 兜底复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Research.cs:1-44（44→44 行，未改）；无新测试文件。
+- **全绿面**：GetResearchTodosAsync 取 source=Local、type=todo 且 `json_extract(Safe(extra_json), '$.research') IS NOT NULL` 的行，按 created_at DESC、id DESC 排序并带标签 GROUP_CONCAT。
+- **兜底核对**：ExtraJsonGuard.Safe 先把坏 JSON 变 NULL，坏行只是不算研究待办而不让整条查询失败；含已完成项全部返回，状态判读交上层。
+- **映射核对**：显式列序含 id/type/source/source_id/title/subtitle/uri/description/stars/file_size/created/updated/synced/extra/hidden/pinned/notes 与 tag_names，交 MapItem 统一组装。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1068（后续深读候选续审）。
