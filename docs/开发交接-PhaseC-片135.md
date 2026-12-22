@@ -7842,3 +7842,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **环境核对**：SystemLanguageTags 取 CurrentUICulture/CurrentCulture 名称并吞极端环境异常回空表；SelfName 固定用母语写法（简体中文/English/日本語）不随界面语言变，便于认母语。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1126（后续深读候选续审）。
+## 第一千零八、片1126：LanguageDetector.cs 深读（Abstractions/Language・106→106 行・纯深读片・零码改）：条目编程语言标注补齐、PascalCase 归一与扩展名兜底复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Language\LanguageDetector.cs:1-106（106→106 行，未改）；无新测试文件。
+- **全绿面**：源码扩展名表忽略大小写映到目录规范名（不含 .html 网页防误标）；EnsureLanguage 对已有 PascalCase Language 非空原样返回，小写 language 归一到 PascalCase 并移除，缺失则按扩展名推断最小写回。
+- **边界核对**：Detect 先读 extra_json Language/language 非空则 Catalog.Normalize，否则 InferFromUri 绝对 URI 取扩展名；普通网页/无扩展/坏 JSON 回 null 绝不臆测人类语言，Ensure 无法判断原样返回。
+- **容错核对**：JsonNode.Parse 异常被捕获；新写回时对象坏则起仅装 Language 的新对象；已有 Language 值空白视为未标注可再推断；语言键统一 PascalCase 防 SQL json_extract 大小写漏匹配。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1127（后续深读候选续审）。
