@@ -12953,3 +12953,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **性能修复**：导航缓存、增量分帧展开、磁盘事实移出UI线程、日志后台写盘；修GC与XAML竞态访问违规；最小圆角不跳默认、拖放回执、失联书签灰显清理、真starred_at排序、DPAPI加密Token与Key、搜索击键去抖同步、备份可取消与日志降噪。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1856（后续深读候选续审）。
+## 第一千七百三十八、片1856：开发交接-PhaseC-片108.md 深读（docs・41→41 行・纯深读片・零码改）：P-257 (C) 两行面板落地并结案——第二行独立主人与八秒自退、三臂墨覆盖与UIA读数、计数尺改口及未验支。
+- **档**：docs\开发交接-PhaseC-片108.md:1-41（41→41 行，未改）；无新测试文件。
+- **方案落地**：BoardWindow面板分两行，第一行仍由_noticeKey主人管六出口，第二行新增_noticeLinkBody与_linkNoticeKey专放linkBlockedBody/linkFailedBody，由LinkNoticeMs 8000定时自收；ShowLinkNotice不再直接return，HideLinkNotice只退第二行。
+- **三臂证据**：对照空面板拒file:///报只放行；结案格旧话在场同时坏话同屏各1颗且气泡108；等过八秒后第二行消失旧话与边框不动；三跑坏格0且逐格相等。
+- **代码与证人数**：PasteNotice 5→6、HideNotice 5→4、BuildStage黑字15→16、底色边框11不变；新增BoardWindowBridgeGate一行两格10格并改邻族锚；摘除boards.notice.held整串改由link trace带over=。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1857（后续深读候选续审）。
