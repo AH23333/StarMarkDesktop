@@ -8997,3 +8997,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **写盘/批量/错误回传**：Save 锁内 batchDepth>0 只把 data 记 _batchData 返；否则 SaveCore：CreateDirectory→写 path+".tmp" 序列化全文→File.Move(tmp,path,overwrite:true) 原子替换→_hasCache=false（下次读最新 mtime）→_lastWriteError=null；异常 Error 记日志并 _lastWriteError=ex.Message，不抛出（保存路径串即时应用不中断）；LastWriteError 锁内读；BeginBatch 锁内深度++，首次以 LoadCore??new SettingsData 建 _batchData，返回 BatchScope；Dispose 幂等调 EndBatch：深度-- 归零时取 pending、清 _batchData、SaveCore(pending)；同一线程同步 using 可嵌套不可 await；批量内每个 SaveXxx 只改内存，跨字段回落（主窗不透明度/材质沿用组件）读到的与落盘一致。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1291（后续深读候选续审）。
+## 第一千一百七十三、片1291：LocText.cs 深读（UI/Helpers・556→556 行・纯深读片・零码改）：换语言就地重贴注册表、六颗附加依赖属性与三份独立弱表实参信箱、正文属性解析的 Header/占位符排除规则、字段与静态属性双路查 DP、窗口标题弱名单与逐注册兜底逐出复核，记空键不清旧注册观察项。
+- **档**：src\StarMark.UI\Helpers\LocText.cs:1-556（556→556 行，未改）；无新测试文件。
+- **重贴骨架**：静态构造只订阅一次 `Locale.Changed += ReapplyAll`；`Gate` 保护 `Live`（WeakReference 元素＋Property＋Key＋Args）与 `WindowTitles`（Window 非 DependencyObject，另用弱引用名单）；`ReapplyAll` 锁内清死引用后拍快照，类级 `DroppedNames` 槽先清后记，逐注册 try `SetValue` 重生，异常项当场从名单摘除，标题同理；末尾 Warn 列前 3 项并带总数，`WarnUnwritableOnce` 按 `key|why` 只报一次。
+- **六颗附加 DP**：`Key`/`ToolTipKey`/`PlaceholderKey`/`OnContentKey`/`OffContentKey`/`NameKey` 六路各有回调与 Get/Set；`ResolveTextProperty` 按 Text→Content→Header→Title→Message→Description 顺序查找，排除有 Header 元素的 Content（TabViewItem/Expander 正文容器）与有 PlaceholderText 元素的 Text（输入框用户内容）；`FindProperty` 同时查静态字段与静态属性（WinUI 投影控件的 TextProperty 是静态属性）。
+- **三份实参信箱**：`ArgStore`/`PlaceholderArgStore`/`ToolTipArgStore` 三颗 CWT 分开（同一元素正文/提示/占位符多句不串参，WinRT 不能投 object[] DP）；带 args 的 SetKey/SetToolTipKey/SetPlaceholderKey 先落信箱再 `SetOrRepaste`，同键也主动 apply 保证换读数重贴；`SetMessage(elem,LocMessage?)` null 走空键清注册，`SetMessage(elem,targetDP,LocMessage?)` null 走 `Drop` 摘注册并清值，否则 `Paste`（Register＋SetValue `Text(key,args)`）；`Text` 是取词填空唯一实现。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1292（后续深读候选续审）。
