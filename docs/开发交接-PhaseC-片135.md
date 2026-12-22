@@ -8626,3 +8626,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **软删除纪念**：SoftDeleteStarHealthAsync 同一编排：先计 Unstarred+Dead、读失败退出、0 条只重数、ConfirmAsync（starHealthSoftDeleteBody 带条数、dedupe softdelete-star-health）；确认后 SoftDeleteProbedStaleStarsAsync 返 memorialized，ShowNotice softDeletedTitle/softDeletedBody 或 nothingLeft；异常 ShowError；末了重数，不逐行记活动（巡检卡读数即回执）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1238（后续深读候选续审）。
+## 第一千一百二十、片1238：SettingsPage.AiDashboard.cs 深读（UI/Views・171→171 行・纯深读片・零码改）：AI 仪表盘全期汇总与 14 天趋势条/最近 10 条明细、账本缺失与空态分支、行对象 LocMessage 延迟重念复核，记刷新失败残留旧集合观察项。
+- **档**：src\StarMark.UI\Views\SettingsPage.AiDashboard.cs:1-171（171→171 行，未改）；无新测试文件。
+- **初始化/快照**：常量 TrendDays=14、RecentTake=10、BarPeakHeight=44；两个 ObservableCollection 绑列表；InitAiDashboard 设 ItemsSource 后 fire-and-forget RefreshAiDashboardAsync；数据唯一来源 AiClassifyService.DashboardSnapshotAsync(10,14)，不另设计数；snapshot null（账本未接线）摘要显示 usage.noLedger 并清两表；Latest null 显示 dashboard.empty 并清两表。
+- **汇总/趋势**：有数据时摘要 settings.ai.dashboard.summary 带全期 Calls、NumberText.Grouped(TotalTokens)、EstimatedCalls、DateTimeText.Minute(Latest.Value)（RZ 口径不跟语言）；峰值 max(1, Days max tokens)，逐日条高 tokens<=0 为 0，否则 max(4, round(44*tokens/peak))；AiTrendBar 带 DayLabel（长度 10 取日后两位）、BarHeight、固定 TrackHeight=44 防模板写死峰值；最近明细照仓储新→旧铺入 AiDashboardRow。
+- **换语言重念**：RepasteAiDashboardRows 对每根条与每行调 Repaste 触发属性变更；AiTrendBar 存 `_tip` LocMessage（rawValue(day)、grouped tokens、calls）TipText 现 Render；AiDashboardRow 存 `_mainLine`（本地时间 Minute、rawValue feature、有模型 rawValue 否则 noModel）与 `_tokensLine`（Estimate 选 estimated 键否则普通键，grouped input/output），MainLine/TokensLine 现 Render，Repaste 分别通知。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1239（后续深读候选续审）。
