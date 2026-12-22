@@ -8703,3 +8703,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **拖入入库/统一形状**：RecordPathsToLibraryAsync 无仓储/空返 0，逐路径LocalFileIdentity.FromPath(path,title,isDirectory:Directory.Exists(path))（目录名里点不误当扩展名），RecordItemsAsync 单连接单事务“要么全记要么全不记”，异常 Error 静默降级不影响快捷入口本身；AddPathsToLauncherAsync 过滤空路径，空手返 (0,0,true)，否则先 RecordPathsToLibraryAsync 再 AddLinksAsync(new Uri(path).AbsoluteUri, TitleOf fallback 末段见 TitleOf)，added>0 返 Offered/Added/true，否则多读一次档用 LauncherInstanceExistsAsync 分岔；AddLinkWithOutcomeAsync 同形状单条版。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1249（后续深读候选续审）。
+## 第一千一百三十一、片1249：TodoVirtualFileMaterializer.cs 深读（UI/Services・205→205 行・纯深读片・零码改）：虚拟拖入文件物化到 %TEMP%、盘感知逐文件扣预算、流超余量断流弃件、半截空壳清理、魔数补扩展名与空暂存目录收拾复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Services\TodoVirtualFileMaterializer.cs:1-205（205→205 行，未改）；无新测试文件。
+- **暂存/批处理**：StagingRoot=%TEMP%\StarMark\todo-drops（落临时根使 P-305 NeedsForcedCopy 自动强制托管复制）；MaterializeAsync 空批返空结果；预算 ResolveStagingBudgetBytes(查暂存盘可用，查不到走 Core 兜底)；每次建 StagingRoot\<guid> 子目录，逐文件 try：remaining<=0 记 Warn 拒收 failed++；TryStageAsync null 也 failed++；成功扣 Written 入 paths；异常 Error failed++；全灭且 failed>0 才 TryDeleteEmptyDirQuietly，最后汇总 Warn。
+- **单件物化**：TryStageAsync 打开 StorageFile 流、声明大小 > capBytes 直接 Warn 返 null 不落盘；惰性 Directory.CreateDirectory；UniquePathIn 同名加「 (2)」；写 FileStream CreateNew，边读边算总长，written+read>capBytes 抛 IOException 断流弃件（防声明谎报饿死宿主盘）；顺手填头部最多 HeaderLength 字节；无扩展名时 TryInferExtension(header) 命中则 File.Move 补名（失败 Warn 保留原名不弃件）；catch 清半截 target 再抛；返 (target,written)。
+- **收尾/护栏**：SafeFileNameOf 只取 Path.GetFileName 防路径段逃逸到暂存外，空名退 dropped；DiscardStaged 删暂存件并只在父目录真空时 Directory.Delete（不递归），两步都只记日志不打断挂附件；TryQueryStagingDriveFreeBytes 对 UNC/未就绪/异常返 null 走兜底；TryDeleteQuietly 只删文件；TryDeleteEmptyDirQuietly 只删空目录。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1250（后续深读候选续审）。
