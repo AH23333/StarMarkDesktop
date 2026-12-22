@@ -9802,3 +9802,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **UI 真令牌与范围**：`SettingsPage.Backup.cs` 不得出现四处 `CancellationToken.None` 装样子调用；含 Begin/EndBackupCancelScope、cancelledExport、cancelledBefore、`rr.Cancelled` 分档；VM 含 Begin/End 方法、`_backupCts?.Cancel()`、RelayCommand；XAML 绑 CancelBackupCommand 与 IsBackupCancellable。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1406（后续深读候选续审）。
+## 第一千二百八十八、片1406：ReleaseNoticeUiGateTests.cs 深读（Tests・103→103 行・纯深读片・零码改）：新版本提醒通知族两键三语齐且带 {0} 英文无汉字、观察器整轮收尾才发标题清单事件、App 转主线程按单发/多发译键、主窗薄包装走 ShowInfoBar、语料内每键恰问一次（排除表自身）。
+- **档**：tests\StarMark.Tests\ReleaseNoticeUiGateTests.cs:1-103（103→103 行，未改）；无新测试文件。
+- **词面三语**：release.notice.single/multi 两键 TryGet 成功，zh/en/ja 三列非空、ja 与 en 均不等于 zh（ja 断言未与 en 比较），三列均含 `{0}`，en 列无汉字。
+- **事件一次整轮**：`ReleaseAuditor.cs` 定义 `public event System.Action<IReadOnlyList<string>>? NewReleasesSeen;`，含 `if (releasedTitles.Count > 0)` 与 `NewReleasesSeen?.Invoke(releasedTitles);`，不在 released++ 处逐颗轰炸，Core 不念屏幕句子。
+- **App 挂线与主窗薄包装**：`App.xaml.cs` 含 `releaseAuditor.NewReleasesSeen += titles =>`、`MainWindow?.DispatcherQueue.TryEnqueue(() =>`、按 titles[0] 与 titles.Count 分别 LocMessage.Of 两键并调 ShowReleaseNotice；`MainWindow.Status.cs` 公开方法签名为 `ShowReleaseNotice(InfoBarSeverity severity, LocMessage title, int autoCloseMs)` 且体为 `=> ShowInfoBar(severity, title, null, autoCloseMs);`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1407（后续深读候选续审）。
