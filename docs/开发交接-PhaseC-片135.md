@@ -8164,3 +8164,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **名单核对**：IsDesktopShellClass 含 Progman/WorkerW/#32768/XamlExplorerHostIslandWindow；IsExcludedShellClass 再含两代任务栏/NotifyIconOverflowWindow/Windows.UI.Core.CoreWindow；轮询 2s 常量与 UI 侧枚举解耦，Core 不碰 IntPtr。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1172（后续深读候选续审）。
+## 第一千零五十四、片1172：CjkTokenizer.cs 深读（Abstractions/Text・169→169 行・纯深读片・零码改）：CJK 写入侧单字+二元组展开、交界补空格、查询侧不返整串铁律复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Text\CjkTokenizer.cs:1-169（169→169 行，未改）；无新测试文件。
+- **全绿面**：IsCjk 覆盖扩展 A/基本区/兼容表意/日文假名/韩文音节/半角片假名（BMP）；ExpandForIndex 逐段 CJK 输出每单字+相邻二元组，非 CJK 原样保留，CJK 段前若已写字符非空格补一空格防并入前 token。
+- **查询拆分**：SplitForQuery 按 Unicode 空白（含 NBSP/全角空格）断段，非 CJK 只收 char.IsLetterOrDigit 连续串，标点空白当分隔丢弃；CJK 串交 AppendRunTokens 输出 bigram 或单字，绝不返回整串；空/全空白回空表。
+- **对齐核对**：写入侧 AppendRun 每字后带空格支撑单字查询，二元组带尾部空格隔开；查询侧多段结果由调用方以 AND 连接；非 CJK 片段与索引侧 unicode61 断词口径对齐，避免标点被引号成紧邻短语。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1173（后续深读候选续审）。
