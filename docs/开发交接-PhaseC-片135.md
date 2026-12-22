@@ -11987,3 +11987,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **解析/命名**：四接受与五错半键 + 必填时；TitleStored 三格；TitleMessage 两键槽；TitleText 四形与旧名跟语言；Clone 深拷；OccurrenceKey 两格；最小墙钟不抛保墙钟。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1718（后续深读候选续审）。
+## 第一千六百、片1718：GlanceWordGateTests.cs 深读（Tests・383→383 行・纯深读片・零码改）：WI-56/P-186 速览节日词门——GlanceCalendar/MonthGrid 零 Locale.T/Fmt；GlanceCalendar 恰一处 LocMessage.Of(rule.Key) 且无字面 glance.festival. 取词、FestivalCountdown record 持 LocMessage Name 与 DateOnly/Days、无旧 string Festival、保留 RulesOf(Locale.Current)；汉字仅存 LunarText/LunarDayName/Num 与月名表声明块，MonthGrid 零汉字行；52 颗 glance.festival.* 表行与 2024–2032 三语穷举可达集完全双向相等且每语 FestivalRuleCount>0；三句读数槽数=源码 Locale.Fmt 顶层实参数（lunarDay/lunarDayWithFestival/nextFestival），三语真渲染含名与天数无花括号无尖括号，lunarDayWithFestival 在两槽顺序日序先于节日；宿主非日志汉字 0 且日志恰 2 行，XAML 剥注释后五类面字属性零 CJK；热榜画/读分离：PaintTrending 含 none/failed 与 BuildTrendingRow 调用，BuildTrendingRow 含 rowTip，两者零 LoadTrendingAsync/GetRequiredService；LoadTrendingAsync 零 Locale 取词、恰一处 PaintTrending()、_trendingShown=null，失败交 TrendingFailure.Of(ex) 非 ex.Message；widget 无全角竖线 join；Paint 用 LocMessage.Fold(trending.statusNotice) 零 Of；statusNotice 英文无全角标点日文有；6 颗 ShippedSentences 全被点名、节日键只 GlanceCalendar 一主人；表零 glance.lunar* 键且有 widget.glance.lunarDay、LunarText 零 Locale.T；52+6 行三列无控制字符。
+- **档**：tests\StarMark.Tests\GlanceWordGateTests.cs:1-383（383→383 行，未改）；无新测试文件。
+- **取词/汉字位置/可达**：Core 双零与一处 Of(rule.Key)、record 形、旧出口零、RulesOf；汉字只在三方法+月名表、MonthGrid 零；52 行双向可达三语规则数>0。
+- **实参/渲染/宿主**：三键槽=实参、三语渲染名与天数无花括号、两槽顺序；宿主日志外零汉字且日志 2；XAML 五属性零 CJK。
+- **热榜画读分离**：Paint 两键+建行、行含 rowTip、两半零读取；Load 零取词+一 Paint+清 shown+Failure.Of；无全角竖线；Fold 非 Of；英文无全角日文有。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1719（后续深读候选续审）。
