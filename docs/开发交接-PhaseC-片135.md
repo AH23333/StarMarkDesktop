@@ -7023,3 +7023,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：文案与按钮映射在别处，新增分型须同步对账，属层间契约。
 - **验证**：无码改；docgates-1008 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1009（Abstractions/Capture）。
+## 八百九十一、片1009：IntRect.cs 深读（Abstractions/Capture・42→42 行・纯深读片・零码改）：矩形/像素点模型与 BGRA 不透明化全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Capture\IntRect.cs:1-42（42→42 行，未改）；无新测试文件。
+- **全绿面**：IntRect 提供 Right/Bottom/IsEmpty，原点允许负；PixelPoint 不裁剪；MakeOpaque 每4字节第4位写255。
+- **核对**：宽高非负由 CaptureGeometry.Normalize 守；不透明化修 GDI alpha=0 导致 PNG 全透明。
+- **观察**：Right/Bottom 普通 int 加法近 int.MaxValue 可能溢出，正常屏幕坐标无入口。
+- **验证**：无码改；docgates-1009 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1010（Abstractions/Capture）。
