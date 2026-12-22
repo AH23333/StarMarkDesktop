@@ -8038,3 +8038,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **字符判据**：IsGlue=CjkTokenizer.IsCjk 或 IsFullWidthPunctuation（`　-〿`/`！-｠`/`￠-￦` 三段）；ResultProblem 空串有 language 用 noTextBy 带语言否则 noText，全交未取词 LocMessage。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1154（后续深读候选续审）。
+## 第一千零三十六、片1154：GistBookmark.cs 深读（Abstractions・137→137 行・纯深读片・零码改）：gist 网址解析、三态回执与收藏实体契约复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\GistBookmark.cs:1-137（137→137 行，未改）；无新测试文件。
+- **全绿面**：GistUrlParser 仅认 gist.github.com/www.gist.github.com 的 http/https 默认端口，拒绝空段 `//`，路径段限 1–2（hash 或 user+hash，user 丢弃），hash 8–40 位十六进制规范小写。
+- **三态核对**：GistApiStatus Ok/NotFound/Unavailable；404 是合法答案含错 hash/已删/secret 不可见；403/429/5xx/网络/未配 Token/坏 JSON/缺 id 归 Unavailable 不收藏。
+- **实体核对**：GistBookmark 字段与独立表列对应；GistId 业务键唯一规范小写，Url 规范形 `https://gist.github.com/{hash}`，Description/Owner null 表诚实空，FileNames 坏 JSON 空集合防御。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1155（后续深读候选续审）。
