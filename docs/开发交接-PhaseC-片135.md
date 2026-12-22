@@ -11259,3 +11259,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **一步历史与丢选**：DragManyTo 含 Buffer.BlockCopy(under, 0, canvas 且无 Render(/Rebake(/UnderDragBuffer；EndDragMany 与 NudgeSelectedMark 均含 _history.ReplaceMany(pairs);；DragTo 仍含 BlockCopy；DeleteSelected 含 _selectedMany is { Count: > 1 }、BeginErase/ApplyErase(removed)/EndErase 与 RemoveAt(index)；DropSelection 含 _selectedMany = null;、_bandDragging = false;、_dragManyOriginal = null;。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1614（后续深读候选续审）。
+## 第一千四百九十六、片1614：TrendingParserTests.cs 深读（Tests・240→240 行・纯深读片・零码改）：GitHub 热榜解析器契约护栏（照扩展 trending.ts 生产踩坑修形）——主链接必须在 h2 内（无视辅助链接在前）、多段路径拒、描述只认 col-9 不回退他段 p、星数先剥 svg 再取、缺字段兜底（描述空串/语言 null/星 0/本期新增 null 不伪零）、零条即失败（null/空/反爬页空表）、未闭合尾块跳过、实体解码＋空白折叠单行、非法码位不抛、BuildTrendingUrl 周期/语言与 C++ 编码、BuildSearchQuery 窗口天数依周期与语言裁白、CacheKeyOf 归一大小写与空白、TrendingPeriods 往返与未知回退 weekly、FromSearchApi 留 StarsToday null 且丢空白 fullName 按 fullName 补 URL。
+- **档**：tests\StarMark.Tests\TrendingParserTests.cs:1-240（240→240 行，未改）；无新测试文件。
+- **字段/主链接/描述/星数**：两条正常项逐字段对（星 12345、今日 230、第二条语言 null 今日 12）；辅助链接在前仍取 h2 得 octocat/hello 拆 Owner/Repo；多段 /stargazers 空表；描述不回退 p（空串）；svg 后 42,113 得 42113。
+- **缺字段/空页/尾块/实体**：缺字段得 Description 空串、Language null、Stars 0、StarsToday null；null/空串/反爬页皆空表；截断 article 只留 good/one；实体与换行折叠得 a & b's c d + 表情（&nbsp; 变空格）；非法 &#x110000; 结果以 ok 开头。
+- **URL/查询/缓存键/周期**：BuildTrendingUrl Daily/Weekly/Monthly 与 rust、C++ 编码 c%2B%2B；BuildSearchQuery 以 2026-09-23 得 created:>2026-09-21/16/08-24 stars:>50 与 sort=stars/order=desc/per_page=25；带语言裁白后 created:>2026-09-16 language:TypeScript stars:>50；CacheKeyOf 归一得相等，weekly|null 为 weekly|，Daily 不等；Periods Code/ FallbackDays(Daily)=2、TryParse weekly 真、null 回 Weekly、yearly 假且回退 Weekly。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1615（后续深读候选续审）。
