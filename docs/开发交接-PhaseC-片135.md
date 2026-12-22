@@ -7317,3 +7317,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：null/空/未知字符串统一走 `_ => null`，调用方须区分 null 与有效值，避免 SetSort(0) 被误解。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1051（后续深读候选续审）。
+## 第九百三十三、片1051：ActivityNames.cs 深读（Abstractions/I18n・28→28 行・纯深读片・零码改）：活跃度档名词键表与未知兜底复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\I18n\ActivityNames.cs:1-28（28→28 行，未改）；无新测试文件。
+- **全绿面**：NameOf 将 RepoActivity 五档 Active/Slowing/Dormant/Zombie/Archived 显式映 `activity.name.*` 六键（含 unknown），全部返回延迟取词 LocMessage。
+- **单真源核对**：卡片活动小签与健康度活跃度直方图共用同一批名词，避免「僵尸／死星」同屏双名；tooltip 成因仍归卡片 `card.tip.activity*` 不在此。
+- **兜底核对**：未知枚举走 `_ => activity.name.unknown`，非错念成某一具体档；五档加兜底共六键，与注释「六键三语」一致。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1052（后续深读候选续审）。
