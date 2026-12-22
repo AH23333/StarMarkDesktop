@@ -12757,3 +12757,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **新建区**：由IsAdding控制可见；TitleBox绑NewTitle双向，DateBox与TimeBox占位日期时间示例并分别绑NewDate/NewTime，NewYearly复选框表示每年重复（时刻可空），AddError警示色显示校验原因。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1828（后续深读候选续审）。
+## 第一千七百一十、片1828：TagEditor.xaml 深读（StarMark.UI・77→77 行・纯深读片・零码改）：标签编辑器——已选chip限高滚动自动换行可点删、逗号空格回车提交且空输入退格删末项、历史建议最多24颗点选追加。
+- **档**：src\StarMark.UI\Controls\TagEditor.xaml:1-77（77→77 行，未改）；无新测试文件。
+- **资源与布局**：注册TagColor与BoolToVis；外层StackPanel竖排；TagColor对标签文字着色，chip透明底圆角10。
+- **已选标签**：ScrollViewer最大高120自动竖滚，ItemsControl面板换自定义views:WrapPanel（注释说明WinUI3无内置WrapLayout），chip按钮Tag=字符串、Tip=tag.editor.removeTip，Click=Chip_Click移除。
+- **输入框**：InputBox占位tag.editor.placeholder，TextChanged与KeyDown分别接实时解析与提交/退格删除；注释钉住逗号空格回车提交、空输入按退格删最后一个chip。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1829（后续深读候选续审）。
