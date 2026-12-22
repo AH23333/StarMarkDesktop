@@ -9592,3 +9592,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **栈可读且可续**：`StackTail` 对异常保持多行、含 boom 消息；构造含伪 `[2099…] INFO forged` 的消息，输出按 `\n` 拆每行要么空要么以四空格开头，伪造内容仍在但不出现 `\n[2099` 这种新条目锚头。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1376（后续深读候选续审）。
+## 第一千二百五十八、片1376：WorldClockTests.cs（类 WorldClockPolicyTests）深读（Tests・84→84 行・纯深读片・零码改）：世界时钟时区显示名裁剪与非空兜底、跨日标签、UTC 偏移格式、默认城市可解析、时区解析不抛、去重大小写不敏感与上限的纯逻辑复核。
+- **档**：tests\StarMark.Tests\WorldClockTests.cs:1-84（84→84 行，未改）；无新测试文件。
+- **显示名裁剪**：`ShortName` 剥离 `(UTC+08:00) ` 等偏移前缀、保留括号内城市名（含带括号英文名）、trim 首尾空白；只剩括号段时回退整串，空白或 null 回退“未命名时区”，绝不返回空名。
+- **日期与偏移标注**：DayLabel(0) 空串、1=明天、-1=昨天、2=+2 天、-3=-3 天；OffsetLabel 对 8/-5/0/5.5 小时输出零填充带符号 `UTC+08:00`/`UTC-05:00`/`UTC+00:00`/`UTC+05:30`。
+- **默认城与解析**：DefaultCities 非空，每个 ZoneId `TryResolve` 非 null 且 `DisplayNameOf` 非空白（WI-76 名字当场由 Id 取）；null/空/空白/非法 ZoneId 调 TryResolve 回 null 不抛。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1377（后续深读候选续审）。
