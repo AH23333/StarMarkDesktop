@@ -7380,3 +7380,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：WinRT 剪贴板异常可能无 Message，空 Message 路径保证失败卡不只剩标题；ParamName 保留 ArgumentException 携带的参数名供日志。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1060（后续深读候选续审）。
+## 第九百四十二、片1060：OpenFailure.cs 深读（Abstractions・33→33 行・纯深读片・零码改）：打开条目失败七态枚举与动作分派依据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\OpenFailure.cs:1-33（33→33 行，未改）；无新测试文件。
+- **全绿面**：七值 None/NothingToOpen/SchemeRejected/NotAbsolute/MissingOnDisk/NoHandler/Error，表达「点开这一行」链路各卡点。
+- **分派核对**：MissingOnDisk 是唯一应就地递「删掉这一行」的失败；NoHandler 是缺关联程序而非坏数据，不共用删除动作。
+- **安全核对**：SchemeRejected 对白名单外协议（javascript:/data:/自定义）由 LaunchGuard 拦下；NotAbsolute 对认不出完整地址的文本失败。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1061（后续深读候选续审）。
