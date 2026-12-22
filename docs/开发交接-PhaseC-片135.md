@@ -6967,3 +6967,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：ReportedUnknown 进程内有界保留；Join/Lines 假定 Items 非 null；字段式事件线程安全由编译器保证。
 - **验证**：无码改；docgates-1000 34/34＋全量 `8625/8625`（wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1001（后续深读候选续审）。
+## 八百八十三、片1001：TextTrim.cs 深读（Abstractions・29→29 行・纯深读片・零码改）：展示宽度截断与代理对保护全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\TextTrim.cs:1-29（29→29 行，未改）；无新测试文件。
+- **全绿面**：Cut 超长才切且高代理退一格；Ellipsize 未超不加省略号；max=0/高空代理回空串。
+- **核对**：仅统一切法，宽度由宿主传入，代理对不切半，其余与直接切片一致。
+- **观察**：max<0 会切片抛越界，调用方均传非负宽度，当前无入口。
+- **验证**：无码改；docgates-1001 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1002（Abstractions）。
