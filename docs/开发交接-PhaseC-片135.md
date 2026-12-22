@@ -8143,3 +8143,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **读取核对**：Fetch 在 Task.Run 卸载同步读解析防点同步冻 UI 线程，不传 ct 由 WaitAsync 负责取消；不可用回 Full 空；逐 profile 读跳过单坏文件留 Warn；attempted>0 且全失败抛 SourceReadException；跨 profile 同 URL 靠归一 SourceId 合并。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1169（后续深读候选续审）。
+## 第一千零五十一、片1169：WidgetLayout.cs 深读（Core/Widgets・160→160 行・纯深读片・零码改）：布局几何契约、摘要延迟取词、集合 Id/名称去重与稳定排序复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\WidgetLayout.cs:1-160（160→160 行，未改）；无新测试文件。
+- **全绿面**：IWidgetGeometryEntry 统一 Kind/Index/位置尺寸/Topmost/Appearance；WidgetLayoutEntry 按类型+序号匹配实例不写死 id，Appearance null 表示跟随全局、非 null 还原自定义；WidgetLayout 纯模板不含内容，Summary 标 JsonIgnore 且返回 LocMessage 键+数量。
+- **规范化核对**：Normalize 跳过 null，空 Id 生成 Guid，usedIds 循环重派重复 Id；条目滤 null 按 Kind/Index 排序；空白名留空串，先收集所有输入非空原名 literalNames，重名生成 `X (N)` 同时避开 used 与 literal 防抢名撞车。
+- **命名工具核对**：MakeUniqueName 中性化 desired，空原样空，已存在则 2..999 试后缀，仍满用 Guid 前 4 位兜底；Normalize 最终按 Name OrdinalIgnoreCase 排序确定展示次序。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1170（后续深读候选续审）。
