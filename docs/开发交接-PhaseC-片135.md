@@ -9732,3 +9732,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **契约可选项**：`IItemSource.cs` 中 `Task CommitCheckpointAsync(CancellationToken ct) => Task.CompletedTask;` 恰 1 处声明，默认实现让其他源与测试桩免改签名。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1396（后续深读候选续审）。
+## 第一千二百七十八、片1396：TodoAttachmentPolicyTests.cs 深读（Tests・95→95 行・纯深读片・零码改）：待办附件 IsUnder 目录归属判定（含根本身、大小写不敏感、兄弟前缀拒绝、相对逃逸归一、空白拒绝）与 NeedsForcedCopy 临时目录判定（兄弟前缀拒绝、空输入拒绝）的纯逻辑复核。
+- **档**：tests\StarMark.Tests\TodoAttachmentPolicyTests.cs:1-95（95→95 行，未改）；无新测试文件。
+- **归属正件**：IsUnder 对根内文件、嵌套多级文件、根本身、根带尾分隔、大小写混合与尾反斜杠根均返回 true，覆盖 Windows 文件系统大小写不敏感语义。
+- **归属反件**：兄弟前缀陷阱 `abc1234`、同级目录 `zzz`、根外 `C:\Managed\report.pdf`、不同盘符 `D:\...` 均 false；`abc123\..\..\..\Windows\evil.dll` 经 GetFullPath 归一判断在根外返 false；path 或 root 空白时返 false，防删除护栏误把原件/跨条目副本送回收站。
+- **临时目录强制复制**：NeedsForcedCopy 对 `Path.Combine(GetTempPath(),"StarMark","抓帧","frame.png")` 返 true，对普通 Documents 文档返 false；临时根同前缀兄弟目录 `TempX` 返 false，空 path 返 false，防 %TEMP% 链接变死链。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1397（后续深读候选续审）。
