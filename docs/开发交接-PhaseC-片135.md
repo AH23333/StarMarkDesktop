@@ -11231,3 +11231,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **会话不变量**：IsBlockedByBackdrop 仅 GivePointerBack+Whiteboard 真，同事件 Transparent 假，TakePointer/ToggleBoard/ToggleWhiteboard/ToggleCurtain 在 Whiteboard 下均假；全枚举配对下 Reason 非 null 恰等于 IsBlocked 真，非 null 时 Key canvas.notice.blockedByBoard、Args 长 2 分别为 canvas.btn.board 与 canvas.btn.through 的 LocMessage，Render 等于 Locale.Fmt 现算两键；PointerConsequenceOf(Whiteboard)=TakePointer、Transparent=null；Move(BoardPenetrating, TakePointer, null)=BoardDrawing、Move(BoardDrawing, GivePointerBack, null)=BoardPenetrating。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1610（后续深读候选续审）。
+## 第一千四百九十二、片1610：ActivityRepositoryTests.cs 深读（Tests・233→233 行・纯深读片・零码改）：活动仓储真库契约——记录与查询往返、时间倒序；刷 505 条只留最近 500；UpsertAsync 后台路不再自动写活动（#51 防同步刷屏，用户事件走 UI 显式 LogActivityAsync）；用户态 ItemAdd/ItemModify 往返；Upsert 归一 URL 合并变体（SourceId 归一为去尾斜杠/去 query）；迁移 V4 把三条 URL 变体并一条：标签合并、笔记保留较长非空、重算 search_text 并 FTS rebuild 使合并进来的词与 dup 标签可搜、hidden/pinned 按整组 OR 归并回 keeper（AR-2 回归）。
+- **档**：tests\StarMark.Tests\ActivityRepositoryTests.cs:1-233（233→233 行，未改）；无新测试文件。
+- **记录/倒序/裁剪**：Log BookmarkAdd 与 StarRemove 后 GetActivityAsync(100) 得 2 条且 StarRemove 在前、Uri 各自对应；循环 505 次 Log 后 GetActivityAsync(1000) 恰 500 条且首条标题 e504（只留最近 500）。
+- **Upsert 不写活动与用户事件**：UpsertAsync 插本地书签与 GitHub 星两行后 GetActivityAsync 空；LogActivityAsync(ItemAdd) 与 ItemModify 各一后查得 2 条且 ItemModify 在前、ItemAdd 带 买牛奶。
+- **归一合并与 V4 迁移**：两次 Upsert test 来源 SourceId github.com/a/b/ 与 …b?tab=readme 后书签只 1 条 SourceId 为归一 github.com/a/b；手插三条变体（短笔记/更长笔记/短笔记）各挂 alpha/beta/gamma，schema_version 降 3 重跑 EnsureSchema 后只剩 1 条 SourceId 归一、三标签并集俱在、Notes 为 更长 那条（非空冲突留长者）；另一组手插并给 keeper 挂 zztalpha、dup 挂 zztgamma 重跑 V4 后 SearchService 搜 zztgamma 与 zzmergednote 各单条（合并改写 notes/挂标签后若不重算 search_text/FTS 词即永久搜不到）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1611（后续深读候选续审）。
