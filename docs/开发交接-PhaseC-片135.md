@@ -7674,3 +7674,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：只收编程语言不收自然语言，主界面语言下拉选项由库内真实语言聚合而非 AllNames；NameOfCode 按大小写敏感 Code 查询未收录回 null。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1102（后续深读候选续审）。
+## 第九百八十四、片1102：NumberText.cs 深读（Abstractions・77→77 行・纯深读片・零码改）：全应用数字读数不变文化格式方法复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\NumberText.cs:1-77（77→77 行，未改）；无新测试文件。
+- **全绿面**：Grouped 提供 long/decimal/double 的 N0 千分位；UpTo1 用 0.#、UpTo2 提供 double/decimal 用 0.##；Fixed1/Fixed2/Fixed3 固定小数；Percent 乘 100 后拼 `%`。
+- **文化核对**：全部显式 CultureInfo.InvariantCulture，避免德式逗号分组/小数点、阿拉伯分隔符、印式 lakh 分组造成同屏两个数；仅对会变形的浮点/分组/百分号收口，不接管纯整数补零。
+- **百分号核对**：Percent 不直接套 P0（不变文化 P0 会打成带空格 `15 %`），自行拼 `%` 保留界面既有 `15%`；UpTo2(decimal) 独立重载避免转 double 掉精度。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1103（后续深读候选续审）。
