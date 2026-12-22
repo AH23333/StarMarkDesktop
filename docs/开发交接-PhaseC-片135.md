@@ -6911,3 +6911,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：IsGroupTag 无上界，托盘自产 tag 不超 8 组，当前无入口。
 - **验证**：无码改；docgates-992 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片993（Abstractions/Ai）。
+## 八百七十五、片993：AiFailures.cs 深读（Abstractions/Ai・136→136 行・纯深读片・零码改）：状态/响应体分型、可重试判据与延迟取词原因全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Ai\AiFailures.cs:1-136（136→136 行，未改）；无新测试文件。
+- **全绿面**：404 点名模型才 ModelNotFound；429 先认额度词；402→QuotaExhausted；401/403/408/504/400/422/5xx 各有档。
+- **核对**：可重试仅 5 型；Reason 全交 LocMessage；DeferredDetail 贴屏时压换行截 160，空明细统一 noReason。
+- **观察**：3xx 落 Unknown 判可重试；无响应归 Unreachable，属调用约定。
+- **验证**：无码改；docgates-993 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片994（Abstractions/DataChangeHub）。
