@@ -8829,3 +8829,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **套用核心**：ApplyGeometryEntryCore 取同类列表：entry.Index 在界内选 sameKind[Index]；否则取首个未被 used 的 spare；否则 CreateInstanceConfig 并 later data.Instances.Add（created）；写入几何与 Topmost、Appearance（null 清覆盖跟全局主题，非 null 还原快照），used.Add id；ShowInternal(inst.Id,data) 用内存存档建窗（P-43 不再每颗先落盘再读），_windows 命中再 ApplyBounds+ApplyAppearance 覆盖缓存旧 config；mapping 记 entry→inst。ApplyGeometryCore 同步版逐条后 HideTemporaryAll 未 used 的可见窗并 InstancesChanged；ApplyLayoutSlicedAsync 每颗 await OnUiAsync 一步 + Task.Delay(RevealIntervalMs) 让首帧各落一合成回合，末尾 OnUiAsync 隐藏未 used + InstancesChanged。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1267（后续深读候选续审）。
+## 第一千一百四十九、片1267：ExcerptActions.cs 深读（UI/Helpers・261→261 行・纯深读片・零码改）：摘抄管理面与内联回执、自动摘抄单焦点臂读现值/只收自己臂/历史未开照实说、贴入拒空拒超长拒重、复制回先登记回声再落剪贴板并 Flush、行限高 tooltip 复核，记多面板焦点不同步观察项。
+- **档**：src\StarMark.UI\Helpers\ExcerptActions.cs:1-261（261→261 行，未改）；无新测试文件。
+- **入口/宿主**：ManageAsync 再验 xamlRoot 非空、vm 非空 Id>0 非 LauncherMode（入口 CanExcerpts 外再守一道）；取仓储 try ShowManager catch Error 不影响库；宿主 CenteredDialog.ShowContentAsync（dedupe excerpts:<id>，520×420，owner ResolveWindow，取消=关闭）；一次性界面开窗取词不订 Locale；内容顶层 autoToggle、autoHint、贴入按钮、ScrollViewer MaxHeight264(list+emptyHint)、receipt 内联回执。
+- **自动摘抄臂**：autoToggle 初值按 watcher.AutoExcerptItemId==vm.Id 贴（另颗面板动过也能对上），Checked→设 watcher.AutoExcerptItemId=vm.Id（单焦点顶掉旧臂）并按 watcher.IsRunning 报 armed 或 historyOff（不越权替用户开剪贴板历史）；Unchecked→只有臂当前正是自己才清 0（不误收别颗）并报 disarmed；两个事件在初值赋值后订阅防初始化误触发。
+- **贴入/去重/上限**：PasteFromClipboardAsync 用 WinRT 前台口径 Clipboard.GetContent/GetTextAsync（用户点一次读一次），异常 Warn 按读空；trim 后空报 clipboardEmpty；超过 ExcerptPolicy.MaxChars 报 tooLong(上限) 不截断（防以为存全）；先读整表 Any Content==content（精确同文）重复报 duplicate；否则 AddItemExcerptAsync(vm.Id,content,now秒) 后重读计行数 Show added(n) 再刷新；清单行移除走双键 RemoveItemExcerptAsync(ItemId,Id) 防同号跨条误删后刷新。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1268（后续深读候选续审）。
