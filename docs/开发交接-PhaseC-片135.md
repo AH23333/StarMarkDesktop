@@ -9900,3 +9900,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **形状宽容与失败语义**：前后带 `\r\n\t ` 空白的 doc 仍认且原样交回不改写；键序不同（files 在前）仍认作可加载板档；双空或双坏（`{}{`）时返回 false、bytes 为空、fromBackup=false，不把垃圾当空板交出。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1420（后续深读候选续审）。
+## 第一千三百零二、片1420：RelativeTimeTextTests.cs 深读（Tests・112→112 行・纯深读片・零码改）：相对时间四档边界与未来时间“刚刚”、超 30 天按传入时区落日期、三颗档 builder 措辞与无千分位、极早时间戳夹到 0001-01-01 的逐值契约复核。
+- **档**：tests\StarMark.Tests\RelativeTimeTextTests.cs:1-112（112→112 行，未改）；无新测试文件。
+- **四档边界**：age 0/59→刚刚，60/119→1 分钟前，3599→59 分钟前，3600→1 小时前，86399→23 小时前，86400→1 天前，2 天 1 小时截断为 2 天前，ThirtyDaysInSeconds−1→29 天前；均用固定 +8 自定义时区参数而非机器本地。
+- **未来与跨日**：未来 1/3600/999999 秒均“刚刚”不印负数；1 月 5 日 17:00 UTC 在 +8 得 2026-01-06、在 −5 得 2026-01-05，钉住并档前活动列表零偏移与卡片本地时区差一天的缺陷。
+- **日期切换与档 builder**：恰好 30 天（ThirtyDaysInSeconds）改出 `yyyy-MM-dd`；MinutesAgoMessage(1/59)、HoursAgoMessage(3/23)、DaysAgoMessage(1/29) 的 Render 逐字正确，JustNowMessage 为“刚刚”。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1421（后续深读候选续审）。
