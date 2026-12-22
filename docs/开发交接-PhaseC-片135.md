@@ -12673,3 +12673,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **操作与空态**：OpenButton绑定widget.dailystar.open走AccentButton右对齐Click=Open_Click；EmptyHint同格默认Collapsed，无star时由代码贴EmptyState键加实参。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1816（后续深读候选续审）。
+## 第一千六百九十八、片1816：EyeRestOverlayWindow.xaml 深读（StarMark.UI・51→51 行・纯深读片・零码改）：护眼休息暗幕窗——固定暗底整屏遮罩+标题/大倒数/原因/退出两行；永不接键盘、按档决定是否挂鼠标，以构造保证强制档不可跳过。
+- **档**：src\StarMark.UI\Views\EyeRestOverlayWindow.xaml:1-51（51→51 行，未改）；无新测试文件。
+- **遮罩壳**：Window根Grid名Root、固定背景#C0000000不随主题；注释说明浅色桌面也需压暗到读不下屏幕字。
+- **居中内容**：StackPanel居中Spacing 12；Title绑health.curtain.title 26号白粗体，Countdown默认20为76号细体白，HintReason 13号浅白最多宽560换行。
+- **退出提示**：HintExit单独一行13粗体，注释说明换行属于布局而非表内字符，由UiStrings幕布节提供键。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1817（后续深读候选续审）。
