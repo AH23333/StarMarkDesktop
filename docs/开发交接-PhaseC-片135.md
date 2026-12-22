@@ -12624,3 +12624,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **菜单浮层样式**：隐式Style TargetType=MenuFlyoutPresenter设AcrylicBackgroundFillColorDefaultBrush背景、1像素边、圆角8；注释说明弹出层拿不到主窗SystemBackdrop故用同套亚克力笔模拟而非真窗口材质。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1809（后续深读候选续审）。
+## 第一千六百九十一、片1809：CanvasHotkeyPanelWindow.xaml 深读（StarMark.UI・34→34 行・纯深读片・零码改）：画布快捷键面板窗——暗色自绘壳、顶部拖动握把/标题/关闭、中部行容器由代码按HotkeyActions.Canvas生成、底部鼠标退出与改键指路。
+- **档**：src\StarMark.UI\Views\CanvasHotkeyPanelWindow.xaml:1-34（34→34 行，未改）；无新测试文件。
+- **窗壳**：Window x:Class对应独立小窗，根Grid暗色半透明底#F21E1E1E且RequestedTheme Dark；内栈Padding 10 MaxWidth 420 Spacing 5。
+- **顶部操作**：横排含Grip握把22×22带canvas.hotkey.dragTip提示、PanelTitle由代码现贴、CloseButton ✕走Close_Click带canvas.hotkey.closeTip提示。
+- **列表与脚注**：Rows空栈Spacing 4，注释强调12px字挤1间距会糊成一坨；底部两条分隔线夹MouseExits走canvas.hotkey.mouseExits，WhereToChange留代码填改键入口。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1810（后续深读候选续审）。
