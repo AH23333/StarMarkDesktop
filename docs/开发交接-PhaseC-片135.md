@@ -7226,3 +7226,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **单真源核对**：活动页与每周 digest 共用同一批事件名，避免同事件两名；三色归类由另一闸门盯，本半边由逐成员词闸门盯，新增档漏交键当场红。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1038（后续深读候选续审）。
+## 第九百二十、片1038：ItemRepository.Hygiene.cs 深读（Data/Hygiene・41→41 行・纯深读片・零码改）：Star 卫生体检只读扫描作用域与 JSON 留白复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Hygiene.cs:1-41（41→41 行，未改）；无新测试文件。
+- **全绿面**：`:23-40` GetStarHygieneRowsAsync 仅 SELECT id, extra_json，限定 `source='github' AND type='githubstar' AND stale=0`，extra_json 为 null 原样传 null。
+- **分型核对**：体检关系每轮现读现算不落库，与巡检 health 落库不同；stale 行归巡检不進体检，issue 收藏与热榜书签由 source/type 限定天然排除。
+- **分层核对**：SQL 不解析 JSON，FullName/Fork/ParentFullName 解析与 fork 归并判据全归 StarHygienePolicy，避免口径多主人。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1039（后续深读候选续审）。
