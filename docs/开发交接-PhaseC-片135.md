@@ -13492,3 +13492,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Spike-0复称**：WebView2运行时152.0.4191.66与三版SDK在本机，仓内38个csproj零引用；上游树实为ed10ac7d在0.18.0之后429提交，必须钉commit；dist与node_modules不在仓外树；字体实为9族带文件/234颗/12.50MB，Xiaolai是209分片/12.08MB；woff2支持wasmBinary直喂；SDK事件名是DownloadStarting；未跑格全部点名不填猜。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1933（后续深读候选续审）。
+## 第一千八百一十五、片1933：excalidraw整合可行性深析.md 深读（docs・节选 501→1000 行・纯深读片・零码改）：出机流量逐颗清单、WebView2依赖编译实测、npm包打dist、esbuild三臂与五回真起窗。
+- **档**：docs\excalidraw整合可行性深析.md:501-1000（501-1000 行，未改）；无新测试文件。
+- **Spike-0c网络出口**：扫415源文件按12形状得339命中、25真调用点、10真出机，列字体/woff2/库/Publish/TTD/图片URL与worker逐颗档行；woff2另有fetch与XHR路径；library已有hostname白名单可复用；worker URL由形参决定留未判定；明确此尺不含clipboard/img/prefetch。
+- **Spike-0d依赖与编译**：WebView2随WindowsAppSDK 2.4.0传递引入，项目已显式引用投影档，发布树三DLL与update-manifest齐全，安装器整树递归无需改；六臂真编译确认四事件与导航可编，功能位必须走Settings、默认底色在Controller、崩溃参数名ProcessFailedKind，投影档与包内哈希差异留下未跑。
+- **Spike-0e与1a构建**：npm pack发布包自带dist共46802737字节与registry unpackedSize成对相等，字体234颗逐颗同源；prod/index.js含16裸引用，故裁决A′一次性esbuild打包、产物随仓构建期零Node；三臂得全量8.37MB、摘mermaid 4.88MB省41.8%，metafile imports为零，65具名导出且导出名是exportToBlob；冻结产物与来源sha256及esbuild版本。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1934（后续深读候选续审）。
