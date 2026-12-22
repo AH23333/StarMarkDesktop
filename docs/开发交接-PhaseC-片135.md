@@ -8766,3 +8766,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **并排网格**：BuildGrid 列=标签 Auto+每项 Star MinWidth150；行=列头+四行 RowKeys（language/activity/license/stars）；行标 Locale.T(RowKeys[r])；列头 repo 全名（meta.FullName 非空否则 item.Title，粗体换行 MaxWidth210）+✕（点后 RemoveCompare 并整面 Refresh）；每格值：语言缺→「—」；活跃度 ActivityNames.NameOf(RepoActivityProfile.Classify(item,now)).Render()；license meta.LicenseDisplay 缺→「—」（取舍归模型层）；星数 long>0 给 `★ Grouped` 否则「—」；值全部 Wrap 排对应行列。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1258（后续深读候选续审）。
+## 第一千一百四十、片1258：ClockWidgetViewModel.cs 深读（UI/ViewModels・234→234 行・纯深读片・零码改）：时钟每秒刷新、护眼休息行优先/下次时刻、闹钟到点先标待确认再弹卡、表面行签名变更才通知、逐条克隆存取与从条目现读开关态复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\ViewModels\ClockWidgetViewModel.cs:1-234（234→234 行，未改）；无新测试文件。
+- **时钟/护眼**：Observable TimeText/DateText（初值当前时钟/日期）、RestText/HasRestLine、AlarmText/HasAlarmLine；Update() 取本机 DateTime.Now 刷时间日期、RefreshRest，再以 new DateTimeOffset(now) 走本机墙上时钟判闹钟并回传本拍弹掉条数（>0 宿主须落盘防重启重弹）；RefreshRest：眼护正在休息给 restNow 键；无 NextDueAt 空且不占行；否则按时区换算 local，同一天用 Clock 否则 MonthDayClock 填 nextRest 键，时间串自身不跟语言（RZ 口径）。
+- **闹钟刷新/表面**：RefreshAlarms 逐条 AlarmPolicy.ShouldNotify 到点则取 TodayOccurrence!.Value→MarkNotified 立进待确认（提示卡与桌上行同一次）→notified++→触发 AlarmReached；随后 AlarmText=PendingLine、HasAlarmLine 非空；RebuildFace 取 FaceRows 与 FaceSignature，签名不变不通知，变才换 FaceRows/FaceSignature 并触发 AlarmFaceChanged（表面只订阅它不订每秒刷新，避免每秒重建控件）。
+- **存取/编辑入口**：Load 清空后逐条 Clone（菜单改的是运行份，不污染存档读回对象），RebuildFace 不判到点；ToPersisted 也逐条 Clone；Add 满 MaxItems 直接返（菜单外兜底），新 AlarmItem Id=NewId、Enabled=true，Refresh；Remove 删不到返，删到 Refresh；SetEnabled/SetDays 经 Mutate；ToggleEnabled 反向读条目当前 Enabled 而非界面快照（表面+右键双入口防“再按一次才关”）；SetTime 改钟点名字并清 PendingSince；ConfirmPendingAlarms 逐条 AlarmPolicy.Confirm 后 Refresh。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1259（后续深读候选续审）。
