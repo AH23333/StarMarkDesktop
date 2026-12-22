@@ -8150,3 +8150,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **命名工具核对**：MakeUniqueName 中性化 desired，空原样空，已存在则 2..999 试后缀，仍满用 Guid 前 4 位兜底；Normalize 最终按 Name OrdinalIgnoreCase 排序确定展示次序。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1170（后续深读候选续审）。
+## 第一千零五十二、片1170：DbConnectionFactory.cs 深读（Data・166→166 行・纯深读片・零码改）：SQLite 路径/连接串转义、每连接 PRAGMA、连接计数与裸 BEGIN IMMEDIATE 事务包装复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\DbConnectionFactory.cs:1-166（166→166 行，未改）；无新测试文件。
+- **全绿面**：构造 DbPath 走 UserDataPaths.Database 或显式路径；非空目录 CreateDirectory；SqliteConnectionStringBuilder 转义路径含 ;/= 字符；Open 先计数再开连接并执行 WAL/foreign_keys=ON/synchronous=NORMAL/busy_timeout=5000。
+- **计数器核对**：DbActivityCounter 按实例挂 Counter，Interlocked 记录 Open 次数（含 PRAGMA 成本代理），Connections 读、Reset 清零回自身，生产 null。
+- **事务包装**：ImmediateTxn 构造发裸 `BEGIN IMMEDIATE` 立即抢写锁避免先读后写升级撞 BUSY_SNAPSHOT(517)；Commit/Rollback 置 _finished，Dispose 未完成自动 Rollback 并吞处置竞态异常不盖原始错误。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1171（后续深读候选续审）。
