@@ -9998,3 +9998,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **每连接 FK=ON**：Open 后查 `PRAGMA foreign_keys` 得 1L；该开关是 per-connection 且默认关，漏设会让 ON DELETE CASCADE 静默失效留下孤儿 item_tags 与幽灵计数。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1434（后续深读候选续审）。
+## 第一千三百一十六、片1434：ExpanderNameKeyGateTests.cs 深读（Tests・120→120 行・纯深读片・零码改）：代码建 Expander 可访问名守门——热键分类页借 CategoryTitleKey、组件页借 KindTitleKey 并调 TitleNamed 不在宿主直接 SetNameKey、全仓 SetNameKey 定义式与 TitleNamed 恰 1/2 处、更新说明 Expander 同键挂 Key 与 NameKey 且无死 Header、正文绑 ReleaseNotesText、LocText 有 Header 不碰 Content。
+- **档**：tests\StarMark.Tests\ExpanderNameKeyGateTests.cs:1-120（120→120 行，未改）；无新测试文件。
+- **热键分类**：BuildCategoryExpander 方法体内 `LocText.SetKey(title, HotkeyActions.CategoryTitleKey(category));` 与 `}.TitleNamed(HotkeyActions.CategoryTitleKey(category));` 同体出现，且体内不得有 LocText.SetNameKey，防借名挪到别方法后计数照绿。
+- **组件类型**：SettingsPage.Widgets.cs 含 `LocText.SetKey(title, WidgetStorage.KindTitleKey(kind));` 与 `}.TitleNamed(WidgetStorage.KindTitleKey(kind)));`，且全文无 LocText.SetNameKey。
+- **单主人与双向量**：ExpanderTitleName.cs 含 `LocText.SetNameKey(expander, titleKey);` 恰 1 且不得 AutomationProperties.SetName；扫 src 除 LocText.cs 外 `LocText.SetNameKey(` 计 1、`.TitleNamed(` 计 2，两维各自抓第三处绕过与助手贴法被改。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1435（后续深读候选续审）。
