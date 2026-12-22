@@ -10622,3 +10622,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **AI 腿缺省关且只表态**：`LoadAiStarClassifyEnabled() => Load()?.AiStarClassify == true`（与本地腿相反，一发就是 token）、Save 与 bool? AiStarClassify 齐；VM `_autoTagAiEnabled = false`、翻面只 `_settings.SaveAiStarClassifyEnabled(value);`，VM 不含 AutoClassifyStars（不静默补跑烧钱）；Main Safe(LoadAiStarClassifyEnabled, false, "Star AI 分类")。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1523（后续深读候选续审）。
+## 第一千四百零五、片1523：SurfaceReadabilityTests.cs 深读（Tests・174→174 行・纯深读片・零码改）：WI-82 底色与自动字色可读性判断下沉 Core 的行为契约——纯白翻黑字、深底保白字、中间调取对比度更高者、src-over 只按 alpha 合成、亮度尺为 WCAG 线性化 sRGB、薄层白不抢深底白字、六材质×六定色×五透明度×深浅全矩阵 ≥AA 4.5。
+- **档**：tests\StarMark.Tests\SurfaceReadabilityTests.cs:1-174（174→174 行，未改）；无新测试文件。
+- **白底与深底两端**：纯白 ReadableOn 必须选 OnLight 且 OnLight 对白对比度 >20（真机整扇内容消失那格：白底配白字）；0x00/0x1F/0x40 三档暗底仍选 OnDark，自动不抢主题白字。
+- **中间调比大小**：0x60/0x80/0xA0/0xC0 四档灰上，ReadableOn 选中字色的对比度必须 ≥ 另一颗——规则由对比度胜出量出来，不写死一颗阈值。
+- **混合、亮度数值与端点**：Over 全透抄底、全实抄上、半透白压黑结果 A=FF 且 R=G=B 落 127..129；Luminance 黑 0、白 1、0x80>0x7F、同色对比 1；线性化 sRGB 数钉：#808080 亮度落 0.20–0.23（<0.30，字节近似 0.502 会整体判偏），#404040 落 0.04–0.06。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1524（后续深读候选续审）。
