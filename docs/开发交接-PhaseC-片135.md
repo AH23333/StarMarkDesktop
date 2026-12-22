@@ -11672,3 +11672,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **删盘/生产者/种子/可见性**：CardCode 与 CardMenu 各含 DeleteFileRow；Repo DeleteFileEntriesAsync 体三 SQL 限定、无 TryDeleteClipFiles 无 File.Delete；Everything FetchAsync 零 QueryAsync 与 foreach 与 Roots、含 SearchAsync、无 Roots/MaxCount 属性；SettingsXaml 抹注释无四锚且 AllSrcCode 零 FileIndexRoots；ShowErrorWithAction 减定义后 1；SeedData 文件不存在且 App 无 Seed/SeedIfEmpty；XAML 两引用各 1，VM 无 Notice => Has，Rescan 体 LocMessage.Of 2 且赋 null 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1673（后续深读候选续审）。
+## 第一千五百五十五、片1673：CountdownWordGateTests.cs 深读（Tests・308→308 行・纯深读片・零码改）：WI-54/P-182a 倒计时与纪念日词门——20 颗交表（17 颗倒计时自家＋3 颗 time.unit 单位与 RSS 共用）；Core 侧 17 颗逐颗真跑到达（含 annivCount 必须 now 恰等 occurrence 才出现、不可随手给时刻读成走到了），每颗交键按代码实际实参 Render 不抛 FormatException 且无残留 {，槽数＝实参数（嵌 LocMessage 算一槽，禁预拼分隔符）；三档代码（Policy/VM/WidgetCs）抹注释非日志行零汉字；Policy 零取词（Locale.T/Fmt 0、LocMessage.Of ≥15、旧 string 出口与 TitleOf 已删）；单位词只一份：time.unit.* 被 Policy 与 RssFeedCache 共用且 widget.cd.* 不长第二颗槽一单位收尾行；周年整句不拼片段（无 + 周年/YearNumber/OccurrenceLine/AnniversaryLine，n 两实参钟点与年数不预拼，今年单实参）；VM 交键：limit 两颗 MaxItems 实参、errUnknown 一颗、empty 交 Locale.T(widget.cd.add) 实参、无第二份 Fmt、存 TitleStored 不存成品 TitleOf；20 颗各被源码或 XAML 点名且互异；XAML Text/Content/Header/ToolTip/PlaceholderText 属性值无汉字；三语列无控制字符；老档成品默认名用表中文列 string.Format 现拼比对认出、只改念法不回写、日期不对的像形不替换。
+- **档**：tests\StarMark.Tests\CountdownWordGateTests.cs:1-308（308→308 行，未改）；无新测试文件。
+- **渲染/槽/零面字**：RenderedByThePolicy 17 颗全到且每颗 Render 非空无 {、槽＝实参；三档 Cjk 非 StarLog 行全 0。
+- **Policy 交键与单位/整句**：Policy 无三 string 签名、含两 LocMessage 签名、T/Fmt 0、Of ≥15；三单位键表在且 Policy 与 Rss 各带引号出现；widget.cd. 无槽一单位尾行；Policy 无四退休串，n.Key 为 annivAt、Args 2 且 Args[1] 不含 今年，first.Key 为 thisYearAt、Args 单颗。
+- **VM/点名/表形**：VM limit 两处、errUnknown 1、无 Fmt(limit)、empty 带 Locale.T(widget.cd.add) 实参、无旧提示字面、含 TitleStored 无 TitleOf；20 颗数组长 20、互异；四档语料每颗带引号问过；XAML 五属性无汉字值；20 颗三语列无控制符。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1674（后续深读候选续审）。
