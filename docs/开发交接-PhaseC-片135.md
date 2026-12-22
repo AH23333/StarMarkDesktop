@@ -12512,3 +12512,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **多行/抓取/钉头/拖动**：两行高为单行两倍、宽取宽行、尾空格不加行；框外26像素旋转把手；三款文字框内逐像素GrabAt皆为Move；框外半点四角为Scale；大矩形内侧角仍Scale中心Move；把手被夹进框内仍Rotate优先于Move；连拖五次Scale仍1字高不变；抓四角缩放1.9倍时对角1像素内不动且连续换头用当前框角；旋转90度的字轴落局部框角而非外接空角；DraggedBy(Move)走远字号与scale不动、Scale真放大、None原样返回、Rotate只改角不改字高；文字框外整圈仍满容差Scale。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1793（后续深读候选续审）。
+## 第一千六百七十五、片1793：CaptureOverlayGateTests.cs 深读（Tests・864→864 行・纯深读片・零码改）：截图/贴图遮罩窗源码结构闸门（分部读全/预览描边同源/工具条全模型生成/图标一一对应/文字提交出口与焦点/增量马赛克/抓取与变换算术归模型/文字重编辑/贴图条独立窗与跟随/两工具栏共用图标库）——扫源码不跑界面，正反两钉防静默假绿。
+- **档**：tests\StarMark.Tests\CaptureOverlayGateTests.cs:1-864（864→864 行，未改）；无新测试文件。
+- **读法与工具条生成**：代码侧读全部CaptureOverlayWindow.*.cs并证方法跨分部可见；预览描边圆角判据只在AsInked一次、三构造与两处InkWidth同源、无旧Math.Max厚度式；ActionBar XAML无手写按钮/下拉/文字/TextBlock/BarHint、仅一横向StackPanel一Border两Collapsed；ToolStrip由AnnotationTools.Shapes/Brushes与Palette/ThicknessSteps/Names生成，不遍历枚举；每工具图标恰一支且无重复；每工具都有名与提示。
+- **落笔与文字编辑**：ExtendStroke按IsTwoPointTool覆盖末点；Copy/Save/Pin/OCR四出口全部走AnnotationPainter.Render且无直接frame调用；AnnotateLayer在DimLayer前；Commit/BeginStroke/SetTool/Undo/Redo/Clear必先EndTextEditing(commit:true)；点输入框不穿透；TakeEditorFocus先UpdateLayout失败逐帧重试；Enter换行不提交、Root_KeyDown焦点在编辑时吞Enter/Esc；失焦永不提交（无LostFocus）；TextEditorHost左顶对齐非拉伸、MaxWidth按屏幕算。
+- **马赛克/抓取/拖拽/选择**：PaintPreview走AnnotationPainter.Paint(scratch)不Rebake，BeginStroke起点存两份并StartMosaicScratch，EndStroke全烤且_composed同源；Root_PointerPressed先TryBeginGrab再BeginToolStroke；TryBeginGrab编辑或折线时退让、调mark.GrabAt、轴由mark.WithScalePivotTowards选；RotateHandle按box.Y-lift<0夹入；SlopInSource=screenPixels/_sourceScale；UI无Grab枚举/Corners().Any/HandleSlop/Atan2/ScalePivot；DragTo一次BlockCopy一重画不用Render/Rebake；EndDrag把_grab抄入局部后传DraggedBy绝不再读字段；各历史变换与落笔点都DropSelection；点空未拖选脚下条（马赛克除外）；写新字后即选中。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1794（后续深读候选续审）。
