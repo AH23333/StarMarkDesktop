@@ -9326,3 +9326,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **真实线格式**：`JsonSerializer.SerializeToElement(new Item{Type=...})` 断言 `type` 属性为 Number 而非 String，且 GitHubStar=2、Note=5；仓库无 JsonStringEnumConverter，备份校验和只重算已解析载荷查不出序号漂移。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1338（后续深读候选续审）。
+## 第一千二百二十、片1338：GitHubOptionsTests.cs 深读（Tests・59→59 行・纯深读片・零码改）：github.json 原子写无 tmp 残留与载入-改 Token-保存保留 SyncInterval/PageSize 的往返保真复核。
+- **档**：tests\StarMark.Tests\GitHubOptionsTests.cs:1-59（59→59 行，未改）；无新测试文件。
+- **原子写与字段**：构造 Token=`ghp_x`、Username=`me`、SyncIntervalSeconds=7200、PageSize=50 保存到临时目录，断言文件存在、`.tmp` 不存在，Load 后四字段逐一相等。
+- **保真语义**：先存 Token=old、SyncIntervalSeconds=60、PageSize=30；再 Load 后只改 Token=new 并 Save；重新 Load 必须 Token 新值且间隔/页大小仍是 60/30，防旧写法整档 new 回默认 3600/100。
+- **资源清理**：每测建 GUID 临时目录，Dispose 递归删；Save/Load 走 path 形参纯逻辑，不依赖 UI/网络或真正用户目录。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1339（后续深读候选续审）。
