@@ -11567,3 +11567,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Policy 形状与宿主接线**：Policy 含 LocMessage TradeoffNote 与 Of(settings.widgets.startupTradeoff, PerWindowPrivateMb.ToString()) 与 string DescribeSkipped(int instances) 且无 LocMessage DescribeSkipped；LocMessage 计数 2、Locale.T/Fmt 0；VmWidgets 与去注释 XAML 无 WidgetsLoadHint，XAML WidgetsTradeoffHint x:Name 1、Page 定义与调用与 SetMessage 三形各 1。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1658（后续深读候选续审）。
+## 第一千五百四十、片1658：ClipboardRepositoryTests.cs 深读（Tests・283→283 行・纯深读片・零码改）：批次 IB 剪贴板仓储契约——首复制单行次数 1；同文（换行风格不同亦认同一）原地更新升次数刷最新来源保 LF 正文；重放保置顶/笔记/隐藏；重写 title/description 后笔记词与标签词仍可搜（search_text 重算回归）；第二行正文可搜；轮转裁最旧未置顶永不裁置顶且保刚写行（maxEntries=0 亦不删刚记条）；Clear 只清剪贴板返删除数不动本地随记；来源非 Clipboard 抛 ArgumentException；空白 SourceId 原样返回不抛不落库；隐藏条不出历史列表但重放仍存活且升次数；截断后正文相同的两条长文按全文键分两行不互盖；单条删除删行后 FTS 同步失效搜不到、再删返 false、拒删外来源（Local Todo）与同类型 Ditto 行、未知 Id 返 false 不动其余。
+- **档**：tests\StarMark.Tests\ClipboardRepositoryTests.cs:1-283（283→283 行，未改）；无新测试文件。
+- **首复制/同文/重放保态**：首复制 Id>0 单行次数 1 App chrome；同文两行风格 Id 相等单行次数 2 App edge 正文 LF；重放后 Pinned 真、Notes 用户笔记、次数 2。
+- **可搜/轮转/清零与拒收**：重放后笔记词与标签词搜索均命中同 Id；第二行关键词搜索命中；置顶旧条+中条+新条（max 1）留 oldest 与 newest 无 mid；maxEntries 0 仍留刚写条；Clear 删 2 后历史空本地随记仍在；来源错抛 ArgumentException 消息含 source；空白 SourceId 同引用返回且历史空。
+- **隐藏/长文/单删**：隐藏后历史空，重放后 GetHiddenAsync 含同 Id 且次数 2；两条仅尾差一字的超长文 Id 不等且历史 2 条；删除验证码条目后历史空、GetById null、搜 88213 不命中；二次删返 false。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1659（后续深读候选续审）。
