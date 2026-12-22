@@ -12974,3 +12974,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **已落与待落**：AB已落LocalFileIndexGate契约6测、设置开关默认关、IsAvailable门控与App启动门控；待AC-D1服务宿主安装、AC-D2命名管道IPC与LocalFileIndexSource、AC-D3 UAC与首扫UI、AC-D4状态回流；列五项真机验收。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1859（后续深读候选续审）。
+## 第一千七百四十一、片1859：开发交接-PhaseC-片95.md 深读（docs・48→48 行・纯深读片・零码改）：P-256 ⑫历史快照与代码注释普查收口——1142颗坏96分档裁决，仅改一处真漂移，落指针去形与读数纪律。
+- **档**：docs\开发交接-PhaseC-片95.md:1-48（48→48 行，未改）；无新测试文件。
+- **普查读数**：复用census85判据只改输出自证，全仓1142颗坏96：活档618坏51归指针腿，历史快照427坏38整档登记不罚，代码注释38坏5中4为样例/自测1跨库仅1真漂移，双库审计59坏2对钉住HEAD负责。
+- **处置**：唯改WidgetSnapshotTests三插槽注释旧号到新号并逐行验；账本初稿写落空指针原形触发FallenPointer棘轮34→39，立即改去形把原形留正本后棘轮不动。
+- **收口读数**：HEAD a5c0fad，三腿闸门38/0、计数器257/125/132、全量6487/0；基线十二格记FallenPointer34/Prose10/LedgerBare35/Deep16/禁项38/锚65等。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1860（后续深读候选续审）。
