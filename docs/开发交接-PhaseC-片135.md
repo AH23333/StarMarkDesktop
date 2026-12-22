@@ -12638,3 +12638,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **行模板**：DataTemplate x:DataType=vm:QuickNoteRow，Border用WidgetSubtleFillBrush圆角6内距8,6；两列星/自动，TextBlock x:Bind Text可换行，右侧✕按钮Tag=x:Bind Id、Click=DeleteNote_Click。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1811（后续深读候选续审）。
+## 第一千六百九十三、片1811：ClipboardSelectorWindow.xaml 深读（StarMark.UI・43→43 行・纯深读片・零码改）：剪贴板键呼选择器浮层——暗色三行网格（筛选框/单列历史/状态与提示），复用页面VM与条目卡片模板，仅添键呼交互皮。
+- **档**：src\StarMark.UI\Views\ClipboardSelectorWindow.xaml:1-43（43→43 行，未改）；无新测试文件。
+- **整体结构**：Window暗底#F21E1E1E、RequestedTheme Dark、Padding 10；三行网格自动/星号/自动，分别放SearchBox（字号13）、ListView与底部提示栈。
+- **列表契约**：ListView名List、IsItemClickEnabled、Single选择、ItemClick=List_ItemClick；模板x:DataType=vm:ItemCardViewModel，两行文本标题与描述走x:Bind，描述最多两行省略。
+- **底部三态**：StatusLine警示色默认Collapsed、EmptyText用clip.selector.noMatch默认Collapsed、SearchHint用clip.selector.search常显；均有浅色透明前景与换行。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1812（后续深读候选续审）。
