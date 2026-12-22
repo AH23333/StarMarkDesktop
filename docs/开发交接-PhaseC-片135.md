@@ -7779,3 +7779,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **孤儿核对**：挂前查 GetByIdAsync 防研究条目中途被删挂出读不到的孤儿行（无外键是宽容不是许可）；臂收回裁决仍留 ClipboardWatcher。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1117（后续深读候选续审）。
+## 第九百九十九、片1117：WidgetDisplayName.cs 深读（Core/Widgets・96→96 行・纯深读片・零码改）：布局/快照名中性存储、屏幕延迟取词与同组序号复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\WidgetDisplayName.cs:1-96（96→96 行，未改）；无新测试文件。
+- **全绿面**：Neutralize 空白存空串否则 Trim，不挑语言不编序号；Of 按 ordinal<=1 回基名否则套 dedupSuffix；基名空用 fallbackKey，有字面走 common.rawValue 统一延迟取词。
+- **分组核对**：Assign 按显示顺序遍历，groupKey 为空用 Locale.T(fallbackKey) 否则中性名，OrdinalIgnoreCase 计数发 (2)/(3)；空串与用户真打同词同组，序号只上屏不写回 Name。
+- **映射核对**：ForLayouts/ForSnapshots 以 Id 为键生成字典，布局与快照各用自己 fallback 键不混；Word 扩展遇未知 Id 回无序号单颗防保存回执被抛成失败。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1118（后续深读候选续审）。
