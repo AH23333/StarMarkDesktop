@@ -9438,3 +9438,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **同语言早退**：`LanguageSelect_SelectionChanged` 中须有 `界面语言写入取证` 日志、`string.Equals(previous,code,StringComparison.Ordinal)` 比较与 `return`，且索引比较位置必须在 `store.SetUiLanguageCode(code)` 之前，打开设置页不因 zh→zh 写盘。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1354（后续深读候选续审）。
+## 第一千二百三十六、片1354：SnapshotInstanceCasePrefixTests.cs 深读（Tests・68→68 行・纯深读片・零码改）：SQLite 实例前缀读写须区分 ASCII 大小写、Ab 与 ab 不互漏且在整实例替换时只动自己行的数据库门复核。
+- **档**：tests\StarMark.Tests\SnapshotInstanceCasePrefixTests.cs:1-68（68→68 行，未改）；无新测试文件。
+- **造库**：临时 SQLite 由 `MigrationRunner.EnsureSchema` 建库，经 `UpsertLocalItemAsync` 写两条同 localId 但 instanceId 分属 `Ab` 与 `ab` 的 Todo（SourceId 走 `LocalItemState.EncodeSourceId`）。
+- **只读隔离**：`GetLocalItemsForInstanceAsync("Ab")` 恰返回“大写实例”，`GetLocalItemsForInstanceAsync("ab")` 恰返回“小写实例”；SQLite 默认 LIKE 不区分大小写会让旧实现把兄弟行一起读出。
+- **替换隔离**：`ReplaceLocalItemsForInstanceAsync("Ab", 新单条)` 后 Ab 只保留“大写实例新条”，ab 仍是“小写实例”；证明整实例先删后插的过滤也按大小写敏感前缀精确圈定。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1355（后续深读候选续审）。
