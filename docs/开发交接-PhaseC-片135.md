@@ -11728,3 +11728,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **CF 异常兜底四格**：Mode 抛三入口回 Balanced 两常量且 Active 假；仅 Budget 抛 Budget 回 Balanced 而 Cache 777；仅 Cache 抛 Cache 回 Balanced 而 Budget 777.0；Active 在 Balanced/Custom 皆假。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1681（后续深读候选续审）。
+## 第一千五百六十三、片1681：DiagnosticsWordGateTests.cs 深读（Tests・314→314 行・纯深读片・零码改）：WI-57/P-187 设置页诊断卡词门——整档五档（DiagnosticsService/SourceAvailabilityText/SourceNames/IItemSource/Health VM）零取词（Locale.T/Locale.Fmt/.Render() 0）且抹注释非日志汉字片段 0；四档供话者（BrowserBookmarks/Ditto/EverythingQueryQueue/GitHub）的 AvailabilityHint 方法体汉字 0；本批落表键族 ≥30 行且源码（排除 UiStrings 自身，语料自证含 DiagnosticsService 不含表）逐颗被问；来源身份五注册各映一颗自己的行且 Args=null，未知身份落 other 键带身份实参并三语现取（其它来源（firefox）），表里 source.name. 键族恰六颗双向对账；带槽调用实参＝槽数（watched ≥20），diag.fact 单槽直通；源行嵌套（diag.label.source 包 SourceNames.NameOf）且三语读对、Core 无 源： 前缀；启动分段行：#编号+N ms 三语，Core 取 timings 走 diag.value.startupSegments 不用 Fact 直通，StartupProfile.Segments 全 src 0，日志行仍带段名模板；宿主存事实（ObservableCollection<DiagnosticRow>）只在 PaintDiagnostics 里 Render 且其中无 CollectAsync/Task.Run，无 DiagnosticsError=Locale.Fmt；页面订阅一次摘两次；XAML 模板绑 DiagnosticRow 无 diag: 命名空间；键族正则放开多段防短板。
+- **档**：tests\StarMark.Tests\DiagnosticsWordGateTests.cs:1-314（314→314 行，未改）；无新测试文件。
+- **零取词/零字/供话者/可达**：三档无三禁项；整档五档 ScreenWords 0；四供话者 AvailabilityHint 体 ScreenWords 0；RowsOfThisFamily ≥30、unasked 空且语料自证。
+- **身份双向源行/槽/启动段**：五注册键与其它来源实参渲染；表 source.name 键族恰六；watched ≥20 offenders 空，diag.fact 槽 1 且 Fmt 原样；源行嵌套三语与 Core 无 源：；启动段三形、Segments 全 src 0、日志锚在且三语读数对。
+- **宿主/订阅/模板**：Health 两含两不含、Paint 体两禁项 0；SettingsPage 挂 1 摘 2；XAML 含 DiagnosticRow 模板、无 diag:DiagnosticEntry 无 xmlns:diag。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1682（后续深读候选续审）。
