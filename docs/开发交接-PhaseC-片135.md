@@ -11959,3 +11959,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **批量/序号**：ReplaceMany 组一步可撤、过期与空清单不造步；空叠 None、新笔更大、LastOrder 随撤进、改几何保序号。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1714（后续深读候选续审）。
+## 第一千五百九十六、片1714：ClipboardCleanupBodyWordGateTests.cs 深读（Tests・381→381 行・纯深读片・零码改）：WI-64 片2 清理孤儿确认框正文词门——Assets/ViewModel 两档；工厂与宿主方法体 ScreenWords 0 且 ClipAssets 整档 0；回型 LocMessage 非 string、无 StringBuilder；工厂零 Locale.T/Fmt/.Render；VM 一处 LocText.SetMessage(dialogBody, body!)、两处 CleanupConfirmBody（图片与拖入两族）、零 Text= 与三取词；7 键逐颗点名（head/row/more/total/temps/tail/lineJoin），Glue=lineJoin、Marker=row；表各一且代码各一（lineJoin 两处：工厂连行+宿主叠族）；反向 clip.clean.* 零多余，整族 census 10 行＝7 正文+标题/主按钮/取消键并按 Ordinal 精确集合；KeyedCallSites 8 处槽=实参；三语非空、胶水三列同形只含 {0}{1}{2} 且 Filled M0M2M1、记号行中英同形日文换片假名中点、其余三语互异，带槽 6 颗实参 M0 入句；整块正文三语各建各贴逐字等且含目录/首名/11；行结构三形状×三语：逐行等于表拼 expected、倒数第二空行、末行尾句、首行按有无名单分叉、无叠句号，截断列数=CleanupPreviewLimit 且 more 行在，无临时件不提；树遍历所有节点属本族、七键全上屏、实参字符串不含 CJK、长度≤2 的纯换行实参去重后恰为单换行与双换行。
+- **档**：tests\StarMark.Tests\ClipboardCleanupBodyWordGateTests.cs:1-381（381→381 行，未改）；无新测试文件。
+- **归零/形状/宿主贴**：工厂与宿主 ScreenWords 0、Assets 整档 0；回型 LocMessage 无 StringBuilder、工厂三禁零；VM SetMessage 1、工厂两处、零 Text= 与三禁。
+- **对账/槽数**：7 键计数与胶水/记号各 1、表各一、代码各一（lineJoin 2）、反向零多余、整族 10 键精确；KeyedCallSites watched=8 槽全等。
+- **三语/套娃**：三语非空、胶水同形且仅占位符 Filled M0M2M1、记号 zh=en≠ja、其余三语互异、带槽 6 且 M0 入句、日≠英；三层各建各贴相等且含目录首名与 11。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1715（后续深读候选续审）。
