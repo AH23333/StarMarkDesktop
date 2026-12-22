@@ -10902,3 +10902,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **子类身份与名键**：ChromeBookmarksSource.SourceId=chrome、EdgeBookmarksSource.SourceId=edge，Edge 注入路径后每条 i.Source 为 edge；SourceNames.NameKeyOf 把两者映到 source.name.chrome 与 source.name.edge（WI-57/P-187：身份住 SourceId、念法只住表一处，避免同句两主人）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1563（后续深读候选续审）。
+## 第一千四百四十五、片1563：RuleRepositoryCrudTests.cs 深读（Tests・197→197 行・纯深读片・零码改）：片330/P-320 规则编辑器存储腿——真 SQLite 上四条 CRUD：增返新 id 原文往返清单读回、清单按 priority 升序同优按 id（与引擎读面同序）、清单照列停用与坏 JSON 行（编辑器要修那行）、改条件/动作才清本规则 rule_runs 而改名/启停不清且不连坐别条、删规则连台账删净、改删不存在 id 静默。
+- **档**：tests\StarMark.Tests\RuleRepositoryCrudTests.cs:1-197（197→197 行，未改）；无新测试文件。
+- **增与清单往返**：AddRuleAsync(星标过千, true, Cond, Act) 返 id>0；ListRulesAsync 单行且 Id/Name/Enabled/ConditionsJson/ActionsJson 原文逐字往返、Priority=0（编辑器修的就是这段 JSON 本身）；连增两次得不同新 id 且清单 2 行。
+- **排序与清单读面**：优先级把 b 拨 5 后清单序为 a、c、b（priority 升序、同优按 id，与 GetEnabledRulesAsync 同序，编辑器次序＝执行次序不两套排序）；停用行（enabled:false、条件 {not json、动作 ]]）也照列——引擎会跳过，但编辑器要能重新启用和修坏行。
+- **改：台账跟条件/动作走**：两条规则各插一条 rule_runs 后只改 mine 的 actions_json，CountRuns(mine)=0（想重来才清台账）而 other 仍 1（不连坐）；再只改名与只停用（条件动作不变）CountRuns 仍 1（触发过的事实照旧，重新启用不许把旧动作再打一遍）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1564（后续深读候选续审）。
