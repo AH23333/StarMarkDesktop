@@ -11574,3 +11574,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **隐藏/长文/单删**：隐藏后历史空，重放后 GetHiddenAsync 含同 Id 且次数 2；两条仅尾差一字的超长文 Id 不等且历史 2 条；删除验证码条目后历史空、GetById null、搜 88213 不命中；二次删返 false。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1659（后续深读候选续审）。
+## 第一千五百四十一、片1659：ForgottenStarTests.cs 深读（Tests・283→283 行・纯深读片・零码改）：片368/376 P-325/P-330 被遗忘的 star 真库行为——TouchOpenedAsync 只写 last_opened_at 不搅 updated_at、缺行静默零行；浏览 forgotten 档：未打开最前→打开久者优先、置顶照旧最前、搜索同名档与浏览同序；GetForgottenStarsAsync 候选清单：空库空、从未打开 NULL 排最前且 LastOpenedAt 原值带出 null、打开过按时间旧者先、同刻（含皆未开）updated_at 久者先、非 star 行排除、隐藏行排除、置顶不带跳转（刚打开且置顶沉底，翻牌序刻意不带 pinned DESC）、TouchOpened 后该星沉底而另一颗顶上（轮转引擎）。
+- **档**：tests\StarMark.Tests\ForgottenStarTests.cs:1-283（283→283 行，未改）；无新测试文件。
+- **TouchOpened 写面与浏览 forgotten**：Touch 后 last_opened_at 4242 且 updated_at 500 不变；缺行 999999 不抛；A 未开/B 100/C 900 得 alpha/bravo/charlie；bravo 打开过 100 但置顶得 bravo/alpha。
+- **搜索同序与候选基本序**：三行含 widget 搜索与浏览 forgotten 得同名序列；空库候选空；opened 5000 与 fresh 未开：fresh 在前 LastOpenedAt null、opened 在后 5000。
+- **候选时序/边界**：opened older 1000 vs newer 9000 得 older/newer；同刻未开 deep updated 100 与 shallow 900 得 deep/shallow；非 star（Bookmark）排除只留 a/star；hidden 恒 1 候选空。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1660（后续深读候选续审）。
