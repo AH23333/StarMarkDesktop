@@ -11595,3 +11595,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **孤儿留盘/幂等/无认领行**：孤儿真盘报告后 File.Exists 仍真；手删加临时件两次 Audit 三名单逐项相等；两行无认领文本不遮孤儿只报孤儿。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1662（后续深读候选续审）。
+## 第一千五百四十四、片1662：ResearchQueueTests.cs 深读（Tests・286→286 行・纯深读片・零码改）：片302 P-312 第一刀研究队列引擎行为——判据：InstanceId 钉死 virtual 名 research、空队假、开着的带链 todo 真、已完成假（可开新一轮）、异 star 假；研究链键：Set/Get 往返保 done/due/attachments 互不干扰、清除是删键不留 null 壳、坏 JSON 读 null 且清除写回不抛；真库入队：建 Todo 行（RETURNING id、Local 源、research| 前缀、标题 Locale.Fmt widget.todo.researchTitleFmt 带 star 标题、Uri/Description 原样、链指回 star.Id、活动表恰 1 笔 ItemAdd）、开着时重复入队返 null 不添行不记活动、完成后可再入队且新旧 Id 异而读面含已完成共 2 行、非 star 入队返 null 且队列空、GetResearchTodos 排除普通待办只留 research| 行；词面：researchTitleFmt 三语带 {0} 且替换后非空、服务代码含键名不含 研究 字面。
+- **档**：tests\StarMark.Tests\ResearchQueueTests.cs:1-286（286→286 行，未改）；无新测试文件。
+- **判据/链键**：InstanceId 等于 research；空队假、带链 todo 真、标完成假、异 star 假；往返后链 77、done 真、due 1700000000、附件单件；清链后 Get null 且 ExtraJson 不含 research；坏 JSON Get null，Set null 后仍 null 不抛。
+- **入队成功/幂等/再开**：Enqueue(501) 得 Id>0、Todo/Local、research| 前缀、Title 等于 Fmt 键文、Uri/Description 同 star、链回 star.Id、ActivityCount 1、GetResearchTodos 单行同 Id 同链；重复入队 second null 队列仍 1 活动仍 1；标完成后 Upsert 再入队得新 Id 与首异、读面 2 行。
+- **非 star 与过滤普通待办**：书签入队返 null 队列空；研究待办加普通 Todo(desk-1|1) 后读面仅 research| 单行且不等于普通键。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1663（后续深读候选续审）。
