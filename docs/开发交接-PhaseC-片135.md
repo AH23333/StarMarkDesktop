@@ -10734,3 +10734,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **源行两格都交键**：StubSource（Chrome、FilePresent、可用）行 Label.Args[0] 是 LocMessage 键 source.name.chrome，Value.Key=source.avail.kind.filePresent（片212 按 AvailabilityKind 换键）；Unavailable 后 Value.Key=source.avail.missing 且 Args[0]=source.hint.ditto（Core 不抄中文名，名字由 SourceNames 按 SourceId 映射）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1539（后续深读候选续审）。
+## 第一千四百二十一、片1539：LedgerPointerGateTests.cs 深读（Tests・184→184 行・纯深读片・零码改）：账本源文件指针存活闸（UK）——只守 docs/待决策事项.md、只查文件在不查行号；扫描器正反自证与尾段匹配；指针 ≥200 反空转；七颗豁免（ppInk 三颗＋git 历史两颗）逐颗仍在账本、仍解不到且历史两颗每行带 git；跳过构建目录并收根级 sln/ps1。
+- **档**：tests\StarMark.Tests\LedgerPointerGateTests.cs:1-184（184→184 行，未改）；无新测试文件。
+- **尺子有牙**：Pointer 正则在 `ItemRepository.Search.cs:622` 抓全名、SettingsPage.xaml.cs 抓 .xaml.cs 整段、不吃 StarMark.UI.csproj（(?!\w) 防读成 .cs）；Resolve 尾段匹配 Search.cs 能解、全名精确到一颗、tests 下 StartupProfileTests.cs 可解、MainWindow.xaml 解到 src/StarMark.UI、StarMark.sln 根级可解；NoSuchFileEverExisted 与 FormDisplay 判缺；RepoSourceFiles 跳过 bin/obj/TestResults/.vs/.git 并收根 .sln/.ps1。
+- **主判据**：AllPointers 命中数 ≥200（掉到几十是扫描器坏或文档改名，不许降阈值）；EverySourceFileNamedInTheLedgerStillExists 中 Resolve 为空的指针若不在豁免名单（FullName 不在 ExternalProjectFiles∪GitHistoryOnlyFiles）即红，提示 R7 规矩：搬家/删文件同批回写。
+- **豁免诚实**：外部 ppInk 三颗（FormDisplay/FormCollection/Root.cs）与历史两颗（TimestampConverter.cs、SeedData.cs）逐颗仍在账本出现且 Resolve 仍为空（突然能解到或不再提都该删豁免）；GitHistoryOnlyFiles 每行含 git 字样（只许出现在 git log 追历史句里，不许借豁免把今天指针写活）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1540（后续深读候选续审）。
