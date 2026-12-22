@@ -10615,3 +10615,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **宿主贴不赋值**：RssPage.xaml.cs 无 Text = section.Status，有 1 处 LocText.SetMessage(statusText, section.Status)；Locale.Changed += 与 -= 计数成对相等，页面不为这一行再挂第二位重贴主人。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1522（后续深读候选续审）。
+## 第一千四百零四、片1522：StarAutoTagUiGateTests.cs 深读（Tests・172→172 行・纯深读片・零码改）：片301/P-311 自动标签设置开关与 AI 语义分类腿接线门——两卡键三语、XAML TwoWay 绑定且不写说明行、本地腿缺省开翻面即补跑、AI 腿缺省关只表态不烧 token、服务复用 organise 管线只推 star 且不重烧、App 两处触发本地先 AI 后。
+- **档**：tests\StarMark.Tests\StarAutoTagUiGateTests.cs:1-172（172→172 行，未改）；无新测试文件。
+- **词面与 XAML**：settings.extend.autoTagTitle 与 autoTagAiTitle 三语非空；SettingsPage.xaml 两键走 i18n:LocText.Key、IsOn 分别 TwoWay 绑 ViewModel.AutoTagEnabled 与 AutoTagAiEnabled；XAML 与 SettingsVmAutoTag/Main 均无 autoTagNote（700 字预算不为新增留余量，想加先过 SettingsNoteTrimGateTests）；两颗键字面不进 VM 代码。
+- **本地腿缺省开**：SettingsStore.Ai.cs 有 `LoadAutoTagEnabled() => Load()?.AutoTagEnabled != false` 与 SaveAutoTagEnabled(bool)，StoreMain 有 bool? AutoTagEnabled；VM `_autoTagEnabled = true`、`if (!value) return;`、tagger.RunAsync（打开当场补跑，关掉不发）；回灌抑制 _suppressAutoTagApply 在 VM 声明、Main 置 true/false，Safe(_settings.LoadAutoTagEnabled, true, "自动标签")。
+- **AI 腿缺省关且只表态**：`LoadAiStarClassifyEnabled() => Load()?.AiStarClassify == true`（与本地腿相反，一发就是 token）、Save 与 bool? AiStarClassify 齐；VM `_autoTagAiEnabled = false`、翻面只 `_settings.SaveAiStarClassifyEnabled(value);`，VM 不含 AutoClassifyStars（不静默补跑烧钱）；Main Safe(LoadAiStarClassifyEnabled, false, "Star AI 分类")。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1523（后续深读候选续审）。
