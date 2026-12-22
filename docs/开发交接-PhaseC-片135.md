@@ -9445,3 +9445,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **替换隔离**：`ReplaceLocalItemsForInstanceAsync("Ab", 新单条)` 后 Ab 只保留“大写实例新条”，ab 仍是“小写实例”；证明整实例先删后插的过滤也按大小写敏感前缀精确圈定。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1355（后续深读候选续审）。
+## 第一千二百三十七、片1355：BackupExportOrderGateTests.cs 深读（Tests・69→69 行・纯深读片・零码改）：备份导出摘抄必须按全局插入序而非回退查询计划倒序，专门构造覆盖索引让规划器反向扫仍保序的数据库门复核。
+- **档**：tests\StarMark.Tests\BackupExportOrderGateTests.cs:1-69（69→69 行，未改）；无新测试文件。
+- **数据构造**：临时库建 10 条书签，再循环 30 次向轮转条目 `AddItemExcerptAsync` 插入内容 `第00段`..`第29段`，`expected` 按插入先后收集，封面约定“序＝rowid（挂抄先后），恢复侧按载荷序重建行 id”。
+- **故意造坏计划**：再建 `item_excerpts(item_id, id DESC, content, created_at)` 覆盖索引并 `ANALYZE`，模拟查询计划从 items 外侧探针按 `(item_id,id DESC)` 读摘抄；旧实现 SQL 不带 ORDER BY 就会分组倒序导出。
+- **断言**：`BackupRepository.ExportExcerptsAsync` 返回的 Content 数组必须逐项等于 `expected`，确保 SQL 明确排序，跨机恢复挂抄顺序不漂。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1356（后续深读候选续审）。
