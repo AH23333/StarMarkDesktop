@@ -9186,3 +9186,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **名册同口径**：注释强调图片文件名名册须与 drops 同一口径，`FullPathOf` 把校验结果反映到路径解析，避免坏名交给文件系统。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1318（后续深读候选续审）。
+## 第一千二百、片1318：InsightsSingleClockTests.cs 深读（Tests・39→39 行・纯深读片・零码改）：洞察报告构建只采样一次注入时钟、趋势与截止窗口共享同一 now 的单时钟断言复核。
+- **档**：tests\StarMark.Tests\InsightsSingleClockTests.cs:1-39（39→39 行，未改）；无新测试文件。
+- **时钟夹具**：`Clock()` 第一次返回 2026-06-15 12:00 UTC，之后若再被调用就返回次日；`calls` 计数用于检测重复取时。构造一条在首时刻创建/更新的书签条目。
+- **断言**：`InsightsService.BuildHealthReport([item], days:1, now:Clock)` 后 `calls == 1`，且 `report.NewTrend` 恰有一条、计数为 1；若内部多次采样 now，同一条目可能落到错误日期窗口或趋势分叉。
+- **单一 now 语义**：同一份报告内趋势分桶、截止时间与统计应共享一次取时结果，避免跨午夜或注入测试时钟时不同子计算看到不同“现在”。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1319（后续深读候选续审）。
