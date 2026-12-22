@@ -11651,3 +11651,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **⑤(下) 六写点逐字**：BuildHotkeyRows 三行锚（DisplayMessage/rawValue/unset）；UpdateRecordingText rawValue(text)；BeginRecording BindingMessage null；FinishRecording g.IsEmpty 形；StopRecording _recordingPrevMessage ?? unset；ClearBinding unset；MarkRegistrationFailures rowNotice 行与 Dictionary<string, LocMessage> 声明；RefreshConflictMarks shares 加 new LocJoin(others, conflict.join) 且无 string.Join(Locale.T；四 getter 名后接 = 在 RowsCs 零。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1670（后续深读候选续审）。
+## 第一千五百五十二、片1670：ClipboardPolicyTests.cs 深读（Tests・302→302 行・纯深读片・零码改）：剪贴板历史策略层纯函数双向契约——归一：CRLF/裸 CR 变 LF 只去首尾白内部逐字保、同文异行尾同 SourceId、SourceId 前缀加 32 位十六进制（全文算非截断体，大小写与多空格敏感；MaxStoredChars 前缀同尾异不撞）；该不该记：null/空/纯白/单字不记、正常文记并回传归一正文、八种密码管理器（KeePass/1Password/Bitwarden/LastPass/Proton Pass/CredentialUI 等）无害内容也拒、普通或空 app 仍记；敏感形状：PEM 私钥四族（RSA/OPENSSH/PGP/PRIVATE/EC/ENCRYPTED）拦、五种公钥证书 CSR 不误伤；JWT 首段须 ≥8（7 字符四段不认、真三段认），含 eyJ 普通英文与仅 header 不拦，Bearer 嵌长串拦；卡号 13–19 位经 Luhn：Visa/Mastercard 分组连字符皆拦、正文混排也拦，Luhn 不过/12 位/22 位/紧挨字母/时间 12:30 不误伤；20 位纯数字无干净窗口不认、分隔符只并相邻数字、前有独立数字仍能找到后面的卡；Luhn 已知向量三形；标题只取首行加省略号、控制符折空格、超 MaxTitleChars 截并尾省略号；截断边界 inclusive（恰等不截、超 7 才截记 true）；动作口径：仅 Clipboard 且无目标 Uri 的 OpensAsCopy 真（null/空/空白与带 https 目标皆假，五非剪贴板类型恒假，全枚举恰一枚 Clipboard）；内置条目：源为 Clipboard 且类型 Clipboard 真，Ditto 不算，null/空/带白/大写/local 皆拒，其余五类型皆拒。
+- **档**：tests\StarMark.Tests\ClipboardPolicyTests.cs:1-302（302→302 行，未改）；无新测试文件。
+- **归一/键/去重键**：六形归一逐字对；CRLF 与 LF 同键；hello 键前缀+32 hex 全十六进制、a b 与 a 两空格异、Copy 与 copy 异；两份同 MaxStoredChars 前缀尾不同各不同键。
+- **该不该记/敏感私钥公钥/JWT**：四短形不记、正常文记归一；八密码管理器全拒、五允许 app（含空/null）全真；三私钥块拦；五公钥证书 CSR 不拦、三通用私钥头（PRIVATE/EC/ENCRYPTED）拦；7 字符首段四段假、三段真；JWT 长串拦、Bearer 拦、eyJ 普通句与仅 header 假。
+- **卡号四格/Luhn/标题/截断**：四卡号形拦；六不误伤形 ContainsCardNumber 假；20 位五组与 4111 x 形假、两合法形真；独立前导数字两形真；Luhn 三向量对；标题 第一行、首行…、a b c 控制符折空；超长标题 ≤ MaxTitleChars 且以 … 尾；截断恰等 false 长等、超 7 true 且长等。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1671（后续深读候选续审）。
