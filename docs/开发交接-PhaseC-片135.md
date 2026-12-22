@@ -13289,3 +13289,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **样式与状态**：IsClosable假并设背景内容左对齐最小高与边框；模板含左右自动列与中星列；常见态含Normal/PointerOver/Pressed/Selected/PointerOverSelected/PressedSelected/Disabled，选中族均隐藏下边线并上选中底色字体半粗；图标态与紧凑宽度态也保留。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1904（后续深读候选续审）。
+## 第一千七百八十六、片1904：stage-assets.py 深读（tools/boards・161→161 行・纯深读片・零码改）：画板资产随包唯一裁切规则主人——esbuild钉树单档IIFE，八字体全随Xiaolai按主区裁，manifest逐档字节哈希。
+- **档**：tools\boards\stage-assets.py:1-161（161→161 行，未改）；无新测试文件。
+- **随包口径与钉树**：esbuild单档IIFE且locales内嵌、mermaid插件按裁决摘除走stub alias；八族字体全随，Xiaolai按unicodeRange与主区有交集裁片，规则只此一处，Core与测试只验盘上等清单；钉住build/pkg/tgz三条路径。
+- **清理与构建**：顶层目录可能被索引器握住，只清孩子不清顶层避免WinError32半删；entry与stub先落钉树内临时目录编完即删；命令输出min.js并记录esbuild与node版本；复制样式表、board页面与桥脚本。
+- **字体筛选**：逐族复制字体目录；从bundle正则抽字体变量映射与unicodeRange描述，交集主区且未重复者保留，缺档即报；打印registry/kept/dead三数；清单含schema版本生成时间源包哈希版本及裁切口径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1905（后续深读候选续审）。
