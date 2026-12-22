@@ -9508,3 +9508,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **图标**：Glyph 对三态返回三颗互不相同且非空白字符串，保证 UI 模式按钮有可辨状态。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1364（后续深读候选续审）。
+## 第一千二百四十六、片1364：SnapshotInstancePrefixTests.cs 深读（Tests・76→76 行・纯深读片・零码改）：实例 Id 含 LIKE 通配符 `_` 与 `%` 时读取和整实例替换必须按字面圈定，不得捞出或删除兄弟实例行的数据库门复核。
+- **档**：tests\StarMark.Tests\SnapshotInstancePrefixTests.cs:1-76（76→76 行，未改）；无新测试文件。
+- **造数据**：同库写入四个本实例/兄弟实例对：`a_b` 与 `axb`（下划线通配）、`p%q` 与 `pZZq`（百分号通配），均经 EncodeSourceId 编码后用 localId=1 区分标题。
+- **读取字面**：`GetLocalItemsForInstanceAsync("a_b")` 只返回“本实例旧条”，`GetLocalItemsForInstanceAsync("p%q")` 只返回“本实例百分号”；若旧实现直接拼 LIKE，`_`/`%` 会捞到兄弟行。
+- **替换不误删**：`ReplaceLocalItemsForInstanceAsync("a_b", 新单条)` 后 a_b 只剩“本实例新条”，兄弟 `axb` 仍保留“兄弟实例下划线”；证明删旧行前缀条件也做了字面转义。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1365（后续深读候选续审）。
