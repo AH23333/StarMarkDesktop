@@ -7366,3 +7366,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **单真值核对**：时钟只此一处推进，任何笔迹类型再设自增即成第二真值；闸门钉住不得复制时钟语义。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1058（后续深读候选续审）。
+## 第九百四十、片1058：RssActivation.cs 深读（Core/Feed・31→31 行・纯深读片・零码改）：RSS 总开关显式状态与旧档迁移判据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Feed\RssActivation.cs:1-31（31→31 行，未改）；无新测试文件。
+- **全绿面**：IsOn 按 `stated ?? HasEnabledSource(sources)`；null 表从没表态则看有无启用合法源，true/false 表过态一律以它为准。
+- **迁移核对**：老用户无总开关键但仍配了源，null 走自动推断使升级后栏目自动出现，不必先去设置翻开关；明确关过即使仍有启用源也必须保持关。
+- **合法性核对**：HasEnabledSource 只认 Enabled 且 RssSourceConfig.UrlProblem(Url)==null 的源；坏地址不算开启，读档失败 sources=null 按未开启不猜。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1059（后续深读候选续审）。
