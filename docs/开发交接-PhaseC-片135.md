@@ -10370,3 +10370,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **合并键与搬家键**：settings.shared.opacityScope 在 XAML 恰 2 处挂键（常规页与组件页各一）、表行 Zh 含「纯色」；六颗 AI 长说明键（fieldGuide/deepseekGuide/kimiGuide/zhipuGuide/openaiGuide/localGuide）仍在表且逐颗在 PageGuides.cs 出现、在设置页 XAML 不出现（换宿主不换键名）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1487（后续深读候选续审）。
+## 第一千三百六十九、片1487：FrozenTreePointerGateTests.cs 深读（Tests・149→149 行・纯深读片・零码改）：随包冻结树行号指针禁项——活档（账本/深析/画板三代码注释）不许写冻结树文件名加冒号行号，改用可搜锚；尺子自证正反例＋18 桥锚与 4 bundle 锚逐字在场且正文念到。
+- **档**：tests\StarMark.Tests\FrozenTreePointerGateTests.cs:1-149（149→149 行，未改）；无新测试文件。
+- **禁项射程**：Living 五档（待决策事项.md、excalidraw整合可行性深析.md、BoardPolicy.cs、BridgeProtocol.cs、BoardWindow.cs）；LinePointer 认 board-bridge.js/board.html/excalidraw.min.js/index.css/manifest.json 后跟半角或全角冒号加数字；每档命中必须 0，否则提示换「字面串＋所在函数」，行号只留 bin 正本。
+- **尺子自证**：board-bridge.js:207、assets/boards/excalidraw.min.js:467、board.html：12 行 各命中一次；无冒号行号与 BoardWindow.cs:412 不命中（冻结树之外不归本条）；五档现读长度 >1000 防缺席变恒绿。
+- **22 颗锚双向在场**：18 颗 BridgeAnchors（scheduleSave/AUTOSAVE_MS/runExport/var opts = {/boardName/toBlob/onOut/tools image false/feature.flags/onLinkOpen/baseProps/bridge.reply/export.bytes/board.loaded/bridge.ready/onChange/validateEmbeddable 等）逐颗在 board-bridge.js 与正文同时出现；4 颗 BundleAnchors（window.open、kF、defaultPrevented、CustomEvent）逐颗在 bundle 与正文同时出现；bundle 现读 >4,000,000、正文合计 >1,000,000。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1488（后续深读候选续审）。
