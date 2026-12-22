@@ -10650,3 +10650,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **接线面**：全 src 中 Code 含 StarFirstSeen.Ensure( 仅 1 处且位于 src/StarMark.Data/ItemRepository.cs（挪去映射层/巡检器＝多口径漂移）；GitHubSource.cs 不含 FirstSeenStars 与 FirstSeenAt——映射层落会每轮把锚冲成现值，永不改作废。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1527（后续深读候选续审）。
+## 第一千四百零九、片1527：ClassifyRulesTests.cs 深读（Tests・179→179 行・纯深读片・零码改）：O2 规则预分类三边界（空条件不全库命中、规则命中进同一方案同一预览、坏 JSON 降级只有内置）＋用户规则先到先得与单一归宿＋ForClassify 分级模型换算＋ShouldInstant 即时分类四关各有关掉不发断言。
+- **档**：tests\StarMark.Tests\ClassifyRulesTests.cs:1-179（179→179 行，未改）；无新测试文件。
+- **默认截胡与域名针**：GitHub→dev、本地文件→local files 被内置规则截胡不进 AI，书签留给 AI；提案形状与 AI 产物一致（下游无需分辨来源）；域名 needle 对标题大小写不敏感，C# 入门 - DOCS.MICROSOFT.COM 得 [docs, microsoft]。
+- **半成品规则不命中**：无来源无标题匹配 false；无标签输出不配命中；空串与纯空白条件不因 Contains("") 全库命中；只填一格时另一格空串视作未给仍可命中；用户 JSON titleContains 空串不截胡全库（两条都进 AI、ruled 空）。
+- **降级与用户优先**：坏 JSON 返 Defaults.Count 只有内置不半份生效；空数组串 [] 合法同样只内置；用户规则排在前面先到先得（runtime 盖 GitHub 得基础设施）；Split 后每条唯一归宿（forAi 与 ruled 互补，ruled 无重复 id）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1528（后续深读候选续审）。
