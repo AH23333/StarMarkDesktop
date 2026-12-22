@@ -12148,3 +12148,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **网络/活动/安全**：七状态映射、Retry-After、幂等；gist id 首次写后续改、删远不删本、活动单条；三类注入与协议、上限。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1741（后续深读候选续审）。
+## 第一千六百二十三、片1741：ClipboardImageCaptureTests.cs 深读（Tests・438→438 行・纯深读片・零码改）：剪贴板图片历史裁决层（ClipIMG-P1-1b，真仓储＋真临时目录）——夹具 DibFrame 负高自上而下造 BGRA，ClipAssets.FolderOverride 改道、Dispose 删库三件＋目录；三层门禁：字节上限 20MB 正好收、超 1 拒、3M 收、0/-1 拒且拒有原因、16×16 收 15 宽/15 高/1×1 拒、KeePass/1Password 拒 Code 与 null 收、原因含「20 MB」或「小于」；档位夹取：图片 0/-5 回默认、9→10、200 保、2001 夹上界；文本 0 回默认、500 保、999999 夹上界；行构造：BuildImage 型/源/URI 拼路径/正文空/标题 3840×2160/副标题空/格式/几何/字节/两档名/未缺失；文本行无几何；回放 MergeForReplay 保旧名/新字节/清缺失/CopyCount 2；Missing 往返与坏 JSON 安全；端到端：200×120 一主一缩无临时第三件一行；同图二次同 Id/Copy2/文件数不变；NoteOwnWrite 回声不记；KeePass 零行零件；PNG 字节逐字存；闸门：WriteImageEntryAsync 内 RecordClipboardAsync 先于 WritePairAsync，两入口都调尾段且零直调两旧形；PNG 编码单一主人：EncodePngAsync 调 GdiScreenCapture 一次、PngEncoderId 只在 EncodePngFromBytesAsync 一次、零 using System.Drawing；拖入图：24×16 两件一行 Copy1；同字节二次合一行不落新件；8×8 低于门禁拒零行零件；null PNG 抛 ArgumentNullException；门禁按落盘 PNG 字节：3000×2000 白图 BGRA 24MB 但 PNG 小，两进路皆收且同 Id。
+- **档**：tests\StarMark.Tests\ClipboardImageCaptureTests.cs:1-438（438→438 行，未改）；无新测试文件。
+- **门禁/夹取/行构造**：字节五格+原因两词；尺寸四格；来源四格；图片与文本夹取各五/三格；ImageRow 十字段全形与 URI 独立拼；文本行零几何；MergeForReplay 四格；坏 JSON 四格。
+- **端到端六格**：200×120 两件一行；同图一次行两件；回声零；密码源零；PNG 逐字节；源闸两入口交尾段且尾段顺序正确；编码单主三形。
+- **拖入图四格**：24×16 两件一行；同字节二进合一行不新件；8×8 拒两零；null 抛。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1742（后续深读候选续审）。
