@@ -9830,3 +9830,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **打开埋点形状**：`ItemCardActions.cs` 在真 URI 分支内（剪贴板/画板不埋点）须 `_ = repo.TouchOpenedAsync(item.Id, DateTimeOffset.UtcNow.ToUnixTimeSeconds()...`，同分支含 `catch (Exception touchEx)` 与 StarLog.Warn，埋点失败不炸开条目。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1410（后续深读候选续审）。
+## 第一千二百九十二、片1410：LocalItemUndoRoundTripTests.cs 深读（Tests・105→105 行・纯深读片・零码改）：本地条目删除→撤销数据层往返——DeleteLocalItemAsync 在级联前读齐标签与置顶快照、UpsertLocalItemAsync 用 RETURNING 把真实行 id 盖回、按新 id 重挂标签与置顶复原且 items 列原样回来。
+- **档**：tests\StarMark.Tests\LocalItemUndoRoundTripTests.cs:1-105（105→105 行，未改）；无新测试文件。
+- **快照在级联前**：seed 待办后 AddTag 工作/urgent、SetPinned true，再 DeleteLocalItemAsync；快照非 null、Tags 数 2 含两标签且 Pinned=true，随后 GetLocalItemAsync 按原 id 查为 null 证明已删。
+- **重插盖回行 id**：将快照经 `UpsertLocalItemAsync(snapshot!, ..., ActivityKind.ItemAdd)` 重插后，用 `snapshot.Id` 能查到新行；此刻 fresh.Pinned=false、Tags 空，证明重插 INSERT 本身不恢复标签与置顶（P-7 缺口）。
+- **两笔忠实回挂**：按 snapshot.Id 逐标签 AddTagAsync 并 SetPinnedAsync(true) 后，读取行 Tags 含“工作”、Pinned=true、Title=“带标签的待办”，items 列随快照原样回来。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1411（后续深读候选续审）。
