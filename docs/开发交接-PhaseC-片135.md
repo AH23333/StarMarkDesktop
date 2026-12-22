@@ -7828,3 +7828,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：基线空串语义是「查过但当时没 release」，对预填等同无候选返回 null；空笔记/空 tag 由调用方守，本层只管存；无外键同步不碰。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1124（后续深读候选续审）。
+## 第一千零六、片1124：PerformanceSettingsPolicy.cs 深读（Core/Performance・105→105 行・纯深读片・零码改）：性能预算预设、自定义范围默认与读取异常兜底复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Performance\PerformanceSettingsPolicy.cs:1-105（105→105 行，未改）；无新测试文件。
+- **全绿面**：均衡 384MB/512 条、省资源 160MB/128 条；自定义预算 32–4096 默认 200 步进 16，缓存 16–4096 默认 256 步进 16；NormalizeBudgetMb/NormalizeCacheCount 供读写同夹。
+- **兜底核对**：Provider 默认 DefaultSource 全回均衡；CurrentMode 及自定义读取用 Try 捕异常写 StarLog.Error 回均衡值，绝不抛；ResourceSaverActive 仅省资源档为真。
+- **单源核对**：此前仓储/VM/设置页/模式预设四份范围抄本收此一处，解决滑杆上限 2048 低于真实合法 4096、界面表达不出真值的问题（#175）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1125（后续深读候选续审）。
