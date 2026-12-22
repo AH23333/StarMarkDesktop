@@ -8563,3 +8563,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **卡片事件**：OpenRequested 有 ItemCard.ViewModel 就 Open(XamlRoot,vm)（覆盖 Id=0 本地虚拟条目），否则 Open(XamlRoot,itemId)；EditNote/EditTags/Hide(await ToggleHidden)/Pin/CopyUri/OpenLocation 均转 ItemCardActions；TagFilter 导航 tags 带参数；TagRemove/TagAdd 交 ItemCardActions 后再入队 LoadCommand。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1229（后续深读候选续审）。
+## 第一千一百一十一、片1229：SearchPage.xaml.cs 深读（UI/Views・148→148 行・纯深读片・零码改）：搜索页四行延迟贴屏、单例 VM 退订、分段结果键盘选中滚动、虚拟条目打开、隐藏后移出与标签 AND 叠加复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Views\SearchPage.xaml.cs:1-148（148→148 行，未改）；无新测试文件。
+- **文案/生命周期**：构造取 MainViewModel 与 SearchPageViewModel，订 PropertyChanged，OnNavigatedFrom 退订单例 VM（坑表 #386）；EmptyHint/ExactHeader/RelatedHeader/LoadMoreLabel 任一变化即 ApplySearchWords 四行统一 LocText.SetMessage（null 也摘注册）；OnNavigatedTo 留空，查询由全局搜索框写 VM.Query 后 OnQueryChanged 触发。
+- **键盘/打开**：MoveKeyboardSelection 空结果早退，MoveSelection 后按选中项在 Results 的索引，用 ExactResults.Count 映射到 ExactRepeater 或 RelatedRepeater 局部索引，GetOrCreateElement.StartBringIntoView 滚入视野并吞异常记 Error；Card_OpenRequested 虚拟条目（Id=0）走 ItemCardActions.Open(XamlRoot,vm) 否则按 itemId；EditNote/EditTags/Pin/CopyUri/OpenLocation 转发助手。
+- **筛选/隐藏**：Card_HideRequested 记 wasHidden 等 ToggleHidden 返回 nowHidden，仅在本来可见→现隐藏且 !ShowHidden 时 RemoveItem(vm.Id) 即时移出当前结果；Card_TagFilterRequested 不跳标签页，直接 ToggleGlobalTagFilter 叠成「关键词且标签」AND；TagRemove/Add 交 ItemCardActions；吸顶 chip 移除/清空全部 TryEnqueue 到队列尾防重入（坑 #36）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1230（后续深读候选续审）。
