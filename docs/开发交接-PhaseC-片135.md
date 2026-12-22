@@ -11315,3 +11315,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **占位句唯一主人**：VM 源码含 LocMessage.Of(widget.pomo.taskHint)；UiStrings 去注释后 这一轮在做什么 恰 1 处、可留空 恰 2 处；除 UiStrings.cs 外全仓 Code 里 可留空 计数 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1622（后续深读候选续审）。
+## 第一千五百零四、片1622：OcrImagePrepTests.cs 深读（Tests・247→247 行・纯深读片・零码改）：识字前预处理与换语言判据——UpscaleFactor 取长边 1600 内最大整数倍且封顶 4、也受 4M 像素预算约束（1000 方图只能 ×2、200 方图 ×4）、0/负边返 1、MaxUpscaleFactor 钉 4（实测 4× 好于 8×）；Upscale 倍数 1 返同数组零拷贝、最近邻复制并强制 alpha=255、短缓冲 ArgumentException、万吨尺寸先抛 OutOfMemory；StretchContrast 1% 分位拉开 100..150 窄灰、百像素以下小图分位不取整 0 仍有效、整块同色（含彩色透明块）只归一同灰且 alpha 255 不变亮度、正常路径三通道同灰 alpha 255、空/短缓冲不抛不动；Pad 四周扩 8 并夹到捕获帧内、完全不相交保原框、副屏负原点成立；ShouldRetryWithOtherLanguage 只在区域大且认字少（0 字/≥5M 或 3 字/4096）重试；BestCandidateIndex 空 -1、按字数最多、并列留首（用户配置语言）。
+- **档**：tests\StarMark.Tests\OcrImagePrepTests.cs:1-247（247→247 行，未改）；无新测试文件。
+- **放大倍数与预算**：UpscaleFactor 1920×1200/2000×2000/1600×900 得 1、800×600/700×700 得 2、300×200/100×50 得 4、0×100/-5×100 得 1；targetLongSide 8000 maxPixels 4M 时 1000 方图 2、200 方图 4；MaxUpscaleFactor==4 且放开限制时 100×50 仍 4。
+- **Upscale 像素落盘**：倍数 1 Assert.Same 原数组且宽高不变；2×1 两像素 ×2 得 4×2，每颗 BGR 原值配 alpha 255、第二行复制第一行；短缓冲 throws ArgumentException，10000×10000×8 throws OutOfMemoryException。
+- **对比拉伸**：10×10 灰 100 加一 150 亮点后亮点 255 灰底 0 alpha 255 三通道相同；8×8 同形亮在末像素仍拉满；10×10 纯蓝块(0,0,200,alpha0)整块得 59/59/59/255；6×6 均匀 128 alpha255 不变；2×2 写灰三通同且 alpha 255；空缓冲与 8 字节短缓冲不抛。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1623（后续深读候选续审）。
