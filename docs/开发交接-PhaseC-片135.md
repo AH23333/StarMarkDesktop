@@ -14332,3 +14332,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **1.1 WinUI 3 迁移关键发现**：推翻早期WPF路线前期判断，记录WinUI3托盘、打包/非打包、窗口与XAML生命周期等迁移约束；同章强调早期WPF版本已废弃，仅作为历史决策留档；WinUI3界面全面重构按导航、设置页、组件窗与画布重排落位。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片2051（后续深读候选续审）。
+## 第一千九百三十三、片2051：开发进度报告档案深读（docs・节选 501→1000 行・纯深读片・零码改）：WinUI3 重构对照表、工程结构现状与 FTS5 数据模型，全绿零实锤。
+- **档**：docs\开发进度报告.md:501-1000（501-1000 行，未改）；无新测试文件。
+- **WinUI 3 重构前后对照（501–688）**：页面组织由 MainWindow 单页堆叠改五个独立 Page（Search/FolderTree/Tags/Activity/Hidden）；UI 逻辑由 code-behind 改 CommunityToolkit.Mvvm 的 ObservableObject+RelayCommand+ViewModel；结果列表由动态 StackPanel+Border 改 ItemsRepeater+StackLayout 复用 ItemCard；标签云新增 ItemsRepeater+UniformGridLayout；右键编辑统一到 ItemCardActions（ContentDialog 编辑笔记/标签、打开、隐藏）；主题由硬编码暗色改 ThemeDictionaries 深浅双主题跟随系统；搜索框常驻顶部并在 120ms 防抖后交 SearchPageViewModel。
+- **第二章 工程结构现状（689–948）**：归档当前解决方案目录树、五个 src 工程（Abstractions/Data/Integrations/Core/UI）与 SmokeTest、tests、docs、tools 等分区，逐项列出页面/控件/服务/仓储/集成适配器所在文件（属当时时点的结构快照，目录与文件数量仅供历史核对，不当作当前工作树事实）。
+- **3.1 数据模型与 FTS5 架构（949–1000）**：仓库采用 SQLite，并以表清单标注用途与状态；items 为统一条目主表，type/source/source_id 唯一索引；items_fts 是 content=items、content_rowid=id 的外部内容 FTS5 虚表；items_ai_fts/items_ad_fts/items_au_fts 由同步触发器维护增删改索引；tags 与 item_tags（NOCASE 大小写不敏感）、notes 参与全文搜索；rules/rule_runs 为 Phase3 占位且 schema 就绪；sync_state 存同步状态与 schema 版本。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片2052（后续深读候选续审）。
