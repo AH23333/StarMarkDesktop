@@ -8682,3 +8682,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **最小差异/持久化**：ApplyPick 记 _lastPick，null 仅非空时 Clear；非 null 时若 Card.Count==1 且旧卡 Represents 新 pick 则零操作（防广播/埋点重载闪白），否则清空加新卡；同一证据含 last_opened_at 变化才换卡；SavePick 读档、GetOrAddInstance、写 instance.DailyStar=new DailyStarPick{Day,ItemId}、Save；日锚按实例存，两颗摘要组件各翻各牌。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1246（后续深读候选续审）。
+## 第一千一百二十八、片1246：UpdateScheduler.cs 深读（UI/Helpers・201→201 行・纯深读片・零码改）：关闭不建表、首查让首屏、每小时巡查配 24 小时间隔、单飞防重入、按需必回执、更新说明卡抢在新版提示前与回 UI 线程投递复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\UpdateScheduler.cs:1-201（201→201 行，未改）；无新测试文件。
+- **节拍/开关**：ProbePeriod=1h、FirstProbeDelay=20s、ChangelogCardDelay=10s（说明卡比首查早，提示卡只有一扇窗，先到先得；刚更新又查到新版时说明卡不被顶掉）；Start 先 Stop 再读 LoadUpdateState().AutoCheckEnabled，关则连 Timer 都不建（不上网）；IsRunning=_timer 非空；Stop 原子换出并 Dispose；重开即生效无需重启。
+- **巡查单飞**：ProbeAsync 用 Interlocked.CompareExchange(_running,1,0) 防启动与定时器首 tick 撞车，重入返 null；await service.TryAutoProbeAsync().ConfigureAwait(false)，null 时按当前开关记“不足间隔跳过”或“已关闭不上网”日志返 null；report.Announced 为真才 Announce(report)（仅确有未提醒新版出声，判据全在 UpdatePolicy）；catch Error 返 null 不上抛；finally 复位 _running；ScheduleFirstProbe Task.Run 延迟 20 秒后调 ProbeAsync。
+- **按需/说明卡**：AnnounceOnDemand 无论结果都 ShowCard(checkTitle, report, HasDownloadableRelease?PageUrl:null)（只有真有可下载新版才附带发布页动作）；ScheduleChangelogAfterUpdate Task.Run 延迟 10 秒调 service.ChangelogAfterUpdateAsync，null 静默，非 null 投 ShowChangelogCard，异常记日志不上抛。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1247（后续深读候选续审）。
