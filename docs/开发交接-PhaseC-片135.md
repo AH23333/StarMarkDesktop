@@ -9606,3 +9606,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **全输入折叠与引用失效**：含 `state.FingerprintColor.Equals(color)` 与 `MaterialTint.BackdropColor(` 唯一成色出处；并含 `ReferenceEquals(window.SystemBackdrop, state.Tint)`，外部摘换 SystemBackdrop 时指纹立即失效。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1378（后续深读候选续审）。
+## 第一千二百六十、片1378：CultureInvariantNamingTests.cs 深读（Tests・86→86 行・纯深读片・零码改）：日志文件名与 GitHub 日期解析须锁 InvariantCulture，在泰历/伊斯兰历下仍输出公历年份且显式偏移语义不变、坏输入返 null。
+- **档**：tests\StarMark.Tests\CultureInvariantNamingTests.cs:1-86（86→86 行，未改）；无新测试文件。
+- **日志文件名锁定**：在 th-TH（佛历）与 ar-SA（希吉来历）文化下，`Path.GetFileName(StarLog.CurrentLogFile)` 匹配 `^starmark-(\d{4})(\d{4})\.log$` 且年份组等于 `DateTime.Now.Year` 的公历表示，防 2569/1447 年名破排序。
+- **日期解析免疫**：两文化下 `GitHubSource.ParseUnixTime("2024-05-01")` 等于默认文化基准；先自证不锁文化 TryParse 得不到正确瞬间，确保断言有鉴别力；ISO 串 `2024-05-01T12:00:00Z` 恒 1714564800。
+- **偏移与坏输入**：`2024-05-01T20:00:00+08:00` 与 Z 同为 1714564800，锁文化不破坏偏移语义；null、空串、中文“昨天”均回 null 不抛。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1379（后续深读候选续审）。
