@@ -9809,3 +9809,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **App 挂线与主窗薄包装**：`App.xaml.cs` 含 `releaseAuditor.NewReleasesSeen += titles =>`、`MainWindow?.DispatcherQueue.TryEnqueue(() =>`、按 titles[0] 与 titles.Count 分别 LocMessage.Of 两键并调 ShowReleaseNotice；`MainWindow.Status.cs` 公开方法签名为 `ShowReleaseNotice(InfoBarSeverity severity, LocMessage title, int autoCloseMs)` 且体为 `=> ShowInfoBar(severity, title, null, autoCloseMs);`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1407（后续深读候选续审）。
+## 第一千二百八十九、片1407：StarLogThrottleTests.cs 深读（Tests・103→103 行・纯深读片・零码改）：StarLog 节流 TryThrottle 逐字契约——首次无后缀、窗内压制、边界精确独占、下次放行带压制数并清零、独立 key 互不干扰、零窗永不压、跨满 long 时钟饱和差值不误挡。
+- **档**：tests\StarMark.Tests\StarLogThrottleTests.cs:1-103（103→103 行，未改）；无新测试文件。
+- **首次与窗内**：新 key 在 t=1000 窗 60000 下 Emit=true、SuppressedBefore=0；t=2000 与 t=60000 再试均 Emit=false。
+- **边界与计数**：t=0 放行后 t=59999 压、t=60000 放行（差一毫秒仍压、到点即放）；窗内被压两条后 t=60000 放行时 SuppressedBefore=2，t=120000 再放行归零为 0。
+- **隔离与零窗**：不同 Guid key 各自首次放行并独立压制；windowMs=0 时同毫秒重复调用两次均 Emit=true，保证节流关闭即每条都写。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1408（后续深读候选续审）。
