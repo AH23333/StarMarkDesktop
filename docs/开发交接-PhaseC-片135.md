@@ -11273,3 +11273,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **跨层键与单一失败句**：contracts+service 中 LocMessage? Notice = null 恰 2；契约含 TrendingException(LocMessage reason) : base(reason.Render()) 与 public LocMessage Reason { get; }，无 string? Notice，Service 无 ex.Message 当 Notice；契约含 TrendingFailure.Of 实现（ex is TrendingException trended ? trended.Reason : LocMessage.Of(trending.emptyFailed, ex.Message)），Service/PageVm/Glance 三处均含 TrendingFailure.Of(ex)，两宿主无 emptyFailed 抄写。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1616（后续深读候选续审）。
+## 第一千四百九十八、片1616：BulkDropWritesTests.cs 深读（Tests・241→241 行・纯深读片・零码改）：PA-6 批量拖入落库出口用整数连接数断言——60 条 RecordItemsAsync 恰 1 连接、Id 全回填、库里全为 FileSystem（反向对照逐条 40 次）；同批同一路径只登记一次；重拖已有路径命中原行保留置顶与笔记；缺业务键项跳过不连累同批并只计成功数；空批/全无键连库都不开；500 条仍 1 连接；批量也重建全文索引，中文标题 报告/现场 可搜；活动流 30 条 LogActivitiesAsync 恰 1 连接且读回 30 条同 Kind；空活动批 0 连接；环形缓冲仍只留最近 500 且留新弃旧（近期 299 在、早期 0 不在）；快捷入口 item_key 为 NULL 不写成空串。
+- **档**：tests\StarMark.Tests\BulkDropWritesTests.cs:1-241（241→241 行，未改）；无新测试文件。
+- **登记整批一连接**：RecordItemsAsync(60) 回 60、counter.Connections==1、drafts 中 60 条 Id>0、AllAsync 中 FileSystem 60 条；反向对照 bulk 1 次 vs 逐条 RecordItemAsync 40 次。
+- **去重/保用户态/缺键跳过/零连接**：同批同一路径两遍 recorded=1 且库只 1 条；先置顶加笔记后重拖 recorded=1、同 Id、Pinned 真、笔记仍 用户笔记；混入 Source 空或 SourceId 空两条 recorded=2 库 2 条；空批与全无键批各回 0 且 counter.Connections==0；500 条 recorded=500 连接 1。
+- **批量可搜与活动批**：拖 季度报告/现场数据 后 SearchAsync(报告) 命中 季度报告、SearchAsync(现场) 命中 现场数据；LogActivitiesAsync 30 条 ItemAdd 恰 1 连接，GetActivityAsync(30) 得 30 条皆 ItemAdd；空 ActivityDraft 批 LogActivitiesAsync 后连接 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1617（后续深读候选续审）。
