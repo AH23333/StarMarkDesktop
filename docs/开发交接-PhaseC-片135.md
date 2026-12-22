@@ -10538,3 +10538,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **机制面 attr 钉死**：EveryAccountedFileIsPinnedAgainstLineEndingConversion 枚举 assets/boards 与 tools/boards 全部文件，跑 `git check-attr text --` 后输出行数等于文件数，且每行以 `: text: unset` 收尾（autocrlf 关着的机器上删 -text 也会让机制测红）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1511（后续深读候选续审）。
+## 第一千三百九十三、片1511：TitleTruncationGateTests.cs 深读（Tests・165→165 行・纯深读片・零码改）：预览窗标题 40 字截断只许住一颗判据（P-123 第二条）——判据外禁三种当场切标题写法、两个读者实参槽钉 vm.Title、判据只留宽度并转发 TextTrim.Ellipsize、UI 省略号欠账清零、扫描器正反自证。
+- **档**：tests\StarMark.Tests\TitleTruncationGateTests.cs:1-165（165→165 行，未改）；无新测试文件。
+- **判据外不许再切标题**：TitleSlicers 三式（.Title.Length 比较、.Title[..、.Title.Substring(0,）在抹注释源码上扫 src 除 ItemCardPolicy.cs，违规必须 0，报错直指该调 ItemCardPolicy.TruncatedTitle。
+- **两个读者与实参槽位**：ItemCard.xaml.cs 与 ItemContextMenu.cs 各恰 1 次 ItemCardPolicy.TruncatedTitle(，FirstArgumentAfter 取顶层实参必须逐字等于 vm.Title；全 src 读者名单恰 2 家——多一家先问是不是第二条真值，换个实参等于悄悄开第二条判据。
+- **判据纯转发**：ItemCardPolicy.cs 恰 1 处 TitleDisplayChars = 40、省略号字面 0、title[.. 0，且含 `public static string TruncatedTitle(string title) => TextTrim.Ellipsize(title, TitleDisplayChars);`——SC 起切法与省略号都上交 TextTrim，再自己切一刀就是第二份切法（与 RZ 的 DescribeBytes 同条）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1512（后续深读候选续审）。
