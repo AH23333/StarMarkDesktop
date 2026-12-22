@@ -10468,3 +10468,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **名字、空白与 null**：空名 https://www.example.com/rss 回退 example.com（去 www）；URL 与名字首尾空白被修剪；截断数组可能含 null 元素，跳过不崩只剩 1 条（防把设置页整个弄崩）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1501（后续深读候选续审）。
+## 第一千三百八十三、片1501：UpdateNotesWiringGateTests.cs 深读（Tests・159→159 行・纯深读片・零码改）：更新说明接线门——面板住关于卡默认收起、检查前先收旧正文、UI 只读 Core 清好的文本、ReleaseNotes.Clean 唯一调用档、截断走 TextTrim.Ellipsize、正文走 common.rawValue 一次、设置档只带 16 处 verdict 键、UpdateState 无正文而 UpdateReport 有。
+- **档**：tests\StarMark.Tests\UpdateNotesWiringGateTests.cs:1-159（159→159 行，未改）；无新测试文件。
+- **面板位置与默认态**：设置页 XAML 中 UpdateNotesExpander 位于 aboutTitle 之后，开标签含 settings.general.releaseNotes 键与 Visibility=Collapsed，且不含 Header= 字面量；正文由 `Text={x:Bind ViewModel.ReleaseNotesText, Mode=OneWay}` 绑定。
+- **先收后问再放**：SettingsPage.Updates.cs 的 UpdateCheck_Click 方法体顺序为 UpdateNotesExpander.Visibility = Collapsed 早于 await ViewModel.CheckForUpdatesAsync()，HasReleaseNotes 判断在其后，Visible 赋值恰 1 处；ViewModel.Updates.cs 的 ReleaseNotesText 取 `?.Notes`，VM+View 代码不含 Regex/Replace(/Trim(/TextTrim/ReleaseNotes.Clean/Body，BuildUpdateStatus 不拼 Notes。
+- **唯一清洗处与切法**：全 src 中 Code 含 ReleaseNotes.Clean 的文件名单精确等于 src/StarMark.Core/Updates/UpdateService.cs，且该档内恰 2 处（VX 折叠区＋片280 说明卡同规则两调用）；ReleaseNotes.cs 用 TextTrim.Ellipsize 且不含 Substring；UpdateService 中 LocMessage.Of(「common.rawValue」) 恰 1 处且配 notes 实参。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1502（后续深读候选续审）。
