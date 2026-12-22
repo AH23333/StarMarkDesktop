@@ -6626,3 +6626,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 省解析快路退役，1.5 秒节拍计数统一解档换正确性；② 合法紧凑/带空格/值里含 marker/删除态/非数组/非对象形状全过；③ 另两法未改。
 - **验证**：build 0/0（build950red.log/build950.log）＋旧码红 red950.trx 1 红（总计 151）＋定向 277/277＋docgates-950 34/34＋docgates-950b 34/34＋全量 8606/8606（wi37c-950.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片951（板策略/存储边界续审）
+## 八百三十三、片951：BoardPolicy.cs 深读（Core/Boards・881→881 行・实锤 1 颗 behavior 已修＋1 例门测）：SceneTextDigest 截断劈开 emoji 代理对。
+- **档**：src\StarMark.Core\Boards\BoardPolicy.cs:822（现 881 行）；tests\StarMark.Tests\BoardPolicyTests.cs:698-706（现 707 行）。
+- **实锤**：旧 `:822` 按 UTF-16 码元直接 `sb.ToString(0, SceneTextDigestMaxChars)`；3999 ASCII＋😀 共 4001 码元，截到 4000 剩孤立高代理，坏 Unicode 进搜索索引。修法 `:822` 检测 `char.IsHighSurrogate(sb[SceneTextDigestMaxChars - 1])` 则回退 1 码元；文件仍 881 行，旧指针零漂移；测试 697→707 行。
+- **门测**：新增 Fact `SceneTextDigest_TruncationDoesNotSplitSurrogatePair`（BoardPolicyTests.cs:698-706，断言边界处交回纯前缀）；旧码 red951.trx 1 红 170 绿（总计 171），修后定向 `BoardPolicyTests|BoardSceneSearchIndexGateTests|BoardBackupChainTests|BoardSceneStoreGateTests` 188/188（target951.trx）。
+- **观察项**：① BMP 文本仍截到 4000 满足既有截断测试；② 高代理在界时交 3999 码元且不补省略号；③ 读取/拼接口径未改。
+- **验证**：build 0/0（build951red.log/build951.log）＋旧码红 red951.trx 1 红（总计 171）＋定向 188/188＋docgates-951 34/34＋docgates-951b 34/34＋全量 8607/8607（wi37c-951.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片952（文本摘录/导出边界续审）

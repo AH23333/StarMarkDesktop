@@ -819,7 +819,7 @@ public static class BoardPolicy
                 sb.Append(text);
                 if (sb.Length >= SceneTextDigestMaxChars) break;   // 一颗元素就能越过上限：越过就收手，⛔ 再解后面的
             }
-            return sb.Length > SceneTextDigestMaxChars ? sb.ToString(0, SceneTextDigestMaxChars) : sb.ToString();
+            return sb.Length > SceneTextDigestMaxChars ? sb.ToString(0, char.IsHighSurrogate(sb[SceneTextDigestMaxChars - 1]) ? SceneTextDigestMaxChars - 1 : SceneTextDigestMaxChars) : sb.ToString();
         }
         catch (Exception) { return null; }   // 半截档／坏编码：读不懂，交 null（⛔ 当"没字"）
     }

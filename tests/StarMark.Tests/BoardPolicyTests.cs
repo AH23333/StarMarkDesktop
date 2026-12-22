@@ -694,4 +694,14 @@ public sealed class BoardPolicyTests
         Assert.Null(BoardPolicy.CountHiddenEmbeddables(Utf8("{\"elements\":[{\"type\":\"rectangle\"")));
         Assert.Null(BoardPolicy.CountHiddenEmbeddables(Utf8("{\"elements\":[}")));
     }
+
+    [Fact]
+    public void SceneTextDigest_TruncationDoesNotSplitSurrogatePair()
+    {
+        var prefix = new string('a', BoardPolicy.SceneTextDigestMaxChars - 1);
+        var element = "{\"id\":\"t\",\"type\":\"text\",\"isDeleted\":false,\"originalText\":\"" + prefix + "😀\"}";
+        var digest = BoardPolicy.SceneTextDigest(Utf8("{\"elements\":[" + element + "]}"));
+        Assert.NotNull(digest);
+        Assert.Equal(prefix, digest);
+    }
 }
