@@ -10881,3 +10881,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **名单精确与反空转**：扫描含 TryPathFromUri 且不含 TryExistingPath 的档排序后必须精确等于 IntentionalRawOnly＝SearchService.cs 与 ItemCardPolicy.cs（FolderPathUtil 已移出改走 PreferredPathFromUri，键与显示同源）；两 raw-only 方法 CanonicalizeUri 与 CanCopyAsImage 含 TryPathFromUri 无 TryExistingPath（改它们会动去重键/读图资格）；全仓读判据档数 >=5、调用点 >=8（防锚点全对但没人调）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1560（后续深读候选续审）。
+## 第一千四百四十二、片1560：DateTimeTextTests.cs 深读（Tests・196→196 行・纯深读片・零码改）：显示侧日期文本唯一出处（RY，P-122）——佛历/希吉来历下隐式 ToString 年份必变（前提可执行证据）、判据对 CurrentCulture 免疫（th-TH/ar-SA/en-US/de-DE 下十种格式逐字不变）、时长在非拉丁数字文化不变形且小时按总小时印、MinValue 饱和不溢出、M-d 不补零保留旧口径、星期表按 DayOfWeek 位序（Sunday=0）七全称钉死、越界返星期开头非空且七日名互异。
+- **档**：tests\StarMark.Tests\DateTimeTextTests.cs:1-196（196→196 行，未改）；无新测试文件。
+- **前提证据与文化免疫**：th-TH 与 ar-SA 下 Tue.ToString("yyyy-MM-dd", culture) 不等于 2026-09-29、dddd 不含「星期二」（若哪天开 InvariantGlobalization 此门红应按 #141 更正账本）；设 CultureInfo.CurrentCulture 为 th-TH/ar-SA/en-US/de-DE 再调（只传实参测不到判据内部用哪个文化），finally 还原线程文化：Day 2026-09-29、Minute 2026-09-29 14:05、Clock(withSeconds) 14:05:07、Clock 14:05、DayWithWeekday 2026-09-29 星期二、MonthDayClock 9-29 14:05、MonthDayMinute 09-29 14:05、BackupStamp 20260929-140507、CaptureStamp 2026-09-29 140507、TickStamp 14:05:07.007。
+- **时长口径**：th-TH/ar-SA 下 Duration 5:07 与 withHours 1:02:03 不变形（音乐进度/番茄钟共用）；小时档按总小时印：TimeSpan(2,4,14,7) 得 52:14:07、24 小时 24:00:00、25 小时 25:00:00（不折回 4:14:07 致跨天归零）；TimeSpan.MinValue 取负溢出须饱和成 MaxValue 量级补负号得 -256204778:48:05，负 1:02:03 得 -1:02:03。
+- **逐字分隔与月日不补零**：Day/Minute/Clock 对 DateTime 与 DateTimeOffset 都给连字符冒号与拉丁数字；MonthDayClock 用 M-d 不补零（2026-09-05 08:03 → 9-5 08:03，从旧代码逐字搬，补零是无需求可见改动）；DayWithWeekday = Day + 空格 + 星期全称（复用同一前缀不另写日期）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1561（后续深读候选续审）。
