@@ -11063,3 +11063,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **上限出处闸**：BoardPolicy.cs 原文中 CeilingNames 非空（片58 起 SceneBytesCeilingBytes 在名单）；每颗 offender 在原文找 `public const (int|long) NAME =` 声明行，取其正上方连续 /// 块，块内须匹配 bin/WI\d+/…txt 且至少一颗真在盘上（* 按通配查）；两颗 EngineReported\w+ 常量仍在，代码含 ImageCeilingsMeasured = true；CeilingNames 正件：ImageBytesCeiling 与 MaxSceneFileBytes 都被抓，片24 的 CloseFlushBudgetMs 与 MaxRecreatePerWindow 不被抓（名字形状须同时含尺寸词与档位词）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1586（后续深读候选续审）。
+## 第一千四百六十八、片1586：SecretAtRestGateTests.cs 深读（Tests・209→209 行・纯深读片・零码改）：密钥落盘证人（P-30/P-89 片211）——SecretProtector 往返、空不包壳、明文回落、解不开当没配；github.json 的 PAT 行为测写盘无明文有密文标记且读回、实存不重写、旧明文档首读透明升级且不丢同档字段、空 Token 不包壳；形状面 GitHubOptions 的 SecretProtector 出口只住 Save/Load 一对且 Save 影子副本按声明名册逐格抄全（今日四格）；UI 层 SettingsStore partial 家族出口只住 SaveAiSettings/LoadAiSettings 一对（读侧一次 Protect 负责升级）。
+- **档**：tests\StarMark.Tests\SecretAtRestGateTests.cs:1-209（209→209 行，未改）；无新测试文件。
+- **封装本体四事**：Protect("ghp_unit_roundtrip_42") 异于明文且 IsCipher 真、以 CipherPrefix 开头、Unprotect 还原；null/空串 Protect/Unprotect 原样进不出壳、IsCipher 均假；无标记明文 plain_old_key 原样返回；前缀加坏 base64 的密文 Unprotect 得 null（绝不把密文原样当凭据外发）。
+- **PAT 落盘行为**：GitHubOptions 存 Token/Username/SyncIntervalSeconds/PageSize 后磁盘含密文前缀不含明文、无 .tmp 残留、Load 四格全还原；再 Save 一轮仍不存明文不双重包装；旧明文档手写后首次 Load 拿原值且磁盘当场变密文，再读原值与 Username/间隔/页数都不丢；已是密文时 Load 前后字节逐字不变（DPAPI 每次输出不同，多余重写看得见）；Token=null 落盘无密文标记读回 null。
+- **GitHubOptions 出口与影子副本**：Save 体 SecretProtector.Protect( 恰 1、Unprotect 0；Load 体 Unprotect 恰 1、IsCipher 恰 1、Protect 0（升级走 Save 不在读侧另封）；删去两方法体后全文不含 SecretProtector；按声明正则 public … { get; set; } 得四属性 PageSize/SyncIntervalSeconds/Token/Username，Save 中 new GitHubOptions … }; 影子块里赋值左侧名排序后须与声明名册逐项相等（加字段忘抄会被静默打回默认）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1587（后续深读候选续审）。
