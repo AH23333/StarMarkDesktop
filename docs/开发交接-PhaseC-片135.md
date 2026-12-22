@@ -10279,3 +10279,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **ItemCardActions 三守卫**：TogglePin 含 `if (!await GetRepo().SetPinnedAsync(` 与 StateWriteNotice.RowGone；EditNote 的 RowGone 先于 LogModify(vm)（库里没发生的事不记时间线）；RemoveTag 用 `if (unlinked) await LogModify(vm)` 决定是否记活动。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1474（后续深读候选续审）。
+## 第一千三百五十六、片1474：AiUndoWiringGateTests.cs 深读（Tests・143→143 行・纯深读片・零码改）：P-90 整批撤销接线——ApplyAsync 只记真实新增、即时分类刻意不记、撤销事务摘挂并清记录、存档独立一格三出口、按钮三刷新点与确认框。
+- **档**：tests\StarMark.Tests\AiUndoWiringGateTests.cs:1-143（143→143 行，未改）；无新测试文件。
+- **应用攒记录**：ApplyAsync 体含 TagItemsRecordedAsync(（⛔ 退回 TagItemsAsync）与 `if (outcome.Additions.Count > 0) SaveUndoAdditions(outcome.Additions);`；SaveUndoAdditions 合并已有 LoadAiUndoRecord()、同条目标签取并集 merged.TryGetValue，再 SaveAiUndoRecord。
+- **即时分类与撤销**：TryInstantClassifyAsync 体 0 次 SaveUndoAdditions/SaveAiUndoRecord，全服务档 `SaveUndoAdditions(outcome.Additions)` 恰 1 处；UndoLastOrganiseAsync 含 LoadAiUndoRecord/UntagItemsAsync/ClearAiUndoRecord；UndoRecordCount 直读 `_store.LoadAiUndoRecord().ItemCount`。
+- **独立存档一格**：SettingsStore.Ai.cs 有 Load/Save/ClearAiUndoRecord 三出口，含「整批撤销的记录读不出，按没有记录处理」；SettingsStore.cs 中 AiUndoRecordJson 与 AiPendingPlanJson 分格且前者声明恰 1 处（共用一格会在应用一组时互覆）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1475（后续深读候选续审）。
