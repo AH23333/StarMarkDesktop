@@ -12960,3 +12960,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **代码与证人数**：PasteNotice 5→6、HideNotice 5→4、BuildStage黑字15→16、底色边框11不变；新增BoardWindowBridgeGate一行两格10格并改邻族锚；摘除boards.notice.held整串改由link trace带over=。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1857（后续深读候选续审）。
+## 第一千七百三十九、片1857：开发交接-PhaseC-片98.md 深读（docs・46→46 行・纯深读片・零码改）：P-256 id6归属收口——虚构EditTagsAsync实为ReplaceLocalItemsForInstanceAsync标签循环，就地更正并保历史证据。
+- **档**：docs\开发交接-PhaseC-片98.md:1-46（46→46 行，未改）；无新测试文件。
+- **查证结论**：P-15登记的可机检定位名字EditTagsAsync全仓从未存在，登记时点位置实为ReplaceLocalItemsForInstanceAsync的标签循环；误名只伤出处不伤定性。
+- **处置**：沿先例在P-15末补〔片98更正〕注，保留历史原文不动并给现址锚（Tags/Snapshots/ItemRepository/BackupRepository）；同步账本三条与报告。
+- **读数与命令**：只读probe五段自证、apply中段二进制拼接保孤CR/LF；闸门38/0、计数器257/125/132、零码改不重跑全量；正本落bin/WI99/p998_r1。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1858（后续深读候选续审）。
