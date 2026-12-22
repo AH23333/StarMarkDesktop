@@ -10433,3 +10433,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **备份写回与删除**：WriteBackFromBackupAsync 对已取消 token 抛 OperationCanceledException 且 ListFiles 为空（半写临时件同拍收回）；TryDelete 真删返 true、再删仍 true（缺件即目标达成）；../ 越界名返 false 且目录外受害文件仍在（越界名一个都不许删出去）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1496（后续深读候选续审）。
+## 第一千三百七十八、片1496：ResearchPageUiGateTests.cs 深读（Tests・154→154 行・纯深读片・零码改）：研究队列页接线门——侧栏/命令面板/DI/说明表入口、nav.research 与两新键三语、页面族形状、VM 读 GetResearchTodosAsync、进度 0/0 不念、写路现取库行 SetDone Upsert、共享键语料恰两次。
+- **档**：tests\StarMark.Tests\ResearchPageUiGateTests.cs:1-154（154→154 行，未改）；无新测试文件。
+- **入口三接线＋说明**：MainWindow.xaml 有 NavigationViewItem NavResearchItem、键 nav.research、Tag=research 且常驻不藏；MainWindow.Nav.cs 有 `"research" => typeof(ResearchPage),`；命令面板有 `case "nav.research": NavigateTo("research"); break;`；App.xaml.cs 有 AddTransient<ResearchPageViewModel>()；PageGuides 有 research 两段 guide 键。
+- **词面三语**：FamilyKeys（page.research.empty/progress）加 nav.research 三语非空、英文无汉字；nav.research 日文以「研究キュー」收尾；progress 中文含 {0} 与 {1} 两槽（少一颗运行期念出原文）。
+- **页面族形状**：ResearchPage.xaml.cs ctor 经 App.Services.GetRequiredService 取 VM；OnNavigatedTo 执行 LoadCommand；OnNavigatedFrom 摘 OnEmptyHintChanged 与 OnProgressChanged 两订阅；Toggle_Click 调 ToggleCommand.ExecuteAsync(row)；RowLink_Click 调 ItemCardActions.OpenUriAndReport(uri)；EmptyHint/ProgressLine 走 LocText.SetMessage；XAML Queue 单向绑定、IsDone 单向（视觉翻在点击拍，真值等库写完回填）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1497（后续深读候选续审）。
