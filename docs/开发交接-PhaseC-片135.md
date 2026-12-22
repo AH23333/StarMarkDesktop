@@ -11756,3 +11756,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **形状①—⑧**：哈希 hex 与各 1；三 URL 各 1；三验与顺序；SDK TryDelete 双且无裸删；P/Invoke 1；两 using 块各 1 两 using var 0；安装器 TryDelete 且无裸删、便携 TryDelete 2 无裸删。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1685（后续深读候选续审）。
+## 第一千五百六十七、片1685：ClipboardReconcileTests.cs 深读（Tests・320→320 行・纯深读片・零码改）：§3-Q6 剪贴板启动对账（纯函数 Reconcile + 真库真盘审计，临时库目录 Dispose 清）——纯判据：主图不在=缺失行（缩略图缺不算）；缺×标记四格真值表（在且标→清、在未标→无事、缺已标→不重标幂等、缺未标→标）；缩略图单缺不标不孤儿；比较忽略大小写（NTFS）；.tmp 归临件不归孤儿；两行共名无孤儿；空白主名不崩不标；真盘：手删档→标缺失但条目仍在；放回档→二次审计清旗；孤儿只数不删且文件仍在；二次审计无事幂等；坏 extra_json（{）不炸记录/轮转/对账且只标好行、三行仍在、坏行原文未动；闸门四：资产查询无 LIMIT 不借窗口查询；对账体零删（File.Delete/TryDelete/Directory.Delete/FullPathOf）；标旗 SQL 用 json_valid 与 json_remove 且幂等问 ExtraJsonGuard.Safe；分桶子句问 ExtraJsonGuard.Safe 且 ClipBucketClause 唯一声明；启动审计零删零 CleanAsync 且含「启动只数不删」注释、Reconcile 调用点全库仅 ClipboardWatcher 1 处；App 启动必跑审计且无 ReconcileEnabled 开关。
+- **档**：tests\StarMark.Tests\ClipboardReconcileTests.cs:1-320（320→320 行，未改）；无新测试文件。
+- **纯函数六格**：主图缺仅标行；四格真值表全对；缩略图单缺两空；大小写混合不标不孤儿；tmp 两临件仅真落盘件为孤儿；两行共名 NothingToDo；空白主名忽略孤儿仍认。
+- **真盘四格**：手删后标缺失且行在 Id 同；先标再放回后旗清；孤儿被计数但文件仍在；二次审计两空；坏 JSON 行下新文本仍记入、好行被标、三行俱在与坏 extra 原文 { 保留。
+- **闸门①—③**：资产查询无 LIMIT/GetBySourceAsync；RunAsync 无四删；ApplyMissingFlagAsync 含 json_valid/json_remove/ExtraJsonGuard 幂等；启动审计无 TryDelete/CleanAsync 含注释、watcher 恰 1 处 Reconcile；App 含审计无开关。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1686（后续深读候选续审）。
