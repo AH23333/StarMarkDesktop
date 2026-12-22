@@ -6995,3 +6995,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：空白串不 Trim 判 false，调用方传规范排序值，当前无入口。
 - **验证**：无码改；docgates-1004 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1005（Abstractions）。
+## 八百八十七、片1005：FileSizeText.cs 深读（Abstractions・34→34 行・纯深读片・零码改）：字节数 1024 进制、进位穿越与不变文化舍入全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\FileSizeText.cs:1-34（34→34 行，未改）；无新测试文件。
+- **全绿面**：负值空串、<1024 报 B；KB/MB 舍入为 1024 时穿越到下一档；GB 用 UpTo2。
+- **核对**：边界 1MB-1 报 1MB 不报 1024KB；NumberText 统一不变文化，四份梯子合并。
+- **观察**：舍入格式归 NumberText，单位 B/KB/MB/GB 通用不本地化，属统一口径。
+- **验证**：无码改；docgates-1005 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1006（Abstractions）。
