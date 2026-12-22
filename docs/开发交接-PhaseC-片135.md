@@ -10531,3 +10531,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **宿主接线**：App.xaml.cs 含 `WorkingSetTrimmer = WindowInterop.EmptyWorkingSetForCurrentProcess;` 与 `ScheduleStartupWorkingSetTrim(TimeSpan.FromSeconds(90));`，且全档 ScheduleStartupWorkingSetTrim( 恰 1 处；MemoryReclaimer.cs 的 OnTick 与 Trim() 两方法体均不含 TrimWorkingSetOnce（周期刀会引出软缺页抖动）；Reclaimer 档零 DllImport/LibraryImport。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1510（后续深读候选续审）。
+## 第一千三百九十二、片1510：BoardsFreshCheckoutFidelityGateTests.cs 深读（Tests・164→164 行・纯深读片・零码改）：新克隆尺——git worktree add --detach HEAD 新树逐档对自身清单 bytes 与 sha256、主人与随包两档逐字节相等、资产逐颗 check-attr text 为 unset、.gitattributes 两行 -text 与口径句在场，finally 清 worktree。
+- **档**：tests\StarMark.Tests\BoardsFreshCheckoutFidelityGateTests.cs:1-164（164→164 行，未改）；无新测试文件。
+- **新树对清单**：FindRoot 向上找 StarMark.sln；Git 封装跑真 git 进程并检查退出码，读错/错输出带 stderr；LoadManifest 核对 schemaVersion 与 ManifestFileName，读出每档 path/bytes/sha256。
+- **逐档对账与双主人**：FreshCheckoutOfHeadSatisfiesItsOwnManifest 用 `git worktree add --detach` 落新树（走 autocrlf 真转换管线，git show/archive 量不到病），逐档查存在、FileInfo.Length 与流式 SHA256 小写十六进制；全部匹配后再比 tools/boards 与 assets/boards 的桥与页两档逐字节相等。
+- **机制面 attr 钉死**：EveryAccountedFileIsPinnedAgainstLineEndingConversion 枚举 assets/boards 与 tools/boards 全部文件，跑 `git check-attr text --` 后输出行数等于文件数，且每行以 `: text: unset` 收尾（autocrlf 关着的机器上删 -text 也会让机制测红）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1511（后续深读候选续审）。
