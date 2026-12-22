@@ -12526,3 +12526,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **批次编排/重试/熔断/截断/并账**：一批三试全超时失败不毁别批、退避5/15固定；瞬断一重试即愈且FirstFailure=Unknown；RetryAfter优先7秒、超60夹60；连续两批三试全死熔断第三批零问且AbortReason指明第3批与超时；QuotaExhausted致命一试不走退避跳过其余、原因含充值；2400帽空正文截断升帽4000再发仍截断两发并账5000、致命跳余批；升帽救回批Ok不挂Truncated且两发token/Estimated并账；不可读答复重试救回仍并账；升帽撞限流按Retry-After退避且帽留4000、总试数夹3；半答CutOff批仍Ok挂Truncated计数但不计失败；20条输出帽地板2400。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1795（后续深读候选续审）。
+## 第一千六百七十七、片1795：ItemRepositoryTests.cs 深读（Tests・1251→1251 行・纯深读片・零码改）：条目仓储真库契约（真SQLite临时库/upsert保用户态与首见synced_at/FTS中文与标签AND/分家新增更新计数/来源实例隔离/隐藏与类型计数/同步状态/源id复合删/过滤先于LIMIT/release基线联读与首见快照）——逐条钉住旧回归与跨源误删。
+- **档**：tests\StarMark.Tests\ItemRepositoryTests.cs:1-1251（1251→1251 行，未改）；无新测试文件。
+- **基础CRUD/水合/标签**：Upsert回填Id且幂等更新；未知type行读路径回落Bookmark不抛整页；空白标签归一删除、work去空格、C++原样；源侧新标签合并时保留用户手加标签且可搜；AddTag/RemoveTag改search_text，中文标题/笔记/标签子串均命中，删标签后不再命中；Upsert保留Notes/Hidden/Pinned而更新源字段；逗号标签往返不拆；RecordItem虚拟条目返回真Id且幂等、缺业务键返0、合并保留置顶。
+- **查询/FTS/筛选/排序/分家计数**：Search走FTS，关键词与标签AND叠加、多标签AND收窄；IncludeHidden开关；隐藏不进浏览/GetBySource/GetAllTags计数，无引用标签整体消失非留0幽灵；ReplaceLocalItems按实例前缀保全部字段且边界不误伤兄弟实例；本地Upsert搜描述/笔记/标签；collected按synced_at降序缺则created_at，重同步不顶首见synced_at但刷updated_at；starred按StarredAt降序；语言筛只收GitHubStar并trim+NOCASE匹配c++/空白变体；健康筛只收star并挡同号脏书签，null回全量。
+- **语言/计数/同步/删除/分页**：GetStarLanguages只取star、Normalize后去重、未收录保留、OrdinalIgnoreCase排序、剔null空白；GetCountsByType排除隐藏并静默丢弃未知type；SyncState往返且缺键null，同键覆盖不抛；DeleteBySourceId以(source,source_id)复合作用域，不误删他源同id或同源他id；搜索过滤谓词下进LIMIT之前，确保取满且标签EXISTS/水合/排序不坏。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1796（后续深读候选续审）。
