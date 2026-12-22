@@ -13058,3 +13058,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **XAML搬运**：CopyCompiledXamlToPublishDirectory在Publish之后且仅当WindowsAppSDKSelfContained为true，按通配收集OutDir下所有xbf与AssemblyName.pri，缺物即Error，Copy保持相对目录且SkipUnchanged。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1871（后续深读候选续审）。
+## 第一千七百五十三、片1871：开发交接-PhaseC-片109.md 深读（docs・48→48 行・纯深读片・零码改）：P-217英文列第二刀收三行并另立数字接be/have新尺，全量6505绿，85颗存量仍交用户裁。
+- **档**：docs\开发交接-PhaseC-片109.md:1-48（48→48 行，未改）；无新测试文件。
+- **交付**：UiStrings六行英文列改为与数量无关摆法，RssPluralGateTests四格扩至六格并新增be/have维度；反向台架四臂BAD=0，真机五档两把尺0命中；表内2097键未增删。
+- **读数**：只读尺计数槽缺陷85、名字槽误认1、判不出6；编译零警零错，定向24/24邻族920/920全量6505/6505，计数器258/129/129/0；两处片110更正指出旧归因与长度方向皆不实，实测四行变长总长635→642且折行0压字。
+- **欠项**：en-due两句未被屏幕逐字读到，归因为DueCount与targets同判据一摆上即被覆盖，且设置入口AutomationId不存在致旧路径未真走；rss.gapDaysPlus不可达；六句观感与深色排版未验；85颗存量交裁。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1872（后续深读候选续审）。
