@@ -9704,3 +9704,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **GDI 字体反选**：`GdiTextDrawer.cs` 中 `if (oldFont != IntPtr.Zero) SelectObject(dc, oldFont);` 与 `if (font != IntPtr.Zero) DeleteObject(font);` 各恰 3 对（Draw/Measure/旋转），保证 finally 先反选再删 HFONT；`EverythingInterop.cs` 中 `NativeLibrary.Free(module);` 恰 2 处覆盖半载失败双路径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1392（后续深读候选续审）。
+## 第一千二百七十四、片1392：GithubSyncStatusGateTests.cs 深读（Tests・94→94 行・纯深读片・零码改）：设置页同步状态行只问 Core 的 LastSummary 不重数失败源、XAML 为宿主重贴元素非成品绑定、订阅成对跨线程 marshal、两新词三语且接合子槽序固定的接线门复核。
+- **档**：tests\StarMark.Tests\GithubSyncStatusGateTests.cs:1-94（94→94 行，未改）；无新测试文件。
+- **单一真值来源**：`SettingsPage.Sync.cs` 中 `LastSummary` 恰 2 处（进页读与换语言读）、`summary.Message()` 与 `summary.FailureLines()` 各 1 处；禁止出现 FailedCount、`.Sources`、`LocMessage.Of("sync.`，防界面再数一份失败名单或自拼原因。
+- **宿主重贴元素**：`SettingsPage.xaml` 中 `x:Name="GithubSyncStatusText"` 恰 1 处，抽出的 TextBlock 开标签不得含 `Text="{x:Bind` 或 `i18n:LocText.Key`，且默认 `Visibility="Collapsed"`，未跑完一轮不编“已完成”。
+- **订阅成对与线程**：Sync.cs 中 `SyncCompleted -=` 2 处、`SyncCompleted +=` 1 处、`DispatcherQueue.TryEnqueue` 1 处、`Unloaded +=` 0 处；壳文件 `Locale.Changed -= RepasteSyncStatus` 2 处、`+=` 1 处，Subscribe/UnsubscribeSyncStatus 各 1 处，防单例服务重复挂手。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1393（后续深读候选续审）。
