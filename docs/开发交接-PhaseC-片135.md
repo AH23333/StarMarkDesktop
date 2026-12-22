@@ -10594,3 +10594,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **两菜单同序**：ItemContextMenu.Build 里 CopyUri < CopyImage < PinImageToDesktop < SendImageToBoard < ShowsPreview，出现只看 vm.CanCopyAsImage；ItemCard.xaml ContextFlyout 里 Menu_CopyLink < Menu_CopyImage、card.menu.copyImage 键、恰 3 处 ViewModel.CanCopyAsImage（三出口各一）、Menu_PinToDesktop 后 Menu_SendToBoard 且 card.menu.toBoard、BoolToVis；Card CS handler 直调 ItemCardActions.CopyImage(ViewModel)，不抛 Requested 事件（卡片十余处复用，走页面事件必有一处点了没反应）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1519（后续深读候选续审）。
+## 第一千四百零一、片1519：DisplayDateFormatGateTests.cs 深读（Tests・172→172 行・纯深读片・零码改）：显示侧日期时间形状闸门（RY，P-122）——六规则各管一种语法：内插日期格式只住判据、ToString 日期格式必锁不变文化、UI 工程零日期格式串、ddd 星期名只来自判据表、判据自身持有格式、XAML StringFormat 零命中，并自证扫描器两形都认。
+- **档**：tests\StarMark.Tests\DisplayDateFormatGateTests.cs:1-172（172→172 行，未改）；无新测试文件。
+- **四条禁项与反空转**：内插格式除 DateTimeText.cs 外 0；ToString 传日期格式必须同次调用含 InvariantCulture（已锁计数 pinned≥10 反空转、offenders 0）；UI 工程日期格式字面 0；日期格式含 ddd/dddd 除判据外 0。
+- **普查口径与六规则**：原账本 grep ToString( 看不见整类内插写法，本批对 HEAD 重数共 29 条命中 26 调用点（含截图文件名与备份档名，非公历区域会生成 2569… 年份）⇒ 普查语法面必须等于闸门语法面；ToStringArgumentLists 与 HoleFormats 共用同一次扫描，不各写一套走法。
+- **UI 唯一主人与星期**：UI 连已锁不变文化的格式串也不许留（否则卡片 HH:mm、组件 DateTimeText.Clock 显示口径两主人，改一处另一处不红）；ddd 即使锁不变文化也禁——只会把星期日换成 Sunday，在中文界面里是另一种坏，星期名走 DateTimeText.Weekday 表。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1520（后续深读候选续审）。
