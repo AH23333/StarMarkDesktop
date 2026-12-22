@@ -10951,3 +10951,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **量产名与名册**：FileNameOf(hash, 原名/null/坏名) 产物 IsSafeFileName 真且 FullPathOf 非 null；原名 report.tmp 与 REPORT.TMP 的最终件 IsTempName 假且 Reconcile 三类名称全空（否则清理路误删活件）；IsSafeFileName 只认 12 位小写十六进制＋_＋安全名：我们写形/兜底名/自家 .tmp 真，无下划线、短一位、错界碑、大写、非十六进制、../、带斜杠反斜杠、C:\windows、null/空/空白皆假；尾空格（含 .tmp 后空格）假；恰 120 真、121 假；TempNameOf(final) 过名册。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1570（后续深读候选续审）。
+## 第一千四百五十二、片1570：ReleaseNotesTests.cs 深读（Tests・199→199 行・纯深读片・零码改）：批次 VX 更新说明清洗与生命周期——标题/粗体/下划线/反引号/链接只留文字、徽章与 HTML 注释清成 null、CRLF 折 LF 且尾空白修、kbd 留文字、连续空行折一档；内容标记不许剥（单 * _、列表、裸地址、七井号）；空/null 归 null；上限 4000 且超长走 TextTrim 不劈 emoji；v1.0.2 真发布文合起来念成散文；新版本才带说明、已最新/空正文/探测失败都不给、说明不进设置档重读后 null 而标签仍存。
+- **档**：tests\StarMark.Tests\ReleaseNotesTests.cs:1-199（199→199 行，未改）；无新测试文件。
+- **清洗收敛逐字**：## 与缩进 ### 标题记号剥掉；**加粗**与__下划线__与`代码` 去记号留字；[看这里](url) 只留文字（地址是对方乱写串）；[![badge](png)](link) 整行清完 null；HTML 注释整行 null；CRLF 折 LF 且行尾空白修剪；kbd 标签留 Ctrl+S；四连空行折为一空行。
+- **不许剥与空态/上限**：2*3*4 与 a_b_c、- 列表、1. 有序、裸 https 地址、####### 七井号均原样返回（过度收敛等于改人家内容）；null/空/空白/换行空白 Clean 均返 null（不是空串）；MaxDisplayChars=4000 且恰 4000 字原样不截；4000 内嵌两枚 🐓 超长时截断后长度 ≤4001、以…结尾、高低代理计数相等且不残留被劈的半枚（走全仓唯一 TextTrim 切法）。
+- **真发布文合起来**：v1.0.2 头三段（标题＋粗体＋链接＋反引号并存）清后得纯散文：StarMark v1.0.2 空行 程序能力…自动更新本身：… 空行 运行前请先装 .NET 9 Desktop Runtime。解压 StarMark-1.0.2-win-x64.zip 到任意目录，运行 StarMark.UI.exe.（验证剥链接先于剥外层粗体等顺序）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1571（后续深读候选续审）。
