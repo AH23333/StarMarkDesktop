@@ -8633,3 +8633,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **换语言重念**：RepasteAiDashboardRows 对每根条与每行调 Repaste 触发属性变更；AiTrendBar 存 `_tip` LocMessage（rawValue(day)、grouped tokens、calls）TipText 现 Render；AiDashboardRow 存 `_mainLine`（本地时间 Minute、rawValue feature、有模型 rawValue 否则 noModel）与 `_tokensLine`（Estimate 选 estimated 键否则普通键，grouped input/output），MainLine/TokensLine 现 Render，Repaste 分别通知。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1239（后续深读候选续审）。
+## 第一千一百二十一、片1239：WidgetManager.Occlusion.cs 深读（UI/Services・183→183 行・纯深读片・零码改）：2 秒遮挡轮询、前台自家/桌面壳短路、候选窗排除名单、屏级遮挡标记与分帧复原复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Services\WidgetManager.Occlusion.cs:1-183（183→183 行，未改）；无新测试文件。
+- **轮询启停**：EnsureOcclusionPolling（UI 线程）幂等建 Timer 并 Start；BuildOcclusionTimer 用 Ui().CreateTimer 重复、间隔 DesktopOcclusionPolicy.PollInterval、Tick→OnOcclusionPoll；OnOcclusionPoll 无窗直接回，单轮 try 包 Evaluate→Apply→`_ = RestoreOccludedReclaimedAsync` fire-and-forget，异常 Warn 下轮照常防巡查被打死；无原生钩依赖 P-302 口径。
+- **遮挡评估**：EvaluateOcclusionNow 取前台 GetAncestor(GA_ROOT)，若 root 是自家进程窗或桌面壳类名直接空集（用户就在看桌面）；取前台屏 key；EnumWindows 收集候选后交 DesktopOcclusionPolicy.EvaluateOccludedMonitors（带 exclusive/presentation 标志与前台屏 key）；候选过滤：不可见/最小化/cloaked、自家进程、WS_EX_TRANSPARENT 鼠标穿透、LAYERED 且 alpha<=16 近透明、TOOLWINDOW/NOACTIVATE 无 APPWINDOW、排除壳类、边界空、无显示器；同屏只取一次 MonitorGeometry。
+- **标记/复原**：ApplyOcclusion 深拷 `_windows` 迭代，解析 MonitorFromWindow key（异常跳过关闭中窗）；所在屏被盖且可见且未标→window.SetOccluded(true,key) 记日志并 ArmOcclusionReclaim；屏露出且已标→SetOccluded(false)；RestoreOccludedReclaimedAsync 从 `_occludedReclaimed` 挑记录屏已露出的 id，先摘出字典再逐颗 await OnUiAsync(ShowInternal(id))，每颗之间 Task.Delay(WidgetStartupPolicy.RevealIntervalMs) 分帧不占死 UI。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1240（后续深读候选续审）。
