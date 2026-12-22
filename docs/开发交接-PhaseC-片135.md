@@ -8052,3 +8052,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **匹配核对**：MatchesPhrase 将词组按空格拆再在词表找 Ordinal 连续段；不做复数/时态折算守零猜测；词表窄是特性只收类别词不收形容词/生态/歧义词。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1156（后续深读候选续审）。
+## 第一千零三十八、片1156：GitHubRepoId.cs 深读（Abstractions/Trending・138→138 行・纯深读片・零码改）：owner/repo 安全归一、URI 解析、热榜书签造行与已 Star 索引复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Trending\GitHubRepoId.cs:1-138（138→138 行，未改）；无新测试文件。
+- **全绿面**：Normalize 去首尾空白与斜杠，必须恰一刀分两段，拒多段/空段/点段/超 100 字符/白名单外字符，仅允许字母数字-_.，结果 owner/repo；Comparer=OrdinalIgnoreCase。
+- **URI 核对**：TryFromUri 仅 http/https github.com/www.github.com，段数必须 2，尾 `.git` 忽略大小写剥掉后交 Normalize；解析失败/null 返回 null 不猜近亲。
+- **造行核对**：TrendingItemDraft.BookmarkSourcePrefix=`trending-bookmark:`；ForBookmark 产 Source=Local/Type=Bookmark（刻意不混 githubstar）、SourceId 前缀+归一全名、Title 全名、Subtitle 语言可选+`★ N` 千分位、Uri/Description/Stars/Created/Updated。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1157（后续深读候选续审）。
