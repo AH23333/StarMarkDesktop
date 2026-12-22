@@ -10874,3 +10874,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **同一份账与仓储口径**：SettingsPage.AiDashboard.cs 只调 DashboardSnapshotAsync(DashboardRecentTake, DashboardTrendDays)，不含 TotalsSinceAsync/RecentAsync/ByDaySinceAsync/MaxRecordedAtAsync/SELECT（另起计数会「显示没超但被熔断」）；AiClassifyService.DashboardSnapshotAsync 体调 TotalsSinceAsync(0（全期汇总与预算 30 天窗各管一段）、RecentAsync(recentTake、ByDaySinceAsync(、AiUsageTrend.LastDays(（缺日补零在纯函数）；AiUsageRepository.RecentAsync 用 ORDER BY at DESC, rowid DESC，ByDaySinceAsync 用 date(at, 'unixepoch', 'localtime')（按用户过的本地日切）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1559（后续深读候选续审）。
+## 第一千四百四十一、片1559：LocalPathResolutionGateTests.cs 深读（Tests・194→194 行・纯深读片・零码改）：file:// 还原唯一主人闸（SH，P-131 #8）——除 LocalFileIdentity.cs 外 src 无 .LocalPath、判据握原始与解码两候选并认空、七动作宿主走 TryExistingPath、两标题宿主走 PreferredPathFromUri、raw-only 名单只两处且扫描结果精确相等、判据读者≥5/调用≥8 反孤儿、LauncherEx 射程口径只在一处且收回裸路径承诺。
+- **档**：tests\StarMark.Tests\LocalPathResolutionGateTests.cs:1-194（194→194 行，未改）；无新测试文件。
+- **唯一解码主人**：FormatScanner.SourcesUnder(src, JudgeFile) 中无任何档含 .LocalPath（别处自己解 %XX 即第二主人）；判据 LocalFileIdentity.cs 的 PathCandidates 同时含 TryPathFromUri 与 .LocalPath 并认 string.Empty（缺盘符只有解码格、非 file 两格都空，退成只给一格即回到改道前）。
+- **宿主全走判据**：ActionHosts 七处方法体都含 TryExistingPath——LauncherEx.TryOpenDetailedAsync、PreviewHost.TryGetLocalFile、ItemCardActions 的 OpenLocation/CopyUri/CopyImage/PinImageToDesktop、ItemDragHelper.BeginFromUri（从前 LauncherEx/PreviewHost 各写一遍、另两处只写一半，打开对而复制带 %20 拖出退文本）；TitleHosts 两处（QuickLaunchWidget.SubmitAddLinkAsync、WidgetWindow.QuickLaunchDrop）用 PreferredPathFromUri 且不含 TryPathFromUri（不自己拼两候选）。
+- **名单精确与反空转**：扫描含 TryPathFromUri 且不含 TryExistingPath 的档排序后必须精确等于 IntentionalRawOnly＝SearchService.cs 与 ItemCardPolicy.cs（FolderPathUtil 已移出改走 PreferredPathFromUri，键与显示同源）；两 raw-only 方法 CanonicalizeUri 与 CanCopyAsImage 含 TryPathFromUri 无 TryExistingPath（改它们会动去重键/读图资格）；全仓读判据档数 >=5、调用点 >=8（防锚点全对但没人调）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1560（后续深读候选续审）。
