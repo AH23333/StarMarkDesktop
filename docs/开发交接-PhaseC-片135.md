@@ -11504,3 +11504,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **暂停/续跑/不适用/跳过/不为负**：暂停 10 分钟剩 15，过 1 小时仍 15 且 Tick 不结束；Resume 回 Focusing 剩 15 并于 +15 分报结束；Idle 暂停续跑假、运行中续跑假；四阶段 Skip 仅 Focusing 进 Resting 其余 Idle；过 deadline 5 小时 Remaining 为 Zero。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1649（后续深读候选续审）。
+## 第一千五百三十一、片1649：GitHubParentFetchTests.cs 深读（Tests・274→274 行・纯深读片・零码改）：片328 ⑮ fork parent 补拉全链——真机实锤 starred 列表 API 不内嵌 parent，三段：①GitHubClient.GetRepoParentAsync 三态口径：200 且 fork 真带 parent 得上游全名；200 fork 假不采信脏 parent；200 无 parent 字段 null；404/403/429/500 与坏 JSON 全折 null 不抛；未配 Token 与非法形状（../）零请求；②MapToItem 的 parentOverride 腿：映射层仍只一处写 meta，override 进 meta、override null 取 payload parent 兜底、override 胜 stale payload、非 fork 连 override 一并丢（fork 位是门）；③FetchAsync 预算补拉：fork 且缺上游才发 /repos/me/forked 并写进 meta；补拉 404 不掀翻同步保 ParentFullName null；非 fork 零 /repos/ 请求；12 颗全 fork 每轮只补 10 颗余 2 颗留 null 渐进收敛。
+- **档**：tests\StarMark.Tests\GitHubParentFetchTests.cs:1-274（274→274 行，未改）；无新测试文件。
+- **GetRepoParentAsync 成功与不采信**：fork 真带 parent 得 upstream/Real；fork 假即使带 parent 得 null；fork 真无 parent 字段得 null；坏 JSON 得 null 不抛。
+- **非成功折 null 与两不发**：NotFound/Forbidden/TooManyRequests/InternalServerError 四态皆 null；Token 为 null 得 null 且 Paths 空；../../user 非法形状得 null 且 Paths 空。
+- **MapToItem 四格**：override 进 ExtraJson 含 upstream/Real；override null 且 payload 带得 FromPayload；两者皆有取 Fresh 不取 Stale；非 fork override 被门丢得 ParentFullName null。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1650（后续深读候选续审）。
