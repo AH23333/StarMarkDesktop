@@ -7100,3 +7100,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：Ctrl+Alt 组合布尔由调用方组装，本函数只收结果，接线误判归接线测试覆盖。
 - **验证**：无码改；docgates-1019 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1020（Core/Widgets）。
+## 九百零二、片1020：WidgetZOrderPolicy.cs 深读（Core/Widgets・42→42 行・纯深读片・零码改）：空闲期 Z 序排序、无效句柄剔除与确定性破同分全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\WidgetZOrderPolicy.cs:1-42（42→42 行，未改）；无新测试文件。
+- **全绿面**：剔除句柄 0、按句柄去重取首；DisplayKey 升序、Top/Left 降序、StableKey 升序，首元素最上层。
+- **核对**：Top 降序保下方组件在上避免投影压顶；Ordinal 保确定性；空序列回空；源自 DeskBox 纯函数移植。
+- **观察**：重复句柄取 First 依赖输入顺序，字符串 null 由 Ordinal 比较容忍，属输入约定。
+- **验证**：无码改；docgates-1020 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1021（后续深读候选续审）。
