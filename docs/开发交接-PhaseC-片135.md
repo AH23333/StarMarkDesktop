@@ -8479,3 +8479,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **撤销/剪裁/编辑**：UntagItems 同形状收口，只删请求∩现挂且活条目的关联，重建 search_text 去标签，清 auto_tagged=0，整批记活动通知；PruneSingleItemTags 在事务内按非隐藏计数=1 选靶（全隐藏 0 计数不碰），收集受影响条目含隐藏关联，删关联后逐条重建并清自动位；SetItemTags 编辑器唯一写口：读壳/现标签算增删差集，无变化返回 Unchanged 不写不记活动，Detach/Attach 后按目标全量重建一次，清自动位、记一笔活动、通知；ReorderLocalItems 只改 LocalItemState order（探针 Item ExtraJson 不变则跳过），变化才更新 extra+updated_at 并整批通知。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1217（后续深读候选续审）。
+## 第一千零九十九、片1217：ResearchPage.xaml.cs 深读（UI/Views・76→76 行・纯深读片・零码改）：研究队列页 code-behind、空态/进度键延迟贴屏、进页刷新、勾选写路径与 URI 快照打开复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Views\ResearchPage.xaml.cs:1-76（76→76 行，未改）；无新测试文件。
+- **生命周期**：构造函数 InitializeComponent、DI 取 ResearchPageViewModel、订阅 PropertyChanged 的空态/进度两属性并首次 Apply；OnNavigatedTo 每次导航执行 LoadCommand 现读最新队列（不订广播去抖，注释明示队列入口在别的页，按导航拍刷新是页面族既有形状）；OnNavigatedFrom 退订两处理器。
+- **文案贴屏**：ApplyEmptyHint/ApplyProgress 都走 LocText.SetMessage(控件, LocMessage?)；EmptyHint 为 null 时同时摘出换语言重贴名单，避免换语言把旧句贴回；句子与实参由 VM 交键+args，本页不拼成品字也不新增第二位词主人。
+- **交互**：勾选事件仅认 CheckBox.Tag=ResearchRowViewModel 调 ToggleCommand.ExecuteAsync(row)（fire-and-forget `_=`），写路径与桌面待办组件同一条 SetDone+Upsert 不另造完成路；RowLink_Click 仅认 HyperlinkButton.Tag 非空 string 调 ItemCardActions.OpenUriAndReport(uri)，异常兜底与回执统一由该助手负责；行含已完成条目供进度数「研究过了」。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1218（后续深读候选续审）。
