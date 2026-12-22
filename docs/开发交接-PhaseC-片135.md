@@ -12302,3 +12302,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Ask问答历史**：AskSystem诚实与禁令；AskUser空段省略、历史最近N、单轮截字、问题Trim截帽；Ask地板帽/共用升帽。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1763（后续深读候选续审）。
+## 第一千六百四十五、片1763：SyncCoordinatorTests.cs 深读（Tests・533→533 行・纯深读片・零码改）：同步编排全链（拉取落库/分源失败/检查点/最近汇总/失联对账/孤儿清扫，真临时库）——基础：拉取落库1条0败；不可用源跳过；坏源记sync.src.other且异常原文进{0}槽、好源照跑；二轮原地更新；首轮全新增2、二轮全更新2且TotalUpserted=2、Message键top.syncDone；单源TaskCanceled但顶层未取消记一败不中断；顶层真取消重抛。检查点：成功源提交时载荷已在库（回调查询为真）；失败源零提交；空结果仍提交一次。最近汇总：首次null；与返回对象同一引用；SyncCompleted每次一发且与返回同引用、后发覆盖LastSummary；取消发不覆盖旧汇总也不触发事件；旧汇总仍带两个失败原因且FailureLines两行含boom。失联对账：声明全量+未截断→旧行标Stale、新拉不陪绑；全量空清单也标旧行失联（1条）；双门对照：未声明不标、声明但Truncated不标。孤儿收藏：同步收尾扫掉挂靠条目已硬删的issue bookmarks而活条目保留；全源跳过时仍扫且SkippedCount=1、Failed=0。
+- **档**：tests\StarMark.Tests\SyncCoordinatorTests.cs:1-533（533→533 行，未改）；无新测试文件。
+- **基础同步/分源失败**：拉取落库、不可用跳过、坏源键与读数/好源续跑、二轮更新、首增次更分家、单源超时不中断、真取消重抛。
+- **检查点次序**：载荷已入库才提交、失败零提交、空结果仍提交。
+- **LastSummary与事件**：首null、同引用、SyncCompleted每发一次同引用、取消不覆盖/不触发、失败明细两行仍可读。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1764（后续深读候选续审）。
