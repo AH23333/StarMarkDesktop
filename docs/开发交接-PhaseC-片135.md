@@ -9984,3 +9984,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **存储只递事实**：BoardSceneStore.TryLoad 切段含 `out bool blocked`、`blocked = BoardPolicy.SceneFileIsBlocked(true, onMain);`、`if (blocked) return false;`，抹注释后判据调用恰 1 处且不得出现 `blocked = BoardPolicy.SceneFileIsBlocked(false`，早退与无档两支不点旗。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1432（后续深读候选续审）。
+## 第一千三百一十四、片1432：WidgetLightupCheckpointGateTests.cs 深读（Tests・119→119 行・纯深读片・零码改）：组件点亮两把刻度接线门——“组件点亮后 UI 让出（Low 档）”与“组件首个组合帧提交”各恰一处、都挂在恢复任务返回后同续体、逐窗创建/点亮路径禁出现、首帧先退订再打点且合成器订阅一进一出、让出低优排一次且无 Idle、两刻度不合并。
+- **档**：tests\StarMark.Tests\WidgetLightupCheckpointGateTests.cs:1-119（119→119 行，未改）；无新测试文件。
+- **各恰一处**：抹注释后 MainWindow.xaml.cs 中 HandbackLabel 与 FrameLabel 计数均为 1，少一把退回空白、多一把意味着挪进逐颗循环。
+- **挂点在恢复返回后**：Between(`StartupProfile.Mark("组件恢复任务返回（UI 队列）")` .. `STARMARK_START_QUERY`) 须同时含 MarkUiHandback() 与 MarkFirstComposedFrame()；WidgetManager.Lifecycle.cs 与 WidgetWindow.xaml.cs 两文件抹注释后均不得出现两标签，防 12 颗变 24 行淹没被量段。
+- **首帧退订与一进一出**：MarkFirstComposedFrame 方法体含 `CompositionTarget.Rendering +=`，且 `-=` 索引存在并早于 FrameLabel；全 Main 的 `+=` 与 `-=` 各恰 1 处，防每帧双行日志或永久挂着。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1433（后续深读候选续审）。
