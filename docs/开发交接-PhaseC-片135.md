@@ -8010,3 +8010,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **压暗核对**：DimOutside 按 hole 夹矩形分行/分段压暗 BGR 乘 keep/255，保留 alpha；alpha==0 直接返回，alpha==255 仍进循环把洞外压黑；烘焙进合成图防越界标注被 XAML 压暗层盖住。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1150（后续深读候选续审）。
+## 第一千零三十二、片1150：ClipboardDropAudit.cs 深读（Integrations/Clipboard・132→132 行・纯深读片・零码改）：拖入文件启动只读对账、字节归类与重扫清理护栏复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Clipboard\ClipboardDropAudit.cs:1-132（132→132 行，未改）；无新测试文件。
+- **全绿面**：ScanAsync 读认领清单+ListFiles，空清单空目录直接回 Empty 不写日志；异常除取消外记 Error 回 null 表没跑成；CancellationToken 取消原样抛不折 null。
+- **归档核对**：BytesOf 用 OrdinalIgnoreCase 集合匹配 OrphanNames/TempNames（与 Reconcile 同口径）分别累加字节，先判 orphan 再 temp；RunAsync 仅只读数不删文件不写库，NothingToDo 时不打日志。
+- **清理核对**：CleanAsync 不接界面旧名单而是自己重扫防刚被复用的名字被误删；空待清回全零不是完成；DeleteAll 逐个取消检查，删前取 FileInfo.Length 算清掉体积，TryDelete 失败计失败并 Warn。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1151（后续深读候选续审）。
