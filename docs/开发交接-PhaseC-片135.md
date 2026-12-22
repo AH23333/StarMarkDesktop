@@ -8857,3 +8857,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清单行/操作**：RefreshAsync 读 GetIssueBookmarksAsync 清铺切空提示；RemoveAsync 按双键 ItemId+Kind+Number 删后刷新（删掉即少一行不另回执）；BuildRow 横向：HyperlinkButton `#Number  Title` 裁省略 MaxWidth340 + 非主族 kind 徽标（PR/讨论，issue 主族不标）+ 非空状态四臂签（closed/merged/answered 其它非空→open，空不占格不虚报）+ ✕；链接触 LauncherEx.TryOpenAsync 失败裸话交 ShowText 内联；移除交 removeAsync。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1271（后续深读候选续审）。
+## 第一千一百五十三、片1271：LayerDirector.cs 深读（UI/Services・280→280 行・纯深读片・零码改）：全机层序/样式唯一写入点、注册序即同角色新旧、ShowAt 两步进带、碰样式每帧对账、只挪玻璃/锚点必须 topmost、逐像素按进程归属与 Strip 几何问 chrome 复核，记两条边界观察项。
+- **档**：src\StarMark.UI\Services\LayerDirector.cs:1-280（280→280 行，未改）；无新测试文件。
+- **名册/显示**：Entries 记 Hwnd/Role/可选 ReadStyle/ApplyStyle；Register 先 Unregister 同句柄防重、注册顺序即同角色内新旧（锚点取最后注册那颗，面板晚于工具条）；ShowAt 验句柄后两步提层：TOPMOST 建带资格→TOP 带内重排并 Move/ShowWindow(SW_SHOWNOACTIVATE)，随即 Register 再 EnforceOrder 全表归位；Relocate 只改几何用 SWP_NOZORDER，MoveTo 只挪位，RaiseWithinBand 只重排；Unregister/ForgetRole 按句柄/角色逐颗摘。
+- **样式对账/归属**：ReconcileStyles 仅在 stage.NeedsFrameAudit 时算 expect=LayerRules.ShouldGlassBeClickThrough(stage)，遍历 Role==Board 且 ReadStyle 非空的项，真实 WS_EX_TRANSPARENT 与期望不符则 5s 节流 Warn、ApplyStyle?.Invoke(expect)、计修复数（只兜结果不查原因）；Classify 用 LayeredCanvasWindow.WindowAt 取命中窗，零句柄/取 pid 失败 Unknown，pid==Environment.ProcessId 判 Ours 否则 Foreign（按进程不按句柄等值防 WinUI 子窗误判）；RootOf 取 GA_ROOT 失败回原句柄。
+- **玻璃定序/锚点**：EnforceOrder 只动 Board 玻璃，其余窗由出现/交互先后自然决定；AnchorForBoard 汇总现存非 Board 角色交 LayerRules.NearestAbove 找玻璃上方紧邻角色，该角色取最后注册一颗，必须 IsWindow 且 IsSafeInsertAfter(IsTopmost(candidate), true) 才做锚（非 topmost 会把玻璃拽出带，宁可不排返零）；有锚 SetWindowPos(glass, anchor) 插其紧邻下方，无锚 RaiseWithinBand；InsertBelow 同样守 IsSafeInsertAfter(topmost above, isWindow) 且防自己插自己；MoveWithinBand 用 HWND_TOP 不用 TOPMOST。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1272（后续深读候选续审）。
