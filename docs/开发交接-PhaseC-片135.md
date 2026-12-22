@@ -12456,3 +12456,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **嵌入物/开闸/重试/救援/复制**：CountHiddenEmbeddables按type逐字embeddable、跳已删、iframe与仅值中marker不算、干净0与读不懂null（截断/非JSON/键非数组/根非对象/空/null），带空格仍解；ShouldArmAfterLoad三数全等(含全0)才真，任一null/不等/负假含(null,0,0)；ArmRetryBudget1、ShouldRetryArm(0)真，1/2/int.Max/-1假；ScreenSceneIsWorthSaving可数且非零且不小于持有、表五格加不可计数拒与持有null真；ClassifyCopyPick抛→Unavailable、false+null→Declined不写、Chosen/Unavailable写。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1785（后续深读候选续审）。
+## 第一千六百六十七、片1785：AnnotationPainterTests.cs 深读（Tests・736→736 行・纯深读片・零码改）：截图标注逐像素契约（不改底图/轮廓与线箭头/荧光一次混合/序号实心盘与最小半径/马赛克栅格一致性/GDI文字与旋转缩放边界）——用真实 RBG 通道序与墨迹外接框钉住预览与提交同源。
+- **档**：tests\StarMark.Tests\AnnotationPainterTests.cs:1-736（736→736 行，未改）；无新测试文件。
+- **底图/形状/荧光/笔宽**：Render返回新数组不改底图、无标注仍拷、非法尺寸/短缓冲抛CaptureFailureException；矩形椭圆只轮廓不填充；BGRA通道序；线含两端与中间不糊邻行；箭头墨多于线；退化箭头不抛；四形状跨度取首末点非中间采样；荧光每像素只混一次（灰200×0x70黄→112,193,224全段一致、半径外不变）；Commit宽度=InkWidth(1/2/4/8/15奇数宽整数除法)。
+- **序号与马赛克**：三档粗细实心盘像素递增（中档700–800）；圆内实心圆外不动含半径端点；MinScale仍画≥100像素；零点序号绘制前拒且原点无墨；马赛克块内平均色一致(142)、同点轻点也糊整块、涂两次同图、分段补与一次烤相等、全外不改半外裁切。
+- **文字/越界/顺序/折线**：GDI文本有墨不过度铺底且alpha补回255、底边外不改；不可画标注Paint抛模型原因；标注按序后者盖前者；折线每段顶点与中点连通不填充、单顶点拒绝；文本旋转90度立起且不搬背景、多角度墨不出Bounds(30/45/90/150/270)、缩放抓左上钉右下墨边界不偏且框墨重合、两行文字两行墨都在框内、旋转两行墨仍全在框内且明显多于单行。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1786（后续深读候选续审）。
