@@ -8549,3 +8549,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **删除/启停**：RssDelete_Click async void 从 sender.Tag 取 RssSourceRow，先 CenteredDialog 确认（说明缓存条目会随源清掉、已收藏不受影响，dedupeKey rss-source-delete），确认才移除+持久化+切空态+刷新开关与 rssRemoved；RssSource_Toggled 分两段判保留 ToggleSwitch 本体，row.SetEnabled(toggle.IsOn) 后持久化并 RefreshRssEnabled；OpenRss 跳 rss；Persist 保存 rows.Config 列表。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1227（后续深读候选续审）。
+## 第一千一百零九、片1227：BarGlyphs.cs 深读（UI/Views・147→147 行・纯深读片・零码改）：画布与截图两条工具条共用矢量图元、16 边长族形状、动作记号坐标与高亮半透例外复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Views\BarGlyphs.cs:1-147（147→147 行，未改）；无新测试文件。
+- **共用图元**：internal static BarGlyphs，Side=16 两条工具条同宽保证排排；Icon 建 16×16 Canvas 加子元素；Seg 折线默认 1.6、Curve 折线 1.5、Out/Ring/Fill 建形状再 Placed 设 Canvas.Left/Top；墨色由调用方传，宿主底色不同不归此文件。
+- **形状族**：Rectangle/Ellipse/Line/PolyLine（两段折+顶点小方块标出多段线）/Arrow（斜线加开口头）坐标集中在此，画布与截图两处复用防分岔；Select/Pen/Eraser/Clear/Undo/Through/Copy/Save/Pin/Cross/Board 等动作记号同库，Select 与 Arrow、Eraser 与 Clear 刻意不同形避免同排混淆。
+- **例外/方向**：HighlighterGlyph 固定 0x88 半透明白笔身（这支笔的画法身份，不是底色），底线吃 inkDim；UndoGlyph 通过 X(v)=left?v:Side-v 镜像左右，同一支箭头只差方向；Copy/Board/Highlighter/Clear 区分主墨与弱墨参数。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1228（后续深读候选续审）。
