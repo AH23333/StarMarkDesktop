@@ -7576,3 +7576,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **安全边界核对**：DPAPI 当前用户由系统代管，同账号同步/更新器可解，跨账号/机器解不开；不填 entropy 因同账号攻击者本可读档或反取固定值；只防磁盘明文外带，内存仍明文。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1088（后续深读候选续审）。
+## 第九百七十、片1088：SurfaceReadability.cs 深读（Core/Appearance・68→68 行・纯深读片・零码改）：底色可读字色 WCAG 对比度判据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Appearance\SurfaceReadability.cs:1-68（68→68 行，未改）；无新测试文件。
+- **全绿面**：OnLight 纯黑/OnDark 纯白；BaseFor 深色 #1F1F1F 浅色纯白；Over 按 top.A/255 src-over 合成四舍五入；Luminance 用 WCAG sRGB 线性化加权；ReadableOn 取对 OnLight/OnDark 对比度更高者。
+- **防误判核对**：不用 (0.299R+0.587G+0.114B)/255 近似，防中间调判反；不拍亮度阈值而以对比度比较解释翻脸点；只改字色且仅在用户未点文本色时插手。
+- **半透明核对**：看不见桌面壁纸时以主题基色作保守底层，薄白层仍判深底留白字，只有底色自己把表面抬到接近浅色才转黑字。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1089（后续深读候选续审）。
