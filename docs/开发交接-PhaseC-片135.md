@@ -9396,3 +9396,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **NameOfCode 非对称**：按 Code 精确查表：`Python` 命中、`python` 返回 null（大小写敏感）、`Rust ` 带尾空格返回 null（不 trim）、未知 Brainfuck 返回 null；注释明确标记为与 Normalize 的刻意差异。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1348（后续深读候选续审）。
+## 第一千二百三十、片1348：BuildInfoWordGateTests.cs 深读（Tests・65→65 行・纯深读片・零码改）：构建诊断兜底句不得在 Abstractions 写死汉字、须交三语表键并被消费一次、正反扫描器验真的源码门复核。
+- **档**：tests\StarMark.Tests\BuildInfoWordGateTests.cs:1-65（65→65 行，未改）；无新测试文件。
+- **汉字归零**：用 FormatScanner 扫字符串字面量，`BuildInfo.cs` 不得含汉字/假名字符；同时正件扫描 `RssFeed.cs` 必须扫出汉字，防扫描器自身变聋。
+- **键单一消费**：`BuildInfo` 中 `Locale.T("diag.value.buildUnknown")` 恰出现 1 次且旧字面 `未知（` 为 0；说明兜底句按采集时 Locale.T 取词，不提前冻结中文。
+- **三语表完整**：UiStrings 中 `new Entry("diag.value.buildUnknown",` 恰 1 条，正则抽三列全部非空白；`DiagnosticsService` 里 `DiagnosticEntry.Fact(BuildInfo.Display)` 消费点恰 1 处。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1349（后续深读候选续审）。
