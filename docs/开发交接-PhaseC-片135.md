@@ -11532,3 +11532,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **不可读收口/打开分支/启动回填**：RegisterAsync 含 return false 且 scene-unreadable 索引早于 RecordItemAsync；Open 体含 OpensAsScene 早于 TryOpenDetailedAsync，含 BoardsWindows.OpenSceneAsync(item.SourceId)；Open 体含 boards.openFailedTitle 与 Body 且 card.open.fail 0；App 中 BackfillAsync 恰 1 且含 await Task.Delay(6000);。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1653（后续深读候选续审）。
+## 第一千五百三十五、片1653：ClipboardEntryTests.cs 深读（Tests・278→278 行・纯深读片・零码改）：批次 IA/P-307 剪贴板条目↔Item 映射与 extra_json 状态读写——Build 统一形状（Type Clipboard、Source Clipboard、SourceId 按全文归一、空 Uri、时间两列、SyncedAt null、Tags 空）；正文进 Description 第二行可搜且 CRLF 归一 LF、Title 只取首行省略号；超 MaxStoredChars 截断且 FullLength 记原文长度、键按全文算防长文互盖、未截断双零；Subtitle 恒空（显示侧现念四词）；截断时 FullLines 记总行数；扩展默认 CopyCount 1/App/Format；文件形往返；MergeForReplay 升次数保留陌生键（mine）并清旧截断与 FullLines；坏 JSON 六形回默认不抛；非正 CopyCount 读 1；控制字符标题不超预算；clipDropFiles 认领名单往返、空或 null 删键、坏 JSON/非数组/空数空读无认领、混合垃圾只留可读非白串、合并旧先新后去重、无新认领留旧、旧 clipFile/clipThumb 类型错乱或空白换本次草稿名。
+- **档**：tests\StarMark.Tests\ClipboardEntryTests.cs:1-278（278→278 行，未改）；无新测试文件。
+- **Build 形状/正文/截断**：hello world 得 Clipboard 类型源、SourceId 前缀与 BuildSourceId 相等、空 Uri、时间 1700000000 两列、SyncedAt null、Tags 空；两行文 Description 归一 LF 含正文关键词、Title 无换行且为首行加单二字省略；超长正文 Length 为 MaxStoredChars、IsTruncated 真、FullLength 原长、SourceId 按全量算；正常文双零；两形 Subtitle 均空串；九行超长 FullLines 9 且 FullLength 原长；正常双零。
+- **扩展/MergeForReplay/坏 JSON**：firefox 文默认 CopyCount 1、App 与 Format；文件形 Format 与 App 往返；旧超长塞 mine=42 合并短新文 copyCount 7：CopyCount 7、App edge、未截断、FullLength/FullLines 0、mine 仍 42；六形坏 json 皆回 CopyCount 1、FormatText、App null、未截断、FullLength 0；存 0/-3 读 1、存 9 读 9；重复 a 制表超长 Title 长 ≤ MaxTitleChars。
+- **认领名单往返与清理**：WithDropFilesOf 两名单往返相等；传空数组或 null 后串不含 clipDropFiles；六形坏 json（null/空/坏/数组/单数串/空数）DropFileNamesOf 全空；混合 42/true/串/空/空白的数组只留报告 pdf；合并旧件与新件（含重复旧）得旧先新后两唯一；无新认领合并仍留旧件。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1654（后续深读候选续审）。
