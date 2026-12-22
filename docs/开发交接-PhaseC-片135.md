@@ -8388,3 +8388,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **查询词构造**：BuildFtsQuery 走 CjkTokenizer.SplitForQuery；CJK 词元已是二元组直接裸拼；含非字母数字加双引号并双写引号；普通词加前缀 `*`；AND/OR/NOT/NEAR 忽略大小写降级小写普通词防被 FTS5 当算符报语法错误；空 token 返空串。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1204（后续深读候选续审）。
+## 第一千零八十六、片1204：NativeMethods.cs 深读（Integrations/SystemTray・257→257 行・纯深读片・零码改）：托盘与剪贴板 Win32 声明、WNDCLASSEX/NOTIFYICONDATA 结构、已删热键与气泡旗标、Canvas 借用函数保护注记复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\SystemTray\NativeMethods.cs:1-257（257→257 行，未改）；无新测试文件。
+- **全绿面**：常量含 WM_*/TRAY_CALLBACK=0x8001、剪贴板格式 CF_UNICODETEXT 13/CF_HDROP 15/CF_DIB 8/CF_DIBV5 17 与 WM_CLIPBOARDUPDATE、菜单 IDM_* 1001..1004 及 MF_*/TPM_*；NIM_MODIFY 供 tooltip 换语言；字节布局结构 WNDCLASSEX(WndProcDelegate FunctionPtr+LPWStr)、POINT、NOTIFYICONDATA(Unicode ByValTStr 128/256/64+guidItem+hBalloonIcon)、BITMAPINFO。
+- **函数面**：RegisterClassExW/CreateWindowExW/DestroyWindow/DefWindowProcW/Set&GetWindowLongPtrW 做托盘隐藏消息窗；GetModuleHandleW、LoadCursorW、ShowWindow、SetForegroundWindow、GetCursorPos、DestroyIcon；LoadImageW 按系统小图标尺寸取 .ico；CreatePopupMenu/AppendMenuW/TrackPopupMenuEx/Shell_NotifyIconW 管托盘菜单与图标。
+- **剪贴板/借用**：Add/RemoveClipboardFormatListener、OpenClipboard（忙时 false 调用方短重试）、CloseClipboard、IsClipboardFormatAvailable、GetClipboardData、RegisterClipboardFormatW(0=未注册)、GlobalSize/Lock/Unlock、GetForegroundWindow/GetWindowThreadProcessId；GetDC/ReleaseDC/DeleteObject/CreateDIBSection 注释标明是 Canvas/LayeredCanvasWindow 抓屏 DIB 链在用，不能按目录数当死代码删。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1205（后续深读候选续审）。
