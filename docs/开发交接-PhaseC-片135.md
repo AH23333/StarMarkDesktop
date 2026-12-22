@@ -9354,3 +9354,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **回调单一职责**：三颗变更回调只允许写成 `=> ApplyKey(d, e.NewValue as string);`、`=> ApplyToolTipKey(...);`、`=> ApplyPlaceholderKey(...);`，不许在回调里另写取词。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1342（后续深读候选续审）。
+## 第一千二百二十四、片1342：MockGitHubSource.cs 深读（Tests/SmokeTest・60→60 行・纯深读片・零码改）：烟测用模拟 GitHub 源固定两条 starred 条目、可用性与空搜索返回的夹具契约复核。
+- **档**：tests\StarMark.SmokeTest\Mocks\MockGitHubSource.cs:1-60（60→60 行，未改）；无新测试文件。
+- **构造数据**：初始化两条 GitHubStar：`mock-repo-1`（C#，1234 星，tags csharp/test）与 `mock-repo-2`（Rust，5678 星，tags rust/system）；Uri 指向 testuser 仓库，时间戳取当前 Unix 秒。
+- **源契约**：`SourceId` 为 ItemSources.GitHub，`DisplayName` 为 `Mock GitHub Stars`，`IsAvailable` 恒 true；用于验证 SyncCoordinator 的 Fetch→Upsert→Search 全链路而不访问真实 GitHub API。
+- **异步接口**：`FetchAsync` 直接返回两条条目且 hasMore=false；`SearchAsync` 忽略查询与过滤参数返回空列表。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1343（后续深读候选续审）。
