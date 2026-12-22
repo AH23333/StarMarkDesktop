@@ -9067,3 +9067,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **IAlarmEditor 菜单链**：`Alarms`/`IsFull` 直转 VM；`Apply(Action edit)` 先同步执行 edit 再 try/await PersistAsync，异常 StarLog.Error 记内存已改但重启会丢；Add/SetEnabled/ToggleEnabled/SetDays/SetTime/Remove/ConfirmPending 都包 Apply，唯独 `TestFire` 直转 VM 不落盘；`ToggleEnabled` 特意由 VM 读条目本身翻，避免界面快照回写出现按两下才关；`PendingCount` 现算 `AlarmPolicy.IsPending(item,Now)`；`NextDueAt` 遍历 Enabled 条目用 `AlarmPolicy.NextOccurrence(item,now)` 取最早（现读 Core，不另算一套）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1301（后续深读候选续审）。
+## 第一千一百八十三、片1301：AssemblyInfo.cs 深读（Tests・10→10 行・纯深读片・零码改）：测试程序集关闭并行的原因、DataChangeHub 静态广播在并行精确计数断言下的污染窗口与生产锁串行背景复核。
+- **档**：tests\StarMark.Tests\AssemblyInfo.cs:1-10（10→10 行，未改）；无新测试文件。
+- **装配级处置**：文件只有一条 `[assembly: CollectionBehavior(DisableTestParallelization = true)]`，把整个测试程序集设为不并行；注释说明这不是性能取舍而是正确性要求。
+- **污染链**：`DataChangeHub` 是进程级静态广播枢纽，任何仓储写入都会 `Notify` 并遍历全进程共享订阅者；`DataChangeHubTests` 用订阅计数精确等于 0/1 断言语义，若与其他类并行，外部写入会在 Subscribe→Dispose 窗口快照到存活委托并在其后调用，使 `Unsubscribe_StopsReceiving` 的 0 断言偶发失败。
+- **为何只影响测试**：Debug 下 JIT 延长局部引用生命周期、弱委托不易即时回收，窗口更宽；生产侧单进程且写入/退订都由 lock 串行，因此注释明确判定为全局静态＋并行精确计数的固有冲突，不是生产缺陷。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1302（后续深读候选续审）。
