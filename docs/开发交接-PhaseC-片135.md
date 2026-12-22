@@ -10545,3 +10545,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **判据纯转发**：ItemCardPolicy.cs 恰 1 处 TitleDisplayChars = 40、省略号字面 0、title[.. 0，且含 `public static string TruncatedTitle(string title) => TextTrim.Ellipsize(title, TitleDisplayChars);`——SC 起切法与省略号都上交 TextTrim，再自己切一刀就是第二份切法（与 RZ 的 DescribeBytes 同条）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1512（后续深读候选续审）。
+## 第一千三百九十四、片1512：NumberTextTests.cs 深读（Tests・166→166 行・纯深读片・零码改）：数字读数唯一出处 NumberText（RZ，P-122 另一半）——七文化实测定收口边界、纯整数不收、出口免疫当前文化、逐字形状钉死、天气键 Fixed3 唯一分隔逗号、字节梯子双入口逐字相等。
+- **档**：tests\StarMark.Tests\NumberTextTests.cs:1-166（166→166 行，未改）；无新测试文件。
+- **实测边界**：前提测在 de-DE 下钉 1234.5→1234,5、N0→1.234.567、P0→15 %、无格式默认也走文化；ar-EG 小数变 ٫、百分号 ٪；hi-IN N0 变 12,34,567（lakh 分组位数对分组错）；反面纯整数形状 {5:00}→05、{1234.5:0}→1235、{5L}→5、Guid N 串七文化逐字相同⇒判据不收，避免闹钟/倒计时/UTC 偏移等 7 处纯补零被无谓拖入。
+- **判据免疫**：七文化循环下 NumberText.Grouped(1234567)=1,234,567、Grouped(1234567.5)=1,234,568、UpTo1(1234.5)=1234.5、UpTo1(2.04)=2、UpTo2(1.25)=1.25、UpTo2(1.005m)=1.01、Fixed1(1234.5)=1234.5、Fixed2(0.85)=0.85、Fixed3(52.371)=52.371、Percent(0.15)=15% 全逐字一致。
+- **逐字形状**：Grouped 0/999/1234/-12345 → 0/999/1,234/-12,345（负号位置也固定）；UpTo1 2.0→2（尾零不写）、1.5→1.5、1.25→1.3（平局舍上钉形状而非给算法下结论）；UpTo2 1.25/1.5/2.0；Percent 0.153/1.0/0.0→15%/100%/0%；decimal 路径 1.005m 走 decimal 出口不静默降 double。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1513（后续深读候选续审）。
