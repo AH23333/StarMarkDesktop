@@ -7464,3 +7464,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **副标题核对**：依次拼非空白语言 Trim、总数；仅 via==TrendingHtml 且 PeriodGain 非 null 时追加本期新增，Search API 兜底不显示本期段；空白 Description 归 null。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1072（后续深读候选续审）。
+## 第九百五十四、片1072：HabitReport.cs 深读（Abstractions/Insights・52→52 行・纯深读片・零码改）：习惯统计月度曲线与 topic 频次 DTO 契约复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Insights\HabitReport.cs:1-52（52→52 行，未改）；无新测试文件。
+- **全绿面**：MonthCount(Year,Month,Count) 按月分桶且零值月在；TopicStat(Topic,Count)；HabitReport 含 TotalStars/StarsWithoutTime/MonthlyStars/TopicCounts。
+- **诚实口径**：缺/坏 starred_at 行计入 StarsWithoutTime 不进曲线，由界面如实提示「X 颗无时间」；空曲线与从未 star 由 TotalStars 区分。
+- **排序核对**：MonthlyStars 从首颗有效月零补齐到今月或最晚数据月较晚者并升序；TopicCounts 频次降序同频字序升序，引擎交全量不截断，Top N 由界面切。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1073（后续深读候选续审）。
