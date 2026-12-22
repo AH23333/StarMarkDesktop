@@ -10405,3 +10405,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **五个消费点在各自方法体内问**：Outlets 五组（TryReadEntryImage、TryReadFileAsPngAsync、ReuseImageAsync、PinImageMenuText、ClipboardImageMissingText）逐组 MethodBody 含 ClipboardPolicy.{member} 且不含 Fact 抄本；普查按后果扫四处而非按写法扫（#193 同形）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1492（后续深读候选续审）。
+## 第一千三百七十四、片1492：DittoTextFormatPrecedenceTests.cs 深读（Tests・150→150 行・纯深读片・零码改）：Ditto clip 同带 CF_UNICODETEXT 与 CF_TEXT 时宽字符优先且判定不看行序；空白宽字符行不吞 ANSI；仅 ANSI 正读并标 CF_TEXT；无文本行兜底 Main.mText。
+- **档**：tests\StarMark.Tests\DittoTextFormatPrecedenceTests.cs:1-150（150→150 行，未改）；无新测试文件。
+- **两种行序同一答案**：自建最小 Ditto 库（Main 与 Data 两表）；宽先或单字节先入库，ReadRecent 后都只读出一条且 Text=宽字符正文、Format=FormatUnicodeText，证明不依赖 SELECT 无 ORDER BY 的 Data 行序。
+- **仅 ANSI 与空白宽行**：仅 CF_TEXT 的条目读出 CF-TEXT-ONLY 标 FormatAnsiText（内容刻意 ASCII，不依赖跑测试机器的 OEM 码页）；宽字符行只有空白时不顶占 Format、不把空白写进 Text，读出 REAL-TEXT 标 ANSI（防标题格变空白）。
+- **兜底与夹具隔离**：没有文本行时 Main.mText「只有 mText」作兜底（对应 CF_HDROP 那种 clip）；刻意自建小库不复用 DittoSourceTests 共享夹具，避免新增行牵动其计数读数（#160）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1493（后续深读候选续审）。
