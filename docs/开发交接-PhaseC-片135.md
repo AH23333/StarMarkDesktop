@@ -9613,3 +9613,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **偏移与坏输入**：`2024-05-01T20:00:00+08:00` 与 Z 同为 1714564800，锁文化不破坏偏移语义；null、空串、中文“昨天”均回 null 不抛。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1379（后续深读候选续审）。
+## 第一千二百六十一、片1379：DittoDbLocationTests.cs 深读（Tests・86→86 行・纯深读片・零码改）：Ditto 库位置候选须以装机版 %APPDATA%\Ditto\Ditto.db 领头、保留老文档形与 LocalAppData 并去重、取首个存在、不可用提示带路径与表键。
+- **档**：tests\StarMark.Tests\DittoDbLocationTests.cs:1-86（86→86 行，未改）；无新测试文件。
+- **候选集形状**：`CandidateDbPaths()` 首项为 `%APPDATA%\Ditto\Ditto.db`（Ditto 3.25 装机实测形），仍含 `%APPDATA%\Ditto\DB\DittoDB.db` 与 `%APPDATA%\Ditto\DittoDB.db`；若 LocalAppData 与 AppData 不同还须含 `%LOCALAPPDATA%\Ditto\Ditto.db`，且大小写不敏感去重无重复。
+- **两根领头**：AppData 与 LocalAppData 各自过滤后第一项均指向 `Ditto\Ditto.db`；旧候选表全按 DittoDB.db 探会让装着 Ditto 也永远不可用。
+- **取首个存在**：临时目录放置 `DittoDB.db`，`FindDbPath([missing, hit])` 返回 hit；全不存在时返回候选第一条，便于提示说明找过哪里；finally 删目录。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1380（后续深读候选续审）。
