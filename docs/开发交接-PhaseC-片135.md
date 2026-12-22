@@ -10117,3 +10117,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **动作守门与回声口径**：ItemCardActions.cs 中 `if (!vm.CanCopyAsImage) return;` 恰 1 处（只属 CopyImage），含 `if (!vm.CanPinAsImage) return;`，并留“不经剪贴板”说明防止后来补登记回声。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1451（后续深读候选续审）。
+## 第一千三百三十三、片1451：FileKindQueryTests.cs 深读（Tests・129→129 行・纯深读片・零码改）：搜索栏类型多选→Everything 检索式翻译——空选无碎片、单类 ext: 分号无点无空格、多类并进单个 ext:（拆两个会被 AND 恒零）、输出按枚举声明序与勾选序无关、单选 Folder 出 folder: 且抑制 ext:、修饰词按 size→dm 固定序后置、重复勾选去重不重复扩展名、Compose 仅 Trim 关键词并空格拼碎片、无碎片原样直通（保留尾随空格与手写语法）。
+- **档**：tests\StarMark.Tests\FileKindQueryTests.cs:1-129（129→129 行，未改）；无新测试文件。
+- **空选与单类**：Fragments(null) 与空数组均空；单选 Picture 恰得 `ext:png;jpg;jpeg;gif;bmp;webp;tif;tiff;ico;svg` 一颗。
+- **多类并集与声明序**：Document+Picture 合成单颗 ext:（冒号恒 1），以 DocumentExt 接 PictureExt；Music+Document 与 Document+Music 输出相同且以 `ext:`+DocumentExt+`;` 开头；重复 Picture 两次结果与单次相同。
+- **文件夹优先与修饰词**：仅 Folder 得 `folder:`；Folder+Video 不含 ext: 且含 folder:（文件夹无扩展名，同 AND 必零）；Recent+Large+Archive 得 ext: 在前、`size:>100mb`、`dm:7days` 顺序固定；无类别只要 Large+Recent 得后两词。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1452（后续深读候选续审）。
