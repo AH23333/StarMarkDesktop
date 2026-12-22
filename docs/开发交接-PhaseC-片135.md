@@ -9893,3 +9893,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **VM 标 MOTW**：AddDroppedFilesAsync 含 materializedStaging、`TodoAttachmentStorage.TryMarkInternetZone(stored)` 与 `TodoVirtualFileMaterializer.DiscardStaged(path)`，且 CopyIn(id, path) 索引早于 TryMarkInternetZone，因 ADS 不随 File.Copy 走必须标在托管副本。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1419（后续深读候选续审）。
+## 第一千三百零一、片1419：BoardPolicyScenePickTests.cs 深读（Tests・112→112 行・纯深读片・零码改）：画板主档/退路选择判据 PickReadableScene 真实字节行为——完好主档优先且不标 restored、缺主档或垃圾主档取 .bak 并标 restored、带空白或换键序仍认、双坏返空、退路恢复再写不滚掉退路。
+- **档**：tests\StarMark.Tests\BoardPolicyScenePickTests.cs:1-112（112→112 行，未改）；无新测试文件。
+- **正常与退路**：主档为完整 excalidraw JSON 时返回主档字节且 fromBackup=false（不误报从退路捡回导致再次写盘）；主档 null 时取 backup 且 fromBackup=true。
+- **垃圾主档四形态**：空字节、截断 `{"type":"excalidraw","elements":[`、非 JSON 文本、带 trailing junk 四类主档均回 backup=true，防“主档在却打不开”时另起新板绕过唯一退路。
+- **形状宽容与失败语义**：前后带 `\r\n\t ` 空白的 doc 仍认且原样交回不改写；键序不同（files 在前）仍认作可加载板档；双空或双坏（`{}{`）时返回 false、bytes 为空、fromBackup=false，不把垃圾当空板交出。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1420（后续深读候选续审）。
