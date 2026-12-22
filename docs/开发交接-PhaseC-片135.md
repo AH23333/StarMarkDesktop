@@ -7086,3 +7086,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：全局时钟跨测试累加，断言比大小不硬编码序号。
 - **验证**：无码改；docgates-1017 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1018（Core/Feed）。
+## 九百、片1018：RssActivation.cs 深读（Core/Feed・31→31 行・纯深读片・零码改）：RSS 总开关 null/false 三态语义与有效源判定全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Feed\RssActivation.cs:1-31（31→31 行，未改）；无新测试文件。
+- **全绿面**：IsOn 表过态以 stated 为准，null 才回退 HasEnabledSource；后者要求非 null 且存在启用且 URL 合法源。
+- **核对**：老用户 null 自动出现；明确关过不被源列表推翻；读档失败/null/空/非法 URL 均判关。
+- **观察**：只管可见性，抓取筛选仍由调用方按 Enabled/UrlProblem 处理，属职责边界。
+- **验证**：无码改；docgates-1018 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1019（Core/Canvas）。
