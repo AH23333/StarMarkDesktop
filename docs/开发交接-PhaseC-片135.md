@@ -10342,3 +10342,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **双键解除与无外键**：RemoveItemBoardAsync 未挂过或 item_id 对不上都返 false 且行不动（只凭 scene_id 删会带走别人的挂联）；真删返 true、再删 false 幂等；只解除 7 的，8 对同板挂联保留；未知 itemId 12345 也能挂（无外键口径同墓碑/摘抄/问答历史，id 不复用，残留行无害）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1483（后续深读候选续审）。
+## 第一千三百六十五、片1483：TopicIndexTests.cs 深读（Tests・144→144 行・纯深读片・零码改）：GitHub topics 全量进 FTS 与展示面 Take(10) 两面分离、description 回归钉、三条重建入口不冲掉第 11+ 颗 topics。
+- **档**：tests\StarMark.Tests\TopicIndexTests.cs:1-144（144→144 行，未改）；无新测试文件。
+- **展示十颗与索引全量**：StarWithTopics(20) 的展示 Tags 只带前 10（映射层 Take(10)），ExtraJson 的 GitHubStarMeta.Topics 存全量 20；SearchAsync(topic15) 命中单条 owner/repo-1；topic3 走标签路径仍命中；terminals 走 description 回归钉仍命中。
+- **片424 三条重建臂**：SetNoteAsync、AddTagAsync、SetItemTagsAsync 各自执行后搜 topic15 仍单条命中——旧 WriteSearchTextAsync 只拼 title/description/notes/tags/摘抄，会把 UpsertOne 才写的 topics 全量段抹掉，前 10 颗经标签仍在而第 11+ 颗静默消失。
+- **三条入口各代表一条腿**：SetNote 与 AddTag 是单行重建（RebuildSearchTextAsync）；SetItemTags 是批量那条（调用方自读 title/标签再直调 WriteSearchTextAsync，正是改参数就会漏传的入口），故单独钉。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1484（后续深读候选续审）。
