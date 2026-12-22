@@ -12666,3 +12666,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **校验与图标**：检查publish/StarMark.UI.exe存在否则throw；递归找首个.ico但排除bin/obj/publish/dist，找不到则跳过让Windows用exe内嵌图标。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1815（后续深读候选续审）。
+## 第一千六百九十七、片1815：DailyStarWidget.xaml 深读（StarMark.UI・50→50 行・纯深读片・零码改）：每日一星摘要卡——顶签静态键+卡片六行信息与打开钮+空态，所有动态文本由code-behind重贴以适应换语言。
+- **档**：src\StarMark.UI\Views\DailyStarWidget.xaml:1-50（50→50 行，未改）；无新测试文件。
+- **网格**：Padding 12,10,12,12、RowSpacing 10，两行自动/星；顶签FlipTag绑widget.dailystar.flipTagline，字号11透明度0.65。
+- **卡片**：CardHost走Card样式内距12；横排GlyphText 15与TitleText 14粗体最多两行省略；其下Subtitle、Description（12号最多高54省略）、Stars、Evidence均按层级弱化。
+- **操作与空态**：OpenButton绑定widget.dailystar.open走AccentButton右对齐Click=Open_Click；EmptyHint同格默认Collapsed，无star时由代码贴EmptyState键加实参。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1816（后续深读候选续审）。
