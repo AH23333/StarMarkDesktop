@@ -7569,3 +7569,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **安全核对**：名字匹配用进程名而非窗口标题（标题易伪装）；隐藏不等于无窗，托盘最小化主窗仍在；启动首帧约 0.5s 宽限期防误杀正在建窗的新实例。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1087（后续深读候选续审）。
+## 第九百六十九、片1087：SecretProtector.cs 深读（Abstractions・68→68 行・纯深读片・零码改）：DPAPI 凭据落盘封装、前缀版本与明文回落复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\SecretProtector.cs:1-68（68→68 行，未改）；无新测试文件。
+- **全绿面**：Protect 空/null 原样；否则 UTF8→ProtectedData.Protect(CurrentUser) 后拼 `dpapi1:`+Base64；IsCipher 仅认该前缀；Unprotect 空/null、明文原样，密文解密失败回 null。
+- **语义核对**：失败回 null 表「当没配」，绝不把密文原样当凭据外发；加密空值不包壳避免混淆「没配」与「配了解不开」；加密失败抛出使落盘不装成功。
+- **安全边界核对**：DPAPI 当前用户由系统代管，同账号同步/更新器可解，跨账号/机器解不开；不填 entropy 因同账号攻击者本可读档或反取固定值；只防磁盘明文外带，内存仍明文。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1088（后续深读候选续审）。
