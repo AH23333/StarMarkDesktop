@@ -7583,3 +7583,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **半透明核对**：看不见桌面壁纸时以主题基色作保守底层，薄白层仍判深底留白字，只有底色自己把表面抬到接近浅色才转黑字。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1089（后续深读候选续审）。
+## 第九百七十一、片1089：Highlighter.cs 深读（Core/Text・68→68 行・纯深读片・零码改）：搜索字段高亮切片、整串优先与分词回落复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Text\Highlighter.cs:1-68（68→68 行，未改）；无新测试文件。
+- **全绿面**：Split 空 text 回空表、空白 query 回单段非命中；先对 Trim 后整串 OrdinalIgnoreCase IndexOf，命中则切前/命中/后最多三段含命中段原文；未命中退化按空白拆词长词优先找首个命中。
+- **对齐核对**：行为对齐扩展 `highlight()`，只亮首个匹配片段防长文视觉噪音与逐词着色开销；词拆分用 Unicode 空白 RemoveEmpty+Trim，与 CjkTokenizer 同口径。
+- **边界核对**：命中长度 `Math.Min(q.Length, text.Length-idx)` 防越界，保留原文大小写切片；无命中回单段非命中不丢文本。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1090（后续深读候选续审）。
