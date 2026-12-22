@@ -7135,3 +7135,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：接口无默认实现与状态，纯读方法；未知/负值/上限归一由 PerformanceSettingsPolicy 等调用方处理，本接口只报告原值。
 - **验证**：无码改；docgates-1024 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1025（后续深读候选续审）。
+## 第九百零七、片1025：NetworkAdapterCounters.cs 深读（Abstractions/SystemMonitor・26→26 行・纯深读片・零码改）：网卡类型位与累计收发字节模型复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\SystemMonitor\NetworkAdapterCounters.cs:1-26（26→26 行，未改）；无新测试文件。
+- **全绿面**：record struct 六字段：IfType、TunnelType、OperStatus、HardwareInterface、InBytes、OutBytes；原生侧只原样上报累计字节，不做筛选或算术。
+- **判据分层核对**：`24`＝软件回环、`0`＝非隧道、`1`＝链路已起、HardwareInterface 用于区分会把底层计数再记一遍的托管/Wi-Fi Direct/虚拟接口；该判定留 Core 可单测。
+- **边界核对**：累计字节 long，不预先求和避免溢出；TunnelType/OperStatus 保留原值供 Core 过滤；`Integrations` 不引用 `Core` 的分层约束由此 DTO 满足。
+- **验证**：无码改；docgates-1025 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1026（后续深读候选续审）。
