@@ -6696,3 +6696,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 未加纯数字标识符前导零禁令（`beta.01` 仍收），只堵结构/非法字符/路径形态避免误伤日期样式标签；② `UpdateStaging.cs:54` 仍直接拿通过清单闸的 `manifest.Version` 作目录名，后续可加安全段兜底；③ 核心段 1/2 段补零、构建元数据丢弃口径未动。以上只记录不扩本轮。
 - **验证**：build 0/0（build960red.log/build960.log）＋旧码红 red960.trx 1 红（总计 1）＋定向 365/365＋docgates-960 34/34＋docgates-960b 34/34＋全量 `8616/8616`（wi37c-960.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片961（版本/更新边界续审）
+## 八百四十三、片961：UpdateStaging.cs 深读（Core/Updates・193→204 行・实锤 1 颗 behavior 已修＋1 例门测）：可信判决中的版本串未做目录名防御，`../` 可把暂存目标与递归删除面带出 stagingRoot。
+- **档**：src\StarMark.Core\Updates\UpdateStaging.cs:54,194-203（193→204 行）；tests\StarMark.Tests\UpdateStagingVersionSegmentTests.cs:1-60（新建，60 行；Fact :19-59）。
+- **实锤**：`:54` 用 `manifest.Version + ".new"` 在 `stagingRoot` 下 `Path.Combine`，`:57` 递归删目标，版本串未当目录段验形；证据：直接构造 `Outcome.Trusted`＋版本 `../escape` 时旧码返回 `Staged` 并在根外建出 `escape.new`。修法：`:54` 调 `SafeTreeName`，新增 `:194-203` 校验空串/`.`/`..`/路径分隔/非法文件名字符/尾随点与空格，不通过抛 `ArgumentException` 由既有 `:97-102` 接成 `DiskWriteFailed`；现有行 1-192 未动，旧指针零漂移。
+- **门测**：新建 Fact `UnsafeVersionSegment_IsRejectedBeforeTouchingDisk`（UpdateStagingVersionSegmentTests.cs:19-59，新文件 60 行），真 temp＋真 zip＋手造可信判决断言 `DiskWriteFailed`、`IsStaged=false` 且根外 `escape.new` 不存在；旧码 red961.trx 1 红 0 绿（总计 1），修后定向 279/279（target961.trx）。
+- **观察项**：① 只兜目录名，清单内文件路径仍以编解码器相对路径闸为准；② 不新增枚举，沿用 `DiskWriteFailed`；③ Windows 设备保留名由 OS 异常落同一兜底，未单列。以上只记录不扩本轮。
+- **验证**：build 0/0（build961red.log/build961.log）＋旧码红 red961.trx 1 红（总计 1）＋定向 279/279＋docgates-961 34/34＋docgates-961b 34/34＋全量 `8617/8617`（wi37c-961.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片962（更新/暂存边界续审）

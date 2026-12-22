@@ -51,7 +51,7 @@ public static class UpdateStaging
         var staged = false;
         try
         {
-            target = Path.Combine(stagingRoot, manifest.Version + UpdateAssets.NewTreeSuffix);
+            target = Path.Combine(stagingRoot, SafeTreeName(manifest.Version) + UpdateAssets.NewTreeSuffix);
             Directory.CreateDirectory(stagingRoot);
             // 上一次失败留下的半截树不算"已经摊好"：先清干净再摊。这是自愈，不是让用户去删目录（P-54 同口径）。
             if (Directory.Exists(target)) Directory.Delete(target, recursive: true);
@@ -189,5 +189,16 @@ public static class UpdateStaging
             // 在这里抛出去只会把"更新失败"变成"更新失败并且崩在收尾"（尺子不许弄崩被量的东西）。
             StarLog.Warn($"[更新] 半截暂存树没删掉：{ex.GetType().Name}");
         }
+    }
+
+    /// <summary>暂存目录名必须只是版本串本身：拒绝空串、父目录指向、路径分隔符、非法文件名字符与尾随点/空格。</summary>
+    private static string SafeTreeName(string version)
+    {
+        if (version.Length == 0 || version is "." or ".."
+            || version != Path.GetFileName(version)
+            || version.EndsWith('.') || version.EndsWith(' ')
+            || version.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            throw new ArgumentException("manifest version is not a safe directory name");
+        return version;
     }
 }
