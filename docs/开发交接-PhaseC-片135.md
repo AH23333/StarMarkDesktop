@@ -8591,3 +8591,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **诊断转储**：SetupDiag 仅 STARMARK_DIAG 非空时启用 1.5 秒 DispatcherTimer；每 tick 往文件追加 tick/当前页/搜索框文本，若当前 SearchPage 追加查询/空态/结果数/搜索中，若 FolderTreePage 追加根节点与 Hydrate 卡片摘要；STARMARK_SIM_QUERY 非空时模拟：空框写入查询，回车后查询匹配且 _diagSimStep=0 则置 1 并清空框。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1233（后续深读候选续审）。
+## 第一千一百一十五、片1233：MainViewModel.cs 深读（UI/ViewModels・164→164 行・纯深读片・零码改）：全局标签/语言/健康/生命周期筛选转发、对比选择篮单源状态与计数加载复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\ViewModels\MainViewModel.cs:1-164（164→164 行，未改）；无新测试文件。
+- **全局标签筛选**：GlobalTagFilters 集合；Toggle 按 OrdinalIgnoreCase 找同名移除或添加 TagFilterChip 后统一 OnGlobalTagFiltersChanged；Remove 找不到即静默返回；Set 清空后逐个添加再广播；Clear 空集合不广播；OnChanged 同步 HasGlobalTagFilters=Count>0 再触发 GlobalTagFiltersChanged，供标签页/文件夹页消费。
+- **三条浏览过滤**：CurrentLanguage 空串=不过滤，partial OnCurrentLanguageChanged 触发 LanguageFilterChanged；CurrentHealthFilter StarHealth? null=不过滤，变化触发 HealthFilterChanged；CurrentLifecycleFilter string? null=不过滤/四值/Unlabeled 哨兵，变化触发 LifecycleFilterChanged；均由主界面下拉直写、消费页订阅重载。
+- **对比选择篮**：Compare 持有唯一 CompareBasket 实例；ToggleCompare 调 Compare.Toggle 后无论成功或满篮拒绝都触发 CompareSelectionChanged（回执“满了”也需刷新提示）；RemoveCompare 不含则不动，否则移除并广播；ClearCompare 空篮不动，否则清空并广播。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1234（后续深读候选续审）。
