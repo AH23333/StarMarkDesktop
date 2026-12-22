@@ -7961,3 +7961,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **转义核对**：Markdown 标题 EscapeLinkText、描述 SanitizeDescription；HTML href/title 走 EscapeHtml、描述先 NormalizeDescription 再 EscapeHtml；链接地址直接入 href 由 EscapeHtml 挡引号。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1143（后续深读候选续审）。
+## 第一千零二十五、片1143：FolderPathUtil.cs 深读（Abstractions・121→121 行・纯深读片・零码改）：文件夹树分层路径、伪根排序与显示名单一出口复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\FolderPathUtil.cs:1-121（121→121 行，未改）；无新测试文件。
+- **全绿面**：六个伪根 ASCII id；GetSegments 按类型分派 Bookmark/File/GitHubStar/Clipboard/默认 Other，空路径兜底 Other；RootOrder 固定 Pinned -1、GitHub0、Clipboard1、两 Other 2/3、Other 4、用户夹 100。
+- **书签核对**：BookmarkSegments 解析 BookmarkMeta.FolderPaths，每个元素即一级不按 `/` 切，null/空白/纯斜杠元素单独跳过，其余 Trim；坏 JSON 或全空兜底 other-bookmarks。
+- **文件核对**：FileSegments 仅 file:// 经 PreferredPathFromUri 还原真实盘路径（先问 existsOnDisk 决定原样/解码形），去首尾斜杠按 / 与 \\ 拆且去掉末段文件名，至少两段才成层级否则 other-files。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1144（后续深读候选续审）。
