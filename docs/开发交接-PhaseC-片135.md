@@ -7737,3 +7737,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **字段取舍**：只带身份三元组、展示三元组、用户笔记标签与时刻；不带巡检态 health/stale、内部 ExtraJson（starredAt/language 已解出平铺）、可从 GitHub 重拉的 description/stars_count。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1111（后续深读候选续审）。
+## 第九百九十三、片1111：RssCacheStore.cs 深读（Core/Feed・90→90 行・纯深读片・零码改）：RSS 缓存容错读、临时文件原子写与删源清理复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Feed\RssCacheStore.cs:1-90（90→90 行，未改）；无新测试文件。
+- **全绿面**：Load 文件不存在/坏 JSON/其他 IO 异常均回空 RssCacheFile 并分情况写 Warn 日志；成功则反序列化后过 RssFeedCache.Normalize 清洗；Save 先写 `.tmp` 再 File.Move overwrite 返回 bool。
+- **原子核对**：先写同目录 .tmp 再原子覆盖，防崩溃截断合法 JSON 让用户丢上次全部条目；写失败写 Error 日志并回 false，让调用方说出「刷新未落盘」不静默。
+- **清理核对**：Without 按存活源 id 集合过滤 Sources 并回同一档，源删除后不留僵尸缓存；默认路径走 UserDataPaths.Sibling 与 settings/widgets 同目录同重定向规则。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1112（后续深读候选续审）。
