@@ -7933,3 +7933,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **规则源核对**：Defaults 窄四颗：GitHub→dev、本地文件→local files、docs.microsoft.com/learn.microsoft.com→docs+microsoft（标签恒英文）；Merged 用户规则在前内置在后，同条先命中者说了算；Parse 坏 JSON 整份丢弃且过滤 Tags 空项。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1139（后续深读候选续审）。
+## 第一千零二十一、片1139：TrendingService.cs 深读（Core/Trending・112→112 行・纯深读片・零码改）：热榜缓存命中、强制刷新、失败读旧与写缓存失败附注编排复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Trending\TrendingService.cs:1-112（112→112 行，未改）；无新测试文件。
+- **全绿面**：GetAsync 读缓存解码并取 now；非 force 且缓存有内容且同本地日即回 FromCache=true Stale=false；force 只跳短路仍抓到才覆盖缓存。
+- **失败策略**：Fetch OperationCanceled 直接抛不伪装成功；其他异常有旧内容回 FromCache=true Stale=true 带 TrendingFailure.Of Notice，无旧内容原样抛；成功写缓存失败不丢数据改附 `trending.notice.write`。
+- **文案核对**：Notice 全程 LocMessage 键+实参，抓取与写缓存两句用 Fold("trending.notice.join") 两槽骨架延迟拼接，贴屏那刻取词不冻语言；旧缓存 Via 为 null 时 ParseCode 回 null 标来源未知。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1140（后续深读候选续审）。
