@@ -8395,3 +8395,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **剪贴板/借用**：Add/RemoveClipboardFormatListener、OpenClipboard（忙时 false 调用方短重试）、CloseClipboard、IsClipboardFormatAvailable、GetClipboardData、RegisterClipboardFormatW(0=未注册)、GlobalSize/Lock/Unlock、GetForegroundWindow/GetWindowThreadProcessId；GetDC/ReleaseDC/DeleteObject/CreateDIBSection 注释标明是 Canvas/LayeredCanvasWindow 抓屏 DIB 链在用，不能按目录数当死代码删。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1205（后续深读候选续审）。
+## 第一千零八十七、片1205：BackupContracts.cs 深读（Abstractions/Backup・248→248 行・纯深读片・零码改）：元数据业务键与冲突裁决、六类用户数据记录形状、RestoreMode 语义与 IBackupRepository 全方法契约复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Backup\BackupContracts.cs:1-248（248→248 行，未改）；无新测试文件。
+- **全绿面**：UserStateRecord/TagRecord/ItemTagLink 用 (Source,SourceId)/(Name) 业务键不携自增 id；UserStateRecord.Lifecycle 默认 null 兼容旧档；ExcerptRecord 保留 CreatedAt；ReleaseNoteRecord 以 (Source,SourceId,Tag) 且 Merge 较新 UpdatedAt 胜；IssueBookmarkRecord 携 Kind 短名/Number/CollectedAt/Url/Title/State/Author 且本地已在挡下；GistBookmarkRecord 以 GistId 顶层身份+List<string> FileNames；AiChatTurnRecord 保留问答原文+CreatedAt 且载荷按行 id 升序保回放序；ItemBoardRecord 双键条目+SceneId 且板档走文件族。
+- **模式/导出**：RestoreMode Merge=0（Upsert 覆盖用户元数据不删现存、幂等）/Replace=1（先清再导精确还原但强制快照）；所有 Export<Record> 只带 JOIN 活条目的行（孤儿不带走），gist 全表即载荷；Import 方法按业务键匹配并回传「对上了」数（含幂等挡下/本地已在，小于提供数＝失配 P-9）。
+- **清库/重建契约**：每族数据配 Clear*Async 供 Replace 用（摘抄/版本笔记/issue/gist/问答/画板挂联都无外键不随 ClearItems 级联，必须显式清）；ClearItemsAsync/ClearItemTagLinksAsync 清主项；ReindexAllSearchTextAsync 必须在全部导入后全表重算 search_text 并 FTS rebuild（补标签名与裸 UPDATE 的 notes，保还原后检索）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1206（后续深读候选续审）。
