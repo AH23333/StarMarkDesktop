@@ -7261,3 +7261,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **契约核对**：显式赋值 0/1/2，避免重排枚举变更持久化数值；注释说明适用场景与开关目标。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1043（后续深读候选续审）。
+## 第九百二十五、片1043：TodoAttachment.cs 深读（Abstractions・15→15 行・纯深读片・零码改）：待办附件记录与托管目录判定归属复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\TodoAttachment.cs:1-15（15→15 行，未改）；无新测试文件。
+- **全绿面**：`TodoAttachment(string Name, string Path)` 名字给人看、路径给机器动；存于 LocalItemState.extra_json 的 attachments 数组键 `n`/`p`，只记最终形态路径。
+- **模式核对**：Linked 记源文件原路径，Copy 记 `%LOCALAPPDATA%\StarMark\attachments\todo\<行 id>\` 下托管副本；是否托管不看记录看路径，Prefix 判断归 TodoAttachmentPolicy.IsUnder。
+- **安全核对**：删除护栏仅用该条目托管目录前缀，跨条目副本与用户原件均不会被误删；record 值相等便于列表去重比对。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1044（后续深读候选续审）。
