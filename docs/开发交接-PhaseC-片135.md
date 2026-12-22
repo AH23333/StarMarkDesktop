@@ -11399,3 +11399,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **颗数与槽数实读**：34 颗 Keys 中 Shared 五颗各出现 Of 2 次、其余（除 retryPrepare）各 1 次、retryPrepare 0 次；每颗 settings.extend. 键在表恰一行且被源码或 XAML 点名；ArgKeys 15 颗三语文本含前 slots 颗槽位不含下一颗，Locale.Fmt 传 M0.. 后无花括号且 M0 出现（slots>0），三语两两不等。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1634（后续深读候选续审）。
+## 第一千五百一十六、片1634：WeekdayNameGateTests.cs 深读（Tests・263→263 行・纯深读片・零码改）：批次 SF/P-128 星期几中文表唯一主人——①除 DateTimeText.cs 与 UiStrings.cs 外全 src 无整枚星期名表字面量（周X/星期X/六日根串）；扫描器正件：样串原文命中 3 处、抹注释后仅剩 周日，且 工作日（周一到周五）/周末/周/周末 四短语不误伤；②三副面孔 full/short/stem 各 7 行（time.weekday.<face>.0..6）中文互异且 En/Ja 非空；七索引中文 full==星期+stem、short==周+stem；判据 DateTimeText 零 星期/周+ 字面、零现拼键名，三处 Keys[Slot(day)]、Slot 定义 1、三张键表共 21 颗字面键；③四真读者：MonthGrid WeekHeaders 区域 WeekdayStem ≥ Columns 且无表字面、AlarmPolicy.DaysMessage 用 WeekdayShortMessage 且保留 Monday 次序、LocalItemState.DescribeDue 用 WeekdayShort、UI 侧 AlarmMenu.RowItems 用 WeekdayShort(day)、GlanceWidget.RefreshDate 用 Weekday(today.DayOfWeek)；④UI 工程零星期表；至少 4 个文件从判据取星期名（反空转）。
+- **档**：tests\StarMark.Tests\WeekdayNameGateTests.cs:1-263（263→263 行，未改）；无新测试文件。
+- **唯一表与扫描器正反**：SourcesUnder(src 跳 DateTimeText.cs 再跳 UiStrings.cs) 命中 WeekdayTableLiteral 0；样串原文 Match 3 次、Scan 后 1 次且值为 周日；四条短语反面各不匹配。
+- **表数据七格**：full/short/stem 三族各 7 行非空，Zh Distinct 7 且 En/Ja 非空；索引 0..6 各验证 full=星期+stem、short=周+stem；DateTimeText 无 星期 字面、无 周 + 拼接、无星期表字面、无 $加引号 time.weekday 现拼；含 Keys[Slot(day)] 3 次、Slot 定义 1 次、三张 string[] 表与 21 颗显式键字面。
+- **真读者接线**：MonthGrid WeekHeaders 到 ] 分区 WeekdayStem 次数 ≥ 解析出的 Columns 且无表字面；AlarmPolicy DaysMessage 体含 WeekdayShortMessage 与 DayOfWeek.Monday 且无表字面；LocalItemState DescribeDue 体含 WeekdayShort 且无表字面；AlarmMenu.RowItems 含 WeekdayShort(day)；GlanceWidget.RefreshDate 含 Weekday(today.DayOfWeek)。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1635（后续深读候选续审）。
