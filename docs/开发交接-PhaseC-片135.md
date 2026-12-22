@@ -7415,3 +7415,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **确定性核对**：跨屏先按 DisplayKey 分组排序，次键 Top/Left 后仍可能同坐标，由 StableKey 提供稳定终序保证纯函数可复现。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1065（后续深读候选续审）。
+## 第九百四十七、片1065：SourceNames.cs 深读（Abstractions・43→43 行・纯深读片・零码改）：来源身份到本地化键字面量映射与未知兜底复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\SourceNames.cs:1-43（43→43 行，未改）；无新测试文件。
+- **全绿面**：NameKeyOf 逐颗字面量映射 GitHub/Chrome/Edge/Ditto/FileSystem 到 `source.name.*`，未知回 OtherKey=`source.name.other`，不拼接键名。
+- **实参核对**：NameOf 已知来源传无参 LocMessage.Of(key)；未知来源传 `LocMessage.Of(OtherKey, sourceId)` 带原始标识，便于报障看到具体未登记身份。
+- **收敛核对**：替代 IItemSource.DisplayName 写死中文，来源名只住语言表；字面键由 DiagnosticsWordGateTests 双向对账守着，防拼键造成不可达行。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1066（后续深读候选续审）。
