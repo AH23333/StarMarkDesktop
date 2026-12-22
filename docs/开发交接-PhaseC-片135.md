@@ -10846,3 +10846,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **归一与目标门**：输入 "  line1\r\nline2  " 落库为 "line1\nline2"（NormalizeText 同历史路，CRLF 折 LF＋Trim；存原文会与手贴形状岔开使跨路重复判失效）；目标 987_654 不存在返 SkippedTargetMissing 且无孤儿行（无外键是表宽容不是许可，收臂归 watcher）；目标 0 与 -1 返 SkippedNoTarget。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1555（后续深读候选续审）。
+## 第一千四百三十七、片1555：WeeklyDigestExporterTests.cs 深读（Tests・191→191 行・纯深读片・零码改）：片378/P-332 每周 digest 真库行为——滚动七天闭区间 [now-7d, now] 弃八天前与未来事件、三节结构（动态/新增/重温推荐）、事件行 Minute＋activity 键＋链接、新增节只收 StarAdd、重温证据复用每日 star 两句且封顶 5、空库三节念空态、标题方括号转义、期望串全现算。
+- **档**：tests\StarMark.Tests\WeeklyDigestExporterTests.cs:1-191（191→191 行，未改）；无新测试文件。
+- **滚动窗与范围行**：7 天内的 fresh/repo 在、拨到八天前的 stale-event/repo 不在（明确避开日历周坑）；拨到 +1 天的 future/repo 不在（闭区间 [now-7d, now]）；范围行匹配正则 ^\d{4}-\d{2}-\d{2} ~ \d{4}-\d{2}-\d{2}\r?$（Day 纯数字 Invariant 唯一主人，\r?$ 吞 AppendLine 的 CRLF）。
+- **动态行与新增节**：动态行逐字为 `- {Minute(LocalTime)} {LocMessage.Of(activity.kind.starAdd).Render()} — [owner/repo](uri)`（先换本地再走 Minute，事件名走 ActivityKindText 唯一键）；新增节只收 StarAdd——new/repo 出现 2 次（动态＋新增），StarRemove 的 gone/repo 只 1 次不进新增。
+- **重温推荐与封顶**：last_opened_at 拨 -90 天的久未造访用 LocMessage.Of(widget.dailystar.lastOpenedAt, DateTimeText.Relative(...)) 证据句，从未打开的星用 widget.dailystar.neverOpened（同每日 star 卡同事实同句）；7 颗星按纯遗忘序取前 5，star-1..5 在、6/7 不进（周报是值得看的几颗不是全量）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1556（后续深读候选续审）。
