@@ -12904,3 +12904,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **界面与稳定性**：标签筛选改常驻状态条三态同高零漂移可清；组件被外来窗遮满按隐藏同款五分钟宽限收起再分帧复原，崩溃用双刀缓解；画板主题独立可跟系统/浅/深。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1849（后续深读候选续审）。
+## 第一千七百三十一、片1849：StarMark.UpdateSigner.csproj 深读（tools/UpdateSigner・32→32 行・纯深读片・零码改）：发布签名工具工程——独立Exe不随应用分发，复用Core编解码保证签验同串，私钥不入库。
+- **档**：tools\StarMark.UpdateSigner\StarMark.UpdateSigner.csproj:1-32（32→32 行，未改）；无新测试文件。
+- **工程形态**：OutputType Exe、net10.0-windows10.0.19041.0、x64、RootNamespace StarMark.UpdateSigner、Nullable/latest、IsPackable false。
+- **职责**：唯一工作是把zip变成应用认账的清单与签名；不进任何用户产物。
+- **单源理由**：调用Core的UpdateManifestCodec.Write而非脚本拼JSON，防签验两边格式漂移致全线更新不可用。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1850（后续深读候选续审）。
