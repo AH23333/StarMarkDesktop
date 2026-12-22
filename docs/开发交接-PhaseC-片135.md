@@ -11770,3 +11770,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **③④网络读数与求和**：网络读失败带错误或三网卡字段合法；WhyNoByte 出口两因由；造流三发每发自捕；计数增长等待循环与接口数变跳过、两组合计不倒退；CountsToward 六行；求和混合、虚拟退化、空表三格。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1687（后续深读候选续审）。
+## 第一千五百六十九、片1687：ReadmeBackupChainTests.cs 深读（Tests・321→321 行・纯深读片・零码改）：P-335 ㉖ README 离线快照与备份联动（真库真包真盘，FolderOverride 改道、Dispose 还原清档）——货随包走、行不随包走：导出按载荷条目认领（id>0 且盘上有档）成 .zip 载体、带两份与两 .md 成员、孤儿与 .tmp 不进包、清单条目仍可读；无快照时仍输出纯 .json 载体且计数 0；换机 Replace 重映射旧 id→导入后新 id（AUTOINCREMENT 不复用保证不同号），档落新号、旧号无档、无 .tmp 残留，回执第六槽 readmes 带两颗 1 且空档静音；Merge 不覆盖本机已有档，剩旧内容、Restored 0/Skipped 1/Failed 0，回执跳过臂 key 与实参对；恶意包四条（Zip Slip、未认领号码、非数字形状、子目录）全跳过不落盘，合法份仍重映射写回、1/4/0 三箱不混；纯 .json 备份对 readme 第 6 槽静默；无源路径（自动备份路径）恢复整段不动档库、Restored 0 目录空、回执静默；闸门：MaxFileBytes=20MB、IsArchiveFileName 只认小写数字.md（大写/临时/子目录/穿越/字母/空名全假）、ExtractReadmesAsync 体含形状/长度/不覆盖三道闸、PlanReadmeArchives 含 ids.Contains(id)（memorial 同带）；UI 确认句读包内计数 CountReadmeEntries 且 carries/exported 两键在；恢复第六槽在服务层真递参（p.Items.Count 与五 note）。
+- **档**：tests\StarMark.Tests\ReadmeBackupChainTests.cs:1-321（321→321 行，未改）；无新测试文件。
+- **导出三格**：带两份写 .zip 计数 2 且 members 精确、清单 2 条；无快照纯 json 计数 0；导出字节 >0 与计数方法一致。
+- **恢复四格**：Replace 重映射（新号有档旧号无档无临时件、1/0/0 与第六槽读数）；Merge 不覆盖（内容保留 0/1/0 与 skipped 键）；恶意四成员不落盘且 1/4/0；纯 json 静默；无路径不碰档静默。
+- **闸门两块**：20MB、形状谓词八输入、抽取体三闸、计划体 ids.Contains；UI 三形（含两键）；服务第六槽实参全列。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1688（后续深读候选续审）。
