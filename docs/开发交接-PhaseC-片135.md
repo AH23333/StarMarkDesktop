@@ -8801,3 +8801,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **CPU 口径/启动刻度**：Start 在 UI 线程 OpenThread(THREAD_QUERY_INFORMATION=0x0040 非旧误值 0x0400, 非0x0800) 取自身线程句柄，失败 Warn 说明原因并让 CPU 列未知；起点先放一份 _mark=AckMark(now,CpuMs) 防第一段长阻塞前 _mark 空；CpuMs 读 kernel+user 100ns/10000；InstallSelfCpuReader 用伪句柄 GetCurrentThread(-2) 接 StartupProfile.ThreadCpuMsReader，同一 GetThreadTimes 声明只住本文件；CheckpointAtStallStart 带 StartupProfile.LastCheckpoint 与其年龄（<1s 报 ms，否则 UpTo1 秒前，未知如实说）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1263（后续深读候选续审）。
+## 第一千一百四十五、片1263：CalcWidgetViewModel.cs 深读（UI/ViewModels・244→244 行・纯深读片・零码改）：计算器三页统一承载、逐键只显不入史/Commit 拒错拒重搬顶封顶 20、历史脏数据裁帽、换算不变量解析/Intl 嵌套 LocMessage、切模式作废文本与重读键念复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\ViewModels\CalcWidgetViewModel.cs:1-244（244→244 行，未改）；无新测试文件。
+- **表达式/历史**：ApplyExpression 空/空白回 IdleText 唯一主人（字段初值同路），否则只算显示不进历史；CommitExpression 求值 !Ok 拒收、Answer=Format、用 Trim 后表达式查首条等价快速退、查整表已有则移除再插顶（最新置顶）、总数裁到 HistoryLimit=20；返回是否真入；ClearHistory；SeedHistory 先清、跳空白表达式、满 20 即停、不猜坏数据；ToPersisted 只导表达式+答案。
+- **单位换算**：构造取 UnitTables.Categories 首类，UnitOptionsOf 建 LocOption 只存 LabelKey 与 ASCII Key 不预取词；CategoryIndex 变化（越界忽略）换 _category、换单位表、FromIndex=0/ToIndex=min(1,n-1) 归位并重算；RecalcUnit 夹起止、UnitValueText trim 用 InvariantCulture Float|AllowThousands 解析（失败念 calc.convert.needNumber）；TryConvert 失败取 error??failed 的 LocMessage.Render；成功用 Locale.Fmt 骨架，两个单位名传未渲染 LocMessage.Of 让 format 当场随语言念出；SwapUnits 互换重算。
+- **常用速算**：QuickModeOptions 用模式序号（0..）作 Value 身份不拿标题；SelectQuickMode 越界归 0，模式真变即 Array.Clear 上一组输入防答非所问，调用 RecalcQuick 返回新 Fields 供 UI 重铺；SetQuickText 槽越界忽略；RecalcQuick 首次落到模式 0，`_quick = QuickCalculator.Evaluate(mode, texts, DateTime.Now)`，QuickResult=MultiLine 使空输入也有「原价还没填」句不装死；QuickCopyText 仅 _quick.Ok 给 MultiLine 否则 null。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1264（后续深读候选续审）。
