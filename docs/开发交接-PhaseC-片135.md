@@ -11924,3 +11924,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **仓储分组/往返**：ByFeature 排序与 Calls；ByModel 空名不丢；EstimatedOnly 真/假；MaxRecorded null→值；Recent 限 3、新→旧、整圈、null 与估算往返。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1709（后续深读候选续审）。
+## 第一千五百九十一、片1709：ExternalTextDecodeTests.cs 深读（Tests・361→361 行・纯深读片・零码改）：P-132/SR 外部文本判码页与 RSS 解码行为——ExternalText.Decode 判码页与来源标识；无字节空串且不调解码器；BOM 三格式（UTF-8 65001/UTF-16LE 1200/BE 1201）压过声明、BOM 不传解码器 start/length 对；声明 GBK 压过 UTF-8 探测；未知声明当无声明走 UTF8 探测；纯 ASCII 与真 UTF-8 中文探为 UTF8；外来字节无声明按传入 systemAcp（假 1252）而非硬 936；已解出真字后损坏/截尾半字仍 Utf8 但 Basis 标 DamagedUtf8 不切码页；七种非法 UTF-8 形状（过长/代理/超界/落单/坏首字节/F8..FF/FC）判 SystemAnsi；U+10000 四字节合法探 UTF8；只判 declared length 不碰数组尾零；17 个编码名→Win32 码页（gbk/GBK/gb2312/gb_2312-80/x-gbk 936、GB18030 54936、Big5 950、shift-jis 932、EUC-KR/ks_c_5601-1987 949、ISO-8859-1 28591、windows-1252 1252、utf-8/UTF8 65001、utf-16 1200、ascii/us-ascii 20127）；未知/空白/utf-32/microsoft-turkish/null 回 null；80 字符长标签拒；PrologLabel 只认 XML 声明里的单双引号 encoding、声明外不认、无前奏/无 encoding null；BOM 在前不认前奏；真解码：UTF-16BE/LE 带 BOM 读「标题」、UTF-16 尾半字丢弃；真 UTF8 中文过真 AnsiText.Decode；声明 GBK 与无声明走系统 936 都解「剪贴板」；纯 ASCII 两码页一致且 Basis Utf8Probe。RssBodyDecodeTests：RssClient.Decode 对声明 GBK 的源交中文且无替换符；UTF-8 源原样不变；HTTP charset=gbk 也算声明；UTF-8 BOM 源以 <rss> 开头不带 BOM 字符。
+- **档**：tests\StarMark.Tests\ExternalTextDecodeTests.cs:1-361（361→361 行，未改）；无新测试文件。
+- **空载荷/BOM/声明/探测**：无字节空串不调；三 BOM 压声明且起点长度对；声明 GBK 压探测；未知声明当无；ASCII 与中文 UTF8；无声明跟 systemAcp 1252；损坏与截尾留 Utf8 标 DamagedUtf8。
+- **非法形状/长度/码页表**：七非法 UTF8 判 SystemAnsi；U+10000 合法 UTF8；只判 declared length；17 编码名映射；未知/空白/utf-32/null 判空；80 字符标签拒。
+- **前奏/真解码**：PrologLabel 单双引号认、声明外不认、无前奏/无 encoding null、BOM 在前 null；UTF-16BE/LE 读标题、尾半字丢弃；真 UTF8 中文过真解码；声明与系统 936 解剪贴板；ASCII 两页一致。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1710（后续深读候选续审）。
