@@ -8850,3 +8850,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **RSS/热榜/画布**：RssEnabled 变化非抑制写 SaveRssEnabled、立刻调 App.MainWindow.ApplyRssNavVisibility 不重启、RssStatus rssOn/off；TrendingEnabled/TrendingGlanceEnabled/TrendingStatus 字段及抑制位定义在此（变更处理在主/其它 partial）；CanvasEnabled 默认 true，变化非抑制写盘、关则立刻 CanvasService.Stop 收玻璃、App.MainWindow.ApplyTraySettings 刷新托盘注册表、重算 CanvasStatus；CanvasInScreenshots 默认 true 只写盘不影响可见笔迹（只管截帧上不上屏）；CanvasHotkeyRows 可观察集合供只读键位表。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1270（后续深读候选续审）。
+## 第一千一百五十二、片1270：IssueBookmarkActions.cs 深读（UI/Helpers・279→279 行・纯深读片・零码改）：repo 条目 issue/PR/讨论收藏管理面、归属校验/既有判重、按 kind 分发 REST/GraphQL、404 与不可用分句仅 Ok 落库、closed PR 补问 merged 且 fail-open、行徽标/四臂状态签/URL 失败裸话回执复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\IssueBookmarkActions.cs:1-279（279→279 行，未改）；无新测试文件。
+- **入口/身份**：ManageAsync 再验 xamlRoot 非空、vm 非空 Id>0 且 Type==GitHubStar；解析仓储与 GitHubClient，try ShowManager catch Error 不动库；repoFullName=GitHubRepoId.Normalize(vm.Subtitle)，比不出回落 null 时跳过归属检查（身份坏不拦收藏，护栏非闸门）；宿主 CenteredDialog.ShowContentAsync（dedupe issue-bookmarks:<id>，540×440，owner ResolveWindow，取消关闭）一次性开窗取词不订语言。
+- **贴 URL 收藏**：IssueUrlParser.TryParse 非法报 badUrl；归属若可判且 owner/repo 不 Comparer 等报 foreign；先读现清单 Any Kind+Number 得 wasThere 供回执 added/refreshed 分句（引擎 upsert 幂等）；按 kind 分发：Discussion 走 GraphQL GetDiscussionAsync，issue/PR 走 GetIssueAsync；NotFound 报 notFound（合法答案），非 Ok 报 unavailable（没问成≠问过没有）均不落库；Ok 才取 State??空串，PR 且 closed 再补问 GetPullMergeAsync，仅 Ok 且 Merged 改规范形 merged，补问失败不拦收藏（fail-open）；AddIssueBookmarkAsync 写 ItemId/Kind/Number/CanonicalUrl/Title/State/Author/CollectedAt；回执后清框刷新。
+- **清单行/操作**：RefreshAsync 读 GetIssueBookmarksAsync 清铺切空提示；RemoveAsync 按双键 ItemId+Kind+Number 删后刷新（删掉即少一行不另回执）；BuildRow 横向：HyperlinkButton `#Number  Title` 裁省略 MaxWidth340 + 非主族 kind 徽标（PR/讨论，issue 主族不标）+ 非空状态四臂签（closed/merged/answered 其它非空→open，空不占格不虚报）+ ✕；链接触 LauncherEx.TryOpenAsync 失败裸话交 ShowText 内联；移除交 removeAsync。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1271（后续深读候选续审）。
