@@ -6760,3 +6760,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **修法**：:39改 `StringComparison.OrdinalIgnoreCase`，与第 50/54 行一致，保持 159 行零漂移。
 - **验证**：build 0/0；定向 46/46；docgates-970 34/34＋docgates-970b 34/34＋全量 `8625/8625`（wi37c-970.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片971（Integrations 续审）
+## 八百五十三、片971：ScreenOcrReader.cs 深读（Integrations/Ocr・152→152 行・纯深读片・零码改）：语言发现/备选、引擎创建、像素缓冲交接与失败分型全档复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Ocr\ScreenOcrReader.cs:1-152（152→152 行，未改）；无新测试文件。
+- **全绿面**：AvailableLanguages 过滤空白+异常收 LastError 空表；AlternativeLanguages 去主语言最多两条保序；CreateEngine 空白走配置语言、异常收 LastError 回 null；RecognizeAsync 尺寸/缓冲前置、SoftwareBitmap using、行词映射、成功清 LastError、失败 LocMessage 与 rawValue 数据门一致。
+- **观察项**：① CreateEngine 返回 null（无语言包）不写 LastError；② AvailableLanguages 成功不清旧 LastError；③ RecognizeAsync 无 bgra null 前置。无实锤不扩改。
+- **验证**：无码改；docgates-971 34/34＋docgates-971b 34/34＋全量 `8625/8625`（wi37c-971.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片972（Integrations/Data 续审）
