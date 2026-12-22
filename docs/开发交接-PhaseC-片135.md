@@ -13163,3 +13163,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **常看区**：剩余高度直接放ScrollViewer防包进StackPanel不滚动，内为宿主StackPanel与居中空态；日期和热榜块均为Auto高度关闭时零占位。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1886（后续深读候选续审）。
+## 第一千七百六十八、片1886：TrendingPage.xaml 深读（src/StarMark.UI/Views・93→93 行・纯深读片・零码改）：GitHub热榜页五行布局——页头周期刷新停止，状态行键加实参，页内筛选，卡片列表与三态提示。
+- **档**：src\StarMark.UI\Views\TrendingPage.xaml:1-93（93→93 行，未改）；无新测试文件。
+- **页头**：标题与一句话说明两按钮区别；周期下拉走数据项加本地化模板避免闭格快照不换语言；刷新与停止按钮按IsBusy控可见。
+- **状态与提示**：来源stale动作结果统一状态行，旁重试与去设置入口；注释强调状态和空态均传键加实参由code-behind推给LocText不可绑拼好句子以免语言定死；筛选框绑Filter。
+- **列表**：ItemsRepeater用StackLayout间距6，模板为ItemCardViewModel承载ItemCard并接打开与复制链接请求。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1887（后续深读候选续审）。
