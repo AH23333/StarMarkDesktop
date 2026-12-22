@@ -12260,3 +12260,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **墓碑三格**：清空不重打且零新增活动；手动仍可加；墓碑只记打过的、重跑幂等一行。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1757（后续深读候选续审）。
+## 第一千六百三十九、片1757：ClipboardAssetDeletionTests.cs 深读（Tests・501→501 行・纯深读片・零码改）：剪贴板文件侧删除与轮转桶（真库+两改道目录）——删一行图同删主图缩略两件、留别行文件；删文本不动目录；删已不存在的行不碰孤儿；清空删3含置顶且留用户拷入文件；图上限裁最旧并带走其两件、文本桶与图片桶互不裁、置顶图及其两件幸存；按 source_id 删剪贴板带走文件、删他源不碰目录；手改 extra 越界名拒绝且目录外不删、原两件留对账；FullPathOf 拒11种（上级、绝对、分隔、隐藏点、空、空白、txt、超长）且收两合法名；Watcher 五夹取（默认、0回默认、5抬到最小、巨值夹顶、文本负回默认/过大夹顶）；备份恢复有图报 clipManifestOnly 且实参恰1、无压缩词，无图静默；源闸：桶值单定义 @image_format/FormatImage/IsImageOf/无字面、ClipBucketClause 一处定义>=4用；删前读名、commit 后删文件；Watcher 用命名参 imageMaxEntries 与 maxEntries；恢复与 BackupRepository 零 File.Delete/ClipAssets；认领 drop：删行收认领件留未认领、文本轮转收旧行认领件、清空收有主留孤儿、越界认领名拒且正常件与目录外件皆留。
+- **档**：tests\StarMark.Tests\ClipboardAssetDeletionTests.cs:1-501（501→501 行，未改）；无新测试文件。
+- **行删除/清空/轮转/来源删**：删图两件、留邻、文本不动、已删不碰；清空3留孤儿；图轮转两件、双桶独立、置顶幸存；按源删与别源静默。
+- **越界名/FullPathOf/Watcher 夹取**：越界不删外且留原两件；11拒2收；五夹取。
+- **备份文案/四条源闸**：有图 manifestOnly+实参1+无压缩词、无图静默；桶单定义四形；读名早于 commit 早于删；命名参；恢复零删。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1758（后续深读候选续审）。
