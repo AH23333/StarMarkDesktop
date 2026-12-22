@@ -7107,3 +7107,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：重复句柄取 First 依赖输入顺序，字符串 null 由 Ordinal 比较容忍，属输入约定。
 - **验证**：无码改；docgates-1020 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1021（后续深读候选续审）。
+## 第九百零三、片1021：ChromeBookmarksSource.cs 深读（Integrations/Bookmarks・11→11 行・纯深读片・零码改）：Chrome 书签源身份与目录子路径委托复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Bookmarks\ChromeBookmarksSource.cs:1-11（11→11 行，未改）；无新测试文件。
+- **全绿面**：`:9-10` 仅覆写 `SourceId=>ItemSources.Chrome` 与 `BrowserSubPath=>Path.Combine("Google","Chrome")`，路径扫描、Profile 过滤、去重与解析全继承 `BrowserBookmarksSource`。
+- **继承核对**：默认构造走基类 %LOCALAPPDATA% 书签定位；默认目录大小写/Profile 过滤等既有契约（片970 复核）由基类统一承担，本类无重复实现。
+- **边界核对**：路径段为固定字面量，不拼接用户输入；SourceId 与 Chromium 书签来源身份一致，供来源名/去重主键消费。
+- **验证**：无码改；docgates-1021 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1022（后续深读候选续审）。
