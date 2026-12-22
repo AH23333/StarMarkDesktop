@@ -8157,3 +8157,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **事务包装**：ImmediateTxn 构造发裸 `BEGIN IMMEDIATE` 立即抢写锁避免先读后写升级撞 BUSY_SNAPSHOT(517)；Commit/Rollback 置 _finished，Dispose 未完成自动 Rollback 并吞处置竞态异常不盖原始错误。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1171（后续深读候选续审）。
+## 第一千零五十三、片1171：DesktopOcclusionPolicy.cs 深读（Core/Widgets・168→168 行・纯深读片・零码改）：整屏遮挡评估、三规则面积阈值、桌面壳与任务栏排除名单复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\DesktopOcclusionPolicy.cs:1-168（168→168 行，未改）；无新测试文件。
+- **全绿面**：前台为自家窗/桌面壳直接交空集；独占全屏且前台屏 key 非 0 直接标盖；候选先跳过 key=0/已标盖/被排除壳类/不在 monitors 表，再按 DoesOccludeMonitor 判定；monitor 面积/工作区面积对负边 Math.Max(0) 防卫。
+- **三规则**：IsZoomed 与整屏交集达半即盖（monitorArea<=0 保守判盖）；与工作区交集 >= ceil(WorkArea*0.98) 判盖；与整屏交集 >= ceil(MonitorArea*0.98) 判盖；交集计算全 long 中转不溢 4K 面积。
+- **名单核对**：IsDesktopShellClass 含 Progman/WorkerW/#32768/XamlExplorerHostIslandWindow；IsExcludedShellClass 再含两代任务栏/NotifyIconOverflowWindow/Windows.UI.Core.CoreWindow；轮询 2s 常量与 UI 侧枚举解耦，Core 不碰 IntPtr。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1172（后续深读候选续审）。
