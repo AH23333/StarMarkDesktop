@@ -11658,3 +11658,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **卡号四格/Luhn/标题/截断**：四卡号形拦；六不误伤形 ContainsCardNumber 假；20 位五组与 4111 x 形假、两合法形真；独立前导数字两形真；Luhn 三向量对；标题 第一行、首行…、a b c 控制符折空；超长标题 ≤ MaxTitleChars 且以 … 尾；截断恰等 false 长等、超 7 true 且长等。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1671（后续深读候选续审）。
+## 第一千五百五十三、片1671：HabitServiceTests.cs 深读（Tests・304→304 行・纯深读片・零码改）：⑯ P-315 第一刀习惯报告 BuildHabitReport——月度曲线按本机时区分桶、月界逐秒（七月一号零点前一秒落六月这一秒落七月）、零值补齐到今月升序、空输入无幻影轴；未来超 48h 宽限出局计缺时而钟差 24h 内照进且构造性对账（曲线总和＝总量减缺口）；早于 GitHub 上线/毫秒当秒/long.Max/long.Min/null 全计缺时且全员缺时曲线为空；topic 频次按次降序同频字典序、空串纯白 null 跳过、引擎交全量不截断（25 条仍全交）；非 star（书签带 star 形 extra/文件/待办）全不进；坏 JSON 记星计缺时话题沉默报告不崩；缺时不影响话题计数；同输入两次输出恒等；注入钟一份报告只采一次（截点与月轴同拍，第二次返回 2030 也不影响月份）；源门①GitHubStarExtra.TryRead 去注释恰 1 处；源门②HabitService 与 HabitReport 去 XML 注释后不含 Language（语言分布唯一主人归 InsightsService）。
+- **档**：tests\StarMark.Tests\HabitServiceTests.cs:1-304（304→304 行，未改）；无新测试文件。
+- **月曲线四档**：四星三月至八月得 7 桶 (3,2)(4,0)(5,0)(6,1)(7,0)(8,1)(9,0) 缺时 0；月界两秒得 6 月 1 桶、7 月 1 桶共 4 桶；远未来 3 天计缺时 1、钟差 24h 与常规同落某桶得 2；五个坏时刻全缺时曲线空。
+- **空输入/topic/非 star/坏 JSON**：空输入三空；四星 topics 得 rust 3、cli 2、async 1；25 加空与 null 得 27 条且 machine-learning 与 a 各 1；书签带 star 形 extra 加文件待办合计 0；坏 JSON 计星 1 缺时 1 两表空；缺时但带 topics 得缺时 2 曲线空话题 rust 2 cli 1。
+- **确定性/单拍采样**：同输入两次月桶与话题与两计数逐项相等且话题 a 3 b 2；ticking 钟只被采 1 次、Total 1 缺时 0、单桶 (2026,9,1)。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1672（后续深读候选续审）。
