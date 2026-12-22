@@ -7184,3 +7184,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：四个方法纯字符串无状态，顺序敏感处（`&` 首换、`\` 首转）注释已钉死；空串返回空串，不引入额外空白。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1032（后续深读候选续审）。
+## 第九百一十四、片1032：ReleaseNote.cs 深读（Abstractions・31→31 行・纯深读片・零码改）：版本锚定笔记 DTO 与 tag 字符串锚契约复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ReleaseNote.cs:1-31（31→31 行，未改）；无新测试文件。
+- **全绿面**：四字段 ItemId/Tag/Note/UpdatedAt；业务键 `(ItemId, Tag)` 同条目同版本仅一行，重复钉按更新覆盖并刷新 updated_at。
+- **锚点核对**：锚用 GitHub release tag_name 原文字符串而非基线行外键，基线轮转整写覆盖后旧版本笔记仍保留；基线是巡检现况、笔记是用户沉淀，两表互不引用。
+- **语义核对**：手写笔记无首见语义，修改时刻即行时刻；无外键、同步 upsert 不碰，条目删除残留行由读侧活条目约束兜底。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1033（后续深读候选续审）。
