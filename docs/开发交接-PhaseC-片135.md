@@ -10019,3 +10019,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **接口默认与引用嵌套**：BareSource 仅实现旧成员，经 IItemSource 取 AvailabilityHint 为 null、AvailabilityKind 为 Configured，输出与显式 Configured 缺失逐键一致（逐字段比因 object?[] 引用相等）；有成因时 `Assert.Same(why, text.Args![0])` 原样嵌同对象，取词发生在贴上那一刻。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1437（后续深读候选续审）。
+## 第一千三百一十九、片1437：HighlighterTests.cs 深读（Tests・121→121 行・纯深读片・零码改）：搜索高亮切分逐例＋跨输入无损不变式——空查询单原段、空正文空、中段三段、首段两段、大小写不敏感保原形、无命中整段、多词退化最长词、只亮首个、查询超长不崩、空/全角/制表分词退化、Split 拼接恒等原串且高亮段至多一颗。
+- **档**：tests\StarMark.Tests\HighlighterTests.cs:1-121（121→121 行，未改）；无新测试文件。
+- **基本切分**：Split("搜索笔记工具","笔记") 得 搜索｜[笔记]｜工具；首部命中得 [搜索]｜笔记；无命中与空查询均单段非高亮；null 或空正文返空；Query 比正文长不溢出。
+- **大小写与首次**：`GitHub StarMark` 配 `starmark` 高亮 `[StarMark]` 保原文大小写；`aa-bb-aa` 配 aa 渲染 `[aa]-bb-aa`，Match 段恰 1；配 AA 高亮段 Text 为 `aa` 保原形。
+- **多词退化**：`rust async` 整串不在标题时退化为最长命中词 `async`；全角空格 U+3000 与制表符分隔同样退化命中 async，不按整串失配返空。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1438（后续深读候选续审）。
