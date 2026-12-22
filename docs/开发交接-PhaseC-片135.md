@@ -10138,3 +10138,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **防别名快照**：StoredAnnotationDoesNotAliasTheLivePointList 取 ToAnnotation 后数 stored.Points.Count，对活笔迹 AddPoint(30,25) 断言 stored 数不变且与 stroke 不同，防撤销后多截或拖成橡皮筋。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1454（后续深读候选续审）。
+## 第一千三百三十六、片1454：HiddenRestoreNoticeGateTests.cs 深读（Tests・130→130 行・纯深读片・零码改，LocaleGlobal 串行并恢复语言）：隐藏还原/卡片单行状态写失败须当面提示——state.writeFailed 表内恰一行三列非空且均含 {0}{1} 且两两不等；隐藏页 1 处 + 卡片动作 4 处（隐藏/置顶/笔记/生命周期）ShowError(StateWriteNotice.Title, WriteFailed(word, ex.Message))，RowGone/WriteFailed 各 1 与 4；宿主与卡片不得含“写不进去”字面量且表里恰 1 处；ShowError 索引早于 StarLog.Error（还原/切隐藏日志）；三语各渲染实参进槽无花括号且三句互异；LocMessage.Of(state.writeFailed, action, reason) 与 WriteFailed 定义全仓唯一位于 StateWriteNotice。
+- **档**：tests\StarMark.Tests\HiddenRestoreNoticeGateTests.cs:1-130（130→130 行，未改）；无新测试文件。
+- **词面一行**：Code 后 `new Entry("state.writeFailed",` 恰 1，正则抓三列均非空白且都含 {0} 与 {1}，zh≠en、en≠ja（互相抄＝某列空）。
+- **宿主五颗全落**：HiddenPageViewModel 代码中完整 ShowError(Title(word), WriteFailed(word, ex.Message)) 恰 1、ItemCardActions 恰 4；RowGone( 与 WriteFailed( 在页面各 1、卡片各 4；两宿主源码不得含“写不进去”，表文件原文中恰 1 处。
+- **先声后记**：两文件各取首个 StateWriteNotice.WriteFailed( 索引须 ≥0 且若存在 `StarLog.Error($"还原隐藏条目失败` 与 `StarLog.Error($"切换隐藏状态失败`，其索引均晚于发声点，防挪到 return 后再回只进日志。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1455（后续深读候选续审）。
