@@ -11469,3 +11469,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **三拍与分家/名册**：OnBridgeReady/OnLocaleChanged 均含 ReapplyAppearance()；ReapplyAppearance 含 _bridgeReady||_tearingDown 提前返回且索引早于 theme.set；Theme 文件含 ApplyThemeToOpenDialogs 不含 BoardsWindows.ReapplyAppearance；OnBoardThemeIndexChanged 含守卫、保存、推送且保存索引早于推送；名册 ReapplyAppearance 含锁内 ToArray、逐窗调用与 catch；ReapplyAppearance 含 LoadBoardTheme() 不含 LoadTheme()；名册六签名俱在且全 UI 除 BoardsWindows 外无 new BoardWindow()。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1644（后续深读候选续审）。
+## 第一千五百二十六、片1644：ClipboardDropOrphanCleanupTests.cs 深读（Tests・272→272 行・纯深读片・零码改・LocaleGlobal）：片292 §3-Q6 拖放 clip-drops 孤儿清理全真仓储＋真临时目录（FolderOverride 改为临时夹）——名字必须过 ClipDropAssets 名册形状（12 位哈希＋下划线＋原名）否则删侧拒；扫描认主孤儿/临时件/缺失件三分类、字节分开计、无行目录 NothingToDo 不算错、取消原样抛 OperationCanceled 不折 null、一行认多件逐件独立判（缺件只报缺、在的仍不误报孤儿）；清理删孤儿与临时件永不删被认领文件、删前重扫使刚被认领的存活、占用文件计 Failed 留盘不抛、无事做四项归零非 null、再点一次幂等归零；Summarize 临时件不计正式件且字节件数两量纲；DescribeUsage 无物才 empty、有临时件即 full 且头尾两槽（正式件句与临时件句）槽数正确；DescribeOrphans 0 颗交 null、>0 交 drop.orphans.some 实参 7 与 DescribeBytes(20MB)。
+- **档**：tests\StarMark.Tests\ClipboardDropOrphanCleanupTests.cs:1-272（272→272 行，未改）；无新测试文件。
+- **扫描三分类/无行/取消/多认领**：RecDropRow 认领 claimed 加孤儿 2048 加临时件 64：OrphanNames 只孤儿、TempNames 只临时件、MissingNames 空、字节 2048/64；空库 ScanAsync 非 null 且 NothingToDo；预取消 Scan/Run/Clean 皆抛 OperationCanceledException；一行认 a/b 只 a 在盘得 MissingNames=[b] 且 OrphanNames 空。
+- **清理五格**：认领加两孤儿千二千字节与临时件 50：Deleted 2、DeletedBytes 3000、TempDeleted 1、TempDeletedBytes 50、Failed+TempFailed 0，认领者在盘孤儿与临时件皆无；先扫孤儿再认领 late 后 Clean Deleted 0 且 late 在盘；FileShare.None 占 busy 时 Deleted 0 Failed 1，释放后在盘；只认领时四项和 0 且非 null；删一颗后首轮 Deleted 1 次轮 Deleted+TempDeleted 0。
+- **Summarize 与 DescribeUsage 首两形**：正式件 100 加两临时 40/60 得 FileCount 1、FileBytes 100、tempBytes 100、tempCount 2；DescribeUsage 全零得键 drop.usage.empty，仅临时件 64/1 得 drop.usage.full。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1645（后续深读候选续审）。
