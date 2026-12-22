@@ -11560,3 +11560,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **AppPalette 解析与优先级**：ResolveAccent 自定义赢、null 取系统、低 alpha 系统落 FallbackAccent；十个坏文本 ParseArgb 全 null；四可读形解出 FF 3B82F6 且 ToHexText 得井号大写串并再解析相等；八位 80 alpha 可读但写出为六位实色。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1657（后续深读候选续审）。
+## 第一千五百三十九、片1657：WidgetStartupPolicyTests.cs 深读（Tests・282→282 行・纯深读片・零码改・LocaleGlobal）：批次 SV 开机自动加载组件开关——判据实测每窗 7MB 线性外推（12→84、6→42、1→7）、0 与负数返 0 不报负；DescribeSkipped 日志句含 开机自动加载已关/12 颗/84MB/设置/托盘/重建，0 颗仍读 0 颗 0MB；TradeoffNote 交 LocMessage 在贴时取词：中文含 不用重启/默认/7MB，英中日互异、en 无汉字含 no restart 与 7MB、两语无残留槽与键名，换实参 99 得 99MB 不含 7MB（表不抄死数）；接线形状：Core 交 LocMessage TradeoffNote（policy 内 LocMessage 恰 2 处、零 Locale.T/Fmt），DescribeSkipped 仍 string 只进日志；VM 与 XAML 中旧 WidgetsLoadHint 消除、XAML 有 WidgetsTradeoffHint、Page 定义与调用各 1 且 LocText.SetMessage(WidgetsTradeoffHint, TradeoffNote)；VM/XAML/Lifecycle 三档零数字加 MB 字面；启动门 if (!loadOnStartup) 排在 ApplyLayoutSlicedAsync 之前且区间含 return;、DescribeSkipped( 与 Mark(；CollapseAllAsync 走 CloseAll 带 persist: true 且不 HideTemporary；MainWindow 原样传开关不再判；LoadWidgetsLoadOnStartup 只有明确 false 才关（is not false）；VM setter 落盘再调恢复/收批不自己 new WidgetWindow；DTO 中 WidgetsLoadOnStartup 只声明 1 处。
+- **档**：tests\StarMark.Tests\WidgetStartupPolicyTests.cs:1-282（282→282 行，未改）；无新测试文件。
+- **数字与日志句**：PerWindowPrivateMb 7；测算 12/6/1 为 84/42/7；0 与 -5 得 0；DescribeSkipped(12) 含 六颗段与 84 MB 等；DescribeSkipped(0) 含 0 颗与 0 MB。
+- **取舍句取词时机与实参**：中文 TradeoffNote 含 不用重启/默认/7 MB；先英文后中文渲染不等、en 无汉字含 no restart 与 7 MB、zh 含 7 MB；两语均无 {0} 与键名 settings.widgets.startupTradeoff；换实参 99 渲染含 99 MB 不含 7 MB。
+- **Policy 形状与宿主接线**：Policy 含 LocMessage TradeoffNote 与 Of(settings.widgets.startupTradeoff, PerWindowPrivateMb.ToString()) 与 string DescribeSkipped(int instances) 且无 LocMessage DescribeSkipped；LocMessage 计数 2、Locale.T/Fmt 0；VmWidgets 与去注释 XAML 无 WidgetsLoadHint，XAML WidgetsTradeoffHint x:Name 1、Page 定义与调用与 SetMessage 三形各 1。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1658（后续深读候选续审）。
