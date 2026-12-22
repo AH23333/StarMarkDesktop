@@ -7912,3 +7912,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：空内容/超 ExcerptPolicy.MaxChars 由摘抄面守，本层只管存；无 UNIQUE 同条目多段像的全存；重复拦截归摘抄面；无外键同步 upsert 不碰，条目删除残留行无害且 id 不复用。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1136（后续深读候选续审）。
+## 第一千零一十八、片1136：GitHubOptions.cs 深读（Integrations/GitHub・111→111 行・纯深读片・零码改）：Token 配置加载、明文透明升级、影子副本原子保存与环境覆盖复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\GitHub\GitHubOptions.cs:1-111（111→111 行，未改）；无新测试文件。
+- **全绿面**：IsConfigured=`!IsNullOrEmpty(Token)` 单判据；DefaultConfigPath 走 UserDataPaths.Sibling("github.json") 遵循改道；Load 不存在回空对象，解析后 Unprotect 密文，明文则当场尽力 Save 升级并失败只 Warn。
+- **保存核对**：Save 用投影 onDisk 只封 Token、其他字段照抄，不改 this.Token 防中途异常污内存；WriteIndented 序列化先写 `.tmp` 再原子覆盖；Load 读写失败整体吞异常回空配置避免启动崩。
+- **环境核对**：WithEnvironmentOverrides 仅非空 STARMARK_GITHUB_TOKEN/USERNAME 覆盖；SyncIntervalSeconds 默认 3600（0 关闭自动）；PageSize 默认 100 符合 API 上限。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1137（后续深读候选续审）。
