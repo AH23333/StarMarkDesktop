@@ -9669,3 +9669,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **落库可搜**：经应用库迁移与 `UpsertAsync` 后，`SearchAsync("SECONDKEYWORD")` 的结果包含 `SourceId == "ditto:31"`，与内置剪贴板文件条目 Description 逐行全路径同口径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1387（后续深读候选续审）。
+## 第一千二百六十九、片1387：GitHubClientPagingTests.cs 深读（Tests・91→91 行・纯深读片・零码改）：GetAllStarredAsync 分页上限须按条目预算 5000 封顶而非固定 50 页、小 PageSize 能翻过旧 50 页墙且非整除页大小时 RemoveRange 截断回 5000 的回归复核。
+- **档**：tests\StarMark.Tests\GitHubClientPagingTests.cs:1-91（91→91 行，未改）；无新测试文件。
+- **假 HTTP 桩**：Handler 按查询参数 page 计算该页条数，返回 star+json 信封数组（每项含 starred_at 与内嵌 repo.id/full_name），与真实 Accept 讲价结果同形，不触网。
+- **突破 50 页墙**：perPage=10，page 1..59 满页、page 60 返 2，结果应为 59*10+2=592；旧 maxPages=50 实现只拿 500 条，超出部分永不获取也不报错。
+- **条目预算封顶**：perPage=10 每页都满，结果恰 5000，证明按 item budget 而非固定页数停。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1388（后续深读候选续审）。
