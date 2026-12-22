@@ -9634,3 +9634,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **先问后删链**：XAML 清理按钮键 `tags.prune.button`、点击 `PruneSingleItemTags_Click`、可见性绑 `HasSingleItemTags`；handler 须含 ConfirmAsync、`tags.prune.confirmBody`、`if (!confirmed) return;` 与调用 `ViewModel.PruneSingleItemTagsAsync`；VM 用 `Tags.Count(t => t.Count == 1)` 与 `HasSingleItemTags => SingleItemTagCount > 0`，删后有摘到才 `await LoadAsync()`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1382（后续深读候选续审）。
+## 第一千二百六十四、片1382：WidgetFactoryGateTests.cs 深读（Tests・87→87 行・纯深读片・零码改）：组件工厂须为注册表每个可创建 Kind 登记构建委托且不登记未知类型、至少 12 处防空扫、WidgetKind 线号 0..19 全序列冻结的源码门复核。
+- **档**：tests\StarMark.Tests\WidgetFactoryGateTests.cs:1-87（87→87 行，未改）；无新测试文件。
+- **创建完整性**：从 `WidgetContentFactory.cs` 正则抓 `Register( WidgetKind.<kind>` 集合，与 `WidgetRegistry.Default.GetWindowDescriptors()` 的全部 Kind 比对，缺任一即红（用户会看到“暂未实现”文本且构建测试全绿）。
+- **防空转与未知类型**：登记集合数须不小于 12，防注册表或工厂被整批删掉静默变绿；同时每个登记名称须能被 Enum.TryParse 且 `WidgetRegistry.Default.IsKnown`，防描述符缺失致窗口取默认尺寸/标题异常。
+- **线号全表冻结**：测试把 QuickLaunch=0 到 ResearchProgress=19 共 20 颗 WidgetKind 整数线号逐一钉死，并断言枚举值总数等于预期长度，追加只能往后不能插队，防旧用户 widgets.json 实例静默变成别的组件。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1383（后续深读候选续审）。
