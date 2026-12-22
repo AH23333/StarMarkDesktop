@@ -7142,3 +7142,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：累计字节 long，不预先求和避免溢出；TunnelType/OperStatus 保留原值供 Core 过滤；`Integrations` 不引用 `Core` 的分层约束由此 DTO 满足。
 - **验证**：无码改；docgates-1025 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1026（后续深读候选续审）。
+## 第九百零八、片1026：EverythingSort.cs 深读（Abstractions・27→27 行・纯深读片・零码改）：UI 排序到 Everything 原生枚举映射与无对应字段兜底复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\EverythingSort.cs:1-27（27→27 行，未改）；无新测试文件。
+- **全绿面**：常量 NameAscending=1、DateModifiedDescending=14 对齐官方 Everything.h；`:21-26` Map 将 `recent` 映 14、`name` 映 1，其余（含 null/未知）回 null 不下发 SetSort。
+- **语义核对**：文件域「最近」=最近改动、「名称」=文件名升序；stars/starred/collected 无文件对应字段，保持 Everything 默认相关度序而不误用错序。
+- **边界核对**：未知字符串与 null 同落默认；返回值可空 uint? 明确表达不下发；大小写敏感匹配既定 UI sort 小写值。
+- **验证**：无码改；docgates-1026 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1027（后续深读候选续审）。
