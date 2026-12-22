@@ -8122,3 +8122,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **兜底/URL 核对**：FromSearchApi 跳过空白 FullName，Url 为空拼 github.com，Description null 转空串，Stars 负归 0，StarsToday 缺省 null；BuildSearchQuery 用补零日期 `created:>{since}` + 可选 language + `stars:>50`、per_page=25；BuildTrendingUrl 语言小写转义，CacheKeyOf=`period|语言小写`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1166（后续深读候选续审）。
+## 第一千零四十八、片1166：AiUsageRepository.cs 深读（Data/AiUsage・158→158 行・纯深读片・零码改）：AI 用量写吞异常读抛、聚合分布/全估算判定、最近明细与本地日统计复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\AiUsageRepository.cs:1-158（158→158 行，未改）；无新测试文件。
+- **全绿面**：LogAsync 参数化 INSERT at 取 Unix 秒、model null 传 DBNull；OperationCanceled 外抛其余异常 Warn 不拖垮主流程；读路径异常直抛区分读不到账。
+- **聚合核对**：TotalsSince 用 COUNT/SUM COALESCE 回 Calls/Input/Output/EstimatedCalls；ByFeature/ByModel 共用 GroupSince，model 走 COALESCE(model,'') 不丢空名，按总 token 降序，EstimatedOnly=calls>0 && estimated==calls；固定内部列拼接无外部输入。
+- **明细/趋势**：MaxRecordedAt SELECT MAX(at) null/DBNull 回 null（空表）；Recent 按 at DESC,rowid DESC 稳定取 take，model DBNull→null，estimated 整数转 bool；ByDay 用 SQLite `date(at,'unixepoch','localtime')` 按用户本地日 GROUP BY 升序。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1167（后续深读候选续审）。
