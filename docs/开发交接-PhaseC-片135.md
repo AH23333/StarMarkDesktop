@@ -9452,3 +9452,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **断言**：`BackupRepository.ExportExcerptsAsync` 返回的 Content 数组必须逐项等于 `expected`，确保 SQL 明确排序，跨机恢复挂抄顺序不漂。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1356（后续深读候选续审）。
+## 第一千二百三十八、片1356：WidgetMaterialTests.cs 深读（Tests・70→70 行・纯深读片・零码改）：组件材质枚举六档线值冻结、Solid 必须被 Enum.IsDefined 识别、Solid 外观往返与旧整数 Backdrop 兼容的反序列化断言复核。
+- **档**：tests\StarMark.Tests\WidgetMaterialTests.cs:1-70（70→70 行，未改）；无新测试文件。
+- **枚举冻结**：Acrylic=0、Mica=1、None=2、MicaAlt=3、AcrylicBase=4、Solid=5 六档逐一断言，注释强调只能追加不能重排，因设置下拉靠 SelectedIndex==枚举值映射。
+- **Solid 有效性**：断言 `Enum.IsDefined` 对 Solid 与 `(WidgetBackdropKind)5` 为 true；`SettingsStore.LoadWidgetBackdrop` 用该判据校验，未定义整数会被静默回落 Acrylic。
+- **往返与旧档**：带 Solid 外观的 WidgetInstanceConfig Ser/Deser 保持 Solid；旧版 widgets.json 片段 `{"Kind":3,"Appearance":{"Backdrop":2}}` 反序列化后 Backdrop 为 None，验证历史整数不因新增 Solid 漂移。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1357（后续深读候选续审）。
