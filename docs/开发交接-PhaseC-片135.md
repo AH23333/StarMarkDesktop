@@ -7660,3 +7660,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **L4 核对**：IsLocalOnlyPath 放行盘符路径（含映射盘 Z:）、`\\?\C:\` 本地长路径、`file:` host 空或 localhost；拒裸 UNC/正斜杠 UNC/file://非本机/`\\.\` 设备/`\\?\UNC\`/认不出形态，防解析阶段发 SMB 泄 NTLM。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1100（后续深读候选续审）。
+## 第九百八十二、片1100：ReadmeSnapshot.cs 深读（Abstractions・75→75 行・纯深读片・零码改）：README 快照四态、按需三态与行读模型复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ReadmeSnapshot.cs:1-75（75→75 行，未改）；无新测试文件。
+- **全绿面**：ReadmeFetchStatus 四态 Ok/NotFound/Unavailable/NotModified；ReadmeFetchResult 含 Status/byte[]? Content/Etag；ReadmeFetchOutcome 三态 Archived/NoReadme/Failed；ReadmeSnapshotRow 带 ItemId/SourceId/Title/ExtraJson/KnownEtag/FetchedAt/KnownByteLength。
+- **语义核对**：404 合法记零长行刷轮转且不抹盘上旧档；Unavailable 含 403/429/5xx/网络/未配 Token/空体 200 不写表；304 只刷 fetched_at 零配额；200 raw 字节原样直存不重编码。
+- **按需核对**：菜单单发只分档在不在：200 与 304 归 Archived，404 归 NoReadme，坏 meta/未配/配额/网络/5xx 归 Failed；全名必须从 ExtraJson 经 TryReadJson 解，不借标题。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1101（后续深读候选续审）。
