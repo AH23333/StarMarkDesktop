@@ -8059,3 +8059,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **造行核对**：TrendingItemDraft.BookmarkSourcePrefix=`trending-bookmark:`；ForBookmark 产 Source=Local/Type=Bookmark（刻意不混 githubstar）、SourceId 前缀+归一全名、Title 全名、Subtitle 语言可选+`★ N` 千分位、Uri/Description/Stars/Created/Updated。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1157（后续深读候选续审）。
+## 第一千零三十九、片1157：AiClassifyPlan.cs 深读（Abstractions/Ai・143→143 行・纯深读片・零码改）：整理方案分组键转义、按组/条撤销、重复标签过滤与单例词剪枝复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Ai\AiClassifyPlan.cs:1-143（143→143 行，未改）；无新测试文件。
+- **全绿面**：TagGroup.Key 去大小写排序后对 `\`/`|` 转义再 `|` 连接；ClassifyPlan.WithoutAlreadyTagged 对每条已有标签忽略大小写剔除已带项，全剔除则丢条目，保留 CreatedAt。
+- **撤销核对**：WithoutGroup 按排序忽略大小写标签集合匹配整组并移除所有同组 proposal（按 id 去重收集）；WithoutItem 只删一条；Groups 桶按规范键合并，条目数降序、平局 Key Ordinal 升序确定序。
+- **剪枝核对**：WithoutSingletonTags 按整个方案统计每标签出现条目数（每条内 Distinct），floor=max(1,minItems) 默认 2；统计<floor 的标签按 Ordinal 排序入 DroppedTags，回收后空标签条目计 DroppedItems 并整体剔除。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1158（后续深读候选续审）。
