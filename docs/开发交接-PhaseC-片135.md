@@ -9942,3 +9942,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **设置页移除确认**：ConfirmRemoveInstanceAsync 含 ConfirmAsync、removeConfirmTitle/Body、`if (!confirm) return;`、`dedupeKey: $"widget-remove:{id}"`，确认早于 `mgr.RemoveAsync(id)`；BuildWidgetRows 不得保留 `_ = mgr.RemoveAsync(id);` 直通。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1426（后续深读候选续审）。
+## 第一千三百零八、片1426：TestPointerGateTests.cs 深读（Tests・116→116 行・纯深读片・零码改）：src 注释里 XxxTests.Method 测试方法名指针须真实存在、禁尾下划线或省略号截断、排除档名后缀、两处曾断指针仍可扫到且旧名清零的指针门复核。
+- **档**：tests\StarMark.Tests\TestPointerGateTests.cs:1-116（116→116 行，未改）；无新测试文件。
+- **扫描与排除**：读 src 下原始全文（不抹注释），正则 `\b([A-Za-z0-9_]*Tests)\.([A-Za-z0-9_]+)` 抓引用，跳过 NotAMethod 列出的扩展名后缀；每条记录文件、行号、测试类、方法和后随 3 字符 tail。
+- **可解析性**：Citations 非空防恒绿；每条引用须在 `tests/StarMark.Tests/{TestClass}.cs` 存在对应档且含 `void {Method}(`，缺档或缺方法都列入 bad 报数并断言为空。
+- **禁截断**：方法名以 `_` 结尾或紧随 `…` 的引用均列坏指针，断言 0 条，防止改名时截断指针不再跟红。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1427（后续深读候选续审）。
