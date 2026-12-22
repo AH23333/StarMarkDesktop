@@ -11616,3 +11616,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **HoleFormats/ToString/Xaml**：HoleFormats 对 {due:HH:mm} 得格式 HH:mm、{x,5:MM-dd} 得 MM-dd、{ratio:P0} 得 P0、无冒号孔无产出；ToStringArgumentLists 跨行嵌套括号截出整实参表；XamlStringFormats 剥注释后收 {0:HH:mm} 与 {} 标记扩展形并剪尾。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1665（后续深读候选续审）。
+## 第一千五百四十七、片1665：GitHubSourceTests.cs 深读（Tests・292→292 行・纯深读片・零码改）：GitHubSource.MapToItem 映射契约——SourceId=repo-加数字 id、Source=github、Type=GitHubStar；Title=Repo 加 · 语言（缺失或空不加）；Repo 取首个斜杠之后全段（无斜杠回落整串，写进 ExtraJson PascalCase 的 Repo）；Subtitle=FullName、Uri=HtmlUrl、Tags 截前 10 topics、时间戳按 ISO 解析（th-TH/fa-IR/ar-SA 非公历区域仍不变量，防历法把 epoch 算错）；缺 createdAt/坏串落 now、updatedAt 缺退 pushedAt 再缺 now；StarredAt 用信封真值，信封缺落 now 不再退 pushed_at；null Description/Owner 成空串/null 落 null；Fork/Parent 过映射层进 meta：fork 带 parent 两值落、fork 无 parent ParentFullName=null 不假充无上游、非 fork 即使 payload 有 parent 也被 fork 门丢、普通 repo 两腿缺省；License 两腿 spdx/name 过映射层进 meta、缺落 null、NOASSERTION 原样保留不裁（显示取舍归 LicenseDisplay）；LicenseDisplay：优先 SPDX、NOASSERTION 退 Name、Name 为 Other 零信息得空串、两腿缺或空得空串。
+- **档**：tests\StarMark.Tests\GitHubSourceTests.cs:1-292（292→292 行，未改）；无新测试文件。
+- **基本映射/标题/仓名**：id 999 得 SourceId repo-999 源与类型；标题三形 Hello-World · C#、Hello-World、Hello-World；octocat/Hello-World 得 Repo Hello-World、org/a/b 得 a/b、noSlash 得 noSlash。
+- **副题/标签/时间/文化不变/缺时**：Subtitle 与 Uri 对；15 topics 截 10 且顺号；时间戳 1296068472/1706781600/SyncedAt Now；三种非公历文化下同 epoch；createdAt 坏加 updatedAt null 加 pushedAt 空得两列 Now；updatedAt null 退 pushedAt 得 1684314000。
+- **StarredAt/空值/fork 四格**：信封 2026 得 StarredAt 1770091506；信封缺得 StarredAt Now；null 描述空串；null owner 不抛 Subtitle 原样且 Owner 空串；fork 真带上游两值落；fork 真无上游 ParentFullName null；非 fork 带上游被门丢得 null；普通 repo Fork false ParentFullName null。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1666（后续深读候选续审）。
