@@ -7723,3 +7723,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **存储核对**：无 FTS 无重建故三腿单语句不开事务；无外键同步不碰，条目删除残留无害 id 不复用，读侧只查活条目。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1109（后续深读候选续审）。
+## 第九百九十一、片1109：StarFirstSeen.cs 深读（Abstractions・87→87 行・纯深读片・零码改）：Star 首见快照写一次不改锚法与涨跌读数文案复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\StarFirstSeen.cs:1-87（87→87 行，未改）；无新测试文件。
+- **全绿面**：Ensure 从旧 extra_json 解析 FirstSeenStars/FirstSeenAt，旧锚存在则照搬不改；无锚且本轮 stars 非空才落新锚（拍=now）；无锚无 stars 原样返回下轮再试。
+- **容错核对**：旧串坏/非对象/缺 stars 当无锚；新串空则起只装快照的 JsonObject，新串坏/非对象原样返回不硬塞不抛，适配上万行同步循环。
+- **读数核对**：DescribeDelta 首见或现值缺失或相等回 null；不等用 decimal 求差拼 `+/−` 与 NumberText.Grouped 三参，键 `card.tip.starsFirstSeen` 延迟取词，语义严格称「自首见起」不称「自收藏起」。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1110（后续深读候选续审）。
