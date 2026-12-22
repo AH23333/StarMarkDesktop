@@ -7471,3 +7471,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **排序核对**：MonthlyStars 从首颗有效月零补齐到今月或最晚数据月较晚者并升序；TopicCounts 频次降序同频字序升序，引擎交全量不截断，Top N 由界面切。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1073（后续深读候选续审）。
+## 第九百五十五、片1073：IViewer.cs 深读（Abstractions・52→52 行・纯深读片・零码改）：预览器四阶段契约与 PreviewResult 成功判据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\IViewer.cs:1-52（52→52 行，未改）；无新测试文件。
+- **全绿面**：IViewer 定义 CanHandle(ext,mime)、InitializeAsync(path,ct)、ViewAsync(w,h,ct) 回 PreviewResult、Cleanup 释放资源。
+- **结果核对**：PreviewKind 五档 Image/Text/Pdf/Html/Unsupported，默认 Unsupported；ImageBytes/TextContent/HtmlContent/FilePath/ErrorMessage 按 Kind 使用。
+- **成功判据**：Success 要求 Kind!=Unsupported 且 ErrorMessage 为空；UI 据 Kind 选 Image/TextBlock/WebView 渲染，不直接依赖具体控件类型。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1074（后续深读候选续审）。
