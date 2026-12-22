@@ -12603,3 +12603,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **加载契约**：内联先设window.EXCALIDRAW_ASSET_PATH=/，再excalidraw.min.js后board-bridge.js；顺序颠倒会让引擎找不到字体/语言资源或桥拿不到全局。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1806（后续深读候选续审）。
+## 第一千六百八十八、片1806：ResearchProgressWidget.xaml 深读（StarMark.UI・29→29 行・纯深读片・零码改）：研究队列进度卡——进度行/进度条/去研究页按钮与空态两态切换，动态文本由代码贴表键并在语言切换重绘。
+- **档**：src\StarMark.UI\Views\ResearchProgressWidget.xaml:1-29（29→29 行，未改）；无新测试文件。
+- **卡片主体**：Grid内CardHost走Card样式，栈板竖排：ProgressText加粗14可换行、QueueBar高6最小值0、OpenButton走AccentButton右对齐并绑LocText.Key=widget.researchprogress.open、Click=Open_Click。
+- **空态**：同Grid底部EmptyHint字12透明度0.55可换行默认Collapsed；注释明确复用研究页空态句（含去哪入队指路），由代码在无队列时显示并局部隐藏卡片。
+- **国际化**：进度行与空态不在XAML写死，由code-behind用page.research.*键与实参现贴，VM交键；按钮用LocText.Key重贴名单。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1807（后续深读候选续审）。
