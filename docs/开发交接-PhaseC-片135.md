@@ -7520,3 +7520,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **动作核对**：RuleActionDef 有 ActionType 与 Params 字典；动作类型文档列 add_tag/move_file/set_note/mark_duplicate，条件操作符列 eq/ne/gt/lt/ge/le/contains/startswith/in。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1080（后续深读候选续审）。
+## 第九百六十二、片1080：Activity.cs 深读（Abstractions・63→63 行・纯深读片・零码改）：活动 13 档枚举分组语义与 ActivityRecord DTO 复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Activity.cs:1-63（63→63 行，未改）；无新测试文件。
+- **全绿面**：ActivityKind 13 档：来源专属 9 档（Star/Bookmark/File/Clip Add/Remove + ItemDelete）、用户操作 ItemAdd/ItemModify、引擎发现 ReleaseSeen/RepoRenamed；只许追加不改名重排。
+- **来源核对**：用户增删改事件仅交互路径写，后台同步/种子/还原不写；引擎发现事件仅观察器写，三色归中性不冒充增删改；存储用枚举 ToString 小写，读忽略大小写解析。
+- **快照核对**：ActivityRecord 含 Id/At/Kind/ItemKey/Title/Uri；主体条目被移除后事件与标题快照仍保留，时间线可回溯增删历史，Uri 供点击回查。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1081（后续深读候选续审）。
