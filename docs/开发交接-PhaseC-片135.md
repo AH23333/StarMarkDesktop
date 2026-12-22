@@ -7009,3 +7009,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：新增来源忘加分支会落 Other，由闸门对账兜底。
 - **验证**：无码改；docgates-1006 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1007（Abstractions）。
+## 八百八十九、片1007：WidgetBackdropKind.cs 深读（Abstractions・33→33 行・纯深读片・零码改）：背景材质枚举顺序、旧配置兼容与 Solid/None 边界全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\WidgetBackdropKind.cs:1-33（33→33 行，未改）；无新测试文件。
+- **全绿面**：六值显式固定 0-5、新增只追加；旧 0/1/2 语义不变无需迁移。
+- **核对**：Acrylic/Mica 分 Thin/Base 与 Alt；None 纯主题不吃不透明度；Solid 带强调色实色吃不透明度不吃浓度。
+- **观察**：控制器映射与 Supports* 开关在别处，新增类型须同步，属既定分工。
+- **验证**：无码改；docgates-1007 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1008（Abstractions）。
