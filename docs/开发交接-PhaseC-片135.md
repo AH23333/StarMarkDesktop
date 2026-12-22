@@ -8381,3 +8381,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **窗口/绘制声明**：SetCapture/ReleaseCapture/GetCapture 防拖出屏丢抬起；SetCursor 单参；WindowFromPoint 返回最深 HWND 只能按进程认自己人；HWND_TOP=Zero 用于 topmost 带内提层；LoWordPoint 按 short 转负坐标支持多屏负原点；ToWin32Rect 用 left/top/right/bottom；PAINTSTRUCT 含 fixed byte[32]；老 UpdateLayeredWindow 留作 Indirect 失手兜底。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1203（后续深读候选续审）。
+## 第一千零八十五、片1203：ItemRepository.Search.cs 深读（Data/ItemRepository・218→218 行・纯深读片・零码改）：两阶段 FTS 查询、相关度/非相关度双 SQL 形状、过滤下推 CTE、排序缺省与语言清单归一复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Search.cs:1-218（218→218 行，未改）；无新测试文件。
+- **全绿面**：SearchAsync 空关键词经 BuildFtsQuery 得空串直接返空结果；FTS 谓词加在 CTE 内 LIMIT 前（type/stars/date/lang/lifecycle/hidden/tags 全在名额计数前生效）；非相关度排序不取 rank 不提前截断，外层 GROUP BY i.id ORDER BY 用户列再 LIMIT；相关度腿 CTE 取 bm25 ORDER BY rank LIMIT 保短路。
+- **排序/参数**：relevanceFirst 由 SearchSortPolicy.IsRelevanceFirst 判；stars/name/recent/starred（JSON StarredAt 回退 updated_at）/collected（synced_at 回退 created_at）/forgotten（last_opened_at NULL 归 0 升序）及 tieBreak；language 对 file 类型豁免、其余 trim NOCASE；lifecycle Unlabeled 走 @lc_unl IS NULL 臂并用非空哨兵串封死等值臂；分页只认 MaxResults 不 SQL OFFSET。
+- **查询词构造**：BuildFtsQuery 走 CjkTokenizer.SplitForQuery；CJK 词元已是二元组直接裸拼；含非字母数字加双引号并双写引号；普通词加前缀 `*`；AND/OR/NOT/NEAR 忽略大小写降级小写普通词防被 FTS5 当算符报语法错误；空 token 返空串。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1204（后续深读候选续审）。
