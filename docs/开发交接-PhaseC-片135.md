@@ -10741,3 +10741,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **豁免诚实**：外部 ppInk 三颗（FormDisplay/FormCollection/Root.cs）与历史两颗（TimestampConverter.cs、SeedData.cs）逐颗仍在账本出现且 Resolve 仍为空（突然能解到或不再提都该删豁免）；GitHistoryOnlyFiles 每行含 git 字样（只许出现在 git log 追历史句里，不许借豁免把今天指针写活）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1540（后续深读候选续审）。
+## 第一千四百二十二、片1540：CanvasSnapshotMathTests.cs 深读（Tests・186→186 行・纯深读片・零码改）：Board 快照成贴三条几何判据（S4-⑤）——InkRegionOf 按 alpha 高过空白位判墨并取紧致包围盒、FrameOf 均匀留边夹回画面且整幅 pad 不抛（走 CanvasCompositor.Clamp）、CropBgra 源步长帧宽逐像素对账并拒越界矩形、PaddingDip 是 DIP 量级正边距。
+- **档**：tests\StarMark.Tests\CanvasSnapshotMathTests.cs:1-186（186→186 行，未改）；无新测试文件。
+- **什么算有墨**：全空 IsEmpty；单点 (5,2) 得 (5,2,1,1)；两点 (2,1)(9,6) 得 (2,1,8,6) 紧致盒；判据是 alpha 高过 BlankPixel 而非不等：0（擦到底/清零）与 BlankPixel 不算，0x02000000 算；0x40000000（BGR 全 0、alpha=64 的极淡墨）也算——预乘缓冲里 alpha 才是盖了多少。
+- **留边与夹取**：(50,50,10,10) pad 4 得 (46,46,18,18) 四边等扩；贴四角 (0,0)/(190,0)/(0,190)/(190,190) pad 24 后 X/Y≥0 且 Right/Bottom≤200（不推出画面被 CropBgra 拒成贴图失败）；pad=10000 大于画面得整幅 (0,0,30,20) 不抛（Math.Clamp 在界颠倒时会抛，走 CanvasCompositor.Clamp）；空区域仍空；整幅区域仍整幅 (0,0,100,100)。
+- **CropBgra 源步长**：6×4 帧裁 (2,1,3,2) 输出长度 3×2×4，逐像素逐通道等于源帧 (y+rect.Y)*width+x；整幅 5×3 裁不变；越界矩形 (2,2,4,1) 与 (-1,0,2,2) 抛 ArgumentException 不悄悄缩（静默裁错是另一副脸）；空矩形 (1,1,0,5) 返空字节。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1541（后续深读候选续审）。
