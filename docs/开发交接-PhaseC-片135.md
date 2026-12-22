@@ -7849,3 +7849,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **容错核对**：JsonNode.Parse 异常被捕获；新写回时对象坏则起仅装 Language 的新对象；已有 Language 值空白视为未标注可再推断；语言键统一 PascalCase 防 SQL json_extract 大小写漏匹配。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1127（后续深读候选续审）。
+## 第一千零九、片1127：OcrPipeline.cs 深读（Core/Ocr・106→106 行・纯深读片・零码改）：识字预处理顺序、失败出口本地化与弱结果换语言策略复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Ocr\OcrPipeline.cs:1-106（106→106 行，未改）；无新测试文件。
+- **全绿面**：ReadAsync 先 UpscaleFactor，<=1 克隆原像素，>1 调 Upscale 失败则 Warn 退回原图 factor=1；再 StretchContrast；调 ScreenOcrReader 失败回 OcrRead.Fail(Error ?? noReason, EngineLanguage)。
+- **换语言核对**：仅 language==null 且 ShouldRetryWithOtherLanguage 企划时遍历 AlternativeLanguages，alt 必须 Ok 且 altChars>chars 才换用（并列保原语言），记录 EngineLanguage ?? tag、swapped=true。
+- **像素安全核对**：无论是否放大都先 Clone/生成新缓冲，绝不改调用方贴图缓冲；放大与对比拉伸判据归 OcrImagePrep，失败原因六句由 ScreenOcrReader 给 LocMessage 不再套 common.rawValue。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1128（后续深读候选续审）。
