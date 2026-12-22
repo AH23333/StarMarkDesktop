@@ -9123,3 +9123,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **现实场景**：注释解释零字节 `.tmp` 是崩溃时刚建完文件就断的真实临时件，不能因没占字节就报成“空的”，因此 tempCount 必须单独进入判据和文案。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1309（后续深读候选续审）。
+## 第一千一百九十一、片1309：RssSourceListIdReservationTests.cs 深读（Tests・28→28 行・纯深读片・零码改）：RSS 源重编号只调整冲突行、不得抢走后续合法唯一原 id 的保序分配断言复核。
+- **档**：tests\StarMark.Tests\RssSourceListIdReservationTests.cs:1-28（28→28 行，未改）；无新测试文件。
+- **输入构造**：三条源 A/B/C，id 依次 1、1、2，A 与 B 冲突，C 的 2 合法且唯一；经 `RssSourceList.Normalize` 后要求输出顺序仍为 A/B/C。
+- **关键断言**：A 保留 1；B 的新 id 不得等于 1 也不得等于 2（不能抢走 C 的原 id）；C 必须保留 2，从而验证重编号会预留后续所有行的原 id。
+- **行为含义**：重编号只处理冲突/非正行，并先看清全局 id 占用集合，再给冲突行挑不冲突的新值；否则后行会被迫再编号、用户侧的源身份锚点漂移。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1310（后续深读候选续审）。
