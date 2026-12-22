@@ -6785,3 +6785,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：新增枚举值由 `_` 落 Nothing，需要枚举/闸门提醒。
 - **验证**：无码改；docgates-974 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片975（Core/Hotkeys）。
+## 八百五十七、片975：HotkeyGesture.cs 深读（Core/Hotkeys・58→58 行・纯深读片・零码改）：修饰位旗标、可变类 JSON 往返与空手势清除记号全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Hotkeys\HotkeyGesture.cs:1-58（58→58 行，未改）；无新测试文件。
+- **全绿面**：HotkeyModifiers 六位与 Win32 MOD_* 一致；可变类属性支持 System.Text.Json 组合键往返。
+- **契约核对**：IsEmpty 以 VirtualKey==0 保存显式清空记号；GestureKey 掩码 0x400F 含 NoRepeat。
+- **观察**：GestureKey 使用当前文化数字，仅内存归并暂不构成缺陷。
+- **验证**：无码改；docgates-975 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片976（Core/Hotkeys）。
