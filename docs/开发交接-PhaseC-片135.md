@@ -14339,3 +14339,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **3.1 数据模型与 FTS5 架构（949–1000）**：仓库采用 SQLite，并以表清单标注用途与状态；items 为统一条目主表，type/source/source_id 唯一索引；items_fts 是 content=items、content_rowid=id 的外部内容 FTS5 虚表；items_ai_fts/items_ad_fts/items_au_fts 由同步触发器维护增删改索引；tags 与 item_tags（NOCASE 大小写不敏感）、notes 参与全文搜索；rules/rule_runs 为 Phase3 占位且 schema 就绪；sync_state 存同步状态与 schema 版本。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片2052（后续深读候选续审）。
+## 第一千九百三十四、片2052：开发进度报告档案深读（docs・节选 1001→1500 行・纯深读片・零码改）：两阶段查询、跨源编排、Everything 适配器、WinUI 页面映射、SmokeTest 与三项早期关键 Bug，零实锤。
+- **档**：docs\开发进度报告.md:1001-1500（1001-1500 行，未改）；无新测试文件。
+- **3.2 两阶段查询实现（1021–1104）**：沿用 SQLite FTS5 两阶段模式，先在 FTS 虚表命中 rowid，再 JOIN items 主表做数值与标签过滤并回取展示字段；报告同期归档查询参数、排序分页及索引字段的约束与边界，属历史实现说明。
+- **3.3–3.4 跨源编排与 Everything 适配器（1105–1176）**：SearchService 负责多源搜索编排、合并与排序；Everything 适配器 Phase1 走 CLI 子进程 `everything.exe -search ... -csv` 输出 CSV 解析而不依赖 IPC 窗口；SemaphoreSlim(1,1) 串行化非线程安全 SDK 调用；新关键词通过 CreateLinkedTokenSource 取消前一查询；ComputeMinimalFlags 按展示字段动态请求标志；source_id 取 SHA256(fullPath.ToLowerInvariant()) 前8字节 hex 保同一路径幂等。
+- **3.5–3.6 WinUI 页面与 SmokeTest（1177–1404）**：逐项对照浏览器扩展元素到桌面实现：topbar/搜索框/工具栏/导航页/ItemCard/TagColorHelper/ItemCardActions/TagsPage 标签云；SearchPage 防抖查询到 ItemsRepeater 渲染，FolderTreePage 按类型分组折叠树，TagsPage 点击标签写 BrowseFilter.TagFilters，ActivityPage 按更新时间倒序，HiddenPage 取隐藏项并恢复；SmokeTest 含 smoke 临时库全链路、query 只读、bookmarks 真书签解析、everything 真查询（未装优雅跳过）、tray 托盘与热键、ditto 合成库、log 日志回读七模式。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片2053（后续深读候选续审）。
