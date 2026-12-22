@@ -7002,3 +7002,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：舍入格式归 NumberText，单位 B/KB/MB/GB 通用不本地化，属统一口径。
 - **验证**：无码改；docgates-1005 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1006（Abstractions）。
+## 八百八十八、片1006：SourceNames.cs 深读（Abstractions・43→43 行・纯深读片・零码改）：来源身份到键的字面量映射与未知兜底全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\SourceNames.cs:1-43（43→43 行，未改）；无新测试文件。
+- **全绿面**：五源按字面量映射键，未知/null 落 source.name.other；不内插拼键。
+- **核对**：未知来源带 id 实参、已知不带，均交未取词 LocMessage；DisplayName 死常量已删，映射唯一出口。
+- **观察**：新增来源忘加分支会落 Other，由闸门对账兜底。
+- **验证**：无码改；docgates-1006 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1007（Abstractions）。
