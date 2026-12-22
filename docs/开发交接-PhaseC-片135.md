@@ -6647,3 +6647,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 默认实例 ID 为小写十六进制 Guid N，日常不撞大小写；手改 widgets.json/旧配置/公共 API 不保证，故仓储层兜底；② `|` 分隔符仍按既有编码直接拼；③ Replace 仍要求调用方传已编码且唯一的 source_id；④ EscapeLikePrefix 不再被调用，保留原位只为历史指针不漂移。以上只记录不扩本轮。
 - **验证**：build 0/0（build953red.log/build953.log）＋旧码红 red953.trx 1 红（总计 1）＋定向 16/16＋docgates-953 34/34＋docgates-953b 34/34＋全量 `8609/8609`（wi37c-953.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片954（仓库/同步边界续审）
+## 八百三十六、片954：ReleaseNotes.cs 深读（Core/Updates・66→66 行・实锤 1 颗 behavior 已修＋1 例门测）：HTML 标签清理正则吞掉 Markdown 角括号自动链接。
+- **档**：src\StarMark.Core\Updates\ReleaseNotes.cs:40（现 66 行）；tests\StarMark.Tests\ReleaseNotesAutolinkTests.cs:1-19（新建，19 行；Fact :10）。
+- **实锤**：旧 :40 `Tag = new(@"</?[A-Za-z][^>]*>")` 只要 `<` 后首字符是字母就吞到 `>`，把 `<https://github.com/a/b/releases>` 与 `<user@example.com>` 当 HTML 标签整段删掉，违「裸写地址照原样留」取舍。修法改 `</?[A-Za-z][A-Za-z0-9-]*(?:\s[^>]*|/)?>`：标签名只吃字母/数字/连字符，之后仅认空白属性或 `/`，`:`/`@` 起头的自动链接不命中；仍 66 行，`:64` 旧指针零漂移。
+- **门测**：新建 Fact `AutolinkAngleBracketsSurviveHtmlTagCleanup`（ReleaseNotesAutolinkTests.cs:10-18，新文件 19 行），断言两个角括号自动链接原样保留且 `<b>` 仍被剥；旧码 red954.trx 1 红 0 绿（总计 1，实际两链接均消失），修后定向 `ReleaseNotesTests|ReleaseNotesAutolinkTests` 27/27（target954.trx）。
+- **观察项**：① 自动链接保留尖括号作为普通文本（与裸写 URL 同口径，本程序不打开）；② `<kbd>`/`<b>`/`<br/>`/带属性 `<a href>` 仍照剥；③ 注释/链接/徽章/标题/粗体反引号既有次序未动。以上只记录不扩本轮。
+- **验证**：build 0/0（build954red.log/build954.log）＋旧码红 red954.trx 1 红（总计 1）＋定向 27/27＋docgates-954 34/34＋docgates-954b 34/34＋全量 `8610/8610`（wi37c-954.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片955（更新/导入边界续审）

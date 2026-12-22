@@ -37,7 +37,7 @@ public static class ReleaseNotes
     private static readonly Regex Heading = new(@"^\s{0,3}#{1,6}\s+");
     private static readonly Regex Image = new(@"!\[[^\]]*\]\([^)]*\)");
     private static readonly Regex Link = new(@"\[([^\]]*)\]\([^)]*\)");
-    private static readonly Regex Tag = new(@"</?[A-Za-z][^>]*>");
+    private static readonly Regex Tag = new(@"</?[A-Za-z][A-Za-z0-9-]*(?:\s[^>]*|/)?>");
     private static readonly Regex Marker = new(@"\*\*|__|`{1,3}");
     private static readonly Regex BlankRun = new(@"\n{3,}");
 
