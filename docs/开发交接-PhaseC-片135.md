@@ -9130,3 +9130,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **行为含义**：重编号只处理冲突/非正行，并先看清全局 id 占用集合，再给冲突行挑不冲突的新值；否则后行会被迫再编号、用户侧的源身份锚点漂移。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1310（后续深读候选续审）。
+## 第一千一百九十二、片1310：AiHttpTimeoutRangeTests.cs 深读（Tests・29→29 行・纯深读片・零码改）：AI HTTP 客户端收到极大 timeout 时须在内部钳制而非抛越界、请求仍能成功的回归复核。
+- **档**：tests\StarMark.Tests\AiHttpTimeoutRangeTests.cs:1-29（29→29 行，未改）；无新测试文件。
+- **夹具**：`OkHandler` 继承 HttpMessageHandler，对任意请求立即返回 200 OK、JSON 内容 `{}`；`MaxTimeout_IsClamped_InsteadOfOutOfRange` 用真实 `HttpClient` 包该 handler。
+- **调用与断言**：以 `timeoutSeconds = int.MaxValue` 调 `AiHttp.PostAsync(http,"http://example.invalid/v1/chat","{}",null,int.MaxValue,CancellationToken.None)`，断言 `transport.Succeeded` 为真且 `transport.Status == 200`。
+- **防的缺陷**：Timeout 秒数转换为 TimeSpan 或传给 HttpClient 时若直接 `TimeSpan.FromSeconds(int.MaxValue)` 会越界/抛异常；测试要求 API 在执行前把值钳到安全范围，极值请求仍可完成。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1311（后续深读候选续审）。
