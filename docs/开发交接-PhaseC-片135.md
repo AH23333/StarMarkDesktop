@@ -11735,3 +11735,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **宿主/订阅/模板**：Health 两含两不含、Paint 体两禁项 0；SettingsPage 挂 1 摘 2；XAML 含 DiagnosticRow 模板、无 diag:DiagnosticEntry 无 xmlns:diag。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1682（后续深读候选续审）。
+## 第一千五百六十四、片1682：AutoBackupWiringGateTests.cs 深读（Tests・315→315 行・纯深读片・零码改）：批次 BK 自动备份开关+间隔+删行接线闸（扫源码）——①档位表唯一：备份卡下拉 ItemsSource OneTime 绑 AutoBackupIntervalOptions、模板 LocOptionTemplate、无 ComboBoxItem，VM 用 AutoBackupPolicy.IntervalKeys 不用旧 IntervalLabels；②保存走 Core ClampInterval 且一次 Save(d)，读取同过 Clamp 且无 168/72 字面；缺省开关 ?? true；③回灌段仅赋两值不写盘不碰 Scheduler；两编辑入口共调 ApplyAutoBackup 两次、写盘出口一处；Apply 顺序 写盘→Start→BuildStatus，无 Thread.Sleep；④App 不直接 RunAutoBackupAsync，调 Scheduler.Start/ProbeAsync 且保留 20 秒首探；调度器单 Timer、每 tick 重读开关与间隔、CompareExchange 防重入、Start 先 Stop 且关着不建 Timer；⑤关掉先短路再扫目录；备份卡去固定节拍（24 小时/每天/每日/按天/7 份），状态元素 AutoBackupStatusText 在，两表键说明中英都禁固定节拍；⑥状态回 LocMessage 且含 MaxLookbackDays/Keep/间隔，关闭臂读数三语互异；⑦恢复/删除各 1 且 Tag 绑 File（2）；删除顺序 确认→未确认返→Delegate→回执赋值→RefreshBackups，无 File.Delete；Core DeleteBackup 先 DeleteRefusal 再 File.Delete、拒有回执且 Warn；DeleteRefusal 逐段 OrdinalIgnoreCase 且无 StartsWith 且走 IsBackupPath；删单个不碰 PrunePlan、自动清理才走 PrunePlan；⑧两宿主读全部分段自证：设置页八个分段代表方法、设置存储八个域代表声明。
+- **档**：tests\StarMark.Tests\AutoBackupWiringGateTests.cs:1-315（315→315 行，未改）；无新测试文件。
+- **档位/读写/回灌/入口**：备份卡四形+VM 两形；Save 与 Load 锚点与禁数字、缺省 ?? true；回灌段两赋值且无写盘与 Scheduler；两调用一写出口；Apply 三索引正序无 Sleep；App 零直调+两调+20 秒。
+- **调度/短路/卡片**：Scheduler Timer 1、Probe 三形、Start 含 Stop 且判开关早于建 Timer；Service early 早于 scan；备份卡五腔禁词 0 含状态名，两键中英禁词 0。
+- **状态/删除按钮/Core 闸**：BuildStatus 含 MaxLookbackDays/Keep/间隔/关闭键，关闭句三语非空互异；卡两 Click 各 1 与 Tag File 2；Delete 体五形顺序无 File.Delete；Core 体 refusal 早于 delete 含 return refusal 与 Warn；DeleteRefusal 体大小写不敏感相等、无 StartsWith、含 IsBackupPath；删单不碰 PrunePlan、自动清理碰 PrunePlan。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1683（后续深读候选续审）。
