@@ -6841,3 +6841,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：Detail 截断无省略标记，日志可读性观察，非缺陷。
 - **验证**：无码改；docgates-982 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片983（Integrations/Bookmarks）。
+## 八百六十五、片983：BookmarkItemFactory.cs 深读（Integrations/Bookmarks・52→52 行・纯深读片・零码改）：书签映射、URL 归一主键与域名兜底全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Bookmarks\BookmarkItemFactory.cs:1-52（52→52 行，未改）；无新测试文件。
+- **全绿面**：SourceId 走 UriNormalizer，Uri 留原链；BookmarkedAt 正数优先否则 now；Title 空白回落 Url。
+- **核对**：TryGetDomain 仅绝对 URI 回 Host 否则空串；最深层文件夹打单标签，根级空标签。
+- **观察**：空白文件夹名未 Trim，属输入清洗边界，当前无复现缺陷。
+- **验证**：无码改；docgates-983 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片984（Data/Issues）。
