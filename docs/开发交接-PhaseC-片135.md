@@ -12687,3 +12687,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **时长设置**：四列网格放焦点标签/FocusBox/休息标签/RestBox；两NumberBox均1–180、SpinButtonPlacementMode Hidden，理由是真Compact会弹出巨大+/-浮层挡输入且Esc关不掉；SmallChange分别5/1、LargeChange 10/5，接ValueChanged与PointerWheelChanged。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1818（后续深读候选续审）。
+## 第一千七百、片1818：WorldClockWidget.xaml 深读（StarMark.UI・53→53 行・纯深读片・零码改）：世界时钟组件——顶部添加时区下拉、空态提示、行列表显示名称/解析错误/时间/偏移/日签与删除钮，时区对象直作Tag。
+- **档**：src\StarMark.UI\Views\WorldClockWidget.xaml:1-53（53→53 行，未改）；无新测试文件。
+- **添加区**：ComboBox AddBox占位widget.clock.addZone，DisplayMemberPath=Name，OneWay绑AddableZones，SelectionChanged=AddBox_SelectionChanged。
+- **空态**：EmptyHintText 11号透明度0.6可换行；注释说文本为空时块只剩行距，不值得再添可见性转换器。
+- **行模板**：三列星/自动/自动，底色WidgetSubtleFillBrush圆角4；列0显示Name 13号省略与ErrorText 10号警示色（时区解析失败原因）；列1时间16号加偏移9号与日签9号。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1819（后续深读候选续审）。
