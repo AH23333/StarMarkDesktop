@@ -11196,3 +11196,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **命名与现念**：NameOf(1) 组 1、NameOf(12) 组 12（不复用）、GroupLabel(NameOf(2),3) 组 2（3 张）、CloseLabel(0) 含 0 张、CloseLabel(3).Render 等于 GroupLabel(LocMessage.Of("pin.groupClose"),3).Render（同主人，比 Render 比引用防坑 #504）、ShouldDrop(0) 真 / (1) 假；切英文后 NameOf(7) Group 7、GroupLabel Group 7 (3 pins)、CloseLabel Close this group (3 pins)、LimitProblem 含 at most 8 groups、不含 贴图组，含「Close this group」row under「Pin groups」而不含「Pin group」（无屏幕上不存在的行名），finally 还原 Language。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1605（后续深读候选续审）。
+## 第一千四百八十七、片1605：SearchSegmentationTests.cs 深读（Tests・227→227 行・纯深读片・零码改）：P2-7 搜索体验——分段照扩展 selectors.ts：精确段＝标题以关键词开头或 URI 含关键词（不分大小写），标题命中但非前缀者入相关段；ExactCount 与 Total 计数；Language 筛选按 extra_json 只留匹配 GitHubStar（无语言书签排除）；Sort=starred 按 StarredAt 降序、collected 按 CreatedAt 降序；去重把 DB 的 file:///D:/x 与实时源 file://D:/x 折成同一本地路径只留富条目、不同文件不误合。
+- **档**：tests\StarMark.Tests\SearchSegmentationTests.cs:1-227（227→227 行，未改）；无新测试文件。
+- **两段与相关段**：spring framework（标题前缀）与 learn spring in action（仅命中）→ Total 2、ExactCount 1、精确在前；URI 含 maui 的 微软 MAUI 文档 入精确段、标题含但 URI 不含的 合集 入相关；仅相关命中时 Total 1、ExactCount 0。
+- **语言筛选**：Rust 星、Go 星、无语言书签各一搜 tool：Language=Rust 只留 rust tool（书签无语言被排）；不筛三项全在 Total 3。
+- **收藏/加星排序**：两行 Created/Updated 同为 1000，直写 extra_json StarredAt 5000 与 9000 后 Sort=starred 得 new star repo 在前 old star 在后；两行 CreatedAt 1000 与 8000 Sort=collected 得 collected late 在前。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1606（后续深读候选续审）。
