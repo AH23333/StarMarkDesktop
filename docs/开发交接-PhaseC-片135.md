@@ -7534,3 +7534,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **异常核对**：GetFullPath 遇 Argument/PathTooLong/NotSupported 回 false，删除护栏宁可少回收不多碰；纯字符串与路径判定不碰磁盘不读设置。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1082（后续深读候选续审）。
+## 第九百六十四、片1082：OcrRead.cs 深读（Core/Ocr・65→65 行・纯深读片・零码改）：识字结果元数据、How 片段拼接与括号单一出处复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Ocr\OcrRead.cs:1-65（65→65 行，未改）；无新测试文件。
+- **全绿面**：OcrRead 带 Ok/Text/Chars/Language/Upscale/SwappedLanguage/Error；Fail 置 Ok=false 保留 Error(LocMessage) 与 language。
+- **How 核对**：按语言（非 null）、放大（>1）、换语言（true）三条生成 LocMessage 片段，去掉 null 后包 LocJoin 用 `ocr.how.join` 延迟拼接；空表表示无可交代。
+- **括号核对**：HowParenthesized 仅在 Items.Count>0 时包 `ocr.how.paren`，避免空壳括号；片段不带分隔符，防止开头多出全角逗号，括号形状随语言走。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1083（后续深读候选续审）。
