@@ -10082,3 +10082,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **同词一主**：Policy 与 LocalItemState 对 tomorrow/yesterday 各恰 1 处 Locale.T；Policy 对 ahead/behind 各 1 处 Locale.Fmt，State 对 overdue/monthDay 各 1 处；两文件均不得含 `"明天"`/`"昨天"`/`"今天"`；表内不得有 widget.todo.dueToday/dueTomorrow 死键；TodoWidget 代码含 time.day.today 与 time.day.tomorrow 各 1。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1446（后续深读候选续审）。
+## 第一千三百二十八、片1446：GitHubTruthInLabelingGateTests.cs 深读（Tests・128→128 行・纯深读片・零码改）：star 语话与数据一致门——最近 Star 档五环（SortOptions LocOption 接线键与星键、表内两种说法都提 Star/starred、浏览/搜索两 SQL 各 1 处 "starred"=> 与 '$.StarredAt'、MapToItem 取 ParseUnixTime(repo.StarredAtRaw)??now、GetStarredPageAsync 带 vnd.github.star+json Accept 并盖 envelope.StarredAt）；5000 封顶臂复位 CachedETag=etagBefore 两次（catch 与封顶）并带数内插 Warn 且臂内不写 5000 字面量；全文件 5000 唯一出处 `const int 某名 = 5000;`。
+- **档**：tests\StarMark.Tests\GitHubTruthInLabelingGateTests.cs:1-128（128→128 行，未改）；无新测试文件。
+- **接线三件**：MainWindow.Search.cs 的 LocOption.T 匹配中 Unique 找到含 sort.starred 的一项，须同时含 `LocOption.T("sort.starred"`、`"starred"`、`tipKey: "sort.starredTip"`，档名与解释都从表来且身份保持排序键。
+- **表内两说**：sort.starred 的 Zh 含“最近 Star”、En 含 starred（忽略大小写）；sort.starredTip 的 Zh 含 Star、En 含 starred；SQL 两文件（Search.cs 与 Items.cs）各恰 1 处 `"starred" =>` 与 `'$.StarredAt'`；GitHubSource 代码须有 `var starredAt = ParseUnixTime(repo.StarredAtRaw) ?? now;` 与 `StarredAt = starredAt,`。
+- **信封腿**：GitHubClient.GetStarredPageAsync 方法体含 `application/vnd.github.star+json` 与 `repo.StarredAtRaw = envelope.StarredAt;`，断此腿则 StarredAtRaw 空退 now，标签“最近 Star”名存实亡。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1447（后续深读候选续审）。
