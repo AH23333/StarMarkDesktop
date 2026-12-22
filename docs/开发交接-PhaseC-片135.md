@@ -13569,3 +13569,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **DB–DM 分支覆盖补测**：DB 补 MigrateV4 合并用户状态护栏 575；DC 补除夕反推 578；DD 补 GitHub 子域与追踪参数全剥 585；DE 逐字钉 DescribeDue 星期映射 592；DF/DG 补 WeatherCode 雨雪析取与日夜三元 601/608；DH 用临时探针查农历真值补闰月渲染 615；DI 补 IntervalGap 三臂边界 623；DJ 补 TryPathFromUri 大小写与单字符短路 628；DK 补布局 Normalize 四道 null 护栏 632；DL 以自定义描述符钉 WidgetRegistry 排除臂 634；DM 补快照同刻平局与空名兜底 636。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1944（后续深读候选续审）。
+## 第一千八百二十六、片1944：前端主题与材质切换审查报告.md 深读（docs・节选 3501→4000 行・纯深读片・零码改）：DW–GI批——补测至 755、SQL 与恢复契约、首批生产码修复、透镜普查与性能架构轮。
+- **档**：docs\前端主题与材质切换审查报告.md:3501-4000（3501-4000 行，未改）；无新测试文件。
+- **DW–EF 补测与契约**：DW 补 WidgetLayout.Summary 插值与 OrdinalIgnoreCase 排序 670；DX 补 WidgetSnapshot.Summary 三投影互异计数 671；DY 补 CjkTokenizer.IsCjk 三段闭区间 680；DZ 审 SQLite 连接处置净；EA 审 LINQ 聚合空序列净；EB 在 HEAD 实跑复跑 680；EC/ED/EE/EF 分别钉 GetStarLanguages 三层契约 683、GetCountsByType hidden 与 TryParse 丢弃 685、sync_state 往返幂等 687、DeleteBySourceId 复合作用域 689。
+- **EG–EJ 备份与连接完整性**：EG 钉 ImportTags 已有值胜出与重挂幂等 691；EH 钉 ExportUserState 触达行闸门与 Hidden-only Notes 保持 null 693；EI 钉 foreign_keys 每连接开启与删除级联 695；EJ 钉 ValidatePayload 辅助行软剔除计数忠实与 null 元素剔除 697。
+- **EK–EW 首批修复与新透镜**：EK 修 GlanceCalendar 清明判定早于越界闸门并补回归 698；EL 证伪 String.Replace 文化前提、时区透镜净并把 starred_at 归并 P-6；EM 索引与 locale 两透镜净（附后续 RZ 对旧净结论的更正块）；EN 修 WeatherUnits 银行家舍入为 AwayFromZero 699；EO 补三测至 702 并登记 P-33 FTS LIMIT 先于过滤；EP 修 CjkTokenizer 查询侧按 Unicode 空白断词并自纠期望 706、登记 P-34；EU 三透镜净；EV 钉 ItemType/WidgetChromeMode 枚举序号补 12 测 718、登记 P-35..37；EW 六透镜净、登记 P-38..40。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1945（后续深读候选续审）。
