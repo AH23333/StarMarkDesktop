@@ -9865,3 +9865,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **孤儿与隔离**：对不存在条目 id=999999 写“孤行”仍可读回（无外键残留口径），而新种的真实条目查不见该行，id 唯一键不串门。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1415（后续深读候选续审）。
+## 第一千二百九十七、片1415：ItemResearchUiGateTests.cs 深读（Tests・108→108 行・纯深读片・零码改）：star 卡加入研究队列入口接线门——四键三语齐且回执带 {0}、ItemCard 菜单只挂键无屏幕字面量、CanEnqueueResearch 仅真入库 star、动作链取 star→入队→全局通知薄包装。
+- **档**：tests\StarMark.Tests\ItemResearchUiGateTests.cs:1-108（108→108 行，未改）；无新测试文件。
+- **四键词面**：card.menu.toResearch 与三颗回执 queued/alreadyQueued/failed 均 TryGet 且 zh/en/ja 非空；queued 与 alreadyQueued 的 zh、en 列必须含 `{0}`，防回执缺参只剩前半句。
+- **卡面接线**：抹 XAML 注释后须含 `local:LocText.Key="card.menu.toResearch"`、`Click="Menu_EnqueueResearch"`、可见性绑 `ViewModel.CanEnqueueResearch` 且 BoolToVis；全档不得含汉字字面“加入研究队列”；code-behind 只转发调用 `ItemResearchActions.EnqueueAsync`。
+- **判据逐字**：ItemCardViewModel 必须写 `public bool CanEnqueueResearch => Id > 0 && Type == ItemType.GitHubStar && !IsLauncherMode;`，虚拟热榜候选与启动器模式不可入队。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1416（后续深读候选续审）。
