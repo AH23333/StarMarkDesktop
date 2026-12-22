@@ -11861,3 +11861,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **内存/速率/显示**：内存 3+4 格；速率 3 正+2 倒退；百分比五格与 null/0 区分；ToRatio 五格；速率串六格与负/NaN/Inf；两串无逗号。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1700（后续深读候选续审）。
+## 第一千五百八十二、片1700：CaptureKernelIdentityTests.cs 深读（Tests・348→348 行・纯深读片・零码改）：批次 S2-d 截图标注合成核对差分测试（冻结参照逐像素相等）——背景纯色 10/20/30 与隔列竖条纹（马赛克必须真混色防假绿）；三色样本：不透明红、半透明黄 alpha=0x80（每像素只混一次臂）、极淡 alpha=1（次序差 1/255 最易露）；形状 15 组：矩形/椭圆/线/箭头/钢笔/折线/荧光笔/马赛克八主形＋退化 6 组（原地按、两点重合细线、两近点直粗钢笔、1 像素箭头、全在画外、起于画内止于画外）＋同路径叠两笔（半透明荧光笔底+不透明笔盖住）；CaseMatrix 15×5 粗度×3 色=225 例逐例先断言 Problem 为 null 再比对：条纹底仅马赛克（索引 7），其余纯色底，AnnotationPainter.Render 与参照 PaintRef 克隆逐像素相等；叠笔 5 条混形（马赛克/半透明荧光/细椭圆/极淡粗箭头/闭合钢笔）多次序覆盖等于逐笔参照；参照实现：EffectiveColorBgra、InkRadius、TransformedPoints，Text/Number 明示不覆盖（GDI 栅格随系统变）；矩形四边段、椭圆按周长估 steps 夹 64..4000 且角度步进用 AwayFromZero 取点、箭头三线段（躯干+两翼 ArrowBarbs）；钢笔族半透明为每像素只混一次建 painted 掩码，越过边界先判再记掩码；圆盘硬边 d²≤r²；马赛克按半径覆盖方块取中心距≤r²、记 touched，再逐块求 BGR 均值整块写回（Opaque+alpha 255）；WriteRef 直写并夹边界，BlendRef 超界/alpha 0 返、255 直写、否则按 keep=255-alpha 三通道整数公式混并置 alpha 255。
+- **档**：tests\StarMark.Tests\CaptureKernelIdentityTests.cs:1-348（348→348 行，未改）；无新测试文件。
+- **背景/样本/形状阵**：条纹底与纯色底；三色常量大端 BGRA；15 组形状含退化与叠笔；矩阵 225 例。
+- **主用例/叠笔**：每例 Problem 空、索引 7 用条纹其余纯色、克隆参照与产物逐字节相等；叠笔五条各形与逐笔参照相等。
+- **参照画法上半**：PaintRef 取色/半径/变换点并分派；Text/Number 明拒；矩形四段；椭圆 steps 公式与夹取、AwayFromZero 取整、闭合步进；箭头躯干加两翼。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1701（后续深读候选续审）。
