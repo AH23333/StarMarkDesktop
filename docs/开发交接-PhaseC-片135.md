@@ -7814,3 +7814,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **语法核对**：扩展名并集用分号而非括号加竖线，遵循官方 Search Functions 文档锁定写法，不赌未文档化的函数级 OR；片段只进查询不回写搜索框。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1122（后续深读候选续审）。
+## 第一千零四、片1122：CanvasSnapshot.cs 深读（Core/Canvas・103→103 行・纯深读片・零码改）：画布快照只贴笔迹区、留边夹取与 BGRA 裁块复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Canvas\CanvasSnapshot.cs:1-103（103→103 行，未改）；无新测试文件。
+- **全绿面**：PaddingDip=24；BlankAlpha 从 LayeredCanvasWindow.BlankPixel 取；InkRegionOf 扫 alpha>BlankAlpha 得最紧矩形，无墨回 CanvasCompositor.Nothing，有墨 Clamp 回画面内。
+- **判据核对**：按 alpha 高于空白哨兵而非不等，橡皮减 alpha 残留透明值不被误当有墨；必须在叠底前测，否则幕布半透明底让全屏 alpha=128 被裁成整屏，顺序由接线闸门钉。
+- **留边核对**：FrameOf 空区进出仍空；非空扩 padding 后一次 Clamp 防大边夹反；CropBgra 源步长 frameWidth 目标步长 rect.Width，逐行 BlockCopy，矩形越界抛 ArgumentException 不静默缩小。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1123（后续深读候选续审）。
