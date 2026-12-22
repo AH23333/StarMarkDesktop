@@ -10229,3 +10229,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **真故障仍出声**：DiscoverProfiles 方法体抹注释含 `catch (Exception ex)` 与 `StarLog.Warn($"枚举 {SourceId} 的浏览器 profile 目录失败`，保留“枚举失败只读 Default”的退路不因降噪被拆。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1467（后续深读候选续审）。
+## 第一千三百四十九、片1467：HotkeySectionsGateTests.cs 深读（Tests・138→138 行・纯深读片・零码改）：快捷键栏“分节平铺”结构门——TabHotkeys 的 ScrollViewer 内竖 StackPanel 直接子元素恰 2（说明卡 Border 横贯全宽在前，ColumnFlowPanel 独占下）防左右栏失衡；ColumnFlowPanel 内 7 张 Border 卡＝六个固定分类各一只同名 ItemsRepeater（Main/Palette/Widgets/Screen/Canvas/Layout）卡内唯一 TextBlock 挂对应 hotkey.cat.* 键＋“桌面组件”父卡（HotkeyWidgetKinds 所属 Border 唯一 TextBlock 挂 hotkey.cat.widgetKinds）＋HotkeySectionLayoutCard 具名可整张收走；BuildHotkeyRows 给六 repeater 各 `ItemsSource = rows;` 与先复位 `= null;` 两支、布局卡初始 Collapsed/有行 Visible、HotkeyWidgetKinds 先 Clear 再 Add(BuildCategoryExpander(cat, rows)) 且六固定分类不得绕回 BuildCategoryExpander；旧 HotkeyGroups 与 settings.hotkeys.mapTitle 在 XAML/代码/词表三处俱清零。
+- **档**：tests\StarMark.Tests\HotkeySectionsGateTests.cs:1-138（138→138 行，未改）；无新测试文件。
+- **说明卡横贯**：TabHotkeys() 单例；tab 下唯一 ScrollViewer 的唯一 StackPanel 直接子元素 Count==2，First 是 Border、Last 是 Ctrl+ColumnFlowPanel。
+- **六节卡＋两特殊卡静态声明**：ColumnFlowPanel 下 Border 恰 7；每个 FixedSections 对按其 repeater 名找唯一 ItemsRepeater，其首个 Border 祖先内唯一 TextBlock 的 LocText.Key 等于该 headerKey；HotkeyWidgetKinds（StackPanel）所在卡唯一 TextBlock 键 hotkey.cat.widgetKinds；flow 中恰 1 个 Border x:Name=HotkeySectionLayoutCard。
+- **C# 只递行**：BuildHotkeyRows 方法体对六 repeater 各含 `.ItemsSource = rows;` 与 `.ItemsSource = null;`（残留会显示已删布局键位），含布局卡 Collapsed 与 Visible 两赋值，含 HotkeyWidgetKinds.Children.Clear(); 与 Children.Add(BuildCategoryExpander(cat, rows));，且不得含 `BuildCategoryExpander(HotkeyActions.Category.`（静态节卡不再 C# 建造）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1468（后续深读候选续审）。
