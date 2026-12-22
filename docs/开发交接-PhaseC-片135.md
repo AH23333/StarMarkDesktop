@@ -13401,3 +13401,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **通知与导航**：InfoBar全局通知；NavView独占行顶置折叠时不占高；菜单含文件夹标签动态研究队列隐藏快照剪贴板常驻，热榜与RSS按设置或激活判据显隐；ContentFrame独立内容行。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1920（后续深读候选续审）。
+## 第一千八百零二、片1920：Schema.sql 深读（src/StarMark.Data・379→379 行・纯深读片・零码改）：库结构至v23全档——items用户状态列与FTS5触发器，标签笔记活动计量，以及墓碑基线收藏离线快照摘抄摘要问答画板各卫星表。
+- **档**：src\StarMark.Data\Schema.sql:1-379（379→379 行，未改）；无新测试文件。
+- **基础表与FTS**：WAL外键与同步设置；items含AUTOINCREMENT不复用id、类型枚举小写、用户状态hidden pinned notes stale health auto_tagged last_opened lifecycle及唯一源键与多索引；FTS5外部内容表用porter unicode61并明说中文靠写入侧CjkTokenizer展开三触发器维护；tags表名NOCASE与item_tags级联及notes。
+- **规则与活动计量**：rules与rule_runs；sync_state键值；activity记事件主体消失仍可读；ai_usage按次计量含估算位与月度窗口按表内最大时间滚动防改系统时间绕预算。
+- **卫星业务表**：自动打标墓碑幂等锚、release基线独立表因extra_json被同步重写且记etag轮转公平、issue收藏业务键与规范URL、gist收藏独立因作用域与hash身份、版本锚定笔记活过基线覆盖、README快照行是账档是货以盘为准。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1921（后续深读候选续审）。
