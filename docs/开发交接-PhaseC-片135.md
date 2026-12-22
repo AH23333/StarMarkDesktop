@@ -7016,3 +7016,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：控制器映射与 Supports* 开关在别处，新增类型须同步，属既定分工。
 - **验证**：无码改；docgates-1007 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1008（Abstractions）。
+## 八百九十、片1008：OpenFailure.cs 深读（Abstractions・33→33 行・纯深读片・零码改）：打开失败七分型与可操作按钮归属全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\OpenFailure.cs:1-33（33→33 行，未改）；无新测试文件。
+- **全绿面**：None/NothingToOpen/SchemeRejected/NotAbsolute/MissingOnDisk/NoHandler/Error 七值互斥。
+- **核对**：仅 MissingOnDisk 递「删掉这一行」；NoHandler 是缺关联非坏数据；SchemeRejected 指 LaunchGuard 白名单拦截。
+- **观察**：文案与按钮映射在别处，新增分型须同步对账，属层间契约。
+- **验证**：无码改；docgates-1008 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1009（Abstractions/Capture）。
