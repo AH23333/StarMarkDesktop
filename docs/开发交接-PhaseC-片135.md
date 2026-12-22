@@ -11098,3 +11098,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **真档防聋与主判据**：Statuses(Read(Ledger)) 非空；整档 allRows:true 扫真账本至少命中 1 颗（防扫描器瞎了把现时段 0 当绿）；主判据对真账本与真报告现时段合并 offenders 必须 0，报错串给出 Doc/行号/Pid/归属节并提示补更正且重写最新行清单（不删历史原文）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1591（后续深读候选续审）。
+## 第一千四百七十三、片1591：DesktopOcclusionPolicyTests.cs 深读（Tests・213→213 行・纯深读片・零码改）：片281 整屏遮挡判据（DeskBox MonitorOcclusionTracker 评估段搬 Core）——轮询 2 秒与覆盖率门槛 0.98 同 DeskBox；桌面壳四类名与排除壳四类名（排除是桌面壳超集）；DoesOccludeMonitor 三规则（最大化盖屏≥半／工作区≥98%／整屏≥98%）、退化几何按遮挡、零工作区落整屏规则、面积 long 不溢出；EvaluateOccludedMonitors 四捷径：自家/桌面壳前台空集、独占全屏标前台屏（无屏不猜）、最大化外窗盖其屏、屏间不连坐、无几何候选跳过。
+- **档**：tests\StarMark.Tests\DesktopOcclusionPolicyTests.cs:1-213（213→213 行，未改）；无新测试文件。
+- **常数与类名表**：PollInterval == 2s；WorkAreaCoverageThreshold == 0.98（精度 12，改它就是改判据）；IsDesktopShellClass：Progman/WorkerW/#32768/XamlExplorerHostIslandWindow 真，ApplicationFrameWindow/Chrome_WidgetWin_1 假；IsExcludedShellClass：Shell_TrayWnd/Shell_SecondaryTrayWnd/NotifyIconOverflowWindow/Windows.UI.Core.CoreWindow 真，普通窗与空串假；四类桌面壳全在排除名单。
+- **三规则逐值**：zoomed 且 0..1920×1080 真；zoomed 0..960 真（交集×2=屏面积）；0..959 假；非最大化盖满工作区 1040 真；1019 得 97.98% 假；1020 得 98.08% 真；800×600 假；负起点不相交假；退化整屏 0×0 且最大化返真；工作区面积为 0（1920×0）时满屏窗按整屏规则真、小窗假。
+- **几何面积与极端跨度**：Primary 得 MonitorArea 1920×1080、WorkArea 1920×1040；退化 Geometry 两面积为 0 不出负数；纵/横整屏跨 int.Min..Max 时面积等于 (int.MaxValue-int.MinValue) 的 long 倍、全覆盖判真（先扩 long 防 int 回绕）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1592（后续深读候选续审）。
