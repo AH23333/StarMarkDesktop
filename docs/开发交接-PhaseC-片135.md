@@ -6981,3 +6981,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：比较符由调用点定义（片972 已核对为超 MaxChars 拒收），本文件只存数，属职责边界。
 - **验证**：无码改；docgates-1002 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1003（Abstractions）。
+## 八百八十五、片1003：ItemExcerpt.cs 深读（Abstractions・28→28 行・纯深读片・零码改）：摘抄 DTO 字段与主权/去重契约全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ItemExcerpt.cs:1-28（28→28 行，未改）；无新测试文件。
+- **全绿面**：Id 自增主键、ItemId 挂靠、Content 默认空串、CreatedAt Unix 秒。
+- **核对**：多段无 UNIQUE 去重归摘抄面；AUTOINCREMENT 不复用；无外键、同步不碰表，删条目残留行无害。
+- **观察**：DTO 不校验内容与长度；Content setter 可置 null，映射读侧需兜底，属契约提醒。
+- **验证**：无码改；docgates-1003 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1004（Abstractions）。
