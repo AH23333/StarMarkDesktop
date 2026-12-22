@@ -7128,3 +7128,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：跨条目托管副本与用户原件不被误删；条目 id 段由存储层构建路径，本 DTO 不校验也不拼路径，无 I/O 无状态。
 - **验证**：无码改；docgates-1023 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1024（后续深读候选续审）。
+## 第九百零六、片1024：IPerformanceSettingsSource.cs 深读（Core/Performance・18→18 行・纯深读片・零码改）：性能设置三读数注入接口与 UI 解耦复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Performance\IPerformanceSettingsSource.cs:1-18（18→18 行，未改）；无新测试文件。
+- **全绿面**：接口三成员：`LoadPerformanceMode()`、`LoadCacheBudgetMb()`、`LoadMaxImageCacheCount()`，分别供模式、自定义工作集预算 MB、有界图片缓存条目数读取。
+- **解耦核对**：注释明确与 UI 层 SettingsStore 解耦，便于单测注入假数据；UI 启动时注入真实实现，Core 策略不反向引用 UI。
+- **边界核对**：接口无默认实现与状态，纯读方法；未知/负值/上限归一由 PerformanceSettingsPolicy 等调用方处理，本接口只报告原值。
+- **验证**：无码改；docgates-1024 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1025（后续深读候选续审）。
