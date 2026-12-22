@@ -9956,3 +9956,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **正向对照**：记录 callSites 计数并断言 ≥10，防路径或写法漂移后零违规只是空转；违规列表拼文件行号与源码内容报错。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1428（后续深读候选续审）。
+## 第一千三百一十、片1428：InstallerI18nGateTests.cs 深读（Tests・118→118 行・纯深读片・零码改）：安装器 [Code] 弹句须走 CustomMessages 表五键而非硬编码中文、每键默认/english/japanese 三列齐、日文格条件编译且在 english 后、make-installer 明说中英日语言包缺失、iss/ps1 须 UTF-8 BOM 且整文件 CRLF、[CustomMessages] 段头解释半中半英缘由。
+- **档**：tests\StarMark.Tests\InstallerI18nGateTests.cs:1-118（118→118 行，未改）；无新测试文件。
+- **弹句查表**：切出 iss 中 PrepareToInstall 到 CurStepChanged 函数体并剥 Pascal `//` 注释，五处旧中文字面（这台机器上没检测到/自动安装没成功/这一份是「只给我装」/而你选择了取消）均不得存在，且五颗 RuntimeKeys（runtimeLead/runtimeWhyAdmin/runtimeWhyLow/runtimeChoices/runtimeCancelled）各恰一处 `CustomMessage('key')`。
+- **三列与条件日文**：iss 行须含 `key=`、`english.key=`、`japanese.key=` 三行；含 `#define HasJapanese FileExists`、`#if HasJapanese`、`Name: "japanese"` 且日文格索引晚于 `Name: "english"`，防无日文包机器直接构建失败及日文抢占兜底位。
+- **脚本出声与编码**：make-installer.ps1 须含“中文语言包在”“日文语言包在”“没有日文语言包”“别让它无声”；两个文件字节须以 EF BB BF 开头，且每个 0x0A 前一字节必须为 0x0D（无裸 LF），防 PS5.1/Inno 按 ANSI 读乱码编进产物。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1429（后续深读候选续审）。
