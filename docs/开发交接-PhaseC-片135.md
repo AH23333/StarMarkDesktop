@@ -9536,3 +9536,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **字符字面量**：`var sep = '"'; ...ToString("HH:mm")` 中单引号里的双引号不能当字符串起点吞掉后续；断言 literals 含 `HH:mm` 且不含跨到 `var t = now.ToString` 的假字面量。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1368（后续深读候选续审）。
+## 第一千二百五十、片1368：SearchSortLegGateTests.cs 深读（Tests・77→77 行・纯深读片・零码改）：搜索两条 SQL 腿的 CTE 禁硬 LIMIT、内外尾互斥、rank 只挂相关度腿、Data 层不复判 relevance 的唯一判据源码门复核。
+- **档**：tests\StarMark.Tests\SearchSortLegGateTests.cs:1-77（77→77 行，未改）；无新测试文件。
+- **CTE 禁写死截断**：截取 `ItemRepository.Search.cs` 中 `WITH fts_hits AS (` 到右括号的 CTE 区段，须含 `innerTail` 且不含 `LIMIT`；整段 SQL 中 `LIMIT @limit` 恰 2 处（两条腿各一），防把无条件 LIMIT 搬回 CTE 两腿齐中招。
+- **内外尾互斥**：源码必须存在 `var innerTail = relevanceFirst ?`、`var outerTail = relevanceFirst ? string.Empty`、`var cteHead = relevanceFirst`，保证相关度腿在里面截、默认序在外面截，永不同时截也不都不截。
+- **rank 只属相关度臂**：`bm25(items_fts)` 与 `MIN(f.rank)` 各恰 1 处，`tieBreak` 三元表达为 `relevanceFirst ? "MIN(f.rank)" : "i.id"`；非相关度腿引用 rank 会撞 SQLite 平面化的 bm25 requested context 错误。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1369（后续深读候选续审）。
