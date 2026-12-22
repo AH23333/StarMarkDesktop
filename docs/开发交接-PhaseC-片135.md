@@ -10236,3 +10236,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **C# 只递行**：BuildHotkeyRows 方法体对六 repeater 各含 `.ItemsSource = rows;` 与 `.ItemsSource = null;`（残留会显示已删布局键位），含布局卡 Collapsed 与 Visible 两赋值，含 HotkeyWidgetKinds.Children.Clear(); 与 Children.Add(BuildCategoryExpander(cat, rows));，且不得含 `BuildCategoryExpander(HotkeyActions.Category.`（静态节卡不再 C# 建造）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1468（后续深读候选续审）。
+## 第一千三百五十、片1468：AiBudgetTests.cs 深读（Tests・139→139 行・纯深读片・零码改）：AI 月预算三态分界——Under 100k 得 Ok/允许/Remaining=400k/Used=100k；超 80% 420k 得 Warning 仍允许；满 500k 得 Tripping 拒一次，499999 返 Warning；PausedByBudget=true 后即使 Judge(0) 或 Judge(900k) 均 Blocked 不重复 Tripping（窗口滚动免疫，手动恢复）；WithMonthlyTokens 对 1 夹到 MinMonthlyTokens、-7 夹到 DefaultMonthlyTokens、2M 放开且 1.9M 立即允许；MonthlyFrom(max) 锚账本恰减 30 天秒数；WithWarnRatio 只移预警线不动预算；WarnRatioOverride 保留预算与熔断；非法比例 0/-0.2/1.0/1.5/NaN/+∞ 回落默认且 override 清空；null 清 override 回默认；直接 ctor 传 5.0 属性自愈为 0.8 且 400k 判 Warning。
+- **档**：tests\StarMark.Tests\AiBudgetTests.cs:1-139（139→139 行，未改）；无新测试文件。
+- **四态与一次性熔断**：Default.Judge(100000)→Ok、Allow、Remaining 400000、Used 100000；420000→Warning 且Allow；500000→Tripping 且不允许，同实例 499999→Warning；`with { PausedByBudget = true }` 对 0 与 900000 均 Blocked 且不允许。
+- **额度夹取与账本锚**：WithMonthlyTokens(1)==MinMonthlyTokens，(-7)==DefaultMonthlyTokens，2_000_000 保留且 Judge(1_900_000).AllowsCall 为真；MonthlyFrom(2_000_000_000)==max-30*24*3600（从最后一条账回看 30 天，改墙钟无效）。
+- **预警比例参数与联动**：WithWarnRatio(0.5) 后 Judge(260000)==Warning、240000==Ok、500000 不允许；with PausedByBudget 再 WithMonthlyTokens(800000).WithWarnRatio(0.3) 保留 800000、Paused 与 0.3，Judge(300000)==Blocked。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1469（后续深读候选续审）。
