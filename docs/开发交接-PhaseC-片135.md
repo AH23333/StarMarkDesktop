@@ -10748,3 +10748,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **CropBgra 源步长**：6×4 帧裁 (2,1,3,2) 输出长度 3×2×4，逐像素逐通道等于源帧 (y+rect.Y)*width+x；整幅 5×3 裁不变；越界矩形 (2,2,4,1) 与 (-1,0,2,2) 抛 ArgumentException 不悄悄缩（静默裁错是另一副脸）；空矩形 (1,1,0,5) 返空字节。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1541（后续深读候选续审）。
+## 第一千四百二十三、片1541：CompareGateTests.cs 深读（Tests・186→186 行・纯深读片・零码改）：片374/P-328 对比研究接线门——选择篮纯逻辑住 Abstractions（MaxEntries=4、满返 Full、零 UI 引用）、选择态唯一在 MainViewModel 且三出口空转不空发、卡片菜单 Opening 现贴两键、工具栏双键计数、并排对比走 CenteredDialog 带 dedupeKey、Toggle 三态回执与 16 颗键三语。
+- **档**：tests\StarMark.Tests\CompareGateTests.cs:1-186（186→186 行，未改）；无新测试文件。
+- **篮与唯一选择态**：CompareBasket.cs 有 MaxEntries=4、满时 `if (_ids.Count >= MaxEntries) return CompareToggleResult.Full;`，不含 Microsoft.UI；MainViewModel 有唯一 `public CompareBasket Compare { get; } = new();`，事件 CompareSelectionChanged 恰 3 处 Invoke；RemoveCompare 不在篮 return、ClearCompare 空篮 return，空转不空发。
+- **卡片菜单**：ItemCard.xaml 有 CompareMenuItem、Click=Menu_Compare、x:Bind ViewModel.CanCompare、Opening=MenuFlyout_Opening；CS 的 MenuFlyout_Opening 含 compare.remove 与 compare.add 两键，并在菜单打开时读 Compare.Contains(vm.Id)（不养镜像），Toggle 只转发 Helpers.CompareActions.Toggle(vm)；CardVm 的 CanCompare 精确 `Id > 0 && Type == ItemType.GitHubStar && !IsLauncherMode`（只认真入库 star 行）。
+- **工具栏与通知**：MainWindow.xaml 有 CompareButton、Click=CompareButton_Click、compare.tip、top.compareLabel；RefreshCompareButton 含 compare.button/compare.buttonCount 双键与 count；MainWindow.cs 构造订阅 ViewModel.CompareSelectionChanged += RefreshCompareButton 并调 RefreshCompareButton() 初贴；ShowCompareNotice 薄包 ShowInfoBar(severity, title, null, autoCloseMs)（卡片跨页回执全局可见）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1542（后续深读候选续审）。
