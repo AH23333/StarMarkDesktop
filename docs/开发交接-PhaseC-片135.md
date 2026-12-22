@@ -8808,3 +8808,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **常用速算**：QuickModeOptions 用模式序号（0..）作 Value 身份不拿标题；SelectQuickMode 越界归 0，模式真变即 Array.Clear 上一组输入防答非所问，调用 RecalcQuick 返回新 Fields 供 UI 重铺；SetQuickText 槽越界忽略；RecalcQuick 首次落到模式 0，`_quick = QuickCalculator.Evaluate(mode, texts, DateTime.Now)`，QuickResult=MultiLine 使空输入也有「原价还没填」句不装死；QuickCopyText 仅 _quick.Ok 给 MultiLine 否则 null。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1264（后续深读候选续审）。
+## 第一千一百四十六、片1264：SettingsPage.Widgets.cs 深读（UI/Views・252→252 行・纯深读片・零码改）：组件按类折叠 Expander 现建与键化行、单实例删除确认、布局行渲染/应用/删除确认与未落盘明说、快捷键录制规则注释与 MaxHotkeyKeys 复核，记两条轻量观察项。
+- **档**：src\StarMark.UI\Views\SettingsPage.Widgets.cs:1-252（252→252 行，未改）；无新测试文件。
+- **事件/组件行**：OnInstancesChanged 入队 BuildWidgetRows（避测量中改树 E_FAIL），OnLayoutsChanged 入队重建布局行+快捷键行；BuildWidgetRows 清空后遍历 WidgetStorage.AllKinds，每类建可折叠 Expander（标题挂 KindTitleKey、计数 noneAdded/addedCount 两形状、默认收起），内容有添加按钮（键化、Click 交 mgr.AddInstanceAsync）与每实例行（序号+Topmost 半句骨架键、显示/移除两按键键化）；所有代码建控件用 LocText.SetKey 不写成品串。
+- **移除确认/全显全隐**：ConfirmRemoveInstanceAsync 先取当前语言类型名，CenteredDialog.ConfirmAsync 标题/正文带名、按钮 dialog.delete/dialog.cancel、owner App.MainWindow、dedupe widget-remove:<id>；确认才 await mgr.RemoveAsync(id)（删实例连内容，防误点蒸发）；WidgetShowAll_Click/WidgetHideAll_Click 直接 fire-and-forget ShowAllAsync/HideAllAsync。
+- **布局行**：BuildLayoutRows 清空后从 mgr.GetLayouts() 取列表，名字走 WidgetDisplayName.ForLayouts 的中性形状（空名回落 LayoutFallbackKey+同类序号）当场 Render，Summary.Render；行模型持 string，换语言需重进页（与 Summary 同口径，不注册 LocText）；RaisePropertyChanged HasNoLayouts；ApplyLayout_Click 取 Button.Tag id await mgr.ApplyLayoutAsync；DeleteLayout_Click 先确认（标题/正文带行名或 id 回落、同对 delete/cancel 键、dedupe deletelayout:<id>），删除返回 false 且 LastPersistError 非空时弹 MessageAsync notSavedTitle+why 明说缓存删了盘没删重启会回来，本来没有则静默。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1265（后续深读候选续审）。
