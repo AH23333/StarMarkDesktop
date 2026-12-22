@@ -11378,3 +11378,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **P-306 拖入两口**：ImportDroppedTextAsync 首次 FormatText 库 1，同文再拖非 null CopyCount 2 库 1；null/空/x/私钥皆 null 库 0；ImportFiles 两路径 FormatFiles Title 首行省略号 Description 两行；空参数与空白路径数组皆 null 库 0；ImportDroppedTextAsync(null,x) 与 ImportDroppedFilesAsync(null,paths) 与 (repo,null) 各抛 ArgumentNullException。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1631（后续深读候选续审）。
+## 第一千五百一十三、片1631：LogOnlyWordGateTests.cs 深读（Tests・259→259 行・纯深读片・零码改）：批次 WI-71/✅P-188 UI 剩余汉字只进日志且认得消费者——十二档宿主（FolderTree/QuickNote/SettingsUpdates/Settings/Todo/CaptureOverlay/NoticeCard/QuickLaunch xaml+cs/WidgetWindow 外观与拖放/主窗）逐行取汉字（全角符号不算）并并回整条语句，名册恰 76 行且七档写法颗数钉死（日志续行 4、StartupProfile 15、throw 2、Safe 41、GuardAsync 8、DropFormats 5、DeviceName 1），名册外即红；全 src/StarMark.UI 扫 .cs+.xaml（>200 档）上屏出口零汉字字面量，正件自证一对正则认得上屏且全角＋/？不算话；四颗只进日志写法各钉消费点：Safe 体 StarLog.Error 1 且 what 仅现日志、GuardAsync(string what 体 StarLog.Error(what, ex) 1 且 Todo 里 GuardAsync 调用 8 处、DropFormats 4 行中 3 行含 StarLog 定义 1 行、CaptureOverlay DeviceName 4 行且 ScreenshotService 2 行带 StarLog；诊断面板 DiagnosticsService 代码零汉字且用点号 join timings、StartupProfile Sink 钉 StarLog.Info。
+- **档**：tests\StarMark.Tests\LogOnlyWordGateTests.cs:1-259（259→259 行，未改）；无新测试文件。
+- **名册与计数**：WordsOfHosts 行数恰 76；七档 Roster 各自命中数等于 4/15/2/41/8/5/1，homeless 为空（判据先钉死颗数再钉每档数）。
+- **上屏禁项与自证**：全 UI .cs/.xaml 去注释后 ScreenOutlet 且 Word 命中 0；正件 hint.Text = 加载失败 与 Button Content=添加 皆被认出，Content=＋ 不被 Word 认但被出口正则认；扫描档数 >200。
+- **四颗只进日志生产者**：SettingsPageViewModel.Safe 体 StarLog.Error 恰 1 且 what 行皆含 StarLog；Todo 的 GuardAsync(string what 体 StarLog.Error(what, ex) 恰 1、整档 GuardAsync( 字面实参 8 处；QuickLaunchDrop 里 DropFormats 行 4、含 StarLog 3、private static string DropFormats 1；CaptureOverlay DeviceName 行 4，ScreenshotService 里带 StarLog 的 2。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1632（后续深读候选续审）。
