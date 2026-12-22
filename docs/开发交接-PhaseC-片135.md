@@ -12365,3 +12365,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **原子写/锁/降级保护/模板边界**：两写无 tmp；Save 被锁吞异常无残；降级读后 Save 拒抹盘且成功读复位；布局外观往返/未改 null；模板禁八字段；坏数组 null 剔除且不触发降级。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1772（后续深读候选续审）。
+## 第一千六百五十四、片1772：ReadmeSnapshotTests.cs 深读（Tests・602→602 行・纯深读片・零码改）：README 离线资料馆（首见入档/404零长/304省配额/手删自愈/预算轮转/按需 FetchOne 三态）——落档：200 原始字节落盘且行记字节数、含引号 ETag、FetchedAt；404 不落档写零长行带 ETag 与时刻；先有档再 404 只刷轮转不抹旧档（字节与 ETag 原样）；5xx 不认领零写；空体 200 按半截拒收零写；304 次问回传原引号 ETag、档与账不动。自愈：手删档后下轮不带 ETag 全量重问换新档与账。读面：未拉过最前、再按 fetched_at 最久到最近；只取在册 GitHubStar 排除 Bookmark 与失联。预算与运行：160 行每轮封顶 50 两轮续拉；无 Token 零请求；重入并发直接跳返 false 不排队；配额紧张（剩10<200）整轮让路零请求且账不动；坏 meta 空 FullName 不借标题零请求；Accept 钉 raw+json。按需：无档 FetchOne 当场归档；404 回 NoReadme 并记零长、5xx/未配Token/行不在皆 Failed、未配零请求；超时 TaskCanceled 折 Failed 不落盘；真 ct 取消仍抛 OCE。
+- **档**：tests\StarMark.Tests\ReadmeSnapshotTests.cs:1-602（602→602 行，未改）；无新测试文件。
+- **首见/404/旧档/不可认领/304**：200 字节+三账；404 零长带锚；旧档遇404只刷轮转不抹；5xx 零写；空体200 不收；304 回传引号锚只动轮转。
+- **手删自愈/读面作用域**：删档后无 ETag 全量重拉；未拉先、久先近后；只取在册 Star 排书签与失联。
+- **预算/重入/配额/坏meta/Accept**：160 两轮各50；无Token零问；重入返false不排队；配额10让路零问；空全名不问不写；Accept raw。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1773（后续深读候选续审）。
