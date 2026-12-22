@@ -9466,3 +9466,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **注入行身份**：为每种 Kind 建 `TrayWidgetItem`，断言 TitleKey 非空且全不重复、Kind 全不重复；KindTitle 对 Clipboard 为 `📋 剪贴板`、QuickLaunch 以 `★` 开头，确保托盘识别度。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1358（后续深读候选续审）。
+## 第一千二百四十、片1358：DialogEscGateTests.cs 深读（Tests・72→72 行・纯深读片・零码改）：弹窗 Esc 必须只住窗根隧道事件、五颗工厂都交 onEsc、旧子元素 KeyDown 挂法清零与初始焦点安全的源码门复核。
+- **档**：tests\StarMark.Tests\DialogEscGateTests.cs:1-72（72→72 行，未改）；无新测试文件。
+- **根隧道唯一**：`CenteredDialog` 中整档 `Windows.System.VirtualKey.Escape` 字面恰 1 颗，位于 `MountCore` 对 `root.PreviewKeyDown` 的挂载；Mount/MountCore 签名带 onEsc 参数，确保焦点在任意子元素都先到根。
+- **五工厂全覆盖**：PromptAsync、ConfirmAsync、MessageAsync、ShowContentAsync、ConfirmThreeWayAsync 五种 Mount/MountCore 调用都显式传 onEsc 收口动作（对应 Finish(null/false/Cancelled) 与 dedupe 清理）。
+- **旧病灶清零**：源码中 `grid.KeyDown` 与 `primary.KeyDown` 次数均为 0，防止 Esc 再绑单颗子元素造成初始焦点不在它身上时按键哑掉；点11实锤原 ConfirmAsync 绑 primary、PromptAsync 绑输入框。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1359（后续深读候选续审）。
