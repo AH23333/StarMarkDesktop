@@ -7765,3 +7765,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **发布例外核对**：latestReleaseAt 严格满足 starred<released<=now 时证伪「star 后零动静」跳过僵尸；未来 published 不信，缺/没查过不救；不用于窗格档避免档文字撒谎。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1115（后续深读候选续审）。
+## 第九百九十七、片1115：ReleaseProbe.cs 深读（Abstractions/Updates・92→92 行・纯深读片・零码改）：远端发布模型、探测九态与打扰判据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Updates\ReleaseProbe.cs:1-92（92→92 行，未改）；无新测试文件。
+- **全绿面**：RemoteRelease 五字段 Tag/Name/Prerelease/PublishedUtc/Body，刻意无 Url，发布页地址由 UpdatePolicy 按配置仓库自拼；Body 不落设置档只活本次答复。
+- **状态核对**：ReleaseProbeStatus 九态 Found/NothingPublished/RepositoryNotVisible/Unauthorized/RateLimited/NotReachable/TimedOut/ServerError/Unreadable，失败带 Detail。
+- **判据核对**：HasRelease 要求 Found 且 Release 非 null；WorthAnnouncing 仅 Found 为真，限流/离线/超时/未发布不打扰用户；IReleaseSource.ProbeAsync 只读不下载。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1116（后续深读候选续审）。
