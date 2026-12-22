@@ -13107,3 +13107,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **分项评估**：分层无环但UI直引四工程（片212已更正旧单链说法）；DI有单例与瞬态区分及TagsPage定位器误读待统一；仓储每调用独立连接WAL、SearchService并行隔离失败、Everything队列信号量须保；性能标签云失去虚拟化与2000上限预留。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1878（后续深读候选续审）。
+## 第一千七百六十、片1878：scripts/release-package.ps1 深读（scripts・84→84 行・纯深读片・零码改）：一条链产出载荷zip、冻结清单、签名与setup.exe四颗并逐颗点名——版本唯一读props，三处树清单zip对账，首装与自更新共用同树。
+- **档**：scripts\release-package.ps1:1-84（84→84 行，未改）；无新测试文件。
+- **参数与版本**：OutDir默认仓库根dist；版本取自Directory.Build.props的Version不写第二份，标签v加版本、zip与setup名由版本拼且与UpdateAssets及make-installer同口径；stage路径校验必须在dist/stage下才允许清空。
+- **六步链**：调用publish-tree产出带Updater的干净树；Compress打包zip；调用verify-tree做树冻结清单zip三方对账，失败不签；调用make-installer吃同树产setup不重新publish以免两处漂移，setup不进清单files；最后dotnet跑UpdateSigner签清单。
+- **失败口径**：每步以是否抛错判失败，对另一颗ps1用$?而不用$LASTEXITCODE防沿用旧读数；签清单两种拒出都当失败（密钥不配对或包缺主程序）；四颗都在OutDir才输出就位，少一颗即throw。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1879（后续深读候选续审）。
