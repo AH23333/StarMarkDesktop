@@ -8444,3 +8444,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **菜单/派发**：CreatePopupMenu 全段 try/finally DestroyMenu；组件子菜单先算好勾选态与词再建子菜单，避免回调抛异常漏收子句柄；命令号：内置 IDM 1001..、组件 TrayWidgetMenu.Base+i 但点击回传 items[offset].Kind 真值、宿主附加命令 HostCommandBase+渲染序（父行占号），点击只按当前列表回查 Tag；SetForegroundWindow 后 TrackPopupMenuEx RETURNCMD，走完菜单才触发事件。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1212（后续深读候选续审）。
+## 第一千零九十四、片1212：CanvasCompositor.cs 深读（Core/Canvas・461→461 行・纯深读片・零码改）：预乘 BGRA 画布合成、空白像素 alpha=1、裁剪增量/整层重烤、分区清除、取大混合与光晕/叠帧复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Canvas\CanvasCompositor.cs:1-461（461→461 行，未改）；无新测试文件。
+- **底色/清理**：预乘 BGRA（B|G<<8|R<<16|A<<24）；Clear 全填 BlankPixel（alpha=1，既不是实墙也不是 0 漏鼠标）；ClearRect 先 Clamp 只擦脏矩形；CopyRect 逐行拷贝；Clamp 允许负原点并裁掉越界，空矩返回 Nothing；Union 对每个非空块先夹进画布再合包，全外返 Nothing。
+- **绘制入口**：Paint/PaintClipped 每笔只建一次 Brush，Stamp 首点后 Walk 各段（InkPath.Each），裁剪腿整圆在 clip 外直接跳；PaintTail 只画末段增量，因取大规则与整笔重画等价；PaintAll 清屏逐笔重画；Rebake 先并 remaining 包围盒与 toErase 擦掉，再重画所有剩余笔迹并回传擦写区（撤销/橡皮必须整层重烤防非幂等擦过头/漏擦旧位置）。
+- **像素算法**：Brush 预计算内芯/中圈/外圈浓度 0.90/0.45/0.25、半径+1 扫描边、d² 阈值（FullCoverMax/SkipFrom/CoreMax/MidMax）避免每像素开方；Solid/Core/Mid/Outer 像素先按 Round(alpha) 再预乘；PaintDisc 取大保留更浓像素、仅外圈斜坡开方；EraseDisc 按比例减 alpha，擦到底写 BlankPixel 而非 0；OverlayOntoFrame 跳过 alpha<=1 的空白，用预乘 over 叠到不透明帧且输出 alpha=255。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1213（后续深读候选续审）。
