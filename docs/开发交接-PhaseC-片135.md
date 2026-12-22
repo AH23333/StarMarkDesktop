@@ -12225,3 +12225,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **节B名单/槽数/三语**：9颗分布5/3/1、表行与两档点名一次；调用点9处槽数相等；三语非空互异且全带槽、无键前缀、M0进槽。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1752（后续深读候选续审）。
+## 第一千六百三十四、片1752：SearchServiceTests.cs 深读（Tests・484→484 行・纯深读片・零码改）：跨源合并后的兜底过滤与分页去重（真临时库＋桩源）——关键词过滤：Type 过滤剔除实时剪贴板并留 star、无过滤仍见剪贴板；Language 过滤剔除无语言实时剪贴板、非空关键词下 File 豁免保留且仍筛掉异语言 star；已入库 File 行 SQL 同样豁免，换语言仍筛 star；标签浏览：空关键词下 Language 收窄共同标签两条到一条且无语言仍两条；Offset/HasMore 三页 2+2+1 且首两页真末页假；空关键词仅 FileQueryFragments 才查实时源且原样抵达 Echo（ext:png;jpg），纯空白无片段不查且空结果；ExactCount 在 MaxResults=1 切进精确段时取小为1。分页：库60+磁盘100页宽50，首页全库行 ExactCount50 且 HasMore，次页余10库行+40文件且含 f0000；翻页遍历共160且去重160；越界空且停 ExactCount0；负偏移两格退回首屏。去重：仅大小写不同的 http URI 两条都活（对齐 BINARY）；file URI 大小写差异折一条；相同 http URI 仍折一条。
+- **档**：tests\StarMark.Tests\SearchServiceTests.cs:1-484（484→484 行，未改）；无新测试文件。
+- **关键词过滤**：Type 两断言+护栏；Language 实时两断言；File 豁免两格；已入库 File 豁免与护栏。
+- **标签浏览/空词/精确数**：标签语言两断言；Offset 三页与 HasMore；W fragments 抵达且收文件、无片段不查；ExactCount 夹到展示数。
+- **分页**：60+100 两页接续与 f0000；全页不重不漏160；越界空停；负偏移两格首屏。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1753（后续深读候选续审）。
