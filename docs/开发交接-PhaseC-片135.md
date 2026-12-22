@@ -9564,3 +9564,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **宿主交键**：`MusicWidget.xaml.cs` 恰 1 处 `LocText.SetToolTipKey(ModeButton, MusicPlaybackModeMath.ModeKey(`，且 0 处旧写法 `ToolTipService.SetToolTip(ModeButton, MusicPlaybackModeMath`；`ModeKey(` 定义恰 1 处。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1372（后续深读候选续审）。
+## 第一千二百五十四、片1372：InsightsAnchorDateTests.cs 深读（Tests・82→82 行・纯深读片・零码改）：洞察报告对越界 synced_at 不崩并回落 created_at、趋势锚从源时刻切换到入库 synced_at 的行为复核。
+- **档**：tests\StarMark.Tests\InsightsAnchorDateTests.cs:1-82（82→82 行，未改）；无新测试文件。
+- **越界不击穿**：毫秒级 1712345678901、荒谬大 999999999999、荒谬负 -99999999999999 三种 syncedAt 调 `InsightsService.BuildHealthReport(days:14, now:固定 2026-09-16Z)` 均 `Record.Exception` 为 null，修复前会抛 ArgumentOutOfRangeException 让分数/语言/直方图全丢。
+- **回落 created_at**：synced 非法但 createdAt 为 5 天前时，结果 NewTrend 长度 14 且总和恰 1，锚落回创建时间分桶，不丢计数。
+- **入库锚胜出**：StarredAt 30 天前、CreatedAt 29 天前、syncedAt 昨天，构造 ExtraJson 含 StarredAt；结果 NewTrend 总和为 1，证明 P-34B 后趋势读入库时刻而非源侧时刻，否则今日柱恒 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1373（后续深读候选续审）。
