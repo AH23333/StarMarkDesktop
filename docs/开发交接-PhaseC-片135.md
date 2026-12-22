@@ -9200,3 +9200,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **可选槽语义**：`Silent` 断言槽为 null，用于“没有图片就别多嘴那半句”的族；`Slots` 返回 Args 长度，用于钉外层句子确实为各档留好槽位。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1320（后续深读候选续审）。
+## 第一千二百零二、片1320：MaterialTintTableGateTests.cs 深读（Tests・41→41 行・纯深读片・零码改）：材质取色 Alpha 区间只许一份表的源码门、BackdropAlpha 必须读共享 RangeFor 且禁内联数字复核。
+- **档**：tests\StarMark.Tests\MaterialTintTableGateTests.cs:1-41（41→41 行，未改）；无新测试文件。
+- **单表计数**：抹掉注释后的 `MaterialTint.cs` 中四对区间 `0.12, 0.92`、`0.30, 0.98`、`0.38, 0.99`、`0.06, 0.80` 各自恰好出现 1 次，防止 BackdropAlpha 里再抄一份上下限。
+- **取表接线**：`BackdropAlpha` 方法体必须包含 `RangeFor(kind)`，且不得出现上述任一硬编码区间；表示 alpha 性格由共享表决定。
+- **分层背景**：纯算术逐位对拍住在 `MaterialTintTests`，本门只管“区间只有一份”的形状；旧实现 Lerp 内重复上下限导致 RangeFor 前两格没人读，改表就漂。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1321（后续深读候选续审）。
