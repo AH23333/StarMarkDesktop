@@ -9515,3 +9515,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **替换不误删**：`ReplaceLocalItemsForInstanceAsync("a_b", 新单条)` 后 a_b 只剩“本实例新条”，兄弟 `axb` 仍保留“兄弟实例下划线”；证明删旧行前缀条件也做了字面转义。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1365（后续深读候选续审）。
+## 第一千二百四十七、片1365：TagChipDeferralGateTests.cs 深读（Tests・76→76 行・纯深读片・零码改）：搜索页/文件夹页/标签页筛选 chip 移除与清除都须把真实改筛选动作延迟到 UI 队列尾、标签页无筛选时筛选条折叠且空态回位的源码/XAML 门复核。
+- **档**：tests\StarMark.Tests\TagChipDeferralGateTests.cs:1-76（76→76 行，未改）；无新测试文件。
+- **三页同款 Theory**：`ChipHosts` 列三颗页的移除/清除 handler 与各自真动作：SearchPage 调 RemoveGlobalTagFilter/ClearGlobalTagFilters；FolderTreePage 调 RemoveGlobalTagFilter/ClearGlobalTagFilters；TagsPage 调 ToggleTagCommand/ ClearFiltersCommand。
+- **真动作校验**：每个 handler 方法体非空，须含 `DispatcherQueue.GetForCurrentThread()?.TryEnqueue` 且含对应真动作，防止只排空队列假修；延迟原因是被点元素仍在视觉树测量时同步改 ItemsSource 会重入崩溃。
+- **标签页筛选条形状**：`TagsPage.xaml` Row0 区段须 `Visibility="{x:Bind ViewModel.HasActiveFilter` 折叠、`Margin="0,0,0,10"` 原形边距、含 ActiveFilterChips，且不含 `MinHeight="36"` 常驻槽（片335 用户裁决撤销常驻空槽）与 EmptyHintText。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1366（后续深读候选续审）。
