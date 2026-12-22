@@ -13051,3 +13051,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **读数**：全量新基线6491/0；计数器257/126/131零翻牌；闸门39/0；HEAD 102bd8a未push；账本收口行与⑳、报告§484已落。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1870（后续深读候选续审）。
+## 第一千七百五十二、片1870：Directory.Build.targets 深读（仓库根・60→60 行・纯深读片・零码改）：全仓MSBuild补丁——统一WinAppSDK NativePlatform闸门兜底x64，并把编译后XAML的xbf/pri带进发布目录防运行即崩。
+- **档**：Directory.Build.targets:1-60（60→60 行，未改）；无新测试文件。
+- **架构闸门**：覆盖WindowsAppSDK的GetWindowsAppSDKNativePlatform，把全局Platform常见异形字面量Trim小写后只认x86/win32/arm64ec/arm64，其余默认落x64；理由是全仓只发x64，避免AnyCPU或带空白全角引号换来天书报错。
+- **导入顺序**：Directory.Build.targets在NuGet的nuget.g.targets之后导入，同名target取最后定义才能覆盖包内逻辑；包升级若逻辑变多由BuildConfigGateTests提醒。
+- **XAML搬运**：CopyCompiledXamlToPublishDirectory在Publish之后且仅当WindowsAppSDKSelfContained为true，按通配收集OutDir下所有xbf与AssemblyName.pri，缺物即Error，Copy保持相对目录且SkipUnchanged。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1871（后续深读候选续审）。
