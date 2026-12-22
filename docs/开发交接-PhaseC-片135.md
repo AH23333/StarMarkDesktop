@@ -7891,3 +7891,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **接口契约**：LogAsync 写只有一处且仅真实调用成功记一行、测试连接不记；Totals/ByFeature/ByModel 窗口聚合；MaxRecordedAt 作月度窗口「现在」防改系统钟绕预算；Recent 新→旧；ByDay 只回有账日。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1133（后续深读候选续审）。
+## 第一千零一十五、片1133：UserDataPaths.cs 深读（Abstractions・108→108 行・纯深读片・零码改）：用户数据根改道优先级、数据库例外、子目录与产物落点复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\UserDataPaths.cs:1-108（108→108 行，未改）；无新测试文件。
+- **全绿面**：Database 只认 STARMARK_DB_PATH 空白回默认；Settings 认 STARMARK_SETTINGS_PATH 整条路径否则根下；Sibling/Subdirectory 同走 RootDirectory=RedirectedDataRoot ?? AppData\StarMark。
+- **优先级核对**：RedirectedDataRoot 先 settings 取所在目录（无目录回 `.`），再 db 取目录（空白回 `.`），都未设回 null 不冒充默认根；数据库不被 settings 路径顶掉以免改主库位置。
+- **产物核对**：ProductsDirectory 在改道根（无则 picturesRoot）下先看 legacyName 目录存在就续用防旧档孤儿化，否则用 newName ASCII 中性名不随语言变；截图与画板同一入口。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1134（后续深读候选续审）。
