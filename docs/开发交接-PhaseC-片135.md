@@ -12589,3 +12589,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **脚本顺序**：先内联 window.EXCALIDRAW_ASSET_PATH 设为斜杠，注释强调必须在bundle前落地以防字体与locales出网；随后依次加载excalidraw.min.js与board-bridge.js。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1804（后续深读候选续审）。
+## 第一千六百八十六、片1804：PopupCard.xaml 深读（StarMark.UI・24→24 行・纯深读片・零码改）：弹窗卡片外壳——Border取ThemeResource背景描边随根RequestedTheme、圆角10内距固定、ContentPresenter承载注入内容。
+- **档**：src\StarMark.UI\Views\PopupCard.xaml:1-24（24→24 行，未改）；无新测试文件。
+- **主题机制**：背景CardBackgroundFillColorDefaultBrush、描边CardStrokeColorDefaultBrush均走ThemeResource，跟随窗口根RequestedTheme（ThemeManager.Apply在win.Content之后设置），规避代码侧解析不到浅色画刷导致弹窗常暗。
+- **结构与命名**：根Border名Card，1像素描边、圆角10、Padding 20,16,20,16；内嵌ContentPresenter名InnerPresenter，内容由外层注入而非硬编码。
+- **边界**：UserControl x:Class指到代码侧，XAML不写文字、不挂事件、不引业务VM，只负责外观壳。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1805（后续深读候选续审）。
