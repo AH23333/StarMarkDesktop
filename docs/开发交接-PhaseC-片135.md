@@ -8535,3 +8535,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **交互**：Period_Changed 经 ApplyPeriod 写 VM.PeriodCode 并 SaveTrendingPeriod(code)；Filter_Changed 同步 FilterBox 文本；Refresh_Click 用力重载；Cancel_Click 调 CancelLoading 并写 trending.statusCancelled（与 catch 路径共用同一词键）；GoSettings 跳 settings；点卡片只认 ItemCard.ViewModel 调 ItemCardActions.OpenUriAndReport(vm.Uri,vm.Id)（候选无库 Id，与组件右键同源），复制走 CopyUri。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1225（后续深读候选续审）。
+## 第一千一百零七、片1225：WidgetManager.cs 深读（UI/Services・136→136 行・纯深读片・零码改）：组件多实例册与事件、UI 分发封送两重载（Action 安全空转/Func 显式失败防挂死）、吸附矩形读取与两族定时器字段复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Services\WidgetManager.cs:1-136（136→136 行，未改）；无新测试文件。
+- **状态/构造**：partial 主文件；_storage 持久化 widgets.json，_repo 可空、_snapshotService 仅在 repo 非空时建 WidgetSnapshotService；_windows 按实例 Id 存 WidgetWindow 字典，_ui 缓存 UI DispatcherQueue；_reclaimTimer 一次性宽限收窗共用一张，_occlusionTimer 常转 2 秒遮挡轮询，_occludedReclaimed 记 id→屏 key；事件 LinksChanged/GlobalSearchRequested/InstancesChanged/LayoutsChanged/SnapshotsChanged。
+- **UI 封送**：Ui() 首次取当前线程 DispatcherQueue 或抛未初始化；OnUiAsync(Action) 在 UI 线程直接执行，否则 TCS（RunContinuationsAsynchronously）+ TryEnqueue 包裹 action 异常 SetException，TryEnqueue 失败返回 CompletedTask 作安全空转；OnUiAsync<T> 在 TryEnqueue 失败时显式 TrySetException（UI 分发器不可用）防 await 永不完成挂死；调用时立刻在 UI 线程则 Task.FromResult。
+- **实例/窗口**：Instances 每次 storage.Load().Instances；WindowOf(id) 取字典（未显示/回收返 null），供组件在自己屏上弹框而非爬可视树；GetOtherBounds(selfId) 遍历 _windows 跳过自己与不可见，WindowInterop.GetWindowRect 取矩形仅入 width>0，读矩形异常吞掉让该窗本轮不参与吸附。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1226（后续深读候选续审）。
