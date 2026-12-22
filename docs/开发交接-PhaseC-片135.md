@@ -6813,3 +6813,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：selection 判别为闭集，新增 screen.* 动作需确认归类。
 - **验证**：无码改；docgates-978 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片979（Core/Ai）。
+## 八百六十一、片979：AiBudget.cs 深读（Abstractions/Ai・86→86 行・纯深读片・零码改）：预算档位、预警线合法域与熔断裁决顺序全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Ai\AiBudget.cs:1-86（86→86 行，未改）；无新测试文件。
+- **全绿面**：30 天窗口按账本最大 at 回推；默认 500K/最低 10K/上限 10 亿；非法预警线回 0.8。
+- **核对**：Judge 顺序 over→Paused→Warning→Ok；remaining 非负；AllowsCall 仅 Ok/Warning 放行。
+- **观察**：公开 record 构造可传负预算，主路径归一，属调用契约提醒。
+- **验证**：无码改；docgates-979 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片980（Abstractions/Ai）。
