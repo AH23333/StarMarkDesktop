@@ -11952,3 +11952,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **缓存/校验符/合并/日闸**：缓存轮 1读0、VM 1/2；零 _validators、Etag 沿用与 known、App 注册；ToEntries 与零旧映射；只问 Core 零时间常数/格式版本。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1713（后续深读候选续审）。
+## 第一千五百九十五、片1713：InkDocTests.cs 深读（Tests・375→375 行・纯深读片・零码改）：标注编辑历史状态契约（InkSurface Sheet、Mark(x) 画线）——新史零标注零步不可撤/进且 Undo/Redo 回 false；Add/Undo/Redo 往返；撤后画新线作废重做分支且新线居末；Clear 可撤销且原序还原、空史 Clear 不产步；历史有界 Cap+15 笔标注不丢可撤步数落在 1..cap；Board Cap 大于 Sheet 且 Board/Pin 走 StepsFor 表、Pin 与 Sheet 同臂；Reset 清标注与历史；Marks 即绘制序并同实例；ReplaceAt 只替一格为一可撤步、原实例未动、计数不变，撤销回旧位；RemoveAt 移一格保持序且撤销还原；过期下标 ReplaceAt/RemoveAt 静默不抛且不造步；撤后编辑也作废重做分支；ReplaceMany 整组一步可撤、过期下标跳过、空清单不造步；落笔序号：空叠 LastOrder=None 而画过更大、LastOrder 跟最新并随撤/进进退、移动缩放保序号；两条同样几何标记因序号判等不同，橡皮只擦指定一条；撤后擦除作废重做栈且可一次撤销回到擦除前；擦除插旧快照仍守 Cap 步数上界。
+- **档**：tests\StarMark.Tests\InkDocTests.cs:1-375（375→375 行，未改）；无新测试文件。
+- **基础史**：新史四零与两 false；往返撤进；撤后新画断重做；Clear 可撤还原序、空清不产步；Cap 上界与标注不丢；Board>Sheet 与 StepsFor 两态；Reset 清一切；Marks 保实例顺序。
+- **就地编辑**：ReplaceAt 一步/原实例/计数不变；撤后回旧；RemoveAt 保序与撤销；过期下标四形不抛不造步；撤后替换断重做分支。
+- **批量/序号**：ReplaceMany 组一步可撤、过期与空清单不造步；空叠 None、新笔更大、LastOrder 随撤进、改几何保序号。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1714（后续深读候选续审）。
