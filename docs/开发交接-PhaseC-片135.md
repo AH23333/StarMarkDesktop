@@ -14360,3 +14360,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **第七、八轮桌面组件与 Widgets 2.0（2269–2408）**：第七轮新增无边框 WidgetHostWindow 面板（快捷启动/时钟/待办/随记/快捷搜索）、WidgetStorage 单 JSON 原子持久化与弹性容错、搜索 Reset 确定清残留、6 用例测试与 --widgets 冒烟共46/46；第八轮拆五种独立 WidgetWindow、自由增减三入口且默认不弹组件、置顶 SetWindowPos 可用、拖动缩放边缘吸附改 Win32 物理像素修 DIP/像素混用、快捷启动格合并数据库置顶与最近、TrayHost 完整菜单与全局热键即时生效。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片2055（后续深读候选续审）。
+## 第一千九百三十七、片2055：开发进度报告档案深读（docs・节选 2501→3000 行・纯深读片・零码改）：第十至十三轮迭代、代码洞察整改 T1–T3、待办/随记入 items 与组件胶囊模式前段，零实锤。
+- **档**：docs\开发进度报告.md:2501-3000（2501-3000 行，未改）；无新测试文件。
+- **第九轮收尾 14.5–14.8（2501–2596）**：时钟组件支持缩放、保存布局弹窗居中、默认布局持久化与启动恢复；修录制按钮清空文字纵向塌缩（补 MinHeight=32）与切换布局后显示隐藏组件误回另一套布局（改 ShowByDefaultLayoutOrAll）；附新增/改动清单与验证记录。
+- **第十轮代码洞察重构 T1–T3 与四格组件（2597–2732）**：15.1 列四维代码洞察与有序整改计划；15.2 落 T1 修复 SeedData.cs 将开发机绝对路径写入种子书签的泄露改中性路径；T2 集中默认不透明度0.72 到 WidgetAppearance.DefaultOpacity；T3 新增 AppConstants 作魔法数单一事实来源（FolderTreePageSize/EverythingMaxResults 等）；15.3 A-1 WidgetDescriptor 补 IsFeatureWidget/HasSettingsPage/DefaultChromeMode 等描述符对齐；A-2 差异化四格组件说明；15.4–15.5 列改动清单与提交推送记录。
+- **第十一轮待办/随记入 items（A-3，2733–2848）**：把组件待办与随记统一落 items 表；16.1 多实例隔离与同步不覆盖用户状态；16.2 一次性迁移幂等且可回滚；16.3 WidgetWindow 改写为读写统一走仓储；16.4–16.5 新增/改动清单与提交下一步。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片2056（后续深读候选续审）。
