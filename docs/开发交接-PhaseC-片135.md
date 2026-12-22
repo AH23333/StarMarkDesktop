@@ -11784,3 +11784,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **⑤⑥ 带槽读数/分钟格式**：12 键三语槽 0..slots-1 齐且无越界、M0 入句、三语互异；BuildStatus 含 Grouped(TotalMinutes)、无格式串无原始 TotalMinutes。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1689（后续深读候选续审）。
+## 第一千五百七十一、片1689：WidgetReclaimPolicyTests.cs 深读（Tests・324→324 行・纯深读片・零码改）：批次 ST/P-133 隐藏组件窗回收策略+接线闸——策略：宽限 5 分钟；每类都有枚举内表态且 Reason 非空；已核实可收恰十一类（Clock/TagGrid/Clipboard/Activity/Pinned/Glance/WorldClock/SystemMonitor/Release/DailyStar/ResearchProgress）；九类在途/未核实永不可收（QuickNote/Todo/Search/Calc/Focus/Weather/QuickLaunch/Music/Countdown）；时间边界 4:59 不收 5:00 收；长藏不越类别（九类一年皆假）；可收类仍等宽限；负时长不夹不收（-3 秒与 MinValue 假）；等待原因带宽限与两时长；未核实与持草稿两句不同（QuickLaunch 含没不含输入、QuickNote 含输入）；时长人读格式六格（0 秒/8 秒/59 秒/1 分 0 秒/5 分 0 秒/12 分 34 秒）；InvisibleFor 取两钟较长者五格与负钟不夹四格（-3,300→300；-3,-5→-3；0,0→0）；遮挡满 5 分钟可收、4 分钟不收；遮挡不越身份。接线（读抹注释方法体）：隐藏整群 ArmReclaim 且在 PersistBounds 之后；回收定时器在 UI 队列、非重复；每次新隐藏先 Stop 再设宽限再 Start；回收体两臂 CloseInternal(persist false/true)、无 PersistBoundsFor、记遮挡屏键；全 src 仅 Lifecycle 一处问 WidgetReclaimPolicy.；Verdict 方法体逐数每 kind 箭号；HideTemporary 记 HiddenSince、Reveal 清空；HiddenFor 恒 TimeSpan（非可空、零兜底）；_reclaimTimer 字段只在主 partial 一处。
+- **档**：tests\StarMark.Tests\WidgetReclaimPolicyTests.cs:1-324（324→324 行，未改）；无新测试文件。
+- **类别/宽限/边界**：宽限常量；全枚举有 verdict 且 reason 非空；可收十一类精确序列；九类不可收；五格时间；九类一年假；Clock 4 分钟假。
+- **负钟/原因/格式**：负两格假；Clock 2 分钟原因三串；QuickLaunch 与 QuickNote 句子差异；格式六格。
+- **双钟/遮挡**：InvisibleFor 五格与负钟四格；遮挡 5 真 4 假；遮挡一年不越 QuickNote 身份。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1690（后续深读候选续审）。
