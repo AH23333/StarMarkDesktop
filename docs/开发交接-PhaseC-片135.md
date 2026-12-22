@@ -8787,3 +8787,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **键盘/鼠标**：焦点留搜索框继续输入；Search_KeyDown ↑↓调 MoveSelection（空表返；无选中按方向落首/尾，否则 Clamp 进退并 ScrollIntoView）、Enter fire-and-forget CommitSelectionAsync、Esc 隐藏，均 Handled；List_KeyDown 仅 Enter 提交/Esc 隐藏（方向键交列表默认选中移动）；ListItemClick 点击即 CommitAsync；MoveSelection 用 _view 边界。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1261（后续深读候选续审）。
+## 第一千一百四十三、片1261：WidgetLayerService.cs 深读（UI/Services・239→239 行・纯深读片・零码改）：挂桌面图标层只找现成 DefView、绝不发 0x052C、原主保存/脱离恢复、瞬态浮起不占 topmost、Z 序逐颗插链与 idle 排序复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Services\WidgetLayerService.cs:1-239（239→239 行，未改）；无新测试文件。
+- **找桌面层**：FindDesktopIconView 先验缓存句柄 IsWindow 仍有效否则清空，先 FindWindowW(Progman)→FindWindowExW(SHELLDLL_DefView)，找不到再 EnumWindows 遍历已存在顶层窗的 DefView（壁纸轮换/多桌面下挂 WorkerW）；注释明示绝不发 0x052C 催生 WorkerW；全流程 lock s_gate；InvalidateDesktopCache 供 Explorer 重启后重找，句柄失效也会自然重查。
+- **挂/脱挂**：AttachToDesktopLayer 验句柄有效与找得到 defView，才锁内首次记录原 GWLP_HWNDPARENT（二次挂不覆盖原主），再 SetWindowLong 换 owner=defView 并 SetWindowPos HWND_TOP|NOMOVE|NOSIZE|NOACTIVATE|NOOWNERZORDER|SHOWWINDOW；异常吞返 false 静默降级普通窗；DetachFromDesktopLayer 只有登记过才移除并恢复原 owner+NOTOPMOST（关闭路径失败不影响退出）；IsAttached 供外部查当前是否挂层。
+- **瞬态/Z 序**：RaiseTransient 先 HWND_TOPMOST 再 HWND_NOTOPMOST（NOMOVE|NOSIZE|NOACTIVATE），浮到普通层顶不持 topmost 防挡全屏；EnsurePeerOrderHighestToLowest 按首元素最高序依次 SetWindowPos(handles[i], handles[i-1]) 把后者放到前者之后，跳过零/无效句柄，返回所有调用 AND，异常返 false；ApplyIdleOrder 交 WidgetZOrderPolicy.OrderHighestToLowest 得序取窗句柄再排。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1262（后续深读候选续审）。
