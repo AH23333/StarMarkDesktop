@@ -7359,3 +7359,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **收敛核对**：放 Abstractions 因 Core 写期望、Integrations 算实际且双方不许互相引用；与 `IsLowercaseHex64` 判据同仓变动互相牵制。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1057（后续深读候选续审）。
+## 第九百三十九、片1057：InkOrder.cs 深读（Core/Capture・31→31 行・纯深读片・零码改）：跨叠笔迹全局单调序号与空叠哨兵复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Capture\InkOrder.cs:1-31（31→31 行，未改）；无新测试文件。
+- **全绿面**：Next 用 Interlocked.Increment 推进静态 long 时钟，进程内单调唯一，落笔那刻领号后不再变；None=long.MinValue 表空叠。
+- **动机核对**：画布多屏/截图/贴图各持一叠，全局 Ctrl+Z 需跨叠比「最后画」，共同时钟避免双屏一次撤两笔且非同一时刻。
+- **单真值核对**：时钟只此一处推进，任何笔迹类型再设自增即成第二真值；闸门钉住不得复制时钟语义。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1058（后续深读候选续审）。
