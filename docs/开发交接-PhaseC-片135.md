@@ -9284,3 +9284,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **为何是源码门**：片743 实锤 x64 调用约定会忽略多传参数看不出错，x86 stdcall 会因栈不平当场崩；测试工程不引用 StarMark.UI，运行时行为测覆盖不到 P/Invoke 契约。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1332（后续深读候选续审）。
+## 第一千二百一十四、片1332：AppVersionIdentifierSyntaxTests.cs 深读（Tests・51→51 行・纯深读片・零码改）：语义版本预发布/构建标识非法字符与点段、合法样本及清单恶意版本拒绝分类的回归断言复核。
+- **档**：tests\StarMark.Tests\AppVersionIdentifierSyntaxTests.cs:1-51（51→51 行，未改）；无新测试文件。
+- **非法样本**：九条 `bad` 字符串覆盖路径穿越 `../../outside`、空点段 `beta..1`、首尾点、斜杠、多余第二加号等，全部断言 `AppVersion.TryParse` 为 false。
+- **合法样本**：`1.2.3-beta-1.2`、`1.2.3-rc.1-2+build.7-8`、`1.2.3+build-7` 断言解析成功，明确连字符与点号在标识段内合法、加号只作构建分隔。
+- **清单边界**：先写正常清单并断言可编码，再把版本字段替换为 `1.2.3-../../outside`，断言 `UpdateManifestCodec.TryRead` 返回 false 且拒绝类型为 `ManifestRejectKind.Unreadable`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1333（后续深读候选续审）。
