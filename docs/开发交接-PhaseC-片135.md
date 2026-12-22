@@ -9228,3 +9228,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **阈值与开销**：`TracePresentStep` 方法体必须含 `now - fromMs >= PresentStepLogMs` 的差值判阈与 `StarLog.Info`；秒表不停表，靠相邻标记差找瓶颈步，快路径（几十 ms）不输出日志。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1324（后续深读候选续审）。
+## 第一千二百零六、片1324：AiBatchTimeoutTests.cs 深读（Tests・43→43 行・纯深读片・零码改）：单批超时纯函数上下界、越界回默认而非夹边、缺省回默认与默认值在区间内的四处断言复核。
+- **档**：tests\StarMark.Tests\AiBatchTimeoutTests.cs:1-43（43→43 行，未改）；无新测试文件。
+- **合法档位**：`NormalizeTimeoutSeconds` 对 10、45、180、900 都原样返回；边界值 10 与 900 视为合法，确保用户能填到自选区间两端。
+- **越界回默认**：0、-1、9、901、100000 全部返回 `DefaultTimeoutSeconds`；特意不夹到 10/900，因为差一秒到不了下界属于坏值回退而非贴边。
+- **缺省与自洽**：`null` 回默认；并断言 `DefaultTimeoutSeconds` 落在 `[MinTimeoutSeconds,MaxTimeoutSeconds]` 内且下界严格小于上界，避免“留空默认”与“可填档位”两套口径分岔。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1325（后续深读候选续审）。
