@@ -12869,3 +12869,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **可见性**：InternalsVisibleTo同时给StarMark.SmokeTest与StarMark.Tests，便于冒烟和单测直达内部探针。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1844（后续深读候选续审）。
+## 第一千七百二十六、片1844：开发交接-PhaseC-片133.md 深读（docs・29→29 行・纯深读片・零码改）：快捷入口添加失败静默的修复账——四条新键、单一提交出口、重复判断、九格UIA与欠项。
+- **档**：docs\开发交接-PhaseC-片133.md:1-29（29→29 行，未改）；无新测试文件。
+- **三处缺陷**：坏URI只回焦点、AddLinkAsync返回bool被丢导致净增0仍收表单、Enter走fire-and-forget与按钮async void两副脸。
+- **修法**：新增widget.ql.add.badUri/duplicate/notStored/failed四键三语；SubmitAddLink统一两入口且接异常；bool分句并判HasLink共用OrdinalIgnoreCase；失败不收表单且重开先擦句。
+- **验证与边界**：新闸门加PageWordGate点名串35→39；zh/en/ja九格UIA验三态；notStored与failed两键仅证人无读数仍挂账；Save被拒仍交非零与拖放坏URI零日志另立后续。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1845（后续深读候选续审）。
