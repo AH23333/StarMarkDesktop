@@ -7450,3 +7450,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **口径核对**：action 传未渲染身份供提示条贴上那刻取词；reason 是语言中性事实 `ex.Message` 原样插槽，不在此翻译；与剪贴板轮转挤掉文案刻意不合并不糊原因。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1070（后续深读候选续审）。
+## 第九百五十二、片1070：InkPath.cs 深读（Core/Capture・46→46 行・纯深读片・零码改）：像素步进表唯一实现、端点含入与单点去重复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Capture\InkPath.cs:1-46（46→46 行，未改）；无新测试文件。
+- **全绿面**：Each 沿 a→b 回调，steps=Max(abs(dx),abs(dy))，循环 0..steps 含两端，坐标按 `Round(AwayFromZero)` 插值；steps==0 只回调 a 一次。
+- **方向核对**：重合点只走一次，防橡皮链按比例减 alpha 被多擦一次；含起点防圆头笔刷缺线帽，步长 1 像素防断续又不过叠。
+- **收敛核对**：合并截图 Segment、马赛克 Walk、画布 CanvasCompositor.Walk 三份步进算式，避免同线截图连/画布断而无测会红。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1071（后续深读候选续审）。
