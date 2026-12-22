@@ -8325,3 +8325,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **背景/鼠标联动**：IsBlockedByBackdrop 仅 GivePointerBack 且 CanvasBackdropMath 不允许穿透时真；ReasonBlockedByBackdrop 返 canvas.notice.blockedByBoard 嵌 board/through 两键；PointerConsequenceOf 不透明背景返 TakePointer 否则 null；BackdropTargetOf ToggleWhiteboard→Whiteboard、ToggleCurtain→Curtain 其余 null。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1195（后续深读候选续审）。
+## 第一千零七十七、片1195：Locale.cs 深读（Abstractions/I18n・200→200 行・纯深读片・零码改）：延迟取词 LocMessage/LocJoin/LocLines、折叠规则、语言解析优先级与逐户安全广播复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\I18n\Locale.cs:1-200（200→200 行，未改）；无新测试文件。
+- **全绿面**：LocMessage Key+Args，Of 两重载，Render 有实参走 Locale.Fmt 否则 T，ToString 调 Render 支持嵌套参数在贴屏时按当前语言取词；Fold(parts) 跳过 null 左折全空返 null，Fold(head,rest) 保非空主句左折；LocJoin ToString 用 Locale.T(JoinKey) 拼 Items，LocLines 用 \n 拼行。
+- **语言状态**：Locale Gate 锁保护 _current 与 ReportedUnknown；Resolve 用户已存代码优先→系统标签 PickFrom→Default；TrySet 相同返 false 不广播，不同更新后 RaiseChanged；Current 加锁读；Changed 事件供宿主重贴。
+- **广播/取词**：RaiseChanged 取 GetInvocationList 逐户 try/catch，单户抛只 Warn 订阅类型/方法/异常类型不阻后继；T 未登记键 WarnUnknownOnce 节流一次并返 ⟨key⟩ 哨兵；Fmt 用 InvariantCulture 且不吞格式异常让闸门抓配错表；未知键不抛不冒充旧语言。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1196（后续深读候选续审）。
