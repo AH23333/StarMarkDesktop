@@ -10426,3 +10426,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **导入四态**：ForImport(null) 双双 null；notes.md 拒并交 importBadExtension；gone.json 拒并交 fileMissing（必须在真正读档/恢复前拦住，恢复自带先落恢复前快照，喂错文件不是无害失败）；已存在 bk.json 接受并原样返回路径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1495（后续深读候选续审）。
+## 第一千三百七十七、片1495：ClipboardDropFileStoreTests.cs 深读（Tests・152→152 行・纯深读片・零码改）：clip-drops 写侧真文件系统行为——按内容哈希＋洗名确定性物化、首次补建目录、幂等二次触碰不改用户已编辑字节、异内容异名、取消抛出不混失败计数、备份写回取消清半写、删除幂等与越界名拒绝。
+- **档**：tests\StarMark.Tests\ClipboardDropFileStoreTests.cs:1-152（152→152 行，未改）；无新测试文件。
+- **物化与幂等**：ctor 设 ClipDropAssets.FolderOverride 重定向临时目录；TryWriteAsync 返回名等于 ClipDropAssets.FileNameOf(HashOf(content), 原名)，落盘字节一致；目录不存在时写侧自建而非启动预建空目录；同内容同原名二次调用返回同名且用户改写的字节不被盖回（名由内容哈希决定，UI 认领/进 extra/删除三处同名）。
+- **异名与取消**：同名不同内容两次写入得不同名且两文件都在；已取消 token 时 TryWriteAsync 抛 TaskCanceledException（关窗取消是没做完不是失败，不许返回 null 混进回执 failed 计数）。
+- **备份写回与删除**：WriteBackFromBackupAsync 对已取消 token 抛 OperationCanceledException 且 ListFiles 为空（半写临时件同拍收回）；TryDelete 真删返 true、再删仍 true（缺件即目标达成）；../ 越界名返 false 且目录外受害文件仍在（越界名一个都不许删出去）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1496（后续深读候选续审）。
