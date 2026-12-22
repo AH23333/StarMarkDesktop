@@ -13471,3 +13471,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **文件入件四路线**：文件盒子全链含TransferIntentEngine、引用/Copy双模式、虚拟文件FILEGROUPDESCRIPTOR物化、IStream先试HGLOBAL兜底、暂存预算、MOTW与魔数扩展名、落点保持和部分成功分类学；但StarMark维持不搬文件格；待办行附件挂条目、Linked/Copy双存、删除只清托管副本、虚拟文件强制Copy且对源侧不报Move，列为头名高优先候选；剪贴板拖入历史列中优，自定义组件投放区不适用。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1930（后续深读候选续审）。
+## 第一千八百一十二、片1930：屏幕标注系统整合架构方案.md 深读（docs・645→645 行・纯深读片・零码改）：截图/画布/贴图整合裁定——AnnotationHub 收权、C1–C9 根因、S1–S4 实作改判与十四节实现期裁定总账。
+- **档**：docs\屏幕标注系统整合架构方案.md:1-645（645→645 行，未改）；无新测试文件。
+- **目标与根因**：以笔迹活在屏幕上统一Snipaste与ppInk心智，当前三套宿主各持屏幕所有权、两套标注引擎、三种窗口类型造成R1无仲裁、R2双引擎、R3宿主分裂，对应C1至C9；目标由AnnotationHub唯一状态机、LayerDirector唯一Z序写入、热键闸门、InkDoc与单一工具表收权，按Sheet/Board/Pinned排四层topmost规则。
+- **状态机与键鼠热键**：会话含Idle、Board穿透/绘制、Sheet、Pinned四背景态，进入Sheet一次完成冻帧、摘画布热键与PollPress、藏玻璃与切工具条，退出按冻结前快照恢复；热键注册表是总开关与会话态函数，截屏闸门与画布优先级刻意相反且不摘已贴图的隐藏/穿透键；Board穿透只认Ctrl+Alt拖动快画且先问是否落在自家chrome，绘制态换工具靠WM_NCHITTEST命中让位不走Z序。
+- **模型统一与改判**：S2模型统一含工具唯一表、笔宽档位两边有意不同、InkOrder唯一序号源、Annotation判等含Order、AnnotationHistory改名InkDoc、贴图与截图点路由按谁吃键盘判定并补画布重做、画布临时荧光不进撤销栈；S3经P-107改判不推翻XAML遮罩宿主，IInkSurface抽象与PixelInkRenderer合并均不引入，保留两套逐像素循环与各226/234例参照，重开条件三条可证伪。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1931（后续深读候选续审）。
