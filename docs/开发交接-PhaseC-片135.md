@@ -9263,3 +9263,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **换行折叠**：`NormalizeDescription` 把 CRLF、裸 CR、裸 LF 全折成单空格，连续空白不产生多余空行，期望串逐字比较。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1329（后续深读候选续审）。
+## 第一千二百一十一、片1329：ClipboardImageWritePairTempGateTests.cs 深读（Tests・48→48 行・纯深读片・零码改）：写图片对时主图 Move 失败必须清主图临时件、同时不误删同路径目录的断言复核。
+- **档**：tests\StarMark.Tests\ClipboardImageWritePairTempGateTests.cs:1-48（48→48 行，未改）；无新测试文件。
+- **夹具与故障注入**：`FolderOverride` 指临时目录；预先在主图最终路径创建同名目录，使 `File.Move(temp, final, overwrite:true)` 必然失败，模拟改名一步失败。
+- **调用与结果**：`WritePairAsync(main, thumb, new byte[]{0x89,0x50,0x4E,0x47,1,2,3}, null)` 返回 `ok=false` 且 error 非空；说明失败向上报告并带原因。
+- **残件边界**：断言 `TempNameOf(main)` 对应 `*.tmp` 不存在（半写临时件当场清，不等启动对账），同时断言同名目录仍存在，证明只清自己的临时件、不递归误删别的东西。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1330（后续深读候选续审）。
