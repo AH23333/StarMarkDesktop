@@ -7205,3 +7205,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **本地化核对**：六句失败原因五句为自写键、一句为引擎原文走数据门，统一用 LocMessage 延迟取词，避免英日界面出现整句中文；EngineLanguage 供语言回退切片复用。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1035（后续深读候选续审）。
+## 第九百一十七、片1035：TrayWidgetMenu.cs 深读（Integrations/SystemTray・35→35 行・纯深读片・零码改）：托盘组件命令号槽与延迟取词菜单行复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\SystemTray\TrayWidgetMenu.cs:1-35（35→35 行，未改）；无新测试文件。
+- **全绿面**：Base=1100、Capacity=100；ShowAll=Base+Capacity=1200、HideAll=1201 由块尾推导，不再手抄 1110/1111，杜绝组件项撞 sentinel 号。
+- **防撞核对**：组件累计 12 种远小于 100 槽；逐项号 Base+序号 与全部显示/隐藏区间不重叠；槽数由测试钉住。
+- **分层核对**：TrayWidgetItem(int Kind,string TitleKey) 存 WidgetKind 整数值，因 Integrations 不引用 Core，由宿主从注册表注入；TitleKey 延迟取词防托盘常驻锁死语言。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1036（后续深读候选续审）。
