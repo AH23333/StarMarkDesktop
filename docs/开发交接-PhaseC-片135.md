@@ -13562,3 +13562,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **CF–CN 补测、并发与生命周期登记及复核**：CF 补 PerformanceSettingsPolicy 四测 558；CG 并发事务透镜登记 P-31；CH 以临时探针实测更正 P-31 为约 30s 后 BUSY 且 517 快照不可解，登记 P-32（TrayHost 类不注销与 DittoSource 假异步吞 ct）；CI 事件订阅泄漏净；CJ 延迟枚举净；CK 将磁盘搜索 AC-D2 前置立真异步/下传 ct/独立超时三条要求；CL 于 HEAD 实跑复验 558/558 build 0/0 非记忆；CM 坐实 P-32 站点①可达性并收窄为右键失灵与泄漏；CN 精修 P-31 两条真可达向量。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1943（后续深读候选续审）。
+## 第一千八百二十五、片1943：前端主题与材质切换审查报告.md 深读（docs・节选 3001→3500 行・纯深读片・零码改）：CQ–DV批——六项登记项读码再核验、基线复跑与 485 陷阱、承重分支补测护栏直至 666。
+- **档**：docs\前端主题与材质切换审查报告.md:3001-3500（3001-3500 行，未改）；无新测试文件。
+- **CQ–CV 再核验与复跑**：CQ 读 WidgetStorage 坐实 P-16 静默丢失前提并精修注释/返回语义；CR 坐实 P-19 ETag 先于落库并收窄丢失窗口、校正行号；CS 核 P-20 ParseDropFiles 符号翻转带与 Files 非空初始化器隐依赖；CT 核 P-18 CF_TEXT 按 UTF-8 解（替换回退不抛）且连 Format 覆盖；CU 宣告再核验腿饱和；CV 在 HEAD 实跑 558/558 并命名单 csproj AnyCPU 陈旧产物 485 陷阱，定权威 x64 口径；CW 补 LanguageCatalog 十六测至 574，DateTimeKind 透镜净。
+- **CX–DA 普查与收口**：CX 对 25 个 public static 类型做零直调缺口矩阵，确认实例型与异名静态类假阴性后收口；CZ 扫描 TODO 自证待实现仅三处且皆刻意/死防御/已达成，非功能积压；DA 审不受信解析器（书签 JSON、Everything CSV）鲁棒性净，连续第三批净后主动止于 DA。
+- **DB–DM 分支覆盖补测**：DB 补 MigrateV4 合并用户状态护栏 575；DC 补除夕反推 578；DD 补 GitHub 子域与追踪参数全剥 585；DE 逐字钉 DescribeDue 星期映射 592；DF/DG 补 WeatherCode 雨雪析取与日夜三元 601/608；DH 用临时探针查农历真值补闰月渲染 615；DI 补 IntervalGap 三臂边界 623；DJ 补 TryPathFromUri 大小写与单字符短路 628；DK 补布局 Normalize 四道 null 护栏 632；DL 以自定义描述符钉 WidgetRegistry 排除臂 634；DM 补快照同刻平局与空名兜底 636。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1944（后续深读候选续审）。
