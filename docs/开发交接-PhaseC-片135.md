@@ -9494,3 +9494,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **残路降级**：`TagsPageViewModel.LoadAsync` 中 `Tags.Clear()` 索引必须在 `try` 之后，方法内含 `common.loadFailed` 与 `IsLoading = false;`（finally 复位），防止坑 #1198 的 Reset 异常让 IsLoading 永卡 true。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1362（后续深读候选续审）。
+## 第一千二百四十四、片1362：FtsBlankKeywordTests.cs 深读（Tests・75→75 行・纯深读片・零码改）：FTS 搜索纯空白关键词须返回空结果而非抛 SQLite 语法错误、非空关键词仍能命中的数据库回归复核。
+- **档**：tests\StarMark.Tests\FtsBlankKeywordTests.cs:1-75（75→75 行，未改）；无新测试文件。
+- **空白输入四格**：空格、单个制表、混合空白换行、空串四种关键词经 `ItemRepository.SearchAsync` 均断言结果非 null、Items 空、Total=0，不抛 SqliteException。
+- **背景**：上层 SearchService 虽有 IsNullOrWhiteSpace 闸门，但 ItemRepository 是公共 Data 契约，UI 回退分支 `ItemGridWidgetViewModel` 直接调用且不经 SafeAwait；旧实现把 `MATCH ''` 交 FTS5 触发语句级语法错误。
+- **非空正件**：库内先种中文“搜索笔记工具”和英文“bread and butter”两条，搜“笔记”仍能召回“搜索笔记工具”，防止空白保护误把正常查询也清空。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1363（后续深读候选续审）。
