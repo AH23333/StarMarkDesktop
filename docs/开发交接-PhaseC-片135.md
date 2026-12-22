@@ -10131,3 +10131,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **三条合取排除臂**：自建注册表含 Todo、QuickNote(CanCreateWindow:false)、Clock(Stage:Placeholder)、Search(Availability:Planned)、TagGrid(IsResizable:false)，GetWindowDescriptors 恰为 Todo 与 TagGrid（不可缩放≠不可建窗，谓词不多不少）；被排除的 Clock 仍 IsKnown 且 Stage 可读；CanCreateWindow(QuickNote) 为 false。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1453（后续深读候选续审）。
+## 第一千三百三十五、片1453：BoardInkRoundTripTests.cs 深读（Tests・130→130 行・纯深读片・零码改）：画布笔迹模型与渲放往返——全部 CanvasTool × 三档宽/橡皮径 × 单点/两点/24 步密点组合，实时 Build(Begin+Extend) 后 ToAnnotation→FromAnnotation 再 CanvasCompositor 画进 64×48 缓冲逐像素相等；工具/宽/颜色/有效色/边界/Order/点串完整还原；ToAnnotation 存快照不共享活 List 后续 AddPoint 不涨旧快照；三档宽度经模型往返均同图。
+- **档**：tests\StarMark.Tests\BoardInkRoundTripTests.cs:1-130（130→130 行，未改）；无新测试文件。
+- **像素对差矩阵**：Cases 遍历 Enum.GetValues<CanvasTool> 与 CanvasWidths.Steps 追加 EraserDiameter，每宽喂单点 (12,10)、拖拽 (6,8)→(40,30)、Dense 24 步 (4,6)→(58,40)；RoundTripPaintsIdenticalPixels 对 live 与 FromAnnotation(live.ToAnnotation()) 各 Clear+Paint 缓冲后 SequenceEqual。
+- **元数据与顺序**：RoundTripKeepsPointsBoundsColourAndOrder 逐工具比对 Tool、Width、ColorBgra、EffectiveColorBgra、Bounds、`live.Order == rebuilt.Order`（撤销依赖此序）与 Points.SequenceEqual（椭圆的采样点被再削会露棱角）。
+- **防别名快照**：StoredAnnotationDoesNotAliasTheLivePointList 取 ToAnnotation 后数 stored.Points.Count，对活笔迹 AddPoint(30,25) 断言 stored 数不变且与 stroke 不同，防撤销后多截或拖成橡皮筋。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1454（后续深读候选续审）。
