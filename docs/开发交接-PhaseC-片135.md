@@ -11609,3 +11609,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **节C 与节D 列/工具提示**：Items SQL 中 AS latest_release_at 行数 8、Search SQL 1；Map 含 reader.FieldCount > 20；Insights 含 item.LatestReleaseAt；card.tip.starsFirstSeen 三语非空、StarFirstSeen 含该带引号键与 NumberText.Grouped；CardVm 含 StarFirstSeen.DescribeDelta( 与 _firstSeenStars；CardXaml 含 StarsFirstSeenTip 且无该键、含 StarsText 与 HasStars。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1664（后续深读候选续审）。
+## 第一千五百四十六、片1664：FormatScanner.cs 深读（Tests・292→292 行・纯深读片・零码改・测试基建非判据）：批次 RY/RZ/SG/SB 共用源码扫描器——日期令牌只收多字符（yyyy/yy-/MM-dd/HH:mm/ddd 等，单 dd/tt/mm 防误伤 add/Settings/summary）；数字格式口径：剥转义后标准说明符 N/F/P/C/G/E 带 1–2 位（裸 N/D/G 与纯 0 占位不收防 Guid/pad 误伤），自定义 0/# 含 . , % 才收；Scan 单遍产出抹注释代码（保换行）+ 全部字面量（含孔内嵌套串）+ 内插字面量（$ / $@ / @$ 三写法）；注释跳行注释与块注释（URL 双斜杠不误切）、字符字面量里的引号不冒充串起点；ReadLiteral 认普通/逐字（双写引号转义）/原始三引号串并递归收内插孔嵌套（游标跨过不断外串）、反斜杠转义、花括号深度；HoleFormats 以第一枚冒号之后全为格式（防 HH:mm 两冒号只取 mm 的贪心 bug）、值保留花括号外壳；ToStringArgumentLists 括号配对跨行；XamlStringFormats 剥 XML 注释并收带引号与标记扩展两种写法且 TrimEnd 垃圾；SourcesUnder 返回扁平路径/代码/字面量/内插四元组可跳判据自身文件；BareHoles 只挑无冒号孔（表达式三元冒号已知简化）；HandRolledEllipsis 认切片族同行补省略号形状。
+- **档**：tests\StarMark.Tests\FormatScanner.cs:1-292（292→292 行，未改）；无新测试文件。
+- **令牌表与两判据**：DateFormatLiteral 认逐字串 h\:mm\:ss 剥转义后的 HH:mm 与 yyyy-MM-dd、不认 add/Settings；IsNumberFormatLiteral 认 N0/F1/G15/P0/#,##0.00/0.# 与 0\.## 剥转义后含点、不认裸 N 与 00 与 abc。
+- **Scan 代码/注释/字符/嵌套**：行注释与块注释抹成空格并保换行、URL 串里双斜杠不截断后文违规；字面量收集普通/逐字/原始三形；内插 $ 与 $@ 与 @$ 三写法皆入内插表；孔内嵌套串 ToString 的格式串进入字面量表且外串不断；字符字面量单引号引号不歪整份扫描。
+- **HoleFormats/ToString/Xaml**：HoleFormats 对 {due:HH:mm} 得格式 HH:mm、{x,5:MM-dd} 得 MM-dd、{ratio:P0} 得 P0、无冒号孔无产出；ToStringArgumentLists 跨行嵌套括号截出整实参表；XamlStringFormats 剥注释后收 {0:HH:mm} 与 {} 标记扩展形并剪尾。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1665（后续深读候选续审）。
