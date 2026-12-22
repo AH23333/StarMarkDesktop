@@ -10657,3 +10657,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **降级与用户优先**：坏 JSON 返 Defaults.Count 只有内置不半份生效；空数组串 [] 合法同样只内置；用户规则排在前面先到先得（runtime 盖 GitHub 得基础设施）；Split 后每条唯一归宿（forAi 与 ruled 互补，ruled 无重复 id）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1528（后续深读候选续审）。
+## 第一千四百一十、片1528：WidgetStorageCapacityTests.cs 深读（Tests・179→179 行・纯深读片・零码改）：组件档容量纪律（P-10，SL）——读一次一条不丢（含 Load→改→Save 真往返与二轮不缩）、排序与滤脏照旧、存储层整档禁 Take/Skip/RemoveRange、读写共用同一颗 Normalize。
+- **档**：tests\StarMark.Tests\WidgetStorageCapacityTests.cs:1-179（179→179 行，未改）；无新测试文件。
+- **一条不丢**：Normalize 对 201 待办/101 随记/101 链接全部保留（旧 Take(200/100/100) 挂在读写共用的 Normalize 上等于读路径删除且悄无声息）；刻意把最早一条放下标 0，归一后 待办 0（未完成在前落尾）、随记 0、file:///d/0 都还在。
+- **滤脏与排序照旧**：null 待办、空白正文待办、空正文随记、空 uri 链接照旧滤掉；三条待办排序 未完成-新 → 未完成-旧 → 已完成-新；无有效随记与链接时两桶为空（删限量不许顺手删排序滤脏）。
+- **往返真形状**：磁盘写 5/101/101 → Load 读出 101/101 → 加一条 link → Save，JSON 里 Links 数组 102、Notes 101、Todos 5（别的桶不被顺手裁）；201 待办经两轮 Load/Save 仍 201，不再逐轮缩水。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1529（后续深读候选续审）。
