@@ -10349,3 +10349,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **三条入口各代表一条腿**：SetNote 与 AddTag 是单行重建（RebuildSearchTextAsync）；SetItemTags 是批量那条（调用方自读 title/标签再直调 WriteSearchTextAsync，正是改参数就会漏传的入口），故单独钉。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1484（后续深读候选续审）。
+## 第一千三百六十六、片1484：WidgetDisplayNameTests.cs 深读（Tests・144→144 行・纯深读片・零码改）：布局/快照名字读侧中性化与念键——三形状键、整列 Assign 从第二颗起加序号、空串与用户字面兜底词三语可区分、大小写不敏感分组、Id 为键、未知 Id 不抛。
+- **档**：tests\StarMark.Tests\WidgetDisplayNameTests.cs:1-144（144→144 行，未改）；无新测试文件。
+- **中性化与三形状**：Neutralize(null/纯空白) 归空串、去首尾空白；Of 三形状各交键与裸实参：空名给 layoutFallback 且 Args 为 null（不备空括号），用户手打字面走 common.rawValue 带裸实参，重复空名走 dedupSuffix（槽 0 为 LocMessage 兜底词、槽 1 为 int 序号，不预拼 (2)）。
+- **整列 Assign**：对 [空, null, 甲, 甲, 乙] 发键序列 layoutFallback、dedupSuffix、rawValue、dedupSuffix、rawValue；空串与 null 同组，第二颗起才发序号 2；甲重复组槽 0 是未取词的 LocMessage（Render 为「甲」）；独一乙不被顺延。
+- **三语可区分与大小写**：三语循环 Locale.TrySet 后 Locale.Current 等于目标；空名两颗与用户真打兜底词一颗 Render 后为 3 个互异非空串，第二颗含半角「 (2)」；Assign 对 Foo/foo 用 OrdinalIgnoreCase 归同组（与写侧同透镜），第二颗 dedupSuffix。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1485（后续深读候选续审）。
