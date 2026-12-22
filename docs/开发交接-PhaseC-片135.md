@@ -8031,3 +8031,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **突发去抖**：DefaultWindowMs=700；同 id 且 AbsDiff<=window 挡掉；自身写入命中时先消费登记不更新 _last；去抖与 TTL 都用绝对差，时钟回拨/对时不会永久停摆。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1153（后续深读候选续审）。
+## 第一千零三十五、片1153：OcrText.cs 深读（Core/Ocr・136→136 行・纯深读片・零码改）：OCR 词表拼句规则、预览截断、全角标点黏连与空结果原因键复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Ocr\OcrText.cs:1-136（136→136 行，未改）；无新测试文件。
+- **全绿面**：JoinWords 词 Trim 跳过空；两侧均 IsGlue 不空格，前字符全角标点也不空格，其余加单空格；Assemble 丢空行以 \n 连接；CountMeaningful 数非空白字符（含全角空格排除）。
+- **预览核对**：Preview 折空白成单空格、只数有内容字符到 maxChars；高代理尾巴退一格防半 emoji；仅 CountMeaningful(text)>maxChars 才加 `…` 防尾截假省略；maxChars<=0 回空。
+- **字符判据**：IsGlue=CjkTokenizer.IsCjk 或 IsFullWidthPunctuation（`　-〿`/`！-｠`/`￠-￦` 三段）；ResultProblem 空串有 language 用 noTextBy 带语言否则 noText，全交未取词 LocMessage。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1154（后续深读候选续审）。
