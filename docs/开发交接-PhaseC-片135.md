@@ -10061,3 +10061,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **优先级脱离行序**：FillData 不得含旧 `clip.Format = fmt.ToUpperInvariant();`，含 `if (wideText is not null)` 与 `else if (ansiText is not null)`，宽字符优先，不靠无 ORDER BY 的 SELECT 行序替决定。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1443（后续深读候选续审）。
+## 第一千三百二十五、片1443：ExchangeImportUiGateTests.cs 深读（Tests・127→127 行・纯深读片・零码改）：交换档导入界面刀门——导入族 4 键三语齐、成功回执三语恰两颗 {0}/{1} 占位且英列无汉字、按钮/tip 无占位；备份卡导入按钮紧跟导出之后；handler 占 IsBackupBusy 前闸并 finally 释放、读文件交 JSON 给 _exchange.ImportAsync、成功带 Imported/Skipped 双读数、BackupFormatException 直接贴 ex.Reason 不再包失败键、意外臂 importFailed 带消息；打开框只列 .json 且提权落 PromptAsync 复用两既有键。
+- **档**：tests\StarMark.Tests\ExchangeImportUiGateTests.cs:1-127（127→127 行，未改）；无新测试文件。
+- **四键词面**：exchangeImport/ImportTip/Imported/ImportFailed 四键 TryGet 且 zh/en/ja 非空白；Imported 三语均恰 2 颗 `{[01]}` 占位（导入数＋跳过数可见）；按钮与 tip 三语均不带 {0}；两占位回执键英列不含汉字（防未翻英文混中文）。
+- **按钮位置与接线**：SettingsPage.xaml 含 `i18n:LocText.Key="settings.data.exchangeImport"`、`ToolTipKey="settings.data.exchangeImportTip"`、`Click="ImportExchange_Click"`；cardStart(backupTitle) < exportPos(ExportExchange_Click) < importPos(ImportExchange_Click)，成对相邻在备份卡内。
+- **handler 双臂**：SettingsPage.Backup.cs 含 `if (ViewModel.IsBackupBusy) return;` 与 `finally { ViewModel.IsBackupBusy = false; }`；`await File.ReadAllTextAsync(source)` 与 `await _exchange.ImportAsync(json)`；成功 `"settings.data.exchangeImported", result.Imported, result.Skipped`；`catch (BackupFormatException ex)` 贴 `ViewModel.BackupStatus = ex.Reason;`（fail-fast 三张脸已是 LocMessage 不再包键）；意外臂用 exchangeImportFailed 带异常消息作实参。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1444（后续深读候选续审）。
