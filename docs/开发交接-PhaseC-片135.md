@@ -10300,3 +10300,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **UI 接线三颗**：MainWindow.xaml.cs 的 ExitApp 方法体含 Environment.Exit(0) 与 Thread.Sleep(5000) 兜底；App.xaml.cs 的 IsOurMainWindow 含 InstanceProbe.OurProcessName 且字面 StarMark 0 次（apphost 叫 StarMark.UI.exe，写死会永远校验失败）；OnLaunched 同时调 TryActivateExistingInstance/TryRecoverStaleInstance/ResolveStaleInstanceFromArgs。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1477（后续深读候选续审）。
+## 第一千三百五十九、片1477：ListExportUiGateTests.cs 深读（Tests・143→143 行・纯深读片・零码改）：设置页备份卡清单导出——六键三语与占位符、备份卡按钮位置、忙碌闩＋按扩展名分流 markdown/html＋写盘＋双回执、picker 双标签与提权兜底、DI 单例注册。
+- **档**：tests\StarMark.Tests\ListExportUiGateTests.cs:1-143（143→143 行，未改）；无新测试文件。
+- **词面三语**：FamilyKeys 六颗（list/listTip/listMarkdownLabel/listHtmlLabel/listExported/listExportFailed）三语非空；四颗无占位键三语均不含 {0}（按无参渲染会原样上屏）；两颗回执键三语均含 {0} 且英文列无汉字。
+- **备份卡按钮**：SettingsPage.xaml 含 `i18n:LocText.Key="settings.data.list"`、`i18n:LocText.ToolTipKey="settings.data.listTip"`、`Click="ExportList_Click"`，且按钮位置在 backupTitle 之后（长在备份卡按钮行，与交换档同族「数据走出去」）。
+- **handler 形状**：SettingsPage.Backup.cs：前闸 `if (ViewModel.IsBackupBusy) return;`、`finally { ViewModel.IsBackupBusy = false; }`；按 .html 扩展名分流调 ExportHtmlAsync 或 ExportMarkdownAsync，再 File.WriteAllTextAsync；回执两键走实参；picker 双标签交自己的键，Privilege.IsElevated() 走 CenteredDialog.PromptAsync 复用备份区三键，无扩展名补 .md。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1478（后续深读候选续审）。
