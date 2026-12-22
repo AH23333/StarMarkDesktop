@@ -12834,3 +12834,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **运行升级**：需.NET 10 Runtime，从v1.0.6直升无需重装运行时，走设置关于与更新签名与哈希校验路径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1839（后续深读候选续审）。
+## 第一千七百二十一、片1839：StarMark.Data.csproj 深读（StarMark.Data・25→25 行・纯深读片・零码改）：数据层工程文件——net10 x64、Microsoft.Data.Sqlite 8.0.10、内嵌Schema.sql与Abstractions引用。
+- **档**：src\StarMark.Data\StarMark.Data.csproj:1-25（25→25 行，未改）；无新测试文件。
+- **目标属性**：net10.0-windows10.0.19041.0、x64、RootNamespace StarMark.Data、Nullable/latest/ImplicitUsings与19041平台。
+- **SQLite包**：PackageReference Microsoft.Data.Sqlite 8.0.10，仓储与迁移全走此驱动。
+- **内嵌资源**：EmbeddedResource Schema.sql，供新库出厂建表与迁移基线共用。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1840（后续深读候选续审）。
