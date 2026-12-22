@@ -9487,3 +9487,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **分隔符统一**：lang=null 且 upscale=2 应为“放大 2×”而非开头多逗号，swap-only 为“已换语言”；对应 WI-46b 将分隔符交 `ocr.how.join`，防旧拼接在空片时多一颗逗号。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1361（后续深读候选续审）。
+## 第一千二百四十三、片1361：TagCloudReloadDeferralGateTests.cs 深读（Tests・74→74 行・纯深读片・零码改）：标签云五处重载与数据广播刷新须排到 UI 队列尾、单条标签清理也延迟、Tags.Clear 进 try 降级与 finally 复位 IsLoading 的源码门复核。
+- **档**：tests\StarMark.Tests\TagCloudReloadDeferralGateTests.cs:1-74（74→74 行，未改）；无新测试文件。
+- **五处重载延迟**：`TagsPage.xaml.cs` 中 `TryEnqueue(() => ViewModel.LoadCommand.Execute(null))` 恰 5 处且 `LoadCommand.Execute` 总数也为 5；构造方法含其中 2 处（构造＋主题切换），另三处位于 OnNavigatedTo、Card_TagRemoveRequested、Card_TagAddRequested，排队的必须是真 Load 命令而非空队列。
+- **清理与广播**：`PruneSingleItemTags_Click` 确认后须 `TryEnqueue(() => _ = ViewModel.PruneSingleItemTagsAsync...`；`MainWindow.Search.RefreshCurrentPageForData` 对标签页也 `DispatcherQueue.TryEnqueue(() => tp.ViewModel.LoadCommand.Execute(null))`，避免正测量 ItemsRepeater 时同步 Reset 撞 E_FAIL。
+- **残路降级**：`TagsPageViewModel.LoadAsync` 中 `Tags.Clear()` 索引必须在 `try` 之后，方法内含 `common.loadFailed` 与 `IsLoading = false;`（finally 复位），防止坑 #1198 的 Reset 异常让 IsLoading 永卡 true。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1362（后续深读候选续审）。
