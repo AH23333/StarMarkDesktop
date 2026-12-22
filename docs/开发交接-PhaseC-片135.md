@@ -12421,3 +12421,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **解析/换语事件/取词**：用户>系统>坏码回系统>默认；换语一次、相同不响、抛户不掐链；同键三语当场；缺键显形；Fmt无槽原样。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1780（后续深读候选续审）。
+## 第一千六百六十二、片1780：UpdaterEngineTests.cs 深读（Tests・695→695 行・纯深读片・零码改）：更新替换引擎真盘/假边（改名原子换树/早退先等后起/失败回滚四态/真进程/措辞射程）——成功：两件换新、staged 原名消失（只改名非复制）、暂存根空、重启安装目录入口 exe、子目录随迁且旧资源清、遗留旧槽不挡且成功清所有旧槽。早退与请求：缺入口/暂存消失/从待移动树内跑都 InvalidRequest 且原盘未动、旧版重起；父未退不进替换且报 ParentStillRunning 无启动含什么都没动；安装目录不在盘早退不承诺重启；早退起不动旧版归 UntouchedButNotRunning 含没能起来；早退先 wait 后 start 次序可读；父未退无操作；跨盘/树内/同龄/非规范同路径/相对路径五请求拒；缺 .new 后缀拒。参数：Encode/TryDecode 往返相等；六种坏 argv 拒且无半解与有错；Encode 恰6项三标志不含入口 exe。失败与回滚：安装目录被占 OldTreeNotMoved 原位不动并重起旧版承诺重启；起不动则 UntouchedButNotRunning；9槽占满同 InvalidRequest 且重起；占用文件重试后成功；新树无法移入则 RolledBack、旧版回位并重起、Detail 说新树未能换入；首次启动失败回滚旧版保留 .failed 新树、共两次尝试；新版拔不出 RollbackFailed 带安装目录与旧槽后缀；两次都起不动 RollbackFailedButNotRunning 且盘完好两次尝试。真边：默认 waiter 等真退进程后换；真活进程不假装退且超时报 ParentStillRunning。措辞/射程：Outcome 句数各互异且 Policy/Contract 每值有臂、仅 Success 退出码0且无9、每值码唯一；除 RollbackFailed 不叫重装、不请关闭稍后、非 Success 不称已换好；NothingSwapped 先 TryStart 且 UntouchedButNotRunning；两条重启出口计数；StoppedBeforeDisk 三处先等且自不起进程；Invalid 仅两处；OldTreeNotMoved 文案含重新起来/下次且无成因猜测；Launch 四状态句互异且各有臂；Updater exe 薄壳只调 Run/ExitCodeFor 八禁；仅引擎 Directory.Move 启动器不移动；两后缀唯一定义在 Package.cs 双侧引用无字面；runner 家取 LocalAppData 不取 BaseDirectory/ProcessPath。
+- **档**：tests\StarMark.Tests\UpdaterEngineTests.cs:1-695（695→695 行，未改）；无新测试文件。
+- **成功换树/早退四态/请求校验/参数**: 成功六格；三类早退与重起次序、父未退、无安装目录不承诺、起不动单列；五请求拒+缺后缀拒；编解码往返、六坏argv、6项三标志。
+- **失败回滚五态与重试**: OldTreeNotMoved 起旧版；起不动单列；满槽早退重起；占文件重试成功；移入失败 RolledBack；重启失败保留.failed两次尝试；RollbackFailed双信息；两次起不动独立态；两真进程边。
+- **措辞/退出码/源码射程**: 句数各互异+策略/契约每值有臂；仅Success码0且避开9、码唯一；四禁词+RollbackFailed唯一重装；NothingSwapped先起后判+三入口共享+两 Invalid+早退先等不自起；Launch四态；薄壳八禁；仅引擎移动；后缀单定义无字面；家取 LocalAppData。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1781（后续深读候选续审）。
