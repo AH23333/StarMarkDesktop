@@ -8318,3 +8318,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **布局自检**：LayoutError 先比 MirrorRowSize 与 RowSize，不符返 widget.mon.err.rowSize(实/预期)；再逐个比 InterfaceIndex/Mtu/Type/TunnelType/OperStatus/InterfaceAndOperStatusFlags/InOctets/OutOctets 经 SafeOffsetOf(异常-1)，不符返 widget.mon.err.fieldOffset(字段名,实际,预期)；null=通过；错误全 LocMessage 键+实参。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1194（后续深读候选续审）。
+## 第一千零七十六、片1194：AnnotationStage.cs 深读（Core/Capture・198→198 行・纯深读片・零码改）：标注会话单态机、SessionEvent 转移表、玻璃/工具条/读态/吃鼠标方向判据与白板拦截复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Capture\AnnotationStage.cs:1-198（198→198 行，未改）；无新测试文件。
+- **全绿面**：AnnotationStage 四态 Idle/BoardPenetrating/BoardDrawing/Sheet；SessionEvent 七事件含 ToggleBoard/GivePointerBack/TakePointer/ToggleWhiteboard/ToggleCurtain/BeginSheet/EndSheet；IsBoard 覆盖两画板态，IsSheet 仅 Sheet；GlassVisible/BoardStripVisible/NeedsFrameAudit=IsBoard，QuickDrawReads=BoardPenetrating，GlassTakesPointer=BoardDrawing，SuppressesCanvasHotkeys=IsSheet。
+- **转移表**：Move ToggleBoard Idle→BoardPenetrating、Sheet→Sheet、画板→Idle；GivePointerBack 画板→BoardPenetrating 否则不变；TakePointer 画板→BoardDrawing 否则不变（Idle 不凭空开板）；BeginSheet 非 Sheet→Sheet；EndSheet 仅 Sheet→boardBeforeSheet??Idle，非 Sheet 原样（重复收尾不吞画板子态）；非法/未知事件返原态不抛。
+- **背景/鼠标联动**：IsBlockedByBackdrop 仅 GivePointerBack 且 CanvasBackdropMath 不允许穿透时真；ReasonBlockedByBackdrop 返 canvas.notice.blockedByBoard 嵌 board/through 两键；PointerConsequenceOf 不透明背景返 TakePointer 否则 null；BackdropTargetOf ToggleWhiteboard→Whiteboard、ToggleCurtain→Curtain 其余 null。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1195（后续深读候选续审）。
