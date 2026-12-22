@@ -10208,3 +10208,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **两路与存储钉死**：RssFeed.cs 与 ItemCardViewModel.cs 各含 `Select(FolderPathUtil.DisplayName)`；`RssFolders.Root == "RSS订阅"` 原样保留，只有显示侧念表。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1464（后续深读候选续审）。
+## 第一千三百四十六、片1464：AiChatTurnTests.cs 深读（Tests・138→138 行・纯深读片・零码改）：ai_chat_turns 仓储与 schema 行为——新条目空表；Add 两次按 AUTOINCREMENT 递增且 Get 回放按 id 升序逐字段往返、同一问题可重复追问无 UNIQUE；跨条目历史互不串门；ClearItemChatTurnsAsync 只扫本条目（返删除数 2）并幂等二次返 0；无外键孤儿 item id=999999 可存取；新库出生自带 ai_chat_turns 表且 schema_version 为 23。
+- **档**：tests\StarMark.Tests\AiChatTurnTests.cs:1-138（138→138 行，未改）；无新测试文件。
+- **往返与顺序**：SeedItem 直插 items 得行 id；首次 Get 空；Add 两轮 second>first，Get 得 2 行且 Id、ItemId、Question、Answer、CreatedAt 全部对应；同问“怎么装？”再问得 third>second 共 3 行，确认无 UNIQUE。
+- **条目隔离与清空幂等**：a 写一条后 b 查空；a 写两条 b 写一条后 Clear(a) 返 2，a 空，b 仍单条“问乙”，再 Clear(a) 返 0。
+- **孤儿行口径**：对不存在条目 999999 Add 返回正 id 且 Get 单条可取回“孤问/孤答”，说明该表无外键（读侧只对活条目查、id 不复用），残留可存不抛。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1465（后续深读候选续审）。
