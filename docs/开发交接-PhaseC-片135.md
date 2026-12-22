@@ -7422,3 +7422,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **收敛核对**：替代 IItemSource.DisplayName 写死中文，来源名只住语言表；字面键由 DiagnosticsWordGateTests 双向对账守着，防拼键造成不可达行。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1066（后续深读候选续审）。
+## 第九百四十八、片1066：BuildInfo.cs 深读（Abstractions・44→44 行・纯深读片・零码改）：运行产物构建时刻采集与未知兜底复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\BuildInfo.cs:1-44（44→44 行，未改）；无新测试文件。
+- **全绿面**：静态 LocalTime 初始化时读 `Environment.ProcessPath` 的 LastWriteTime；路径空/文件不存在/异常回 null，绝不让诊断信息带崩启动。
+- **展示核对**：Display 有值时走 DateTimeText.Minute 格式 `yyyy-MM-dd HH:mm`，无值时取 `Locale.T("diag.value.buildUnknown")` 当场取词，英日界面不露中文。
+- **动机核对**：解决「修好的代码在树里但跑的是旧产物」误判，用运行 exe 写入时间证明是否新构建，无需构建脚本注入 git 哈希。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1067（后续深读候选续审）。
