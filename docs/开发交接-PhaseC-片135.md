@@ -9459,3 +9459,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **往返与旧档**：带 Solid 外观的 WidgetInstanceConfig Ser/Deser 保持 Solid；旧版 widgets.json 片段 `{"Kind":3,"Appearance":{"Backdrop":2}}` 反序列化后 Backdrop 为 None，验证历史整数不因新增 Solid 漂移。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1357（后续深读候选续审）。
+## 第一千二百三十九、片1357：TrayWidgetMenuTests.cs 深读（Tests・71→71 行・纯深读片・零码改）：托盘组件子菜单命令号段不得压到全部显示/隐藏哨兵、容量按全部组件种类校验、注入行标题唯一且枚举线值冻结的契约复核。
+- **档**：tests\StarMark.Tests\TrayWidgetMenuTests.cs:1-71（71→71 行，未改）；无新测试文件。
+- **号段不越界**：`TrayWidgetMenu.Base + TrayItemCount - 1` 必须小于 ShowAll 与 HideAll，TrayItemCount 取 `WidgetStorage.AllKinds.Count`，防满清单后第 11/12 项踩到哨兵导致点天气却执行全部显示。
+- **容量自洽**：ShowAll 必须等于 Base+Capacity，HideAll=ShowAll+1，且 Capacity 严格大于组件种类数；注释指出旧手抄 1110/1111 容量只有 10 槽而组件已 12 种。
+- **注入行身份**：为每种 Kind 建 `TrayWidgetItem`，断言 TitleKey 非空且全不重复、Kind 全不重复；KindTitle 对 Clipboard 为 `📋 剪贴板`、QuickLaunch 以 `★` 开头，确保托盘识别度。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1358（后续深读候选续审）。
