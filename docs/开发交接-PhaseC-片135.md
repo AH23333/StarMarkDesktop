@@ -7604,3 +7604,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：清单比发布更晚（gap 负）判 Fine，换载荷重签即更晚；DaysOld 遇本机钟偏慢负值夹 0，null 时返回 null 不猜。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1092（后续深读候选续审）。
+## 第九百七十四、片1092：ItemRepository.SummaryCache.cs 深读（Data/SummaryCache・70→70 行・纯深读片・零码改）：总结缓存单语句读写与整行覆盖复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.SummaryCache.cs:1-70（70→70 行，未改）；无新测试文件。
+- **全绿面**：GetItemSummaryCacheAsync 按 item_id 查四列组装 ItemSummaryCache，无行回 null；PutItemSummaryCacheAsync 用 INSERT ON CONFLICT(item_id) DO UPDATE 整行覆盖 summary/material_key/generated_at。
+- **一致性核对**：重复总结整行覆盖保证材料指纹与句子成对，避免旧指纹配新句；指纹是否匹配由调用方 AiSummaryService 判，本层端出原样行。
+- **存储边界核对**：独立表非 extra_json（同步整体重写会抹掉），无外键同步不碰，条目删除残留读侧不认；缓存可再生不进备份包，换机/换模型/改提示词都重生成。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1093（后续深读候选续审）。
