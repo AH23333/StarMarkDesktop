@@ -10075,3 +10075,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **禁回框架私有资源**：不得含 `{StaticResource UseSystemFocusVisuals}`、`TabViewItemHeaderPaddingWithCloseButton`、`TabViewItemHeaderPaddingWithoutCloseButton`、`<CloseButton`；须含 `Padding="8,3,8,3"` 写死无关闭钮内边距；第一版照抄会因框架非主题字典解析不到导致八颗整条不渲染且编译不报。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1445（后续深读候选续审）。
+## 第一千三百二十七、片1445：WorldClockWordGateTests.cs 深读（Tests・127→127 行・纯深读片・零码改）：世界时钟/相对日期形状门——WorldClockPolicy 字面量零汉字假名（正件 GlanceCalendar 有）、默认四城恰四颗只带 ZoneId 的记录；八颗日词在表各 1 行三列非空；明/昨/今与远日/过期/月日各一颗键无旧中文与死键 widget.todo.due*；名字由 ZoneId 当场解析，VM 3 处 DisplayNameOf、装载与快照用 new WorldClockCity(ZoneId)、Widget 1 处 ReresolveNames 且 Locale.Changed 成对订阅并重贴。
+- **档**：tests\StarMark.Tests\WorldClockWordGateTests.cs:1-127（127→127 行，未改）；无新测试文件。
+- **零成品字与四城**：FormatScanner.Scan 字面量含 Word 正则（汉字/假名）在 WorldClockPolicy 为空；同尺在 GlanceCalendar 非空作正件；抹注释代码中 `new WorldClockCity("` 恰 4 处。
+- **八键三语**：time.day.today/tomorrow/yesterday/overdue/ahead/behind/monthDay 与 widget.clock.unnamedZone 在 UiStrings 各 `new Entry("key",` 恰 1，正则抓出三列且均非空白。
+- **同词一主**：Policy 与 LocalItemState 对 tomorrow/yesterday 各恰 1 处 Locale.T；Policy 对 ahead/behind 各 1 处 Locale.Fmt，State 对 overdue/monthDay 各 1 处；两文件均不得含 `"明天"`/`"昨天"`/`"今天"`；表内不得有 widget.todo.dueToday/dueTomorrow 死键；TodoWidget 代码含 time.day.today 与 time.day.tomorrow 各 1。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1446（后续深读候选续审）。
