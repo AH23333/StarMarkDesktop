@@ -9074,3 +9074,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **为何只影响测试**：Debug 下 JIT 延长局部引用生命周期、弱委托不易即时回收，窗口更宽；生产侧单进程且写入/退订都由 lock 串行，因此注释明确判定为全局静态＋并行精确计数的固有冲突，不是生产缺陷。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1302（后续深读候选续审）。
+## 第一千一百八十四、片1302：ReleaseNotesAutolinkTests.cs 深读（Tests・19→19 行・纯深读片・零码改）：发布说明清理必须保留 Markdown 角括号自动链接、同时照剥真正 HTML 标签的一条回归断言复核。
+- **档**：tests\StarMark.Tests\ReleaseNotesAutolinkTests.cs:1-19（19→19 行，未改）；无新测试文件。
+- **目标**：`ReleaseNotes.Clean` 的 HTML 标签清理不能把 Markdown 角括号自动链接当作 HTML 标签整段吞掉；`AutolinkAngleBracketsSurviveHtmlTagCleanup` 用混合串同时放自动链接、邮箱链接与真实 `<b>` 标签做端到端断言。
+- **输入与期望**：输入包含 `<https://github.com/a/b/releases>`、`<user@example.com>` 与 `<b>粗体</b>`；期望三者分别保留前后两者角括号、剥掉 `<b>`/`</b>` 标签而保留“粗体”，其余文字连标点不变。
+- **覆盖边界**：这是单条回归门，锁的是清理正则/解析的优先级；若将来新增 HTML 实体解码或不同协议自动链接，需扩展样本才能覆盖。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1303（后续深读候选续审）。
