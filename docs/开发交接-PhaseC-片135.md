@@ -8794,3 +8794,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **瞬态/Z 序**：RaiseTransient 先 HWND_TOPMOST 再 HWND_NOTOPMOST（NOMOVE|NOSIZE|NOACTIVATE），浮到普通层顶不持 topmost 防挡全屏；EnsurePeerOrderHighestToLowest 按首元素最高序依次 SetWindowPos(handles[i], handles[i-1]) 把后者放到前者之后，跳过零/无效句柄，返回所有调用 AND，异常返 false；ApplyIdleOrder 交 WidgetZOrderPolicy.OrderHighestToLowest 得序取窗句柄再排。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1262（后续深读候选续审）。
+## 第一千一百四十四、片1262：UIStallWatchdog.cs 深读（UI/Helpers・240→240 行・纯深读片・零码改）：500ms 投递回执量 UI 墙钟、挂起自识别、1s 阈值/倍增续报/恢复行带 CPU 与前台页、成对快照防错配、启动刻度年龄夹带与线程 CPU 双口径复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\UIStallWatchdog.cs:1-240（240→240 行，未改）；无新测试文件。
+- **探针/回执**：每 500ms 线程池 Probe 投一个空任务 Ack 到 UI 队列，Ack 只写时刻+CPU 成对快照 _mark、刷 _lastAck、清 _reportedMs、顺手记 CurrentPageTag 到 _where；Probe 先看自己两拍间隔 selfGap≥3000ms 判进程挂起/睡眠，重置基线不算应用卡顿；正常则 stalled=now-lastAck；队列已注销（TryEnqueue false）即 Stop 不再空打。
+- **阈值/恢复/续报**：stalled≥1000ms 首次用 CompareExchange 锁卡顿起点 _stallStart 为进入卡顿那一刻的 _mark.AtMs（不是当前 now），同时把起始 CPU 基线与 CheckpointAtStallStart 快照下来（只观察线程读写不必原子）；持续期按 _reportedMs*2 倍增节流续报（1s/2s/4s…），日志带前台页与起始刻度；恢复到 stalled<1000 且曾记过起点时输出时长、此段 UI 线程自己 CPU 差值（取不到显式“未知”）、前台页、卡顿前最后完成刻度。
+- **CPU 口径/启动刻度**：Start 在 UI 线程 OpenThread(THREAD_QUERY_INFORMATION=0x0040 非旧误值 0x0400, 非0x0800) 取自身线程句柄，失败 Warn 说明原因并让 CPU 列未知；起点先放一份 _mark=AckMark(now,CpuMs) 防第一段长阻塞前 _mark 空；CpuMs 读 kernel+user 100ns/10000；InstallSelfCpuReader 用伪句柄 GetCurrentThread(-2) 接 StartupProfile.ThreadCpuMsReader，同一 GetThreadTimes 声明只住本文件；CheckpointAtStallStart 带 StartupProfile.LastCheckpoint 与其年龄（<1s 报 ms，否则 UpTo1 秒前，未知如实说）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1263（后续深读候选续审）。
