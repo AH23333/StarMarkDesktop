@@ -10419,3 +10419,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **两处接线钉方法体**：BackupService.ValidatePayload 体（抹注释）含 ExtraJsonGuard.SanitizeForStore(it.ExtraJson)；ItemRepository.Local.ApplyMissingFlagAsync 体含 AND json_valid(extra_json)、json_set(extra_json, '$.clipMissing' 与 json_remove(extra_json, '$.clipMissing')；SET 侧靠行过滤，不靠表达式守卫。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1494（后续深读候选续审）。
+## 第一千三百七十六、片1494：BackupPathPolicyTests.cs 深读（Tests・152→152 行・纯深读片・零码改）：提权会话自建路径输入框的 BackupPathPolicy 纯函数契约——导出取消/空白/裸文件名补默认目录/缺扩展补 .json/错扩展拒/Windows 保留名点名/缺目录不创建/成对引号接受/混合斜杠与 .. 归一；导入取消/非 json 拒/缺档先拦/现存 json 接受。
+- **档**：tests\StarMark.Tests\BackupPathPolicyTests.cs:1-152（152→152 行，未改）；无新测试文件。
+- **导出正路**：ForExport(null) 双双 null（取消不算输错）；空串与纯空白问路径返 error；裸名 bk.json 拼到默认目录；无扩展名 mybackup 补 .json；bk.txt 拒并交 settings.data.backup.badExtension（该句自带两种载体说明）。
+- **导出守卫与归一**：CON/nul/LPT9 保留名拒并交 reservedName，LocAssert.Arg(error,0) 是用户打的原词（不是泛泛名字非法）；不存在子目录拒并交 dirMissing 且不替用户新建（防凭空造垃圾目录）；成对引号路径接受；混合斜杠与 sub/../ 归一为 Path.Combine 且结果不含 ..。
+- **导入四态**：ForImport(null) 双双 null；notes.md 拒并交 importBadExtension；gone.json 拒并交 fileMissing（必须在真正读档/恢复前拦住，恢复自带先落恢复前快照，喂错文件不是无害失败）；已存在 bk.json 接受并原样返回路径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1495（后续深读候选续审）。
