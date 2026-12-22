@@ -9781,3 +9781,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **批量入库已拆**：VQ 批次移除了索引同步臂，`FetchAsync` 恒返回空 Items，也是 `ItemCardPolicy.CanDeletePermanently` 放开文件行的前提；`SourceId` 为 FileSystem 且 `SourceNames.NameKeyOf` 映射到表键 `source.name.filesystem`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1403（后续深读候选续审）。
+## 第一千二百八十五、片1403：ToolVocabularyTests.cs 深读（Tests・99→99 行・纯深读片・零码改）：画布与截图共用唯一工具词汇表——八工具来回映射无损、分组按总表投影且顺序固定、名字单源且“荧光笔/橡皮”措辞一致、粗细档位有意不同默认中间档、画布侧禁再写名字表。
+- **档**：tests\StarMark.Tests\ToolVocabularyTests.cs:1-99（99→99 行，未改）；无新测试文件。
+- **映射与分组**：Pen/Highlighter/Eraser/Rectangle/Ellipse/Line/PolyLine/Arrow 八个 CanvasTool 经 ToAnnotation 均能 Enum.Parse 回同名 AnnotationTool；CanvasTools.Shapes 固定为 Rectangle/Ellipse/Line/PolyLine/Arrow 序列，Brushes 固定为 Pen/Highlighter/Eraser，且分别通过 IsShapeTool 判定。
+- **名字单源**：Highlighter.Name().Render() 为“荧光笔”、Eraser 为“橡皮”（收敛旧“荧光/橡皮擦”分岔）；遍历所有 CanvasTool 断言其名与 `Annotation.ToolName(tool.ToAnnotation())` 逐字一致。
+- **粗细有意分岔**：CanvasWidths.Steps=[4,9,18]、Annotation.ThicknessSteps=[2,4,8]，但 StepLabels 与 ThicknessNames 是同一套细/中/粗；两侧默认档都取中间第 1 档（At(DefaultStepIndex) 与 DefaultThickness(Pen) 均等于 Steps[1]）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1404（后续深读候选续审）。
