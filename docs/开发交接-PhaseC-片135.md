@@ -12491,3 +12491,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **地址/措辞/生成时刻**：三资产URL按仓库标签资产拼、坏段返回null、仓库多斜杠折回默认、三地址同生同灭；PackageNameFor去v补三段；FetchStatus与Outcome每值Describe互异、安全两态叫已拒绝且不说再试或连不上、九种拒绝皆说没装或已拒绝且不说没动本机任何文件；旧形无generatedAt逐字节不变；generatedAt带偏移往返；坏类型/无偏移/空/null/对象皆FieldRejected不降级缺省；早于发布3天→ManifestPredatesRelease且Detail带日期；容差内0/6/23小时前及发布后30小时均Trusted；无发布时间跳过新鲜度；十年前旧清单仍Trusted年龄永不拦。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1790（后续深读候选续审）。
+## 第一千六百七十二、片1790：IssueBookmarkTests.cs 深读（Tests・808→808 行・纯深读片・零码改）：issue/bookmark三族（URL解析规范形与拒绝族/GetIssue GetPullMerge GetDiscussion三态与半截拒收/真库业务键幂等与首收身世不刷/孤儿清扫）——issue与PR同REST端点、discussion走GraphQL错误住body。
+- **档**：tests\StarMark.Tests\IssueBookmarkTests.cs:1-808（808→808 行，未改）；无新测试文件。
+- **URL解析与拒绝族**：issue/pull/discussion解析出owner/repo/kind/number与规范URL；PR /files子视图收成同一PR且规范形去/files；查询串/锚点/尾斜杠/www/大写主机全收同ref；discussion三臂存储往返；拒repo主页子页commits/release/gist/非GitHub域/非http(s)/多段/空白/裸两段；拒编号0/负/非数/空/溢出；拒+5带正号三族；拒多余路径段三形（含pull /commits与/files/extra）；默认端口443收、非默认8080/8443拒。
+- **GetIssue/GetPullMerge/GetDiscussion**：GetIssue 200解title/state/user.login且路径/repos/o/r/issues/n、PR同端点不改判kind，404 NotFound、5xx Unavailable、未配Token零请求Unavailable、缺title与坏JSON皆Unavailable；GetPullMerge解merged true/false、路径/pulls/n、缺merged半截Unavailable、404/5xx/未配/坏JSON四态；GetDiscussion走/graphql：isAnswered null仍Ok、closed true转closed、answered优先于closed、body NOT_FOUND或repository null→NotFound、5xx/未配/坏JSON→Unavailable、null无证据/缺closed/title空皆Unavailable。
+- **仓储真库读写面**：添加后按编号升序读回、author诚实null；重复收藏刷新title/state/author但保留首次collectedAt；Remove真删true再false幂等；作用域按item、删除不串；kind三元组使issue/PR/discussion同号各一行三行共存且各删各；author刷新回null如实写NULL；Add/Get/Remove均走真SQLite temp库并迁移建表。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1791（后续深读候选续审）。
