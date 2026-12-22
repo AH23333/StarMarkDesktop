@@ -12743,3 +12743,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **历史列表**：Repeater绑Entries，模板为ItemCard，接线Open/Pin/Hide/EditNote/EditTags/CopyLink/TagFilter/TagRemove/TagAdd共九事件。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1826（后续深读候选续审）。
+## 第一千七百零八、片1826：QuickLaunchWidget.xaml 深读（StarMark.UI・69→69 行・纯深读片・零码改）：快捷入口组件——标题+添加钮、Launcher条目卡列表、折叠新增表单（名称/URI/错误句/取消保存/文件与文件夹选择）、底部拖放提示。
+- **档**：src\StarMark.UI\Views\QuickLaunchWidget.xaml:1-69（69→69 行，未改）；无新测试文件。
+- **列表与入口**：ScrollViewer隐藏滚动条；顶部标题widget.ql.title加＋按钮切表单；Links用ItemCard但SuppressTags且只接打开/复制链接/打开位置/删除四事件，注释限定为IsLauncherMode合成条目。
+- **新增表单**：AddForm默认Collapsed；AddNameBox与AddUriBox分别用widget.ql.nameHint/uriHint，URI框回车走AddUriBox_KeyDown；AddProblem留空由代码在失败当下交LocMessage，禁挂正文静态键。
+- **提交与选择器**：取消走dialog.cancel、保存走widget.ql.add Submit；文件/文件夹两钮走PickFiles_Click/PickFolder_Click，注释解释管理员会话UIPI会静默拦截资源管理器拖放，系统选择器在进程内不受权限过滤影响。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1827（后续深读候选续审）。
