@@ -12918,3 +12918,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **P-257裁决**：BoardWindow只问_noticeKey非空且仅LinkNoticeKeys两句自退，占用者只由部分HideNotice退场；选C两行并存各说各的，不放宽判据也不把坏状态说好；结案需两格照片加机检证人并过浮出长句宽度旧判据。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1851（后续深读候选续审）。
+## 第一千七百三十三、片1851：StarMark.Updater.csproj 深读（StarMark.Updater・34→34 行・纯深读片・零码改）：独立更新器壳工程——WinExe不闪黑框、逻辑全在Core的UpdaterEngine、壳薄由闸门钉住。
+- **档**：src\StarMark.Updater\StarMark.Updater.csproj:1-34（34→34 行，未改）；无新测试文件。
+- **工程形态**：OutputType WinExe、net10.0-windows10.0.19041.0、x64、AssemblyName与RootNamespace StarMark.Updater、StartupObject Program、IsPackable false。
+- **运行纪律**：必须从安装目录外运行（由UpdaterLauncher负责复制出去），否则会挪走自己站着的树；只输出日志到LocalAppData日志目录与退出码族。
+- **薄壳理由**：真正判据全在StarMark.Core的UpdaterEngine，测试工程不引用可执行工程故逻辑须下沉；有TheUpdaterStaysAThinShell闸门。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1852（后续深读候选续审）。
