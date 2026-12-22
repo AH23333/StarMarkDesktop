@@ -9172,3 +9172,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **期望值**：第二颗精确等于 93 个 `a` 加 `-2.png`，说明截断 stem 时不会把 emoji 拆半留下高代理，也不把整个 emoji 之后的内容错误保留。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1316（后续深读候选续审）。
+## 第一千一百九十八、片1316：UpdateManifestGeneratedAtOffsetTests.cs 深读（Tests・35→35 行・纯深读片・零码改）：更新清单 GeneratedAt 必须带零偏移 UTC、非零偏移应被字段级拒绝的编解码回归断言复核。
+- **档**：tests\StarMark.Tests\UpdateManifestGeneratedAtOffsetTests.cs:1-35（35→35 行，未改）；无新测试文件。
+- **写入**：用 UTC `DateTimeOffset` 构造 `ReleaseManifest` 并 `UpdateManifestCodec.Write`，断言 `TryRead` 可成功读回；随后检查 UTF-8 原文包含转义后的 `\u002B00:00`。
+- **篡改偏移**：把文本里的 `\u002B00:00` 替换为 `+08:00` 后重新编码送入 `TryRead`，断言返回 false、输出 manifest 为 null、拒绝类型为 `ManifestRejectKind.FieldRejected`。
+- **协议口径**：清单要求 UTC 零偏移而不是“任意带偏移时刻”，即使值等价也要拒绝；拒绝在字段层而非整包 JSON 层给出，便于更新器指出坏字段。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1317（后续深读候选续审）。
