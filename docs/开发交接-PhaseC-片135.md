@@ -13086,3 +13086,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界与铁律**：新功能须改善生命周期或降摩擦；明确拒通用对话记账密码Dock窗口管理皮肤磁盘分析股票音乐天气深度扩展；内存最小无模型常驻、云能力BYOK、不做AI也降级可用；轻量MIT且解高难自研风险的依赖可豁免。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1875（后续深读候选续审）。
+## 第一千七百五十七、片1875：StarMark.UI.csproj 深读（src/StarMark.UI・72→72 行・纯深读片・零码改）：WinUI入口工程——Platform兜底x64与win-x64、Release开R2R，随包图标许可与画板资产，WinAppSDK锁2.7.0止血。
+- **档**：src\StarMark.UI\StarMark.UI.csproj:1-72（72→72 行，未改）；无新测试文件。
+- **平台兜底**：TargetFramework为net10 windows 19041；项目内Property在全局Platform传入时改不动，故将空/AnyCPU归一x64并在AnyCPU时补win-x64令闸门可运行，正常x64不受影响，BuildConfigGateTests钉住该兜底；Platforms/TargetPlatformTarget/RuntimeIdentifier均x64。
+- **应用属性**：UseWinUI开启，ApplicationIcon指共享StarMark.ico令资源管理器卸载面板与窗口托盘三处一致；启用WindowsAppSDKSelfContained与app.manifest；Release发布启用PublishReadyToRun预编译降低启动JIT，注释记录TieredPGO默认、ServerGC按真机A/B定案不开、InvariantGlobalization待专项验证。
+- **随包与发布资产**：两份ico以Content随输出；LICENSE仅随publish带出而不占开发bin，且避开AppIconGate按字面钉的随包属性次数；assets/boards整树用Link保留子树形状与相对字体引用，由清单对账Gate守。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1876（后续深读候选续审）。
