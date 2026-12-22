@@ -8577,3 +8577,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **筛选/清理**：ToggleTagAsync 调 Main.ToggleGlobalTagFilter 后刷新每颗 IsSelected；ClearFiltersAsync 调 Main.ClearGlobalTagFilters 并全置 false；FilterByTagAsync 用 SetGlobalTagFilters 单标签集并逐颗置选中；PruneSingleItemTagsAsync 委托仓储一次事务清理，仅 pruned.Count>0 时 await LoadAsync 重算云与计数，返回被摘标签名。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1231（后续深读候选续审）。
+## 第一千一百一十三、片1231：BoardSceneIndex.cs 深读（UI/Boards・160→160 行・纯深读片・零码改）：画板索引入口幂等登记、读不懂不清旧行、同步入口吞错不拧 landed、开机全盘回填与 Draft 纯函数复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Boards\BoardSceneIndex.cs:1-160（160→160 行，未改）；无新测试文件。
+- **定位/同步入口**：档本身住 boards\<id>.excalidraw，此文件只维护 items 里那行可重建索引（删行不丢板）；RegisterAfterSave(sceneId,bytes) 同步阻塞调 RegisterAsync(None).GetAwaiter().GetResult()，全 catch 记 `boards.index.write.failed` 不抛、不改调用方 landed（写盘成功即算保住板；退出路不等库写，靠开机 BackfillAsync 补）。
+- **登记/回填**：RegisterAsync 先 BoardPolicy.IsSceneId 校验（bad-id 日志 false）；SceneTextDigest 读不懂返回 null 时只记 scene-unreadable 返 false，不把旧索引清空（半截档/同步占位多为暂时，留旧行损失更小）；否则取 App.Services 仓储走唯一 RecordItemAsync(Draft,ct) 保幂等与 search_text 口径并返 true。BackfillAsync 无目录返 0，枚举文件夹过滤 IsSceneFileName（.bak/.tmp 不算板），每颗检查 ct，单颗读失败 Warn continue 不停批，逐颗 RegisterAsync 捕获异常计数。
+- **Draft 纯函数**：SceneId 校验后 PathOf(sceneId)；FileInfo 存在则取 CreationTimeUtc/LastWriteTimeUtc 转 Unix 秒，同目录时间读取异常吞掉留 0 由仓储填当下；生成 Item：Type=Board、Source=Board、SourceId=sceneId、Title=sceneId（不烘语言成品句，与档名同一物）、Subtitle 空、Uri=LocalFileIdentity.UriForPath(path)（支持打开/存在判定）、Description=digest（借 search_text 现有列即可被搜到，不新增表列）、CreatedAt/UpdatedAt。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1232（后续深读候选续审）。
