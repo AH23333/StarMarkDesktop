@@ -11777,3 +11777,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **闸门两块**：20MB、形状谓词八输入、抽取体三闸、计划体 ids.Contains；UI 三形（含两键）；服务第六槽实参全列。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1688（后续深读候选续审）。
+## 第一千五百七十、片1688：SettingsDataWordGateTests.cs 深读（Tests・321→321 行・纯深读片・零码改）：WI-61c/WI-62 设置页数据屏状态读数入表闸——十行状态（SaveErrorMessage/AutoBackupStatus/BackupsHeader/BackupStatus/ClipboardHistoryStatus/ClipboardCleanupStatus/ClipboardImageStatus/ClipboardUsage/ClipboardDropUsage/UpdateStatus）：①十行不许赋引号成品串（含 $），声明全为 LocMessage?（BackupsHeader 为计算属性），八字段无 private string，可见性不拿句子判空（旧 IsNullOrEmpty 0），HasSaveError 四处赋值；②XAML 十行不再 x:Bind，十颗 x:Name 与宿主 LocText.SetMessage 逐颗同名各恰 1；③自动备份两句用 Two 拼接且拼接键 autoBackupSentence 全库 1 次（三臂 Two(how,..) 3 处、无 how +、How 键 1）；三语 join 都是 {0}{1} 且嵌套 LocMessage 实参按当前语言现取渲染无花括号无键名、无 Two(how.Render()；④25 键每颗表里唯一且三源各点名恰 1、宿主不点名；12 带槽键与 ArgKeys 对平；⑤12 键三语皆带齐 0..slots-1 且无越界槽，实参 M0 入句不丢、无花括号、三语互异且 AppLanguage 确切换；⑥巡查分钟数走 NumberText.Grouped（无 TotalMinutes:0、不递 TimeSpan）；⑦宿主 ApplyDataStatuses 定义 1 调用 2、十行 nameof 各 1、SetMessage 全档 24 处、Locale 订阅加减成对（乘 2）；⑧Deferred 归零但闸门保留，循环对内钉半搬三禁。
+- **档**：tests\StarMark.Tests\SettingsDataWordGateTests.cs:1-321（321→321 行，未改）；无新测试文件。
+- **①② 身份声明与宿主贴**：十行引号赋 0；九声明与零旧 string；旧判空 0、HasSaveError 4；XAML 十禁绑；十 x:Name 与十 SetMessage 各 1。
+- **③④ join 与键对账**：Two 定义、join 1、Two(how 3、无 how +、How 1；join 三语 {0}{1} 且渲染＝两 Fmt 拼、无花括号无键名；无 how.Render；25 键表唯一且三源各 1 宿主 0；ArgKeys 12 与键重合 12。
+- **⑤⑥ 带槽读数/分钟格式**：12 键三语槽 0..slots-1 齐且无越界、M0 入句、三语互异；BuildStatus 含 Grouped(TotalMinutes)、无格式串无原始 TotalMinutes。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1689（后续深读候选续审）。
