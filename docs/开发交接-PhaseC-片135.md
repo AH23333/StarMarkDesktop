@@ -10461,3 +10461,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **基线 tag 诚实空**：GetReleaseBaselineTagAsync 从未查过返 null；SetReleaseBaselineAsync(tag 为空串) 表示查过但当时无 release，仍返 null（不拿猜测值硬凑预填候选）；tag=v3.1 时读出 v3.1。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1500（后续深读候选续审）。
+## 第一千三百八十二、片1500：RssSourceListTests.cs 深读（Tests・158→158 行・纯深读片・零码改）：RSS 来源列表规范化与条目身份——空入空出、好行保序含禁用、坏地址丢、整串去重留首颗、同 id 重编号、非正 id 替换、空名回退去 www 主机名、去空白、null 元素跳过；另钉 rss-bookmark: 前缀。
+- **档**：tests\StarMark.Tests\RssSourceListTests.cs:1-158（158→158 行，未改）；无新测试文件。
+- **空、好行与坏地址**：Normalize(null) 与空数组返空；两条好行保持 [3,1] 次序、禁用源保留 Enabled=false（暂时不想看也要留着）；空串/纯空白/ftp 协议/not a url 四地址全丢；https://a/feed 与带空格且主机名大写的同址只留第一颗「第一个」。
+- **去重口径与 id 修复**：?feed=rss2、?feed=atom 与末尾斜杠三条视为不同源（不走 UriNormalizer，订阅 query 常就是选 feed 的参数）；三条同 id=7 重编号后 Id 全异、第二颗起不含 7、首颗保 7；0/-5/1 三行全部 Id>0 且互不冲突。
+- **名字、空白与 null**：空名 https://www.example.com/rss 回退 example.com（去 www）；URL 与名字首尾空白被修剪；截断数组可能含 null 元素，跳过不崩只剩 1 条（防把设置页整个弄崩）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1501（后续深读候选续审）。
