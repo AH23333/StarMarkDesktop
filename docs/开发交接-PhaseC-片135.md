@@ -7044,3 +7044,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：纯格式化不检查输入长度，SHA256 长度由包校验链约束。
 - **验证**：无码改；docgates-1011 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1012（Abstractions）。
+## 八百九十四、片1012：BuildInfo.cs 深读（Abstractions・44→44 行・纯深读片・零码改）：构建时间读取、诊断兜底与取词时机全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\BuildInfo.cs:1-44（44→44 行，未改）；无新测试文件。
+- **全绿面**：LocalTime 静态读进程 exe 写入时间，路径空/文件不存在/异常回 null 不崩启动。
+- **核对**：有值走 DateTimeText.Minute，无值 Locale.T 兜底；Display 读时取词不缓存语言。
+- **观察**：宿主缓存字符串时换语言不自动重贴，需走 LocText，属接线约束。
+- **验证**：无码改；docgates-1012 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1013（Abstractions）。
