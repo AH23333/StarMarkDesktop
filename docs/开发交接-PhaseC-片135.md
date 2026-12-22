@@ -10713,3 +10713,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **回执与菜单**：AttachmentReceiptFor 中 attachFailed 位置早于 attachAdded 早于 attachDup（失败优先，沉默失败最坏）；DropReceipt 在 XAML 初始 Collapsed、SayAttachmentReceipt 置 Visible；AttachButton_Click 含 TryRowId(sender, out var id)、ViewModel.AttachmentsOf(、RemoveAttachmentAsync(、MenuFlyoutSubItem、widget.todo.attachOpen/attachRemove；OpenAttachment 先 LocalFileIdentity.UriForPath 再 LauncherEx.TryOpenDetailedAsync（不裸路径直进）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1536（后续深读候选续审）。
+## 第一千四百一十八、片1536：RssPluralGateTests.cs 深读（Tests・183→183 行・纯深读片・零码改）：英文列「数量紧跟复数名词」形状闸门（P-217）与第二把 be/have 眼睛——两批金名单 10＋6 行改 label 形改完 1 与 7 同形且数槽还在、Tight 全表候选冻结 94、BeVerb 冻结 17、rss.* 残余只剩时间单位 gapDaysPlus、两尺自证认缺陷也认动词与假阳性、候选≠缺陷。
+- **档**：tests\StarMark.Tests\RssPluralGateTests.cs:1-183（183→183 行，未改）；无新测试文件。
+- **两把尺与两金名单**：Tight 认槽后紧跟 ≥3 字母以 s 结尾词（{0} feeds）；BeVerb 认槽后 are/is/was/were/has/have；Reworded 10 颗（片48）与 Reworded109 6 颗分开留出处；TheRewordedRowsReadTheSameForOneAndForMany 对 16 颗断言 En 仍含 {digit} 且不中 Tight；BeReworded 4 颗（rss.statusCacheDue、settings.ai.confirm.detailRuled、settings.data.backup.clipCarried、settings.data.cleanPartlyBlocked）另断言不中 BeVerb。
+- **冻结候选数双向**：全表 Tight 命中 hits>0 且恰等于 94（片48 旧钉 100，片109 收 6 变 94，变多变少都要改钉并记账）；全表 BeVerb 命中恰 17（含 pin.card.limitBody 的 {1} is the limit 假阳性对照）；候选数≠缺陷数（{0} opens 动词也算候选，缺陷由中文列量词那把尺定）。
+- **残余与自证**：rss.* 中 Tight 命中键名单恰等于 [rss.gapDaysPlus]（唯一时间单位，24h 常数下 1 days 不可达）；Tight 对原话 {0} feeds failed 命中 1、对 label 写法 Failed feeds: {0} 不中、对动词 {0} opens 亦命中 1；BeVerb 对组合例命中 1、对改写句不中；改后行数字槽未删（删数不是修语法是藏读数）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1537（后续深读候选续审）。
