@@ -13534,3 +13534,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **十五轮与D–F批次**：十五轮深色桶键Default改Dark但只认Dark埋下内置画笔坑；D批次引入WinUIEx 2.9.3用透明染色背衬修纯色双层、根元素不再下发Default、显隐补原生ShowWindow、布局保存全部实例与逐实例Appearance；E批次未处理异常置Handled、WidgetStorage.Save兜异常保旧档、ToggleHidden补try，并新增WidgetInputBox/WidgetActionButton材质样式；F批次加NativeFrostActive让原生材质表面透明以显露四种霜化差异。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1939（后续深读候选续审）。
+## 第一千八百二十一、片1939：前端主题与材质切换审查报告.md 深读（docs・节选 1001→1500 行・纯深读片・零码改）：H2/I–U批——材质收敛去控制器、主窗组件分开、组件定位收敛与共享右键，直至快照子系统四层落地。
+- **档**：docs\前端主题与材质切换审查报告.md:1001-1500（1001-1500 行，未改）；无新测试文件。
+- **材质收敛**：H2判定G2 wash仅兜底非真机主因；I批云母改回3参不吃不透明度并加材质诊断；J批拆主窗与组件材质独立键并兼容旧布尔；K批据真机全黑证据放弃未打包系统控制器，全材质改TransparentTintBackdrop扁平背衬，删浓度滑杆、不透明度仅纯色、主窗组件彻底独立，并声明无真模糊代价。
+- **组件定位与菜单**：L批定位搜索结果格无结果为标签选择态被LoadTagsAsync清空、不落盘、配置框不回填并修，核实DeskBox无钉查询组件；M批抽ItemContextMenu共享工厂，右键逐项复刻主窗并委派ItemCardActions，挂快捷搜索与条目格；N批快捷搜索加120ms去抖、空词浏览最近、分级空态；O批实色黑底改ClearValue回交ThemeResource；P批排序下拉与键盘上下回车；Q批删快捷启动直搜栏；R批核查标签格单标签合规；S批活动流改严格用户驱动绿红黄三色。
+- **模板与快照**：T批核实布局模板仅几何与Appearance绝无条目数据，确认筛选配置不入模板，补JSON护栏与文案订正；U批建WidgetSnapshot不可变模型与存储CRUD，服务按实例捕获/Replace/重编码跨实例移植，抽ApplyGeometryCore共享，主窗加快照页四动作，组件右键存/用快照，应用前自动留回滚点并重建窗口。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1940（后续深读候选续审）。
