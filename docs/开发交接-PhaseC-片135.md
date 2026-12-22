@@ -10860,3 +10860,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **压缩与扩展名唯一**：WriteAsync（返回 Clips/Bytes/Boards/Drops/Readmes 七元组）中 CompressionLevel.NoCompression 恰 5（清单＋clip/boards/drops/readme-archive 四族附件）与 CreateEntry 恰 5，全档无 Optimal/Fastest（写 zip(store) 决议，漏一处只是悄悄变慢不报错）；ManifestExtension=.json 与 ContainerExtension=.zip 各一处定义；Container 无 == ".zip" 与 GetExtension(path), ".；BackupPathPolicy 无 ".zip"/".json" 字面且 if (!BackupContainer.IsBackupPath( 恰 2 次（导出导入同口径）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1557（后续深读候选续审）。
+## 第一千四百三十九、片1557：SnapshotLocalItemScopeTests.cs 深读（Tests・192→192 行・纯深读片・零码改）：快照本地条目名单问答（PA-9）——一连接问出有内容的实例名单、同实例多条算一、外来来源带竖线与解不出组件编码的本地行都忽略、6 实例只开 1 连接、空库也 1 连接、跳过非拥有者与逐台查结果等价、拥有者还原侧不许跳，附 SnapshotScopeGateTests 钉 WidgetManager 捕获/还原两侧各问一次。
+- **档**：tests\StarMark.Tests\SnapshotLocalItemScopeTests.cs:1-192（192→192 行，未改）；无新测试文件。
+- **名单只列真拥有者**：用 EncodeSourceId(instanceId, WidgetStorage.NewId()) 种本地待办，甲 1 条乙 2 条、空实例无行；GetInstancesWithLocalItemsAsync 返回恰 [a,b]（排序后比），不含 empty，Count=2（同实例两条只算一个）。
+- **两类误算排除**：FileSystem 来源 SourceId 带竖线的 C:\\docs|a.txt（别的来源也可能带分隔符）不算；本地来源但 SourceId 无分隔符解不出实例编码的 Note 行整条忽略——否则凭空多出不存在实例、快照为它各开一次库；最终只 [mine]。
+- **一次连接与跳过等价**：6 实例仅 2 台有内容，DbActivityCounter 计 Connections=1（旧形每台各开库跑 PRAGMA），owners 含 ids[0]/ids[3] 不含 ids[1]；空库同样 1 连接且名单空；SkippingANonOwnerLosesNothing：owner 在名单且 CaptureLocalItemsAsync 非空，outsider 不在名单且 Capture 返回空（跳过不等于漏捕获）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1558（后续深读候选续审）。
