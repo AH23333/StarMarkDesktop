@@ -12022,3 +12022,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **四判据/名单/三语**：标题与图片不变、三服务零 Subtitle、InScope 无 Clipboard；8 键一表一码一卡且零未问；三语与胶水各自规则、KeyedCallSites watched=5。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1723（后续深读候选续审）。
+## 第一千六百零五、片1723：EyeRestPolicyTests.cs 深读（Tests・392→392 行・纯深读片・零码改）：护眼节拍/让路/档位/提醒形式/全屏判据（规格 §2.7）——节拍：44 分 Waiting、恰好 45 Due；提醒后 Reset 重起周期 DueAt=now+45；15 分档 14 Waiting、16 Due 而 45 档仍 Waiting；周期中缩短档从 45 改 15 于第 20 分不立刻弹，按宽限静默重启 DueAt=now+15；全屏让路：Due 时 deferOnFullscreen+foreground 得 Deferred，30 秒内复探得 Waiting 不重报，60 秒复探全屏结束得 Due；持续全屏 60 秒再 Deferred，121 秒（超 2 分宽限）取消本轮 Waiting 并 DueAt=expired+45；关让路仍 Due；休眠离场 200 分回来不发补弹，Waiting 且 DueAt=now+45；ClampInterval 合法 45/5/180 原样，0/-3/9999/4/181 回 45 非贴边；DueAt 存 0 用 45；DefaultInterval 在 IntervalOptions，每档过 Clamp 不变；Labels 每档一颗独立键、顺序同 Options、Args null 无 {0}、表行三列各含自己数字恰 3 次、非法 0 先夹回默认并渲染含默认数；IntervalIndexOf 逐档往返、22→20、27→30、0/-999/9999→45 档；IntervalAt 越界夹首尾；区间内非档位值 17/22/27/5/180 说最近档（15/20/30/15/90）不抛；Notice 三档值固定 0/1/2，Options 全被 IsKnown/Clamp/IndexOf，三键数=档数，非法 null/-1/3/7/9999/枚举 7 全回默认不贴边，NoticeAt 越界夹；两问解耦：Card(false,true)、Curtain(true,true)、Forced(true,false)，默认 Curtain 且 skippable；NoticeHint 三档不含 Esc/按键，可跳含 点一下，不可跳含 不能提前结束；三档标签不含气泡且首档含 提示卡；NoticeMessage 非法值回默认句；秒数取自 RestSeconds：forced 提示与档位句含秒数、Args=[RestSeconds]、表两行无写死 N 秒只含 {0}；CoversScreen 六格（铺满/越界/差一像素 true，露任务栏/左上缩进/小框 false）且按监视器自身原点比较，负原点副屏贴满自己 true 对主屏尺 false。
+- **档**：tests\StarMark.Tests\EyeRestPolicyTests.cs:1-392（392→392 行，未改）；无新测试文件。
+- **节拍/让路/休眠**：44 等 45 到、重置 15 周期；15 与 45 分叉；缩档宽限重启；让路三拍与宽限 121 取消、关让路直弹；休眠回来不补。
+- **区间夹取/选项/索引/消息**：夹取七组、DueAt 旧 0；默认在表、每档保真；六键顺序/零参/三列数字 3 次/非法夹默认；Index 十格、At 越界、非档值五组说最近。
+- **提醒三档/两问/提示/默认**：枚举 0/1/2、三档过三函数；非法六组回默认；Curtain/Forced/Card 两问表；默认 Curtain+skippable；Hint 三语五断言；标签零气泡首含提示卡；非法消息回默认。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1724（后续深读候选续审）。
