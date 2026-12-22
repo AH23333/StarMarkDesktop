@@ -9662,3 +9662,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **保存链不开洞**：`SettingsPageViewModel` 须含 `ScheduleAppearanceReapply();` 且不含 `RefreshAppearance();`，否则主题连切仍每档全树重建。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1386（后续深读候选续审）。
+## 第一千二百六十八、片1386：DittoMultiFileSearchTests.cs 深读（Tests・91→91 行・纯深读片・零码改）：Ditto CF_HDROP 多文件剪贴落到文件条目时 Description 须覆盖全部路径、第二文件关键词落库后可独立检索的数据库回归复核。
+- **档**：tests\StarMark.Tests\DittoMultiFileSearchTests.cs:1-91（91→91 行，未改）；无新测试文件。
+- **构造 Ditto 库**：临时库建 Main 与 Data 两表并插 lID=31 的主行与 `CF_HDROP` 数据行；BuildDropFiles 按 DROPFILES 结构写 20 字节头（偏移 20、fWide=1）加 UTF-16 双路径 `C:\Data\FIRSTFILE.txt` 与 `D:\Other\SECONDKEYWORD.txt` 及双 null 结尾。
+- **取数与正文**：`DittoSource(_dittoDb).FetchAsync` 返回单条 clip，断言 Description 非空并包含 SECONDKEYWORD，防止只把首路径塞 Title、余下路径留在被 ItemRepository 忽略的 SearchText。
+- **落库可搜**：经应用库迁移与 `UpsertAsync` 后，`SearchAsync("SECONDKEYWORD")` 的结果包含 `SourceId == "ditto:31"`，与内置剪贴板文件条目 Description 逐行全路径同口径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1387（后续深读候选续审）。
