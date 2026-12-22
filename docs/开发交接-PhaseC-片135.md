@@ -7975,3 +7975,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **活跃度核对**：ActivityStat/ActivityRepo/ActivityGroup 只统计 GitHubStar；直方图只含非零档按质量序（活跃→放缓→沉寂→僵尸→归档→未知）；清单与直方图同一趟循环同一只钟产出保结构相等；档内星数降序同星标题字典序。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1145（后续深读候选续审）。
+## 第一千零二十七、片1145：ItemRepository.Gists.cs 深读（Data/Gists・122→122 行・纯深读片・零码改）：gist 收藏 upsert 首收不刷、清单确定性排序与坏 JSON 防御复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Gists.cs:1-122（122→122 行，未改）；无新测试文件。
+- **全绿面**：AddGistBookmarkAsync 按 gist_id 冲突更新 url/description/owner/is_public/file_names/updated_at，不碰 collected_at 保首收语义；可空字段显式传 DBNull.Value 防 Sqlite 参数异常。
+- **清单核对**：GetGistBookmarksAsync 按 collected_at DESC、gist_id ASC 确定性排序；is_public 由整数转 bool；description/owner/updated_at 按 DBNull 转 null；file_names 反序列化坏 JSON 回空表并剔除空串元素。
+- **存储核对**：Remove 单键删返 bool 幂等；独立表不进 extra_json 防同步整写抹掉；无 repo 挂靠无孤儿清扫对应物；业务只走这两扇门，备份还原另走 BackupRepository。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1146（后续深读候选续审）。
