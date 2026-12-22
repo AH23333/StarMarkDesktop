@@ -11882,3 +11882,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **三语/套娃**：17 键三列非空、非胶水三语互异、带槽 11、渲染无花括号无键名且含 M0；胶水同形按槽拼。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1703（后续深读候选续审）。
+## 第一千五百八十五、片1703：EmptyHintWordGateTests.cs 深读（Tests・356→356 行・纯深读片・零码改）：WI-67 片9c/P-188 第六刀空态与加载失败词门——七 VM/七宿主族；12 档 ScreenWords 0；FolderVm 仅 2 汉字且是两处 StartupProfile.Mark 日志段名（ScreenWords=2、无 EmptyHint 引号赋值）；common.loadFailed 全仓 8 宿主、clip.status.load 码与表均 0、中表恰一行且宿主无「加载失败」；六 VM 零 Locale.T/Fmt/.Render；ClipVm 零三取词、_statusText LocMessage? 1、HasStatus 判 null 1、OnStatusTextChanged 1、StatusText 赋值 9、EmptyHint loadFailed(ex.Message) 1；ClipCs SetMessage(StatusLine,..) 1、ApplyStatusLine 2、零 Locale/Changed，XAML 不绑 StatusText 有 x:Name StatusLine 与 HasStatus OneWay；七 VM 均 private LocMessage? _emptyHint 1，Folder HasEmptyHint 判 not null 与 OnEmptyHintChanged；SliceKeys 9 行（common.loadFailed + 7 page.* + widget.clock.noRows）全被问且语料自证；槽：watched ≥7 且 offenders 空，除 loadFailed 1 槽与 page.research.progress 2 槽其余 0；七宿主 SetMessage(EmptyHintText, VM.EmptyHint) 1、ApplyEmptyHint 定义 1 调用 2、XAML 不绑 EmptyHint 有 x:Name EmptyHintText，Locale.Changed 计数 Activity/Clock/Folder=2 其余 0；Hosts PropertyChanged 挂摘各 1；四 VM 失败前行先 HasItems=false 再说话；loadFailed 换原因换读数三语互异且英文骨架无 CJK；七空态键三语互异（en 无 CJK）。
+- **档**：tests\StarMark.Tests\EmptyHintWordGateTests.cs:1-356（356→356 行，未改）；无新测试文件。
+- **整档零字/两例外**：12 档 ScreenWords 0；FolderVm 恰 2 汉字且两处 StartupProfile.Mark、无 EmptyHint 赋值；loadFailed 8 宿主、旧键码表皆 0、中表一行、宿主无汉字；六 VM 零三取词。
+- **状态行/出口类型**：ClipVm 五形+LodFailed 1；ClipCs 三形+双零；XAML 三形；七 VM _emptyHint LocMessage? 各 1、Folder 判 not null 与变更。
+- **表键/槽/宿主**：SliceKeys 9 且全被问、语料排除表自身；watched≥7 槽全等、8 空态 0 槽、loadFailed 1、progress 2；七宿主 SetMessage/定义/调用/不绑/名称，Locale.Changed Activity/Clock/Folder=2 余 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1704（后续深读候选续审）。
