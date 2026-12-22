@@ -11497,3 +11497,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **HTML 行形/自包含/空库**：单星含 h1 GitHub Stars (1) 与 li 锚加 span.desc 描述形；自包含无 link/script/@import 且以 doctype 起含 viewport meta；空库含 h1 (0)、空 ul 换行形且以闭合 html 换行收尾。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1648（后续深读候选续审）。
+## 第一千五百三十、片1648：FocusTimerTests.cs 深读（Tests・274→274 行・纯深读片・零码改）：番茄钟状态机行为——Start 设定 Focusing 与完整 deadline、进行中重按忽略不推后、空白标题折 null；Tick 到点 Focusing→Resting 报 PhaseEnded/EndedPhase、休息结束回 Idle 清题、未到点不报；睡眠唤醒超 StaleGrace 报专注结束但跳过陈旧休息回 Idle，窗内仍进休息；Pause 冻结剩余不消耗、Resume 续上并准点结束、不适用时均 no-op；Skip 从专注跳进休息其余直接 Idle；Remaining 不为负；Format 时分秒读数（0/1/65/1500/3600/3661）且亚秒向上取整（200ms 得 00:01 不装卡住）；StatusMessage 逐阶段交键＋实参（idle 键、running 键＋doing.focusing/resting 内层键＋25:00/05:00 机器读数、paused 键＋20:00 单实参）；Config 夹 1..180、默认 25/5、JSON 往返、落盘越界值构造即夹（0/-5→1、999/9999→180 且计时与跳阶段都按夹后值）。
+- **档**：tests\StarMark.Tests\FocusTimerTests.cs:1-274（274→274 行，未改）；无新测试文件。
+- **Start/重按/空题/Tick 三格**：Start 后 Focusing、TaskTitle 写方案、剩余 25/20 分钟；重按返回 false 题仍 A 剩余 22；null 与空白题 TaskTitle null；到点 Tick 报 ended Focusing 未跳休息且转 Resting 剩 5 分钟。
+- **休息结束/未到点/唤醒**：30 分钟 Tick 报 ended Resting 回 Idle 清题；24:50 未结束仍 Focusing；超宽限 1 分钟 Tick 报 ended 且 RestSkippedAsStale 回 Idle；只超 10 秒不跳休息进 Resting。
+- **暂停/续跑/不适用/跳过/不为负**：暂停 10 分钟剩 15，过 1 小时仍 15 且 Tick 不结束；Resume 回 Focusing 剩 15 并于 +15 分报结束；Idle 暂停续跑假、运行中续跑假；四阶段 Skip 仅 Focusing 进 Resting 其余 Idle；过 deadline 5 小时 Remaining 为 Zero。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1649（后续深读候选续审）。
