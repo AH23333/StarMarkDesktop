@@ -6904,3 +6904,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：单读未按 source/type/stale 过滤，属调用方约束，当前非缺陷。
 - **验证**：无码改；docgates-991 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片992（Core/Capture）。
+## 八百七十四、片992：PinGrouping.cs 深读（Core/Capture・132→132 行・纯深读片・零码改）：贴图组上限、聚合态、菜单方向与命令号编解码全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Capture\PinGrouping.cs:1-132（132→132 行，未改）；无新测试文件。
+- **全绿面**：8 组上限、TagBase=1000/Stride=4、动作只追加；TagOf/SerialOf/ActionOf 可逆，IsGroupTag 认余数 0-2。
+- **核对**：AllIn 空表 false；HideLabel/NextHidden 同向；文案全走 LocMessage 延迟取词。
+- **观察**：IsGroupTag 无上界，托盘自产 tag 不超 8 组，当前无入口。
+- **验证**：无码改；docgates-992 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片993（Abstractions/Ai）。
