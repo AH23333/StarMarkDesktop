@@ -10187,3 +10187,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **handler 忙碌闩与写盘**：SettingsPage.Backup.cs 抹注释含 `if (ViewModel.IsBackupBusy) return;` 与 `finally { ViewModel.IsBackupBusy = false; }`；含 await _exchange.ExportAsync()、await File.WriteAllTextAsync(target, json) 及两回执键名，引擎止于产 JSON 文本、写盘归 handler、消息走实参。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1461（后续深读候选续审）。
+## 第一千三百四十三、片1461：DittoLazyProbeGateTests.cs 深读（Tests・136→136 行・纯深读片・零码改）：Ditto 源找库推到首次真要答案且一辈子只探一次——new DittoSource() 后 ProbeCount=0、首次读 IsAvailable 后才 1、反复读 3 次仍 1 且提示键 source.hint.ditto、显式传 dbPath 完全 0 探；构造体不得出现 CandidateDbPaths/FindDbPath；EnsureProbed 唯一探测处含 CandidateDbPaths()/FindDbPath(_probed)/ProbeCount++ 且以 `if (_probeDone) return;` 自理旗（不靠 _dbPath 非空，因探不到时它也可能是候选首项）；IsAvailable 与 AvailabilityHint 都先过闸且全档 EnsureProbed(); 恰 2 处；提示用 string.Join(" · ", _probed) 与 SourceAvailabilityText.MaxFactLength 及 LocMessage.Of("source.hint.ditto"。
+- **档**：tests\StarMark.Tests\DittoLazyProbeGateTests.cs:1-136（136→136 行，未改）；无新测试文件。
+- **零构造税与只探一次**：构造后 ProbeCount==0（DI 在主窗构造时把五源全建出，未装 Ditto 却每次启动付费枚举进程读 MainModule）；首次读 IsAvailable 后 1；循环读三次再读 AvailabilityHint 仍 1。
+- **显式路径不探**：new DittoSource(临时不存在路径) IsAvailable=false，读 AvailabilityHint 后 ProbeCount 仍 0，不因“懒”顺手回退到进程枚举。
+- **单闸门与双入口**：ctor 方法体（抹注释）不含 CandidateDbPaths( 与 FindDbPath(；EnsureProbed 方法体含 CandidateDbPaths();、FindDbPath(_probed)、ProbeCount++; 与 `if (_probeDone) return;`；IsAvailable 与 AvailabilityHint 方法体各含 EnsureProbed();，全档 Code 中 `EnsureProbed();` 恰 2 处，防第三个问口绕过重探。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1462（后续深读候选续审）。
