@@ -7030,3 +7030,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：Right/Bottom 普通 int 加法近 int.MaxValue 可能溢出，正常屏幕坐标无入口。
 - **验证**：无码改；docgates-1009 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1010（Abstractions/Capture）。
+## 八百九十二、片1010：CaptureFailureException.cs 深读（Abstractions/Capture・33→33 行・纯深读片・零码改）：双出口 Message/Reason、HResult 分型与空消息兜底全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Capture\CaptureFailureException.cs:1-33（33→33 行，未改）；无新测试文件。
+- **全绿面**：Message 当场 Render 供日志，Reason 未取词供界面；ParamName 保留。
+- **核对**：ReasonOf 识别自身异常、0x800401D0 剪贴板打不开、空消息带 HResult、其余 rawValue；unchecked 负码比较正确。
+- **观察**：Message 取词只服务非屏幕出口，直接上屏会锁语言，注释已约束。
+- **验证**：无码改；docgates-1010 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1011（Abstractions/Updates）。
