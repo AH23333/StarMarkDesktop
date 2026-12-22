@@ -12841,3 +12841,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **内嵌资源**：EmbeddedResource Schema.sql，供新库出厂建表与迁移基线共用。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1840（后续深读候选续审）。
+## 第一千七百二十二、片1840：app.manifest 深读（StarMark.UI・25→25 行・纯深读片・零码改）：应用清单——asInvoker不提权、单OS兼容声明、PerMonitorV2 DPI与长路径感知。
+- **档**：src\StarMark.UI\app.manifest:1-25（25→25 行，未改）；无新测试文件。
+- **权限与标识**：assemblyIdentity StarMark.UI.app 1.0.0.0；requestedExecutionLevel asInvoker uiAccess false，程序不请求提权。
+- **兼容性**：compatibility supportedOS填Windows10 GUID。
+- **DPI感知**：windowsSettings dpiAwareness PerMonitorV2，与截图冒烟及窗口坐标一致，避免系统虚拟化尺寸。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1841（后续深读候选续审）。
