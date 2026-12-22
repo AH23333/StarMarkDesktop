@@ -9214,3 +9214,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **数据隔离**：`WidgetStorage.DefaultPath`、`SettingsStore`、`RssCacheStore`、`GitHubOptions` 等按 `STARMARK_SETTINGS_PATH > 数据库同目录 > %APPDATA%\StarMark` 解析；设置 `STARMARK_DB_PATH` 一次带走这些默认路径，避免备份还原 `widgetsTargetPath=null` 时覆盖真实 `widgets.json` 及其备份与设置。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1322（后续深读候选续审）。
+## 第一千二百零四、片1322：FramelessWindowCostTests.cs 深读（Tests・42→42 行・纯深读片・零码改）：无边框窗去框改用 Win32 样式位而禁慢速 Presenter 调用、及首装与点亮分段的双源码门复核。
+- **档**：tests\StarMark.Tests\FramelessWindowCostTests.cs:1-42（42→42 行，未改）；无新测试文件。
+- **慢调用禁令**：`WindowInterop.RemoveDefaultWindowFrame` 方法体不得含 `SetBorderAndTitleBar(`，必须用 `WS_CAPTION` 与 `SWP_FRAMECHANGED` 样式位处理非客户区，并保留 `IsShownInSwitchers` 处理任务栏/Alt+Tab。
+- **实测依据**：注释记 PO-2 真机分段量得 `SetBorderAndTitleBar` 单次约 68ms、同方法其余五步合计小于 3ms；去掉后 22 颗组件恢复由 1406ms 降到 641ms。
+- **量尺分段**：第二门要求 `WidgetWindow` 源码存在 `StyleForTheFirstTime()` 与 `ShowOnDesktop()`，且 `Reveal()` 同时调用两者；首装与每次点亮必须分开，才能判断单颗窗口耗时落在哪一步。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1323（后续深读候选续审）。
