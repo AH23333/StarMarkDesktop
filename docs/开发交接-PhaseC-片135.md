@@ -11791,3 +11791,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **双钟/遮挡**：InvisibleFor 五格与负钟四格；遮挡 5 真 4 假；遮挡一年不越 QuickNote 身份。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1690（后续深读候选续审）。
+## 第一千五百七十二、片1690：GuideGateTests.cs 深读（Tests・326→326 行・纯深读片・零码改）：批次 VC-3/WI-39 应用内使用说明内容+接线双闸——内容：可导航页（≥9）与侧栏 LocText 键后缀=Tag 双向对齐，每页恰一份 guide 且 Tag 对号、多一条即死页；每 guide 标题非空、≥2 行、每行中文 ≥8 字，首启步骤同标且标题非空；文案三语禁抄全局热键（Ctrl+Alt/F1/F3/F4/F5，页面内 Ctrl+Enter/↑↓ 不列）；推诿句式三层正则（请后 8 字内推事/自行四连/文档官网 issue 说法）对全部行不命中；兜底落空白标题含还没有说明、仅一行且不进 Tags，For 未知与 null 均 null。接线：? 浮层 Opening 时现取 PageGuides.ForOrSaySo(ViewModel.CurrentPageTag) 先清空面板不缓存，未看过才弹且首启出口唯一、标记写入在 GuideUi，XAML 一幕一键一调用；设置页说明栏只宿主不重抄（Tag/面板/重看键各 1；循环 InOrder 铺、HotkeyHints 现渲染、构造 BuildGuideTab 1；改键写盘后重建该栏且读新 SettingsStore；重看不抹已看记；栏底只 1 TextBlock+1 Button 无手写条目）；三态旗缺省 ?? false、只写 true 不置 null、先 await 关窗后 Mark；首启热键名皆真动作且走 DisplayMessage 非 DisplayName 且渲染非空；说明族全交键（Core 零 Locale.T/Fmt、record 用 TitleKey/LineKeys、首启 TitleKey 常量、渲染三 Set、HotkeyHints 回 LocMessage 列表、设置宿主零 Locale.T 并用 AppendPanel 引 hotkey.section）；项目符号 · 是独立元素（无前缀拼接、Bullet 两颗 TextBlock、· 只一颗、正文第二列）。
+- **档**：tests\StarMark.Tests\GuideGateTests.cs:1-326（326→326 行，未改）；无新测试文件。
+- **内容①—③**：可导航 ≥9、子集侧栏、键后缀一致、每页 guide Tag 与数量对平；每 guide 与首启行数长度和标题；三语六禁词全 0；推诿三层正则全不中。
+- **兜底/接线①②**：兜底标题与单行、Tags 不含、For 两 null；GuideWiring 五形与首启唯一出口及 Mark 在 render；Nav XAML 一幕一键一调用。
+- **设置栏/旗标/热键名**：设置栏三计数 1、循环与 HotkeyHints 在、构造 1、改键写盘早于重建且读新 Store、重看调用在、栏模板 1 TextBlock 1 Button 无手写插件；Store 缺省 ?? false 写 true 无 null、先关窗后 Mark；首启动作存在、DisplayMessage 非空且渲染非空。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1691（后续深读候选续审）。
