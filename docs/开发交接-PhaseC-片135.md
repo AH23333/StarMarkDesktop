@@ -11448,3 +11448,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **编码态问盘**：建临时目录 工作 报告 与 a.md，Uri 用 AbsoluteUri 后 FileSegments（存在性回调）含 工作 报告 且无任何段含 %；Q:/Never%20Here/x.md 两格不在盘得 Q: 与 Never%20Here（不凭空解码）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1641（后续深读候选续审）。
+## 第一千五百二十三、片1641：RepoActivityProfileTests.cs 深读（Tests・268→268 行・纯深读片・零码改）：片307/308/311 P-314 活跃度画像分型纯函数钉测——活跃/放缓窗边界含等号（出窗一秒降档）、归档盖一切含昨日 push、僵尸＝star 后宽限内零 push（含恰等 star 秒与 star 前 push 亦僵尸）、缺锚点或未来坏锚走窗格档、缺 pushed_at 或坏 JSON 或非星条目恒 Unknown 不假装新鲜；MapToItem 把 pushed_at 落进 meta（缺或空留 null 不借 now 填）；时钟偏斜未来 pushed 归活跃、long.MaxValue 与 long.MinValue 极端垃圾值不炸不溢出（修前 MinValue 减 now 回绕负 age 误判活跃）；release 信号为僵尸臂例外但不托底窗格档也不救归档、release 在 star 前或同秒不证伪而 star 后一秒才救、未来或缺失 release 不采信；Item 直读面走第 20 列 LatestReleaseAt 联读信号。
+- **档**：tests\StarMark.Tests\RepoActivityProfileTests.cs:1-268（268→268 行，未改）；无新测试文件。
+- **窗格/归档/僵尸/缺数据**：ActiveWindowDays 处分位恰等 Active 少一秒 Slowing；SlowingWindowDays 处分位恰等 Slowing 少一秒 Dormant；归档+昨日 push 仍 Archived；宽限当日 push 与 star 前 30 天 push 皆 Zombie，宽限+1 秒转 Dormant；无锚点归 Slowing；缺 pushed/无 PushedAt 行/坏 JSON 皆 Unknown；非星 Todo 带 extra_json 仍 Unknown。
+- **映射契约**：MapToItem 带 PushedAt 得 meta 非 null 且 PushedAt 等于 DateTimeOffset.Parse 转 Unix 秒；PushedAt 空串时 meta 非 null 而 PushedAt 为 null（不取 now）。
+- **时钟偏斜/极端值/坏锚/非星**：now+10 天与 long.MaxValue/2 得 Active；-100 得 Dormant；同秒与 star 秒恰等仍 Zombie；未来 star 锚归 Slowing；long.MinValue 与 MinValue+Day 均 Dormant（防回绕）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1642（后续深读候选续审）。
