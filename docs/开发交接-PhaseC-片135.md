@@ -11308,3 +11308,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **节C 回执/开档/按需/薄包装**：Actions 含 ShowSnapshotNotice、InfoBarSeverity.Informational 配 noReadme、Warning 配 failed 与 openFailed、不含 readme.snapshot.archived 字面；含 LocalFileIdentity.UriForPath(path)、LauncherEx.TryOpenDetailedAsync、StarLog.Warn；含 GetRequiredService<ReadmeArchiver>()、FetchOneAsync(vm.Id、File.Exists(path)，无 INSERT/ON CONFLICT/GitHubClient；Status.ShowSnapshotNotice 体含 ShowInfoBar(severity, title, null, autoCloseMs)。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1621（后续深读候选续审）。
+## 第一千五百零三、片1621：FocusWordGateTests.cs 深读（Tests・246→246 行・纯深读片・零码改・挂 LocaleGlobal）：WI-59/P-188/P-193 番茄钟词门——Core 与 VM 零 Locale.T/Locale.Fmt，键数钉死 Core 5 颗（状态行三＋进行中两）VM 11 颗（按钮四＋提示六＋占位句），取词只许 VM 四颗绑定属性 .Render()（Core 零次）；三档零屏幕字残留；16 处 KeyedCallSites 实参数＝槽数；提示存 LocMessage? 身份非成品字、Widget 一秒节拍 Tick 重贴且无 Locale.Changed；主按钮四键零槽 switch 无第五份字面；占位句唯一主人（VM 问表键，UiStrings.Code 只一颗 这一轮在做什么、另两处 可留空 之一在表其余全仓无）；同一状态行三语各念：paused 等于 Locale.Fmt(...,20:00) 不含 25:00 中文全角括号 en 无全角 ja 有、doingZh 嵌套跟随外层、25:00/20:00 三语都在且无花括号；PhaseLabel/StatusLine 已删、表里无 widget.pomo.phase.* 键、两 doing 零槽。
+- **档**：tests\StarMark.Tests\FocusWordGateTests.cs:1-246（246→246 行，未改）；无新测试文件。
+- **供话者与键数**：Core/VM 各 Locale.T(/Locale.Fmt( 为 0；Core 不同键 5、VM 不同键 11；Core .Render() 0、VM .Render() 恰 4；三文件 ScreenWords 皆空；KeyedCallSites 遍历 Core+VM 共 16 处且 args==RowSlots(key)。
+- **身份与节拍/按钮**：VM 含 private LocMessage? _hint; 与 HintText = _hint?.Render() ?? string.Empty;，无 HintText = 字面量、无 StatusText/PrimaryText/TaskText = 字面量、无 Locale.Changed；Widget 含 Interval 1 秒与 Tick 箭头调 ViewModel.Tick()，无 Locale.Changed；PrimaryMessage(FocusPhase) 体含四颗 btn 键的 LocMessage.Of 共 4 处、各键 RowSlots 为 0、无 => 字面量。
+- **占位句唯一主人**：VM 源码含 LocMessage.Of(widget.pomo.taskHint)；UiStrings 去注释后 这一轮在做什么 恰 1 处、可留空 恰 2 处；除 UiStrings.cs 外全仓 Code 里 可留空 计数 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1622（后续深读候选续审）。
