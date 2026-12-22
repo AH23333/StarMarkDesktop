@@ -10258,3 +10258,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **分帧复原与用户动作优先**：RestoreOccludedReclaimedAsync 体含 ShowInternal(id)、WidgetStartupPolicy.RevealIntervalMs、occludedMonitors.Contains(key)；HideTemporaryAll 体与 CollapseAllAsync（Between 到 ArmHiddenWindowReclaim）、ShutdownAllAsync（Between 到 ShowInternal）区间均含 `_occludedReclaimed.Clear();`，防全部隐藏后遮挡结束又自动弹回。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1471（后续深读候选续审）。
+## 第一千三百五十三、片1471：TopBarButtonUniformGateTests.cs 深读（Tests・139→139 行・纯深读片・零码改）：顶栏五钮统一图标钮、整排垂直居中、FileKindButton 照筛选 chip 形（MinWidth 108/MinHeight 32/Center/FileKindLabel 12 号/ChevronDown E70D/ctor 初贴/四 chip 显式 Center）与 emoji 退役。
+- **档**：tests\StarMark.Tests\TopBarButtonUniformGateTests.cs:1-139（139→139 行，未改）；无新测试文件。
+- **五钮逐颗同形**：FiveButtons 点名 SyncButton/ThemeButton/WidgetsButton/GuideButton/SettingsButton；每颗从 `<Button` 切到 `</Button>`，断言含 `Style="{StaticResource SecondaryButton}"`、`<FontIcon`、`FontSize="14"`、`i18n:LocText.ToolTipKey="`；整档不得出现 `Content="？"` 与 `Content="⚙"`（裸字符 emoji 退役）。
+- **整排居中与 FileKindButton**：TopBarButtons 的 StackPanel 开标签含 `VerticalAlignment="Center"`。FileKindButton 头部断言 MinWidth 108、MinHeight 32、VerticalAlignment Center、Padding 12,6、HorizontalContentAlignment Stretch；开标签到 `<Button.Flyout>` 的内容区含 `x:Name="FileKindLabel"`、FontSize 12 与 `&#xE70D;`（注释强调 ChevronDown，不是 E70E ChevronUp）。
+- **初贴与四 chip 对偶面**：MainWindow.xaml.cs 中 `ApplyFileKinds();` 必须位于 `RefreshCompareButton();` 之后且 refreshAt>=0（否则启动是空白钮）；SortCombo/LanguageCombo/HealthCombo/LifecycleCombo 四颗 ComboBox 开标签都含 `VerticalAlignment="Center"`，覆盖默认样式的 Top 锚。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1472（后续深读候选续审）。
