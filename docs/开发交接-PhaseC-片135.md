@@ -9088,3 +9088,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **来源路径**：用 `SourceGate.ReadRepoFile` 读仓库相对路径，不加载编译产物；属于文字级结构门，实现若换变量名需同步改门。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1304（后续深读候选续审）。
+## 第一千一百八十六、片1304：SummaryPromptExcerptSlotTests.cs 深读（Tests・21→21 行・纯深读片・零码改）：总结提示词三摘抄名额只计有效段、空白段不得挤占后续有效摘抄的切片行为断言复核。
+- **档**：tests\StarMark.Tests\SummaryPromptExcerptSlotTests.cs:1-21（21→21 行，未改）；无新测试文件。
+- **目标**：`SummaryPrompt.User(SummaryInput)` 最多输出三颗有效摘抄，空白/纯空格段不得占名额；否则排在前面的空白会把后面的有效段挤出提示词。
+- **样本构造**：输入五段 `"  "`、`"第一段"`、`""`、`"第二段"`、`"第三段"`，断言输出包含 `Excerpt 1: 第一段`、`Excerpt 2: 第二段`、`Excerpt 3: 第三段`。
+- **契约验证**：同时验证空白过滤发生在计数之前且编号按有效段从 1 连续递增；若先计数再过滤，第二/三段编号会错位或缺失。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1305（后续深读候选续审）。
