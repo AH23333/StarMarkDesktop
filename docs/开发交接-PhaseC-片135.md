@@ -10888,3 +10888,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **逐字分隔与月日不补零**：Day/Minute/Clock 对 DateTime 与 DateTimeOffset 都给连字符冒号与拉丁数字；MonthDayClock 用 M-d 不补零（2026-09-05 08:03 → 9-5 08:03，从旧代码逐字搬，补零是无需求可见改动）；DayWithWeekday = Day + 空格 + 星期全称（复用同一前缀不另写日期）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1561（后续深读候选续审）。
+## 第一千四百四十三、片1561：TextTrimTests.cs 深读（Tests・196→196 行・纯深读片・零码改）：批次 SC 全仓截断合流到 TextTrim（P-130）——预算内原样、超线截到预算加一颗省略号、任意预算不劈代理对、只有跨边界才退格、BMP 逐字同普通切片；各改道宿主逐字不变（闹钟 24、剪贴板标题 160、可用性提示 200、RSS 摘要回退空白、AI 行 40 与标签 24、剪贴板正文、OCR 累加式预览、标题纯转发 40）。
+- **档**：tests\StarMark.Tests\TextTrimTests.cs:1-196（196→196 行，未改）；无新测试文件。
+- **判据本身**：Ellipsize 在预算内原样返整串（0/1/5）；超线（10→11、10→400）得 A(max)+…；emoji 滑动 9 个位置 × 预算 1..12 全试：Cut 与 Ellipsize 结果未配对代理数恒 0 且 Ellipsize 长度 ≤ budget+1；A(4)+Cat+xyz 下预算 4 退整枚、5 退一格、6 含整枚；Cat+abc 预算 1 得仅省略号；BMP 内标/b/★/é 截 12 与普通切片逐字相同（有意不做字素切分）。
+- **闹钟/剪贴板/书签提示**：AlarmPolicy.MaxLabelLength 24、TrimLabel(A(30)) 得 A(24)+…、高代理落在第 24 枚时退到 A(23)+… 且无孤立代理、TrimLabel("  喝水  ") 得 喝水；ClipboardPolicy.MaxTitleChars 160，BuildTitle(A(400)) 长度 ≤160、以…结尾、无孤立代理；EdgeBookmarksSource 的 AvailabilityHint 为 source.hint.bookmarks 键，Args[0] 是 199 枚加 50 的路径事实（非成品句），截到 200 枚退在代理对之前且以…结尾。
+- **RSS/AI/剪贴板正文/OCR/标题**：RssParser.Clean(A(398)+两空格+Cat+20) 以…结尾且 TrimEnd('…') 后不以空格结尾、无孤立代理；ClassifyPrompt.ItemLine 40 上限得 A(39)+…、TagText.Normalize 24 上限得 A(23)（都不劈 emoji）；ClipboardPolicy.Truncate 在 MaxStoredChars 处 truncated=true 且长度 MaxStoredChars-1、无孤立代理；OcrText.Preview 把 emoji 高代理正好压在第 200 枚（199 ASCII 在前）无孤立代理且长度 ≤201、短串原样不长省略号（累加式形状闸门看不见 #193）；ItemCardPolicy.TruncatedTitle(A(50)) 等于 TextTrim.Ellipsize(A(50),40)（宽度 40 仍住自己，切法纯转发）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1562（后续深读候选续审）。
