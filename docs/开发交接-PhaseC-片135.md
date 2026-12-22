@@ -11126,3 +11126,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **借来的不释放 vs 注入的释放**：外部建 client（配测试自建 HttpClient）经工厂借给源用一轮再 DisposeAsync，handler 未被 Dispose 且 client.GetAllStarredAsync 仍可用（Requests≥2）；随后 client.Dispose() 不代收注入 HttpClient（handler 仍活），测试自己 http.Dispose() 后 handler.Disposed 才是真；注入自有 client（不注入 HttpClient）则 source.DisposeAsync 后 client.GetAllStarredAsync 抛 ObjectDisposedException（P-19 契约未被懒建放宽）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1595（后续深读候选续审）。
+## 第一千四百七十七、片1595：LifecycleFilterTests.cs 深读（Tests・217→217 行・纯深读片・零码改）：片372/P-327 第二刀 lifecycle 过滤腿真库——浏览腿四值档各见其档、null 全在、Unlabeled 哨兵＝IS NULL（清标注回全新）、无 type 闸门本地 File 行同样可标可筛；搜索腿 FTS 四值档与 Unlabeled 同语义；SearchService 合并侧虚拟行 Id=0：Unlabeled 臂被 Id>0 再钉一道排除、四值臂 null 恒不匹配、无过滤护栏仍出现；空关键词＋标签退化浏览也转发 Lifecycle。
+- **档**：tests\StarMark.Tests\LifecycleFilterTests.cs:1-217（217→217 行，未改）；无新测试文件。
+- **浏览腿四档与哨兵**：三行标 Studied/Dropped 后各档只回 repo-1/repo-2，无过滤三行全在；三行标 Studied/Using 后 Unlabeled 只 repo-3，把 Using 清 null 后 Unlabeled 得 repo-2 与 repo-3（缺省即全新）。
+- **无 type 闸门**：本地 filesystem File 行（C:\docs\notes.md）标 Using 后选 Using 只回它（若照抄语言/健康的 star 闸门就错杀）；Dispose 删临时库。
+- **搜索腿 FTS**：widget alpha/beta/gamma 中标 repo-1 Studied、repo-3 Archived：Studied 只 repo-1、无过滤三项全在；标 repo-1 Studied、repo-3 Dropped 时 Unlabeled 走 @lc_unl=1 IS NULL 臂只 repo-2。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1596（后续深读候选续审）。
