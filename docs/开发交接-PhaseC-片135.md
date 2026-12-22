@@ -12330,3 +12330,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **端到端落地**：空库/空壳不写；仅gist/仅widgets内容写且可读；首写可读二跑跳；跨间隔裁旧留快照与手动；文件名UTC可析；禁用不写；周档不跑换日档补。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1767（后续深读候选续审）。
+## 第一千六百四十九、片1767：UpdateStagingTests.cs 深读（Tests・568→568 行・纯深读片・零码改）：更新包摊包层闸门（真盘真zip逐颗对账/失败不留树/出口形状）——成功：摊出恰清单三件字节一致、目录名Version.new、无.part尾巴；零字节文件仍落为零字节；判决Trusted但无清单不算可信且不写；九种非Trusted结局全拒且暂存根空；好判决缺载荷PayloadUnavailable带Detail且不写；载荷判决后被删亦PayloadUnavailable不留树且Detail与未递交不同；判决后换包由逐颗哈希抓FileHashMismatch点出文件名并清空；清单多一颗而包缺→FileMissing点名整树不留；包多未签字节→UnexpectedEntry带多出颗数；重名条目→UnexpectedEntry带重名不挑一颗；ZipSlip名与盘符条目→UnexpectedEntry无外泄且暂存空；目录项不算未列字节且成功仅一件；非zip说PackageUnreadable而非盘；暂存根被文件占或父级为文件→DiskWriteFailed带Detail不崩；取消抛OCE且不留树；失败留半树后下次成功先清干净文件数准且无part。形状：StageStatus每值一臂且句数=枚举数互异；UpdatePolicy源码每值有专属臂；除Staged外每句无「已安装/替换完成/重启后生效」；Staging源码禁ExtractToDirectory/Process.Start/Directory.Move/File.Replace/AppContext.BaseDirectory；签名首参UpdateIntegrity.Result verdict且禁裸清单重载；NormalizeEntryName全仓唯一定义且在UpdatePackage.cs，Staging与Signer两处调用且不再手写替换反斜杠。
+- **档**：tests\StarMark.Tests\UpdateStagingTests.cs:1-568（568→568 行，未改）；无新测试文件。
+- **成功/入口判决/载荷缺失**：三件字节一致+零字节+无part；无清单不判可信；九种非可信零写；缺载荷/删载荷两格Status同但Detail异且不写。
+- **逐颗对账五坏**：判后换包抓哈希点名；清单多包缺；包多未签；重名；逃逸名与外泄；目录项豁免。
+- **盘/包/取消/自愈**：非zip归PackageUnreadable；暂存根被占两形归Disk写失败；取消OCE且不留树；失败半树下次先清。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1768（后续深读候选续审）。
