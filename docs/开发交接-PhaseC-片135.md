@@ -10979,3 +10979,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **输入折叠与无效 id**：te5 传 [ 工具 /工具/读书/TOOL/tool/空/空白] 折叠后 Added=2、Removed=0，最终 [TOOL,工具,读书]（已有不算新增、大小写合一、空白丢）；id=0 与 -5 返 Changed=false 且 Assert.Same(TagEditResult.Unchanged)（同实例）；已删除条目再设标签也 Unchanged 且无标签。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1574（后续深读候选续审）。
+## 第一千四百五十六、片1574：DittoSourceTests.cs 深读（Tests・201→201 行・纯深读片・零码改）：Ditto 剪贴板源集成契约——合成 DittoDB 验非分组召回（含 bIsGroup NULL 的 S13-1）、文件 CF_HDROP 解出 file:/// URI 与 Clipboard 型、多行正文整段进 Description 使第二行关键词 ZEBRA 可被落库后 FTS 搜到（AJ-2）、Unicode 正文首行作 Title、SearchAsync 命中、缺库 IsAvailable 假；夹具构造 Main/Data 表与 CF_HDROP 缓冲。
+- **档**：tests\StarMark.Tests\DittoSourceTests.cs:1-201（201→201 行，未改）；无新测试文件。
+- **非分组召回与文件行**：5 行中 1/2/4/5 非分组召回 4 条，ditto:3 分组排除，ditto:4（bIsGroup 为 NULL）必须召回（SQL 三值逻辑回归 S13-1）；ditto:2 为文件行，Uri 为 file:///C:/Data/demo/读我.txt、Type=Clipboard；IsAvailable 真。
+- **多行正文进 Description 与 FTS**：ditto:5（剪贴板标题行\n第二行包含机密词 ZEBRA）Title 只取首行，Description 非空且含 ZEBRA；Fetch 结果 UpsertAsync 入真库后 SearchAsync(ZEBRA) 命中 ditto:5（旧实现 Description=null 致 search_text 只含首行，搜 ZEBRA 得 0）。
+- **Unicode 标题与搜索**：ditto:1 来自 Data 表 CF_UNICODETEXT 的 UTF-16 字节，Title 为 Hello StarMark 剪贴板集成测试；SearchAsync(StarMark, 10) 命中 ditto:1；缺库路径 IsAvailable 假。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1575（后续深读候选续审）。
