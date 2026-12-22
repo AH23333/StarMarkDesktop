@@ -7919,3 +7919,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **环境核对**：WithEnvironmentOverrides 仅非空 STARMARK_GITHUB_TOKEN/USERNAME 覆盖；SyncIntervalSeconds 默认 3600（0 关闭自动）；PageSize 默认 100 符合 API 上限。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1137（后续深读候选续审）。
+## 第一千零一十九、片1137：UriNormalizer.cs 深读（Abstractions・112→112 行・纯深读片・零码改）：书签 URL 归一、GitHub 三折、追踪参数清理与幂等修订复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\UriNormalizer.cs:1-112（112→112 行，未改）；无新测试文件。
+- **全绿面**：仅 http/https 绝对 URI 处理，其余原样；host 小写、www.github.com 折主域、github 域升 https、非默认端口保留、尾斜杠去除非根、空 path 钳回 `/`。
+- **GitHub 三折**：所有 *.github.com 升 https 且 path 收窄到 /owner/repo（单段保留一段）；仅主域 github.com 将 path 折小写，gist 子域不折；query 含 tab 参数清空否则清追踪参数。
+- **追踪参数核对**：HashSet OrdinalIgnoreCase 含 utm_* 五项/fbclid/gclid/mc_cid/mc_eid/ref_source；HasParam 与 StripTrackingParams 按 `&` 拆并取 `=` 前名比较，保留顺序与值不重编码。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1138（后续深读候选续审）。
