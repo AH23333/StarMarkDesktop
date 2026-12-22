@@ -8521,3 +8521,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **进度/勾选**：UpdateProgress 空队列置 null 不念 0/0，否则 LocMessage page.research.progress 带完成数/总数；ToggleAsync 按 row.Id 现取库行（不用页面影子整行覆盖，防抹别页改动），缺行转 LoadAsync；LocalItemState.SetDone(todo,!row.IsDone) 后刷 UpdatedAt、UpsertLocalItemAsync，成功翻影子并更新进度；异常记 Error 后重载把勾选视觉拽回库真值。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1223（后续深读候选续审）。
+## 第一千一百零五、片1223：MainWindow.Nav.cs 深读（UI/MainWindow・132→132 行・纯深读片・零码改）：设置页身份页签跳转、导航折叠/显隐、编程导航同步 CurrentPageTag 与热榜/RSS 关闭后退场复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\MainWindow.Nav.cs:1-132（132→132 行，未改）；无新测试文件。
+- **设置/导航可见性**：OpenSettingsPage(tabId) 先置 CurrentPageTag=settings、SelectedItem=null、藏 Nav，若当前不是 SettingsPage 才 Navigate，再 page.SelectTab(tabId)（用 SettingsTabIds 身份非本地化标题），最后 PushToolbarToContent；SetNavVisible 只切 NavView 可见性，搜索/设置折叠整栏。
+- **选择变化**：NavView_SelectionChanged 要求 SelectedItem 为 NavigationViewItem 且 Tag 是 string，先同步 CurrentPageTag、显示导航、NavigateToPage(tag)、推 toolbar；args 为 null 的初始编程选择也读 SelectedItem 兼容。
+- **编程导航**：NavigateTo(tag,param) 先清 SelectedItem 阻断 SelectionChanged，再显式写 CurrentPageTag（保 FolderTree/Search 的仅当前页刷新闸对深链仍有效），按 search/settings 之外显示 Nav，NavigateToPage 映射 search/tree/tags/activity/research/hidden/clipboard/trending/rss/snapshot/settings 默认 SearchPage，ContentFrame.Navigate 带参，推 toolbar。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1224（后续深读候选续审）。
