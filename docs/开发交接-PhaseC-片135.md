@@ -10818,3 +10818,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **常数唯一与判据口径**：DescribeFixedBatchLimits 用 ClassifyPrompt.MaxItemsPerBatch、UserBudgetChars、MaxReferenceTags 与 AiRequest.MaxPromptChars（真正会挡的闸同数）；StoreAi/PageAi/PageUsage 均不含 MaxTimeoutSeconds =、MinTimeoutSeconds =、DefaultWarnRatio =、WarnRatioOverride =；AiBudget.Judge 用 MonthlyTokenBudget * WarnRatio 且不读 WarnRatioOverride（否则未设过预警的用户被熔断前没提示）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1551（后续深读候选续审）。
+## 第一千四百三十三、片1551：LocaleSubscriptionPairGateTests.cs 深读（Tests・190→190 行・纯深读片・零码改）：批次 WI-40-4/P-198 订阅与摘除成对尺——只认紧邻记号 Locale.Changed 后跟 += 或 -=、整档抹注释后全文扫（接口换行不丢）、总数现读 67|29|38|20 合成一条断言、逐档而非全局配对且唯一豁免 LocText.ReapplyAll 自带必要性断言、同一行两符号 3 挂/5 摘各归一边、Loaded 拍挂的 5 档宿主必须 Unloaded 摘够。
+- **档**：tests\StarMark.Tests\LocaleSubscriptionPairGateTests.cs:1-190（190→190 行，未改）；无新测试文件。
+- **普查分母与总数**：Point 正则只认 Locale.Changed 紧跟 += 或 -=（中间隔 token 不算），逐档 SourceGate.Code 抹注释后整档扫而非逐行（C# 可换行，按行数会漏点），scanned>=400 防路径错；四串合成一条断言 `67|29|38|20`（67 点／挂 29／摘 38／20 档，历史注释记多次增档：画板面板、文件夹树页、待办组件、设置页重贴、快捷搜索、规则编辑器、今日 star 摘要、研究进度组件等），符号只可能 + 或 -。
+- **逐档配对与豁免必要**：按档分组后每档 Uns >= Subs，挂多于摘的档必须恰是 UnpairedOwners（LocText.cs→ReapplyAll），其余档不得欠摘；按 handler 名逐档配：某档挂的具名 handler 在同档须有同删点（豁免跳过），跨档同名各归各；豁免必要性：LocText.cs 抹注释后 Locale.Changed += 恰 1、-= 为空，且必在 static LocText() 构造器里挂 ReapplyAll（挂点搬家豁免即作废）。
+- **同一行两符号各归一边**：LambdaSub 匹配 (Loaded|Unloaded) += … => Locale.Changed + 共 3 行、LambdaUnsub 匹配 … -= 共 5 行，且逐行符号分别必为 + 与 -，两组交集为空；旧普查按行内含 += 就算挂会把 Unloaded += (_,_)=>Locale.Changed -= X 误读成挂，凭空造出「6 档只见挂不见摘」（坑#455）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1552（后续深读候选续审）。
