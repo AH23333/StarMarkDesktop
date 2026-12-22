@@ -10804,3 +10804,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Sheet 出声与收会话**：Hub.Raise 中 `if (what == SessionEvent.ToggleBoard && from.IsSheet())` 分支早于 `if (to == from) return;`（否则回执被短路永远哑），调 HotkeyGate.ReasonNotRunning( 与 Report(LocMessage.Of("canvas.notice.notResponsiveTitle")，无 SetHint；Sheet 两处出声各点 notResponsiveTitle 与 captureInFlight 2 次，无 common.rawValue（卡会挂到下次操作不能交成品字）、无成品句子字双禁；EnsureIdle 先 CancelActiveSession(); 再 if (Stage.IsBoard()) Raise(SessionEvent.ToggleBoard);（重读状态防用户关画布反手开板）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1549（后续深读候选续审）。
+## 第一千四百三十一、片1549：WidgetStorageMutateTests.cs 深读（Tests・188→188 行・纯深读片・零码改）：WidgetStorage.Mutate（PA-7）一次读档就地改 N 处最多一次落盘——十实例一读一写、回调拒写零落盘、第二次看见第一次写、五次空转变一读零写、锁读降级空档绝不回写清空配置、写失败诚实报 false 不截断原档。
+- **档**：tests\StarMark.Tests\WidgetStorageMutateTests.cs:1-188（188→188 行，未改）；无新测试文件。
+- **省频次**：写入 10 实例后 Mutate 回调逐颗改题名并返 true，wrote=true、DiskReads=1、DiskWrites=1（逐个 Save 是 10 趟整档写且每次作废 Load 缓存）；新开 WidgetStorage 重读有甲·改名与癸·改名。
+- **拒写与连续可见**：回调 return false 时 DiskWrites=0 且文件字节逐字不变；连续两次 Mutate 第二次读到的 Title 是第一次写的值并追加 +1，最终盘上为 …+1 且 DiskWrites=2（缓存不把新版挡在外面）。
+- **空转缓存与锁读保护**：5 次 no-op Mutate 只 DiskReads=1、DiskWrites=0；持 FileShare.None 独占时 Load 回退空档，Mutate 回调确实见空且 return true，但返 false、DiskWrites=0、盘上真实配置完好（P-16：一次文件占用清空全部组件配置那形状）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1550（后续深读候选续审）。
