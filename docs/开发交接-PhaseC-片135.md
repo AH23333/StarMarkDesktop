@@ -12085,3 +12085,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **⑦—⑩ 设置行/存储/选色器/主窗染**：单编辑器与 VM 三形；hex 属性与读写计数；两宿主 Pane 各 1；Refresh 十形与 helper 四形。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1732（后续深读候选续审）。
+## 第一千六百一十四、片1732：EnglishLeftoverGateTests.cs 深读（Tests・422→422 行・纯深读片・零码改）：WI-68/P-205 英文口径残余与本地化截断词门（对照 ClipboardPolicy ≥9）——①扫描器自证：Emu 假造四行混合（正文连两词/三词、a/b 单字符两行、URL 两行）得 6 段命中且避开 URL/单字母；②对照分母 ClipboardPolicy ≥9；③English 三档扫描：Core 全扫、SettingsPage.xaml 与 AddWidgetPanel.xaml 自定义两表去 TemplateParts 外全过，三处均 ScreenWords 0；④六颗 app.english.* 名单各一且三语非空互异英文无 CJK，ScreenWords 不认；⑤自定义扫器口径：Views 下四颗英文 UI 文件零 ScreenWords，检查器自己命中自证；⑥英文漏网首当冲三键（main.net.unavailable/empty.search/settings.resetConfirm）表行 1、全库汇总恰 2 家人（不含 UI 字符串表）且 App 两处、三语全形；⑦N 键 x:Name=Label Ctrl.Content 的占位词不得少（shell.search）且三语两参无花括号、英文非空；⑧Lo 链：ResetButton Click 按语言分支、英文键表行一、Settings Confirm 非空且默认取消，两键三语互异；⑨SettingsPage 表格收集等中文残留（Settings 标题两处、Buttons 两处、DataCard 两处）等检查 Sc 非空与 CJK 判定、CollectionChanged 与 ResolveReferences；⑩截断在 Core：Percent 两格同、Ago 前后空格与精确分钟、TightenBase 等共 12 组断言（英文零 CJK、中文无空格、日文全角括号、en 无全角）；⑪英文路径文案（Views/Loc/FileKeysEn.txt 等）零 CJK；⑫缩略图目录/英文标签断言等英文输入不混中文：抓取 ScreenWords 对英文输入应为 0；⑬ViewText 表（Views 下 .xaml）收集 ToolTip/Title 等并校中文；⑭EnglishLeak 表分类计数等与所有英文段均不误报。
+- **档**：tests\StarMark.Tests\EnglishLeftoverGateTests.cs:1-422（422→422 行，未改）；无新测试文件。
+- **扫描器/分母/三档零字/六键/自定义口径**：假造混合得 6 段避 URL；ClipboardPolicy ≥9；Core 与两 XAML、自定义四文件均 0 且自证；六键一表一行三语互异无 CJK。
+- **三漏网键/占位词/重置链**：三键表 1 与汇总 2 家及 App 两处三语；shell.search 多形含中文截断占位；Reset 分支/确认非空默认取消/两键互异。
+- **设置页中文残留/截断 Core 十二组**：标题/按钮/数据卡两处收集与判断、集合变更与解析；Percent 两格与 Ago/空格/Tighten 等十二组三语字符性质。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1733（后续深读候选续审）。
