@@ -11980,3 +11980,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **越权/半写/纯清单**：三条越权拒落盘、Restored2/Skipped3/Failed0；临时名占目录 Failed1、dropFailed 1、另一件恢复；纯清单 dropManifestOnly1、Restored0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1717（后续深读候选续审）。
+## 第一千五百九十九、片1717：CountdownPolicyTests.cs 深读（Tests・383→383 行・纯深读片・零码改）：倒计时/纪念日纯逻辑——ToInstant 保留用户墙钟且北京偏移 +8、未知时区 Id 不抛退回本机；Yearly 不跨时区漂日（2026-06 UTC 时→2027-01-01 06:00 +8）、当年未到晚取当年、闰日平年钳 2/28 闰年回 2/29；一次性取所选瞬间；FormatRemaining 五形状键（分钟钟点/不足一分钟/天数）与实参位置（1 天 02:03、30 分、30 秒无参）；FormatDuration 单位键四格（分/时/天、零也分钟）且 20 秒保 1 分钟下限；Describe 倒计与过期：未到钟点+dueAt；过期 3 天 past 内嵌 time.unit.days 且 IsDueNow false；纪念日：今年 thisYearAt 不拼周年、第 N 年 annivAt 参 1 为 3；ShouldNotify 1 小时窗内为真、窗外假、MarkNotified 后假；年度提醒跨年失效（本轮标记只压今年，明年再响）；周年刚过 30 分钟仍在本轮 IsPast/IsDueNow、Occurrence 为本轮点、annivCount 与提醒响，过窗回下年倒计；跨年 23:30 到 00:10 仍 due，Occurrence 为去年、年数 8 按发生年；长过期目标首拍不提醒；TryParseInput 四形状接受（横线/斜线/单位数/纪念日空时归零），错误分半：月越界/中文字走 errDate、时越界/分钟 60/上午走 errTime、一次性必填时 errTimeRequired 而纪念日空时可；TitleStored 空白归空保留原文；TitleMessage 月日分参两槽与到期日期时分两槽；TitleText：旧默认名与空白/纪念日按派生名现算、用户名保留、像默认但日期不符不换；TitleText 旧名跟界面语言（切英文无「截止」且等于现取键）；Clone 深拷贝不动原项；OccurrenceKey 同轮稳定跨轮不同；ToInstant 正时区最小墙钟 0001-01-01 不抛保墙钟零偏移。
+- **档**：tests\StarMark.Tests\CountdownPolicyTests.cs:1-383（383→383 行，未改）；无新测试文件。
+- **墙钟/年度/剩余格式**：ToInstant 偏移与未知区；年度跨时区/当年/闰日两格；一次性等 ToInstant；FormatRemaining 五键与实参；FormatDuration 四键与 1 分钟下限。
+- **Describe/纪念日**：未到与过期套娃键、IsDueNow；今年与三周年键与参；ShouldNotify 窗内外与标记；跨年标记失效；刚过/跨年/长过期三格。
+- **解析/命名**：四接受与五错半键 + 必填时；TitleStored 三格；TitleMessage 两键槽；TitleText 四形与旧名跟语言；Clone 深拷；OccurrenceKey 两格；最小墙钟不抛保墙钟。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1718（后续深读候选续审）。
