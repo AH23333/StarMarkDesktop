@@ -12463,3 +12463,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **文字/越界/顺序/折线**：GDI文本有墨不过度铺底且alpha补回255、底边外不改；不可画标注Paint抛模型原因；标注按序后者盖前者；折线每段顶点与中点连通不填充、单顶点拒绝；文本旋转90度立起且不搬背景、多角度墨不出Bounds(30/45/90/150/270)、缩放抓左上钉右下墨边界不偏且框墨重合、两行文字两行墨都在框内、旋转两行墨仍全在框内且明显多于单行。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1786（后续深读候选续审）。
+## 第一千六百六十八、片1786：StarHealthAuditTests.cs 深读（Tests・740→740 行・纯深读片・零码改）：Star健康巡检真库行为（在册本地分型/失联探针三态/改名活动/预算与重入/配额让路/四桶读数/软删除纪念与复活）——脚本探针按repo id应答，仓储读写面带(source,type)作用域自卫。
+- **档**：tests\StarMark.Tests\StarHealthAuditTests.cs:1-740（740→740 行，未改）；无新测试文件。
+- **判据/在册/失联探针/改名**：ClassifyInSync按archived分Archived/Alive；ClassifyStale Ok→Unstarred、404→Dead、Unavailable→null不认领；ParseRepoId只收repo-正整数七格；在册行零探针且archived更新后翻Archived；失联200→Unstarred、404→Dead、403留Unknown下轮补、网络异常留Unknown且不连坐后续、坏source_id跳过不探；200改名写RepoRenamed活动标题旧→新、Uri指向新名，同名与404零活动。
+- **预算/重入/配额/仓储作用域**：预算50/轮余5下轮补且终态不重探；重入跳过false不重复探针；配额剩10整轮让路留Unknown、回满4000恢复总请求4；GetRows仅GitHubStar排除书签且带ExtraJson原文；SetBatch误传书签Id被(source,type)自卫挡下0行；空列表零写不抛。
+- **四桶计数/删探明失联/读面带值**：种子含在册归档、取消星、已删除、待探明与失联书签，计数(Archived1,Unstarred1,Dead1,StaleUnprobed1)；DeleteProbedStaleStars只删取消星与已删除共2、留归档待探明及作用域外失联书签；GetAll与Search读路径都带Health（书签恒Unknown）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1787（后续深读候选续审）。
