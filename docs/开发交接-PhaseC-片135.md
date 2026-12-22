@@ -7527,3 +7527,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **快照核对**：ActivityRecord 含 Id/At/Kind/ItemKey/Title/Uri；主体条目被移除后事件与标题快照仍保留，时间线可回溯增删历史，Uri 供点击回查。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1081（后续深读候选续审）。
+## 第九百六十三、片1081：TodoAttachmentPolicy.cs 深读（Core/Widgets・64→64 行・纯深读片・零码改）：待办附件强制复制与目录前缀护栏复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\TodoAttachmentPolicy.cs:1-64（64→64 行，未改）；无新测试文件。
+- **全绿面**：TodoAttachmentOutcome 四计数 Offered/Added/Duplicates/Failed；NeedsForcedCopy 直接等价 IsUnder(sourcePath,tempRoot)，临时目录源一律强制托管复制。
+- **路径护栏**：IsUnder 对空/空白回 false，双方 GetFullPath 后去尾分隔符，忽略大小写比较相等或以 `root + '\'` 开头，防 `C:\dirX` 冒充 `C:\dir` 子项。
+- **异常核对**：GetFullPath 遇 Argument/PathTooLong/NotSupported 回 false，删除护栏宁可少回收不多碰；纯字符串与路径判定不碰磁盘不读设置。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1082（后续深读候选续审）。
