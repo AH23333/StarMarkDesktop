@@ -9627,3 +9627,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **键单源**：`ItemCardViewModel` 必须定义静态 `PreviewDedupeKeyOf(Item item)` 且实例属性 `PreviewDedupeKey => PreviewDedupeKeyOf(_item)` 转投同一尺，避免对账与转投两处写法分岔。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1381（后续深读候选续审）。
+## 第一千二百六十三、片1381：TagCloudWrapGateTests.cs 深读（Tests・87→87 行・纯深读片・零码改）：标签云改内容流换行禁四列固定格、自定义布局量排照流、清理按钮先确认再删、口径可见计数 1 且只摘关联不删标签行的源码门复核。
+- **档**：tests\StarMark.Tests\TagCloudWrapGateTests.cs:1-87（87→87 行，未改）；无新测试文件。
+- **禁四列帽**：`TagsPage.xaml` 须使用 `<controls:TagCloudWrapLayout Spacing="6"/>`，不得再出现 `UniformGridLayout` 或 `MaximumRowsOrColumns="4"`，修复用户报障“标签被限制在四列、标签页巨长”。
+- **布局实现**：`TagCloudWrapLayout` 继承 `NonVirtualizingLayout`，重写 MeasureOverride/ArrangeOverride，逐个 `Children[i].Measure(availableSize)` 与 `Arrange(rects[i])`；换行条件 `if (x > 0 && x + size.Width > limit)` 保证行首不换防孤儿循环。
+- **先问后删链**：XAML 清理按钮键 `tags.prune.button`、点击 `PruneSingleItemTags_Click`、可见性绑 `HasSingleItemTags`；handler 须含 ConfirmAsync、`tags.prune.confirmBody`、`if (!confirmed) return;` 与调用 `ViewModel.PruneSingleItemTagsAsync`；VM 用 `Tags.Count(t => t.Count == 1)` 与 `HasSingleItemTags => SingleItemTagCount > 0`，删后有摘到才 `await LoadAsync()`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1382（后续深读候选续审）。
