@@ -11455,3 +11455,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **时钟偏斜/极端值/坏锚/非星**：now+10 天与 long.MaxValue/2 得 Active；-100 得 Dormant；同秒与 star 秒恰等仍 Zombie；未来 star 锚归 Slowing；long.MinValue 与 MinValue+Day 均 Dormant（防回绕）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1642（后续深读候选续审）。
+## 第一千五百二十四、片1642：WidgetLayoutTests.cs 深读（Tests・270→270 行・纯深读片・零码改）：组件布局方案纯逻辑（归一化/命名去重/排序）——Normalize 裁白并给重名加 (2) 尾缀、没起名存空串（中性形状，屏上那句归 WidgetDisplayName 现算）、按最终名去重不与本来就叫 A (2) 的布局撞车（顺序颠倒也不抢槽）、Entries 按 Kind→Index 排（Todo<Clock）、缺 Id 现填且 Summary 为空布局、null 集合返空、跳过 null 布局/剔除 null 条目/Entries null 兜底空表、末尾排序 OrdinalIgnoreCase（Banana 与 apple 得 apple 先非 Ordinal）、重复 Id 再生保删除查找单值；MakeUniqueName 撞名顺延、空白返空串不编 (2)、裁白、大小写不敏感撞名；Summary 零/一/三颗插值与键＋裸实参形状（widget.layout.summaryEmpty 与 summaryCount 实参串 2）。
+- **档**：tests\StarMark.Tests\WidgetLayoutTests.cs:1-270（270→270 行，未改）；无新测试文件。
+- **归一去重与不撞字面量名**：输入 工作模式 工作模式 空白 得 3 条为 空串/工作模式/工作模式 (2)；A (2)/A/A 得 A/A (2)/A (3) 且 A (2) 只一颗且 OrdinalIgnoreCase 互异；顺序反为 A/A/A (2) 得同名序列且 literal 对象名不变。
+- **排序/缺 Id/MakeUniqueName 常规**：Entries Todo1/Clock0/Todo0 归一后为 Todo0/Todo1/Clock；空布局 Id 非空白且 Summary.Render 为 空布局；已有 阅读模式 与 阅读模式 (2) 时 MakeUniqueName 得 阅读模式 (3)、专注 不撞；空白期望与只有未命名布局时均返空串；裁白 专注；Foo 存在时 foo 得 foo (2)。
+- **null 护栏四格与 Summary 值与键**：Normalize(null) 空；mixed null+有效 只留有效；Entries=null 兜底空且 Summary 空布局；Entries 含 null 时剔后余 Todo/Clock 两条；Summary (0,1,3) 分别渲染 空布局/1 个组件/3 个组件；新布局 Summary.Key 为 summaryEmpty，两组件为 summaryCount 且 Args 为单元素串 2。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1643（后续深读候选续审）。
