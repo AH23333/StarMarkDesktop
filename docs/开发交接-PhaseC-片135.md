@@ -9543,3 +9543,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **rank 只属相关度臂**：`bm25(items_fts)` 与 `MIN(f.rank)` 各恰 1 处，`tieBreak` 三元表达为 `relevanceFirst ? "MIN(f.rank)" : "i.id"`；非相关度腿引用 rank 会撞 SQLite 平面化的 bm25 requested context 错误。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1369（后续深读候选续审）。
+## 第一千二百五十一、片1369：XamlBindingPolarityGateTests.cs 深读（Tests・78→78 行・纯深读片・零码改）：正向语义判据 ShowsLibraryActions/ShowsTrendingActions 在 XAML 不得再套 Invert、至少 8 处消费防空扫并跳过 obj 副本遍历源 XAML 的极性门复核。
+- **档**：tests\StarMark.Tests\XamlBindingPolarityGateTests.cs:1-78（78→78 行，未改）；无新测试文件。
+- **正语义不可再反**：`PositiveFlags` 列 `ItemCardPolicy.ShowsLibraryActions` 与 `ShowsTrendingActions`；遍历 `src/StarMark.UI` 下非 obj 的 `.xaml` 行，命中正语义判据的行禁止同时出现 `ConverterParameter=Invert`。
+- **回归现场**：注释记 KE 把 ItemCard 十来处条件收敛成 ShowsLibraryActions 时照抄旧 `IsLauncherMode` 的 Invert，导致文件夹页条目动作整族消失、热榜候选反而多出四个写主库动作；纯函数单测对，错在 XAML 消费层极性。
+- **防扫描空转**：`hits` 统计所有含正语义判据的行，断言至少 8 处，否则判据被整批删除或路径漂移时门会静默变绿；违规行收集完整文件/行号/文本便于定位。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1370（后续深读候选续审）。
