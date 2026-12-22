@@ -10180,3 +10180,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **删除自己重扫**：CleanAsync 签名 `public static async Task<CleanupOutcome?> CleanAsync(IItemRepository repo, CancellationToken ct = default)` 不含 IReadOnlyList<string>，体含 ScanAsync(repo 与 DeleteAll( 且无 File.Delete(；DeleteAll(names, ct) 逐名 ClipboardImageStore.TryDelete(name)，不直接删文件绕过名册。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1460（后续深读候选续审）。
+## 第一千三百四十二、片1460：ExchangeExportUiGateTests.cs 深读（Tests・134→134 行・纯深读片・零码改）：交换档导出界面刀——五键（exchange/ exchangeTip/ exchangeFileLabel/ exchangeExported/ exchangeExportFailed）三语齐，前三键无 {0}，两回执键三语含 {0} 且英列无汉字；备份卡内有 settings.data.exchange 按钮与 ToolTipKey、Click ExportExchange_Click 且位在 backupTitle 之后；handler 先 `if (ViewModel.IsBackupBusy) return;` 并 finally 释放，await _exchange.ExportAsync() 产文与 File.WriteAllTextAsync(target,json) 写盘，两回执键各归成功/失败臂；picker 标签取 exchangeFileLabel，提权走 Privilege.IsElevated()+PromptAsync，手输无扩展名补 ".json"；App DI 注册 AddSingleton<StarExchangeService>、页面构造字段注入并 GetRequiredService。
+- **档**：tests\StarMark.Tests\ExchangeExportUiGateTests.cs:1-134（134→134 行，未改）；无新测试文件。
+- **词面五键**：五键 TryGet 且 zh/en/ja 非空白；exchange/exchangeTip/exchangeFileLabel 三语均不含 {0}（无参绑定会原样上屏花括号）；两回执键三语均含 {0} 且 en 无汉字（防未翻混中文）。
+- **按钮落点**：SettingsPage.xaml 含 LocText.Key=settings.data.exchange、LocText.ToolTipKey=settings.data.exchangeTip、Click="ExportExchange_Click"；cardStart=backupTitle 索引 < buttonPos，确保按钮住备份卡。
+- **handler 忙碌闩与写盘**：SettingsPage.Backup.cs 抹注释含 `if (ViewModel.IsBackupBusy) return;` 与 `finally { ViewModel.IsBackupBusy = false; }`；含 await _exchange.ExportAsync()、await File.WriteAllTextAsync(target, json) 及两回执键名，引擎止于产 JSON 文本、写盘归 handler、消息走实参。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1461（后续深读候选续审）。
