@@ -12729,3 +12729,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **源码区与末行空态**：SourceScroll内SourceRoot空栈由代码挂手风琴；末行栈在HasSections取反时显EmptyHintText与启用开关下的rss.switchButton，空态与进度不占列表行防滚动跳动。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1824（后续深读候选续审）。
+## 第一千七百零六、片1824：FolderTreePage.xaml 深读（StarMark.UI・65→65 行・纯深读片・零码改）：文件夹页三行——全局标签筛选条（可移除chip与清空）、空态提示、代码惰性搭建的文件夹手风琴滚动区。
+- **档**：src\StarMark.UI\Views\FolderTreePage.xaml:1-65（65→65 行，未改）；无新测试文件。
+- **标签筛选栏**：HasTagFilter控制整条可见；标题filter.tagTitle，GlobalTagFilters用横向StackLayout；TagFilterChip按钮Tag=Name，文字按ContainedTagColor着色并带✕，Tip=filter.tagRemoveTip，Clear按钮走filter.tagClear。
+- **空态**：EmptyHintText走MutedText居中，由ViewModel.HasEmptyHint控制显隐，位于筛选条与列表之间。
+- **手风琴容器**：FolderRoot空StackPanel在ScrollViewer内，层级头部与惰性卡片区全由代码创建，注释说明不用TreeViewItem防固定行高压扁ItemCard。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1825（后续深读候选续审）。
