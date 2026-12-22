@@ -7352,3 +7352,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **收敛核对**：全仓 11 把展示宽度切法收此一处，但宽度由宿主传（弹窗标题 40/卡片 160/闹钟标签 24/RSS 摘要 400/Ditto 140），不把宽度硬并成假抽象。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1056（后续深读候选续审）。
+## 第九百三十八、片1056：UpdateHashHex.cs 深读（Abstractions/Updates・30→30 行・纯深读片・零码改）：哈希小写十六进制唯一写法复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Updates\UpdateHashHex.cs:1-30（30→30 行，未改）；无新测试文件。
+- **全绿面**：ToHex 将 ReadOnlySpan<byte> 每字节拆高低 nibble 写小写十六进制，无分隔符，长度恒 2×字节数。
+- **口径核对**：清单期望值与 Integrations 实算值共用本格式，避免大小写/分隔符/顺序两份实现导致正确包校验误报成包被换。
+- **收敛核对**：放 Abstractions 因 Core 写期望、Integrations 算实际且双方不许互相引用；与 `IsLowercaseHex64` 判据同仓变动互相牵制。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1057（后续深读候选续审）。
