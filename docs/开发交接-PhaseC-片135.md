@@ -10412,3 +10412,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **兜底与夹具隔离**：没有文本行时 Main.mText「只有 mText」作兜底（对应 CF_HDROP 那种 clip）；刻意自建小库不复用 DittoSourceTests 共享夹具，避免新增行牵动其计数读数（#160）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1493（后续深读候选续审）。
+## 第一千三百七十五、片1493：ExtraJsonGuardGateTests.cs 深读（Tests・151→151 行・纯深读片・零码改）：ExtraJsonGuard 形状闸门 P-17——凡把 extra_json 喂 json_extract 必问 Safe 判据；守卫措辞与 '{}' 兜底只住判据档；备份入口与行过滤写侧各自钉在方法体；三读文件仍足量问判据。
+- **档**：tests\StarMark.Tests\ExtraJsonGuardGateTests.cs:1-151（151→151 行，未改）；无新测试文件。
+- **禁裸列进 json_extract**：全 src 扫 json_extract(，调用点 seen≥7 反空转；若首个顶层实参含 extra_json 却不含 ExtraJsonGuard.Safe( 即记违规；FirstArgument 助手跳过引号与嵌套括号截到深度 0 的逗号或右括号。
+- **守卫只有一颗出处**：抹注释代码中含 `CASE WHEN json_valid(` 与 `'{}'` 的文件名单都精确等于 src/StarMark.Abstractions/ExtraJsonGuard.cs（裸 {} 是语法错，带引号字面只许住判据档）。
+- **两处接线钉方法体**：BackupService.ValidatePayload 体（抹注释）含 ExtraJsonGuard.SanitizeForStore(it.ExtraJson)；ItemRepository.Local.ApplyMissingFlagAsync 体含 AND json_valid(extra_json)、json_set(extra_json, '$.clipMissing' 与 json_remove(extra_json, '$.clipMissing')；SET 侧靠行过滤，不靠表达式守卫。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1494（后续深读候选续审）。
