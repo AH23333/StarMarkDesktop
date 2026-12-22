@@ -11546,3 +11546,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **去重窗/内容/回声/容量**：同文 t+100 与 t+700 挡（边界含等）、t+701 放行；甲乙互不挡；登记 OwnWrite 后同刻挡、+5000ms 放行；登记甲后乙同刻放行、甲 +10 挡；灌 OwnWriteCapacity+5 条后条目 0 放行、末条挡；TTL 5000 时 +5000 仍挡、+5001 放行；未来时刻 t-5001 放行。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1655（后续深读候选续审）。
+## 第一千五百三十七、片1655：LocFoldGateTests.cs 深读（Tests・280→280 行・纯深读片・零码改・LocaleGlobal）：片116/P-196 LocMessage.Fold 连接机制唯一主人——空或全 null 返 null 而非空话；单颗原样返不套骨架（Args null）；三颗左折 ((a+b)+c) 可见形状（外层 Join、Args 2、末片为 c、内层前两）；缺颗跳过不动顺序且与直给两颗粒度相等；主句打底重载恒非 null 主句最左、全缺返主句、与可空重载同串同形同渲染；折在中文念在英文整条改口（同一对象重渲染连接符与半句都换、无残留花括号槽）；机制在 src 只一位主人（Locale.cs 两份循环自证计数、原四类手搓写法与含 LocMessage 的 Aggregate 行全仓零）；宿主骨架名册十项计数合计 11 且六骨架 RowSlots 皆 2；备份带换行第三槽的 lineJoin 三槽行仍留 Stack 不走 Fold；本批不并标点键：Join 三颗两槽、trending.notice.join 与 widget.mon.note.join 中日同形、en 半角互异、用量面板 featureJoin 的 en 为第三形分号空格。
+- **档**：tests\StarMark.Tests\LocFoldGateTests.cs:1-280（280→280 行，未改）；无新测试文件。
+- **空/单/三颗形状**：Fold(Join, 空数组) null、全 null 数组 null；单颗 First 得 Key widget.mon.accruing、Args null、Render 等于 Locale.T 该键；三颗得 Key Join、Args 长 2、Args[1] 为 virtualFallback 键、Args[0] 为 Key Join 的内层且其两实参为 accruing 与 counterReset。
+- **缺颗/主句型/换语言重念**：null,First,null,Second,null 折得 Key Join、Args 2 为 accruing 与 counterReset 且 Shape 与直给两颗粒度相等；Fold(Join, First) 与带两 null 均原样 First 键 Args null；First/Second/null 得 Join 主句左、第二 counterReset，且与可空重载同串 Render 相等；中文折 Render 含全角分号、切英文同对象 Render 不含全角分号与旧中文半句、含英文 accruing 键文且无左花括号。
+- **单一主人与宿主名册**：Locale.cs Owner 中 if (part is not null) 恰 2、Of(skeletonKey, acc, part) 恰 2；全 src 除 Locale.cs 外四退休串与含 Aggregate 且含 LocMessage 的行命中空；九档 roster 各自计数 2/1/1/1/1/1/2/1/1 总和 11，六骨架 RowSlots 皆 2。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1656（后续深读候选续审）。
