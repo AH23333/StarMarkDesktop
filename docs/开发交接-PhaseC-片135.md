@@ -8024,3 +8024,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **箭头/折线核对**：Arrow 长度<1 退化 from/to 不猜方向；头长 clamp(radius*4,10,60)，张角 30° 固定 cos/sin 亮圆，点列 `[from,to,撇1,to,撇2]` 借取大合成返回重涂不变深；PolyLinePreview 不足两点回空防孤点。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1152（后续深读候选续审）。
+## 第一千零三十四、片1152：ClipboardDedupe.cs 深读（Abstractions/Clipboard・135→135 行・纯深读片・零码改）：剪贴板回声登记 TTL/有界、突发去抖与饱和时间差复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Clipboard\ClipboardDedupe.cs:1-135（135→135 行，未改）；无新测试文件。
+- **全绿面**：文本身份走 ClipboardPolicy.NormalizeText+BuildSourceId，图片身份走 BuildImageSourceId(BGRA) 同落库键；空内容 id=null 一律 skip；ShouldSkip 放行才记 _lastId/_lastMs。
+- **自己的回声**：NoteOwnWrite 入登记（容量 16 淘汰最旧）；ShouldSkip 先清 TTL 过期项再按值消费一个登记返回 true，多次交替复制也能命中对应项；TTL 5s 防失败登记几小时后误挡用户真复制。
+- **突发去抖**：DefaultWindowMs=700；同 id 且 AbsDiff<=window 挡掉；自身写入命中时先消费登记不更新 _last；去抖与 TTL 都用绝对差，时钟回拨/对时不会永久停摆。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1153（后续深读候选续审）。
