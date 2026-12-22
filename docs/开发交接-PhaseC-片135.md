@@ -9424,3 +9424,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **代次自毙**：全档须含 `_treeEpoch` 与 `bornEpoch != _treeEpoch`，整树因换语言/主题/标签重载后，旧闭包滞留批次比对代次后退出，不往已分离面板塞卡。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1352（后续深读候选续审）。
+## 第一千二百三十四、片1352：WidgetAppearanceTests.cs 深读（Tests・67→67 行・纯深读片・零码改）：每实例外观覆盖全 null 不落盘、填充字段 JSON 往返与空对象反序列化为全 null 的三组序列化断言复核。
+- **档**：tests\StarMark.Tests\WidgetAppearanceTests.cs:1-67（67→67 行，未改）；无新测试文件。
+- **全 null 不序列化**：`WidgetInstanceConfig{Kind=QuickLaunch,Appearance=null}` 序列化后的 JSON 不含 `Appearance` 字样，体现“全 null＝清除覆盖（不落盘）”。
+- **填充往返**：Backdrop=Mica、BackgroundColor=`#FF3B82F6`、ForegroundColor=`#FFFFFFFF`、BorderColor=`#FF000000`、BorderThickness=2、CornerRadius=12、TextScale=1.2 逐字段 Ser/Deser 后相等（测试漏比 BorderColor，但后续字段独立锁）。
+- **空对象形态**：`new WidgetAppearanceOverride()` 序列化再反序列化后六个可空字段 Backdrop/BackgroundColor/BorderColor/BorderThickness/CornerRadius/TextScale 全为 null，证明空覆盖对象不强制填默认值。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1353（后续深读候选续审）。
