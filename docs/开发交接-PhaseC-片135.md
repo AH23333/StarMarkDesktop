@@ -12155,3 +12155,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **拖入图四格**：24×16 两件一行；同字节二进合一行不新件；8×8 拒两零；null 抛。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1742（后续深读候选续审）。
+## 第一千六百二十四、片1742：AnnotationSessionTests.cs 深读（Tests・444→444 行・纯深读片・零码改）：屏幕标注 S1 仲裁判据表（架构 §4/§5/§6.1）——转移表：Idle/BdDraw ToggleBoard→Idle，Penetrating→Idle，Sheet 保持 Sheet；GivePointerBack 两态落 Penetrating，Idle 不动；TakePointer Penetrating→Drawing 其余保；开板默认穿透非绘制；只有 BeginSheet 进 Sheet，穷举反向无顺手进；Sheet 内四事件保 Sheet；EndSheet 还原冻结前态，无前态回 Idle；二次 EndSheet 不再改写；全部（态,事件）有在场值且 Idle 收尾/交还/收回不动；逐态读法：Glass/BdStrip 两列同真、QuickDraw 仅穿透真、GlassTakesPointer 仅绘制真、样式位恰反、只有 Sheet 抑画布热键、FrameAudit 只在板上屏；Z 序：Strip 恒 1，四角色每态名次互异且<9；绘制压贴图可圈注，穿透贴图可点，冻帧盖全部且盖板/贴图，Strip 最上；让位两问：绘制+外部→Yield 不 Reorder、绘制+己窗→不 Yield 只 Reorder、穿透/Sheet 皆假；IsSafeInsertAfter 只 topmost+usable true；热键投影：非画布永保真；CanvasToggle 八格恒注册；九内动作按总开关+Sheet 两闸；画布除 Toggle 全被 Sheet 抑且计数自动；Sheet 理由压总开关理由，按键可解释；活动作理由 null，关闭且 Idle 指路设置；截屏闸：三发起项随开关收、两管理项不收、他人键不收；托盘与热键同判据七项；screen. 全动作非发起即管理、发起恰 3；BlockOf 总开关优先；被阻必有话且两串 Rend 不同；Esc：板/Sheet 有工作先关工作，无工作退出/取消，Idle 什么都不做（有无工作皆 Nothing）。
+- **档**：tests\StarMark.Tests\AnnotationSessionTests.cs:1-444（444→444 行，未改）；无新测试文件。
+- **状态转移**：十格 Move；开板落穿透；三源 BeginSheet 且穷举不变出；Sheet 四事件保；EndSheet 两还原与无前态；二收尾不改；全枚举在场；Idle 三事件不动。
+- **读法/Z 序/让位**：四态四列布尔表、样式位反、热键抑制、帧审计；Strip 恒 1、四角色互异、五组相对序；Yield/Reorder 四格；安全 Insert 三格。
+- **热键投影/截屏闸**：非画布两真、Toggle 四真、九内动作五格、Sheet 抑九保一、Sheet 理由压开关、活动作空与关开关指路；八格截屏收放、托盘同判、普查 3。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1743（后续深读候选续审）。
