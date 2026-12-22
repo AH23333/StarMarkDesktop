@@ -9914,3 +9914,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **超限拒绝同梯子**：4000×4000 配 20.5MiB/21MiB/60MiB 三值均 ShouldRecordImage false，reason 含“图片 20.5 MB 超过”（或 21/60 MB）与“20 MB 上限，未记录”，修复旧整数除法导致“图片 20 MB 超过 20 MB”自相矛盾。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1422（后续深读候选续审）。
+## 第一千三百零四、片1422：InkModelGateTests.cs 深读（Tests・114→114 行・纯深读片・零码改）：笔迹模型唯一载体守门——落笔序号只许 InkOrder 单时钟递增、空叠兜底只许 InkOrder.None、画布屏用 InkDoc 带 SurfaceRole.Board 且 Service 禁出现 CanvasInk、全仓禁旧类型 AnnotationHistory、Order 只 init 不可重赋值。
+- **档**：tests\StarMark.Tests\InkModelGateTests.cs:1-114（114→114 行，未改）；无新测试文件。
+- **单时钟**：`InkOrder.cs` 中 Interlocked.Increment 恰 1 处；Capture 与 Canvas 两目录除 InkOrder.cs 外不得含 Interlocked.Increment；`Annotation.cs` 与 `CanvasInk.cs` 都须含 `InkOrder.Next()` 领号，防两套序号无大小关系导致撤销退错叠。
+- **空叠兜底唯一**：`InkDoc.LastOrder` 方法体须含 `InkOrder.None`；同两目录除 InkOrder.cs 外不得出现 `long.MinValue`，防各写一个兜底值跨叠比较挑中空白屏撤销。
+- **同一载体**：`CanvasService` 合并 partial 后 Screen 类片段须含 `public required InkDoc Ink { get; init; }` 与 `public CanvasStroke? Drawing { get; set; }`，有 `new InkDoc(new InkSurface(SurfaceRole.Board, Screens.Count))` 且全档不得出现 CanvasInk。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1423（后续深读候选续审）。
