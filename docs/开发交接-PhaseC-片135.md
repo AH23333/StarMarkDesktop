@@ -11588,3 +11588,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **写面/v17/工具栏**：SetLifecycleAsync 体含 IsValid、无 updated_at、无 LogActivity、含 ExecuteNonQueryAsync(ct) > 0；SetLifecycle 动作体含 LogModify(vm)/vm.ApplyLifecycle(lifecycle)/StateWriteNotice.RowGone；Schema 含 lifecycle 列空白对齐形；Runner 含 CurrentVersion = 23 与 version < 17 调度，MigrateV17 体含 ColumnExists(三参) 与 ALTER 语句；MainWindow 含 LifecycleCombo、三键、ItemsSource OneTime、SelectionChanged；Search.cs 含六颗 LocOption 与 handler 两句传播，且无 LifecycleCombo.IsEnabled。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1661（后续深读候选续审）。
+## 第一千五百四十三、片1661：ClipboardDropReconcileTests.cs 深读（Tests・284→284 行・纯深读片・零码改）：片292 §3-Q6 拖放 clip-drops 启动对账两层——纯判据 Reconcile：认领不在盘报缺失、无人认领报孤儿、临时件单列非孤儿、NTFS 大小写不敏感比较、多行认同一件只算一件、一行认 N 件逐件受审（缺 b 只报 b）、空行/空白/null 名字忽略；真库真盘（ClipDropAssets.FolderOverride 指临时夹）：手删件报缺失而历史行与认领名单原封不动、件放回缺失自然归零且 NothingToDo 无标记可清、孤儿只数不删仍留盘、二次读逐项相等天然无状态、无认领文本行不遮孤儿、Audit() 返 null 即炸；源码闸：GetClipboardDropClaimsAsync 体无 LIMIT（怕窗口外行被当孤儿）、RunAsync 无任何删盘或标旗调用并含 启动只数不删、Reconcile(claims 全仓恰 1 处、App 启动顺跑 ClipboardAssetAudit 与 ClipboardDropAudit.RunAsync 且无 DropReconcileEnabled 开关。
+- **档**：tests\StarMark.Tests\ClipboardDropReconcileTests.cs:1-284（284→284 行，未改）；无新测试文件。
+- **纯判据五格**：缺件 MissingNames 只该件；孤儿 OrphanNames 只该件；临时件与真件同盘 TempNames 单颗 OrphanNames 只真件；大写名仍认出在盘两名单皆空；两行认同名缺件 MissingNames 只一件 OrphanNames 空。
+- **多认领/垃圾名与真盘缺失/放回**：一行认 a/b/c 盘上只 a/c 得 Missing=[b]；空行加空串空白 null 认领不算缺、孤儿只真件；真盘手删件 Missing 只该件且行 DropFileNamesOf 原封不动；放回后 Missing 与 Orphan 皆空 NothingToDo 真（放回前 Missing 单颗）。
+- **孤儿留盘/幂等/无认领行**：孤儿真盘报告后 File.Exists 仍真；手删加临时件两次 Audit 三名单逐项相等；两行无认领文本不遮孤儿只报孤儿。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1662（后续深读候选续审）。
