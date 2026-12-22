@@ -11140,3 +11140,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **自家作废与失败保活**：Load 后 Save 加一条再 Load 得 2 条且 DiskReads=2（自己写过不许再递旧快照）；以目录冒充 .tmp 使 Save 必败后仍读到甲且 DiskReads 仍 1（磁盘上没变所以缓存也仍有效）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1597（后续深读候选续审）。
+## 第一千四百七十九、片1597：CanvasUndoOrderTests.cs 深读（Tests・219→219 行・纯深读片・零码改）：S2-b/S2-c 画布撤重做栈全局化（InkDoc＋InkOrder）——后落笔序号更大跨屏可比、各屏拿自己最新比、空屏 LastOrder=None 永不赢；Undo 退一条指回前一条且空栈说没退；清空可撤销可重做；重做用 NextOrder 而非 LastOrder（判别输入左3笔右1笔各撤一次）；Service Undo/Redo 只挑一屏按各自序挑且只 Recomposite+Flush 该屏不 FlushAll；InkRouting.UndoBelongsToFocusedPin 只 Pin 为真、null/未知为假、决策只住 Core 且接线只问一次 GetForegroundWindow；贴图编辑文字时归输入框。
+- **档**：tests\StarMark.Tests\CanvasUndoOrderTests.cs:1-219（219→219 行，未改）；无新测试文件。
+- **跨屏序号与竞逐**：两块 Board 先后画，第二笔 Order 更大；左再画一笔后 left.LastOrder > right.LastOrder（撤销跟手走不跟屏顺序）；空 Board LastOrder == InkOrder.None 且小于有笔的。
+- **单叠 Undo/Clear/Redo 语义**：画两笔后 Undo 使 LastOrder 退回 firstOrder、再 Undo 真、空栈 Undo 假；Clear 后 Count=0 而 Undo 恢复 2 条、Redo 又清空；未撤销时 NextOrder == None，Undo 后 NextOrder == newest，Redo 后回 None。
+- **Redo 判别与 Service 形状**：左 3 笔右 1 笔各 Undo 一次后 left.LastOrder > right.LastOrder（前提钉死：用 LastOrder 会选错左）而 right.NextOrder > left.NextOrder，按 NextOrder 降序选中 right；CanvasService.Undo 体含 .OrderByDescending(s => s.Ink.LastOrder)、if (target is null || !target.Ink.Undo()) return;、Recomposite(target);、Flush(target);，不含 screen.Ink.Undo() 与 FlushAll()；Redo 体含 s.Ink.CanRedo、按 NextOrder 降序、if (target is null || !target.Ink.Redo()) return;、Recomposite+Flush 同屏，不含 screen.Ink.Redo()/FlushAll()/NextOrder 反向混用（Undo 不含 NextOrder）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1598（后续深读候选续审）。
