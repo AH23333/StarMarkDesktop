@@ -8668,3 +8668,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **本地窗口期**：_mergeUnstarredNames 纯内存 OrdinalIgnoreCase 会话名单（GitHub 全名大小写不敏感），unstar 成功后本地行不动等下轮同步巡检收，窗口期报告靠它滤干净；重启会重现，回执文案已交代再点一次即可；本地行最终由巡检「已取消星」分型与清理闭环收走，本文件不直接删库。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1244（后续深读候选续审）。
+## 第一千一百二十六、片1244：BoardsWindows.cs 深读（UI/Boards・196→196 行・纯深读片・零码改）：画板窗唯一名册与同板去重、新起返真 id、送图择优/等预算、主题重推、关闭协商收扇与退出并发刷盘复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Boards\BoardsWindows.cs:1-196（196→196 行，未改）；无新测试文件。
+- **名册/开窗**：_open List<BoardWindow> 锁保护，Add/Remove 成对由 BoardWindow 构造/OnClosed 调，OpenCount 只给读数不参与决定；OpenSceneAsync(sceneId) 非空先在名册按 BoardId 查同板（已有→记 boards.scene.dedupe、Activate、return，防双引擎同档写）；sceneId null 转 OpenNewSceneAsync（新起不参加去重）；否则 new BoardWindow→OpenSceneAsync→Activate；不兜异常不配屏上话，坏消息归各入口。
+- **新起/送图**：OpenNewSceneAsync 建窗 OpenNewAsync 后 Activate 并返回窗自己的 BoardId（条目挂板唯一入口，调用方不预造 id）；SendImageAsync 先 PickReady 从名册倒序找 BridgeReady 窗直接用，无则 OpenSceneAsync(null) 新起，按 TickCount64+ExportAnswerBudgetMs 轮询 100ms 再 PickReady，超时 Warn boards.insert.no-window 返 Insert.NoBridge；交回 BridgeProtocol.Insert 结果不折 bool（无桥/太大/形状不对由调用方分说）。
+- **主题/关闭/退出**：ReapplyAppearance 锁内快照逐扇调 ReapplyAppearance，单扇异常 Warn 不带走其余；CloseAll 快照逐扇 CloseThroughNegotiation（不能用 Close，代码关窗不响 Closing 会绕开未保存协商；用户选继续编辑的窗留在名册）；FlushAllForExitAsync 空返 0，快照后 Select FlushForExitAsync 并发 Task.WhenAll（各窗预算 CloseFlushBudgetMs 共享 2 秒口径，不逐扇串行撞 5 秒退出看门狗），每窗自兜异常，落地几扇返几，全部结束后清空名册，只写日志不贴屏。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1245（后续深读候选续审）。
