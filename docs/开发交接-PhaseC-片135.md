@@ -9417,3 +9417,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **退出链顺序**：截取 `MainWindow.ExitApp`，按索引验证 `ShutdownAllAsync` < `await Task.Delay(` < `ApplyClipboardHistory`，且链尾最后一次 `Environment.Exit(0)` 在泵一拍之后；先关组件窗、让 UI 泵转一拍消化拆毁消息，再停采集和硬退。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1351（后续深读候选续审）。
+## 第一千二百三十三、片1351：FolderTreeRenderGateTests.cs 深读（Tests・67→67 行・纯深读片・零码改）：文件夹树不得清场重建、每回合卡片数封顶不超过 8、展开更多走增量分帧、旧代次批次自毙与游标推进的源码门复核。
+- **档**：tests\StarMark.Tests\FolderTreeRenderGateTests.cs:1-67（67→67 行，未改）；无新测试文件。
+- **不清场**：`FolderTreePage.xaml.cs` 抹注释后不得含 `itemsPanel.Children.Clear`；片241 现场 80 张已加载卡片单击展开更多阻塞 1–2.5 秒，根因是整表 Clear 后重建每张约 20ms 的 18KB XAML ItemCard。
+- **分帧封顶**：正则抓 `CardRenderBatch` 常量必须为 1..8 张，太大等于把分帧又压回一帧；`ExpandMoreIsIncremental` 要求按钮文案即时 `UpdateExpandButton();` 加 `RenderItems();`，且禁旧路 `TryEnqueue(RenderItems)` 把整批排进一帧。
+- **代次自毙**：全档须含 `_treeEpoch` 与 `bornEpoch != _treeEpoch`，整树因换语言/主题/标签重载后，旧闭包滞留批次比对代次后退出，不往已分离面板塞卡。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1352（后续深读候选续审）。
