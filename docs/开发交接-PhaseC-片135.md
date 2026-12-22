@@ -7373,3 +7373,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **合法性核对**：HasEnabledSource 只认 Enabled 且 RssSourceConfig.UrlProblem(Url)==null 的源；坏地址不算开启，读档失败 sources=null 按未开启不猜。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1059（后续深读候选续审）。
+## 第九百四十一、片1059：CaptureFailureException.cs 深读（Abstractions/Capture・33→33 行・纯深读片・零码改）：截图失败异常键实参双出口与异常归一复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Capture\CaptureFailureException.cs:1-33（33→33 行，未改）；无新测试文件。
+- **全绿面**：主构造带 LocMessage reason 与可选 paramName；Message 当场 Render 供日志/转储，Reason 保留未取词供屏幕提示延迟本地化。
+- **归一核对**：ReasonOf 遇本异常直接取 Reason；HResult=0x800401D0 映 `capture.clipboard.cannotOpen`；空 Message 用 `capture.error.noMessage` 带 8 位十六进制 HResult，否则 rawValue 原文。
+- **边界核对**：WinRT 剪贴板异常可能无 Message，空 Message 路径保证失败卡不只剩标题；ParamName 保留 ArgumentException 携带的参数名供日志。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1060（后续深读候选续审）。
