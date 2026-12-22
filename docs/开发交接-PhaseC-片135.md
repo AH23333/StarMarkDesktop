@@ -13072,3 +13072,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证状态**：编译0警0错，单元测试未跑（UI不在测试工程覆盖内，理论不影响718基线），真机开关运行改目录文件与全盘搜及回落待验，三处改动在树未提交。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1873（后续深读候选续审）。
+## 第一千七百五十五、片1873：.gitignore 深读（仓库根・69→69 行・纯深读片・零码改）：构建与发布产物隔离清单——dist与安装工具树明确禁入库，测试与临时产物全忽略。
+- **档**：.gitignore:1-69（69→69 行，未改）；无新测试文件。
+- **构建输出**：忽略bin/obj大小写变体与exe/dll/pdb/pri/appx/msix/nupkg等二进制及IDE工具目录；publish/、dist/、artifacts/、tools/InnoSetup6/均禁入库，dist注释强调载荷zip含整机版本字节不可提交，第三方安装工具百颗二进制不许顺手提交。
+- **生成物**：忽略winmd、XamlCompiler、Generated Files、UnpackagedApp及exe清单调试；devdata与本地库db及WAL/SHM、启动日志不提交；运行期log/cache/tmp/temp与Thumbs.db等忽略。
+- **重复与补充**：*.log出现两条属重复但无害；临时构建测试txt/json与build-fix/test-fix忽略；TestResults/忽略trx可再生产物。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1874（后续深读候选续审）。
