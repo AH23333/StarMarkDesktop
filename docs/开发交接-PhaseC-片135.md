@@ -12351,3 +12351,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **恢复写回/不覆盖/越权**：换机四件+clipCarried 4/4槽静默；空目录重建；本机已有不覆盖3写1跳+clipSkipped 1；三越权名不落翻外且记3跳2写+回执。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1770（后续深读候选续审）。
+## 第一千六百五十二、片1770：GitHubClientTests.cs 深读（Tests・600→600 行・纯深读片・零码改）：GitHub REST 客户端（条件请求/错误分类/分页钳制/信封/所有权/探针/gist时间）——条件与解析：304首页空且保旧ETag；200存新ETag并解信封（repo字段+StarredAtRaw）；401→Auth、429→RateLimit、403带RateLimit-Remaining=0→RateLimit、403无头→Forbidden、502→Server；有缓存首请求带If-None-Match。分页：100+100+30共230且恰请求1/2/3、首尾id0/229；空首页只请求1页；整百页再遇空请求1/2共100；配置PageSize=200被钳100仍拉全240（100/100/40）；GetStarredPage的per_page五格（0/负→1、101/5000→100、100→100）。信封：请求Accept恰为application/vnd.github.star+json一颗；解析envelope写StarredAtRaw；裸repo缺repo抛GitHubApiException Unknown。所有权/头幂等：注入HttpClient Dispose不代释放、之后仍可请求；自建HttpClient Dispose后再请求抛ObjectDisposed；构造保留主人UA不叠层、无头则补StarMarkDesktop/1.0与vnd.github+json；同一HttpClient两客户端头不叠份。探针：200→Ok带新full_name；404→NotFound；403/429/500→Unavailable不抛；无Token与非正id（0/-1）不发请求回Unavailable；网络HttpRequestException直传。最新release：200坏JSON→Unavailable且Tag/Etag null不抛。gist时间：2011-01-26T19:01:12Z精确Unix1296068472；垃圾时间与缺失updated_at均Ok且UpdatedAtUnix=null不编假时刻。
+- **档**：tests\StarMark.Tests\GitHubClientTests.cs:1-600（600→600 行，未改）；无新测试文件。
+- **条件/解析/错误分类**：304空保ETag；200刷ETag解信封；401/429/403两头/502五码归型；If-None-Match送达。
+- **分页与per_page钳制**：230三页恰三请求首尾id；空首停一页；整百再空两页；200钳100拉全240；GetStarredPage五格钳制。
+- **Accept/envelope/HttpClient所有权与头**：Accept单颗；解信封与裸repo炸；注入不代释放且仍可用、自建释放后必抛；主人UA保留、缺省补两默认头、两客户端不叠头。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1771（后续深读候选续审）。
