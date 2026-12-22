@@ -7800,3 +7800,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **读模型核对**：StarHealthRow 带 ItemId/SourceId/Title/Stale/Health/ExtraJson（SQL 不解析 JSON）；StarHealthUpdate 写项；StarHealthCounts 四计数 Archived/Unstarred/Dead/StaleUnprobed。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1120（后续深读候选续审）。
+## 第一千零二、片1120：TextGeometry.cs 深读（Integrations/Capture・101→101 行・纯深读片・零码改）：文字标注旋转几何、90°精确值与外接框/逆向源坐标复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Capture\TextGeometry.cs:1-101（101→101 行，未改）；无新测试文件。
+- **全绿面**：CentreX/Y 取中心；Normalise 将角规整到 [0,360) 对非有限回 0 且极小负角舍入 360 收回 0；RotationOf 对 90° 整数倍返回精确 (1,0)/(0,1)/(-1,0)/(0,-1)，其余 Math.Cos/Sin 顺时针。
+- **外接框核对**：RotatedBox 空尺寸返回原/非负退化框；0° 走原样不做浮点往返；非零角按四角旋转取 min/max 向整像素外扩（Floor min、Ceiling max），与 Core 选择框共用避免框横在原地。
+- **逆映射核对**：SourceOf 用 R(-θ) 矩阵 `[cos sin; -sin cos]` 将目标像素绕中心旋转回源位置，四角与绘制端共用同一 RotationOf；顺时针约定依屏幕 y 向下。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1121（后续深读候选续审）。
