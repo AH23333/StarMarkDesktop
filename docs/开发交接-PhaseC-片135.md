@@ -7436,3 +7436,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **映射核对**：显式列序含 id/type/source/source_id/title/subtitle/uri/description/stars/file_size/created/updated/synced/extra/hidden/pinned/notes 与 tag_names，交 MapItem 统一组装。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1068（后续深读候选续审）。
+## 第九百五十、片1068：SourceAvailabilityText.cs 深读（Abstractions・45→45 行・纯深读片・零码改）：来源可用性文案三档可用键与缺因兜底复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\SourceAvailabilityText.cs:1-45（45→45 行，未改）；无新测试文件。
+- **全绿面**：Of 可用时按 Kind 三档取 `filePresent`/`dependencyRunning`/默认 `configured`；不可用时取 `source.avail.missing` 并嵌 hint，缺 hint 落 `source.avail.unknownReason`。
+- **延迟取词核对**：返回 LocMessage 而非成品字，嵌套 hint 作实参在渲染时取词；换语言整句同步改口，避免半中半英。
+- **边界核对**：MaxFactLength=200 只限路径清单等机器事实，不按字符切人话句子；未知 Kind 枚举落 configured 是可用分支兜底，不可用分支不看 Kind。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1069（后续深读候选续审）。
