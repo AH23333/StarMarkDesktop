@@ -12813,3 +12813,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **更新路径**：设置关于与更新点立即更新，下载后校清单签名与逐文件SHA-256，由独立更新器替换。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1836（后续深读候选续审）。
+## 第一千七百一十八、片1836：StarMark.Core.csproj 深读（StarMark.Core・24→24 行・纯深读片・零码改）：核心层工程文件——net10 x64、InternalsVisibleTo测试、CommunityToolkit.Mvvm与三项目引用。
+- **档**：src\StarMark.Core\StarMark.Core.csproj:1-24（24→24 行，未改）；无新测试文件。
+- **目标属性**：net10.0-windows10.0.19041.0、x64、RootNamespace StarMark.Core、Nullable/latest/ImplicitUsings、SupportedOS 19041。
+- **包与测试**：PackageReference CommunityToolkit.Mvvm 8.3.2；InternalsVisibleTo StarMark.Tests。
+- **项目依赖**：引用Abstractions/Data/Integrations三工程，不反向引用UI，维持核心无界面依赖。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1837（后续深读候选续审）。
