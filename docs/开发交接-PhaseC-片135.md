@@ -10391,3 +10391,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **索引与来源位同收**：手动置 auto_tagged=1 的条目被清标签后 search_text 仍含标题「2023」但不含被摘标签「独门」，auto_tagged 清回 0（用户动过标签，自动徽标消失）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1490（后续深读候选续审）。
+## 第一千三百七十二、片1490：AutoTagBadgeGateTests.cs 深读（Tests・150→150 行・纯深读片・零码改）：打标来源徽标词门与数据通路——两键三语、卡面三绑定从 VM 来不在 XAML 写字、判据只看列不看墓碑、v15 双轨建列带幂等守卫、渲染 SELECT 八处 Items 加一处 Search 带 21 号位、水合防御、写路径置清纪律。
+- **档**：tests\StarMark.Tests\AutoTagBadgeGateTests.cs:1-150（150→150 行，未改）；无新测试文件。
+- **键与卡面**：card.badge.autoTag/card.tip.autoTag 三语非空；ItemCardViewModel 点名两键而 ItemCard.xaml 完全不出现键；XAML 三绑定 HasAutoTagBadge/AutoTagBadgeText/AutoTagBadgeTip；VM 判据 `_item.AutoTagged && _item.Tags.Count > 0`，且不查 GetAutoTagTombstones（墓碑分不出用户清空后又手打的情况）。
+- **v15 双轨建列**：MigrationRunner 含 `if (version < 15) MigrateV15(conn)`，MigrateV15 体含 ColumnExists 守卫与 `ALTER TABLE items ADD COLUMN auto_tagged INTEGER NOT NULL DEFAULT 0`；Schema.sql 空白归一后含同句 DDL（列对齐空格不钉）。
+- **渲染读与水合**：ItemsSql 中 i.auto_tagged 行恰 8（片376 起含 GetForgottenStarsAsync）、SearchSql 恰 1；MapItem 含 `reader.FieldCount > 21` 与 `AutoTagged = reader.FieldCount > 21` 防御式水合（口径同 18/19/20 三列）；少一处那页徽标退回「没有」口径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1491（后续深读候选续审）。
