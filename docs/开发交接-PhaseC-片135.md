@@ -8451,3 +8451,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **像素算法**：Brush 预计算内芯/中圈/外圈浓度 0.90/0.45/0.25、半径+1 扫描边、d² 阈值（FullCoverMax/SkipFrom/CoreMax/MidMax）避免每像素开方；Solid/Core/Mid/Outer 像素先按 Round(alpha) 再预乘；PaintDisc 取大保留更浓像素、仅外圈斜坡开方；EraseDisc 按比例减 alpha，擦到底写 BlankPixel 而非 0；OverlayOntoFrame 跳过 alpha<=1 的空白，用预乘 over 叠到不透明帧且输出 alpha=255。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1213（后续深读候选续审）。
+## 第一千零九十五、片1213：ItemRepository.Items.cs 深读（Data/ItemRepository・504→504 行・纯深读片・零码改）：条目读写计数、批量合并去重、浏览过滤与排序分支、遗忘星候选、生命周期与规则作用域复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Items.cs:1-504（504→504 行，未改）；无新测试文件。
+- **CRUD/登记**：GetById 全列 MapItem；UpsertAsync 空批 0/0，IMMEDIATE 事务逐条 UpsertOne 按开头存在性分新增/更新计数，提交后 Notify；RecordItem/RecordItems 缺业务键跳过、同批按 source:id Ordinal 去重只写一次、整批一事务一通知，返回入库条数；UpsertOne 将真实 Id 回填 item。
+- **浏览 GetAll**：hidden 开关；TypeFilter；Language 带 type='githubstar' 闸门且 trim+json_extract(safe)+NOCASE 对照归一值；HealthFilter 同带 star 闸门参数化；Lifecycle 哨兵 Unlabeled 走 IS NULL、四值走等值；TagFilters 走 BuildTagClause AND；GROUP BY i.id；排序 stars/name/starred（JSON StarredAt 退 updated_at）/collected（synced_at 退 created_at）/forgotten（last_opened_at NULL 归 0 升序）及 recent 默认，pinned 恒优先。
+- **专用读面**：GetForgottenStars 全量 githubstar 且 hidden=0，不带 pinned 优先（翻牌纯遗忘序），无 LIMIT，24 号位独带 last_opened_at 给证据行；TouchOpened 只刷 last_opened_at 不碰 updated_at/不通知；SetLifecycle 非白名单清 NULL、不碰 updated_at、返是否命中；SetHidden 命中才通知；GetUntagged NOT EXISTS 下推、tag_names 置 NULL 省子查询、按 pinned/updated 排；GetRuleScopeItems 限 hidden=0 stale=0 带全标签与 release 列；GetRecent/GetPinned 分时读表。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1214（后续深读候选续审）。
