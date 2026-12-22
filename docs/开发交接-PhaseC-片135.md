@@ -7394,3 +7394,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **差异核对**：None 黑白实色最省资源不吃不透明度；Solid 带强调色且吃背景不透明度、不吃材质浓度，与 Supports* 判定一致。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1062（后续深读候选续审）。
+## 第九百四十四、片1062：FileSizeText.cs 深读（Abstractions・34→34 行・纯深读片・零码改）：字节数 1024 进制舍入与进位回落复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\FileSizeText.cs:1-34（34→34 行，未改）；无新测试文件。
+- **全绿面**：Human 负数回空串；<1024 回 `N B`；KB/MB 用 NumberText.UpTo1，若舍入成 "1024" 则不返回并落入下一档；最后 GB 用 UpTo2。
+- **进位核对**：1023.96 KB 经 UpTo1 会成 1024 被跳过转 MB，避免出现 1024 KB/1024 MB；GB 为顶档不再上卷。
+- **文化核对**：统一经 NumberText 固定不变文化，消除德式逗号小数与多处分隔符分歧；诊断页 F1 并轨后与全仓统一为至多两位/一位有效小数。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1063（后续深读候选续审）。
