@@ -10944,3 +10944,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **何时不许起**：安装目录无 Updater 目录 → NotStarted、未起进程、Detail 含 InInstallDir 路径；pid=0 无效请求 → InvalidRequest 不达 runner；RunnerHomeOverride 落在安装目录内（如 LOCALAPPDATA 被挪）→ NotStarted、Detail 含「安装目录里面」。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1569（后续深读候选续审）。
+## 第一千四百五十一、片1569：ClipDropAssetsTests.cs 深读（Tests・199→199 行・纯深读片・零码改）：P-307 第二刀拖入文件纯函数逐值断言——HashOf 确定性 12 位小写十六进制且异内容异名、SanitizeOriginalName 洗路径段/不许字符/控制符/连点/尾点空格/保留中间空格、80 字截断不劈代理对、FileNameOf 量产名必过名册且原名声 .tmp 不被误判临时件、IsSafeFileName 只认自家形（12 位小写十六进制＋下划线＋安全名，拒大写/短位/越界/尾空格/超 120）、TempNameOf、FullPathOf 改道且不安全返 null、DirectoryFor 挂根。
+- **档**：tests\StarMark.Tests\ClipDropAssetsTests.cs:1-199（199→199 行，未改）；无新测试文件。
+- **哈希段**：HashOf(UTF8 字节) 长度等于 HashPrefixChars，同内容不同副本同值（同内容同名可合并回放不攒孤儿），逐字符限 0-9a-f；内容甲与内容乙哈希不同（同名会第二次拖放顶掉第一次的件）；FolderOverride 在构造置 _dir、Dispose 还原 null（同 ClipAssets 改道课，否则指向真实 clip-drops）。
+- **洗名**：null/空/空白/.. 兜底 dropped；带盘符与正斜杠路径只留 basename；a<b>c.txt、半角:冒号、控制符 \u0001 换下划线且不丢段；a..b.txt 折 a.b.txt；结尾点与空格折掉而中间空格保留；超 MaxOriginalNameChars 的 名×N 截到上限；79 ASCII＋😀（2 码元）截到 79 无孤立代理，78 ASCII＋😀 恰 80 完整保留。
+- **量产名与名册**：FileNameOf(hash, 原名/null/坏名) 产物 IsSafeFileName 真且 FullPathOf 非 null；原名 report.tmp 与 REPORT.TMP 的最终件 IsTempName 假且 Reconcile 三类名称全空（否则清理路误删活件）；IsSafeFileName 只认 12 位小写十六进制＋_＋安全名：我们写形/兜底名/自家 .tmp 真，无下划线、短一位、错界碑、大写、非十六进制、../、带斜杠反斜杠、C:\windows、null/空/空白皆假；尾空格（含 .tmp 后空格）假；恰 120 真、121 假；TempNameOf(final) 过名册。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1570（后续深读候选续审）。
