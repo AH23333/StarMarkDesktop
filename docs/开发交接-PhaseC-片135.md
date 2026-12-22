@@ -9270,3 +9270,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **残件边界**：断言 `TempNameOf(main)` 对应 `*.tmp` 不存在（半写临时件当场清，不等启动对账），同时断言同名目录仍存在，证明只清自己的临时件、不递归误删别的东西。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1330（后续深读候选续审）。
+## 第一千二百一十二、片1330：SearchTypingMergeTests.cs 深读（Tests・50→50 行・纯深读片・零码改）：搜索键入必须走防抖合并窗口、显式搜索作废待跑合并、到期现取活 Query 的三条源码门复核。
+- **档**：tests\StarMark.Tests\SearchTypingMergeTests.cs:1-50（50→50 行，未改）；无新测试文件。
+- **键入接线**：`OnQueryChanged` 方法体必须含 `SearchDebouncedAsync` 且不得含 `_ = SearchAsync()`，防止每次按键把 SQL/多源合并/映射/卡片重建整链跑一遍。
+- **显式搜索作废合并**：`SearchAsync` 方法体必须包含 `CancelPendingTypingSearch()`（防回车后 150ms 又被补一次同样查询造成结果交叠）与 `RunSearchAsync(append:false)`。
+- **活文本读取**：`SearchDebouncedAsync` 到期后仍调用 `RunSearchAsync(append:false)`，而 `RunSearchAsync` 里读 `Query.Trim()`（当下那句话），不把键入时的旧文本快照传下去，避免连打 `abc` 只搜了第一颗 `a`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1331（后续深读候选续审）。
