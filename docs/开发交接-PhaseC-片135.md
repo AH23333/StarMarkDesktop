@@ -9872,3 +9872,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **判据逐字**：ItemCardViewModel 必须写 `public bool CanEnqueueResearch => Id > 0 && Type == ItemType.GitHubStar && !IsLauncherMode;`，虚拟热榜候选与启动器模式不可入队。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1416（后续深读候选续审）。
+## 第一千二百九十八、片1416：PublishPipelineGateTests.cs 深读（Tests・108→108 行・纯深读片・零码改）：发布后搬运编译 XAML 的 MSBuild target 形状门——挂 Publish 之后、按 `**\*.xbf` 通配保 RecursiveDir 子目录、禁逐颗点名且 0 产出报错、全仓仅 Directory.Build.targets 一处搬 xbf、更新器禁单文件/自解压/自包含。
+- **档**：tests\StarMark.Tests\PublishPipelineGateTests.cs:1-108（108→108 行，未改）；无新测试文件。
+- **搬运形状**：抹 XML 注释后切出 `CopyCompiledXamlToPublishDirectory` target 体，须含 `AfterTargets="Publish"`、`Include="$(OutDir)**\*.xbf"`、目标 `$(PublishDir)%(RecursiveDir)%(Filename)%(Extension)` 及 SourceFiles/DestinationFiles 属性驱动，防发布树少 45 颗 xbf 与 pri 导致双击 XamlParseException。
+- **反点名与报错**：target 体不得出现 App.xbf、MainWindow.xbf、StarMark.UI.pri 逐颗点名，须含 `<Error ` 与 `@(_...->Count()) == 0` 数量判据，搬不到东西直接失败不静默出坏树。
+- **唯一搬运处**：遍历仓内 targets/props/csproj 跳过产物与第三方便携副本，抹注释后含 `*.xbf` 的工程文件列表必须恰为 `Directory.Build.targets`，防两处漂成一处搬 xbf 一处搬 pri。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1417（后续深读候选续审）。
