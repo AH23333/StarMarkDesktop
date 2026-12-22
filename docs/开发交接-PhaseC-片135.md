@@ -12652,3 +12652,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **媒体与兜底**：MediaPlayerElement默认Collapsed、带传输控件与Uniform，注释说明解码失败回落默认程序打开；FallbackPanel竖排标题/次要说明/OpenButton，LoadingRing居中28×28默认停转。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1813（后续深读候选续审）。
+## 第一千六百九十五、片1813：HiddenPage.xaml 深读（StarMark.UI・44→44 行・纯深读片・零码改）：已隐藏条目页——透明滚动容器、半透明卡片列表复用ItemCard、恢复/标签四事件接线、空态只挂名由VM交键与实参。
+- **档**：src\StarMark.UI\Views\HiddenPage.xaml:1-44（44→44 行，未改）；无新测试文件。
+- **页面资源**：注册BoolToVis；ScrollViewer透明底内距12,12,12,16竖向滚动。
+- **列表**：ItemsRepeater OneWay绑ViewModel.HiddenItems，StackLayout间距6；DataTemplate x:DataType=viewModels:ItemCardViewModel，ItemCard Opacity 0.55。
+- **事件与覆盖层**：卡片接HideRequested=Card_RestoreRequested、TagFilterRequested、TagRemoveRequested、TagAddRequested；上层透明Rectangle IsHitTestVisible False仅作占位不吞点击。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1814（后续深读候选续审）。
