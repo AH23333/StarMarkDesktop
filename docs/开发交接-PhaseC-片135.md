@@ -7541,3 +7541,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **括号核对**：HowParenthesized 仅在 Items.Count>0 时包 `ocr.how.paren`，避免空壳括号；片段不带分隔符，防止开头多出全角逗号，括号形状随语言走。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1083（后续深读候选续审）。
+## 第九百六十五、片1083：Updater Program.cs 深读（Updater・65→65 行・纯深读片・零码改）：更新器薄壳参数解码、日志与退出码复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Updater\Program.cs:1-65（65→65 行，未改）；无新测试文件。
+- **全绿面**：Main 解参数：UpdaterContract.TryDecode 成功则 UpdaterEngine.Run 取 Status/Detail；解不出置 InvalidRequest 带 why；异常捕后记录类型+消息及旧树是否残留，不吞崩溃。
+- **出口核对**：日志行含 `[更新] 更新器结局：`、status、UpdatePolicy.Describe(status) 与可选 detail；Success 走 StarLog.Info，其余 Warn；返回 UpdaterContract.ExitCodeFor(status)。
+- **薄壳核对**：注释明确所有判断在 Core 可单测，壳内不挪目录/不等进程/不决定回滚；OldTreePresent 只查 `--target` 下一参数后拼 `_old` 存在性，仅作可查线索不参与决定。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1084（后续深读候选续审）。
