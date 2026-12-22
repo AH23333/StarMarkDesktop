@@ -8003,3 +8003,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清理核对**：CountStale/DeleteStale 固定 stale=1 AND type='bookmark'，只数/删失联书签族；DeleteStale 单事务删，只有删到行才 Notify；RSS 收藏不被对账置位故天然不进数。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1149（后续深读候选续审）。
+## 第一千零三十一、片1149：BitmapTransform.cs 深读（Integrations/Capture・129→129 行・纯深读片・零码改）：BGRA 90°旋转/镜像/裁剪夹取/选区外压暗纯托管实现复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Capture\BitmapTransform.cs:1-129（129→129 行，未改）；无新测试文件。
+- **全绿面**：Rotate90 校验 width/height>0 且长度>=long 乘积*4 否则抛 CaptureFailureException；顺时针 src(x,y)→dst(H-1-y,x)，逆时针→dst(y,W-1-x)，宽高换轴并逐字节拷 BGRA。
+- **镜像/裁剪**：Flip 水平或垂直按 s=W-1-x/H-1-y 逐像素拷；Crop 夹进源图，夹后不足一像素抛 cropEmpty 不交 0×0，逐行 BlockCopy 源步长 srcWidth 目标步长 w。
+- **压暗核对**：DimOutside 按 hole 夹矩形分行/分段压暗 BGR 乘 keep/255，保留 alpha；alpha==0 直接返回，alpha==255 仍进循环把洞外压黑；烘焙进合成图防越界标注被 XAML 压暗层盖住。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1150（后续深读候选续审）。
