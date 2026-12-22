@@ -9473,3 +9473,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **旧病灶清零**：源码中 `grid.KeyDown` 与 `primary.KeyDown` 次数均为 0，防止 Esc 再绑单颗子元素造成初始焦点不在它身上时按键哑掉；点11实锤原 ConfirmAsync 绑 primary、PromptAsync 绑输入框。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1359（后续深读候选续审）。
+## 第一千二百四十一、片1359：PixelReferenceGateTests.cs 深读（Tests・72→72 行・纯深读片・零码改）：画布与截图两条渲染链必须保留独立逐像素参照及截图参照公式、生产渲染器在 S3 前仍两份的守门断言复核。
+- **档**：tests\StarMark.Tests\PixelReferenceGateTests.cs:1-72（72→72 行，未改）；无新测试文件。
+- **画布参照**：`CanvasKernelIdentityTests` 中 `AssertSame(want, got,` 至少 4 处、`Ref(` 至少 5 处，确保整张缓冲做逐像素对差而非自映射，避免“看起来一样”冒充字节一致。
+- **截图参照**：`CaptureKernelIdentityTests` 要求 `Assert.Equal(expected, actual)` 至少 2 处、`Ref(` 至少 6 处；并钉住参照公式四句：硬边 `ddx*ddx+ddy*ddy>r2` 跳过、三通道整数混合 `(b*keep+src*alpha)/255`、半透明每像素一次 `painted[cell]!=0` 跳过、椭圆采样数 `Clamp(π*sqrt(2*(rx²+ry²)),64,4000)`。
+- **生产两份现状**：`AnnotationPainter` 有 `Disc(`、`CanvasCompositor` 有 `PaintDisc(`，且两者都不得再出现内联 `Math.Max(Math.Abs` 步进（该共享步进已抽走）；若未来 S3 合并需连同改判与门一起更新。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1360（后续深读候选续审）。
