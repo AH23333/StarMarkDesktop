@@ -9102,3 +9102,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **几何含义**：无限大角在旋转语义上应退化为零角，所以旋转后的轴对齐外接框保持原尺寸位置；该测试以值等价元组一次钉住三函数。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1306（后续深读候选续审）。
+## 第一千一百八十八、片1306：ClipboardWatcherDisposeGateTests.cs 深读（Tests・27→27 行・纯深读片・零码改）：剪贴板监视线程循环在途时 Dispose 不得释放写闸的源码门与生命周期理由复核。
+- **档**：tests\StarMark.Tests\ClipboardWatcherDisposeGateTests.cs:1-27（27→27 行，未改）；无新测试文件。
+- **门测**：用 `SourceGate.MethodBody` 取 `ClipboardWatcher.Dispose()` 方法体，断言不含 `_writeGate.Dispose()`，防止后人见字段实现 IDisposable 就顺手补释放。
+- **理由链**：`ReadLoopAsync` 是 fire-and-forget，Dispose 时可能整轮在途（等 WaitAsync 或 Capture 半路）；SemaphoreSlim Dispose 要求无等待者，强释放会让在途轮次撞 ObjectDisposedException，被外层 catch 记成 ERROR，把停用/退出瞬间误报为故障。
+- **泄漏与寿命评估**：闸只有 ReadLoopAsync 一个消费者，不释放不构成争用泄漏；ClipboardWatcher 是 DI 单例，闸与进程同寿命，因此保留到进程退出是明确取舍。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1307（后续深读候选续审）。
