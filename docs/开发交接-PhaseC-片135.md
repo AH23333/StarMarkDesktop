@@ -12379,3 +12379,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **失败分型/Reason/截断三态**：13码含配额五文案；可重试五类；404点名模型；Reason全类型/长文压平；OpenAI/Ollama 空正文length→Truncated带真Usage、半答Ok带CutOff、全答null、Truncated不可重试。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1774（后续深读候选续审）。
+## 第一千六百五十六、片1774：AlarmPolicyTests.cs 深读（Tests・626→626 行・纯深读片・零码改）：闹钟判据与三语呈现（位序/下一次/窗口/待确认/表面签名/输入解析/JSON往返）——位序：None0 到 Daily127 七格钉死；Daily 七天皆真；工作日与周末逐日互斥。开关：TurnOn/TurnOff 互逆且幂等。时刻：TodayOccurrence 今天钟点、非档日 null、单次档(None)仍候；NextOccurrence 未到今天、已过明天、仅周一跳下周一、单次已过明天；三偏移用 caller offset 不用机器本地；坏分钟(-1/1440/99999)不产 occurrence 不通知且 FormatMinute 回时间无效。通知：窗口起含 7:30、到 7:45 含、7:46 不补；关闭或错日不响；PendingSince 同轮不重复、次日另算；MarkNotified 每天保持 Enabled、单次自动关仍挂 Pending；IsPending 12h 内真、超12h 假、未来假、null 假；Confirm 清 Pending 保开关。措辞：FormatMinute 四格补零；DaysLabel 预设与周一起列；LineOf 带名/无名；PendingLine 空/单/两条取最早计余/过12h不报；TrimLabel 去空白截帽加省略号。表面：FaceRows 按钟点升序保留关闭与坏值垫底、Pending 标记与确认清；FaceSignature 不随钟点变，开关/姓名/钟点/待确认/不同 id 都变、空为空串。解析：TryParseInput 5 收（含无空格/无名字）7 拒且三边界词（0–23/0–59/两位/7:30）；JSON 往返含 Pending；Clone 独立快照。三语：Weekday/Short/Stem 逐日取当列；整行跟随语言但用户名不动、三语档词与整行互异；DaysMessage 枚举 128 恰达 10 键、逐日组合 124 种每实参一短名键周一序；FaceSignature 三语同串含键与用户名且无三语成品；未知位被掩、仅未知回 timeInvalid、全周加高位仍 daily、weekdays 加高位 keep。
+- **档**：tests\StarMark.Tests\AlarmPolicyTests.cs:1-626（626→626 行，未改）；无新测试文件。
+- **位序/开关/时刻/通知**：七位+#; 每天与工作日周末互斥；开关互逆；TodayOccurrence 三格；Next 六格含三偏移；坏分钟四不；窗口五格+开关错日；同轮不重/次日可；Mark 两行为；12h 边界三格；Confirm。
+- **措辞与表面**：Format 四格；DaysLabel 六格；LineOf 两格；PendingLine 四格；TrimLabel；FaceRows 四格；FaceSignature 六变一无、空串。
+- **解析/往返/三语星期**：TryParse 5收7拒+四边界词；JSON往返与Clone独立；三语七乘三键逐日对表；整行跟语言用户字不动。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1775（后续深读候选续审）。
