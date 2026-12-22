@@ -9158,3 +9158,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清理**：finally 同时删除目标文件与 `.tmp` 兄弟件，避免中断留下临时件污染当前目录；测试自身不覆盖默认路径逻辑。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1314（后续深读候选续审）。
+## 第一千一百九十六、片1314：AiLocalHostGateTests.cs 深读（Tests・34→34 行・纯深读片・零码改）：AI 通道本机回环判据必须识别真环回而拒绝 127 前缀仿冒域名并拦住明文豁免的回归门复核。
+- **档**：tests\StarMark.Tests\AiLocalHostGateTests.cs:1-34（34→34 行，未改）；无新测试文件。
+- **仿冒地址拒绝**：以 `127.attacker.example` 与 `127.0.0.1.evil.example` 两个 URL 断言 `AiSettings.IsLocalHost` 为 false，不能因字符串以 `127.` 开头就给明文/免 Key 豁免。
+- **错误分流**：构造 OpenAICompatible 且带 Key 的 `AiSettings`，断言 `Problem()` 返回 `ai.problem.insecureUrl`；说明仿冒地址仍按非本机 http 通道被拦截。
+- **真本机放行**：`127.0.0.1:1234`、`127.0.0.2:11434`、`127.255.255.254`、`[::1]:1234`、`localhost:11434` 五种地址都断言为真，覆盖 IPv4 整段回环、IPv6 回环与保留主机名。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1315（后续深读候选续审）。
