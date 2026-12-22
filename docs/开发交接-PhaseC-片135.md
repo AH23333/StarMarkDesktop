@@ -8542,3 +8542,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **实例/窗口**：Instances 每次 storage.Load().Instances；WindowOf(id) 取字典（未显示/回收返 null），供组件在自己屏上弹框而非爬可视树；GetOtherBounds(selfId) 遍历 _windows 跳过自己与不可见，WindowInterop.GetWindowRect 取矩形仅入 width>0，读矩形异常吞掉让该窗本轮不参与吸附。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1226（后续深读候选续审）。
+## 第一千一百零八、片1226：SettingsPage.Rss.cs 深读（UI/Views・143→143 行・纯深读片・零码改）：RSS 源列表增删改持久化、URL 校验与重复拦截、删源确认、启停刷新导航与行 INPC 复核，记一条属性通知名观察项。
+- **档**：src\StarMark.UI\Views\SettingsPage.Rss.cs:1-143（143→143 行，未改）；无新测试文件。
+- **列表/刷新**：_rssSources ObservableCollection 绑 ItemsSource；Init 加载 SettingsStore.LoadRssSources 清填并切空态；本栏不发任何网络请求（订阅第三方地址的流量只在 RSS 页用户点刷新才发生）；加载走 Normalize 后配置。
+- **新增**：RssAdd_Click 先 trim url/name，RssSourceConfig.UrlProblem 有错即写 settings.extend.rssAddBad(bad) 就地报因；忽略大小写比对已存 URL 重复给 rssDuplicated；新 Id 取现存 Max(Id)+1（空表 1），名字空退 FallbackName(url)；加行持久化、清输入、收空态、RefreshRssEnabled 让总开关/导航即时跟上并写 rssAdded 状态。
+- **删除/启停**：RssDelete_Click async void 从 sender.Tag 取 RssSourceRow，先 CenteredDialog 确认（说明缓存条目会随源清掉、已收藏不受影响，dedupeKey rss-source-delete），确认才移除+持久化+切空态+刷新开关与 rssRemoved；RssSource_Toggled 分两段判保留 ToggleSwitch 本体，row.SetEnabled(toggle.IsOn) 后持久化并 RefreshRssEnabled；OpenRss 跳 rss；Persist 保存 rows.Config 列表。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1227（后续深读候选续审）。
