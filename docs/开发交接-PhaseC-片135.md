@@ -8115,3 +8115,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **本地判据**：IsLocalHost 仅 localhost 与 IPAddress.IsLoopback IP 字面量（处理 IPv6 方括号），不把 0.0.0.0 或 127.attacker.example 域名算本机；所有 Problem/DescribeWhere 返回未取词 LocMessage，NameKeyOf 未知枚举回 null。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1165（后续深读候选续审）。
+## 第一千零四十七、片1165：TrendingHtmlParser.cs 深读（Abstractions/Trending・158→158 行・纯深读片・零码改）：trending 页文章切片、h2 严格仓链、星数去标签与描述仅 col-9 复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Trending\TrendingHtmlParser.cs:1-158（158→158 行，未改）；无新测试文件。
+- **全绿面**：按 `<article` 切块找闭合 `</article>` 截断；RepoLink 限 h2 内严格 owner/repo 两段，失败整条丢弃；描述仅认 col-9 不回退任意 p；语言取 programmingLanguage；星数定位 stargazers 链接去标签去非数字逗号；本期星只认 `N stars today/this week/this month`。
+- **清洗核对**：Clean 折叠空白、DecodeEntities 先具名实体后十六进制/十进制数值引用，非法码位转空串不弃整段；StripTags 剥 html；全正则 CultureInvariant+Compiled，保留扩展 parseTrendingHtml 三处已修坑。
+- **兜底/URL 核对**：FromSearchApi 跳过空白 FullName，Url 为空拼 github.com，Description null 转空串，Stars 负归 0，StarsToday 缺省 null；BuildSearchQuery 用补零日期 `created:>{since}` + 可选 language + `stars:>50`、per_page=25；BuildTrendingUrl 语言小写转义，CacheKeyOf=`period|语言小写`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1166（后续深读候选续审）。
