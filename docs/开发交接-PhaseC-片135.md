@@ -10110,3 +10110,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **起窗两主人与重建纪律**：扫 UI 树 `new BoardWindow()` 只命中 BoardsWindows.cs 总计 2（分别在 OpenSceneAsync 与 OpenNewSceneAsync）；OnProcessFailed 含 `if (_tearingDown`、`if (_recovering) return;`、`_recreateTries >= BoardPolicy.MaxRecreatePerWindow`；`= NewWeb();` 恰 2 处；RecoverByRecreatingWeb 含 `_stage.Children.Remove(old);` 与 `_stage.Children.Insert(0, _web);`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1450（后续深读候选续审）。
+## 第一千三百三十二、片1450：ClipImgPinGateTests.cs 深读（Tests・129→129 行・纯深读片・零码改）：ClipIMG-P3 贴图到桌面收官门——CenteredPlacement 小图居中、超工作区大图钉 (0,0) 不出屏、负原点副屏在负带内居中、退化尺寸不为负；右键共享构建器与卡片 XAML 两菜单入口同源（PinImageMenuText/CanPinAsImage、XAML Click Menu_PinToDesktop 且附近可见性绑 CanCopyAsImage）；动作侧 CopyImage 留 1 处 CanCopyAsImage 守卫而 Pin 守 CanPinAsImage 并留“不经剪贴板”说明；置灰判据 CanPinAsImage => CanCopyAsImage && !ClipboardImageMissing 单源，两文本走 card.pinImage.ok / card.pinImage.missing 键且宿主无中文“贴到桌面”；代码侧 handler 只转发 PinImageToDesktop(ViewModel)。
+- **档**：tests\StarMark.Tests\ClipImgPinGateTests.cs:1-129（129→129 行，未改）；无新测试文件。
+- **居中与夹紧**：1920×1040 工作区放 800×600 得 (560,220)；放 3840×2160 大图得 (0,0) 不出屏；负起点副屏 (-1920,0,1920,1040) 放 800×600 得 (-1360,220) 不拽回主屏；宽高传 -50/0 得 0/0 不返负尺寸。
+- **两菜单入口同源**：ItemContextMenu.cs 含 `ItemCardActions.PinImageToDesktop(vm)`、`vm.PinImageMenuText`、`pin.IsEnabled = vm.CanPinAsImage;`；ItemCard.xaml 含 `Click="Menu_PinToDesktop"`、Text 绑 PinImageMenuText OneWay、IsEnabled 绑 CanPinAsImage OneWay，且按钮标签后 400 字符内出现 ViewModel.CanCopyAsImage（可见性只认那判据）。
+- **动作守门与回声口径**：ItemCardActions.cs 中 `if (!vm.CanCopyAsImage) return;` 恰 1 处（只属 CopyImage），含 `if (!vm.CanPinAsImage) return;`，并留“不经剪贴板”说明防止后来补登记回声。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1451（后续深读候选续审）。
