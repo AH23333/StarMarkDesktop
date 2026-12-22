@@ -7947,3 +7947,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **写入核对**：SetReleaseBaselineAsync upsert 行，tag null 归空串，name/publishedAt/etag 空写 DBNull；Touch 只 UPDATE checked_at 一列，保持 304 语义不抹 200 的 name/published/etag。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1141（后续深读候选续审）。
+## 第一千零二十三、片1141：TodoVirtualFilePolicy.cs 深读（Core/Widgets・113→113 行・纯深读片・零码改）：虚拟拖放暂存预算、魔数扩展名与 MOTW 正文注入防护复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\TodoVirtualFilePolicy.cs:1-113（113→113 行，未改）；无新测试文件。
+- **全绿面**：ResolveStagingBudgetBytes 对 null 回 2GB、可用<=64MB 回 0 拒收、<=512MB 回 free-64MB、充裕回 free-512MB；HeaderLength=64 覆盖全部签名。
+- **魔数核对**：十族前缀含 PNG/JPEG/GIF87a/GIF89a/BMP/ICO 两型/TIFF 大小端/PDF，另按偏移识别 RIFF..WEBP 与 ftyp avif/avis 及 heic/heix/hevc/hevx/mif1/msf1 六品牌；未知回 null 保留原名，只在缺扩展名时补。
+- **MOTW 核对**：BuildZoneIdentifierContent 剥 CR/LF 防伪造后续节行，空白 HostUrl 用 VirtualDropSource 兜底，固定 ZoneId=3 与 CRLF 行尾，编码交写盘侧 UTF-8 无 BOM。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1142（后续深读候选续审）。
