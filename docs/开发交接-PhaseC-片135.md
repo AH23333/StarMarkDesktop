@@ -13499,3 +13499,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Spike-0e与1a构建**：npm pack发布包自带dist共46802737字节与registry unpackedSize成对相等，字体234颗逐颗同源；prod/index.js含16裸引用，故裁决A′一次性esbuild打包、产物随仓构建期零Node；三臂得全量8.37MB、摘mermaid 4.88MB省41.8%，metafile imports为零，65具名导出且导出名是exportToBlob；冻结产物与来源sha256及esbuild版本。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1934（后续深读候选续审）。
+## 第一千八百一十六、片1934：excalidraw整合可行性深析.md 深读（docs・节选 1001→1500 行・纯深读片・零码改）：图像闸门顺序、excalidrawAPI 与打包写盘面、协议v1定稿及 asset 开关/字体/图片体积真机读数。
+- **档**：docs\excalidraw整合可行性深析.md:1001-1500（1001-1500 行，未改）；无新测试文件。
+- **图像与 wasm 源码面**：4MB闸门排在1440减重之后、压失败只console后原图撞闸，svg原样返回，已有dataURL可整块跳过；两颗wasm以base64内联于UI bundle，pica断网可编，woff2子集入口需先取到字体字节。
+- **宿主钩子与存储面**：excalidrawAPI交出25颗旋钮，onChange只是通知、onPaste严格返false才否决且抛错fail-open，onSubscribe返回退订句柄；整包无IndexedDB/BroadcastChannel写盘，localStorage仅8处封装与2实名键；handleKeyboardGlobally默认false、detectScroll、UIOptions为官方摘钮出口。
+- **协议与存储v1**：进向6颗出向4颗并立六条硬线，25旋钮分用8、候选2、不用15；载档必须是loadFromBlob再updateScene(NEVER)再addFiles三步，序列化serializeAsJSON local，板档内嵌base64，四拍autosave、.bak、对账不静默删与多窗聚焦已有；补记片24至32真机：停笔与崩两拍曾不通，修成board.loaded三数开闸与单React根，补主窗退出FlushAll与150ms关窗宽限，P-224拒时上屏。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1935（后续深读候选续审）。
