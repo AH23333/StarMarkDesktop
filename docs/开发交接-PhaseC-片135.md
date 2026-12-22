@@ -8241,3 +8241,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **本机读取**：ReadEntryAssemblyVersion 取入口程序集 InformationalVersion，空则 Name.Version.ToString(3)，异常 Warn 返 null；TryReadLocal/LocalDisplay 读不到回 Unknown；InformationalVersionReader internal 测试缝不把真实值写死进断言；Describe 拼数字与 PreRelease。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1183（后续深读候选续审）。
+## 第一千零六十五、片1183：EphemeralInk.cs 深读（Core/Canvas・182→182 行・纯深读片・零码改）：荧光笔段生命周期、TTL 单调时钟淡出、预览脏区并集与 LiveBounds 清屏提示复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Canvas\EphemeralInk.cs:1-182（182→182 行，未改）；无新测试文件。
+- **全绿面**：Segment 含 Stroke/LastPointTick/AlphaScale/PaintScale；Begin 建 Highlighter 笔迹加入列表；Extend 无段静默返 false，先更新 LastPointTick（点太近被丢也续 TTL）再返 AddPoint 是否变长；Ttl 默认 1500ms；HaloColorBgra 默认红。
+- **预览/脏区**：SetPreview 替换预览并返旧+新 Bounds 并集；DropPreview 返旧 Bounds 清空；LiveBounds 合并所有段与预览；Clear 清空段与预览（调用方先取 LiveBounds 弄脏）；IsEmpty 同时看段与预览。
+- **Tick 核对**：从后往前遍历删除防索引错位；ttlMs=max(1,Ttl)；age<=0（时钟反跳/同刻）恒 1；否则 clamps 1-age/ttl 到 0..1；AlphaScale<=0 删除并把 Bounds 并入 expired 返回；预览不参与 TTL。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1184（后续深读候选续审）。
