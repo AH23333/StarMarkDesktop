@@ -8073,3 +8073,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清扫/路径核对**：SweepStaleHomes 删根下除当前 home 外的所有目录，删不掉静默留着不阻塞；Inside 去尾分隔符忽略大小写比较相等或父路径加分隔符前缀；StartProcess 用 ArgumentList 防空格/中文路径拼串错。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1159（后续深读候选续审）。
+## 第一千零四十一、片1159：SystemMetricsProbe.cs 深读（Integrations/SystemMonitor・148→148 行・纯深读片・零码改）：CPU/内存/逐网卡三通道独立读数、错误键与接口表结构校验/释放复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\SystemMonitor\SystemMetricsProbe.cs:1-148（148→148 行，未改）；无新测试文件。
+- **全绿面**：CpuTicksReading/MemoryReading/NetworkReading 各自带 Ok 与 LocMessage? Error；ReadCpuTicks 调 GetSystemTimes 失败带 Win32 码，异常带 ex.Message；ReadMemory 设 dwLength 判 TotalPhys==0 失败，异常带键。
+- **网卡读取核对**：s_layoutError 静态单次；GetIfTable2 失败/空表带 code；count 限 0..MaxTrustedRows；逐行按固定偏移读 index/mtu/type/tunnel/oper/flags/in/out，构造 NetworkAdapterCounters。
+- **结构校验**：index 1..0xFFFF、mtu 0..0xFFFF、type 0..400 且 index 不重复，违者整表作废给 ifTableMismatch；刻意允许 MTU/Type 0（回环/WAN Miniport 等）；catch 分别报 noIpHelper/ipHelperTooOld/ifTableException。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1160（后续深读候选续审）。
