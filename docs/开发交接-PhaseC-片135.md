@@ -9599,3 +9599,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **默认城与解析**：DefaultCities 非空，每个 ZoneId `TryResolve` 非 null 且 `DisplayNameOf` 非空白（WI-76 名字当场由 Id 取）；null/空/空白/非法 ZoneId 调 TryResolve 回 null 不抛。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1377（后续深读候选续审）。
+## 第一千二百五十九、片1377：BackdropFingerprintGateTests.cs 深读（Tests・86→86 行・纯深读片・零码改）：外观指纹跳过整套 DWM 互操作的五半源码门——比对于互操作前、实色/背衬双分支、折叠全部视觉输入、背衬引用失效、窗口摘表重置、主窗组件窗共用咽喉。
+- **档**：tests\StarMark.Tests\BackdropFingerprintGateTests.cs:1-86（86→86 行，未改）；无新测试文件。
+- **先比后互操作**：`WidgetAppearance.ApplyBackdrop` 压平空白后 `state.HasFingerprint` 位置须早于首处 `WindowInterop.`，且命中分支为 `LogSkippedReapply(kind, isDark); return;`，省的是跨进程互操作本身。
+- **双分支指纹**：实色 None 腿条件含 `FingerprintKind == WidgetBackdropKind.None && FingerprintDark == isDark && Tint is null`；背衬腿条件含 `FingerprintKind == kind && FingerprintDark == isDark`，值没变都跳、切换材质/明暗必重挂。
+- **全输入折叠与引用失效**：含 `state.FingerprintColor.Equals(color)` 与 `MaterialTint.BackdropColor(` 唯一成色出处；并含 `ReferenceEquals(window.SystemBackdrop, state.Tint)`，外部摘换 SystemBackdrop 时指纹立即失效。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1378（后续深读候选续审）。
