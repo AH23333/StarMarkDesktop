@@ -9557,3 +9557,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **刻度快照与恢复行**：`Probe` 方法体须有 2 处“卡顿前最后一个完成的刻度”，在 `Interlocked.CompareExchange` 分支内把 `_stallCheckpoint = CheckpointAtStallStart()`；恢复行用局部 `checkpointAtStart ?? "无"`，且局部快照在字段清 null 之前取出。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1371（后续深读候选续审）。
+## 第一千二百五十三、片1371：MusicModeWordGateTests.cs 深读（Tests・81→81 行・纯深读片・零码改）：音乐模式工厂只能交 ASCII 键身份不得含汉字假名、三键表内三语齐、宿主用 SetToolTipKey 且 ModeKey 唯一出处的形状门复核。
+- **档**：tests\StarMark.Tests\MusicModeWordGateTests.cs:1-81（81→81 行，未改）；无新测试文件。
+- **工厂无成品句**：`MusicPlaybackMode.cs` 经 FormatScanner 取全部字面量，用汉字/假名正则筛须为空；同尺对 `GlanceCalendar.cs` 正件必须非空，防扫描器失明假绿；并要求 `=> "widget.music.mode.` 恰 3 处。
+- **表内三键三语**：`UiStrings.cs` 对 normal/shuffle/repeat 三键各恰 1 行 `new Entry("key",`，正则解析出 zh/en/ja 三列且全部非空白，少一行即某语言念出键名本身。
+- **宿主交键**：`MusicWidget.xaml.cs` 恰 1 处 `LocText.SetToolTipKey(ModeButton, MusicPlaybackModeMath.ModeKey(`，且 0 处旧写法 `ToolTipService.SetToolTip(ModeButton, MusicPlaybackModeMath`；`ModeKey(` 定义恰 1 处。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1372（后续深读候选续审）。
