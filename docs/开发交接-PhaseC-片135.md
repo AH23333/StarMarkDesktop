@@ -8346,3 +8346,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **逐颗验账**：ExtractOneAsync 写 .part 用 CreateNew+64KB 缓冲，边读边 IncrementalHash SHA256，Flush 后返 UpdateHashHex.ToHex 与字节数；哈希与清单 Ordinal 比较不符→FileHashMismatch；一致才 File.Move 覆盖到正式名；不另比长度因哈希一致即长度一致；staged=true 才保留树并返 Staged。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1198（后续深读候选续审）。
+## 第一千零八十、片1198：WidgetSnapshot.cs 深读（Core/Widgets・212→212 行・纯深读片・零码改）：快照条目/组件数据字段、Summary 现算键、Normalize 坏 JSON 兜底与名称去重/时间排序复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\WidgetSnapshot.cs:1-212（212→212 行，未改）；无新测试文件。
+- **全绿面**：SnapshotLocalItem 不存 source_id（应用时按目标实例重编码），保存 Type/Title/ExtraJson/Subtitle/Uri/Description/Notes/Tags/Hidden/Pinned/CreatedAt/UpdatedAt 并 JsonIgnore null/default；WidgetSnapshotEntry 含几何+Title/ChromeMode/PrivacyMode/Appearance 与 Links/GridTag/CalcHistory/WorldClockZones/Countdowns/Focus/MonitorMetrics/LocalItems，null 与空/0 语义区分（未配过 vs 删光/全取消）。
+- **摘要/规范化**：WidgetSnapshot.Summary [JsonIgnore] 空组件用 summaryEmpty，否则 summaryBody 带组件/本地条目/快捷入口三个计数；Normalize 跳过 null、补空 Id、usedIds 重派重复 Id；Entries 滤 null 按 Kind/Index 排序；把反序列化显式 null 的 Links/LocalItems 兜为空集合并滤空元素，CalcHistory/WorldClockZones/Countdowns 保留 null 但滤 null 元素，Tags 滤空白保留 null。
+- **命名/排序**：名称中性化后空白留空串；literalNames 收全部非空原名忽略大小写防抢名；重名生成 `X (N)` 同时避开 used 与 literalNames；最终按 CreatedAt 降序、同刻 Name OrdinalIgnoreCase 排序；MakeUniqueName 2..999 试后缀否则 Guid 前 4 位兜底；空白原样返空串不写未命名。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1199（后续深读候选续审）。
