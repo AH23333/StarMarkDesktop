@@ -7324,3 +7324,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **兜底核对**：未知枚举走 `_ => activity.name.unknown`，非错念成某一具体档；五档加兜底共六键，与注释「六键三语」一致。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1052（后续深读候选续审）。
+## 第九百三十四、片1052：ItemBoard.cs 深读（Abstractions・28→28 行・纯深读片・零码改）：条目画板挂联 DTO 与双键幂等契约复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ItemBoard.cs:1-28（28→28 行，未改）；无新测试文件。
+- **全绿面**：三字段 ItemId/SceneId/CreatedAt；item_boards 以 UNIQUE(item_id, scene_id) 为幂等锚，重复挂靠 INSERT OR IGNORE 挡下。
+- **身份核对**：无自增 id，双键本身是身份，解除按双键删，清单序靠 CreatedAt；SceneId 同 BoardPolicy.NewSceneId 与板档档名/板条目 Title。
+- **残留核对**：无外键、同步 upsert 不碰；条目删除或板档删除后残留行无害，读侧对缺板照实提示只给解除不给打开。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1053（后续深读候选续审）。
