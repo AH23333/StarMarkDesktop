@@ -10489,3 +10489,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **缺图与 App 转发**：ReuseImageAsync 含 ClipboardPolicy.DescribeMissingImageForReuse()、File.Exists 且早于 TryReadEntryImage，Code 体不含「不在本机」抄本与 ReadAllBytes；App.xaml.cs 的 NoteClipboardOwnImageWrite(byte[]? pixels) 体调 NoteOwnWrite(pixels)，不含 FileName（接成文件字节则登记与采集哈希不同源）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1504（后续深读候选续审）。
+## 第一千三百八十六、片1504：PinGeometryTests.cs 深读（Tests・160→160 行・纯深读片・零码改）：贴图几何与默认键位——PinPixelSize 1× 原样、AwayFromZero 缩放且至少 1px、越界夹到 0.2–5×、NaN/Inf 回落 1×、比例误差 ≤1px、FormatZoom 报生效倍率、上限边界与空集提示；F1/F3/F4/F5 裸键 NoRepeat、OCR 有意不绑但列出、分类与显示名齐。
+- **档**：tests\StarMark.Tests\PinGeometryTests.cs:1-160（160→160 行，未改）；无新测试文件。
+- **像素尺寸契约**：1× 时 (1920,1080)/(200,120) 原样不乘 DPI；Theory 覆盖 2×、0.2×（2.6→3 AwayFromZero、2.2→2）、5×、1px 缩 0.2× 至少留 1px、0.001× 先夹回 0.2×、-3× 夹到 0.2× 得 (2,2)；NaN 与正无穷回落 1×；1001×999 1.1× 得 (1101,1099) 保持比例。
+- **百分比与提示**：FormatZoom 对 1.0/0.2/5.0/1.1/1÷1.1/0.0/99.0 得 100%/20%/500%/110%/91%/20%/500%，越界报实际生效倍率；PinLimitProblem 仅到 MaxPins 起非空，提示词（Render 后）含「关掉」与 MaxPins 数字；PinCommandProblem 仅 0 颗拒，提示含「没有」，1 与 MaxPins 均 null。
+- **出厂键位**：HotkeyBindings.Defaults 中 ScreenCapture=F1(0x70)、ScreenPin=F3(0x72)、ScreenPinToggleHidden=F4(0x73)、ScreenPinClickThrough=F5(0x74)，四颗均带 NoRepeat 且为裸键；ScreenOcr 不在默认绑定但列入 HotkeyActions.All()；穿透必须有默认键（穿透窗唯一自救路径）；全部默认键 GestureKey 互不重复。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1505（后续深读候选续审）。
