@@ -7688,3 +7688,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **单源核对**：FolderOverride 同时供快照器与菜单读写，防测试改一侧另一侧仍写用户目录；以条目 id 而非 owner/repo 命名，仓库改名后档仍指同一份不成孤儿。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1104（后续深读候选续审）。
+## 第九百八十六、片1104：CanvasBackdrop.cs 深读（Core/Canvas・78→78 行・纯深读片・零码改）：画布背景三态、预乘底色与穿透/亮区/切换判据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Canvas\CanvasBackdrop.cs:1-78（78→78 行，未改）；无新测试文件。
+- **全绿面**：三态 Transparent/Whiteboard/Curtain；WhiteboardArgb=0xFFFFFFFF、CurtainArgb=0x80000000 均预乘；ArgbOf 透明回 0，IsOpaque 仅白板为真。
+- **性质判据**：AllowsClickThrough=!IsOpaque（不透明不让穿透自动覆盖未来实色底）；HasFocusHole 仅 Curtain 为真；Toggle 点当前底回透明否则切目标，遵循再点取消交互语言。
+- **管线核对**：底在提交脏区阶段才逐像素叠，不写进预乘透明缓冲防取大混合被白底破坏；幕布半透明允许穿透，预乘黑 alpha128 不以未预乘值混入防偏亮。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1105（后续深读候选续审）。
