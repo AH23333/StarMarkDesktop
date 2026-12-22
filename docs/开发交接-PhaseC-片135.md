@@ -12246,3 +12246,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **⑦—⑨ 组行提示词/门/胶水**：组行三键、禁旧拼、零 Changed、Binding 与禁 x:Bind、NameOf 本地文件、无 kind 键；rawValue 10 处且三句具体键；七胶水逐字。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1755（后续深读候选续审）。
+## 第一千六百三十七、片1755：RssFeedCacheTests.cs 深读（Tests・495→495 行・纯深读片・零码改）：RSS 条目落盘缓存与刷新判据（真临时目录，UserDataPaths 集合）——每天一次：IsDue 六格含 null/0/差1秒/正好一天/两天；空缓存冷启必抓；GapText 0.5/6/24/48/30 小时人话且 Gap 与门同源；UntilDue 倒计时夹0；增量：新条目按时间新前旧后，已有原地更新不挪位，忽略大小写与首尾空格，仅 query 不同算两条（不剥 query），无链接不可合并，裁旧保新 55+5，推进 fetchedAt 重置日门，无发布时间存 NoTime 不补现在，回读用当前源名且序列化无 SourceName、目录路径一致；清洗：未知版本丢弃，Normalize 去坏条/重复 id/0号/null 列表/截到上限；null 归档安全；落盘：缺文件空、往返保 Etag/LastModified/时间/标题/版本、坏档两形空、原子写无 tmp、写失败返回 false、删源清缓存、路径优先跟 STARMARK_SETTINGS_PATH 再 DB 并还原变量；界面：缓存行年龄四档+共2条、到期与约1小时两状态、本轮抓到与缓存总数区分（相等与缺省不重复）、静默轮仍说缓存9条且五状态渲染互异非空、越界发布时间变 null、null Sources 变空、极端 fetchedAt 不溢、long.Min 到期且 UntilDue 零。
+- **档**：tests\StarMark.Tests\RssFeedCacheTests.cs:1-495（495→495 行，未改）；无新测试文件。
+- **日门/节奏/倒计时**：IsDue 六格+冷启；GapText 五格+同源；UntilDue 三格夹0。
+- **增量合并**：新前旧后、原地更新、忽略大小写空格、query 区分、无链丢弃、裁旧保新、推进时刻、NoTime、当前源名与无 SourceName。
+- **清洗/落盘**：版本、坏条/id 去重/上限、null 归档；缺档/往返校验符/坏档/原子无 tmp/写败/删源/环境变量路径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1756（后续深读候选续审）。
