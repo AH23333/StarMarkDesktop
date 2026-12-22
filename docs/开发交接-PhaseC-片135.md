@@ -7079,3 +7079,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：新增 SurfaceRole 默认归画布，需确认前台贴图族语义。
 - **验证**：无码改；docgates-1016 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1017（Core/Capture）。
+## 八百九十九、片1017：InkOrder.cs 深读（Core/Capture・31→31 行・纯深读片・零码改）：跨叠全局序号时钟与空叠哨兵全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Capture\InkOrder.cs:1-31（31→31 行，未改）；无新测试文件。
+- **全绿面**：Next 用 Interlocked.Increment 保单调唯一；None=long.MinValue 让空叠排最后。
+- **核对**：各笔迹叠共享时钟实现跨屏「最后画的一笔」可比；单真值约束有闸门钉住。
+- **观察**：全局时钟跨测试累加，断言比大小不硬编码序号。
+- **验证**：无码改；docgates-1017 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1018（Core/Feed）。
