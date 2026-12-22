@@ -8661,3 +8661,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **吞键/修饰判据**：SwallowCurrentKeyDown 仅 _inDownCallback 内生效（避免把标志留给下一次无关按键误吞；录制自动定稿按下回调内恢复全局热键后，这次按键不再命中刚设的热键）；IsKeyPressed 取 GetAsyncKeyState & 0x8000 只认当前按住防历史脏位；ReadSystemModifiers 遍历 HotkeyKeys.ModifierBits/CodesOf 不重抄左右/通用码表。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1243（后续深读候选续审）。
+## 第一千一百二十五、片1243：SettingsPageViewModel.StarHygiene.cs 深读（UI/ViewModels・195→195 行・纯深读片・零码改）：Star 卫生候选对会话过滤、重叠簇滤噪/定序/折行、弹窗逐对选择后逐颗取消 Star 的失败隔离与重入放行复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\ViewModels\SettingsPageViewModel.StarHygiene.cs:1-195（195→195 行，未改）；无新测试文件。
+- **读数/状态**：StarHygieneStatus/StarOverlapStatus 各带 LocMessage 与派生可见性（显式通知、只绑有没有话要说不绑按钮）；RefreshStarHygieneAsync 仓储缺失全清；否则一次 GetStarHygieneRowsAsync 同时交 FindForkMergesFromJson 与 FindOverlapsFromJson（零二次查询），候选对先滤掉会话内已 unstar 的 fork/upstream，HasMergePairs=Count>0，归并读数 starHygieneCount，失败复用巡检 staleCountFailed 并把重叠行置 null 不留半句旧话。
+- **清理编排**：CleanStarMergesAsync 标 AllowConcurrentExecutions=true（防弹窗被主窗盖住后重入命令把按钮灰死，重入那发被 dedupe 顶回 Cancelled 即退）；无候选先刷新；弹 StarMergeCleanDialog.ShowAsync 一次呈上全部候选对，用户返回 choices（null 取消即零动作零假话）；循环取 min(pairs.Count,choices.Count)：Skip 记 skipped，否则 KeepFork 选取消上游 Star、否则取消 fork Star，逐对 await GitHubClient.SetStarredAsync(false)，成功记入 _mergeUnstarredNames 并 removed++，单对失败 Warn 且 failed++ 继续下一对；结束 ShowNotice mergeCleanTitle/mergeCleanDone(removed,failed,skipped) 再刷新卫生报告。
+- **本地窗口期**：_mergeUnstarredNames 纯内存 OrdinalIgnoreCase 会话名单（GitHub 全名大小写不敏感），unstar 成功后本地行不动等下轮同步巡检收，窗口期报告靠它滤干净；重启会重现，回执文案已交代再点一次即可；本地行最终由巡检「已取消星」分型与清理闭环收走，本文件不直接删库。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1244（后续深读候选续审）。
