@@ -7219,3 +7219,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **收敛核对**：备份路径表与更新清单算法并此一套，补上旧备份侧漏掉的 CLOCK$；UpdateManifestCodec 包名改取主干再比，确保该格真会命中。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1037（后续深读候选续审）。
+## 第九百一十九、片1037：ActivityKindText.cs 深读（Abstractions/I18n・41→41 行・纯深读片・零码改）：13 档活动事件名键表与兜底转交复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\I18n\ActivityKindText.cs:1-41（41→41 行，未改）；无新测试文件。
+- **全绿面**：`:20-40` ActivityKind 13 档逐成员显式映 `activity.kind.*` 键，含 ReleaseSeen 与 RepoRenamed 两个新事件档；全部返回未取词 LocMessage。
+- **兜底核对**：`_` 臂转调 `MessageOf(ActivityKind.ItemDelete)`，不写第二颗键字面量，承接枚举外旧值仍念删除条目。
+- **单真源核对**：活动页与每周 digest 共用同一批事件名，避免同事件两名；三色归类由另一闸门盯，本半边由逐成员词闸门盯，新增档漏交键当场红。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1038（后续深读候选续审）。
