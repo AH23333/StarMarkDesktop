@@ -10517,3 +10517,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **盘点取值与序**：目录不存在返空；三份 600/300/60 分钟前文件按最新在前，行带 Kind、LengthBytes（2048）、Path 与 FileName；三份同时间戳按文件名倒序且两次枚举一致（防刷新抖动）；忽略 notes.txt 等非 .json。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1508（后续深读候选续审）。
+## 第一千三百九十、片1508：LogFlushQueueGateTests.cs 深读（Tests・163→163 行・纯深读片・零码改）：StarLog 后台写盘队列门——Write 只入队零文件 I/O、专职 StarLog-Flush 线程＋BlockingCollection＋FlushBatchCap 批量、ProcessExit/FlushNow 零超时倒干、日档缓存随目录失效、FlushNow 行为、200 条风暴全到盘、WaitForQuiescent 只查元数据避免读锁。
+- **档**：tests\StarMark.Tests\LogFlushQueueGateTests.cs:1-163（163→163 行，未改）；无新测试文件。
+- **调用线程只入队**：Write 方法体（抹注释）不含 File.AppendAllText 与 Directory.CreateDirectory，含 EnqueueOrAppend(line)；全档有 BlockingCollection<string>、StarLog-Flush 线程名、FlushBatchCap；FlushLoop 含 TryTake 与 AppendLines(batch)，攒批一次开写关。
+- **退出保尾与缓存失效**：StarLog.cs 含 ProcessExit；FlushNow 体含 `TryTake(out var line, 0)`（零超时，空闲不挂死）与 AppendCore(rest)；AppendCore 含 `Path.GetDirectoryName(_dayFile) != dir` 与 `_dirEnsured = false;`——换目录日档缓存作废并重走建目录（前轮 199/200 的旧路径丢行教训）。
+- **真行为两测**：FlushNowPersistsEnqueuedLines 改 DirectoryOverride 到临时目录，写唯一 marker 后 FlushNow，等文件静默再读回含 marker；BurstEnqueueDrainsCompletely 写 200 条带 token 行，静默＋FlushNow＋再静默后 Count(token) 恰 200，finally 还原目录并清临时目录。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1509（后续深读候选续审）。
