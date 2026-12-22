@@ -13464,3 +13464,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **选型与工程约束**：.NET8 LTS、WinUI3/WinAppSDK2.4.0、MVVM工具包、SQLite、RegisterHotKey与SharpShell3 Native AOT；性能优化须opt-in并按页用ItemsRepeater；Everything 1.5高IL给降级1.4、Elevated Helper、运行时检测三方案；查询队列串行取消，WAL异步防UI阻塞，进程外Shell防explorer被拖崩，跨源疑似重复只提示，浏览器库锁定时降级HTML导入。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1929（后续深读候选续审）。
+## 第一千八百一十一、片1929：DeskBox桌面组件借鉴与优化意见.md 深读（docs・633→633 行・纯深读片・零码改）：v6 桌面组件调研——授权换轨GPL-3.0与派生面清算，上游1.6.2更新器/内存/隔离/文件入件四路线及StarMark优先级裁定。
+- **档**：docs\DeskBox桌面组件借鉴与优化意见.md:1-633（633→633 行，未改）；无新测试文件。
+- **授权与版本履历**：v3曾移植DeskBox v1.5.2源码，上游1.2.0起为GPL-3.0，StarMark v1.0.7前为MIT，故v4清算至少十一处派生文件并最终整体改GPL-3.0（P-301）收口；v4起纪律为学思路不搬码；v5深挖1.6.2更新器墙钟睡眠不漂移、2h失败退避、计费网络只拦静默下载、五条件自动下载门与版本变化触发更新日志弹窗，StarMark验签链更强但缺自动日志。
+- **内存与进程隔离**：DeskBox走工作集修剪、StarMark走真关窗加托管缓存Trim，两者路径不同；StarMark工作集多为WebView2与WinUI原生内存，维持不引入修剪路，但记下清理不得推进UI重布局、遮挡感知、装饰不算瞬态、隐藏窗驱逐四条教训；进程外隔离仍暂缓，记录StarMark三处WinRT选择器与提权E_FAIL历史为触发式候选。
+- **文件入件四路线**：文件盒子全链含TransferIntentEngine、引用/Copy双模式、虚拟文件FILEGROUPDESCRIPTOR物化、IStream先试HGLOBAL兜底、暂存预算、MOTW与魔数扩展名、落点保持和部分成功分类学；但StarMark维持不搬文件格；待办行附件挂条目、Linked/Copy双存、删除只清托管副本、虚拟文件强制Copy且对源侧不报Move，列为头名高优先候选；剪贴板拖入历史列中优，自定义组件投放区不适用。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1930（后续深读候选续审）。
