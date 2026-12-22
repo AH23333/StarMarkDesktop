@@ -9361,3 +9361,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **异步接口**：`FetchAsync` 直接返回两条条目且 hasMore=false；`SearchAsync` 忽略查询与过滤参数返回空列表。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1343（后续深读候选续审）。
+## 第一千二百二十五、片1343：UpdateStagingVersionSegmentTests.cs 深读（Tests・60→60 行・纯深读片・零码改）：暂存目录用版本串拼路径前必须拒绝路径穿越段，可信判决绕过清单校验也不得创建或删除根外目录的回归复核。
+- **档**：tests\StarMark.Tests\UpdateStagingVersionSegmentTests.cs:1-60（60→60 行，未改）；无新测试文件。
+- **现场**：临时根下建 `stage` 与 zip 载荷，zip 内放合法入口 exe；构造 manifest.Version=`../escape` 并伪造 `UpdateIntegrity.Outcome.Trusted` 判决与正确主体哈希。
+- **调用与断言**：`UpdateStaging.PrepareAsync(verdict,package,stagingRoot)` 必须返回 `StageStatus.DiskWriteFailed`、`IsStaged=false`，且根外 `escape` 目录不存在，证明版本段在碰盘前被校验。
+- **防御层理由**：即使清单编解码通常已拒坏版本，旧版本或手造 trusted 判决仍可能传入；暂存层不能信任上游单点校验，否则会以版本名为子目录递归清理时越界。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1344（后续深读候选续审）。
