@@ -7940,3 +7940,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **文案核对**：Notice 全程 LocMessage 键+实参，抓取与写缓存两句用 Fold("trending.notice.join") 两槽骨架延迟拼接，贴屏那刻取词不冻语言；旧缓存 Via 为 null 时 ParseCode 回 null 标来源未知。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1140（后续深读候选续审）。
+## 第一千零二十二、片1140：ItemRepository.Releases.cs 深读（Data/Releases・112→112 行・纯深读片・零码改）：Release 观察候选轮转 SQL、repo-id 形状硬滤与基线 upsert/触摸复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Releases.cs:1-112（112→112 行，未改）；无新测试文件。
+- **全绿面**：GetReleaseWatchRows limit<=0 回空；LEFT JOIN 基线，只取 github/githubstar/stale=0；SQL 用 GLOB 与长度/边界校验 source_id 为 `repo-{正 int64}` 滤坏形防占 LIMIT 槽；ORDER BY 无基线先、checked_at 升、id 升。
+- **两义核对**：无基线行 KnownTag=null（没查过），有基线空串=查过无 release；KnownEtag LEFT JOIN 可空表该轮没给锚下轮全量；Uri 可空供活动快照。
+- **写入核对**：SetReleaseBaselineAsync upsert 行，tag null 归空串，name/publishedAt/etag 空写 DBNull；Touch 只 UPDATE checked_at 一列，保持 304 语义不抹 200 的 name/published/etag。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1141（后续深读候选续审）。
