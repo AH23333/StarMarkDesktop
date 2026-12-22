@@ -13527,3 +13527,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **四五轮交互与材质**：四轮W1-W9转换器按主窗取色且不刷新、Glance/ItemGrid内部滚动失效、时钟字号自引用；R1搜索重入结果翻倍、R2连按落N条、R3撤销快照覆盖、R5导出TOCTOU、Q1 FTS先LIMIT后过滤、Q3负参数与语法直传、E1卸载永久毁VM；五轮M1 NaN致面板隐形、M2各材质Alpha顶格不一致、M4失效滑块仍可拖、X1白字压强调、X7恢复全局不清材质、SMTC刷新闩无超时与音乐初始化失败不回滚。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1938（后续深读候选续审）。
+## 第一千八百二十、片1938：前端主题与材质切换审查报告.md 深读（docs・节选 501→1000 行・纯深读片・零码改）：八至十五轮数据/交互/横切/天气/备份/Ditto/布局/主题桶，及D–H运行时批次与日志实锤。
+- **档**：docs\前端主题与材质切换审查报告.md:501-1000（501-1000 行，未改）；无新测试文件。
+- **八至十轮**：D1编辑笔记毁中文检索、D2加删标签不刷新search_text、D3三套公式矛盾、D4同步抹标签、D5还原丢标签检索且半还原、D7旧版写低schema号；九轮I1 NavigateTo不写CurrentPageTag、I2 Todo拖拽落库无保护、I3弹窗总按主窗屏、I6隐藏后Enter开邻居；十轮C4设置写非原子空catch、C5无schema版本、C6每getter整档重读、C7量化async void 42/空catch 46/fire-forget约95。
+- **十一至十四轮**：十一轮抽ParseReport统一城市utc_offset_seconds并修缺测天气码与JsonDocument释放，Todo七方法包GuardAsync；十二轮还原后按标签词重索引、洞察空标题不成重复簇、诊断时间加InvariantCulture，D12-4还原非事务有快照兜底暂缓；十三轮Ditto `IN(0,NULL)`漏NULL行改用OR、IPv6方括号假阳性回退只留护栏、GitHub ETag先于落库暂缓；十四轮布局重名去重撞既有名修复，原子写/迁移/磁吸/Z序正面，W14-4读盘与W14-7 RMW空隙备查。
+- **十五轮与D–F批次**：十五轮深色桶键Default改Dark但只认Dark埋下内置画笔坑；D批次引入WinUIEx 2.9.3用透明染色背衬修纯色双层、根元素不再下发Default、显隐补原生ShowWindow、布局保存全部实例与逐实例Appearance；E批次未处理异常置Handled、WidgetStorage.Save兜异常保旧档、ToggleHidden补try，并新增WidgetInputBox/WidgetActionButton材质样式；F批次加NativeFrostActive让原生材质表面透明以显露四种霜化差异。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1939（后续深读候选续审）。
