@@ -13611,3 +13611,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **MVVM、性能与扩展注册**：#33–#39 要求单例 VM 离页退订、展开卡片与批量读延迟到消息帧；#40–#43 写死 Core→Data 循环依赖红线、标签筛选单一真源、语言下拉按编程语言、同步合并保留用户状态；#47–#54 新增组件三处同步注册（枚举/描述符/内容工厂）、XAML Resources 随片段复制、RowDefinition 不能加 x:Name、多显示器走 Win32 MONITORINFOEX；#55–#59 记 test 只引 Core 须下沉、WinUI 代码拼 UI 四误用。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1950（后续深读候选续审）。
+## 第一千八百三十二、片1950：踩坑记录.md 深读（docs・节选 501→1000 行・纯深读片・零码改）：#86–#128——材质玻璃化、弹窗与主题一致性、画布/标注判据与剪贴板图片解码坑。
+- **档**：docs\踩坑记录.md:501-1000（501-1000 行，未改）；无新测试文件。
+- **材质与弹窗链**：#86–#102 云母补 surfaceOpacity、主窗口纯色不可全透、控制器复用防泄漏、缺 DwmExtendFrameIntoClientArea(-1) 是霜化不显真因、Solid 改双层薄雾并按先玻璃化后关 DWM 背景顺序、浅色重下发 backdrop 配置、组件主题广播、悬停高亮不写透明；#103–#112 弹窗改独立 Window 并用 PopupCard 走 ThemeResource、主题取主窗实际偏好、主题快捷切换遇设置页兜底回写用 _suppressSave、预览弹窗改三段 Grid 防按钮被挤出且根卡片接 Esc。
+- **画布/标注状态机**：#109–#116 记 EnsureIdle 副作用后重读状态、闸门改指新家须补钉配方本体、隐藏玻璃不能拆宿主导致笔迹清空、态不变也要重放样式、轮询全局输入须补命中归属、record 值判等致重影被一次擦掉改按落笔序号、拆旧容器须搬附带第二效果、输入归属应放在 WM_NCHITTEST 判定时刻而非逐帧翻样式位。
+- **数据与文件边界**：#117 json_extract 遇坏 JSON 抛错须先 json_valid，否则一行坏数据炸断轮转；#118 json_set/json_remove 遇坏 JSON 返回 NULL 静默清空整列，须 WHERE json_valid 且做幂等；#119 NumberBox 逐键生效会把调高的中间小值当上限裁历史，须 400ms 合并窗口；#120 读写目录必须同源收进 ClipAssets；#121 WinRT BitmapEncoder JPEG 质量投影拧不到，降级须量化不悄悄换格式。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1951（后续深读候选续审）。
