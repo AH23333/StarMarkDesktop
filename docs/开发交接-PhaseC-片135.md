@@ -8304,3 +8304,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **批量标签/台账**：pendingTags 按 itemId 聚合并忽略大小写去重，tagRunIndices 记等标签的 ok 命中；ApplyRuleTagsAsync 批量成功日志，异常只把等标签的 ok 行 with 降级 error 并写原因（无关 add_todo 命中不连坐）；runs 含 ok/error 统一 AddRunsAsync；error 下轮重试、ok 不再触发。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1192（后续深读候选续审）。
+## 第一千零七十四、片1192：EverythingDownloadTrust.cs 深读（Integrations/Everything・196→196 行・纯深读片・零码改）：安装器/便携包 SHA-256 硬钉、WinVerifyTrust Authenticode 验签、voidtools 组织校验与删除核销复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Everything\EverythingDownloadTrust.cs:1-196（196→196 行，未改）；无新测试文件。
+- **全绿面**：InstallerSha256/PortableZipSha256 常量为唯一钉值；VerifySha256 流式 SHA-256 转大写与 expected Trim+Upper 按 Ordinal 比；TryDelete 删后 File.Exists 复核返回是否已不在，只吞 IO/权限异常；IsVoidtoolsSigned 先链验后读 Subject 再判 O 字段。
+- **验签实现**：IsAuthenticodeTrusted 照 wintrust.h 布局构造 WinTrustFileInfo/WinTrustData，UI none、撤销 none、choice FILE、stateaction VERIFY、UIContext execute；WinVerifyTrust 返回 0 为可信；随后把 dwStateAction 改 2 CLOSE 再调一次归还状态句柄（结果忽略）；finally DestroyStructure(pInfo) 与 FreeHGlobal 三块原生内存。
+- **身份/读取**：IsVoidtoolsSubject 解析 X500DistinguishedName 枚举 RDN，跳过复合元素，仅 OID 2.5.4.10，组织名忽略大小写等于 voidtools 或 voidtools PTY LTD；CryptographicException 返 false；TryGetSignerSubject 用 CreateFromSignedFile 取 Subject，无签名/坏 PE 返 null；AllocHGlobal 均在 finally 释放。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1193（后续深读候选续审）。
