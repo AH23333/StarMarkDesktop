@@ -8206,3 +8206,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **冲突/其余**：GroupByGesture 归并后同手势多动作 IsConflict=true 仅提示不阻止注册；GetConflicts 过滤 IsConflict；HotkeyGestureGroup.Key 复用 GestureKey；空绑定/null 输入返回空组。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1178（后续深读候选续审）。
+## 第一千零六十、片1178：QuickCalculator.cs 深读（Core/Calc・177→177 行・纯深读片・零码改）：速算模式目录、占位符二选一形状、槽位下标解析与溢出拒句复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Calc\QuickCalculator.cs:1-177（177→177 行，未改）；无新测试文件。
+- **全绿面**：QuickField.HasOnePlaceholderShape 钉住 PlaceholderKey 与 Placeholder 恰好一个非空；Modes 四种（折扣满减/找零/单价比较/日期间隔）各自字段与键；Field 12 键收在嵌套类防外层扫键证人误收；MaxFields=4。
+- **解析核对**：Evaluate 校验 modeIndex 返 noMode；按槽位下标分别填 decimal[] 与 DateTime?[] 永不错位；必填空返 missingNumber/missingDate 嵌槽键；可选数字空填 0、可选日期空填 today；显式日期走 QuickMath.ParseDate 失败返 badDate 带槽键。
+- **数值/溢出**：数字按 InvariantCulture Float|AllowThousands 解析（trim 后），失败返 badNumber 带槽键与原文；switch 交 QuickMath 对应算法；catch OverflowException 返 rej.overflow 拒绝句不让异常穿透逐键回调致结果框停旧数。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1179（后续深读候选续审）。
