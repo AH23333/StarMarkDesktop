@@ -10026,3 +10026,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **多词退化**：`rust async` 整串不在标题时退化为最长命中词 `async`；全角空格 U+3000 与制表符分隔同样退化命中 async，不按整串失配返空。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1438（后续深读候选续审）。
+## 第一千三百二十、片1438：RSS 失败原因词闸门（LocaleGlobal 串行收集，Dispose 恢复语言）：RssFeedWordGateTests 深读（Tests・121→121 行・纯深读片・零码改）：四出口形参由 string 改 LocMessage 带键＋实参跨层、20 句各住表一行且槽数等于实参、五档无第二份成品句（仅 RssFolders.Root 点名 1 处“订阅”）、嵌套原因贴时按当前语言取词、协议名/根节点名实参跨语言保留。
+- **档**：tests\StarMark.Tests\RssFeedWordGateTests.cs:1-121（121→121 行，未改）；无新测试文件。
+- **四出口改键**：RssFeed.cs 恰 1 处 `public static LocMessage? UrlProblem(string? url)` 且旧 string 版 0 处；RssClient 新签名 `LocMessage? Error)` 1／旧 `string? Error)` 0；RssParser `string? FeedTitle, LocMessage? Error)` 1／旧 0；RssAggregator `LocMessage? Error = null,` 1／旧 0。
+- **二十句一主一槽**：Family 五档（Feed/Client/Parser/Aggregator/Reason）经 KeyedCallSites 得 20 处、不同键恰 20；每键在 UiStrings 中 `new Entry("key"` 恰 1 行且 RowSlots(key)==args 数，防实参少/多导致屏上凭空少一个数；颗数从 16 变 20 是片47/P-216 按异常类型分档五颗。
+- **唯一残留点名**：ScreenWords 五档计数为 [1,0,0,0,0]，且 Feed 那份恰为“订阅”（RssFolders.Root 既上屏又落盘，P-210 在案未顺手搬）；同一把尺同跑读出 1 与 0，四个 0 有正件证明尺不瞎，新增的 RssTransportReason 也入族防 ex.Message 原文拼回屏幕。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1439（后续深读候选续审）。
