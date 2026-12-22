@@ -12015,3 +12015,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **族隔离/纯清单/接线**：板包 1/0/0 删盘还原 1/0/1，空包 carried0/Count0；纯清单 0/Carried0/Opened true；导出接线四形、全库零旧键两词；三数与表七颗键及宿主 Count/Backfill 两形。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1722（后续深读候选续审）。
+## 第一千六百零四、片1722：ClipboardStoredShapeGateTests.cs 深读（Tests・391→391 行・纯深读片・零码改）：P-199 落库只存中性形状（片114/119）——8 颗词名单（clip.title.image 与 clip.sub.unknown/text1/text2/lines/chars/charsMore/image），三颗胶水 text1/text2/image；写侧 TextRow/ImageRow Subtitle 恒空串、标题首行折叠与 W×H 不变（MaxStoredChars+10 截断仍空副标题、Normalize→Truncate→BuildTitle 等 title）；显示侧三语：中文与旧形状逐字（Code · 8 字、未知来源 · 3 行 · 8 字、图片两行含 4 MB），英文 Unknown source/Lines/Chars 与 Glue 图片同形，日文 取得元不明/文字；截断行读中性计数 clipLines/clipFullLength 得 9 行 · N+ 字，英文 Lines/Chars；手造空标题图片行 TitleDisplayOf 当场念 图片/Image 非冻结，尺寸行仍 3840×2160；LocMessage 三语贴时取值：中文建英文贴得英文，日文再贴变日文，旧存词行原样透传；旧形状行三语原样照念不迁移，他源 beizhi 行原样、空副标题回 null；Ditto 源写侧零 Ditto 剪贴板 第二主人、Subtitle 三元形，Ditto 行三语走 SourceNames 得 Ditto 剪贴板/clipboard/クリップボード且 NameKeyOf=source.name.ditto；四判据不依赖 Subtitle：模板与图片标题不变、Search/Insights/ClassifyRules 零 .Subtitle、InScope 不含 Clipboard；8 键表各一行代码各一次，卡片用 clip.title.image 一次，表内 clip.title.*/clip.sub.* 无未问行；每键三列非空、胶水三列同形且槽齐、非胶水三语互异，三语渲染无花括号无 clip.、带槽含 M0，KeyedCallSites 5 处实参=槽；出口 census：Card/SearchWidget/GridWidget/Glance 各一共享出口，Entry 无 BuildSubtitle/BuildImageSubtitle；三文档 状态行与日志 假承诺句归零。
+- **档**：tests\StarMark.Tests\ClipboardStoredShapeGateTests.cs:1-391（391→391 行，未改）；无新测试文件。
+- **写侧/显示/截断/空标题图**：五发副标题空与标题不变；四行中文逐字、英文三行、日文两行、图片同形；截断读计数双语；空标题图念键中英与尺寸行。
+- **建贴语言/旧行/Ditto**：中建英贴日再贴三语；旧形状三语原样、书签原样空则 null；Ditto 源零旧句、三语主人名、NameKeyOf。
+- **四判据/名单/三语**：标题与图片不变、三服务零 Subtitle、InScope 无 Clipboard；8 键一表一码一卡且零未问；三语与胶水各自规则、KeyedCallSites watched=5。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1723（后续深读候选续审）。
