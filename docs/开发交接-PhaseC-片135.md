@@ -6827,3 +6827,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：AiUsage 负 token 采信原值；DescribeWhere 由调用方传对位置。
 - **验证**：无码改；docgates-980 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片981（Abstractions/Trending）。
+## 八百六十三、片981：TrendingRepo.cs 深读（Abstractions/Trending・88→88 行・纯深读片・零码改）：周期口径、回看窗口、解析与仓库段拆分全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Trending\TrendingRepo.cs:1-88（88→88 行，未改）；无新测试文件。
+- **全绿面**：Code 与 FallbackDays 的 2/7/30 天口径一致；TryParse null/空串→weekly true，未知→weekly false。
+- **核对**：Label 取表键且建行时取词（P-172 既有契约）；StarsToday null 表未知；Owner/Repo 缺段不抛。
+- **观察**：TryParse 大小写敏感、不 Trim，仅规范小写码输入可接受，非缺陷。
+- **验证**：无码改；docgates-981 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片982（Abstractions/Feed）。
