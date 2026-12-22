@@ -11112,3 +11112,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **脏区方框与画布一致**：100×100 空白缓冲上 PaintGlow 五组 (x,y,r)=(50,50,16)/(0,0,40)/(99,99,40)/(50,50,300)/(500,500,20) 报回脏区等于 CanvasCompositor.Clamp(CursorCircle.BoxOf(center,r),100,100)；BoxOf 宽高均为 radius×2+1 随 40/160/400 三档长。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1593（后续深读候选续审）。
+## 第一千四百七十五、片1593：SelectionAdjustTests.cs 深读（Tests・215→215 行・纯深读片・零码改）：批次 PK 框选后改框态判据——落点分类角先于边、边先于内、容差边界闭区间；移动不出屏保尺寸；Resize 对面边钉住、最小边双向夹住不翻面、Edge 到工作区止步、Move/None 原样返；ShiftAllBy 连 Points 与 Pivot 一起平移且不造撤销步（空栈安全）；UI 形状四组：边角优先但 Move 不劫持落笔、未选工具不起笔且改框分支排起笔前、PU 起不再 ShiftAllBy/不重裁底图、光标走 CursorLayer、EnterEditing 同步笔与光标、无隐形默认笔（_tool 可空）、落笔钉 _strokeTool 不读可变 _tool。
+- **档**：tests\StarMark.Tests\SelectionAdjustTests.cs:1-215（215→215 行，未改）；无新测试文件。
+- **落点与容差**：SelectionEdgeAt(Box(100,200,400,300), 8)：四角点归类先于两边（100,200 TopLeft 等）、四边中点各归边、框内 (300,350) Move、框外 (0,0)/(560,350) None；Left 边 x=92（偏 8）仍 Left、偏 9 得 None（闭区间）。
+- **移动与 Resize 规则**：MoveSelection 向右拖 3000 夹到 x=1520（1920−400）尺寸恒 400×300，负拖夹 0,0，屏内 (30,-20) 得 (130,180)；拖 Left +60 得 (160,200,340,300) 且 Right 仍 500；拖 BottomRight(40,-40) 得 (100,200,440,260)；Left+9999 / Right-9999 宽 ≥24 且在本屏内；Top-9999 Y 到 0、Bottom+9999 Bottom 到 1040（高 ≥10）；Move/None 原样返还同 Box。
+- **平移标注与不进撤销栈**：ShiftAllBy(-20,10) 后 Text 点 (30,40)→(10,50)、Pivot(10,12)→(-10,22)、Rectangle 首点 (1,2)→(-19,12)；空栈 ShiftAllBy(7,7) 后 CanUndo 假；Add 一笔再 ShiftAllBy(12,12) CanUndo 仍真 CanRedo 假、点 (5,5)→(17,17)、Undo 一步即空（平移不记步骤）；ShiftAllBy(0,0) 安全。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1594（后续深读候选续审）。
