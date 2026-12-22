@@ -9389,3 +9389,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **体积格式**：`FileSizeText.Human` 覆盖负数空串、0 B、999 B、1024→1 KB、1536→1.5 KB、1 MB、1 GB、2 GB；测试用千位整除与一位小数规则。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1347（后续深读候选续审）。
+## 第一千二百二十九、片1347：LanguageCatalogTests.cs 深读（Tests・64→64 行・纯深读片・零码改）：语言目录 Normalize 空白不 trim、已知大小写归一、未知保留但 trim，与 NameOfCode 大小写敏感且不 trim 的非对称契约复核。
+- **档**：tests\StarMark.Tests\LanguageCatalogTests.cs:1-64（64→64 行，未改）；无新测试文件。
+- **Normalize 边界**：空串、纯空格、制表换行三种空白原样返回（不 trim 成空串）；已知语言 Python/python、c#、objective-c、c 归一为规范展示名；两侧空白的 Rust、C++ 先 trim 再命中。
+- **未知保留**：`"  Brainfuck  "` 输出 `Brainfuck`（trim 但保留）、`FooBar` 原样；与空白早退不 trim 形成刻意对照。
+- **NameOfCode 非对称**：按 Code 精确查表：`Python` 命中、`python` 返回 null（大小写敏感）、`Rust ` 带尾空格返回 null（不 trim）、未知 Brainfuck 返回 null；注释明确标记为与 Normalize 的刻意差异。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1348（后续深读候选续审）。
