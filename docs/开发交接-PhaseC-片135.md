@@ -14374,3 +14374,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **十八轮 B-10 胶囊余下能力前段（3413–3500）**：24.1 胶囊三段式热区（左=主操作、中=展开、右=菜单）；24.2 悬停预览；24.3 隐私模式；24.4 组合栏（收起态吸附屏幕边缘停靠栏）；24.5 及后续在下一片续读。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片2057（后续深读候选续审）。
+## 第一千九百三十九、片2057：开发进度报告档案深读（docs・节选 3501→4000 行・纯深读片・零码改）：B-10 收尾、19–23轮组件外观体验合集、Solid 材质、今日速览与天气组件，零实锤。
+- **档**：docs\开发进度报告.md:3501-4000（3501-4000 行，未改）；无新测试文件。
+- **B-10 收尾与19–23轮体验合集（3501–3704）**：24.5–24.6 验证并确认 Phase B 全部完成（胶囊 B-1/B-7、每显示器拓扑 B-5、性能模式 B-8、外观 B-9、胶囊余下 B-10），下一步进入 Phase C 内容组件；25章记胶囊稳定停靠位 _capsuleRect 持久化 CapsuleX/Y、展开位_expandedRect 分离、悬停预览不重排、胶囊与预览固定宽钳制160–360取240；外观编辑器防多开单例、整窗拖拽与 ScrollViewer 无限高度坑；文本缩放遍历可视树改 FontSize 不用 RenderTransform、时钟 TextScale 联动、恢复全局需屏蔽 ValueChanged；真圆角用 ApplyRoundedRegion；材质应用到全部界面区域及组件重命名。
+- **二十四轮 Solid 纯色材质与二十五轮今日速览（3705–3916）**：26章照搬 DeskBox 结论加 Solid：不挂控制器、DisposeControllers、表面铺实色 BuildContentSurface；滑块语义 SupportsWidgetOpacity 为 true、SupportsMaterialIntensity 为 false；27章 Glance 定位与数据层 GlanceCalendar 纯逻辑：ChineseLunisolarCalendar 内置农历闰月判定，列八个农历节日、除夕按次日正月初一反推、清明寿星公式、补十五个公历固定节日；UI 层 GlanceWidget 与验证提交。
+- **二十六轮天气组件（3917–4000）**：数据源选 Open-Meteo 不抄 MSN；实现天气拉取、单位与视图；踩坑记录经纬度拼串必须 InvariantCulture 防德语/法语小数逗号进 URL 解析失败，并加测试防回归。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片2058（后续深读候选续审）。
