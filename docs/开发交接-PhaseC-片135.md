@@ -8780,3 +8780,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **首启向导**：ShowFirstRunAsync 取 FirstRunGuide.Steps；主题用 ThemeManager.ResolveEffectiveTheme(LoadTheme) 折成具体 Light/Dark 给画笔（不交 Default 防系统深色+应用强制浅色时反白），ink/accent 取 ThemeBrush.For 有兜底色；建骨架 art/meta/counter/pips/heading/body/jump 布局 MinWidth340 MaxWidth460；ContentDialog 包 ScrollViewer MaxHeight470 右留 16px 避滚动条压 pips；标题/上一步/关闭取当前语言，DefaultButton=Close（不把回车预置成跳转）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1260（后续深读候选续审）。
+## 第一千一百四十二、片1260：ClipboardSelectorWindow.xaml.cs 深读（UI/Views・236→236 行・纯深读片・零码改）：键呼剪贴板选择器单例隐藏复用、复制语义委托页面 VM、光标屏定位、筛选首行选中、双焦点键盘流转、失败留窗亮状态行复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Views\ClipboardSelectorWindow.xaml.cs:1-236（236→236 行，未改）；无新测试文件。
+- **单例/显隐**：私有构造 InitializeComponent、取仓储 new ClipboardPageViewModel（不另写复制语义）、去默认窗框、置顶；静态 Present 惰性单例 ShowSelector；ShowSelector 清搜索框、隐藏旧状态行、PositionNearCursor、AppWindow.Show、SetForegroundWindow+Activate、聚焦搜索框、fire-and-forget ReloadAsync；HideSelector 用 SW_HIDE+AppWindow.Hide 不关闭（保留首建样式开销）；Closed 清 _instance；Activated 状态 Deactivated 即隐藏（失焦收起，防 topmost 挡别的程序）。
+- **定位/加载/筛选**：PositionNearCursor 取 ListMonitors 默认第一块，GetCursorPos 命中哪块屏用哪块（含每屏 Scale）；尺寸按 420×480 DIP×scale 且不超屏，屏内居中 MoveAndResize；ReloadAsync await _vm.LoadCommand.ExecuteAsync(null)（历史页同命令同排序/上限，异常记 Error），再把 _vm.Entries 同步进 _all 并 ApplyFilter；ApplyFilter trim 关键词为空全量否则按 Title/Description IgnoreCase 匹配，重绑 ItemsSource，有结果默认选 0 无结果 -1，空态显隐；Matches null 当不匹配。
+- **键盘/鼠标**：焦点留搜索框继续输入；Search_KeyDown ↑↓调 MoveSelection（空表返；无选中按方向落首/尾，否则 Clamp 进退并 ScrollIntoView）、Enter fire-and-forget CommitSelectionAsync、Esc 隐藏，均 Handled；List_KeyDown 仅 Enter 提交/Esc 隐藏（方向键交列表默认选中移动）；ListItemClick 点击即 CommitAsync；MoveSelection 用 _view 边界。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1261（后续深读候选续审）。
