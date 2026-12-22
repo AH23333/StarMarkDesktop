@@ -9221,3 +9221,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **量尺分段**：第二门要求 `WidgetWindow` 源码存在 `StyleForTheFirstTime()` 与 `ShowOnDesktop()`，且 `Reveal()` 同时调用两者；首装与每次点亮必须分开，才能判断单颗窗口耗时落在哪一步。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1323（后续深读候选续审）。
+## 第一千二百零五、片1323：PresentStepTraceGateTests.cs 深读（Tests・42→42 行・纯深读片・零码改）：主窗 Present 五步计时取证与慢步日志阈值、settings 路由原样的源码门复核。
+- **档**：tests\StarMark.Tests\PresentStepTraceGateTests.cs:1-42（42→42 行，未改）；无新测试文件。
+- **五步插桩**：取 `MainWindow.Present(bool settings,string? settingsTabId=null)` 方法体压平空白，断言五次 `TracePresentStep(sw, mark, ...)` 分别标 `AppWindow.Show`、`Activate`、`ShowWindow(SW_RESTORE)`、`SetForegroundWindow`、`OpenSettingsPage`。
+- **路由与总账**：断言 `Present` 保留 `OpenSettingsPage(settingsTabId)` 路由调用，且包含“Present 全程”慢现场总账日志；`settings` 快捷入口语义不被插桩改掉。
+- **阈值与开销**：`TracePresentStep` 方法体必须含 `now - fromMs >= PresentStepLogMs` 的差值判阈与 `StarLog.Info`；秒表不停表，靠相邻标记差找瓶颈步，快路径（几十 ms）不输出日志。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1324（后续深读候选续审）。
