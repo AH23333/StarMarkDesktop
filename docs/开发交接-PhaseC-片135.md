@@ -11896,3 +11896,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **E/F 背景滚动与直达键**：Solid 刷无 Layer；KeyDown 2 处+Filter 1；PaletteRun 派生全形、All 有无清单两态、空键与假、DisplayName 等；GetInWindowGestures 唯一出口无旧面；App foreach 注册、Run public、可见性闸两处、List 与 Clear。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1705（后续深读候选续审）。
+## 第一千五百八十七、片1705：SourceGate.cs 深读（Tests・357→357 行・纯深读片・零码改）：测试共用源码扫描工具——RepoRoot 向上 10 层找 StarMark.sln 否则抛；ReadRepoFile；IsGeneratedOrThirdPartyCopy 跳 bin/obj/publish/dist/tools/InnoSetup6；ReadRepoUnder 递归 *.cs 跳过 obj/bin 与 *.g.cs/*.g.i.cs、返回仓根相对路径、空结果抛；ReadRepoPartials 拼主文件+同前缀 .*.cs（xaml.cs 剥 .xaml 再拼、排除 .g.cs）按路径排序，缺失抛；MethodBody 锚点必须恰 1 处，支持表达式体（=> 到分号）与块体花括号配平，找不到抛；Count Split；Squash 压空白；Code=FormatScanner.Scan.Code 抹注释；PsCode 按 # 去行尾（约定脚本字符串不写 #）；WithoutMethod 挖掉方法体；Between from..to 校验；JsBraceDepthInBaseProps 用花括号深度判顶层 prop；StripJsCommentsAndStrings 等长抹 JS 注释/字符串保留换行；RowSlots 用表三列 {n} 去重数槽，键不存在抛；Cjk 正则含汉字假名全角；LogHeads StarLog/Debug/Trace；ScreenWords 按行排除日志头取 CJK 片段；KeyedCallSites 括号深度扫 LocMessage.Of(字面键,…)：跳空白、非引号跳过（三元不归），处理字符串转义，记录顶层逗号数实参与行号，from 只推进 head 长度保留嵌套调用。
+- **档**：tests\StarMark.Tests\SourceGate.cs:1-357（357→357 行，未改）；无新测试文件。
+- **路径/普查**：RepoRoot 十层找 sln 否则抛；ReadRepoFile；跳六类产物/第三方；ReadRepoUnder 跳过 obj/bin 与两类生成文件、仓根相对、空抛。
+- **partial/方法切取**：ReadRepoPartials 剥 .xaml 拼主与分段、排除 .g.cs、排序、缺失抛；MethodBody 恰 1 锚点、表达式体到分号、块体花括号配平、找不到抛；Count/Squash。
+- **源码/JS 工具**：Code 抹注释；PsCode 按 # 截行；WithoutMethod；Between 校验；JsBraceDepthInBaseProps 判顶层；StripJsCommentsAndStrings 等长保换行。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1706（后续深读候选续审）。
