@@ -12862,3 +12862,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **真机与收口**：zh/en/ja逐档验无选区提示且PNG零写、放开Ctrl交真窗成功、拒写目录报存图失败并计数DENIED；全量6597通过0失败；三条提交未推。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1843（后续深读候选续审）。
+## 第一千七百二十五、片1843：StarMark.Integrations.csproj 深读（StarMark.Integrations・28→28 行・纯深读片・零码改）：集成层工程——net10 x64、AllowUnsafeBlocks、Sqlite包、Abstractions/Data引用与双测试可见性。
+- **档**：src\StarMark.Integrations\StarMark.Integrations.csproj:1-28（28→28 行，未改）；无新测试文件。
+- **目标属性**：net10.0-windows10.0.19041.0、x64、RootNamespace StarMark.Integrations、Nullable/latest/ImplicitUsings、AllowUnsafeBlocks true、SupportedOS 19041。
+- **引用**：项目引用Abstractions与Data；包引用Microsoft.Data.Sqlite 8.0.10。
+- **可见性**：InternalsVisibleTo同时给StarMark.SmokeTest与StarMark.Tests，便于冒烟和单测直达内部探针。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1844（后续深读候选续审）。
