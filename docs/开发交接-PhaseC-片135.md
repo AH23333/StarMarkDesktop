@@ -8654,3 +8654,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **行构造**：BuildRow 显示 sceneId；!onDisk 时附 board.row.missing 小字并把打开按钮 IsEnabled=false（缺档调 OpenSceneAsync 会静默新起空板，这里堵住且只留解除），✕ 按钮 E711；三列 Grid（文字拉伸、打开 Auto、解除 Auto）；点击 async 转交 openAsync/removeAsync。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1242（后续深读候选续审）。
+## 第一千一百二十四、片1242：KeyboardHookService.cs 深读（UI/Helpers・192→192 行・纯深读片・零码改）：WH_KEYBOARD_LL 录制钩子、委托保活与 Win32 错误码带出、修饰键自累计与左右同名重算、仅吞当前按下与回调防抛复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\KeyboardHookService.cs:1-192（192→192 行，未改）；无新测试文件。
+- **安装/状态**：WH_KEYBOARD_LL=13 低层钩子专供快捷键录制（摆脱 WinUI 焦点树且能录 Win 组合键），要求带消息泵的 UI 线程安装；_hook/_proc（委托必须长期持有防 GC 崩进程）、_down HashSet<uint>、_swallowCurrentDown/_inDownCallback、CurrentModifiers、Started；TryStart 幂等，清 _down、修饰位先 ReadSystemModifiers 对系统现状兜底、SetWindowsHookEx(13,HookCallback,0,0)，失败紧跟 Marshal.GetLastWin32Error 取码并清 _proc 返 false，成功 true；Stop 解钩、清引用集合与修饰位；Dispose=Stop。
+- **回调分流**：HookCallback 读 lParam 首字段 vkCode、msg=wParam.ToInt32；KeyDown/SysKeyDown 先 TrackDown 再置 _inDownCallback 调 KeyDown（finally 落 _inDownCallback=false、取 _swallowCurrentDown 并复位）；KeyUp/SysKeyUp 先 TrackUp（从 _down 移除后 RecomputeModifiers 处理左右同名修饰任一仍按即留位）再调 KeyUp；全程 try/catch 空吞防异常穿越原生边界杀进程；swallow 为真返 1 截停（下层/全局热键收不到），否则 CallNextHookEx。
+- **吞键/修饰判据**：SwallowCurrentKeyDown 仅 _inDownCallback 内生效（避免把标志留给下一次无关按键误吞；录制自动定稿按下回调内恢复全局热键后，这次按键不再命中刚设的热键）；IsKeyPressed 取 GetAsyncKeyState & 0x8000 只认当前按住防历史脏位；ReadSystemModifiers 遍历 HotkeyKeys.ModifierBits/CodesOf 不重抄左右/通用码表。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1243（后续深读候选续审）。
