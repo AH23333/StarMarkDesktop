@@ -8689,3 +8689,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **按需/说明卡**：AnnounceOnDemand 无论结果都 ShowCard(checkTitle, report, HasDownloadableRelease?PageUrl:null)（只有真有可下载新版才附带发布页动作）；ScheduleChangelogAfterUpdate Task.Run 延迟 10 秒调 service.ChangelogAfterUpdateAsync，null 静默，非 null 投 ShowChangelogCard，异常记日志不上抛。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1247（后续深读候选续审）。
+## 第一千一百二十九、片1247：MainWindow.Theme.cs 深读（UI/MainWindow・201→201 行・纯深读片・零码改）：主窗主题/材质刷新防递归、背衬与实色分支、三态循环单出处、标题栏与弹窗同步、400ms 全树重建防抖复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\MainWindow.Theme.cs:1-201（201→201 行，未改）；无新测试文件。
+- **外观刷新**：_refreshingAppearance 防 RequestedTheme 触发 ActualThemeChanged 递归；RefreshAppearance 由 _themePref 推导 TargetTheme（Default 看系统）、读背衬 kind 与 opacity、translucent=kind!=None、customTint；先同步 RootGrid.RequestedTheme 再 WidgetAppearance.ApplyBackdrop；背衬生效铺透明层，None 走实色（自定义 tint 或 F3F3F3/202020 按明暗，避开冻结应用主题），其余走 MainWindowSurfaceBrush；随后标题栏按钮、来源高亮、状态点、CenteredDialog.ApplyThemeToOpenDialogs；画板主题自片273 独立不再随主窗推；异常 Error finally 复位。
+- **主题循环/同步**：ThemeButton_Click 与命令面板共用 CycleTheme（Default→Light→Dark→Default 单出处）；ApplyThemePreference 写 _themePref、SaveTheme、UpdateThemeIcon、ScheduleAppearanceReapply（不直刷），再触发 ThemePreferenceQuickSwitched 让设置页同步；RefreshThemeIcon 供设置页保存链尾拍改图标并走同一防抖；UpdateThemeIcon 切太阳/月亮/自动字形并用 LocText.SetToolTipKey 挂 theme.tip.* 键随语言换。
+- **防抖**：ScheduleAppearanceReapply 惰性建 400ms DispatcherTimer，Stop/Start 续期合并（连切主题只在最后一场全树重建，防 WinRT 终结器竞态坑 #1161）；Tick 停表→RefreshAppearance→ApplyTitleBarButtonColors→fire-and-forget _widgetManager.ApplyThemeToAllAsync(_themePref) 推独立组件窗；启动首帧由主窗构造链直调 RefreshAppearance 不走防抖，避免先闪旧主题。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1248（后续深读候选续审）。
