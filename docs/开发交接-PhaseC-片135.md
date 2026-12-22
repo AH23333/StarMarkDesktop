@@ -12295,3 +12295,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **方向与nack/菜单族**：反方向UnknownName；bridge.reply只在进向且ok必带；五颗索取形状（export须kind、其余无参）+pin零字段+menu.set十键全必带。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1762（后续深读候选续审）。
+## 第一千六百四十四、片1762：AiSummaryTests.cs 深读（Tests・523→523 行・纯深读片・零码改）：AI 摘要/README问答的无模型半场（提示词/编排/指纹/合窗）——提示词：System三语用本语自称并钉一两句；User带标题/URI/描述/README而空白整段不发；TrimReadme空白回null、未超原样、超长截帽补省略号且长度≤帽+1。编排：成功裁白、Usage同引用、Attempts=1、首帽=MinBatchMaxTokens、超时实参；Truncated一次升到MaxBatchMaxTokens并合并两发用量（输入300/输出130/Estimated）；到顶再截即收口两发；TimerTask可重试退避按FirstRetryDelaySeconds；RateLimited的RetryAfter 600夹到MaxRetryAfterSeconds；Unauthorized不重试且键ai.failure.unauthorized；空白答案判ai.summary.blank/BadResponse；异常收成ai.summary.failed且一次。问答：AskSystem三语自我介绍+honest+无markdown；AskUser带Summary/历史/问，空段不发；历史只留最近MaxHistoryTurns、单问单答截MaxHistoryChars补省略号；问题先Trim再截MaxQuestionChars；Ask成功带同地板帽与超时；Ask共用升帽循环。摘抄：User带Saved excerpts且空白跳过不占号、空节整段不发；只留最近MaxExcerpts且单段截MaxExcerptChars；Ask与Summarize同走Fields。指纹：SHA256小写hex64、纯函数稳定、标题/描述/README/摘抄/语言任一变化即变。合窗：三语全帽同时顶满（含往轮/总/问题超帽）提交Problem()为null且当前问与最新轮在、最旧轮让位；30k URI截帽两腿均合窗；Fields直接传3倍README也截帽、纯空白不出现README节。取消：预取消零调用抛OCE；退避等待中取消只调一次且等待一次。
+- **档**：tests\StarMark.Tests\AiSummaryTests.cs:1-523（523→523 行，未改）；无新测试文件。
+- **提示词/材料收口**：三语System自称+纪律；User字段与空白省略；TrimReadme空白/原样/截帽补点。
+- **Summary编排**：成功裁白+Usage同引用+首帽地板上限；截断升帽合账、到顶停；可重试退避/RetryAfter夹顶/致命不重试/空正文/异常收口。
+- **Ask问答历史**：AskSystem诚实与禁令；AskUser空段省略、历史最近N、单轮截字、问题Trim截帽；Ask地板帽/共用升帽。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1763（后续深读候选续审）。
