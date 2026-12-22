@@ -11385,3 +11385,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **四颗只进日志生产者**：SettingsPageViewModel.Safe 体 StarLog.Error 恰 1 且 what 行皆含 StarLog；Todo 的 GuardAsync(string what 体 StarLog.Error(what, ex) 恰 1、整档 GuardAsync( 字面实参 8 处；QuickLaunchDrop 里 DropFormats 行 4、含 StarLog 3、private static string DropFormats 1；CaptureOverlay DeviceName 行 4，ScreenshotService 里带 StarLog 的 2。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1632（后续深读候选续审）。
+## 第一千五百一十四、片1632：ClipboardOrphanCleanupTests.cs 深读（Tests・261→261 行・纯深读片・零码改・挂 LocaleGlobal）：ClipIMG-3a §3-Q6 第二类图有行无——真仓储＋真临时目录（ClipAssets.FolderOverride 指到临时夹）：扫描三分类孤儿/临时件/缺失行，行认领主图与缩略图不误判、他人文件入孤儿且字节 2048、无行空目录 NothingToDo 不算错；清理删孤儿与临时件但不碰被认领文件、删前重扫使刚被认领的 late.png 存活、被占用 busy.png 计 Failed 留盘不抛、无事可做四项归零、二次点击幂等归零；DescribeOrphans 0 颗交 null（非空串）、>0 交 clip.orphans.some 且 Args 为颗数与 DescribeBytes；CleanupConfirmBody 中文屏：写目录名、承诺不动历史、承认截断列上限条并注 其余 3 个没有列出、tempCount=0 不提临时件；四形：只孤儿列名、只临时件说 2 个没写完的临时件 不列空名单、两者皆有且说不可能是你的文件、全形不含 请（责任不推回用户）。
+- **档**：tests\StarMark.Tests\ClipboardOrphanCleanupTests.cs:1-261（261→261 行，未改）；无新测试文件。
+- **扫描三分类**：LiveRowAsync 后主图与缩略图落盘＋someone_elses.png 2048＋TempNameOf(main) 64：OrphanNames 恰 someone_elses.png、TempNames 恰临时名、MissingRowIds 空、OrphanBytes 2048；空库目录 ScanAsync 非 null 且 NothingToDo 真。
+- **清理四态**：两孤儿 1000+2000 与一临时件 50 后 Clean 得 Deleted=2 TempDeleted=1 DeletedBytes=3000 Failed=0，被认领主图/缩略图仍在盘；先扫空再记录认领 late.png 后 Clean Deleted=0 且 late.png 仍存；锁住 busy.png（FileShare.None）时 Clean Deleted=0 Failed=1 锁释放后文件仍在；只活行时四项和为 0；删 gone.png 首轮 Deleted=1 次轮 Deleted+TempDeleted=0。
+- **孤儿句纯函数**：DescribeOrphans(0,0) 为 null；(1,2048) 与 (7,20MB) 的 Key 为 clip.orphans.some，Args 为 count 与 ClipAssets.DescribeBytes(bytes)；InChinese 先存后恢复 Locale 防抢静态语言。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1633（后续深读候选续审）。
