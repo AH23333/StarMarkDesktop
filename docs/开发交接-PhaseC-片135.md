@@ -6661,3 +6661,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 摘抄仍新挂在前、顺序不变，单段仍截到 MaxExcerptChars 并补省略号；② null／纯空白段继续跳过，整节全空仍不发；③ 无摘抄或 excerpts=null 的早退未动。以上只记录不扩本轮。
 - **验证**：build 0/0（build955red.log/build955.log）＋旧码红 red955.trx 1 红（总计 1）＋定向 32/32＋docgates-955 34/34＋docgates-955b 34/34＋全量 `8611/8611`（wi37c-955.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片956（文本/AI 边界续审）
+## 八百三十八、片956：RssSourceList.cs 深读（Core/Feed・59→59 行・实锤 1 颗 behavior 已修＋1 例门测）：撞号重编抢走后面唯一合法原 id。
+- **档**：src\StarMark.Core\Feed\RssSourceList.cs:35,49（现 59 行）；tests\StarMark.Tests\RssSourceListIdReservationTests.cs:1-28（新建，28 行；Fact :12）。
+- **实锤**：旧实现 `nextFreeId=1` 后只查 `usedIds`；输入 id 为 `1,1,2` 时第二行撞号先拿 2，第三行原本唯一的 id=2 被挤成 3，违「撞号/非正才重编」并会让按 id 对号的抓取状态/缓存失配。修法 line35 用 `stored` 全部正 id 预建 `reservedIds`，line49 分配新号同时跳过 `reservedIds`/`usedIds`；输入产出 `[1,3,2]`；仍 59 行，`:28-58`/`:53-54` 旧指针零漂移。
+- **门测**：新建 Fact `RenumberingDoesNotStealLaterRowsOriginalId`（RssSourceListIdReservationTests.cs:12-27，新文件 28 行），断言 `[1,1,2]` 后行 0/id=1、行 2/id=2 保住，行 1 获其它正号；旧码 red956.trx 1 红 0 绿（总计 1，`result[1].Id==2`），修后定向 `RssSourceListTests|RssSourceListIdReservationTests` 14/14（target956.trx）。
+- **观察项**：① 重复 URL 先按 OrdinalIgnoreCase 去重，被丢弃行的正 id 仍占位但只留无伤缺口；② `stored` 多枚举一次（数组/JSON List 输入无副作用）；③ 顺序、域名兜底、URL 裁剪、缓存身份前缀未动。以上只记录不扩本轮。
+- **验证**：build 0/0（build956red.log/build956.log）＋旧码红 red956.trx 1 红（总计 1）＋定向 14/14＋docgates-956 34/34＋docgates-956b 34/34＋全量 `8612/8612`（wi37c-956.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片957（订阅/设置边界续审）

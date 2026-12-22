@@ -32,7 +32,7 @@ public static class RssSourceList
 
         var seenUrls = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var usedIds = new HashSet<int>();
-        var nextFreeId = 1;
+        var nextFreeId = 1; var reservedIds = new HashSet<int>(stored.Where(static r => r is { Id: > 0 }).Select(static r => r.Id));
 
         foreach (var raw in stored)
         {
@@ -45,7 +45,7 @@ public static class RssSourceList
             var id = raw.Id;
             if (id <= 0 || !usedIds.Add(id))
             {
-                while (usedIds.Contains(nextFreeId)) nextFreeId++;
+                while (reservedIds.Contains(nextFreeId) || usedIds.Contains(nextFreeId)) nextFreeId++;
                 id = nextFreeId;
                 usedIds.Add(id);
             }
