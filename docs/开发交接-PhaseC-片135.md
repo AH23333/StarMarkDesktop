@@ -8416,3 +8416,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **删/台账**：DeleteRule 同一 IMMEDIATE 事务先删 rule_runs 再删 rules 防外键冲突与孤儿台账；GetSucceededRunKeys 只取 result='ok' 的 (rule,item) HashSet，error 行不在集下轮重试；AddRuns 空表直返，否则单事务逐条 INSERT triggered_at 同批同 now，空/null Result 归一 'error'，ErrorMessage null 存 DBNull。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1208（后续深读候选续审）。
+## 第一千零九十、片1208：GdiScreenCapture.cs 深读（Integrations/Capture・258→258 行・纯深读片・零码改）：虚拟桌面 BitBlt 抓屏、HEADER 逐字段写偏移与先摘位图再 GetDIBits、PNG 统一编码与裁剪复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Capture\GdiScreenCapture.cs:1-258（258→258 行，未改）；无新测试文件。
+- **全绿面**：GetSystemMetrics 取虚拟屏 x/y/w/h，非正返 zeroSize；字节数 long 计算超 512MB 返 tooLarge；GetDC→CreateCompatibleDC→CreateCompatibleBitmap→SelectObject 逐级判空返键；BitBlt 带 SRCCOPY|CAPTUREBLT 防置顶窗漏截，失败带 GetLastWin32Error；finally 按序释放 info/恢复旧对象/DeleteObject/DeleteDC/ReleaseDC。
+- **位图头/读取**：info AllocHGlobal(headerSize+1024) 先清零再按真实偏移 0/4/8/12/14 写 biSize/biWidth/负高/biPlanes=1/biBitCount=32，BI_RGB 余字段零；取像素前把位图从 DC 摘下来再 GetDIBits DIB_RGB_COLORS 防部分驱动返回 0 无错误码；lines==0 返 readPixelsFailed；PixelBuffers.MakeOpaque 强制全不透明；catch 返 failed(ex.Message) 走实参不归重套 rawValue。
+- **编码/裁剪**：EncodePngAsync 校验正尺寸与缓冲长度，Bgra8/Straight/96DPI 送 BitmapEncoder 唯一编码口，Flush 后 Seek(0)，catch 先 Dispose 流再抛；SavePngAsync 建目录、File.Create、CopyToAsync(CancellationToken.None) 返回 bool，取消/异常都返 false；Crop 按 FrameCopyRequest 偏移逐行 BlockCopy 独立分配目标，不原地共享。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1209（后续深读候选续审）。
