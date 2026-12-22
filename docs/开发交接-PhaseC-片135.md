@@ -9382,3 +9382,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **三色与灰**：`ActivityChangeToBrushConverter` 中 Removed→Critical、Modified→Caution、默认→Success、Neutral→NeutralBrush 四条都需在场；既有 11 档增删改颜色一分不动。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1346（后续深读候选续审）。
+## 第一千二百二十八、片1346：EverythingSortAndSizeTests.cs 深读（Tests・64→64 行・纯深读片・零码改）：排序下拉到 Everything SDK 枚举值映射、未映射项返回 null、零哨兵规避与 FileSizeText 单位进位的断言复核。
+- **档**：tests\StarMark.Tests\EverythingSortAndSizeTests.cs:1-64（64→64 行，未改）；无新测试文件。
+- **SDK 枚举值**：`recent` 映射 `EverythingSort.DateModifiedDescending`、`name` 映射 `NameAscending`；另断言 NameAscending=1、DateModifiedDescending=14 且映射结果非 0，因 Query 用 0 作“不下发排序”哨兵。
+- **未映射回落**：null、空串、relevance/stars/starred/collected/whatever 都断言 `Map` 返回 null（不下发默认排序），避免硬套相近值导致静默排错序。
+- **体积格式**：`FileSizeText.Human` 覆盖负数空串、0 B、999 B、1024→1 KB、1536→1.5 KB、1 MB、1 GB、2 GB；测试用千位整除与一位小数规则。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1347（后续深读候选续审）。
