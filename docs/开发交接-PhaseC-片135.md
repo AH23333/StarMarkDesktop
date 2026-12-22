@@ -8213,3 +8213,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **数值/溢出**：数字按 InvariantCulture Float|AllowThousands 解析（trim 后），失败返 badNumber 带槽键与原文；switch 交 QuickMath 对应算法；catch OverflowException 返 rej.overflow 拒绝句不让异常穿透逐键回调致结果框停旧数。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1179（后续深读候选续审）。
+## 第一千零六十一、片1179：ItemRepository.Snapshots.cs 深读（Data/ItemRepository・149→149 行・纯深读片・零码改）：实例本地条目精确前缀读取、IMMEDIATE 事务全量替换、搜索文本重建与按名重挂标签复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Snapshots.cs:1-149（149→149 行，未改）；无新测试文件。
+- **全绿面**：Get 按 source=local 且 substr(source_id,1,length(@prefix))=@prefix 二进制精确圈定 `instanceId|`，不用 LIKE 防 %/_/大小写通配；空 instanceId 回空；按 created_at 升序读并 MapItem。
+- **替换事务**：Replace 空 instanceId 直接返回；BeginImmediate 单事务先前缀删本实例旧行（级联 item_tags）再逐条 INSERT RETURNING id，按 title/description/notes/tags 拼 raw 经 CjkTokenizer.ExpandForIndex 写 search_text，保留 hidden/pinned/notes/subtitle/uri/description，时间 0 回填 now，stars/file_size/synced 置 NULL。
+- **标签/通知**：每条 tag 非空白 Trim 后 LinkTagByNameAsync 在 SELECT id COLLATE NOCASE 命中复用，否则 INSERT 后 last_insert_rowid；INSERT OR IGNORE item_tags 幂等；回填 item.Id 新 id；提交后 DataChangeHub.Notify(Items)。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1180（后续深读候选续审）。
