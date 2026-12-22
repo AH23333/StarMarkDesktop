@@ -6862,3 +6862,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：Dispose 释放两 provider，共享 HttpClient 的生命周期由内部 provider 约定，非缺陷。
 - **验证**：无码改；docgates-985 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片986（Abstractions/Insights）。
+## 八百六十八、片986：HealthReport.cs 深读（Abstractions/Insights・122→122 行・纯深读片・零码改）：健康报告 DTO 字段、活跃度直方图/清单与本地化键全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Insights\HealthReport.cs:1-122（122→122 行，未改）；无新测试文件。
+- **全绿面**：报告集合字段均默认非 null 空表；因素 Label/Detail 走 LocMessage 延迟取词。
+- **核对**：活跃度清单与直方图同趟产出长度构造相等；PushedAt 产出侧体检越界当 null。
+- **观察**：Score 范围由 InsightsService 保证，DTO 不重复校验，属层间契约。
+- **验证**：无码改；docgates-986 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片987（Integrations/Clipboard）。
