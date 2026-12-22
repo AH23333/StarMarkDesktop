@@ -8899,3 +8899,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **对比/标签/删除**：MenuFlyout_Opening 现查 MainViewModel.Compare.Contains(vm.Id) 贴 compare.remove/add 键（在篮状态会变，不静态不镜像）；Menu_Compare 交 CompareActions.Toggle 三态回执；Tag_Chip_Click/Tag_Remove_Click 从 Button.Tag string 取标签发事件，Tag_Add_Click 发 TagAdd；DeleteClipboard_Click 按 Type==File 走 ItemCardActions.DeleteFileRow(Id) 只删行，否则 DeleteClipboard(vm) 删行+附件，判据出现与否归 ItemCardPolicy 两边各一主人。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1277（后续深读候选续审）。
+## 第一千一百五十九、片1277：MainWindow.Status.cs 深读（UI/MainWindow・314→314 行・纯深读片・零码改）：状态点/来源高亮主题画笔、工具条下发与页面钩子、状态行动态 LocText、同步全流程进度/取消/部分失败/跳源/鉴权一键换 Token、通知卡世代号防旧计时错关与多种薄包装复核，记同步无单飞观察项。
+- **档**：src\StarMark.UI\MainWindow.Status.cs:1-314（314→314 行，未改）；无新测试文件。
+- **主题状态/工具条**：SetStatusDot 记 _statusKind 并按 RootGrid.ActualTheme 取 Success/Caution brush（词典缺退回资源）；SetSourceButtonsHighlight 取 accent/muted，onAccent 用 ReadableOn(accent.Color) 算可读色否则 TextOnAccent，五颗来源按钮（all/star/bookmark/file/clipboard）按 tag 匹配上强调底色/文字、其余透明；PushToolbarToContent 防 XAML 期空控件，仅 SearchPage 下发 source/sort/hidden+HookLanguageOptions+SyncLanguageCombo，FolderTreePage 下发三态+SyncLanguageCombo(null)。
+- **状态行/取消**：SetStatusText 唯一出口 LocText.SetMessage(StatusText,message) 把当前句写进注册项，换语言重贴不回到 XAML 常态键；SyncButton_Click fire-and-forget DoSyncAsync；_syncCts 非空时 SyncCancelButton_Click Cancel、禁用按钮、状态 top.statusCancelling（瞬时禁防连点，等 HTTP 回包退）；DoSyncAsync 开头禁用同步钮/显进度条与取消钮/状态点 Caution/状态行 syncing/关旧 InfoBar，建新 cts 赋 _syncCts。
+- **同步结果分族**：await SyncCoordinator.SyncAllAsync(cts.Token) 得 summary，SetStatusText(summary.Message())；失败数 0：SkippedLines/TruncatedLines 双空→Success syncDoneTitle 6.5s，任一非空→Informational 标题优先 skipped 否则 truncated、正文 SkippedOrTruncatedLines 合并两名单 6.5s（没拉全不说失败也不冒绿只说全完）；失败数>0：含 Auth 失败则 needsToken，Warning syncPartialTitle+FailureLines，needsToken 时 autoClose=-1 且动作按钮 top.syncFixToken 跳设置通用页，否则 9s 自动收；成功/部分后 status dot Success（失败由卡说明）、LoadCountsAsync、LoadStarLanguagesAsync。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1278（后续深读候选续审）。
