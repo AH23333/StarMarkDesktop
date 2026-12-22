@@ -10790,3 +10790,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **运行时两尺**：预取消 token 时 reader.ReadRecent(50) 与 reader.Search(STARMARK,50) 都抛 OperationCanceledException 本型（不是空列表）；不取消时两条腿均非空且无 IsGroup 行；DittoSource 预取消 FetchAsync/SearchAsync 都抛 OCE；正常 Fetch 2 条、Search 命中 ditto:21；自建最小 Main/Data 库（21/22 文本＋23 分组）不复用 DittoSourceTests 共享夹具（#160）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1547（后续深读候选续审）。
+## 第一千四百二十九、片1547：ExcerptAutoUiGateTests.cs 深读（Tests・187→187 行・纯深读片・零码改）：片390/P-336 自动摘抄词门与接线——六键三语 excerpt.auto.*、管理面板开关初始照臂/Checked 收臂/Unchecked 只收自己、历史未开照实说绝不代开隐私开关、监听搭车历史成功之后且仅文本帧、目标没了与 Stop 收臂、事件线程池发经 DispatcherQueue 回 UI 走短通知、裁决链与手贴同源且零 Win32/零裸 SQL。
+- **档**：tests\StarMark.Tests\ExcerptAutoUiGateTests.cs:1-187（187→187 行，未改）；无新测试文件。
+- **六键三语与站点**：AutoKeys（excerpt.auto.label/hint/armed/historyOff/disarmed/attached）三语非空且键族不挂 card.*；五颗面板键在 ExcerptActions 点名，attached 通知键在 App 点名。
+- **管理开关**：ExcerptActions 初始 `IsChecked = watcher.AutoExcerptItemId == vm.Id`（单焦点换人旧面板不撒谎）；Checked 写 AutoExcerptItemId = vm.Id 收臂；DisarmAutoExcerpt 仅当臂等于自己才清 0（别人臂不动）；autoToggle 与 autoHint 都 content.Children.Add 进面板。
+- **诚实口径与管道挂钩**：ArmAutoExcerpt 查 watcher.IsRunning 并点名 excerpt.auto.historyOff；ExcerptActions 无 ApplyClipboardHistory 与 .TryStart()（隐私开关只用户自己在设置页开）；ReadLoopAsync 中 ClipboardCapture.CaptureAsync 早于 ClipboardExcerpt.AttachAsync（历史先挡回声/重复/过短/敏感/暂停），条件 excerptTarget > 0 && image is null && raw is not null 仅文本帧，var excerptTarget = AutoExcerptItemId 现读（volatile long）；SkippedTargetMissing 清臂、Stop 清臂；event Action<long,string> AutoExcerptAttached 且 Invoke(excerptTarget。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1548（后续深读候选续审）。
