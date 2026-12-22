@@ -10783,3 +10783,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **两裁两支与合成唯一**：SnapshotToClipboard 与 SavePng 各恰 1 Compose()、无 CropBgra/FrameOf、交 shot.Pixels,shot.Width,shot.Height 整页（留档要看整块板上下文，唯一有意分岔）；SnapshotToPin 与 SnapshotToBoard 都含同一 FrameOf/ PaddingDip*shot.Scale /CropBgra（同尺不各算）；全档 Compose(); 恰 4 处。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1546（后续深读候选续审）。
+## 第一千四百二十八、片1546：DittoCancellationGateTests.cs 深读（Tests・187→187 行・纯深读片・零码改）：Ditto 源取消闸（P-32 站点②）——源码尺与运行时尺各一维：两公共出口都 Task.Run 带令牌且令牌下传两查询、Reader 两循环边界 ThrowIfCancellationRequested 且掐中上抛、真失败改抛 SourceReadException 不吞空表；预取消真抛 OCE、不取消照旧读出且分组行仍被挡。
+- **档**：tests\StarMark.Tests\DittoCancellationGateTests.cs:1-187（187→187 行，未改）；无新测试文件。
+- **Source 源码尺**：DittoSource.cs 恰 2 处 Task.Run( 与 2 处 `}, ct);`，ReadRecent(MaxSync, ct)、r.ReadRecent(Math.Max(1, filter.MaxResults), ct)、r.Search(query, Math.Max(1, filter.MaxResults), ct) 各 1，门口 ct.ThrowIfCancellationRequested(); 1 处（已取消不付探测税）；不含 Task.FromResult（旧同步体禁回）。
+- **Reader 源码尺**：DittoDatabaseReader.cs 恰 2 处 CancellationToken ct = default)、4 处 ct.ThrowIfCancellationRequested();（每查询两道：逐行取回＋逐颗补附件）、2 处 catch (OperationCanceledException) { throw; }（掐中上抛在抛失败前）、0 result.Clear();（P-28B′ 删兜错：吞空表会被协调器记 Success=true,PulledCount=0）、2 处 throw new SourceReadException(。
+- **运行时两尺**：预取消 token 时 reader.ReadRecent(50) 与 reader.Search(STARMARK,50) 都抛 OperationCanceledException 本型（不是空列表）；不取消时两条腿均非空且无 IsGroup 行；DittoSource 预取消 FetchAsync/SearchAsync 都抛 OCE；正常 Fetch 2 条、Search 命中 ditto:21；自建最小 Main/Data 库（21/22 文本＋23 分组）不复用 DittoSourceTests 共享夹具（#160）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1547（后续深读候选续审）。
