@@ -6806,3 +6806,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：板子未在场提示留 UI RequireRunning，属分层设计。
 - **验证**：无码改；docgates-977 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片978（Core/Capture）。
+## 八百六十、片978：CaptureGate.cs 深读（Core/Capture・77→77 行・纯深读片・零码改）：截图族总开关、会话闸与托盘可见性同判全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Hotkeys\CaptureGate.cs:1-77（77→77 行，未改）；无新测试文件。
+- **全绿面**：三条 selection 动作同受总开关约束；RegistersHotkey/ShowsTrayItem 同一判据；两条贴图管理动作持续放行。
+- **核对**：BlockOf 先总开关后会话忙；ReasonFor 三态含 None→null 判放行。
+- **观察**：selection 判别为闭集，新增 screen.* 动作需确认归类。
+- **验证**：无码改；docgates-978 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片979（Core/Ai）。
