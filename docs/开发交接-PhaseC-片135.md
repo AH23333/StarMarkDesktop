@@ -13422,3 +13422,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **主菜单注入与外观**：MutationObserver守引擎主菜单挂载后注入StarMark组，幂等查重；六颗动作png/pin/svg/scale/background/folder加两行只读status/hidden；busy只压导出与贴桌面三颗，folder仅上次写成且仍在盘上时才亮；关菜单点击原触发器。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1923（后续深读候选续审）。
+## 第一千八百零五、片1923：manifest.json 深读（assets/boards・714→714 行・纯深读片・零码改）：画板资产清单——Excalidraw 0.18.0 源包与构建工具指纹，逐文件字节数与 SHA-256 封存。
+- **档**：assets\boards\manifest.json:1-714（714→714 行，未改）；无新测试文件。
+- **清单头与来源**：schemaVersion为1，生成时间2026-10-30T14:02:59Z；源包固定@excalidraw/excalidraw@0.18.0并给tarball SHA-256；构建链记esbuild 0.25.12与Node v24.22.1，mermaidStub为真，xiaolaiCut标明主区U+4E00..U+9FA5裁决口径且规则主人为stage-assets.py。
+- **核心产物封存**：board-bridge.js 30320字节、board.html 1014字节、excalidraw.min.js约4.88MB、index.css 144689字节，各给完整SHA-256；清单按path排序，给assets/boards资产一致性提供机器可核的字节与摘要基准。
+- **字体分片结构**：fonts下含Assistant四档、Cascadia、ComicShanns、Excalifont、Liberation、Lilita、Nunito、Virgil及大量Xiaolai按哈希命名的woff2分片，逐项列bytes与sha256，服务离线与中文字形按需加载分片策略。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1924（后续深读候选续审）。
