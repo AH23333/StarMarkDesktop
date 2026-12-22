@@ -11364,3 +11364,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **卡片与设置卡**：CardXaml IsStale 绑 BoolToOpacity 恰 1、StaleTip Mode=OneWay 恰 1，App.xaml 有 BoolToOpacity 资源；CardVm 含 IsStale => _item.Stale、_ => card.tip.stale、Locale.T(Health switch、_item.Stale == other.Stale；SettingsXaml HasStaleBookmarksNotice 与 HasStaleBookmarks 各 1、CleanStaleBookmarksCommand 1；StaleVm 无 HasStaleBookmarksNotice => HasStaleBookmarks，含 HasStaleBookmarksNotice => StaleBookmarksStatus is not null，RefreshStaleBookmarksAsync 体 LocMessage.Of 恰 3 且无 DeleteStaleAsync。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1629（后续深读候选续审）。
+## 第一千五百一十一、片1629：FrozenTreeManifestGateTests.cs 深读（Tests・255→255 行・纯深读片・零码改）：P-209 冻结清单 starmark-tree.json 形状＋行为闸门——①名字过 UpdateManifestCodec.IsSafeRelativePath（无点前缀）且 publish-tree/verify-tree 两侧同串；②产树确定性：Ordinal 排序、无 Get-Date/DateTime/generatedAt/LastWriteTime、版本读 props 正则、commit 由 rev-parse HEAD、无 BOM UTF-8 WriteAllText 与 ConvertTo-Json；③验证器只读不 dotnet 不 Copy-Item、每行含 -ne 必含 throw；④三处调用点（publish-tree/package/make-installer）各恰 1 次 verify-tree.ps1 且紧跟看 -not $? 后 200 字内 throw，打包路多传 -ZipPath $zipPath；⑤真跑验证器：临时树三档含子目录写清单后诚实树 exit 0、诚实 zip（反斜杠条目名）exit 0；改一字节拒；缺清单拒；多 extra.dll 拒；zip 混 smuggled.dll 拒；ExpectVersion 8.8.8 对清单 9.9.9 拒；进程 120 秒超时杀。
+- **档**：tests\StarMark.Tests\FrozenTreeManifestGateTests.cs:1-255（255→255 行，未改）；无新测试文件。
+- **名字/冻结/只读**：IsSafeRelativePath(starmark-tree.json) 真且两脚本 PsCode 含该名；publish-tree PsCode 含 [Array]::Sort、[System.StringComparer]::Ordinal，不含四时间词，含 Version 正则与 rev-parse HEAD、UTF8Encoding/WriteAllText/ConvertTo-Json；verify-tree PsCode 无 dotnet 无 Copy-Item，含 -ne 的行皆含 throw。
+- **三调用点同尺**：Tree/Package/Maker 三脚本 PsCode 各 verify-tree.ps1 恰 1 次，其后 400 字内 -not $? 且 guard 后 200 字内有 throw；Package 含 -ZipPath $zipPath。
+- **行为诚实面**：HonestTree 三档（StarMark.UI.exe/App.xbf/Updater 子目录 updater）写清单后 RunVerifier(9.9.9) exit 0；MakeZip 后带 zipPath 同验仍 exit 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1630（后续深读候选续审）。
