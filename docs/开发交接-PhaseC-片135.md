@@ -13170,3 +13170,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **列表**：ItemsRepeater用StackLayout间距6，模板为ItemCardViewModel承载ItemCard并接打开与复制链接请求。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1887（后续深读候选续审）。
+## 第一千七百六十九、片1887：TagsPage.xaml 深读（src/StarMark.UI/Views・95→95 行・纯深读片・零码改）：标签页两行——顶部筛选chip栏仅激活时出现，滚动区含单条目标签清理入口与流式换行标签云及浏览态空态。
+- **档**：src\StarMark.UI\Views\TagsPage.xaml:1-95（95→95 行，未改）；无新测试文件。
+- **筛选栏**：仅HasActiveFilter时显示，横向排已选chip可点移除及清空按钮，chip带颜色转换器与本地化提示；注释记用户裁决撤掉P-302常驻空槽而保留延迟防崩。
+- **清理入口**：仅HasSingleItemTags时右侧出现按钮，属破坏性动作先问一句，确认后由code-behind弹窗再删。
+- **标签云**：ItemsRepeater配自写TagCloudWrapLayout流式换行取代固定四列；每颗按钮带选中底色与边框转换器、颜色与计数。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1888（后续深读候选续审）。
