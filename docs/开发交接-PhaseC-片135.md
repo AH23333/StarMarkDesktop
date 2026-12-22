@@ -10314,3 +10314,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **工厂/VM/宿主**：工厂 Registered 自定义 ResearchProgressWidget（不走格族 ItemGridMode）；VM LoadAsync 走 GetResearchTodosAsync + `todos.Count(LocalItemState.IsDone)` 且档内无 SELECT，ProgressLine/EmptyState 复用 page.research.progress/empty；宿主 ctor 挂 `Locale.Changed += PasteCard;`、卸载 `ViewModel.Dispose(); Locale.Changed -= PasteCard;`，Open_Click 调 App.MainWindow?.Present(false) 再 NavigateTo("research")，XAML 有 `<ProgressBar x:Name="QueueBar"`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1479（后续深读候选续审）。
+## 第一千三百六十一、片1479：TitleTruncationTests.cs 深读（Tests・143→143 行・纯深读片・零码改）：预览标题截断收口 ItemCardPolicy.TruncatedTitle——边界三态、代理对边界退一格不切半枚 emoji、BMP 逐字不变、收口前写法确实切坏的永久前提测、全覆盖扫描。
+- **档**：tests\StarMark.Tests\TitleTruncationTests.cs:1-143（143→143 行，未改）；无新测试文件。
+- **边界三态**：A(0/1/39/40) 原样返回（闭区间 40 不长省略号）；长度 41/60/4000 切成 TitleDisplayChars 个 a 加单枚省略号，结果长度 kept+1、尾字符是 U+2026（不是三个点）。
+- **代理对不切半**：A(39)+🐱+tail（长 45）中第 40 枚单元是高位代理，结果退成 A(39)+「…」且 UnpairedSurrogates==0；A(40)+🐱 与 A(38)+🐱+xyzw 与旧写法 NaiveBeforeFix 逐字相同且都无未配对代理。
+- **永久前提测与 BMP**：NaiveBeforeFix 恰在 39a+emoji+tail 这一形状留下 1 个未配对代理，另两形状 0——把「为何退一格」从注释变成会红断言；标/b/★/é 四形状 50 连与 A(40) 后再截均与旧写法一致（组合字符有意不处理，字素切分登记 P-130）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1480（后续深读候选续审）。
