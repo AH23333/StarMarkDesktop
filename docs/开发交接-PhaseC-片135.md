@@ -10699,3 +10699,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **取消/线程/措辞**：UpdateApply_Click 含 ?.Cancel()、LocText.SetKey(UpdateApplyButton, CancelUpdateKey)、catch (OperationCanceledException)、.Dispose()，不写 UpdateApplyButton.Content = " 与 UpdateCheckButton.Content = "；ShowApplyPhase 与 ShowDownloadProgress 均含 DispatcherQueue.TryEnqueue 回 UI 线程；VM ShowDownloadProgress 调 UpdatePolicy.Describe(progress)，不含 MB/FileSizeText；View+VM 不含正在下载等 8 句成品字面，含 UpdatePolicy.Describe 与 UpdateCancelledSentence。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1534（后续深读候选续审）。
+## 第一千四百一十六、片1534：RssTransportWordGateTests.cs 深读（Tests・181→181 行・纯深读片・零码改）：抓订阅失败按异常类型分档（片47/P-216）——五档键名单从表侧数、三列各念自己那档且 0 槽（原文不许进槽）、认档只按类型且链上最具体者赢、系统原文只留 StarLog 行、英文屏整句等于表 en 列无汉字、死键整仓归零、链走到第 8 层两侧都钉。
+- **档**：tests\StarMark.Tests\RssTransportWordGateTests.cs:1-181（181→181 行，未改）；无新测试文件。
+- **名单由表数**：UiStrings 中 rss.fetch.err. 前缀键恰等于五颗 Arms（refused/tls/timeout/unreachable/other）；五档各 RowSlots==0（交进实参就会把系统原文念回屏），En 无 CJK、Zh 必有 CJK、Ja 非空白且 Zh≠Ja（三列读对的自证）。
+- **按类型认档**：TaskCanceledException 超时正文→timeout；HttpRequestException 内 HostNotFound SocketException→unreachable；InvalidOperationException→other；裸 Refused→refused；AuthenticationException→tls；无内层 HttpRequestException→unreachable；OperationCanceledException 与 TaskCanceledException 同归 timeout；深链 HttpRequestException→InvalidOperationException→SocketException(Refused) 取最具体 refused，不是最先看到的外层。
+- **屏上按语言、日志留原文**：系统中文原文 + Refused 的 outcome 在 English 下 RssSourceStatus.Describe().Render() 逐字等于 Failed: The source refused the connection，无原串且不匹配 CJK，而 RssTransportReason.Detail(error) 仍含系统原串；切 Chinese 渲染为 失败：这个源拒掉了连接 且匹配 CJK（同一把尺不瞎）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1535（后续深读候选续审）。
