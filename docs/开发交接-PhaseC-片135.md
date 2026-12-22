@@ -9403,3 +9403,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **三语表完整**：UiStrings 中 `new Entry("diag.value.buildUnknown",` 恰 1 条，正则抽三列全部非空白；`DiagnosticsService` 里 `DiagnosticEntry.Fact(BuildInfo.Display)` 消费点恰 1 处。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1349（后续深读候选续审）。
+## 第一千二百三十一、片1349：HotkeyOccupancyHintGateTests.cs 深读（Tests・66→66 行・纯深读片・零码改）：热键被占用时逐行提示须拼 Core 指路、换键句只住语言表一处、页底汇总仍指重试且禁言重启的源码门复核。
+- **档**：tests\StarMark.Tests\HotkeyOccupancyHintGateTests.cs:1-66（66→66 行，未改）；无新测试文件。
+- **逐行指路**：截取 `SettingsPage.Hotkeys.cs` 从 `row.RegisterErrorMessage =` 到 `RegisterErrorSummary =` 的区域，必须含 `HotkeyErrorText.RebindHint`，防止界面只报被占用却不告诉用户怎么改。
+- **唯一来源反证**：界面部分不得出现旧字面 `换一个组合`，Core 的 `HotkeyErrorText.cs` 也为 0 处，而 UiStrings 恰好 1 处 `换一个组合`；说明文案住在语言表键 `hotkey.err.rebindHint`。
+- **汇总口径**：`RegisterErrorSummary` 区段须引用 `hotkey.err.summary` 且不得含“重启”；表中该 Entry 区段须含“重试注册”与“该行的提示”，明确汇总只指出口、换键做法由逐行承担。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1350（后续深读候选续审）。
