@@ -11539,3 +11539,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **认领名单往返与清理**：WithDropFilesOf 两名单往返相等；传空数组或 null 后串不含 clipDropFiles；六形坏 json（null/空/坏/数组/单数串/空数）DropFileNamesOf 全空；混合 42/true/串/空/空白的数组只留报告 pdf；合并旧件与新件（含重复旧）得旧先新后两唯一；无新认领合并仍留旧件。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1654（后续深读候选续审）。
+## 第一千五百三十六、片1654：ClipboardPayloadTests.cs 深读（Tests・280→280 行・纯深读片・零码改・两档）：批次 IC 剪贴板字节解码＋去重闸门——DecodeUnicodeText 只剥完整零码元保留末字符 ASCII 高位零、null/空/奇数字节不抛且不含 NUL；DecodeAnsiText 按注入码页解 GBK 字节 剪贴板 得正确中文（旧 UTF8 只得 U+FFFD 反证）、仅终止符/空/null 返空且解码器不被调用、无尾零保整缓冲、解码器抛异常吞成空；ParseDropFiles 宽形与 ANSI 双形同表、null/空/不足 20 字节返空、pFiles=uint.MaxValue 夹住不出现负偏移、header=32 非零偏移被尊重；ClipboardDedupe 同内容 700ms 窗内包括边界挡掉、出窗 701 是新复制、异内容不挡；OwnWrite 回声吞恰好一次之后放行、按内容登记非全局、环形容量上限外挤掉最旧；回声令牌 TTL 边界相等仍有效、超 1ms 过期放行、未来登记时刻按差值绝对值仍会过期；突发窗对时钟漂移对称（倒退 100ms 仍挡、倒退一小时放行）；归一后空白恒丢；极端跨度 0 与 long.MinValue 之间不抛按过期与窗不可达放行。
+- **档**：tests\StarMark.Tests\ClipboardPayloadTests.cs:1-280（280→280 行，未改）；无新测试文件。
+- **Unicode/Ansi 解码**：U(abcA)→abcA、U(中文)→中文、仅零元返空；null/空/单字节 0x41 皆不抛且不含 NUL；ANSI hi 加零被剥；GBK 六字节经 936 解码得 剪贴板 且无替换符而 UTF8 读法有；仅终止符/空/null 返空（解码器不应被调用）；无终止符 abc 保整；抛异常解码器返空。
+- **ParseDropFiles 五形**：宽形两路径（含 目录 中文）往返；ANSI 两路径往返；null/空返空；19 字节返空；pFiles 改 uint.MaxValue 返空（夹住非负）；header 32 仍得 C:\a.txt。
+- **去重窗/内容/回声/容量**：同文 t+100 与 t+700 挡（边界含等）、t+701 放行；甲乙互不挡；登记 OwnWrite 后同刻挡、+5000ms 放行；登记甲后乙同刻放行、甲 +10 挡；灌 OwnWriteCapacity+5 条后条目 0 放行、末条挡；TTL 5000 时 +5000 仍挡、+5001 放行；未来时刻 t-5001 放行。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1655（后续深读候选续审）。
