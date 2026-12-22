@@ -7898,3 +7898,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **产物核对**：ProductsDirectory 在改道根（无则 picturesRoot）下先看 legacyName 目录存在就续用防旧档孤儿化，否则用 newName ASCII 中性名不随语言变；截图与画板同一入口。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1134（后续深读候选续审）。
+## 第一千零一十六、片1134：LruCache.cs 深读（Core/Performance・108→108 行・纯深读片・零码改）：有界 LRU 线程安全、运行时调容与内存回收 Trim 复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Performance\LruCache.cs:1-108（108→108 行，未改）；无新测试文件。
+- **全绿面**：Dictionary+LinkedList 存 Entry，所有公开操作 lock；TryGet 命中移尾；Set 替换旧节点建新节点移尾；超出 MaxCount 从 First 淘汰；Remove 双删返 bool；Clear/Count 持锁。
+- **调容核对**：MaxCount 构造与 setter 都 Math.Max(1,value) 防 0/负数；setter 立即 EvictBeyond 不留超额；Trim 先问 PerformanceSettingsPolicy.EffectiveMaxCacheCount 再锁内更新并淘汰，实现 IMemoryReclaimParticipant。
+- **并发核对**：Trim 策略读数在锁外防重入/长持锁，写入在锁内原子；EvictBeyond 总从最旧端删到计数不超；Set 更新已存在键不会产生双节点/旧映射残留。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1135（后续深读候选续审）。
