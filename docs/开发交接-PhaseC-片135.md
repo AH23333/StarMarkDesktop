@@ -7758,3 +7758,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **调度核对**：ShouldRun 顺序 wanted<=0 放行、snapshot null 放行、now>=Reset 认为窗口重置放行、Remaining>=wanted+MinQuotaFloor(200) 放行，其余让路。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1114（后续深读候选续审）。
+## 第九百九十六、片1114：RepoActivity.cs 深读（Abstractions・92→92 行・纯深读片・零码改）：仓库活跃度六档分型与僵尸/发布例外/未来锚护栏复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\RepoActivity.cs:1-92（92→92 行，未改）；无新测试文件。
+- **全绿面**：RepoActivity 六档 Unknown/Active/Slowing/Dormant/Zombie/Archived 只追加；常量 90/365/7 天为唯一阈值；Classify 先 archived 盖一切，pushedAt null 回 Unknown，再判僵尸，再按 age 落 Active/Slowing/Dormant。
+- **僵尸核对**：仅 starredAt 合法（<=now）且 pushedAt<=starred+7 天才判；starred 缺或未来跳过不猜，防未来锚把在动仓误判僵尸。
+- **发布例外核对**：latestReleaseAt 严格满足 starred<released<=now 时证伪「star 后零动静」跳过僵尸；未来 published 不信，缺/没查过不救；不用于窗格档避免档文字撒谎。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1115（后续深读候选续审）。
