@@ -12505,3 +12505,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **仓库/发布页/编排**：RepositoryOf只收owner/name且拒多段/斜杠边/点段/协议头/URL标点/反斜杠/非ASCII/过长，否则回默认；ReleasePageUrl按自身仓库拼github https，坏标签/中文标签/点段/空/101长退回releases总页；ReleaseAssetUrl拒点段；CheckAsync五格一次写；离线NotReachable不写LastProbeUtc不写LastVerdict不弹；手动不新增弹卡但记AnnouncedTag；同版跨轮不重弹、新版再弹；并发复用同一Task仅一问；取消原样上抛零写；开关停自动不停手动；LastReport只读存储零请求；新装空。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1792（后续深读候选续审）。
+## 第一千六百七十四、片1792：AnnotationTests.cs 深读（Tests・847→847 行・纯深读片・零码改）：标注模型几何与抓取契约（调色板BGRA/三档线宽与序号半径/Bounds与旋转缩放文字中心钉住/角点容差防吞中段/抓取判序旋转>缩放>移动/拖动纯函数零字号漂移/钉住对角与多行度量）——逐像素扫框内全判移动。
+- **档**：tests\StarMark.Tests\AnnotationTests.cs:1-847（847→847 行，未改）；无新测试文件。
+- **颜色/线宽/可画/覆盖**：Palette六名含黑白全不透明；Opaque通道BGRA；仅Highlighter降alpha保色相；Pen4/Highlighter16/Mosaic24默认，三档2/4/8且笔刷放大、越界夹档；ThicknessNames步数一致；每工具有中文名与更长说明；八形状类MinPoints2少点拒且点名工具；文字空/线宽0与49/字高5与201/全透明皆点名原因；11枚举、两角工具只矩形/椭圆/直线/箭头；Bounds外扩线宽且忽略点序；马赛克含整格边界；文字Bounds等于GDI Measure且长文更宽。
+- **变换/文字旋转缩放/容差/命中**：无变换返回原点表不复制；顺时针90度转横线为竖线；缩放只拉距轴距离；移动带轴保角；Scale夹上下限；角度归一到一圈；文字可旋转且缩放改DrawFontHeight；30/45/90/150/180/270外接框中心钉住、面积不缩、90与270两轴对调；Bounds随变换换轴；HandleSlopFor随短边缩且2倍容差小于短边、大框满容差、44×22取5；文字缩放绕中心位置不跑；HitTest留容差且取最上层；空点Problem非空Bounds default；Shapes+Brushes不重不漏全枚举、PolyLine与Line同组、Text/Mosaic不算形状。
+- **多行/抓取/钉头/拖动**：两行高为单行两倍、宽取宽行、尾空格不加行；框外26像素旋转把手；三款文字框内逐像素GrabAt皆为Move；框外半点四角为Scale；大矩形内侧角仍Scale中心Move；把手被夹进框内仍Rotate优先于Move；连拖五次Scale仍1字高不变；抓四角缩放1.9倍时对角1像素内不动且连续换头用当前框角；旋转90度的字轴落局部框角而非外接空角；DraggedBy(Move)走远字号与scale不动、Scale真放大、None原样返回、Rotate只改角不改字高；文字框外整圈仍满容差Scale。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1793（后续深读候选续审）。
