@@ -6766,3 +6766,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① CreateEngine 返回 null（无语言包）不写 LastError；② AvailableLanguages 成功不清旧 LastError；③ RecognizeAsync 无 bgra null 前置。无实锤不扩改。
 - **验证**：无码改；docgates-971 34/34＋docgates-971b 34/34＋全量 `8625/8625`（wi37c-971.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片972（Integrations/Data 续审）
+## 八百五十四、片972：ClipboardExcerpt.cs 深读（Integrations/Clipboard・94→94 行・纯深读片・零码改）：自动挂摘抄的格式门、策略复判、超长拒收、目标存在与 Ordinal 去重全档实读，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Clipboard\ClipboardExcerpt.cs:1-94（94→94 行，未改）；无新测试文件。
+- **全绿面**：itemId≤0 先拒；非文本拒；ShouldRecord 归一复判；超 MaxChars 拒收不截断；目标不存在拒；已有 Ordinal 相等拒；最后 AddAsync 落库回 Attached。
+- **观察项**：① 策略复判 app 传 null 依赖 watcher 先挡；② 去重线性 Any 语义正确。
+- **验证**：无码改；docgates-972 34/34＋docgates-972b 34/34＋全量 `8625/8625`（wi37c-972.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片973（Integrations/Data 续审）
