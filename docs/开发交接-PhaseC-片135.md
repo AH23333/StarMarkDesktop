@@ -11154,3 +11154,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **落点与收藏行**：RssCollectTip(false, path) Key 为 card.rssCollect.tip.uncollected、Args 单元素为 path、Render 含 RSS订阅 / 开源中国；collected 态换键；ForCandidate 的 BookmarkSegments 为 [RSS订阅,开源中国]；ForCollect 后 Source=local、非候选、Id 0、SourceId/Uri/Title/Description/ExtraJson 与候选逐同、Created/Updated 都为入参 1_700_000_000、分段仍同；PathFor 去源名空白为两级，DisplayPath 以 斜杠空格 连接，A/B 技术 整段一级不拆，null 与空白只 [RSS订阅]；ExtraJson 落盘后 BookmarkSegments 与 GetSegments(item,_=>false) 均 [RSS订阅,开源中国]，无 ExtraJson 书签落 OtherBookmarkGroup。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1599（后续深读候选续审）。
+## 第一千四百八十一、片1599：AiUndoTests.cs 深读（Tests・222→222 行・纯深读片・零码改）：P-90 整批撤销两颗批量基元真库——TagItemsRecordedAsync 只回真新挂差集（应用前已有同名不进撤销记录、幂等重放空、中途删条目跳过）、UntagItemsAsync 只摘列出的且幂等（二遍 0 不写不广播）、删条目跳过不抛、每条变更一条 ItemModify 活动、应用→撤销回原样保手打；往返：30 条整批撤销一次连接、空输入零连接。
+- **档**：tests\StarMark.Tests\AiUndoTests.cs:1-222（222→222 行，未改）；无新测试文件。
+- **读半边差集**：au1 已有 手打过 再应用 [手打过,AI加]：ChangedItems=1、Additions 单条 [AI加]；au2 全是已有：ChangedItems=0、Additions 空（没有可撤销记录，按钮不现身）；au3a 先 DeleteBySourceIdAsync 后与 live 一起记：只 live 的 [正常] 在，删掉的没有挂接也不进记录。
+- **写半边语义**：au4 有 [手打甲,手打乙] 摘 [手打甲,没挂过的] 得 changed=1 剩 [手打乙]（没列到的一根手指不碰）；au5 连摘同项两遍第二遍 changed=0（不写不记活动）；au6 已删条目摘标签 changed=0 不抛；au7a 经 TagItemsAsync 加再 Untag 得该条目 2 条活动且 Kind 都 ItemModify。
+- **端到端与一次连接**：au8 手打 与 au8b 无标签同时记录（各含 AI加），Untag(outcome.Additions) 得 removed=2，au8 剩 [手打过]、au8b 空；30 条批量加后开 DbActivityCounter Reset 再 Untag 得 changed=30 且 Connections==1（撤销 500 与 5 没差别）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1600（后续深读候选续审）。
