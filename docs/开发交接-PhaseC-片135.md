@@ -12484,3 +12484,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **散文行号与第三档**：Prose抓「第N行」且须同行带§21.0/那一版把出处写成/由这颗顺序得出的判断三指称之一；当前ProsePointerBaseline=10、未带指称0；BannedProseHits复用同一判据；第三档报告/坑表/审计的散文行号基线17/24/0只钉总颗不要求指称，因全是历史叙述；名单与基线长度各3钉死。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1789（后续深读候选续审）。
+## 第一千六百七十一、片1789：UpdateIntegrityTests.cs 深读（Tests・770→770 行・纯深读片・零码改）：更新包信任判据（清单读写字节稳定/字段边界/路径与包名纯净/信任根与DER签名/逐项审出拒绝因/清单生成时刻新鲜度/措辞各说各话）——黄金openssl签名与自造钥匙分证内嵌公钥与验签路径。
+- **档**：tests\StarMark.Tests\UpdateIntegrityTests.cs:1-770（770→770 行，未改）；无新测试文件。
+- **清单读写/字段边界/路径名**：Write→Read往返一致；签名字节逐字等于GoldenManifestBase64；空流/非JSON/数组/null/缺字段皆Unreadable；schema=2→SchemaTooNew↔SchemaUnsupported；version非数字Unreadable、包名带径/.tar/带查询、sha短或大写、bytes 0/负/超界皆FieldRejected；短版本1.0可读；空files由颗数下限拒绝且Detail含颗数；IsSafeRelativePath拒穿越/绝对/反斜杠/双斜杠/./../设备名/尾随点空格/隐藏空串，收普通相对路径；IsSafePackageName只收裸.zip含大写扩展、拒CON/nul/COM1等设备名、收CONSOLE/LPT0；缺入口exe拒、仅大小写异两路径拒、坏hash拒；哈希须64位小写hex；ToHex全仓仅一处实现。
+- **信任根/签名/逐项审**：内嵌指纹86622c...b231长64；黄金openssl签名验过、改原文或签名一字节即拒；他钥匙自洽却不被内嵌认；仅DER、P1363 64字节拒；坏SPKI/null/空/非base64/非SPKI拒；P-384与secp256k1/brainpoolP256r1(均256位)拒；整包签对匹配信任；生产入口仅内嵌锚无替钥参数且源码锚声明唯一；改清单停SignatureInvalid；长度0或4签名早拒；版本9.9.9→VersionMismatch、v1.0对1.0.0认；不大于本地含同版/旧版回退→RollbackRefused；本地读不懂→LocalVersionUnknown；同长异字节→PackageHashMismatch、长度不符先PackageSizeMismatch；包名与标签派生不符→FieldRejected；超大清单ManifestUnreadable。
+- **地址/措辞/生成时刻**：三资产URL按仓库标签资产拼、坏段返回null、仓库多斜杠折回默认、三地址同生同灭；PackageNameFor去v补三段；FetchStatus与Outcome每值Describe互异、安全两态叫已拒绝且不说再试或连不上、九种拒绝皆说没装或已拒绝且不说没动本机任何文件；旧形无generatedAt逐字节不变；generatedAt带偏移往返；坏类型/无偏移/空/null/对象皆FieldRejected不降级缺省；早于发布3天→ManifestPredatesRelease且Detail带日期；容差内0/6/23小时前及发布后30小时均Trusted；无发布时间跳过新鲜度；十年前旧清单仍Trusted年龄永不拦。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1790（后续深读候选续审）。
