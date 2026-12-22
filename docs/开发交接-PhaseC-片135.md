@@ -10243,3 +10243,11 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **预警比例参数与联动**：WithWarnRatio(0.5) 后 Judge(260000)==Warning、240000==Ok、500000 不允许；with PausedByBudget 再 WithMonthlyTokens(800000).WithWarnRatio(0.3) 保留 800000、Paused 与 0.3，Judge(300000)==Blocked。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1469（后续深读候选续审）。
+## 第一千三百五十一、片1469：CrossProjectEvidenceGateTests.cs 深读（Tests・139→139 行・纯深读片・零码改）：跨库实测声称须带出处门——Claim 正则识别“扩展/另一库”与“实测/踩坑/拐点/量过”28 字内相邻（双向），Attribution 认四种出处（x.ts:行号／P-数字／§／批次 XX 带批次号），两真实假出处（上限 3 对齐扩展侧实测、80 批界后扩展侧实测过拐点）必判红、四合法出处与“批次边界”（无编号）反例、本机实测 trigram/GDI 不归本尺；主判据扫 src 注释行（// 或 /// 开头）禁止无出处声称；扫描尺自证看得到代码：含注释源文件数≥300、提到扩展/另一库注释行≥100、Claim 命中≥3（HEAD 4 行）防退化假绿；长注释说明 .md 正文结构性排除（不装正文尺，否则 34 声称中 21 假红且隔离 CR/长行/宽出处形状两大前提在正文不成立）。
+- **档**：tests\StarMark.Tests\CrossProjectEvidenceGateTests.cs:1-139（139→139 行，未改）；无新测试文件。
+- **扫描器有牙**：两条 HEAD 原句均 Matches(Claim) 且 DoesNotMatch(Attribution)；双向措辞“上限取 80，在扩展侧实测过的拐点之前”与“实测过的拐点在扩展那边之前”均命中；Attribution 四形状样例（normalize.ts:42、P-116、§二百一十二、批次 UL）均命中；“批次边界重新交还给…”不含带编号批次故不命中（当年假放行源）。
+- **本机实测不误伤**：仅讲本机 trigram 实测与 GDI 实测的两行 DoesNotMatch(Claim)，不逼删真证据。
+- **主判据**：CommentLines 遍历 src、按 
+ 归一拆行 trim 后取 StartsWith("//")，筛 Claim 命中且 Attribution 未命中者断言为空，报错列前 12 条路径:行号与文本。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1470（后续深读候选续审）。
