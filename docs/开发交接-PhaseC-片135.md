@@ -6675,3 +6675,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① `AnchorDate(Item, Func<DateTimeOffset>)` 的 clock 参数全程未被调用（:282/:181），本轮保留签名以稳行号，后续可清；② 重复项分组/语言/域名/标签统计口径未动；③ 与 HabitService 的「一次报告只采一次现在」纪律对齐，不改对外签名。以上只记录不扩本轮。
 - **验证**：build 0/0（build957red.log/build957.log）＋旧码红 red957.trx 1 红（总计 1）＋定向 50/50＋docgates-957 34/34＋docgates-957b 34/34＋全量 `8613/8613`（wi37c-957.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片958（洞察/统计边界续审）
+## 八百四十、片958：UpdateManifestCodec.cs 深读（Core/Updates・345→345 行・实锤 1 颗 behavior 已修＋1 例门测）：generatedAt 非零偏移绕过 UTC 契约。
+- **档**：src\StarMark.Core\Updates\UpdateManifestCodec.cs:53-55,196-198（现 345 行）；tests\StarMark.Tests\UpdateManifestGeneratedAtOffsetTests.cs:1-35（新建，35 行；Fact :13）。
+- **实锤**：注释与拒词声称 generatedAt 只收 UTC 往返格式，但 `TryParseExact(text, "O", …)` 接受非零偏移，`+08:00` 经 `ToUniversalTime()` 静默换算后放行。修法：`:196-198` 条件追加 `|| parsed.Offset != TimeSpan.Zero`，继续接受 `+00:00` 与 `Z`、拒收 `+08:00`/`-05:00`；`:53-55` 注释同步 UTC 零偏移口径；仍 345 行，旧指针 `:300-308`/`:319-334`/`:337-345` 零漂移。
+- **门测**：新建 Fact `NonZeroOffsetGeneratedAt_IsRejectedAsNotUtc`（UpdateManifestGeneratedAtOffsetTests.cs:13-34，新文件 35 行），先断言 Write 产出可读，再把 JSON 中 `\u002B00:00` 换成 `+08:00`，断言 TryRead=false、manifest=null、FieldRejected；旧码 red958.trx 1 红 0 绿（总计 1），修后定向 258/258（target958.trx）。
+- **观察项**：① Write 的 `ToString("O")` 产出 `+00:00` 而非注释旧称 `Z`，本轮保留产出字节不动，读侧零偏移两形都收；② System.Text.Json 把 `+` 转义为 `\u002B`，新测先断言转义形再替换，直接 `Replace("+00:00")` 空操作；③ `IsSafeRelativePath` 未拒 `*`/`?` 等 Windows 非法字符，本轮不扩。以上只记录不扩本轮。
+- **验证**：build 0/0（build958red.log/build958.log）＋旧码红 red958.trx 1 红（总计 1）＋定向 258/258＋docgates-958 34/34＋docgates-958b 34/34＋全量 `8614/8614`（wi37c-958.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片959（更新/清单边界续审）

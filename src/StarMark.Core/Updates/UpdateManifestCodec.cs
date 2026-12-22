@@ -50,9 +50,9 @@ public static class UpdateManifestCodec
     private const int MaxPathLength = 260;
     private const int MaxGeneratedAtLength = 40;
 
-    /// <summary><c>generatedAt</c> 唯一的写法：<b>UTC 的往返格式</b>（尾缀 <c>Z</c>）。
-    /// 只认这一种是有理由的——不带偏移的时间串（"2026-10-04T05:00:00"）在两台时区不同的机器上
-    /// 说的是两个瞬间，而这一欄要参与的就是"隔了多久"这道算术。</summary>
+    /// <summary><c>generatedAt</c> 的格式：<b>UTC 零偏移的往返格式</b>（写出用 <c>+00:00</c>，亦收尾缀 <c>Z</c>）。
+    /// 只认零偏移是有理由的——不带偏移的串在两台时区不同的机器上说的是两个瞬间；非零偏移虽能算到同一瞬时，
+    /// 却不是清单写法的规范形，会让同一时刻出现多种被签字节。</summary>
     private const string GeneratedAtFormat = "O";
 
     /// <summary>把清单写成那串"要被签名、也要被原样上传"的字节。</summary>
@@ -195,7 +195,7 @@ public static class UpdateManifestCodec
             var text = when.GetString();
             if (string.IsNullOrEmpty(text) || text.Length > MaxGeneratedAtLength
                 || !DateTimeOffset.TryParseExact(text, GeneratedAtFormat, CultureInfo.InvariantCulture,
-                    DateTimeStyles.RoundtripKind, out var parsed))
+                    DateTimeStyles.RoundtripKind, out var parsed) || parsed.Offset != TimeSpan.Zero)
             {
                 reject = new ManifestReject(ManifestRejectKind.FieldRejected, "generatedAt 不是 UTC 的往返时间串");
                 return false;
