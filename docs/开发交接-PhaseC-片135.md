@@ -12197,3 +12197,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **任意截断扫描**：good 的每个前缀（0..len-1）全拒且 reason 非空不抛。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1748（后续深读候选续审）。
+## 第一千六百三十、片1748：WidgetSnapCalculatorTests.cs 深读（Tests・464→464 行・纯深读片・零码改）：组件边缘吸附（DeskBox 8 格等价 + StarMark 9 格 + DI/DU/DV 契约护栏，全物理像素）——移植八格（spacing5/engage8/release12）：右缘对左缘留 5 得 X=97/坐标197/UsesSpacing；左缘对右缘留 5 得 X=105；底对顶 97；顶对底 105；同边对齐不加间距 X=202 UsesSpacing=false；工作区右下屏幕边零间隙 X=900/Y=700 且 TargetWindowHandle=Zero；sticky 8 内保持 97，13 释放回 110 且 null；Resize 右缘 197 UsesSpacing；StarMark 补九格（spacing8/engage24）：左缘贴右并顶对齐双轴独立（508,100）；重叠对左 305→300；垂距仅打散非门（500 仍 300）；屏幕左上零间隙+Inset8 得 8；超阈值不吸 560；顶缘贴底并左齐 408/140；右缘对右 306→300；空目标仅屏幕不吸 900/500；InsetWorkArea 8→(8,8,984,784)、0 原样；DI IntervalGap 八格含相切 0 与不对称离区；DU-1a 水平槽拒竖边 sticky 不吸（505 留）；DU-1b 垂直槽拒横边 sticky；DU-2 sticky 释放边界 12 闭区间仍保持、13 释放；DV-1 IntervalGap 两向极值夹 int.Max 不回绕；DV-2 sticky delta=int.Min 夹顶释放不抛；DV-3 候选 delta 与轴心距极值不抛不收候选。
+- **档**：tests\StarMark.Tests\WidgetSnapCalculatorTests.cs:1-464（464→464 行，未改）；无新测试文件。
+- **移植八格**：四缘留距/同边无距/工作区两边零/粘滞保持与释放/改尺寸贴合六组。
+- **StarMark 补九格**：双轴独立、重叠对齐、垂直距离打散、屏幕边界两格、不吸、顶贴底、右对右、空目标、Inset 两格。
+- **DI/DU 契约**：IntervalGap 八组；DU-1a/1b 跨轴守卫；DU-2 闭区间 12 与 13。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1749（后续深读候选续审）。
