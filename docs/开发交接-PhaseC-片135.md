@@ -13093,3 +13093,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **随包与发布资产**：两份ico以Content随输出；LICENSE仅随publish带出而不占开发bin，且避开AppIconGate按字面钉的随包属性次数；assets/boards整树用Link保留子树形状与相对字体引用，由清单对账Gate守。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1876（后续深读候选续审）。
+## 第一千七百五十八、片1876：开发交接-PhaseC-片131.md 深读（docs・80→80 行・纯深读片・零码改）：日志目录跟随改道信号、行号棘轮降32与截图真机复测——旧尺鼠标递不进遮罩，新一代仪器补六档读数，P-261收口。
+- **档**：docs\开发交接-PhaseC-片131.md:1-80（80→80 行，未改）；无新测试文件。
+- **两刀改动**：StarLog.LogDirectory按环境改为DirectoryOverride优先、设置档改道根、库改道根、默认LocalAppData日志；启动错误框改念同一属性；增一颗测试钉住；行号棘轮FallenPointerBaseline由33降32并把待决策档四颗指针删号留锚；边界不动缓存净化节流。
+- **验证与教训**：定向13/0编译零警错，全量6589/1/6590那颗红为棘轮自证现读36对33，复称点名三串落空（其中一串两处）；用Edit改待决策档把13390孤CR全归一造成整档重写，已按blob字节写回复称6/4，坑#1085复发；不跑变异台架。
+- **真机现状**：zh隔离实例日志确落D盘且遮罩可起；键盘Escape与Ctrl+S递得到，但注入鼠标PointerPressed/Released一次未到，旧归因误把悬停SizeText当选区确认，Ctrl+S实为合法取消；取消后沙盒零PNG零目录且真Pictures零新图。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1877（后续深读候选续审）。
