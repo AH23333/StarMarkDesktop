@@ -13282,3 +13282,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **中风险项**：系统监控用GetIfTable2/GetSystemTimes/GlobalMemoryStatusEx一秒采样滑动平均仅可见实例运行；护眼提醒纯策略加共享遮罩强制模式；截图贴图分L1位图捕获遮罩贴图穿透、L2窗口探测放大镜标注、L3像素级边缘吸附远期，强调独立工具窗族不进组件体系。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1903（后续深读候选续审）。
+## 第一千七百八十五、片1903：SettingsTabStyle.xaml 深读（src/StarMark.UI/Themes・160→160 行・纯深读片・零码改）：设置八颗分类标签统一直边高亮——重写TabViewItem模板只摘浏览器弧脚，并记三处不照抄防整页空白。
+- **档**：src\StarMark.UI\Themes\SettingsTabStyle.xaml:1-160（160→160 行，未改）；无新测试文件。
+- **为何自写模板**：框架模板选中态收起下边线改用下沿带圆角的选中背景几何加两颗半径弧，结果八颗标签四直四弧；关角半径实测关不掉已回退；这份照抄后只摘掉选中背景几何与两弧，改由TabContainer自己上底色上半圆角8下半0。
+- **三处故意不照抄**：依赖框架非主题字典静态资源的焦点样式与内边距组够不着，整组删除并把关闭钮档内边距8,3,8,3直写TabContainer；关闭按钮及相关setter不要因八颗都不可关；第一版照抄导致真机设置页只剩标题返回内容全空而编译无警。
+- **样式与状态**：IsClosable假并设背景内容左对齐最小高与边框；模板含左右自动列与中星列；常见态含Normal/PointerOver/Pressed/Selected/PointerOverSelected/PressedSelected/Disabled，选中族均隐藏下边线并上选中底色字体半粗；图标态与紧凑宽度态也保留。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1904（后续深读候选续审）。
