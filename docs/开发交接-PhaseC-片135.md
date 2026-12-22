@@ -14353,3 +14353,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **界面打磨与工程化落地（1793–1932）**：列 UI 收尾建议；工程化建议把 SmokeTest 接 CI、各 IItemSource 配 mock、统一日志；已落地 xUnit 27 用例（DittoSourceTests 等）、恢复 x64-only 解决方案平台修复 WinAppSDK 编译失败、StarLog 每日滚动日志门面、FolderPathUtil 纯函数及10用例修文件夹树分组、GitHub Actions CI restore/build/Release/test。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片2054（后续深读候选续审）。
+## 第一千九百三十六、片2054：开发进度报告档案深读（docs・节选 2001→2500 行・纯深读片・零码改）：第三至第九轮 UI/架构/桌面组件/设置页迭代档案，全绿零实锤。
+- **档**：docs\开发进度报告.md:2001-2500（2001-2500 行，未改）；无新测试文件。
+- **第三、四轮 UI 修复与 x:Bind 根因（2001–2108）**：第三轮定位标签页真崩因根 Grid 引用不存在 AppBackgroundBrush→XamlParseException；沉浸式标题栏拖拽区吞按钮改在按钮列前收尾；文件夹页改 WinUI TreeView 惰性挂载；书签层级改用 FolderPaths 原样数组不按斜杠拆；工具栏全局唯一化、来源高亮、搜索排序贯通、标签芯片快速增删、导航精简并保留诊断钩子；第四轮查明 x:Bind 默认 OneTime 是搜索不清空根因，删单例 VM 旧 Query 自动重搜；弃 TreeView 改手风琴自定义渲染并按需 BuildOnce，MaxItemsPerFolder=30 公开。
+- **第五、六轮主题与架构健壮性（2109–2268）**：第五轮先修 TEMP PROBE 调试代码缺 using 造成 CS0103×12 阻塞 XAML 编译；查浅浅色白字根因是冻结的应用级主题；按标签查看修两断点（ItemCard Binding 在 ItemsRepeater 无 DataContext、长标签云遮挡改选中隐藏云）并补 GitHub 分组展开更多；搜索清空恢复浏览页与标签云随主题重载；第六轮修 UpsertOne 清空用户笔记/隐藏状态改为合并 hidden/pinned/notes 与迁移 v2 items.pinned；实现置顶、复制链接/路径/打开位置、键盘导航、警告24→0、测试40/40、导航显隐策略定版。
+- **第七、八轮桌面组件与 Widgets 2.0（2269–2408）**：第七轮新增无边框 WidgetHostWindow 面板（快捷启动/时钟/待办/随记/快捷搜索）、WidgetStorage 单 JSON 原子持久化与弹性容错、搜索 Reset 确定清残留、6 用例测试与 --widgets 冒烟共46/46；第八轮拆五种独立 WidgetWindow、自由增减三入口且默认不弹组件、置顶 SetWindowPos 可用、拖动缩放边缘吸附改 Win32 物理像素修 DIP/像素混用、快捷启动格合并数据库置顶与最近、TrayHost 完整菜单与全局热键即时生效。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片2055（后续深读候选续审）。
