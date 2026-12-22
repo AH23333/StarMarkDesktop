@@ -10510,3 +10510,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **CTS、托盘与日期**：TrendingPageViewModel.LoadAsync 的 cts.Dispose() 位于 finally 之后；TrayHost.ShowContextMenu 中 DestroyMenu(menu) 恰 1 且位于 finally 内、TrackPopupMenuEx 在 finally 前；Initialize 的 NIM_ADD 失败后 DestroyIcon/DestroyWindow/把 _current 置 null；Everything ParseCsvLine 含本机 DateTime.TryParse 与 InvariantCulture 两尺，失败 StarLog.Warn。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1507（后续深读候选续审）。
+## 第一千三百八十九、片1507：BackupListingTests.cs 深读（Tests・163→163 行・纯深读片・零码改）：备份盘点契约——Classify 前缀大小写与整路径、pre-restore 优先于 auto、写入与分类共用前缀、缺目录返空、时间倒序带大小与类别、同时间按名字稳定倒序、只收 .json、max 上限、UTC 时间。
+- **档**：tests\StarMark.Tests\BackupListingTests.cs:1-163（163→163 行，未改）；无新测试文件。
+- **类别判据**：Theory 覆盖 auto- 为 Auto、pre-restore- 为 PreRestore、starmark-backup- 与随手命名与纯中文名为 Manual、大写 AUTO-/PRE-Restore 同口径、传 C:\somewhere\deep\auto-x.json 整路径也按文件名判；pre-restore 必须赢过 auto-（Classify 为 PreRestore 且 IsAuto=false），回滚点永不在自动清理候选。
+- **写侧分类同源**：BackupService.WriteSnapshotAsync 写入 SnapshotDirectoryOverride 后，EnumerateBackups 单行 Kind=PreRestore、FileName 与写入路径叶名相同、LengthBytes>0；finally 清 override 与临时 db/wal/shm（前缀分叉会让回滚点被当手动导出而被清理）。
+- **盘点取值与序**：目录不存在返空；三份 600/300/60 分钟前文件按最新在前，行带 Kind、LengthBytes（2048）、Path 与 FileName；三份同时间戳按文件名倒序且两次枚举一致（防刷新抖动）；忽略 notes.txt 等非 .json。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1508（后续深读候选续审）。
