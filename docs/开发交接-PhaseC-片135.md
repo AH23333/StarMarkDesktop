@@ -11812,3 +11812,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **节 C 改名 + 节 D 键与两钮**：Auditor 两形、ActivityVm 映射行、KindText 显式键行、键三语；SoftDeleteKeys 6 键三语；XAML 六形+三列+Column1 与纪念键同行。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1693（后续深读候选续审）。
+## 第一千五百七十五、片1693：AnnotationWordGateTests.cs 深读（Tests・334→334 行・纯深读片・零码改）：WI-49/WI-65 片3 画笔与画布词厂全交键门——①语言读数：英文下工具名/提示/单位/三档名/色板六键全从表现取，日文下换语言三档名与色名与工具名皆跟翻，画布侧高亮名与步进标签同源同值，拒绝句嵌套工具名与像素点数三语现取；②外层句里嵌工具名，切英→日时内层同步翻且英文不复现、比成品串不比对象；③LocJoin 连接符交表，两工具名与连接符都贴时现取，英日整句全翻；④未知工具 ToolHint 回 null 非空句、Pen 有键、Annotation 零 rawValue 与空串门；⑤条上 tooltip 与错误角标宿主贴：Bar 零 ToolTipService.SetToolTip、含 LocText.SetMessage(button, ToolTipProperty, tip)、SetMessage ≥4；Pick 零内插拼 Annotation；Draw ShowError 收 LocMessage 走 SetMessage、零 ErrorText.Text=；⑥Paint 唯一保留念完的异常：抛 CaptureFailureException(problem)、零 Locale.T/Fmt；⑦Core 三档零旧面字（24 组带引号禁词逐档过、Overlay 零 未选工具）；阈值名只 Annotation 主人（Ink 零 StepLabels 字面与 thickness 键、1 处 thin 构造、6 处 color 构造）；ThicknessNames 不存快照（无属性形与字符串列表形）；⑧色身份是键念法现算（Name 属性随时 Render，record 无 Name 字符串形）；⑨取词计数：Annotation Locale 双 0、LocMessage.Of 28；Geometry 双 0、capture 5、pin 2 且五问题签名在；Ink 零 Locale.T、Name 扩展与 StepLabels 列表存在；⑩新两键各一行且宿主点名，Bar 两处 NameJoin 零旧 string.Join 拼法。
+- **档**：tests\StarMark.Tests\AnnotationWordGateTests.cs:1-334（334→334 行，未改）；无新测试文件。
+- **①—③ 语言读数/套娃/连接**：英文五形与 Palette 六键与日文四形及画布同源；拒绝句两形；外层英日两渲染内层翻；LocJoin 英日两串与不复现。
+- **④—⑥ 未知/宿主贴/异常**：ToolHint 未知 null、Pen 键、两零门；Bar 旧法 0 新法在且 ≥4、Pick 内插 0、Draw ShowError 与 SetMessage 与直赋 0；Painter 抛形与 Locale 双 0。
+- **⑦⑧ 面字/快照/色身份**：24 禁词三档零、Overlay 一禁零；Ink StepLabels 字面 0、thickness 键 0、Annotation thin 1 与 color 6；ThicknessNames 两快照形 0；Name 现算形在、旧 record 形 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1694（后续深读候选续审）。
