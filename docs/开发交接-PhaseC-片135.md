@@ -8402,3 +8402,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清库/重建契约**：每族数据配 Clear*Async 供 Replace 用（摘抄/版本笔记/issue/gist/问答/画板挂联都无外键不随 ClearItems 级联，必须显式清）；ClearItemsAsync/ClearItemTagLinksAsync 清主项；ReindexAllSearchTextAsync 必须在全部导入后全表重算 search_text 并 FTS rebuild（补标签名与裸 UPDATE 的 notes，保还原后检索）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1206（后续深读候选续审）。
+## 第一千零八十八、片1206：IItemSource.cs 深读（Abstractions・247→247 行・纯深读片・零码改）：统一源接口默认成员兼容、FetchResult 截断信封、可用性三态、检查点先落库后提交与 SearchFilter 窗口复制复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\IItemSource.cs:1-247（247→247 行，未改）；无新测试文件。
+- **全绿面**：IItemSource 成员 SourceId/IsAvailable/AvailabilityKind 默认 Configured/AvailabilityHint 默认 null LocMessage/FetchAsync 返 FetchResult/CommitCheckpointAsync 默认 CompletedTask/SupportsStaleReconciliation 默认 false/SearchAsync；AvailabilityHint 交 LocMessage 不交成品字，DisplayName 已删名字归 SourceNames 按 SourceId 现取。
+- **同步语义**：FetchAsync 返 FetchResult(Items,Truncated) 信封把「这轮没拉全」与载荷同源携带，不挂源上可变旗；CommitCheckpointAsync 在载荷落库后调用，固定拉→落库→提交检查点防 304 吞未落库批次；SupportsStaleReconciliation 默认 false，只有全量无预算源举手且协调器再查 Truncated 双闸才对账。
+- **数据类型**：SourceAvailabilityKind Configured/FilePresent/DependencyRunning；FetchResult.Full 便捷构造不截断；SyncContext 带 LastSyncedAt/ContinuationToken init-only；SearchFilter 含 Type/StarsMin/DateFrom/IncludeSize/IncludeDate/MaxResults 默认 AppConstants.DefaultMaxResults/Offset/IncludeHidden/Sort/Language/Lifecycle/Tags AND/FileQueryFragments 及 HasTags；WithFetchWindow 复制全部字段只换 MaxResults 并把 Offset 归零。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1207（后续深读候选续审）。
