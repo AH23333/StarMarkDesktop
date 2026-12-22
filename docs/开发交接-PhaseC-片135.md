@@ -9648,3 +9648,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **宿主分两义**：`WidgetWindow.Menu.cs` 组与 `SnapshotPage.xaml.cs` 各 2 处、`SettingsPage.Widgets.cs` 1 处 `LastPersistError is { } why`，据此区分“没有内容”（原 none* 文案）与“没写进磁盘”（明说未保存）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1384（后续深读候选续审）。
+## 第一千二百六十六、片1384：LaunchGuardTests.cs 深读（Tests・88→88 行・纯深读片・零码改）：打开条目仅放行 http/https/file 且拒 mailto/自定义/脚本协议、explorer /select 目标拒双引号、UNC/设备命名空间默认拒绝仅盘符与本地长路径放行的安全白名单复核。
+- **档**：tests\StarMark.Tests\LaunchGuardTests.cs:1-88（88→88 行，未改）；无新测试文件。
+- **协议白名单**：IsAllowedScheme 放行 http/https（大小写不敏感）、file 三斜杠与两斜杠本地形态；拒绝 javascript:、data:、vbscript:、ms-msdt:、search-ms:、无 scheme 的 cmd.exe、相对路径、空/空白与 null。
+- **未知与邮件拒绝**：unknownproto、myapp 深链、mailto（邮件非本应用承载）以及 HTML 实体变形 `javascript&colon;alert(1)` 均返回 false。
+- **Shell 选择目标**：IsSafeShellSelectTarget 放行普通盘符路径、含空格、含 `&<>|` 等其它特殊字符；任何含双引号的路径（如 `c:\x" "C:\Windows\System32\calc.exe"`、单个 `"`）以及空/空白/null 均拒绝，防拼 explorer.exe /select 参数越界注入。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1385（后续深读候选续审）。
