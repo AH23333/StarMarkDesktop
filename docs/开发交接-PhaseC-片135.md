@@ -13415,3 +13415,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **遗留与实测边界**：明确列只能真机量的LOH峰值、大目录对账耗时、Office去抖、缩略图质量、写回兼容、截图格式与多帧取首帧；3d把导出耗时体积与恢复耗时换成数字并指出解回贵一个数量级，网络盘与云盘同步目录及4K字节斜率仍未量；记录三次修订只补已写明出口不改决议默认值。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1922（后续深读候选续审）。
+## 第一千八百零四、片1922：board-bridge.js 深读（assets/boards・481→481 行・纯深读片・零码改）：画板页面桥——协议名逐颗对账，单React根与双道写闸，载档/插图/导出/主菜单注入与外部链接拦截。
+- **档**：assets\boards\board-bridge.js:1-481（481→481 行，未改）；无新测试文件。
+- **协议与根唯一性**：通信名以Core BridgeProtocol为唯一主人，页面发九颗并回bridge.reply；AUTOSAVE_MS=1500与Core BoardPolicy跨语言等值对账；hostArmed为第二道写闸防载档空板覆盖；只造一次React根，主题语言与UIOptions用stickyProps整份合并防后到抹掉先到。
+- **载档与插图**：applyBoardLoad用loadFromBlob并传活appState防深色被浅色兜底顶回，updateScene捕获NEVER再addFiles，回传board.loaded三颗同口径计数，数不出给-1且异常不开闸；applyImageInsert文件值必带id、nextIndexAfter接最大索引、捕获ALWAYS进撤销栈并排保存。
+- **主菜单注入与外观**：MutationObserver守引擎主菜单挂载后注入StarMark组，幂等查重；六颗动作png/pin/svg/scale/background/folder加两行只读status/hidden；busy只压导出与贴桌面三颗，folder仅上次写成且仍在盘上时才亮；关菜单点击原触发器。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1923（后续深读候选续审）。
