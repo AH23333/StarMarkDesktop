@@ -11084,3 +11084,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **本体时区/壳/双宿主阈值/常数**：RelativeMessage 孪生含 TimeZoneInfo.ConvertTime(，不含 Day(DateTimeOffset.FromUnixTimeSeconds 与 TimeZoneInfo.Local（跨日可测）；Relative 壳体是 `=> RelativeMessage(unixSeconds, now, zone).Render();` 且壳全不含 TimeZoneInfo.ConvertTime/AppConstants/FromUnixTimeSeconds/Locale./diff <；热榜与 RSS 代码 TimeSpan.FromMinutes(2) 各恰 1 而判据孪生不含；孪生含 AppConstants.ThirtyDaysInSeconds，不含 2_592_000/2592000。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1589（后续深读候选续审）。
+## 第一千四百七十一、片1589：ClipboardImageRowTests.cs 深读（Tests・211→211 行・纯深读片・零码改）：ClipIMG-2a 剪贴板图片行三事——地址：不安全或缺失名不回地址、安全名成 file:///…/名字（与 FullPathOf 绝对 URI 一致）；回放同图 MergeForReplay 保早名而返回行 Uri 指幸存名且与库列一致、文本行仍空 Uri 且 CopyCount 正常；写回：交字节＋像素经 PNG 往返逐字节同且像素哈希同、StreamOf 位置 0 跨进程可读、往返像素登记 NoteOwnWrite 后 ShouldSkip 真（回声被挡）；读不出帧三类原话（不安全/没有文件/不在本机）都不含 Exception。
+- **档**：tests\StarMark.Tests\ClipboardImageRowTests.cs:1-211（211→211 行，未改）；无新测试文件。
+- **地址判据**：UriOf(null/""/"../outside.png"/sub/inside.png/C:\windows\x.png/wrong-extension.png.txt/trailing-dot.png.) 全得 string.Empty（备份文件是用户可手改文本，不可信）；安全名 2026-09-28_0905_9f2a3b8c.png 得 file:/// 开头、尾部 /名字 且等于 new Uri(ClipAssets.FullPathOf(name)).AbsoluteUri。
+- **回放过招与列行一致**：同 tag 早 0 分与午 300 分两次 RecordClipboardAsync 得同 FileName（保早名防旧文件孤儿），afternoon 返回行 Uri 以该文件名结尾（不是按这次时间算的新名）；库里 GetBySourceAsync 查回同 Id 行 Uri 等于返回行 Uri 且等于 ClipboardEntry.UriOfMerged(ExtraJson)（UPSERT 的 UPDATE 集不含 uri）；文本行两次回放仍空 Uri 且 CopyCountOf(again.ExtraJson)==2。
+- **写回字节/流/回声**：EncodePngAsync 后写盘，TryReadEntryImage 出 bytes==png 原字节、back 8×6、Bgra==bgra、ClipboardPolicy.BuildImageSourceId(back.Bgra) 等于原像素哈希；StreamOf(blob) Position==0，AsStreamForRead 读回逐字节等于 blob；往返解码帧 back.Bgra 经 dedupe.NoteOwnWrite(back.Bgra, 1000) 后 dedupe.ShouldSkip(bgra, 1001) 为真（两边键算法若不同回声就漏）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1590（后续深读候选续审）。
