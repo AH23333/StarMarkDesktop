@@ -12792,3 +12792,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **依赖**：PackageReference System.Security.Cryptography.ProtectedData 9.0.0，用于SecretProtector的DPAPI封装，注释说明Windows原生无第三方。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1833（后续深读候选续审）。
+## 第一千七百一十五、片1833：Directory.Build.props 深读（仓库根・22→22 行・纯深读片・零码改）：全仓唯一版本号出处——单行Version驱动六个工程与运行期InformationalVersion，发布标签加v前缀。
+- **档**：Directory.Build.props:1-22（22→22 行，未改）；无新测试文件。
+- **唯一事实**：MSBuild PropertyGroup内只写Version 1.0.9；注释说明此前无统一版本量，界面只露构建时间无法与Release标签比较。
+- **共享范围**：一处定义由六个工程继承，改版本只改这一行；运行期读正在跑程序集的InformationalVersion（AppVersion.Current），源码与产物不一致会被当场看见。
+- **标签口径**：远端标签为v+Version（当前v1.0.9）；AppVersion解析容忍v前缀、缺省段与-beta.1预发布尾。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1834（后续深读候选续审）。
