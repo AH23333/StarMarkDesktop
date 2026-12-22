@@ -10047,3 +10047,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **运行时前提实测**：用应用自己 NativeMethods 的 WNDCLASSEX 与 RegisterClassExW 注册临时类名，委托由局部 firstProc/secondProc 持住至方法末并 GC.KeepAlive；第一次注册非 0、同名第二次返 0 且 LastWin32Error=1410。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1441（后续深读候选续审）。
+## 第一千三百二十三、片1441：WidgetScrollBarGateTests.cs 深读（Tests・125→125 行・纯深读片・零码改）：组件滚动条“藏条仍可滚”门——至少 12 份 *Widget*.xaml 逐个宿主标签扫 ScrollViewer/ListView/GridView/多行 TextBox/RichEditBox 只许 Hidden 或 Disabled 且三类滚动容器须显式写属性、扫描数≥11、宿主 ContentScroll 纵 Hidden 横 Disabled、待办 ListView 走附加属性 Hidden、主窗十页仍留 Auto 纵条、天气为条垫的右14底16留白已撤。
+- **档**：tests\StarMark.Tests\WidgetScrollBarGateTests.cs:1-125（125→125 行，未改）；无新测试文件。
+- **全量普查**：Views 下 *Widget*.xaml 至少 12 份否则抛；剥 XML 注释后按元素名扫五类宿主，多行 TextBox 只认含 AcceptsReturn 者；每颗 *ScrollBarVisibility 值须 is Hidden or Disabled，ScrollViewer/ListView/GridView 还须显式出现 ScrollBarVisibility（不写即框架默认 Auto 会露条）；scanned≥11 防普查面变窄。
+- **宿主 ContentScroll**：WidgetWindow.xaml 中 x:Name=ContentScroll 的 ScrollViewer 须 VerticalScrollBarVisibility=Hidden 与 HorizontalScrollBarVisibility=Disabled，且不得 VerticalScrollBarVisibility=Disabled（等于把滚动也关掉）。
+- **待办模板与主窗留条**：TodoWidget.xaml 的 ListView 开始标签须含 `ScrollViewer.VerticalScrollBarVisibility="Hidden"`（模板条只能走附加属性）；十颗主窗页（Settings/Search/Trending/Clipboard/Activity/Hidden/Snapshot/Tags/FolderTree/Rss）剥注释后均须含 VerticalScrollBarVisibility="Auto"，防整目录一把换 Hidden。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1442（后续深读候选续审）。
