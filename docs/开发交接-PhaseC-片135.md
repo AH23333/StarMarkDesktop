@@ -6869,3 +6869,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：Score 范围由 InsightsService 保证，DTO 不重复校验，属层间契约。
 - **验证**：无码改；docgates-986 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片987（Integrations/Clipboard）。
+## 八百六十九、片987：AnsiText.cs 深读（Integrations/Clipboard・124→124 行・纯深读片・零码改）：ANSI/OEM/UTF-16 解码、越界保护与窄→宽兜底全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Clipboard\AnsiText.cs:1-124（124→124 行，未改）；无新测试文件。
+- **全绿面**：空段/越界回空串；UTF-16 LE/BE 配对并丢奇数尾字节；其余码页多字节两段测写，显式 Unicode 封送。
+- **核对**：ACP 供 CF_HDROP、OEM 供 CF_TEXT；失败记 Warn 后逐字节宽化保路径。
+- **观察**：兜底日志仅记阶段与码页，足够归因，当前非缺陷。
+- **验证**：无码改；docgates-987 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片988（Core/Appearance）。
