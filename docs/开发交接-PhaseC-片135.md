@@ -11014,3 +11014,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Helper 念法与落库纪律**：VersionNoteActions 用 CenteredDialog.ShowContentAsync、无 ContentDialog、去重键含 version-notes:（每条目一扇）、关闭走 dialog.close 键；无 GitHubClient（纯本地用户数据，钉锚版本可早于 GitHub，故无 notFound/unavailable 臂）、无 INSERT/ON CONFLICT（业务住 ItemRepository.ReleaseNotes.cs），repository 取 GetRequiredService<IItemRepository>()；AddFromBoxAsync 先拦 vnote.list.badInput，wasThere 用 existing.Any(n => n.Tag == tag) 全清单判并分 added/refreshed；RemoveAsync 调 RefreshAsync()。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1579（后续深读候选续审）。
+## 第一千四百六十一、片1579：UntaggedCandidateTests.cs 深读（Tests・205→205 行・纯深读片・零码改）：未打标签候选查询真库测试——守少报不守速度：只回无标签条目且 Tags 必空、近期大量带签条目不得遮住更早无签条目（AgeAsync 显式拉开秒级时间）、旧窗口内筛形状确会漏（反证下推必要）、Limit 精确、类型白名单、隐藏不入选、去掉最后标签实时重回候选、置顶在前再最新与浏览页 recent 同序、150 条一连接、非正 Limit 与空类型表零连接。
+- **档**：tests\StarMark.Tests\UntaggedCandidateTests.cs:1-205（205→205 行，未改）；无新测试文件。
+- **只回无签与不遮早期**：ut1 无签、ut2 带已有，GetUntaggedAsync([Bookmark],50) 单条 ut1 且 row.Tags 空；ut-old 无签在前、120 条带签洪流在后，AgeAsync(old,3600) 显式推早（updated_at 秒级，同秒顺序不保证），取 10 条仍含 old（取最近 N 再内存筛会静默返回空）。
+- **旧窗口反证与 Limit**：ut-window-old 加 60 带签后推早 3600 秒，GetAllAsync(Limit=20, Sort=recent) 内存筛 Tags 空 不含 old（前 20 全带签一条候选都出不来），而 GetUntaggedAsync 取 5 含 old；25 条无签时 Limit=10 得 10、Limit=999 得 25。
+- **类型白名单/隐藏/实时回归**：Note、File、GitHubStar 中查 [Note,File] 只回 file 与 note；SetHiddenAsync(hidden,true) 后不入选；ut-cycle 带唯一标签时不在候选，RemoveTagAsync 去掉后立刻重回候选（不依赖缓存已整理清单）；plain 与 pinned 中置顶在前、其余按最新序，顺序 [pinned, plain] 与浏览页 recent 档同口径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1580（后续深读候选续审）。
