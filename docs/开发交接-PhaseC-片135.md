@@ -10762,3 +10762,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **档位变量与档表**：SetColorAsync(id, 变量) 与 SetDueAsync(id, 变量) 匹配且不匹配 id 后跟数字字面；无 .Items.IndexOf(（档位不靠菜单位置反推）；ColorTiers 7 档 0..6 各恰 1、DueTiers 3 档（0/1/null）；VM 次日走 LocalItemState.DayOffsetStartUnix(DateTimeOffset.Now, dayOffset.Value)，不含 DateTimeOffset.Now.AddDays(（定长 24h 在夏令时回拨跳错日历日，P-37）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1543（后续深读候选续审）。
+## 第一千四百二十五、片1543：BoardsAssetGateTests.cs 深读（Tests・187→187 行・纯深读片・零码改）：随包资产清单闸（Phase C 片18）——manifest.json 现读逐档对盘树（路径集合相等＋bytes/sha256）、安全路径拒越界/反斜杠/盘符/Windows 归一与保留设备段、bundle 含全局名与 mermaid stub 标记、字体族覆盖必需＋小赖且无名单外族、bundle 两导出框各由自身开关门控。
+- **档**：tests\StarMark.Tests\BoardsAssetGateTests.cs:1-187（187→187 行，未改）；无新测试文件。
+- **清单与安全路径**：LoadManifest 校验 schemaVersion=ManifestSchemaVersion、entries 非空；每 path 过 IsSafeAssetRelativePath 与 IsKnownAssetPath、HashSet 无重复；UnsafeRelativePaths 拒 null、空串、../ 与 fonts/../、/abs、反斜杠、C:/、双斜杠；Windows 归一化拒尾空格/尾点、NUL/COM1 设备名、NUL .woff2。
+- **盘树与清单逐字节对账**：DiskTreeEqualsManifestExactly 双向差集 missing/orphan 均 0（冻结清单不容孤儿）；EveryFileBytesAndShaMatchManifest 逐档 FileInfo.Length 等于 bytes 且 SHA256 小写等于 sha256；BundleExportsOurGlobalAndCarriesMermaidStubMarker 确认 bundle 含 BundleGlobalName 与 MermaidStubMarker（决策 4 stub 报错串可搜）。
+- **字体族清单**：按 fonts/ 下二级目录分组，RequiredFontFamilies 全在、XiaolaiFamilyName 片数 >0（决策 3 中档），名单外 strayFamilies 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1544（后续深读候选续审）。
