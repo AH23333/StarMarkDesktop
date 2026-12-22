@@ -7387,3 +7387,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **安全核对**：SchemeRejected 对白名单外协议（javascript:/data:/自定义）由 LaunchGuard 拦下；NotAbsolute 对认不出完整地址的文本失败。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1061（后续深读候选续审）。
+## 第九百四十三、片1061：WidgetBackdropKind.cs 深读（Abstractions・33→33 行・纯深读片・零码改）：六种组件背景材质枚举值与旧配置兼容复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\WidgetBackdropKind.cs:1-33（33→33 行，未改）；无新测试文件。
+- **全绿面**：六成员显式整数值 Acrylic=0、Mica=1、None=2、MicaAlt=3、AcrylicBase=4、Solid=5；新增成员只追加不重排，旧配置 0/1/2 语义保持无需迁移。
+- **材质核对**：对应 DeskBox Mica/MicaAlt/Acrylic Thin/Acrylic Base/Solid；前五档走系统 Mica/Acrylic 控制器，None 不挂控制器纯跟主题，Solid 铺强调色实色。
+- **差异核对**：None 黑白实色最省资源不吃不透明度；Solid 带强调色且吃背景不透明度、不吃材质浓度，与 Supports* 判定一致。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1062（后续深读候选续审）。
