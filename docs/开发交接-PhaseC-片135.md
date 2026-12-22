@@ -11686,3 +11686,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **⑧⑨ 槽匹配与读数**：两 VM KeyedCallSites watched ≥18 offenders 空；loadMore/loadingMore 槽 0 且三元行带引号在；五键三语中 99 现 7 不现无 {0} 英文无 CJK 三语 Distinct 逐增。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1675（后续深读候选续审）。
+## 第一千五百五十七、片1675：SyncWriteTxnGateTests.cs 深读（Tests・309→309 行・纯深读片・零码改）：P-31 (A)+(C) 证人＋形状闸——(A) 写事务全走 BEGIN IMMEDIATE：①对照连接先插一行，BeginImmediate 内插一行后另一 busy_timeout=0 连接立刻 SqliteErrorCode 5 BUSY、Commit 后第三行可写；②未 Commit Dispose 整笔回滚计数 0；③连接先 Close 后 Dispose 不抛且幂等；④协调器重入排队：第一轮卡在 GatedSource，第二轮 200ms 后仍未进 fetch 未完成，放行后两轮各跑 FetchEntries 2 MaxConcurrent 1 且零失败；⑤取消的排队轮撤队不跑、闸不破第一轮照常收尾；⑥形状①全 src 写事务统计：BeginTransaction( 0、conn.BeginImmediate() 37（注释逐片累计到片398 画板挂联备份挂回）、字面 BEGIN IMMEDIATE 1、SqliteTransaction 0、.Transaction = 0（连接级事务自动入伍）；⑦形状②SyncCoordinator 单 SemaphoreSlim、WaitAsync(ct) 1、Release() 1、Wait(0) 0、SyncAllCoreAsync 签名 1，SyncAllAsync 体含 WaitAsync/SyncAllCoreAsync/finally 且不夹 UpsertAsync。
+- **档**：tests\StarMark.Tests\SyncWriteTxnGateTests.cs:1-309（309→309 行，未改）；无新测试文件。
+- **行为①—③ 锁与回滚**：先对照插一行计数 1；BEGIN IMMEDIATE 内插行时另一连接抛 SqliteException 码 5，提交后计数 2，COMMIT 后第三连接插得进计数 3；不提交 Dispose 计数 0；连接 Close 后两次 Dispose 均不抛。
+- **行为④⑤ 排队与撤队**：第一轮进 fetch 后第二轮 200ms 内未完成且 FetchEntries 1，放行后两轮完成 FetchEntries 2 MaxConcurrent 1、FailedCount 皆 0；第二轮取消抛 OperationCanceled，放行第一轮 FailedCount 0 且 FetchEntries 1。
+- **形状① 写事务全 IMMEDIATE**：全 src 去注释后 BeginTransaction( 0、conn.BeginImmediate() 37、带引号 BEGIN IMMEDIATE 1、SqliteTransaction 0、.Transaction = 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1676（后续深读候选续审）。
