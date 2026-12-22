@@ -9620,3 +9620,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **取首个存在**：临时目录放置 `DittoDB.db`，`FindDbPath([missing, hit])` 返回 hit；全不存在时返回候选第一条，便于提示说明找过哪里；finally 删目录。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1380（后续深读候选续审）。
+## 第一千二百六十二、片1380：SearchResultsMinimalDiffGateTests.cs 深读（Tests・86→86 行・纯深读片・零码改）：主窗搜索结果逐键对账禁止整表 Clear 重建、按引用 Move/Insert 对齐、预览去重键单源与屏上字段深比排除 FTS 专用 SearchText 的源码门复核。
+- **档**：tests\StarMark.Tests\SearchResultsMinimalDiffGateTests.cs:1-86（86→86 行，未改）；无新测试文件。
+- **整跑不清表**：`SearchPageViewModel.RunSearchAsync(bool append)` 方法体不得含 Results/ExactResults/RelatedResults 的 Clear；须含 `PreviewDedupeKeyOf(item)`、`old.SameDisplayContent(item)` 与三颗集合的 `SyncByReference`，失败臂也走 `SyncByReference(Results, Array.Empty<ItemCardViewModel>())`。
+- **对齐助手**：`SyncByReference` 须含 `.Move(at, i)`、`.Insert(i, want)`、`ReferenceEqualityComparer.Instance`（按引用不按 id，虚拟行恒 0）且不得含 `.Clear()`，保证屏幕内容不变时复用卡片实例不重放 EntranceThemeTransition。
+- **键单源**：`ItemCardViewModel` 必须定义静态 `PreviewDedupeKeyOf(Item item)` 且实例属性 `PreviewDedupeKey => PreviewDedupeKeyOf(_item)` 转投同一尺，避免对账与转投两处写法分岔。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1381（后续深读候选续审）。
