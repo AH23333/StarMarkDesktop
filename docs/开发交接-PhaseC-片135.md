@@ -8094,3 +8094,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **取消核对**：ct 已取消时后续下标记 Stopped 不中断整轮；fetch 抛 OperationCanceledException 且 ct 已取消记 Stopped 保留已抓结果；其他异常包 `rss.fetch.exception` 带消息。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1162（后续深读候选续审）。
+## 第一千零四十四、片1162：BoardsAssetPolicy.cs 深读（Core/Boards・152→152 行・纯深读片・零码改）：画板随包资产名册、虚拟站本地判定、安全相对路径与字体路径复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Boards\BoardsAssetPolicy.cs:1-152（152→152 行，未改）；无新测试文件。
+- **全绿面**：明确资产常量 manifest.json/excalidraw.min.js/index.css/board.html/board-bridge.js、FontsRoot=fonts、XiaolaiFamily、RequiredFontFamilies 八族、MermaidStubMarker 与 BundleGlobalName；不写死现读片数/字节数。
+- **网络分类**：IsLocalAssetUri 只比 Uri.Host 忽略大小写与虚拟站名（不比方案也不比路径）；InlineUriSchemes=data/blob/about/filesystem；IsOutboundDenyUri 非 null、非本地、非内嵌才挡，null 解不出不挡；DescribeRequestTarget 只输出 scheme://host 不含路径 query。
+- **路径安全**：IsSafeAssetRelativePath 拒空/超260、前导斜杠反斜杠、含反斜杠或冒号、空段、`.`/`..`、段尾点/空格、设备名主干；IsKnownAssetPath 仅放行五颗根文件或 fonts/<Xiaolai或八族>/<名>.woff2。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1163（后续深读候选续审）。
