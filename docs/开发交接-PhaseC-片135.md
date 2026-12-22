@@ -9858,3 +9858,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **计数与禁项**：抹注释后全页 `i18n:LocText.NameKey` 属性出现次数恰等于 Censused.Length（20）；全页 `AutomationProperties.Name` 出现 0 次，防写死成品字绕过重贴名单。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1414（后续深读候选续审）。
+## 第一千二百九十六、片1414：SummaryCacheTests.cs 深读（Tests・107→107 行・纯深读片・零码改）：summary_caches 表读写作废与 schema 行为——缺失返回 null、Put/Get 字段往返、重复 Put 整行覆盖保指纹与句成对、无外键孤儿行可存且不串门、新库表存在且 schema_version=23。
+- **档**：tests\StarMark.Tests\SummaryCacheTests.cs:1-107（107→107 行，未改）；无新测试文件。
+- **往返与诚实空**：SeedItem 直插 items 得 last_insert_rowid；新条目 `GetItemSummaryCacheAsync` 返 null（不拿猜测值硬凑）；Put 后读回 ItemId、Summary=“一句话总结。”、MaterialKey=“key-1”、GeneratedAt=1000。
+- **整行覆盖**：同 id 先写旧句/key-1/1000 再写新句/key-2/2000，读回三值均为新，确保旧指纹配新句的缓存自欺不可能出现。
+- **孤儿与隔离**：对不存在条目 id=999999 写“孤行”仍可读回（无外键残留口径），而新种的真实条目查不见该行，id 唯一键不串门。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1415（后续深读候选续审）。
