@@ -11847,3 +11847,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **StarState/收藏索引**：同步覆盖五态与清空白；Reload 丢覆盖；非法三输入不入；收藏索引四真假与 null 源；书签往返同前缀同源、候选不算。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1698（后续深读候选续审）。
+## 第一千五百八十、片1698：GitHubCancelSafetyTests.cs 深读（Tests・342→342 行・纯深读片・零码改）：P-55 第二半同步取消安全边界（假 HttpMessageHandler+真库，临时库 Dispose 清）——假桩支持页大小/末页不满/从某页取消并翻 CTS/从某页 401/带 ETag（新鲜）/尊重 If-None-Match 回 304，带 star+json 信封与页码解析；客户端层：已取消 token 零请求即抛；翻页中途取消抛不返回半截（第 2 页发出 100 条在手仍抛）；取消一轮后 CachedETag 退回旧值不提前进；401 失败也回滚 CachedETag；被 MaxStarredItems 预算截断同形：返回满额（5000/100=50 请求）但缓存 ETag 仍旧；正向对照末页不满时 5 条且 ETag 前移；源层：Fetch 中途取消抛后即便补调 CommitCheckpointAsync 两检查点（etag 与 last_synced_at）皆空；完整拉完未提交前两检查点仍空（载荷先落库再提交）；未拉过就提交不写任何东西；完整拉完提交后两检查点写入且时间戳 >0；无 ETag 头时只提交时间戳不写 etag；上一轮 Fetch 成功但未提交，同源重试不得信内存 ETag：两轮各 99 条、304 响应 0、DB etag 仍空（以 DB 检查点为准复位内存并全量重拉）。
+- **档**：tests\StarMark.Tests\GitHubCancelSafetyTests.cs:1-342（342→342 行，未改）；无新测试文件。
+- **假桩能力**：页大小与取消/401/ETag/304 开关齐；Requests 与 NotModified 计数；JSON 信封与 page 查询解析；源/库/夹具 Dispose 清临时三件。
+- **客户端取消/失败/截断**：已取消 0 请求；中途取消 2 请求抛；取消与 401 两臂回旧 ETag；预算截断 5000/50 请求且旧 ETag；末页对照 5 条且新 ETag。
+- **源层检查点四格**：取消抛后补提交双空；拉完未提交双空；未拉提交双空；拉完提交双写入且 ts>0；无 ETag 只写时间戳。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1699（后续深读候选续审）。
