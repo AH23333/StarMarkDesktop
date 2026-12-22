@@ -14381,3 +14381,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **二十六轮天气组件（3917–4000）**：数据源选 Open-Meteo 不抄 MSN；实现天气拉取、单位与视图；踩坑记录经纬度拼串必须 InvariantCulture 防德语/法语小数逗号进 URL 解析失败，并加测试防回归。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片2058（后续深读候选续审）。
+## 第一千九百四十、片2058：开发进度报告档案深读（docs・节选 4001→4500 行・纯深读片・零码改）：音乐组件、DeskBox 细节补齐、seek/天气分级/待办排序与五个实测缺陷修复，零实锤。
+- **档**：docs\开发进度报告.md:4001-4500（4001-4500 行，未改）；无新测试文件。
+- **二十六轮音乐与二十七轮补齐细节（4001–4224）**：29章选型 SMTC 对接系统播放器；实现记录 WinRT IAsyncOperation 不能隐式转 Task、换会话须退订旧 session 三事件、非打包应用 RequestAsync 可能失败应置 IsAvailable=false 占位不崩；30章对照 DeskBox 补齐组件窗口键盘操作、Ctrl+拖动同屏组件协同移动、待办增强（LocalItemState+TodoWidget）、音乐音源选择、天气单位与视图切换；30.2 说明未照搬项与验证。
+- **二十八轮音乐 seek、天气分级、待办排序（4225–4360）**：31.1 MediaSessionService 增 SeekAsync/CyclePlaybackModeAsync 与 CanSeek/CanChangeShuffle；seek 用时间轴绝对刻度须加 TimelineStartTicks；播放模式纯逻辑下沉 Core 的 MusicPlaybackMode 以便单测；进度条外 16px SeekHost 接管指针；31.2 WeatherLayoutMath 三档 Mini/Compact/Expanded 带滞回阈值；31.3 待办拖拽排序与31.4验证。
+- **二十九轮五个实测缺陷修复（4361–4500）**：32.1 音乐图标反了与进度条不走：日志确证 SMTC CurrentSessionChanged/MediaPropertiesChanged 事件链根因，另一独立 bug 为定时器写 snapshot.Position+1s 但快照不会自走；32.2 数据变更广播使主界面修改组件实时跟上；32.3 字号顽疾归因基准字号错位；本片止于该节中段，后续接下一片。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片2059（后续深读候选续审）。
