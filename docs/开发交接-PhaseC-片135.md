@@ -8171,3 +8171,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **对齐核对**：写入侧 AppendRun 每字后带空格支撑单字查询，二元组带尾部空格隔开；查询侧多段结果由调用方以 AND 连接；非 CJK 片段与索引侧 unicode61 断词口径对齐，避免标点被引号成紧邻短语。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1173（后续深读候选续审）。
+## 第一千零五十五、片1173：AiHttp.cs 深读（Integrations/Ai・171→171 行・纯深读片・零码改）：AI 传输层有界读、区分用户取消与超时、异常分型及默认 UA 复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Ai\AiHttp.cs:1-171（171→171 行，未改）；无新测试文件。
+- **全绿面**：Post/Get 建 linked CTS 把单次 timeout（至少 1s 且钳到 uint.MaxValue-1 ms）与用户 ct 合并；headers TryAddWithoutValidation 防怪字符抛界面；默认 UA 仅在没有 UA 时补不覆盖调用方；HTTP 请求体 UTF-8 JSON。
+- **有界读取**：ResponseHeadersRead + 8192 分块流读，超 MaxReplyBytes=4MB 即停返回 body null/Truncated true，截断原因由 DetailOf 单独用 ai.transport.replyTooBig 键说明；否则 UTF-8 解码完整 body；RetryAfter 只认正 Delta 秒数并 min int.Max。
+- **错误分型**：Succeeded=Connected 且 2xx；用户取消 OperationCanceled 且 userToken 已取消原样重抛；其余 OperationCanceled 归 TimedOut 键 ai.transport.waitedOut；HttpRequestException 归 Unreachable、其他 Exception 归 Unknown，原文走 common.rawValue。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1174（后续深读候选续审）。
