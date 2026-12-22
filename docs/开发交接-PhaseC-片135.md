@@ -11105,3 +11105,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **几何面积与极端跨度**：Primary 得 MonitorArea 1920×1080、WorkArea 1920×1040；退化 Geometry 两面积为 0 不出负数；纵/横整屏跨 int.Min..Max 时面积等于 (int.MaxValue-int.MinValue) 的 long 倍、全覆盖判真（先扩 long 防 int 回绕）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1592（后续深读候选续审）。
+## 第一千四百七十四、片1592：CursorCircleTests.cs 深读（Tests・214→214 行・纯深读片・零码改）：S4-⑥/RN 光标一块圆（幕布亮区与光晕共用同数）——默认半径在滑杆区间且 160 DIP；RadiusInPixels 按屏缩放换算、读不到缩放回 1× 不许算出 0；ClampRadiusDip 读不出（NaN/∞）回默认、越界夹到 40/400 两端且闭区间本身不动、换算先夹再乘；两档 ShowsHalo：关全不叠、开不看工具、幕布态不叠（亮区是唯一读数），按钮读开关不读本帧；BoxOf 直径+1 随半径长且与 PaintGlow 报告方框同一 Clamp；滑杆数值打到最终产物：40<160<400 的亮点数递增且 160 档约 78k–84k。
+- **档**：tests\StarMark.Tests\CursorCircleTests.cs:1-214（214→214 行，未改）；无新测试文件。
+- **换算与夹取**：DefaultRadiusDip 在 [Min,Max]；RadiusInPixels：1.0×160→160、1.25→200、1.5→240、2.0×100→200、1.5×300→450；scale 为 0/-1/NaN/+∞ 均得 160；ClampRadiusDip(NaN/+∞/-∞) 返默认 160；0/-50 夹 40，401/100000 夹 400；40 与 400 各自原样；RadiusInPixels(2, 99999)=800、RadiusInPixels(2,1)=80（先夹再乘）。
+- **两档与两读数**：ShowsHalo(false, 任意 CanvasBackdrop) 全假；ShowsHalo(true, Transparent/Whiteboard) 真、Curtain 假且与枚举 CanvasTool 无关；Curtain 下光晕不叠但开关仍开（CanvasService.HaloEnabled 读开关位绝不许读 ShowsHalo，否则幕布一开按钮就灭）。
+- **脏区方框与画布一致**：100×100 空白缓冲上 PaintGlow 五组 (x,y,r)=(50,50,16)/(0,0,40)/(99,99,40)/(50,50,300)/(500,500,20) 报回脏区等于 CanvasCompositor.Clamp(CursorCircle.BoxOf(center,r),100,100)；BoxOf 宽高均为 radius×2+1 随 40/160/400 三档长。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1593（后续深读候选续审）。
