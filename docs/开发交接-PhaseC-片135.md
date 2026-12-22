@@ -6883,3 +6883,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：手改 #00RRGGBB 会选透明自定义色不回落系统色，正常保存不产出，登记边界观察不切码。
 - **验证**：无码改；docgates-988 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片989（Core/Weather）。
+## 八百七十一、片989：WeatherCode.cs 深读（Core/Widgets・129→129 行・纯深读片・零码改）：WMO 描述键、Fluent 字形、emoji 与天气大类映射全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\WeatherCode.cs:1-129（129→129 行，未改）；无新测试文件。
+- **全绿面**：描述走 LocMessage 按词归并；Unknown/表外码中性字形与问号，不回落太阳；昼夜 0/1/2 区分。
+- **核对**：Classify 四大降水类覆盖 51-99 有效码，雾不计降水；未知码两列一致。
+- **观察**：区间模式外保留码落 Unknown，WMO 有效码无冲突，非缺陷。
+- **验证**：无码改；docgates-989 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片990（Core/Widgets）。
