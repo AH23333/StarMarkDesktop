@@ -11819,3 +11819,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **⑦⑧ 面字/快照/色身份**：24 禁词三档零、Overlay 一禁零；Ink StepLabels 字面 0、thickness 键 0、Annotation thin 1 与 color 6；ThicknessNames 两快照形 0；Name 现算形在、旧 record 形 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1694（后续深读候选续审）。
+## 第一千五百七十六、片1694：BoardWordGateTests.cs 深读（Tests・335→335 行・纯深读片・零码改）：Phase C 片27/P-224 画板提示语族闸——①面板 28 键逐颗表里恰 1 行且 BoardWindow 点名 ≥1，正件对照旧两键仍被别档点名，表自身语料 0；②28 键三语非空、英列零 CJK、日≠中、英≠中；③槽＝实参：KeyedPanel 三键皆 1 槽且 Phrase 带 _savedPath ?? string.Empty；KeyedBar 五组（导出落点三槽=路径+已问缩放+已问背景、打开文件夹失败一槽 _exportPath、缩放扳机一槽 _exportScale、背景扳机一槽 _exportBackground、隐藏嵌入读数一槽 count）各含逐字实参串，其余面板键零槽且无 Phrase，全档带键调用槽数＝表；③b 两维分开：RememberSentExportKnobs 排在 PostExportPick 之前且各 1；_sentScale/_sentBackground 赋值各 1；四读点（ScaleToken/BackgroundKey 的各手里/已问）各 1；缩放推进与开关翻转各 1；导出日志含 scale=/background= 与 saved 锚且不拼 _exportScale；④行为：copySavedBody 英中两念、日文念法与 stuckBody 无 {0}；三语落点句完整（中/英/日三整串），关背景后缩放 1× 背景关；⑤整族 boards. 键恰 34＝面板 28+开窗失败 2+装不下+贴到桌面 2+窗题；⑥BuildStage 颜色自钉：黑字 9、白底 6、灰边 6，ThemeResource 与资源字典直取双 0（不随主题刷）；⑦目录名身份不进表：boards.windowTitle zh 列是唯一 StarMark 画板（表恰 1），Core 恰 1 处，第二处即红。
+- **档**：tests\StarMark.Tests\BoardWordGateTests.cs:1-335（335→335 行，未改）；无新测试文件。
+- **①② 面板键/三语**：28 键各一行且 Window 点名、正件两形、表自身 0；28 键四缺一/照抄判据全过。
+- **③ 槽与实参逐字**：KeyedPanel 三组槽 1 与 Phrase 实参；KeyedBar 五组槽数与逐串全在；余键槽 0 且 Phrase 0；全档带键调用槽数对。
+- **③b 双维 + ④ 行为**：记录早于发问、各 1；两 sent 赋值、四读点、缩放/开关推进各 1；日志两列与 saved 锚、无旧拼；copySaved 英中、日文与 stuck 无洞、三语落点整串、关背景两串。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1695（后续深读候选续审）。
