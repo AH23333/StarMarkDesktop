@@ -10720,3 +10720,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **残余与自证**：rss.* 中 Tight 命中键名单恰等于 [rss.gapDaysPlus]（唯一时间单位，24h 常数下 1 days 不可达）；Tight 对原话 {0} feeds failed 命中 1、对 label 写法 Failed feeds: {0} 不中、对动词 {0} opens 亦命中 1；BeVerb 对组合例命中 1、对改写句不中；改后行数字槽未删（删数不是修语法是藏读数）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1537（后续深读候选续审）。
+## 第一千四百一十九、片1537：WeekdayNameTests.cs 深读（Tests・183→183 行・纯深读片・零码改）：「今天星期几」中文唯一词根表（SF，P-128）——词根/短名/全称七格与同位去前缀一致、Sunday 序号 0 非 6、越界也返周日不空、报警单天与组合标签、待办本周七天与判据同字、月历表头与格子落位独立事实 FirstSlot=2 防错位。
+- **档**：tests\StarMark.Tests\WeekdayNameTests.cs:1-183（183→183 行，未改）；无新测试文件。
+- **七格单表**：WeekdayStem 对应 Sunday..Saturday 日一二三四五六；WeekdayShort 周日..周六；全称与短名去「星期」「周」前缀后同字；七词根互异且 Sunday=日（0 不是 6）、Monday=一（1 不是 0）；(DayOfWeek)-1/7/99 越界仍返 周日/星期日，永不空串（空串那格凭空消失更难报障）。
+- **报警标签**：AlarmDays 七天单天经 AlarmPolicy.Matches 找 DayOfWeek 后，DaysLabel 等于 DateTimeText.WeekdayShort；组合 Monday|Wednesday|Saturday 得 周一 周三 周六（周一在前是 AlarmPolicy 自己的次序，字来自判据）。
+- **待办本周格**：now 取 2026-09-14..20 七日正午、due=now+3 恒落「本周内」，DescribeDue 恰等于判据短名——判据改词根这一格必须跟着改，防漂移。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1538（后续深读候选续审）。
