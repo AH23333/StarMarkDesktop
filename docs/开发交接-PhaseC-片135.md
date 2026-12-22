@@ -9144,3 +9144,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **实现约束**：catch 块须先识别取消并重抛，再处理解码/IO 失败；若把所有异常统一吞成 false/null，调用方会把取消误判为失败并可能继续恢复流程。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1312（后续深读候选续审）。
+## 第一千一百九十四、片1312：MemoryReclaimerStartTests.cs 深读（Tests・31→31 行・纯深读片・零码改）：内存回收监控启动失败的幂等位不得毒化后续合法启动、且 finally 必停表的生命周期断言复核。
+- **档**：tests\StarMark.Tests\MemoryReclaimerStartTests.cs:1-31（31→31 行，未改）；无新测试文件。
+- **防毒化**：`MemoryReclaimer.Start(TimeSpan.Zero)` 应抛 `ArgumentException`；失败不能把内部 `_running` 永久留成 1，否则随后合法启动会静默变成空操作。
+- **恢复验证**：捕获非法启动异常后再 `Start(TimeSpan.FromHours(1))`，断言 `LastWorkingSetMb > 0`，证明监控真的装好并采到第一次读数；`finally` 调 `Stop()` 避免计时器泄漏。
+- **顺序要点**：`_running` 幂等位应在计时器真正创建/配置成功之后才占住，失败分支要回滚或保持 0；测试用非法 interval 直接触发这一分支。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1313（后续深读候选续审）。
