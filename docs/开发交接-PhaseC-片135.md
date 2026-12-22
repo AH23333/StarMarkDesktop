@@ -7744,3 +7744,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清理核对**：Without 按存活源 id 集合过滤 Sources 并回同一档，源删除后不留僵尸缓存；默认路径走 UserDataPaths.Sibling 与 settings/widgets 同目录同重定向规则。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1112（后续深读候选续审）。
+## 第九百九十四、片1112：MonthGrid.cs 深读（Core/Widgets・90→90 行・纯深读片・零码改）：月历网格周日首排、整周补齐与边界月钉住复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\MonthGrid.cs:1-90（90→90 行，未改）；无新测试文件。
+- **全绿面**：WeekHeaders 每次现问 DateTimeText.WeekdayStem 防静态缓存冻语言；FirstSlot=1 号 DayOfWeek 周日为 0；FirstCell 回退到网格首格；CellCount 按周向上取整得 35/42 格。
+- **网格核对**：Build 逐格算 InMonth、IsToday（对比 today 不参与年月计算，翻月不漂移）、IsFestival 仅本月且 GlanceCalendar.FestivalMessage 非空（节日随语言清单变是裁决）；按 7 列切只读行。
+- **边界核对**：IsValidMonth 拒年/月越界并额外拒 0001-01 与 9999-12（首尾补齐格会越 DateOnly 范围）；Shift 用 long 算月索引 clamp 到 0001-02..9999-11，跨年自然进位。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1113（后续深读候选续审）。
