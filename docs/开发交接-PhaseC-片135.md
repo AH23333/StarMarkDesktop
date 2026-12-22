@@ -7856,3 +7856,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **像素安全核对**：无论是否放大都先 Clone/生成新缓冲，绝不改调用方贴图缓冲；放大与对比拉伸判据归 OcrImagePrep，失败原因六句由 ScreenOcrReader 给 LocMessage 不再套 common.rawValue。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1128（后续深读候选续审）。
+## 第一千零一十、片1128：WorldClockPolicy.cs 深读（Core/Widgets・106→106 行・纯深读片・零码改）：世界时钟点位身份存储、显示名现取与跨日/偏移/去重判据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\WorldClockPolicy.cs:1-106（106→106 行，未改）；无新测试文件。
+- **全绿面**：WorldClockCity 只存 Windows ZoneId；DefaultCities 四城 Id；MaxCities=8；CanAdd 要求 Count<8 且 ZoneId 忽略大小写不重复；TryResolve 对空与两类时区异常回 null 不抛。
+- **显示名核对**：ShortName 取首个 `)` 后 Trim，无括号或括号后空则整串 Trim，空白用 `widget.clock.unnamedZone`；DisplayNameOf 解析成功则 ShortName(zone.DisplayName)，失败回 zoneId 不编「未命名」也不与 noZone 提示重复。
+- **时间文案核对**：DayLabel 0 回空、±1 取 time.day.tomorrow/yesterday、其余 ahead/behind 带天数；OffsetLabel 按负号取绝对值格式 `UTC±HH:MM`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1129（后续深读候选续审）。
