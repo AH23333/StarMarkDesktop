@@ -7289,3 +7289,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：接口三个读取均无参无异步，调用方缓存或每次直读由策略决定；预算用 double 匹配设置存储精度。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1047（后续深读候选续审）。
+## 第九百二十九、片1047：InkRouting.cs 深读（Core/Capture・22→22 行・纯深读片・零码改）：全局撤销重做落栈归属单函数判据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Capture\InkRouting.cs:1-22（22→22 行，未改）；无新测试文件。
+- **全绿面**：UndoBelongsToFocusedPin 仅当 focusedRole==SurfaceRole.Pin 回 true，其余（画布玻璃/工具条/别窗/查不到）一律归画布板。
+- **动机核对**：判据看哪扇窗在吃键盘，不看桌面有没有贴图；防止多贴图在场时画布撤销被未聚焦贴图抢走。
+- **覆盖核对**：Sheet 截图冻帧不走全局路由，会话期间画布热键整批不注册且截图窗自有窗口内 Ctrl+Z/Y，故不列此判据。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1048（后续深读候选续审）。
