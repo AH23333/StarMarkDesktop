@@ -12470,3 +12470,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **四桶计数/删探明失联/读面带值**：种子含在册归档、取消星、已删除、待探明与失联书签，计数(Archived1,Unstarred1,Dead1,StaleUnprobed1)；DeleteProbedStaleStars只删取消星与已删除共2、留归档待探明及作用域外失联书签；GetAll与Search读路径都带Health（书签恒Unknown）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1787（后续深读候选续审）。
+## 第一千六百六十九、片1787：CalcWordGateTests.cs 深读（Tests・763→763 行・纯深读片・零码改）：计算器整窗文案闸门（换算/速算/求值三族键表双向对账、槽数=实参数、运行时取词与嵌套LocMessage、禁面字与Core只交键、下拉模板与调用点形状）——源码形状尺与可运行Core读数分开作证。
+- **档**：tests\StarMark.Tests\CalcWordGateTests.cs:1-763（763→763 行，未改）；无新测试文件。
+- **换算族/名字表/面字/下拉**：六句换算键逐一渲染且槽=实参；嵌套单位名随中英日当场改口；Category/Unit名字表66键无槽、唯一且全入表；UnitTables与五码源文件CJK逐行零面字（仅速算yyyy输入格式豁免）；名字键必按calc.unit./calc.cat.族；72行双向有人问且无死行；四下拉用LocOptionTemplate无DisplayMemberPath，数据源为CategoryOptions/UnitOptions两处/QuickModeOptions；全仓LocOptionTemplate计20处；换算输入框文本交给VM且RecalcUnit读UnitValueText；VM只在读数那刻LocMessage.Of单位名不预渲染；72行三列无控制字符。
+- **速算族**：calc.quick./calc.num前缀全部可渲染无缺槽；四模式样例、备用输入臂（按百分比收钱、不满减、需跌、持平、归零、单价相同、同日、倒序、可空留空）与16条拒绝句逐一真调；实参仅限null/string/LocMessage/int/decimal；双向对账无孤儿无悬空；可选槽标签用LocMessage.Of(field.LabelKey)不拼可空、占位不抄可空；RepaintQuickSlots只铺字不清空，ApplyQuickMode与ClearQuick_Click恰两处清空；速算下拉交LocOption不含成品标题、禁QuickModeTitles。
+- **求值族/瞬时提示/兜底**：表达式14种真输入取错误句（empty/tooLong/trailing/divZero/overflow/badNumber/unknownName/unsupportedChar/incomplete/missingRParen/extraRParen/percentNoNumber/needNumber/deepNest）；27行双向对账、走不到名单13项各有理由且源码真在问；UI六句Locale.T与copied用Fmt、clip.status.copyFail两处、禁LocText.SetKey；IdleText一处主人两调用；三列同槽；复制失败句全表唯一；两catch与numberRange/unspecified兜底接线、除零判在NaN前、无裸new CalcResult；SupportedNames常量单处且不抄进句子。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1788（后续深读候选续审）。
