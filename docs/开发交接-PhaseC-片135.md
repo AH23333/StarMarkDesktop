@@ -12631,3 +12631,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **列表与脚注**：Rows空栈Spacing 4，注释强调12px字挤1间距会糊成一坨；底部两条分隔线夹MouseExits走canvas.hotkey.mouseExits，WhereToChange留代码填改键入口。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1810（后续深读候选续审）。
+## 第一千六百九十二、片1810：QuickNoteWidget.xaml 深读（StarMark.UI・41→41 行・纯深读片・零码改）：快速随记组件视图——多行输入框+保存钮+笔记列表ItemsRepeater，模板用x:Bind避免静默失效，删除按钮携带行Id。
+- **档**：src\StarMark.UI\Views\QuickNoteWidget.xaml:1-41（41→41 行，未改）；无新测试文件。
+- **输入区**：StackPanel Padding 12,8,12,12 Spacing 6；NoteBox走WidgetInputBox样式、PlaceholderKey=widget.note.hint、AcceptsReturn、自动换行、MinHeight 70、隐藏竖向滚动条、KeyDown接NoteBox_KeyDown。
+- **保存与列表**：保存按钮用widget.note.save走WidgetActionButton右对齐、Click=SaveNote_Click；ItemsRepeater OneWay绑ViewModel.Notes，注释特别钉住内部必须x:Bind，用Binding会静默失效。
+- **行模板**：DataTemplate x:DataType=vm:QuickNoteRow，Border用WidgetSubtleFillBrush圆角6内距8,6；两列星/自动，TextBlock x:Bind Text可换行，右侧✕按钮Tag=x:Bind Id、Click=DeleteNote_Click。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1811（后续深读候选续审）。
