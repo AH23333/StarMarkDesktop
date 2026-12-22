@@ -10559,3 +10559,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **半点远离零**：Stepped((0,0),(1,2)) 钉得 (0,0)/(1,1)/(1,2)——半程恰落 .5 时必须 MidpointRounding.AwayFromZero，银行家舍入给 (0,1) 会让正向与反向拖落点不对称、粗笔出现断口。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1514（后续深读候选续审）。
+## 第一千三百九十六、片1514：SearchSortTruncationTests.cs 深读（Tests・168→168 行・纯深读片・零码改）：关键词搜索截断落点（P-33，SO）——非默认排序截断必须在过滤排序之后、相关度腿短路不许顺手拆、夹具牙齿当场自证两腿给出不同答案、null/空排序归相关度。
+- **档**：tests\StarMark.Tests\SearchSortTruncationTests.cs:1-168（168→168 行，未改）；无新测试文件。
+- **夹具牙齿**：12 条都命中 rag 且词频与字母序刻意反向（alpha01 出现 1 次…alpha12 出现 12 次），时间与字母序同向；RelevanceAndNameLegsDisagreeOnThisFixture 断言相关度前 5 与 name 前 5 交集为空且各 5 条——两腿答案相同即用例空转（#194），先红提醒重造数据。
+- **非默认排序截断在排序后**：name 5 得 alpha01..alpha05（修前被相关度前排 alpha12..08 占名额）；recent 5 同样得最新 alpha01..05；stars 12 得 12 条且 alpha12 首、alpha01 尾（修前最多 5 条，里层已被相关度吃名额）。
+- **翻页与相关度正向对照**：name 8 得 alpha01..alpha08（SearchService 分页把窗口加宽到本页末，截断在排序后不跳中间行）；relevance 5 仍只 5 条、不含 alpha01、含 alpha12——护栏不能反向把 P-49 换来的相关度短路也关掉。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1515（后续深读候选续审）。
