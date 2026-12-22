@@ -7198,3 +7198,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **隔离核对**：无外键、同步 upsert 不碰，条目删除残留行无害；summary_caches 为另一张表，开场白不是对话轮，「清空对话」不动总结缓存。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1034（后续深读候选续审）。
+## 第九百一十六、片1034：OcrLine.cs 深读（Abstractions/Ocr・34→34 行・纯深读片・零码改）：OCR 行词表与识别结果工厂/延迟取词复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Ocr\OcrLine.cs:1-34（34→34 行，未改）；无新测试文件。
+- **全绿面**：`OcrLine(Words)` 只留词表不存拼好整句，交由 Core 按中文/空白规则重拼；`OcrOutcome(Ok,Lines,Error,EngineLanguage)` 带定位语言。
+- **工厂核对**：Fail 置 Ok=false、空行表、保留 LocMessage 原因与 engineLanguage；Success 置 Ok=true、Error=null、保留行与语言；Error 非空时 Lines 不可信。
+- **本地化核对**：六句失败原因五句为自写键、一句为引擎原文走数据门，统一用 LocMessage 延迟取词，避免英日界面出现整句中文；EngineLanguage 供语言回退切片复用。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1035（后续深读候选续审）。
