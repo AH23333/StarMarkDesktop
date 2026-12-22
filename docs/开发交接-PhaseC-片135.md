@@ -10033,3 +10033,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **唯一残留点名**：ScreenWords 五档计数为 [1,0,0,0,0]，且 Feed 那份恰为“订阅”（RssFolders.Root 既上屏又落盘，P-210 在案未顺手搬）；同一把尺同跑读出 1 与 0，四个 0 有正件证明尺不瞎，新增的 RssTransportReason 也入族防 ex.Message 原文拼回屏幕。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1439（后续深读候选续审）。
+## 第一千三百二十一、片1439：StartupRestoreSliceGateTests.cs 深读（Tests・124→124 行・纯深读片・零码改）：启动组件恢复分帧闸门——回退路逐颗经 OnUiAsync 派发、布局路与设置应用同走 ApplyLayoutSlicedAsync 并共享单条目帮手 ApplyGeometryEntryCore、存储读写与收尾 Mark 留 UI 回合、两条恢复路每颗 Reveal 后真墙钟 Task.Delay(RevealIntervalMs=80)、每颗间隔后补“组件显示排空”刻度且两路各自自报路径。
+- **档**：tests\StarMark.Tests\StartupRestoreSliceGateTests.cs:1-124（124→124 行，未改）；无新测试文件。
+- **回退分帧与共用帮手**：RestoreOnStartupAsync 压平后含 `await OnUiAsync(() => { try { ShowInternal(inst.Id); }` 与 `await ApplyLayoutSlicedAsync(data, layout);`，原 foreach 仍在；LayoutSlicingSharesTheSingleEntryEngine 验证 ApplyGeometryCore 逐条目调 ApplyGeometryEntryCore、分帧版每拍 `await OnUiAsync(() => ApplyGeometryEntryCore(...));` 不另写匹配，收尾含 HideTemporaryAll 与 InstancesChanged?.Invoke()。
+- **设置应用同分帧与存储回 UI 回合**：ApplyLayoutAsync 含切片版调用且不含同步 ApplyLayoutCore(data, layout);；RestoreOnStartupAsync 压平后 `_storage.Load()`、`_storage.FindLayout(`、`_storage.Save(data)` 都包在 OnUiAsync 内并保留 StartupProfile.Mark 收尾读数。
+- **真墙钟间隔**：回退路含 `await Task.Delay(WidgetStartupPolicy.RevealIntervalMs)`；切片版压平后必须是一拍派发紧跟一次 Delay 连写（只在循环外睡一大觉等于合回整轮）；WidgetStartupPolicy 常量 `public const int RevealIntervalMs = 80;` 唯一出处。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1440（后续深读候选续审）。
