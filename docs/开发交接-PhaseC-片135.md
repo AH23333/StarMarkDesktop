@@ -12337,3 +12337,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **盘/包/取消/自愈**：非zip归PackageUnreadable；暂存根被占两形归Disk写失败；取消OCE且不留树；失败半树下次先清。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1768（后续深读候选续审）。
+## 第一千六百五十、片1768：UpdateApplierTests.cs 深读（Tests・576→576 行・纯深读片・零码改）：立即更新四步编排（取包→审包→摊包→交棒，真盘真zip两注入边）——成功链：HandedOff且句子取自LaunchStatus.Started、zip删、只起一次；交棒请求解码ParentPid=当前进程、InstallDir=真安装目录、StagedTree=staging/Version.new；摊出恰两件；四阶段各报一次按Downloading→Inspecting→Staging→HandingOff；字节读数两格抵达且不改阶段；读数回调两格不放大；安装目录内容指纹零变。未出门：tag null/空/空白拒绝NothingApplied带Detail且源零调用、暂存根未建；坏版本号拼不出地址同样零调用；六种取包失败各透传自己的句子而非NothingApplied通用话且不留暂存根；生产入口用内嵌信任根拒自签包、删zip不留树；不比本机新在审包挡RollbackRefused；清单列包缺停在摊包FileMissing且清根删zip；摊好但缺更新器报NotStarted、摊树原留、安装目录零动且无更新器副本；取消抛OCE且zip与半树全清。形状：UpdateApplier源码禁Directory.Move/File.Replace/File.Move/Process.Start/Process./Environment.Exit/UpdaterEngine.Run/ReleaseSingleInstance且唯一出门UpdaterLauncher.PrepareAndStart；默认审包走UpdateIntegrity.Inspect且本层不含UpdateTrustAnchor；ApplyStatus/ApplyPhase每值有Policy专属臂且句数互异；每进度句以「正在」开头且无完成/成功/已装/请/稍后；读数头句从Describe(Downloading)取不抄字面；有分母显50%无分母无百分号且不成结局；每ApplyStatus句不含已安装/替换完成/更新成功/请重新安装。
+- **档**：tests\StarMark.Tests\UpdateApplierTests.cs:1-576（576→576 行，未改）；无新测试文件。
+- **成功四步与交棒**：HandedOff句子同源、zip即删、请求三量真树/真目录/父PID、摊树两件、阶段四阶一次、读数两格透传不改链、安装目录指纹零动。
+- **未出门与取包六败**：空/坏tag零调用不建根；六败透传专句不落通用且不建根；生产信任根拒自签并删zip。
+- **审/摊/交棒各阶段失败**：不比本机新挡、清单缺件停摊并清根删zip；缺更新器诚实报且摊树留安装目录零动；取消清zip与半树。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1769（后续深读候选续审）。
