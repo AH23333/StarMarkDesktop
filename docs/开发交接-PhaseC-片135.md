@@ -6925,3 +6925,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：Notify 快照后与 Dispose 竞态可能仍收一次，事件广播常见窗口，非泄漏。
 - **验证**：无码改；docgates-994 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片995（Core/Feed）。
+## 八百七十七、片995：RssAggregator.cs 深读（Core/Feed・150→150 行・纯深读片・零码改）：并发编排、下标回填、失败隔离与 200 条汇总排序全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Feed\RssAggregator.cs:1-150（150→150 行，未改）；无新测试文件。
+- **全绿面**：下标回填保配置序；并发上限 4；取消后剩余记 Stopped 且已抓保留；汇总 Ok 源时间倒序、无时间排最后、取 200。
+- **核对**：304 带校验符回 NotModified；单源异常全收不冒泡；FailedCount 不含 Stopped。
+- **观察**：fetch 委托不吃 ct，取消依赖调用方接 token；禁源产 Ok 空结果，属签名约定。
+- **验证**：无码改；docgates-995 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片996（Data/Health）。
