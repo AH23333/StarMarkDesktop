@@ -8423,3 +8423,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **编码/裁剪**：EncodePngAsync 校验正尺寸与缓冲长度，Bgra8/Straight/96DPI 送 BitmapEncoder 唯一编码口，Flush 后 Seek(0)，catch 先 Dispose 流再抛；SavePngAsync 建目录、File.Create、CopyToAsync(CancellationToken.None) 返回 bool，取消/异常都返 false；Crop 按 FrameCopyRequest 偏移逐行 BlockCopy 独立分配目标，不原地共享。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1209（后续深读候选续审）。
+## 第一千零九十一、片1209：ItemModel.cs 深读（Abstractions・306→306 行・纯深读片・零码改）：ItemType 备份整数持久化契约、ItemSources 全来源、LifecycleState 白名单与哨兵、Item/GitHubStarMeta/BookmarkMeta 字段语义复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ItemModel.cs:1-306（306→306 行，未改）；无新测试文件。
+- **全绿面**：ItemType File=0..Board=6/StarMemorial=7 显式钉序号只追加（备份 JSON 按底层整数存且校验和只重算已解析载荷，重排查不出）；SQLite 按 ToString 名存；StarMemorial 翻转类型使全部 star 作用域 sql 自动出域且再 star 经 UpsertOne conflict 翻回复活；ItemSources filesystem/chrome/firefox/edge/github/ditto/clipboard/local/board/trending/rss 含不入库标记族。
+- **Lifecycle 白名单**：studied/using/archived/dropped 四值 All 只追加不改名；Unlabeled 读面哨兵刻意不进 All，IsValid 用 Array.IndexOf 精确区分大小写，null/空/白名单外 false；与 StarHealth（源头巡检）语义分开。
+- **Item/元数据**：Item 含 Id/Type(JsonPropertyName type)/Source(source)/SourceId(source_id)/Title/Subtitle/Uri/SearchText/Description/StarsCount/FileSize/CreatedAt/UpdatedAt/SyncedAt/ExtraJson/Hidden/Pinned/LatestReleaseAt/Stale/Health/AutoTagged/Lifecycle/Notes/Tags 默认新表；GitHubStarMeta 含语言/主题/归档/StarredAt/PushedAt/首见快照 FirstSeenStars+FirstSeenAt/Fork+ParentFullName 三态/许可双字段；LicenseDisplay 优先 SPDX 非空非 NOASSERTION 否则 Name 非空非 Other 否则空串；BookmarkMeta 含文件夹路径/id/收藏时刻/favicon。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1210（后续深读候选续审）。
