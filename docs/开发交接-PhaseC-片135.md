@@ -11483,3 +11483,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **⑥⑦⑧ 落盘/判据/待应用门**：三处理器行尾均 => PersistAiAndShow() 且 .SaveAiSettings( 恰 1、SettingsStore partial 含 Save/Load 两签名；ApiKey 判空 offender 空且按 fileName.StartsWith(SettingsStore.) 放行；Page 含 AiClassifyService>().LoadPending()、无 LoadAiPlan/无 SaveAiPlan/无 WithoutSingletonTags 且服务里恰 2。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1646（后续深读候选续审）。
+## 第一千五百二十八、片1646：PageWordGateTests.cs 深读（Tests・273→273 行・纯深读片・零码改・LocaleGlobal）：WI-67 片9c 页面上固定话不再写死——射程六扇（音乐 VM/待办 VM＋cs/快捷启动 xaml.cs/截图窗/ RSS cs+vm/快照详情 cs）；①五档正文 ScreenWords 零汉字残留；②待办 VM 交出未取词 LocMessage?（SummaryMessage/UndoMessage 属性声明各 1、无 string 成品属性、无内插中文、无话交 null 非空串、VM 零 .Render()/Locale.T/Fmt）；③宿主全走 LocText 门：待办三颗 SetKey(Filter＋两颗 SetMessage 无直赋 .Text；音乐六 SetMessage＋三 SetKey 含清空键保播放器名、无 TitleBlock/ArtistBlock 字面赋值；RSS SetToolTipKey 带参且无 ToolTipService；快捷启动 elevatedHint 与 SayAddProblem 走 SetMessage 无 Hint/AddProblem 直赋；截图 HintText 三档键 switch 且无 SetMessage(..., null)；④颜色七档与截止两档表只交键（两表声明各 1、十颗 color+due+time.day 键、两处 Locale.T(nameKey) 循环、八颗中文标签零字面）；⑤39 颗新键每颗代码与标记合计问恰 1 次、不在表自算语料、En 零 CJK、三语互不相同且填槽后各语各说；⑥快照详情四颗槽数 1/1/1/3 且实参 7 下 links 不含待办、local 不含入口、三槽齐填无残留 {2}；⑦RSS CountText 与共 N 条旧出口全语料零处。
+- **档**：tests\StarMark.Tests\PageWordGateTests.cs:1-273（273→273 行，未改）；无新测试文件。
+- **① 五宿主零汉字**：MusicVm/TodoCs/RssCs/RssVm/SnapCs 五档 ScreenWords 计数均为 0。
+- **② 待办 VM 与③ 宿主粘贴门**：VM 含 SummaryMessage => 与 UndoMessage 声明各 1、无 SummaryText/UndoText、中文内插两形 0、UndoMessage = null; 1、= string.Empty 0、渲染/取词三形合计 0；TodoCs Filter SetKey 3、两条 SetMessage 各 1、两 .Text = 0；Music 六 SetMessage 三 SetKey 含清空键赋 DisplayName 形 1、字面赋标题艺术家 0；Rss SetToolTipKey 带参 1、ToolTipService 0；QL elevated SetMessage 1、SayAddProblem 薄转发 1、Hint/AddProblem .Text = 0；Shot HintText switch 1、三档键各 1、null 形 0。
+- **④ 表交键与⑤ 单主人自证**：TodoCs 两表声明各 1、十颗键计数 10、MenuFlyoutItem 循环 2、八颗中文标签零字面；EveryNewWord 断言 Words 长 39，每 key 语料＋标记恰 1、new Entry(key 0、表有行、En 无 CJK、三语三对不等，三语 Render 填三参无残留且三颗互异。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1647（后续深读候选续审）。
