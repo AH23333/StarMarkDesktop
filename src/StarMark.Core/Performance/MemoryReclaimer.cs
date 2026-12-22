@@ -68,13 +68,13 @@ public sealed class MemoryReclaimer
     /// <summary>启动后台监控（幂等）。</summary>
     public void Start(TimeSpan? interval = null)
     {
-        if (Interlocked.Exchange(ref _running, 1) == 1) return;
-        _timer = new System.Timers.Timer(interval?.TotalMilliseconds ?? 15000)
-        {
-            AutoReset = true,
-        };
-        _timer.Elapsed += OnTick;
-        _timer.Start();
+        if (Volatile.Read(ref _running) == 1) return;
+        var timer = new System.Timers.Timer(interval?.TotalMilliseconds ?? 15000) { AutoReset = true };
+        timer.Elapsed += OnTick;
+        if (Interlocked.Exchange(ref _running, 1) == 1) { try { timer.Dispose(); } catch { } return; }
+        _timer = timer;
+        try { timer.Start(); }
+        catch { _timer = null; Interlocked.Exchange(ref _running, 0); try { timer.Dispose(); } catch { } throw; }
         // 启动即测一次，更新诊断读数（不强制回收）
         try { LastWorkingSetMb = ReadWorkingSetMb(); } catch { }
     }

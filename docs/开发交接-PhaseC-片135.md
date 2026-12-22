@@ -6710,3 +6710,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 只改 Inside 判据，不改 PrepareAndStart 顺序，不新增路径归一化；② 相等时在 SweepStaleHomes/TryCopyTree 前返回，不碰盘；③ 根目录重复分隔符盲区一并消除。以上只记录不扩本轮。
 - **验证**：build 0/0（build962red.log/build962.log）＋旧码红 red962.trx 1 红（总计 1）＋定向 95/95＋docgates-962 34/34＋docgates-962b 34/34＋全量 `8618/8618`（wi37c-962.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片963（更新/启动边界续审）
+## 八百四十五、片963：MemoryReclaimer.cs 深读（Core/Performance・235→235 行・实锤 1 颗 behavior 已修＋1 例门测）：Start 先占 _running 幂等位再建计时器，非法 interval 抛错后幂等位永久卡 1，后续合法 Start 静默失效。
+- **档**：src\StarMark.Core\Performance\MemoryReclaimer.cs:69-80（235→235 行）；tests\StarMark.Tests\MemoryReclaimerStartTests.cs:1-31（新建，31 行；Fact :14-30）。
+- **实锤**：旧 `:71` 先 `Interlocked.Exchange(ref _running, 1)`，`:72` 才 `new Timer(...)`；`TimeSpan.Zero` 让构造抛 `ArgumentException` 后 `_running` 留 1，下一次合法 `Start` 直接早退，计时器不建、`LastWorkingSetMb` 停在 0（旧码 red963.trx 1 红）。修法：`:69-80` 先 `Volatile.Read` 快退，本地构造并挂事件，抢到 Exchange 才赋 `_timer`，败者 Dispose 返回；`timer.Start()` 失败清字段、复位 `_running`、Dispose 并重抛；仍 235 行，`:122`/`:221` 指针不动。
+- **门测**：新建 Fact `FailedStart_DoesNotPoisonRunningFlag_ForNextValidStart`（MemoryReclaimerStartTests.cs:14-30，新文件 31 行），先 `Start(TimeSpan.Zero)` 断言抛 `ArgumentException`，再 `Start(TimeSpan.FromHours(1))` 断言 `LastWorkingSetMb > 0`，finally `Stop`；旧码 red963.trx 1 红 0 绿（总计 1），修后定向 45/45（target963.trx）。
+- **观察项**：① 已运行时快路径不构造计时器，保持幂等早退；② 启动失败复位幂等位并清字段，不留半启动态；③ 启动后测量吞异常口径未变。以上只记录不扩本轮。
+- **验证**：build 0/0（build963red.log/build963.log）＋旧码红 red963.trx 1 红（总计 1）＋定向 45/45＋docgates-963 34/34＋docgates-963b 34/34＋全量 `8619/8619`（wi37c-963.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片964（资源回收/性能边界续审）
