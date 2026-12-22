@@ -8409,3 +8409,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **数据类型**：SourceAvailabilityKind Configured/FilePresent/DependencyRunning；FetchResult.Full 便捷构造不截断；SyncContext 带 LastSyncedAt/ContinuationToken init-only；SearchFilter 含 Type/StarsMin/DateFrom/IncludeSize/IncludeDate/MaxResults 默认 AppConstants.DefaultMaxResults/Offset/IncludeHidden/Sort/Language/Lifecycle/Tags AND/FileQueryFragments 及 HasTags；WithFetchWindow 复制全部字段只换 MaxResults 并把 Offset 归零。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1207（后续深读候选续审）。
+## 第一千零八十九、片1207：RuleRepository.cs 深读（Data・244→244 行・纯深读片・零码改）：规则启用读坏行跳过、编辑器清单交原文、增改删 IMMEDIATE 事务与改 JSON 清台账、rule_runs 批量记账复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\RuleRepository.cs:1-244（244→244 行，未改）；无新测试文件。
+- **全绿面**：JsonOptions 大小写不敏感、跳注释、允尾逗号；GetEnabledRules 只取 enabled=1 按 priority,id 排，坏 JSON/null 反序列化 Skip 并 Warn 不带走其余规则；ListRules 全部含停用按 priority,id 排，conditions/actions 交原文供编辑器修坏行；RuleRowRecord/ RuleRunRecord 数据结构稳定。
+- **写事务核对**：AddRule 单条 INSERT 不开事务、priority=0、创建/更新时间 Unix 秒，同连接再取 last_insert_rowid 返 id；UpdateRule BeginImmediate 事务内读旧 conditions/actions，UPDATE name/enabled/cond/act/updated_at；缺 id 提交空事务直接返回不抛；仅条件或动作 Ordinal 变了才 DELETE rule_runs（改 JSON＝想重来，仅改名/启停保留台账）。
+- **删/台账**：DeleteRule 同一 IMMEDIATE 事务先删 rule_runs 再删 rules 防外键冲突与孤儿台账；GetSucceededRunKeys 只取 result='ok' 的 (rule,item) HashSet，error 行不在集下轮重试；AddRuns 空表直返，否则单事务逐条 INSERT triggered_at 同批同 now，空/null Result 归一 'error'，ErrorMessage null 存 DBNull。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1208（后续深读候选续审）。
