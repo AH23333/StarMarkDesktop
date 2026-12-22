@@ -10293,3 +10293,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **禁手算 MB 与梯子读者**：全 src 扫内插孔里含 `(1024*1024)` 的整数除法必须 0（否则 20.5 MiB 报成 20 MB 与上限同句矛盾）；FileSizeText.Human( 总调用 ≥8，证明字节梯子真有读者。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1476（后续深读候选续审）。
+## 第一千三百五十八、片1476：InstanceHandoffTests.cs 深读（Tests・143→143 行・纯深读片・零码改）：二次启动对活实例/残留判定契约与 UI 接线——有窗优先激活、无窗过宽限才回收、多台/宽限内/异名/无邻居一律放弃、日志必带原因、ExitApp 真退、进程名不写死、OnLaunched 三调用。
+- **档**：tests\StarMark.Tests\InstanceHandoffTests.cs:1-143（143→143 行，未改）；无新测试文件。
+- **判定逐臂钉死**：有窗走 ActivatePeer 并取 pid；有窗与无窗并存仍有窗胜；两窗取第一个（31/32 得 31，序固定可复现）；唯一无窗过宽限 RecoverPeer 且 reason 含 pid=7；宽限内、两台无窗（含一新一旧）、异名 ours=false、空数组全 GiveUp，两台 reason 含「2 台」。
+- **日志总有原因**：三组 InlineData 覆盖异名/有窗/宽限内等组合，Decide(peers).Reason 非空白——热键与二次启动路径上日志是唯一反馈渠道。
+- **UI 接线三颗**：MainWindow.xaml.cs 的 ExitApp 方法体含 Environment.Exit(0) 与 Thread.Sleep(5000) 兜底；App.xaml.cs 的 IsOurMainWindow 含 InstanceProbe.OurProcessName 且字面 StarMark 0 次（apphost 叫 StarMark.UI.exe，写死会永远校验失败）；OnLaunched 同时调 TryActivateExistingInstance/TryRecoverStaleInstance/ResolveStaleInstanceFromArgs。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1477（后续深读候选续审）。
