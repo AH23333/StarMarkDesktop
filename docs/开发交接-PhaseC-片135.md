@@ -12568,3 +12568,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **AI用量/源码探测/搜索代价**：aiusage读ai_usage按最后一条账回推窗口不看墙钟，报总调用与token/估算占比、按功能/模型分组，逐条对照四条重开阈值且明确无行不是失败；srcprobe每轮量Ditto构造ms/probe数、首问与第二问、CandidateDbPaths与FindDbPath拆账，并对比GitHub旧构造内建HttpClient与新源延迟构造的耗时与句柄差；searchsort在%TEMP%逐档建合成库(2000×5直到max)，语料使词频/字母序/时间序刻意错开，分别量relevance/name/recent三腿各5次中位并核对返回数与FTS总命中，finally清临时库三件。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1801（后续深读候选续审）。
+## 第一千六百八十三、片1801：stub-mermaid.js 深读（tools/boards・7→7 行・纯深读片・零码改）：mermaid 摘除占位桩——默认导出与具名导出同函数、异步调用必抛带固定标记的错，供闸门搜索摘除证据。
+- **档**：tools\boards\stub-mermaid.js:1-7（7→7 行，未改）；无新测试文件。
+- **唯一职责**：导出 async 函数 mermaidToExcalidraw，调用即 throw Error，错误前缀固定为 StarMarkBoards.mermaidStub，供打包与门禁识别 mermaid 已被替换而非误留真插件。
+- **双导出形状**：既 named export 又 default export 指向同一函数，保证引擎侧按任一路导入都落到同一个抛错点，不静默返回空实现。
+- **文案契约**：错误消息写明是决策4摘除与裁决块出处，避免运行期只看到泛化 undefined 而难定位。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1802（后续深读候选续审）。
