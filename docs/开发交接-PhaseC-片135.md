@@ -9788,3 +9788,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **粗细有意分岔**：CanvasWidths.Steps=[4,9,18]、Annotation.ThicknessSteps=[2,4,8]，但 StepLabels 与 ThicknessNames 是同一套细/中/粗；两侧默认档都取中间第 1 档（At(DefaultStepIndex) 与 DefaultThickness(Pen) 均等于 Steps[1]）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1404（后续深读候选续审）。
+## 第一千二百八十六、片1404：EllipsisFamilyGateTests.cs 深读（Tests・100→100 行・纯深读片・零码改）：全仓手写“切片＋省略号”须收敛到 TextTrim，仅命名例外 DiagnosticsService 中间省略保留、TextTrim 确含 Cut/Ellipsize 与代理对退格、九家改道宿主仍走 TextTrim、共享正则三正两反自证的源码门复核。
+- **档**：tests\StarMark.Tests\EllipsisFamilyGateTests.cs:1-100（100→100 行，未改）；无新测试文件。
+- **唯一例外与全扫**：FormatScanner.SourcesUnder("src", JudgeFile) 逐行匹配 HandRolledEllipsis，除 KnownExceptions 中点名的 `DiagnosticsService.cs`（头…尾中间省略且输入 ASCII ETag）外不得有命中；例外处必须仍有命中且恰为该一家。
+- **判据本体非空壳**：`TextTrim.cs` 抹注释后 `public static string ` 恰 2 处（Cut 与 Ellipsize）、`char.IsHighSurrogate` 恰 1 处（防切半个代理对）、`"…"` 恰 1 处、含 `text[..cut]`。
+- **九宿主正向凭据**：ConvertedHosts 固定 9 家（ItemCardPolicy、BrowserBookmarksSource、AiFailures、AiClassify、ClipboardPolicy、RssParser、AlarmPolicy、DittoSource、TodoWidgetViewModel）每家在 src 中须含 `TextTrim.` 且无手写切片匹配，名单长度恰 9 防删名静默变宽。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1405（后续深读候选续审）。
