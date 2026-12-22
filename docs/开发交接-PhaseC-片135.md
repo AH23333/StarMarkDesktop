@@ -10524,3 +10524,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **真行为两测**：FlushNowPersistsEnqueuedLines 改 DirectoryOverride 到临时目录，写唯一 marker 后 FlushNow，等文件静默再读回含 marker；BurstEnqueueDrainsCompletely 写 200 条带 token 行，静默＋FlushNow＋再静默后 Count(token) 恰 200，finally 还原目录并清临时目录。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1509（后续深读候选续审）。
+## 第一千三百九十一、片1509：MemoryReclaimerWorkingSetTrimTests.cs 深读（Tests・163→163 行・纯深读片・零码改）：工作集修剪行为与接线——注线执行体只跑一次并记时、未接线静默跳过、失败不记账、飞行中不叠刀、启动一刀静默期幂等；App 注 WindowInterop 且 Schedule 恰一处 90s；轮询与 Trim 不挥刀；Core 零 Win32；托盘隐藏先 Hide 再修剪；K32EmptyWorkingSet 只离线当前进程。
+- **档**：tests\StarMark.Tests\MemoryReclaimerWorkingSetTrimTests.cs:1-163（163→163 行，未改）；无新测试文件。
+- **行为四边界**：注线 WorkingSetTrimmer 后 TrimWorkingSetOnce 调 1 次且 LastWorkingSetTrimAt 非空；未注线两次调用均静默且不记时；执行体返 false 不记时；第一把挂起（ManualResetEventSlim 卡住）时第二次调用不叠刀，放行后 calls 仍 1。
+- **启动刀幂等**：ScheduleStartupWorkingSetTrim(30ms) 连调两次，静默后执行体仅 1 次且 LastWorkingSetTrimAt 非空（若排两把，Sleep 150 期间会暴露）；该刀在首帧让出后补做一次性 EmptyWorkingSet，替代已按坑 #1161/#1162 移除的强制 GC。
+- **宿主接线**：App.xaml.cs 含 `WorkingSetTrimmer = WindowInterop.EmptyWorkingSetForCurrentProcess;` 与 `ScheduleStartupWorkingSetTrim(TimeSpan.FromSeconds(90));`，且全档 ScheduleStartupWorkingSetTrim( 恰 1 处；MemoryReclaimer.cs 的 OnTick 与 Trim() 两方法体均不含 TrimWorkingSetOnce（周期刀会引出软缺页抖动）；Reclaimer 档零 DllImport/LibraryImport。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1510（后续深读候选续审）。
