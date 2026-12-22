@@ -8773,3 +8773,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **存取/编辑入口**：Load 清空后逐条 Clone（菜单改的是运行份，不污染存档读回对象），RebuildFace 不判到点；ToPersisted 也逐条 Clone；Add 满 MaxItems 直接返（菜单外兜底），新 AlarmItem Id=NewId、Enabled=true，Refresh；Remove 删不到返，删到 Refresh；SetEnabled/SetDays 经 Mutate；ToggleEnabled 反向读条目当前 Enabled 而非界面快照（表面+右键双入口防“再按一次才关”）；SetTime 改钟点名字并清 PendingSince；ConfirmPendingAlarms 逐条 AlarmPolicy.Confirm 后 Refresh。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1259（后续深读候选续审）。
+## 第一千一百四十一、片1259：GuideUi.cs 深读（UI/Helpers・235→235 行・纯深读片・零码改）：三宿主共用指南渲染、键化标题正文与项目符号分离、按键提示从绑定表现场取、首启分步向导与最终主键/跳转落盘、主题显式折算与进度点形状区分复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\GuideUi.cs:1-235（235→235 行，未改）；无新测试文件。
+- **统一渲染**：AppendPanel 三重载（键列表转 LocMessage、已是 LocMessage 列表、直接 title/lines）建 14 号 SemiBold 标题经 LocText.SetMessage 挂键，正文每行 Bullet；PageGuide/GuideSection 重载复用；Bullet 用两列 Grid（·与正文分开，“·”是布局不是词条），正文 Column1 缩进悬挂、Wrap、SetMessage 挂键；换语言由 LocText 唯一订阅重贴，三宿主同源不漂。
+- **按键提示**：HotkeyHints 读当前绑定，按 FirstRunGuide.HotkeyActionsToShow 逐动作取 HotkeyActions.DisplayMessage 动作名键；绑定存在且非 null 用 guide.hotkey.bound(name, HotkeyDisplay.Display(gesture))，否则也保留一行 guide.hotkey.unbound(name)（不静默少行）；总开关关时追加 guide.hotkey.disabled；全程 LocMessage 嵌套键+实参不预 Render。
+- **首启向导**：ShowFirstRunAsync 取 FirstRunGuide.Steps；主题用 ThemeManager.ResolveEffectiveTheme(LoadTheme) 折成具体 Light/Dark 给画笔（不交 Default 防系统深色+应用强制浅色时反白），ink/accent 取 ThemeBrush.For 有兜底色；建骨架 art/meta/counter/pips/heading/body/jump 布局 MinWidth340 MaxWidth460；ContentDialog 包 ScrollViewer MaxHeight470 右留 16px 避滚动条压 pips；标题/上一步/关闭取当前语言，DefaultButton=Close（不把回车预置成跳转）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1260（后续深读候选续审）。
