@@ -6799,3 +6799,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：AllCodesOf 每次新分配数组，低频路径可接受，非缺陷。
 - **验证**：无码改；docgates-976 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片977（Core/Hotkeys）。
+## 八百五十九、片977：HotkeyGate.cs 深读（Core/Hotkeys・69→69 行・纯深读片・零码改）：热键注册投影与会话/总开关双闸判据全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Hotkeys\HotkeyGate.cs:1-69（69→69 行，未改）；无新测试文件。
+- **全绿面**：非画布恒注册；canvas.toggle 恒留回执；其余画布键仅开关开且不在截图时注册。
+- **核对**：ReasonNotRunning 会话臂先于总开关臂；SuppressedBySheet 自动排除 toggle。
+- **观察**：板子未在场提示留 UI RequireRunning，属分层设计。
+- **验证**：无码改；docgates-977 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片978（Core/Capture）。
