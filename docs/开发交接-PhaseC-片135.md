@@ -11434,3 +11434,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **并发与顺序**：12 源延迟 30ms 每源自增 inFlight 并断言不超过 MaxParallel，peak ≥2、asked 12、Outcomes 12、FailedCount 0；首源延迟 60ms 三源后 Outcomes 顺序仍 1/2/3 且首源 Ok。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1639（后续深读候选续审）。
+## 第一千五百二十一、片1639：ExcerptTests.cs 深读（Tests・268→268 行・纯深读片・零码改）：片384/P-336 ㉗ 摘抄关联引擎真库行为——节A item_excerpts 读写面：Add/Get 往返（Id/ItemId/Content/CreatedAt）；清单按 id 降序（第三二一段）不依 createdAt；同内容两次两行无 UNIQUE（去重归界面层）；AUTOINCREMENT id 删后不复用；双键删错 item_id 为 false 不动行、本键 true 再删幂等 false；未知条目 Get 空；Add 到未知 item_id 成功无外键（墓碑同族口径）；节B 新库 Schema.sql 出生带表与 idx_item_excerpts_item 索引且 schema_version 推进为 23（货币值随发版走）；节C 摘抄进 FTS：挂上中文子串 取消令牌 可搜且只命中该条（ExpandForIndex）；删除 orphankiller 后搜不到；重同步 UpsertAsync 整写 search_text 仍保 resyncproof；加标签/改笔记单行重建保 tagaddproof；批量打标 TagItemsAsync 保 bulkproof；本地条目 UpsertLocalItemAsync 冲突臂整写仍保 localresaveproof。
+- **档**：tests\StarMark.Tests\ExcerptTests.cs:1-268（268→268 行，未改）；无新测试文件。
+- **读写/序/无 UNIQUE/id 不复用**：Add(7, SQL, 1000) 单行各字段等于入参；连加三段得 第三段/第二段/第一段（按 id 降序）；同内容两次 Count 2；id2>id1，删 id2 后 id3>id2。
+- **双键删/未知条目/无外键**：item 8 删 item 7 的 id 得 false 且行仍 1，item 7 走 true 再走 false 且结果空；Get(999) 空；Add(12345) 成功且 Get(12345) 单行（不查外键）。
+- **v20 与新库版本**：sqlite_master 中 item_excerpts 表计数 1、idx_item_excerpts_item 索引计数 1，sync_state schema_version 为 23。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1640（后续深读候选续审）。
