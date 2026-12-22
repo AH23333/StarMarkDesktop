@@ -10447,3 +10447,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **启动与保存接线**：App.xaml.cs 中 `Helpers.ThemeAccent.Apply(fileSettings.LoadThemeAccent());` 恰 1 且早于 MigrationRunner EnsureSchema（迁移与首窗创建前填好背景缓存）；ViewModel.Save 中 accentText 按 AccentIndex==1 取 ToHexText 否则 null、SaveThemeAccent 1 处、ThemeAccent.Apply(accentText); 1 处，且先于 RefreshThemeIcon、ScheduleAppearanceReapply（防抖合并，不直调 RefreshAppearance）、mgr.RefreshAppearanceAsync 三刷新；全 src ThemeAccent.Apply( 共 2 处。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1498（后续深读候选续审）。
+## 第一千三百八十、片1498：BookmarksFileParserTests.cs 深读（Tests・157→157 行・纯深读片・零码改）：Chrome/Edge 书签 JSON 解析——文件夹路径链且根级名不入路径、空白/缺名文件夹不占层、缺档与非书签 JSON 返空、Chrome FILETIME 微秒换算 Unix 秒、数字型 date_added 容错、非字符串 type 节点跳过不致命。
+- **档**：tests\StarMark.Tests\BookmarksFileParserTests.cs:1-157（157→157 行，未改）；无新测试文件。
+- **路径链与根排除**：样例树中 GitHub 的 FolderPaths 为空；技术/Rust 的路径为 [技术]；other/孤岛为空（根级文件夹名不参与路径）。空白名文件夹与匿名（缺 name）文件夹都不进路径（A 只剩 [技术]、B 为空）。
+- **容错与时间换算**：ParseFile 对不存在文件返空；ParseJson 对 {foo:1}、空串、not json 都返空；FromChromeTime(13300000000000000) 换算落在 300_000_000 到 1_800_000_000 秒范围（1982 年附近）。
+- **数字型 date_added 回归**：未加引号的数字型与字符串型同微秒值解析出相同 BookmarkedAt 且 >0，两条都保留；旧实现 d.GetString() 抛 InvalidOperationException 让整棵树解析中断、上层吞异常静默返空导致整份书签导不进来（回归 R6#1），修复为按 ValueKind 安全取值。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1499（后续深读候选续审）。
