@@ -8290,3 +8290,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **九算符**：eq/ne/gt/lt/ge/le/contains/startswith/in；字符串一律 OrdinalIgnoreCase；数值支持 long/int/double 与整数形字符串转 double；ne 先过 Comparable 防类型不匹配恒真；contains 对 string 子串、对 IReadOnlyList<string> 精确元素命中；startswith 仅 string；in 要求非 string 可枚举逐项 EqualsValue；未知算符 false。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1190（后续深读候选续审）。
+## 第一千零七十二、片1190：FocusTimer.cs 深读（Core/Widgets・191→191 行・纯深读片・零码改）：番茄钟状态机、绝对 deadline、暂停/继续、睡眠宽限与属性边界夹值复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\FocusTimer.cs:1-191（191→191 行，未改）；无新测试文件。
+- **全绿面**：FocusPhase Idle/Focusing/Paused/Resting；FocusTimerConfig Focus/RestMinutes 属性 setter 夹 1..180，默认 25/5；Remaining Idle 返完整专注时长、Paused 返保存剩余、其余 MaxZero(deadline-now)；StatusMessage 全 LocMessage 键+实参不拼成品字；Format 向上取整秒，仅超 1 小时带 h。
+- **状态转换**：Start 仅 Idle 成功（防重入不推 deadline），title 空白转 null Trim，deadline=now+FocusMinutes；Pause 仅 Focusing/Resting，存 _pausedFrom 与 MaxZero 剩余；Resume 仅 Paused，恢复阶段并用 now+剩余重算 deadline；Skip Focusing→EnterRest 其余 Reset 返回现阶段；Reset 清标题/暂停量/回 Idle。
+- **Tick/宽限**：仅 Focusing/Resting 推进，now<deadline 无事件；到点记 ended，stale=now-deadline>StaleGrace(5min)；Focusing 且非 stale 进入休息以 now 起算 RestMinutes，其余 Reset；FocusTick(PhaseEnded, EndedPhase, RestSkippedAsStale=ended==Focusing&&stale) 供界面提醒/落盘。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1191（后续深读候选续审）。
