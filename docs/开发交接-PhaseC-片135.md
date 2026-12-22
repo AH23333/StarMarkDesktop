@@ -13121,3 +13121,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **zip校验**：用压缩程序集逐条目流式算哈希并归一斜杠去前导；内嵌清单字节须与树清单完全相同；每条载荷须在清单中且哈希尺寸相等；最后要求见到内嵌清单且条目计数等清单颗数。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1880（后续深读候选续审）。
+## 第一千七百六十二、片1880：ItemGridWidget.xaml 深读（src/StarMark.UI/Views・84→84 行・纯深读片・零码改）：桌面组件的网格视图——配置栏仅标签格显示，结果列表Items与事件流Events双模板按模式切换。
+- **档**：src\StarMark.UI\Views\ItemGridWidget.xaml:1-84（84→84 行，未改）；无新测试文件。
+- **结构与资源**：UserControl带i18n与helpers映射，资源注册ActivityChangeToBrushConverter；主Grid两行，首行ConfigBar默认折叠，含提示、输入框与i18n本地化应用按钮及分隔线，仅标签格由code-behind控制可见，其它格无可钉参数。
+- **结果列表**：ScrollViewer隐藏滚动条内StackPanel放两Repeater；ResultsRepeater绑VM.Items，行模板为整宽Button可点开右键可拖拽，横向排Emoji与标题副标题，标题与副标题限宽换行且副标题一行省略。
+- **事件流**：EventsRepeater默认折叠绑VM.Events并设StackLayout间距；行模板Grid四列圆点、类型标签、标题、时间；圆点与类型颜色由Change经转换器按增绿删红改黄；活动格仅展示，Release提醒格行可点由code-behind判定。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1881（后续深读候选续审）。
