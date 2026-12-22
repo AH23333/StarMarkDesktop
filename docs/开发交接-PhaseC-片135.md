@@ -11133,3 +11133,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **搜索腿 FTS**：widget alpha/beta/gamma 中标 repo-1 Studied、repo-3 Archived：Studied 只 repo-1、无过滤三项全在；标 repo-1 Studied、repo-3 Dropped 时 Unlabeled 走 @lc_unl=1 IS NULL 臂只 repo-2。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1596（后续深读候选续审）。
+## 第一千四百七十八、片1596：WidgetStorageCacheTests.cs 深读（Tests・218→218 行・纯深读片・零码改）：PA-5 组件档解析缓存——无变化多次 Load 一次读盘且命中同实例；托盘逐类问 17 类也只 1 读盘；DefaultCacheValidity ≤500ms；绕过 Save 的外部改写窗口过即见（等长改写也发现，不靠文件指纹）；自家 Save 作废快照；失败 Save 保缓存有效不白重读；损坏回退、瞬时锁空态两类不许进缓存（修好或解锁下一次立即可恢复）；首启预置当场落盘且随机 Id 跨 Load 稳定。
+- **档**：tests\StarMark.Tests\WidgetStorageCacheTests.cs:1-218（218→218 行，未改）；无新测试文件。
+- **省读盘与同实例**：写甲乙后三连 Load：DiskReads=1、CacheHits=2，third 与 first 同实例（Same），实例 2 条；逐类问 AllKinds 一轮 DiskReads=1、CacheHits=AllKinds.Count−1（这就是优化目标本身）。
+- **窗口上界与外部改写**：DefaultCacheValidity ≤ 500ms；短窗 20ms 睡 200ms 后改盘：Load 得新摆位且 DiskReads=2（过期重读）；等长改写 甲→乙 原文长度相等仍被窗口过期发现；贴注解：NTFS 最后写入约 10ms 粒度同 tick 指纹相同，陈旧必须有上界。
+- **自家作废与失败保活**：Load 后 Save 加一条再 Load 得 2 条且 DiskReads=2（自己写过不许再递旧快照）；以目录冒充 .tmp 使 Save 必败后仍读到甲且 DiskReads 仍 1（磁盘上没变所以缓存也仍有效）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1597（后续深读候选续审）。
