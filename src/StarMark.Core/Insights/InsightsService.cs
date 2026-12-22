@@ -28,7 +28,7 @@ public static class InsightsService
         int days = 14,
         Func<DateTimeOffset>? now = null)
     {
-        var clock = now ?? (() => DateTimeOffset.UtcNow);
+        var clock = now ?? (() => DateTimeOffset.UtcNow); var nowValue = clock();
         var total = items.Count;
 
         var factors = new List<HealthFactor>();
@@ -82,7 +82,7 @@ public static class InsightsService
         // 3. 长期未整理
         if (total > 0)
         {
-            var nowSec = clock().ToUnixTimeSeconds();
+            var nowSec = nowValue.ToUnixTimeSeconds();
             // 与阀值比大小而不是做减法：UpdatedAt 是坏备份／手改库可注入的 long，long.MinValue 会让
             // nowSec - UpdatedAt 溢出回绕成负数、把最老的条目算成新鲜货（同 AnchorDate 那条越界铁律）。
             // nowSec 来自 DateTimeOffset，范围远小于 long 两端，nowSec - StaleSeconds 既不溢出也保持严格大于语义。
@@ -116,7 +116,7 @@ public static class InsightsService
         // 第七刀（片314·画像过滤入口）：同一趟循环把「哪几颗」也收下——直方图管计数、清单管名单，
         // 单遍・同一只钟（activityNowSec）：两处各算一遍就会出现「行里 3 颗、点进去 4 颗」的跨秒分家。
         var activityRepos = new Dictionary<RepoActivity, List<ActivityRepo>>();
-        var activityNowSec = clock().ToUnixTimeSeconds();
+        var activityNowSec = nowValue.ToUnixTimeSeconds();
         foreach (var (item, meta) in parsed)
         {
             if (item.Type != ItemType.GitHubStar) continue;
@@ -165,7 +165,7 @@ public static class InsightsService
         // 近 N 天新增趋势：按 anchor 日期分桶
         // days 可能为负（调用方传入），new List<>/new Dictionary<> 的负 capacity 会抛；先钳到 >=0。
         var span = Math.Max(0, days);
-        var today = clock().LocalDateTime.Date;
+        var today = nowValue.LocalDateTime.Date;
         var trend = new List<DateCount>(span);
         // 内部键用 yyyy-MM-dd：MM-dd 在 days>365 时会把跨年同日期的两天塌进同一桶；DateCount.Date 仍显示 MM-dd。
         var trendIndex = new Dictionary<string, int>(span);

@@ -6668,3 +6668,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 重复 URL 先按 OrdinalIgnoreCase 去重，被丢弃行的正 id 仍占位但只留无伤缺口；② `stored` 多枚举一次（数组/JSON List 输入无副作用）；③ 顺序、域名兜底、URL 裁剪、缓存身份前缀未动。以上只记录不扩本轮。
 - **验证**：build 0/0（build956red.log/build956.log）＋旧码红 red956.trx 1 红（总计 1）＋定向 14/14＋docgates-956 34/34＋docgates-956b 34/34＋全量 `8612/8612`（wi37c-956.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片957（订阅/设置边界续审）
+## 八百三十九、片957：InsightsService.cs 深读（Core/Insights・295→295 行・实锤 1 颗 behavior 已修＋1 例门测）：同一份报告多次采样可注入时钟，跨日时趋势与截点各用不同的「现在」。
+- **档**：src\StarMark.Core\Insights\InsightsService.cs:31,85,119,168（现 295 行）；tests\StarMark.Tests\InsightsSingleClockTests.cs:1-39（新建，39 行；Fact :13）。
+- **实锤**：`BuildHealthReport` 原先在 stale 截点（`:85`）、活跃度截止（`:119`）、趋势今日基准（`:168`）各调一次 `clock()`，一次报告采样三次 `now`；注入步进时钟或真实钟跨午夜时，旧条目的入库日按第一拍判、趋势轴按第三拍铺，条目掉出当日桶。修法：`:31` 捕获 `nowValue = clock()` 一次，三处统一改用 `nowValue`；报告内所有时间判据同一拍。`InsightsService.cs` 仍 295 行，旧指针 `:86-89`/`:123-125`/`:49`/`:198` 零漂移。
+- **门测**：新建 Fact `OneReportSamplesInjectedClockOnce_SoTrendAndCutoffsShareOneNow`（InsightsSingleClockTests.cs:13-38，新文件 39 行），用第一拍 6/15、之后 6/16 的步进时钟＋6/15 入库条目跑 `days:1`，断言时钟仅采样 1 次且趋势桶计数为 1；旧码 red957.trx 1 红 0 绿（总计 1，实际 calls=3 且趋势计数 0），修后定向 50/50（target957.trx）。
+- **观察项**：① `AnchorDate(Item, Func<DateTimeOffset>)` 的 clock 参数全程未被调用（:282/:181），本轮保留签名以稳行号，后续可清；② 重复项分组/语言/域名/标签统计口径未动；③ 与 HabitService 的「一次报告只采一次现在」纪律对齐，不改对外签名。以上只记录不扩本轮。
+- **验证**：build 0/0（build957red.log/build957.log）＋旧码红 red957.trx 1 红（总计 1）＋定向 50/50＋docgates-957 34/34＋docgates-957b 34/34＋全量 `8613/8613`（wi37c-957.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片958（洞察/统计边界续审）
