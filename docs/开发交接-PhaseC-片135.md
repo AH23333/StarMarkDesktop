@@ -7072,3 +7072,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：未知整数回退由读档换算层负责，当前设置服务校验，属既有分工。
 - **验证**：无码改；docgates-1015 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1016（Core/Capture）。
+## 八百九十八、片1016：InkRouting.cs 深读（Core/Capture・22→22 行・纯深读片・零码改）：全局撤销归属前台贴图/画布单判据全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Capture\InkRouting.cs:1-22（22→22 行，未改）；无新测试文件。
+- **全绿面**：UndoBelongsToFocusedPin 仅 focusedRole==Pin 为真，其余/null 归画布板。
+- **核对**：按吃键盘窗口判而非桌面贴图数量；Sheet 不进入因画布热键整批不注册且截图窗自有窗口内撤销。
+- **观察**：新增 SurfaceRole 默认归画布，需确认前台贴图族语义。
+- **验证**：无码改；docgates-1016 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1017（Core/Capture）。
