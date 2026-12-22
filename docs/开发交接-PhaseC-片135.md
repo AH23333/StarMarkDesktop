@@ -9375,3 +9375,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **放行后收口**：测试调用 `gate.Release()` 并标记 released，任务必须在 10 秒内返回 true 且目录恰有一个正式文件；finally 防未释放时重复释放锁。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1345（后续深读候选续审）。
+## 第一千二百二十七、片1345：ActivityNeutralFallbackGateTests.cs 深读（Tests・64→64 行・纯深读片・零码改）：未映射活动种类必须落中性灰而非冒充满增、全枚举逐档显式归类、三色与中性色映射不动的源码门复核。
+- **档**：tests\StarMark.Tests\ActivityNeutralFallbackGateTests.cs:1-64（64→64 行，未改）；无新测试文件。
+- **全枚举归类**：从 `Activity.cs` 解析 `ActivityKind` 成员（正则要求四空格缩进逗号结尾），断言至少 11 档且每颗名字都在 `ActivityItemViewModel.ChangeOf` 的 switch 中出现。
+- **中性兜底**：`ChangeOf` 抹注释后必须含 `_ => ActivityChange.Neutral` 且不得含 `_ => ActivityChange.Added`；防止将来新增成员或解析出枚举外值时静默披上绿色。
+- **三色与灰**：`ActivityChangeToBrushConverter` 中 Removed→Critical、Modified→Caution、默认→Success、Neutral→NeutralBrush 四条都需在场；既有 11 档增删改颜色一分不动。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1346（后续深读候选续审）。
