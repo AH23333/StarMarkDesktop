@@ -11763,3 +11763,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **闸门①—③**：资产查询无 LIMIT/GetBySourceAsync；RunAsync 无四删；ApplyMissingFlagAsync 含 json_valid/json_remove/ExtraJsonGuard 幂等；启动审计无 TryDelete/CleanAsync 含注释、watcher 恰 1 处 Reconcile；App 含审计无开关。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1686（后续深读候选续审）。
+## 第一千五百六十八、片1686：SystemMetricsProbeTests.cs 深读（Tests・320→320 行・纯深读片・零码改）：批次 MK 系统监控探针与策略——①布局自证：IFRow2 RowSize=1352、TableRowsOffset=8、镜像同 1352、LayoutError null；七字段偏移互异、皆在 0..RowSize、入字节偏移小于出字节；②真机读数宽容：读 CPU ticks 成功且 Kernel≥Idle、Idle/User≥0；连读两次差值 CpuPercent 为 null 或落 0..100；内存 Total 落 256MB..16TB、Available 0..Total、MemoryPercent 0..100 且非空；网络读失败必带身份（键+实参，不取词），成功则各网卡 OperStatus 0..8、IfType 1..400、字节非负并汇总；③计数器真在动：全接口合计增长（非仅展示合计），造流为三次随机 .example 递归解析（逐发 try，TrafficQueries 计数真到 3），等到上限 3 秒；无链路/无出网卡路（无计数链路或 DNS 全回环）或中途接口数变则明示不适用跳过；不倒退断言两组合计；④该计入谁：以太/Wi-Fi 真，回环/Teredo/未起/未知假；求和只认真硬件（Wi-Fi 计 1 块 1000/200），混合五块排除镜像/Teredo/回环/断开；无硬件在线时退化虚拟并标 CountedViaVirtualFallback 真（2 块 1000/100）；空表报 0 块非 0 速；⑤速率串走共享字节格式：null/NaN/Infinity 回 --，0/-50 回 0 B/s，1024→1 KB/s、13647→13.3 KB/s、1MB→1 MB/s，与 FileSizeText.Human 同基数只差 /s。
+- **档**：tests\StarMark.Tests\SystemMetricsProbeTests.cs:1-320（320→320 行，未改）；无新测试文件。
+- **①布局自证**：RowSize/Offset/镜像/LayoutError 四断言与七偏移 distinct、范围、In<Out。
+- **②CPU/内存**：两 CPU 测试三形与百分比范围；内存四形与百分比范围（日志输出仅说明）。
+- **③④网络读数与求和**：网络读失败带错误或三网卡字段合法；WhyNoByte 出口两因由；造流三发每发自捕；计数增长等待循环与接口数变跳过、两组合计不倒退；CountsToward 六行；求和混合、虚拟退化、空表三格。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1687（后续深读候选续审）。
