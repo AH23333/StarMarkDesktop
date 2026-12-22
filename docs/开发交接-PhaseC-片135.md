@@ -12449,3 +12449,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **v14–v17 补列**：v14 star_release_baselines.etag补列NULL且旧tag/checked_at原样、幂等、新库随表；v15 items.auto_tagged补列0标题原样、幂等、新库全0；v16 items.last_opened_at补列NULL、幂等、新库全NULL；v17 items.lifecycle补列NULL、幂等、新库全NULL。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1784（后续深读候选续审）。
+## 第一千六百六十六、片1784：BoardPolicyTests.cs 深读（Tests・707→707 行・纯深读片・零码改）：画板身份、落盘节拍、WebView2失效分档、撤销立场、入境上限、脏位字节对差、场景计数与救援选择——以纯函数钉住括弧判档、嵌入物计数、备份滚动机与导出缩放名单。
+- **档**：tests\StarMark.Tests\BoardPolicyTests.cs:1-707（707→707 行，未改）；无新测试文件。
+- **标识/文件/节拍/失效表**：SceneId 18字符本地yyMMdd-HHmmss-4位小写hex、越界抛、九种坏形状拒；Scene与Backup同id派生互不误判、扩展大小写宽容、目录段与坏id拒；SaveBeat四拍名与Idle1500、仅LosingFocus/ClosingWindow可问快照共2颗、CloseFlushBudgetMs2000、MaxRecreatePerWindow3；十种FailureKind：BrowserProcessExited→RecreateWeb、RenderProcessExited→ReloadPage、其余八 ReportOnly，表外/大小写异/空→ReportOnly。
+- **撤销/引擎读数/上限/脏位/计数**：UserEdit→IMMEDIATELY、SceneLoad/BridgeWriteBack/未知99→NEVER，包默认EVENTUALY从不采用；引擎长边1440、文件上限4MiB、ImageCeilingsMeasured true；入境上限8MiB、base64上界不扫填充最多多2字节，ladder四档67133/2098752/8390209/26216001各放拒，边界11184811→8388606过、11184812→8388609拒、0过；脏位需两不同数组逐字节等，null/单字节差/长度差均写；CountWritableElements跳isDeleted、缺字段算写、嵌套只数外层、空0、缺键/非数组/根非对象/截断/空/null→null。
+- **嵌入物/开闸/重试/救援/复制**：CountHiddenEmbeddables按type逐字embeddable、跳已删、iframe与仅值中marker不算、干净0与读不懂null（截断/非JSON/键非数组/根非对象/空/null），带空格仍解；ShouldArmAfterLoad三数全等(含全0)才真，任一null/不等/负假含(null,0,0)；ArmRetryBudget1、ShouldRetryArm(0)真，1/2/int.Max/-1假；ScreenSceneIsWorthSaving可数且非零且不小于持有、表五格加不可计数拒与持有null真；ClassifyCopyPick抛→Unavailable、false+null→Declined不写、Chosen/Unavailable写。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1785（后续深读候选续审）。
