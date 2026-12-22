@@ -12239,3 +12239,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **取消/超时/上限/坏 JSON**：取消直穿不降级；两腿超时分别兜底与双败键；5M 超限 tooLarge；坏 JSON 上报。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1754（后续深读候选续审）。
+## 第一千六百三十六、片1754：AiWordGateTests.cs 深读（Tests・487→487 行・纯深读片・零码改）：AI 设置栏词门（79颗逐颗点名，五源+PageXaml）——名单79唯一且按码现读；②每颗表一行、五档点名恰一次、XAML零；③五格 AiStatusText/AiUsageText/AiWarnRatioNoteText/AiTimeoutNoteText/AiBatchLimitsText 禁 .Text=字符串与插值、两按钮禁直赋；签名钉 ApplyAsync(plan,LocMessage)、LoadAiBatchTimeout 回 LocMessage?、OrganiseOutcome 含 FirstError/FirstFailure/TruncatedBatches、limit/onStatus、Describe 与 FixedBatchLimits；AI/Usage 禁本地 Joined 且走 LocMessage.Fold 两键、Engine 走 sizeApprox；④禁 text += / var text=字面 / status += / 硬拼分号，组合句走 result.full 与 usage.full；⑤确认框走 CenteredDialog.ConfirmAsync 带 dedupeKey aiorganiseconfirm、无裸 ContentDialog、无旧预算词；⑥三语槽数一致、非空槽真渲染无花括号且 M0 进槽；⑦组行三键走表、无 Join 中文、无死字面、无 Locale.Changed，XAML 用 Binding 且禁 x:Bind，NameOf 提示词保留本地文件且无 settings.ai.kind；⑧common.rawValue 门恰10处且三句走具体键不套 rawValue；⑨七颗胶水键逐字同形；⑩三颗新组键三语渲染非空互异且读数 3/9 进槽；⑪LocJoin 换语言在贴时取连接号（中文、变英文后无顿号且与 Fmt 相等）；⑫静默拒绝补 noneBecause 且排他 FailedBatches==0、四发原因真渲染进外层、收尾 key 在、五种双标点禁串、三语互异。
+- **档**：tests\StarMark.Tests\AiWordGateTests.cs:1-487（487→487 行，未改）；无新测试文件。
+- **①—③ 名单/双向/形状**：79唯一；表一行+点名一次+XAML零；五格禁直赋+按钮两禁+九签名+两本地 Join 退场+两 Fold 键+sizeApprox。
+- **④—⑥ 组合句/确认框/三语槽**：四禁拼接+两 full 键；ConfirmAsync 与 dedupeKey、无裸框；三语槽一致、M0进槽。
+- **⑦—⑨ 组行提示词/门/胶水**：组行三键、禁旧拼、零 Changed、Binding 与禁 x:Bind、NameOf 本地文件、无 kind 键；rawValue 10 处且三句具体键；七胶水逐字。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1755（后续深读候选续审）。
