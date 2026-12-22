@@ -9137,3 +9137,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **防的缺陷**：Timeout 秒数转换为 TimeSpan 或传给 HttpClient 时若直接 `TimeSpan.FromSeconds(int.MaxValue)` 会越界/抛异常；测试要求 API 在执行前把值钳到安全范围，极值请求仍可完成。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1311（后续深读候选续审）。
+## 第一千一百九十三、片1311：ClipboardImageCancelTests.cs 深读（Tests・29→29 行・纯深读片・零码改）：剪贴板图片两条异步编码入口必须原样传播取消、不得吞成缩略图失败或不可解码的回归断言复核。
+- **档**：tests\StarMark.Tests\ClipboardImageCancelTests.cs:1-29（29→29 行，未改）；无新测试文件。
+- **取消口径**：`ClipboardImageStore` 的异步编码入口传入已取消的 `CancellationToken` 时，取消就是取消，不能被兜底 catch 转成“没有缩略图/读不出来”。
+- **两条路径**：`EncodeThumbnailAsync(new byte[4*2*2],2,2,cts.Token)` 断言抛 `OperationCanceledException`；`TryReadBytesAsPngAsync(new byte[]{1,2,3,4},cts.Token)` 走非 PNG 转码分支，同样断言原样抛出取消。
+- **实现约束**：catch 块须先识别取消并重抛，再处理解码/IO 失败；若把所有异常统一吞成 false/null，调用方会把取消误判为失败并可能继续恢复流程。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1312（后续深读候选续审）。
