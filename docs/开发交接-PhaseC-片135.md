@@ -9655,3 +9655,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Shell 选择目标**：IsSafeShellSelectTarget 放行普通盘符路径、含空格、含 `&<>|` 等其它特殊字符；任何含双引号的路径（如 `c:\x" "C:\Windows\System32\calc.exe"`、单个 `"`）以及空/空白/null 均拒绝，防拼 explorer.exe /select 参数越界注入。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1385（后续深读候选续审）。
+## 第一千二百六十七、片1385：ThemeReapplyDebounceGateTests.cs 深读（Tests・88→88 行・纯深读片・零码改）：主题重刷 400ms 续期防抖三件套在场、主题两臂兼轻活立即重活合并、设置页保存链不开洞与启动路径保持同步直调的源码门复核。
+- **档**：tests\StarMark.Tests\ThemeReapplyDebounceGateTests.cs:1-88（88→88 行，未改）；无新测试文件。
+- **防抖三件套**：`MainWindow.Theme.cs` 须有 `_appearanceReapplyTimer` 字段；`ScheduleAppearanceReapply` 用 `??= BuildAppearanceReapplyTimer()` 并 `Stop();Start();` 续期合并；Timers 构建含 `FromMilliseconds(400)` 且 Tick 内执行 `RefreshAppearance();`、`ApplyTitleBarButtonColors();`、`ApplyThemeToAllAsync(_themePref)` 三件重活。
+- **两臂走防抖**：`ApplyThemePreference` 保留 `_settings.SaveTheme(pref);` 与 `UpdateThemeIcon();` 轻活立即，调用 `ScheduleAppearanceReapply();`，且不得直调 RefreshAppearance 或 ApplyThemeToAllAsync(pref)；`RefreshThemeIcon` 同样立即更图标并排防抖、不直调重刷。
+- **保存链不开洞**：`SettingsPageViewModel` 须含 `ScheduleAppearanceReapply();` 且不含 `RefreshAppearance();`，否则主题连切仍每档全树重建。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1386（后续深读候选续审）。
