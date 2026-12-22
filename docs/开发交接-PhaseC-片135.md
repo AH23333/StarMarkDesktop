@@ -12617,3 +12617,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **闹钟列表**：AlarmList在底行居中、Spacing 1、IsTabStop False；注释说明不超过8条故由code-behind直接建，行id进闭包不靠flyout反查。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1808（后续深读候选续审）。
+## 第一千六百九十、片1808：App.xaml 深读（StarMark.UI・33→33 行・纯深读片・零码改）：应用资源根——合并WinUI控件/主题/设置页标签样式字典，注册五颗转换器并统一MenuFlyout半透明acrylic浮层样式。
+- **档**：src\StarMark.UI\App.xaml:1-33（33→33 行，未改）；无新测试文件。
+- **合并字典**：XamlControlsResources、Themes/StarMarkTheme.xaml、Themes/SettingsTabStyle.xaml三份；设置页标签样式注释含选中高亮底部直边模板。
+- **转换器注册**：BoolToVis、BoolToOpacity、InverseBool、ContainedTagColor、TagSelected共五颗，键名与各视图引用保持一致。
+- **菜单浮层样式**：隐式Style TargetType=MenuFlyoutPresenter设AcrylicBackgroundFillColorDefaultBrush背景、1像素边、圆角8；注释说明弹出层拿不到主窗SystemBackdrop故用同套亚克力笔模拟而非真窗口材质。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1809（后续深读候选续审）。
