@@ -7240,3 +7240,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **收敛核对**：全仓单实现位，UI Helper.Privilege 转发到此；仓内 OpenProcessToken P/Invoke 仅此一份由护栏测试钉住，不引额外安全包。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1040（后续深读候选续审）。
+## 第九百二十二、片1040：BackdropBlend.cs 深读（Integrations/Canvas・42→42 行・纯深读片・零码改）：预乘墨叠底、空白哨兵与整数除法近似复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Canvas\BackdropBlend.cs:1-42（42→42 行，未改）；无新测试文件。
+- **全绿面**：Over 对预乘 ink/bg 按 `out=ink+bg*(255-inkA)/255` 混 B/G/R 与 alpha 四通道共用同一 inkA；a==255 直接 `ink|0xFF000000`。
+- **哨兵核对**：a<=1 返回 bg，把值为 1 的空白像素命中哨兵当无墨，防白板停 254 而非 255；幕布亮区整像素拷贝不走此混合。
+- **精度核对**：Mix 用 `(t+(t>>8)+127)>>8` 整数近似替代裸 `>>8`，避免系统性偏暗蒙灰；通道取自 ARGB 低字节布局 B/G/R/A。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1041（后续深读候选续审）。
