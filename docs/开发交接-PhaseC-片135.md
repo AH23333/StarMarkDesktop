@@ -8339,3 +8339,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **回执模型**：IssueApiStatus Ok/NotFound/Unavailable 区分合法 404 与本次说不清（403/429/5xx/网络/未配 Token/半截回执不收藏）；IssueApiResult 携 Title/State/Author 仅 Ok 有意义；PullMergeApiResult 复用三态携 Merged 仅 Ok 有意义；State 值域注释覆盖 open/closed/merged/answered。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1197（后续深读候选续审）。
+## 第一千零七十九、片1197：UpdateStaging.cs 深读（Core/Updates・204→204 行・纯深读片・零码改）：可信判决前置、清单驱动逐颗解包验哈希、包条目重名/多余拒收、半截树 finally 清理复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Updates\UpdateStaging.cs:1-204（204→204 行，未改）；无新测试文件。
+- **全绿面**：PrepareAsync 入口仅认 verdict.IsTrusted 否则 NotTrusted 不写盘；package null→PayloadUnavailable；target=SafeTreeName(version)+NewTreeSuffix（先清旧半截树自愈）；Zip 解析失败 PackageUnreadable，包文件消失经 PayloadGone 归 PayloadUnavailable；IO/权限/路径异常归 DiskWriteFailed(type)；取消原样抛但 finally 照删半树。
+- **索引/路径**：Index 按 UpdateAssets.NormalizeEntryName 归一跳过目录项，重名即 UnexpectedEntry（不后盖前）；写出目标只由 manifest.Files 的 Path 拼接（zip 条目名只查表），子目录自动 CreateDirectory；清单缺文件 FileMissing；清单未列而包里有剩余 left→UnexpectedEntry。
+- **逐颗验账**：ExtractOneAsync 写 .part 用 CreateNew+64KB 缓冲，边读边 IncrementalHash SHA256，Flush 后返 UpdateHashHex.ToHex 与字节数；哈希与清单 Ordinal 比较不符→FileHashMismatch；一致才 File.Move 覆盖到正式名；不另比长度因哈希一致即长度一致；staged=true 才保留树并返 Staged。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1198（后续深读候选续审）。
