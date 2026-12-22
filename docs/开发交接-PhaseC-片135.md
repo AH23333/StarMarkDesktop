@@ -10054,3 +10054,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **待办模板与主窗留条**：TodoWidget.xaml 的 ListView 开始标签须含 `ScrollViewer.VerticalScrollBarVisibility="Hidden"`（模板条只能走附加属性）；十颗主窗页（Settings/Search/Trending/Clipboard/Activity/Hidden/Snapshot/Tags/FolderTree/Rss）剥注释后均须含 VerticalScrollBarVisibility="Auto"，防整目录一把换 Hidden。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1442（后续深读候选续审）。
+## 第一千三百二十四、片1442：AnsiCodePageWiringGateTests.cs 深读（Tests・126→126 行・纯深读片・零码改）：码页解码落点与接线门——Abstractions 层抹注释零 DllImport、DropFiles 不再逐字节 (char) 宽化且交 decodeAnsi、decodeAnsi 参数无默认值、剪贴板/Ditto 两生产者交系统 ANSI/OEM 解码器并各选专用入口、Ditto 文本优先级由宽→窄判定不靠行序、GetACP/GetOEMCP 两名入口分开。
+- **档**：tests\StarMark.Tests\AnsiCodePageWiringGateTests.cs:1-126（126→126 行，未改）；无新测试文件。
+- **分层与无默认值**：ReadRepoUnder(src/StarMark.Abstractions) 抹注释后含 DllImport 的文件列表为空；ClipboardPayload.cs 含 `Func<byte[], int, int, string> decodeAnsi)` 且不含 `decodeAnsi =`，也不含旧 `DecodeText(byte[]? data, bool`，DecodeAnsiText 体内不得 Encoding.UTF8。
+- **两生产者落点**：ClipboardNative.ReadFiles 方法体与 DittoDatabaseReader.FillData 方法体各含 `AnsiText.DecodeSystemAnsi`；ClipboardNative.ReadText 体含 `DecodeUnicodeText(payload)`；FillData 体中含 `ClipboardPayload.DecodeUnicodeText(data)` 与 `ClipboardPayload.DecodeAnsiText(data, AnsiText.DecodeSystemOemText)`（CF_TEXT 按 Win32 约定走 OEM）。
+- **优先级脱离行序**：FillData 不得含旧 `clip.Format = fmt.ToUpperInvariant();`，含 `if (wideText is not null)` 与 `else if (ansiText is not null)`，宽字符优先，不靠无 ORDER BY 的 SELECT 行序替决定。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1443（后续深读候选续审）。
