@@ -8640,3 +8640,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **标记/复原**：ApplyOcclusion 深拷 `_windows` 迭代，解析 MonitorFromWindow key（异常跳过关闭中窗）；所在屏被盖且可见且未标→window.SetOccluded(true,key) 记日志并 ArmOcclusionReclaim；屏露出且已标→SetOccluded(false)；RestoreOccludedReclaimedAsync 从 `_occludedReclaimed` 挑记录屏已露出的 id，先摘出字典再逐颗 await OnUiAsync(ShowInternal(id))，每颗之间 Task.Delay(WidgetStartupPolicy.RevealIntervalMs) 分帧不占死 UI。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1240（后续深读候选续审）。
+## 第一千一百二十二、片1240：AlarmMenu.cs 深读（UI/Views・191→191 行・纯深读片・零码改）：闹钟表面与右键共用动作表、静态键不冻语言、快捷档与逐天 TurnOn/TurnOff、加改输入框错误原样回告复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Views\AlarmMenu.cs:1-191（191→191 行，未改）；无新测试文件。
+- **共享表/防冻语言**：静态无状态，所有改动交 IAlarmEditor；RepeatPresets 与 DayOrder 均为 static readonly 存键/枚举（存成品字会在类首次触碰时冻语言，WI-37-C 教训），位权全归 AlarmPolicy；TitleMessage 返回未取词 LocMessage（已关前缀嵌套 LineMessage），TitleOf 供每次重建菜单标题当场 Render；菜单每次打开现建故 Locale.T/Fmt 当场取词正当。
+- **行菜单**：RowItems 依序 yield：开关 ToggleMenuFlyoutItem（SetEnabled）；重复子菜单标题 `alarm.repeat.title` 嵌 DaysMessage，四个快捷档 RadioMenu 捕获 days 调 SetDays，按星期子菜单按 DayOrder 显示 DateTimeText.WeekdayShort、Matches 勾选、点击 TurnOn/TurnOff 调 SetDays；编辑（fire-and-forget EditAsync 内含 catch）、测试响铃 TestFire、移除带 E711 图标调 Remove。ShowRow 用传入 id/item 现建 MenuFlyout 再 ShowAt，避开 XAML x:Bind flyout 反查失败。
+- **新增/修改对话框**：AddAsync PromptAsync 标题/说明/占位（owner 可空）→ 取消直接返；AlarmPolicy.TryParseInput 失败用 CenteredDialog.MessageAsync 报 `alarm.add.failed` + error??unreadable（原样原因不笼统说格式不对）；成功 alarms.Add(minute,label,AlarmDays.Daily) 新条目默认每天；catch 记 Error。EditAsync 先 FormatMinute+Label 拼 defaultText（占位不重复填当前名），解析失败报 `alarm.edit.kept`+原因不动，成功 SetTime；catch 记 Error。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1241（后续深读候选续审）。
