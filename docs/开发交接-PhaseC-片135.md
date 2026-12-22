@@ -13576,3 +13576,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **EK–EW 首批修复与新透镜**：EK 修 GlanceCalendar 清明判定早于越界闸门并补回归 698；EL 证伪 String.Replace 文化前提、时区透镜净并把 starred_at 归并 P-6；EM 索引与 locale 两透镜净（附后续 RZ 对旧净结论的更正块）；EN 修 WeatherUnits 银行家舍入为 AwayFromZero 699；EO 补三测至 702 并登记 P-33 FTS LIMIT 先于过滤；EP 修 CjkTokenizer 查询侧按 Unicode 空白断词并自纠期望 706、登记 P-34；EU 三透镜净；EV 钉 ItemType/WidgetChromeMode 枚举序号补 12 测 718、登记 P-35..37；EW 六透镜净、登记 P-38..40。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1945（后续深读候选续审）。
+## 第一千八百二十七、片1945：前端主题与材质切换审查报告.md 深读（docs・节选 4001→4500 行・纯深读片・零码改）：GP–LF批——待决策项清零、质量专轮、剪贴板/热榜/组件扩展与多项真机反馈收口。
+- **档**：docs\前端主题与材质切换审查报告.md:4001-4500（4001-4500 行，未改）；无新测试文件。
+- **GP–HH 决策下放与质量专轮**：GP→GO 自主拍板落地 P-42 分页（改由 SearchService 统一加宽取窗，删各腿 offset 门面，联合分页测从 110≠160 转绿）、P-43..P-47 批量保存/节流/粘滞运行态，登记 P-49；GX 质量专轮 GQ→GW 下推 FTS 谓词（P-49 闭合）、提权下路径输入、GitHub 时间锁 Invariant（实测假阳降为纵深防御）、冒名窗口校验、Everything 原子下载、书签读全 Profile、manifest 声明 longPathAware，登记 P-50..P-56；HH 清零落地取消同步+ETag 回滚、自动备份策略（Duration 修未来时间停摆、显式 Utc 偏移）、设置写盘错误可见、重试按钮，登记 P-57/58；IK 剪贴板历史从零上线（策略双向契约、默认关、共享动作下沉），IH 抓出 WndProc 实例派发链断裂，II/III 回声令牌 TTL 与失败隐身三处修复，登记 P-59..64。
+- **IO–JR 反馈驱动与热键子系统收口**：IO 补剪贴板单条删除、备份分类清单与恢复入口（新增 P-65）；IR 按用户裁决把搜索结果格改为剪贴板格（wire 值 6 不动、删净 121 行死分支）；IV 修托盘只列 5/12、v1 迁移弹 12 窗与零引用描述符旗标；IZ 落实首启仅预置时钟、快捷启动摘置顶、组件名去格；JC 修热键总开关空壳与清除被默认值复活；JI 修快捷键设完即触发、自启归类、schema 注释骗人，只出热榜蓝图 P-67..72；JP 沉淀 HotkeyCore 契约 29 测、注册失败 1409 可见可重试；JR 钩子安装失败先报错再进录制态并补 5 测至 1000。
+- **KA–KN 热榜与 KP 证伪**：KA 移植 trending 解析器抄修复史不抄形状并修千分位；KE→KI 落界面，统一 ItemCard 判据、去启动器动作独立真值表、静态事件退订、Token 现取、_suppressReload 闸门；KJ→KN 真机反馈收口：修 ShowsLibraryActions 接法反向并补源守门、摘热榜语言筛选、占用改 10 秒自愈提示、折叠框默认收起、新动作切换所有组件置顶；KP 复验证伪实现详解 §14 四条性能缺陷（SyncContext 防死锁、Task.Run 搬同步 IO、GetSegments 无重复、缓存参数零收益），强调改码前先证前提。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1946（后续深读候选续审）。
