@@ -9256,3 +9256,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **残件与落盘**：随后 `ListFiles()` 为空且最终文件不存在；强调取消是正当收手，不能吞成 false 让恢复继续，也不能把半写 `*.tmp` 留在 clip 目录等启动对账。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1328（后续深读候选续审）。
+## 第一千二百一十、片1328：MarkdownTextTests.cs 深读（Tests・46→46 行・纯深读片・零码改）：Markdown 链接转义先翻倍反斜杠防吞方括号、描述清洗与换行折空格的五条格式断言复核。
+- **档**：tests\StarMark.Tests\MarkdownTextTests.cs:1-46（46→46 行，未改）；无新测试文件。
+- **链接文本反斜杠**：`EscapeLinkText(@"a\]b")` 期望 `a\\\]b`（先把 `\` 翻倍为 `\\`，再把 `]` 挡成 `\]`）；`EscapeLinkText("tail\\")` 期望双反斜杠，防止收尾 `]` 被逃掉导致 `[tail\](url)` 不再是链接。
+- **描述清洗**：`SanitizeDescription("  path \\[x]  ")` 期望 `path \\\[x\]`，先转义反斜杠再挡方括号并 Trim；`NormalizeDescription` 保留原反斜杠与方括号、仅折叠行与修剪空白。
+- **换行折叠**：`NormalizeDescription` 把 CRLF、裸 CR、裸 LF 全折成单空格，连续空白不产生多余空行，期望串逐字比较。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1329（后续深读候选续审）。
