@@ -9431,3 +9431,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **空对象形态**：`new WidgetAppearanceOverride()` 序列化再反序列化后六个可空字段 Backdrop/BackgroundColor/BorderColor/BorderThickness/CornerRadius/TextScale 全为 null，证明空覆盖对象不强制填默认值。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1353（后续深读候选续审）。
+## 第一千二百三十五、片1353：SettingsOpenJankGateTests.cs 深读（Tests・68→68 行・纯深读片・零码改）：设置页去抖 Tick 禁重复刷材质、Save 尾部保留即时应用、装载抑制到 Loaded、同语言选择跳过写盘的四半源码门复核。
+- **档**：tests\StarMark.Tests\SettingsOpenJankGateTests.cs:1-68（68→68 行，未改）；无新测试文件。
+- **去抖不双刷**：`BuildAutoSaveTimer` 方法体不得含 `RefreshAppearance`，但必须保留 `SaveCommand.Execute` 与 `ApplyTraySettings`；ViewModel.Save 尾部已调 `RefreshAppearanceAsync` 与 `RefreshThemeIcon`，新门验证保存即生效仍在。
+- **抑制到 Loaded**：`Page_Loaded` 必须写 `_suppressSave = false`，`LoadFromStoreSilently` 不得提前解除；ctor 到 Loaded 之间的属性回灌不应触发 350ms 去抖保存。
+- **同语言早退**：`LanguageSelect_SelectionChanged` 中须有 `界面语言写入取证` 日志、`string.Equals(previous,code,StringComparison.Ordinal)` 比较与 `return`，且索引比较位置必须在 `store.SetUiLanguageCode(code)` 之前，打开设置页不因 zh→zh 写盘。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1354（后续深读候选续审）。
