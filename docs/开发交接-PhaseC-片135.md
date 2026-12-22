@@ -7338,3 +7338,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **隔离核对**：无外键、同步 upsert 不碰；条目删除残留行无害，读侧只查活条目且 id 不复用，同墓碑/基线/笔记族口径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1054（后续深读候选续审）。
+## 第九百三十六、片1054：SearchSortPolicy.cs 深读（Abstractions・29→29 行・纯深读片・零码改）：搜索排序腿归属判据与空值归一复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\SearchSortPolicy.cs:1-29（29→29 行，未改）；无新测试文件。
+- **全绿面**：Relevance="relevance"；IsRelevanceFirst 对 null/空串与大小写不敏感 `relevance` 回 true，其余回 false。
+- **截断核对**：仅相关度腿可在 CTE 内按 bm25 先 LIMIT 截断；用户按名称/时间/Star 排序时截断必须落在过滤与最终排序之后，避免名额被相关度命中占掉。
+- **单判据核对**：SQL 两条腿、UI 下拉、测试夹具全问此函数，防 UI 默认与 SQL 判档分岔；老调用方不传 sort 仍走默认相关度腿。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1055（后续深读候选续审）。
