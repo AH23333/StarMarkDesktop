@@ -14346,3 +14346,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **3.5–3.6 WinUI 页面与 SmokeTest（1177–1404）**：逐项对照浏览器扩展元素到桌面实现：topbar/搜索框/工具栏/导航页/ItemCard/TagColorHelper/ItemCardActions/TagsPage 标签云；SearchPage 防抖查询到 ItemsRepeater 渲染，FolderTreePage 按类型分组折叠树，TagsPage 点击标签写 BrowseFilter.TagFilters，ActivityPage 按更新时间倒序，HiddenPage 取隐藏项并恢复；SmokeTest 含 smoke 临时库全链路、query 只读、bookmarks 真书签解析、everything 真查询（未装优雅跳过）、tray 托盘与热键、ditto 合成库、log 日志回读七模式。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片2053（后续深读候选续审）。
+## 第一千九百三十五、片2053：开发进度报告档案深读（docs・节选 1501→2000 行・纯深读片・零码改）：第五章遗留待办、第六章路线、工程化落地与第二轮 UI 缺陷修复，零实锤。
+- **档**：docs\开发进度报告.md:1501-2000（1501-2000 行，未改）；无新测试文件。
+- **第五章遗留问题与待办（1501–1600）**：5.1 解决方案文件损坏已完成修复，`dotnet build StarMark.sln` 恢复可用并归档成因与处理过程；5.2 集成源覆盖列为中优先级，列浏览器书签、Ditto、Shell 右键、QuickLook、Everything 全量索引等待补能力。
+- **5.3–第六章后续路线（1601–1792）**：5.3 SyncCoordinator 已完成；5.4 系统集成空目录低优先级；5.5 WinUI3 界面已完成；第六章列 Phase1 收尾优先项：修 sln、接通 Everything 真实 CLI 查询（移除无效排序参数）、纯 Win32 托盘常驻与全局热键；Phase2 按用户优先级：GitHub Stars 同步完成、Chrome/Edge 书签解析并将文件夹作标签（真实 Edge704条验证）、Ditto 只读直读 DB、Shell 右键需 SharpShell+NativeAOT、QuickLook 预览 PreviewHost、Everything 全量索引待做。
+- **界面打磨与工程化落地（1793–1932）**：列 UI 收尾建议；工程化建议把 SmokeTest 接 CI、各 IItemSource 配 mock、统一日志；已落地 xUnit 27 用例（DittoSourceTests 等）、恢复 x64-only 解决方案平台修复 WinAppSDK 编译失败、StarLog 每日滚动日志门面、FolderPathUtil 纯函数及10用例修文件夹树分组、GitHub Actions CI restore/build/Release/test。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片2054（后续深读候选续审）。
