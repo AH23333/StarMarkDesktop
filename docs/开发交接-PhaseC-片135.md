@@ -8675,3 +8675,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **主题/关闭/退出**：ReapplyAppearance 锁内快照逐扇调 ReapplyAppearance，单扇异常 Warn 不带走其余；CloseAll 快照逐扇 CloseThroughNegotiation（不能用 Close，代码关窗不响 Closing 会绕开未保存协商；用户选继续编辑的窗留在名册）；FlushAllForExitAsync 空返 0，快照后 Select FlushForExitAsync 并发 Task.WhenAll（各窗预算 CloseFlushBudgetMs 共享 2 秒口径，不逐扇串行撞 5 秒退出看门狗），每窗自兜异常，落地几扇返几，全部结束后清空名册，只写日志不贴屏。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1245（后续深读候选续审）。
+## 第一千一百二十七、片1245：DailyStarWidgetViewModel.cs 深读（UI/ViewModels・200→200 行・纯深读片・零码改）：今日 star 摘要单卡只读投影、遗忘序确定性日轮转、按实例日锚落盘复用、同颗同证据零操作与证据相对时间复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\ViewModels\DailyStarWidgetViewModel.cs:1-200（200→200 行，未改）；无新测试文件。
+- **单卡投影**：DailyStarCardViewModel 包 ForgottenStar，所有显示串现算：Id、LastOpenedAt、Glyph、TitleText/SubtitleText 走 ClipboardEntry 显示出口、HasSubtitle、Description/HasDescription、StarsText 仅 >0 给 `★ Grouped` 否则空、HasStars；Evidence 交 LocMessage（lastOpenedAt 带 DateTimeText.Relative(at,UtcNow,Local) 或 neverOpened）由宿主重贴；GetItem 回完整条目交 ItemCardActions；Represents 比较 LastOpenedAt/Id/Title/Subtitle/Description(null 当空)/StarsCount，不含语言。
+- **装载/日锚**：构造持有 repo?/storage/instanceId/kind、DataChangeReloader(LoadAsync)、SemaphoreSlim 闸、Card 集合、EmptyState LocMessage，并 fire-and-forget LoadAsync；LoadAsync 无 repo 返回，取闸后 GetForgottenStarsAsync(None)：空候选 ApplyPick(null) 清卡；today=DateOnly.FromDateTime(DateTime.Now).DayNumber；若实例 DailyStar.Day==today 且该 Id 仍在候选复用，否则 candidates[today % Count] 确定性轮转（第 N 天取第 N 颗，不随机）并 SavePick(today,id) 钉日锚；异常 Error，finally Release。
+- **最小差异/持久化**：ApplyPick 记 _lastPick，null 仅非空时 Clear；非 null 时若 Card.Count==1 且旧卡 Represents 新 pick 则零操作（防广播/埋点重载闪白），否则清空加新卡；同一证据含 last_opened_at 变化才换卡；SavePick 读档、GetOrAddInstance、写 instance.DailyStar=new DailyStarPick{Day,ItemId}、Save；日锚按实例存，两颗摘要组件各翻各牌。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1246（后续深读候选续审）。
