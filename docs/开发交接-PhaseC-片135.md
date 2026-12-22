@@ -11721,3 +11721,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **④⑤⑥ 物理默认/判据常量/编辑器**：两文件无 WidgetSnapCalculator.Default、Window.xaml.cs 3 处、DragResize 含；三组 CountGroup 12/3/12、常量 27、Normalize 7、Math.Clamp 7 且带 Floor/Ceiling 形 7；KnobCallSegments 数 4，每根标签段三常量各 1 且零数字，三默认各 2。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1680（后续深读候选续审）。
+## 第一千五百六十二、片1680：PerformanceTests.cs 深读（Tests・313→313 行・纯深读片・零码改）：Phase B-8 性能模式/内存门禁逻辑——LruCache 契约：超限淘汰最久（a 出局）、TryGet 提升最近度（再插淘汰 b）、Trim 按 PerformanceSettingsPolicy.EffectiveMaxCacheCount 压（50 容量 10 颗自定义 2 压到 2）、更新既有键替值不增计数、更新提升最近度使淘汰别键、MaxCount setter 下调即时淘汰、构造 0 与 setter -5 夹到下限 1 仅保最近；MemoryReclaimer.Default.Trim 通知注册参与者；PerformanceSettingsPolicy：Custom 走 Provider（512/64），Balanced 忽略 Provider 用 BalancedBudgetMb/BalancedMaxCacheCount，ResourceSaver 用省资源预算与缓存数且 ResourceSaverActive 真；异常兜底 CF：Mode 读抛三入口全回 Balanced 语义且不抛、ResourceSaverActive 假；仅 Budget 抛回 BalancedBudget 而 CacheCount 仍 777（隔离）；仅 Cache 抛回 BalancedCacheCount 而 Budget 仍 777.0；ResourceSaverActive 对 Balanced/Custom 假且 finally 还原 Provider；SA 契约：NormalizeBudgetMb 九形（0/-512/31.9/32→32、200/2048/3000/4096 原样、99999→4096），NormalizeCacheCount 八形（0/15→16、16/256/1024/2000/4096 原样、50000→4096）；量程有序默认在范围内步进大于 0 小于量程宽；两模式预设 Balanced 与 ResourceSaver 的预算与缓存数皆落 Custom 量程内。
+- **档**：tests\StarMark.Tests\PerformanceTests.cs:1-313（313→313 行，未改）；无新测试文件。
+- **LruCache 基础/更新/上限**：超限 2 条 a 淘汰 b/c 在；TryGet a 后插 c 淘汰 b；Trim 自 10 压到 2；更新同键计数 1 值 99；更新 a 后插 c 淘汰 b；MaxCount 5 下调 2 淘汰 a 留 b/c；构造 0 加 setter -5 容量 1 仅 b。
+- **参与者/模式三档**：Register 后 TrimCalls 1；Custom 得 Custom/512.0/64；Balanced 得 Balanced 与两常量；ResourceSaver 得省资源两常量且 Active 真。
+- **CF 异常兜底四格**：Mode 抛三入口回 Balanced 两常量且 Active 假；仅 Budget 抛 Budget 回 Balanced 而 Cache 777；仅 Cache 抛 Cache 回 Balanced 而 Budget 777.0；Active 在 Balanced/Custom 皆假。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1681（后续深读候选续审）。
