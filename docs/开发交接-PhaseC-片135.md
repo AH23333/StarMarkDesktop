@@ -7989,3 +7989,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **复用核对**：事件名复用 ActivityKindText 唯一主人；标题有 Uri 走 Markdown 链接并 EscapeLinkText，无 Uri 裸标题；页脚斜体 digest.footer。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1147（后续深读候选续审）。
+## 第一千零二十九、片1147：BookmarksFileParser.cs 深读（Integrations/Bookmarks・127→127 行・纯深读片・零码改）：Chrome/Edge 书签 JSON 遍历、FILETIME 换算与坏 JSON 容错复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Bookmarks\BookmarksFileParser.cs:1-127（127→127 行，未改）；无新测试文件。
+- **全绿面**：ParseFile 空路径/不存在回空，否则读文本交 ParseJson；ParseJson 空串或坏 JSON 回空，只认 roots 对象并遍历其每个对象根调用 WalkNode(isRoot:true)。
+- **遍历核对**：只处理 type=url 与 type=folder（children 数组）；url 空白跳过；folder 根名不入 FolderPaths 防带本地化根名，非根空名跳过，逐子对象递归；ancestors 每层复制防兄弟串路径。
+- **时间核对**：date_added 兼容 String 用 long.TryParse 与 Number 用 TryGetInt64（不走 double 防 >2^53 微秒丢精度），解析失败置 0；FromChromeTime 整除 1_000_000 减 1601→1970 秒差 11_644_473_600。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1148（后续深读候选续审）。
