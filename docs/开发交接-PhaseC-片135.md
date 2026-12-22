@@ -9410,3 +9410,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **汇总口径**：`RegisterErrorSummary` 区段须引用 `hotkey.err.summary` 且不得含“重启”；表中该 Entry 区段须含“重试注册”与“该行的提示”，明确汇总只指出口、换键做法由逐行承担。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1350（后续深读候选续审）。
+## 第一千二百三十二、片1350：ExitChainHardeningGateTests.cs 深读（Tests・67→67 行・纯深读片・零码改）：组件窗两条关闭路须摘 AppWindow 订阅且禁匿名订阅、主窗退出链须在停剪贴板采集前泵一拍再硬退的源码门复核。
+- **档**：tests\StarMark.Tests\ExitChainHardeningGateTests.cs:1-67（67→67 行，未改）；无新测试文件。
+- **两路摘订阅**：`WidgetWindow.Shutdown` 与 `WidgetWindow_Closed` 方法体都必须调用 `DetachAppWindowEvents()`；Detach 方法须同时 `-=` Visibility/OnAppWindowChanged/Closing 三颗事件。
+- **命名订阅**：全 partial 源码须见三颗 `AppWindow.Changed/Closing +=` 命名方法订阅，且不得出现 `AppWindow.Changed += (_,` 或 `Closing += (_,` 匿名订阅，匿名委托无法摘除还会钉住 Window/AppWindow。
+- **退出链顺序**：截取 `MainWindow.ExitApp`，按索引验证 `ShutdownAllAsync` < `await Task.Delay(` < `ApplyClipboardHistory`，且链尾最后一次 `Environment.Exit(0)` 在泵一拍之后；先关组件窗、让 UI 泵转一拍消化拆毁消息，再停采集和硬退。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1351（后续深读候选续审）。
