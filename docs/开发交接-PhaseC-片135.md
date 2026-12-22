@@ -6988,3 +6988,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：DTO 不校验内容与长度；Content setter 可置 null，映射读侧需兜底，属契约提醒。
 - **验证**：无码改；docgates-1003 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1004（Abstractions）。
+## 八百八十六、片1004：SearchSortPolicy.cs 深读（Abstractions・29→29 行・纯深读片・零码改）：搜索相关度腿判定与默认排序兼容全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\SearchSortPolicy.cs:1-29（29→29 行，未改）；无新测试文件。
+- **全绿面**：IsRelevanceFirst 对 null/空串/relevance(忽略大小写) 为 true，其余 false。
+- **核对**：相关度腿才可在 CTE 内 bm25 截断；其他排序须先过滤排序再 LIMIT；判据全仓单点，旧调用 null 兼容。
+- **观察**：空白串不 Trim 判 false，调用方传规范排序值，当前无入口。
+- **验证**：无码改；docgates-1004 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1005（Abstractions）。
