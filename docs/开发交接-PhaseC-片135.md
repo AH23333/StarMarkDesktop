@@ -10124,3 +10124,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **文件夹优先与修饰词**：仅 Folder 得 `folder:`；Folder+Video 不含 ext: 且含 folder:（文件夹无扩展名，同 AND 必零）；Recent+Large+Archive 得 ext: 在前、`size:>100mb`、`dm:7days` 顺序固定；无类别只要 Large+Recent 得后两词。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1452（后续深读候选续审）。
+## 第一千三百三十四、片1452：WidgetRegistryTests 深读（Tests・129→129 行・纯深读片・零码改）：组件注册表全覆盖——每个枚举值有描述符、未注册 Get 抛 NotSupported、时钟 240×170 可缩放且 Todo 可缩放与 QuickLaunch 可建窗、WidgetStorage 标题/尺寸/可缩放从描述符取、AllKinds 等于 GetWindowDescriptors、未知 Kind 回退编号标题并默认可缩放；DL 补构造排除过滤器三条合取各自独立生效且被排除者仍在册、ShowInCreateEntry=false 不入新建入口、展示名键必须在表且中文名不带“格”字。
+- **档**：tests\StarMark.Tests\WidgetRegistryTests.cs:1-129（129→129 行，未改）；无新测试文件。
+- **覆盖与未知**：GetValues<WidgetKind> 无缺描述符；Get((WidgetKind)99) 抛 NotSupportedException 且 TryGet false；WidgetStorage.KindTitle(99) 为 "99"、IsResizable(99) 为 true 不崩。
+- **描述符与助手**：Clock 默认 240×170 且 IsResizable、Todo 可缩放、QuickLaunch 可建窗；KindTitle(QuickLaunch)=="★ 快捷启动"；WidgetStorage.DefaultWidth/Height(Clock) 为 240/170，Clock 与 Search 均可缩放；WidgetStorage.AllKinds 等于 GetWindowDescriptors 的 Kind 数组。
+- **三条合取排除臂**：自建注册表含 Todo、QuickNote(CanCreateWindow:false)、Clock(Stage:Placeholder)、Search(Availability:Planned)、TagGrid(IsResizable:false)，GetWindowDescriptors 恰为 Todo 与 TagGrid（不可缩放≠不可建窗，谓词不多不少）；被排除的 Clock 仍 IsKnown 且 Stage 可读；CanCreateWindow(QuickNote) 为 false。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1453（后续深读候选续审）。
