@@ -39,7 +39,7 @@ public sealed class DittoDatabaseReader : IDisposable
         if (!File.Exists(dbPath)) return;
         try
         {
-            _connection = new SqliteConnection($"Data Source={dbPath};Mode=ReadOnly;Cache=Shared");
+            _connection = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = dbPath, Mode = SqliteOpenMode.ReadOnly, Cache = SqliteCacheMode.Shared }.ToString());
             _connection.Open();
             // ✅P-28B′：Ditto 正在写库的那一瞬，读侧会撞 SQLITE_BUSY。给 5 秒等锁窗口
             //（与主库 DbConnectionFactory 同一口径）：一瞬撞锁不再被读成"这一轮读失败"，

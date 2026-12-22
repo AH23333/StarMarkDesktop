@@ -6736,3 +6736,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **修法**：`FetchAsync` 内以 `_http.Timeout`（非 Infinite）构造 CancelAfter CTS，与用户 ct 建 linked token 同时传 `SendAsync` 与 `ReadBoundedAsync`；用户取消仍重抛，超时经 `RssTransportReason` 成 `rss.fetch.err.timeout` Failure。
 - **验证**：build 0/0；定向 14/14；docgates-966 34/34＋docgates-966b 34/34＋全量 `8621/8621`（wi37c-966.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片967（Integrations 传输/边界续审）
+## 八百四十九、片967：DittoDatabaseReader.cs 深读（Integrations/Ditto・243→243 行）：连接串手拼 `Data Source={dbPath}`，路径含分号会把库静默判成“未配置”，改用 SqliteConnectionStringBuilder；旧码红 1/1、修后定向 16/16。
+- **档**：src\StarMark.Integrations\Ditto\DittoDatabaseReader.cs:42（243→243 行）；新增 tests\StarMark.Tests\DittoDatabaseReaderPathTests.cs。
+- **实锤**：`Data Source={dbPath};Mode=ReadOnly;Cache=Shared` 遇到 Windows 合法分号路径被拆成未知关键字，构造 catch 后 `_connection=null`，`IsOpen=false` 静默丢全库（red967 1/1）。
+- **修法**：改用 `SqliteConnectionStringBuilder { DataSource=dbPath, Mode=ReadOnly, Cache=Shared }` 生成连接串，保持只读与共享缓存语义。
+- **验证**：build 0/0；定向 16/16；docgates-967 34/34＋docgates-967b 34/34＋全量 `8622/8622`（wi37c-967.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片968（Integrations/Data 边界续审）
