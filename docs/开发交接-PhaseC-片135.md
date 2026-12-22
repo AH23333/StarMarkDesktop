@@ -12064,3 +12064,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **三语/套娃/胶水**：38 带槽三语规则与胶水；Tree 三建造三贴语相等、含 12/snap、英文零 CJK；Stack 定义与 9 调用、三语拼接三格、66 行零换行。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1729（后续深读候选续审）。
+## 第一千六百一十一、片1729：CanvasShapesTests.cs 深读（Tests・418→418 行・纯深读片・零码改）：WK 画布四种图形几何/生命周期/逐像素——矩形四方向拖拽 5 点闭口坐标集合稳定；退化原地按仍产可画描边（各工具非空且点落按下点 ±2）；直线恰两端；箭头 5 点且终点出现两次（回终点再第二撇不桥接）、两撇同深度对称回退、相反拖头跟释放端、笔宽头长下限10/36/封顶60 对应回退 9/31/52；椭圆闭口、点全在包围盒 ±1、四极值达框、点落曲线 v∈[0.98,1.02]、采样数随尺寸与笔宽（大>小、细>粗、16..512 区间）；笔类工具退化直线 2 点；CanvasStroke.FromPoints 保每点（近邻不合并）而 AddPoint 去重；包围盒含每点外扩半径+1；空点列抛 ArgumentException；预览生命周期：SetPreview 首次交自己 Bounds，换预览交旧+新并集且 Preview 同实例；预览不按 TTL 淡出（荧光段清空仍留）；DropPreview 首次空、有则还 Bounds、再空；Clear 连预览清并交活的 liveBounds 含预览区；预览不进 Segments；定形进 InkDoc：Add 可撤销 Tool=Rectangle 且 Undo 清；图形保原色不透明而荧光笔强制半透明；五图形 IsShape true 且归组；四笔非 shape、全工具名字唯一、总数=枚举数；PolyLinePreview 空顶点/无光标空、一顶点两段点、光标停末点不重复、前三段保序追加最后；逐像素：Rectangle 四边染中点空白框外不染，Ellipse 四极染中心与框外空白，Line 杆染上下空白，Arrow 杆与两撇端点染尖端外不染。
+- **档**：tests\StarMark.Tests\CanvasShapesTests.cs:1-418（418→418 行，未改）；无新测试文件。
+- **矩形/退化/直线/箭头/椭圆**：矩形四方向 5 点；退化各工具 ±2；直线两端；箭头 5 点与对称/反向/三笔宽；椭圆闭口盒线密度五组；笔退化 2 点。
+- **笔迹构造/预览生命周期**：FromPoints 保点 vs AddPoint 去重；Bounds 半径+1；空抛；Set 首/换；不淡出；Drop 三态；Clear 含预览；不进 Segments；InkDoc 撤销；颜色不透明与荧光；分组命名总数；PolyLine 四形。
+- **逐像素三格**：矩形四边+内空+外空；椭圆四极+中心/外空；直线杆+上下空、箭头杆与两撇+尖端外不染。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1730（后续深读候选续审）。
