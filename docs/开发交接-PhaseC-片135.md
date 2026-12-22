@@ -6974,3 +6974,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：max<0 会切片抛越界，调用方均传非负宽度，当前无入口。
 - **验证**：无码改；docgates-1001 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1002（Abstractions）。
+## 八百八十四、片1002：ExcerptPolicy.cs 深读（Abstractions・17→17 行・纯深读片・零码改）：摘抄字符上限与超线拒收口径全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ExcerptPolicy.cs:1-17（17→17 行，未改）；无新测试文件。
+- **全绿面**：MaxChars=10_000 单一常量，超线拒收不静默截断；空内容/超线由摘抄面守，仓储只管存。
+- **核对**：与 release_notes「调用方守空」同口径；字符数非字节，常量单点引用。
+- **观察**：比较符由调用点定义（片972 已核对为超 MaxChars 拒收），本文件只存数，属职责边界。
+- **验证**：无码改；docgates-1002 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1003（Abstractions）。
