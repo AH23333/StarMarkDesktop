@@ -7835,3 +7835,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **单源核对**：此前仓储/VM/设置页/模式预设四份范围抄本收此一处，解决滑杆上限 2048 低于真实合法 4096、界面表达不出真值的问题（#175）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1125（后续深读候选续审）。
+## 第一千零七、片1125：AppLanguage.cs 深读（Abstractions/I18n・106→106 行・纯深读片・零码改）：界面语言三档、代码解析、系统标签挑选与母语自称复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\I18n\AppLanguage.cs:1-106（106→106 行，未改）；无新测试文件。
+- **全绿面**：AppLanguage 三档 Chinese/English/Japanese；Pickable 顺序固定；CodeOf 未知抛 ArgumentOutOfRange 防新增枚举漏配；Default=Chinese。
+- **解析核对**：FromCode 对代码 Trim+ToLowerInvariant 仅认 zh/en/ja，其余 null 表从没表态不就近猜；PickFrom 按系统优先级遍历标签取主子标签第一个认得者，null/空白跳过。
+- **环境核对**：SystemLanguageTags 取 CurrentUICulture/CurrentCulture 名称并吞极端环境异常回空表；SelfName 固定用母语写法（简体中文/English/日本語）不随界面语言变，便于认母语。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1126（后续深读候选续审）。
