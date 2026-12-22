@@ -7037,3 +7037,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：Message 取词只服务非屏幕出口，直接上屏会锁语言，注释已约束。
 - **验证**：无码改；docgates-1010 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1011（Abstractions/Updates）。
+## 八百九十三、片1011：UpdateHashHex.cs 深读（Abstractions/Updates・30→30 行・纯深读片・零码改）：哈希小写十六进制唯一写法全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Updates\UpdateHashHex.cs:1-30（30→30 行，未改）；无新测试文件。
+- **全绿面**：ToHex 高低 nibble 各一字符，HexDigit 固定小写无分隔；空 span 回空串，0x00/0xFF 正确。
+- **核对**：Core 期望值与 Integrations 实际值共用此格式，避免大小写分叉误报 PackageHashMismatch。
+- **观察**：纯格式化不检查输入长度，SHA256 长度由包校验链约束。
+- **验证**：无码改；docgates-1011 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1012（Abstractions）。
