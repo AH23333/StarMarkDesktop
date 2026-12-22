@@ -10307,3 +10307,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **handler 形状**：SettingsPage.Backup.cs：前闸 `if (ViewModel.IsBackupBusy) return;`、`finally { ViewModel.IsBackupBusy = false; }`；按 .html 扩展名分流调 ExportHtmlAsync 或 ExportMarkdownAsync，再 File.WriteAllTextAsync；回执两键走实参；picker 双标签交自己的键，Privilege.IsElevated() 走 CenteredDialog.PromptAsync 复用备份区三键，无扩展名补 .md。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1478（后续深读候选续审）。
+## 第一千三百六十、片1478：ResearchProgressUiGateTests.cs 深读（Tests・143→143 行・纯深读片・零码改）：研究队列进度组件 wire 19（只许追加）描述符/回收表/工厂/VM/宿主接线＋两新键三语＋共享 page.research 两键。
+- **档**：tests\StarMark.Tests\ResearchProgressUiGateTests.cs:1-143（143→143 行，未改）；无新测试文件。
+- **wire 值与两表**：断言 WidgetKind.ResearchProgress==19，WidgetRegistry.Default.TryGet 得到描述符 TitleKey=widget.kind.researchProgress，回收表 Verdict 含 `WidgetKind.ResearchProgress => WidgetReclaimVerdict.Reclaimable,`（只读进度从库现算、widgets.json 零新字段），WidgetStorage.cs 含 `ResearchProgress = 19,`。
+- **两新键三语**：widget.kind.researchProgress 与 widget.researchprogress.open 三语非空、Zh 分别不等于 En/Ja、英文无汉字；组件名 Zh 不含「格」（与 WidgetRegistryTests 的尺同口径）。
+- **工厂/VM/宿主**：工厂 Registered 自定义 ResearchProgressWidget（不走格族 ItemGridMode）；VM LoadAsync 走 GetResearchTodosAsync + `todos.Count(LocalItemState.IsDone)` 且档内无 SELECT，ProgressLine/EmptyState 复用 page.research.progress/empty；宿主 ctor 挂 `Locale.Changed += PasteCard;`、卸载 `ViewModel.Dispose(); Locale.Changed -= PasteCard;`，Open_Click 调 App.MainWindow?.Present(false) 再 NavigateTo("research")，XAML 有 `<ProgressBar x:Name="QueueBar"`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1479（后续深读候选续审）。
