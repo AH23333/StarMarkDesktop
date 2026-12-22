@@ -10727,3 +10727,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **待办本周格**：now 取 2026-09-14..20 七日正午、due=now+3 恒落「本周内」，DescribeDue 恰等于判据短名——判据改词根这一格必须跟着改，防漂移。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1538（后续深读候选续审）。
+## 第一千四百二十、片1538：DiagnosticsServiceTests.cs 深读（Tests・184→184 行・纯深读片・零码改）：P2-8 诊断只读聚合——BuildInfo 取运行可执行文件 LastWriteTime 且诊断首行是 diag.label.build、库路径/体积/条目分桶 Args 与 FTS/同步检查点按本机时区、无源不出源行、源行名字与可用性各交键、schema_version 读库内实值并报 mismatch、越界检查点不崩按 never。
+- **档**：tests\StarMark.Tests\DiagnosticsServiceTests.cs:1-184（184→184 行，未改）；无新测试文件。
+- **构建戳来自运行文件**：BuildInfo.LocalTime 等于 Environment.ProcessPath 的 FileInfo.LastWriteTime，Display 等于 LocalTime 的 yyyy-MM-dd HH:mm；CollectAsync 首条 Label.Key=diag.label.build、Value.Render()=BuildInfo.Display（旧产物被当成修复无效那轮误判的根）。
+- **库与检查点聚合**：两条（GitHubStar/Bookmark）加 sync_state 后：diag.label.dbPath=临时库路径、dbSize 含 B、schema=CurrentVersion；itemTotal 值键 diag.value.itemTotal、Args 精确 [2L,"1","1","0","0"]（总/Star/书签/文件/剪贴板）；ftsRows 得 "2"；lastSync 按 DateTimeOffset.FromUnixTimeSeconds(1700000000).ToLocalTime() 的 yyyy-MM-dd HH:mm:ss；etag 得 W/"abc123"；无源不出 diag.label.source；无同步态 lastSync=diag.value.never、etag=diag.value.etagNone。
+- **源行两格都交键**：StubSource（Chrome、FilePresent、可用）行 Label.Args[0] 是 LocMessage 键 source.name.chrome，Value.Key=source.avail.kind.filePresent（片212 按 AvailabilityKind 换键）；Unavailable 后 Value.Key=source.avail.missing 且 Args[0]=source.hint.ditto（Core 不抄中文名，名字由 SourceNames 按 SourceId 映射）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1539（后续深读候选续审）。
