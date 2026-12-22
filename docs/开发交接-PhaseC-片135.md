@@ -12876,3 +12876,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **验证与边界**：新闸门加PageWordGate点名串35→39；zh/en/ja九格UIA验三态；notStored与failed两键仅证人无读数仍挂账；Save被拒仍交非零与拖放坏URI零日志另立后续。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1845（后续深读候选续审）。
+## 第一千七百二十七、片1845：开发交接-PhaseC-片134.md 深读（docs・29→29 行・纯深读片・零码改）：托盘路第二路复测与仪器拆法——FindWindowExW直取、PostMessage开菜单、MN_GETHMENU读项，三语S/F六档收回。
+- **档**：docs\开发交接-PhaseC-片134.md:1-29（29→29 行，未改）；无新测试文件。
+- **纯文档复测**：用新一代仪器（UIA只读树，Win32认窗/开菜单/点击）量回片131点验单三语六档；账本/报告/坑表/片131/本档五处同批。
+- **三条拆法**：FindWindowExW直取HWND_MESSAGE的StarMarkTrayMessageWindow并核pid；PostMessage TRAY_CALLBACK 0x8001加WM_RBUTTONUP 0x0205开自家托盘菜单不碰任务栏；MN_GETHMENU 0x01E1加GetMenuItemRect点 index=5 的截图项。
+- **量到与欠项**：S/F卡三语逐字、三PNG字节与sha、提示窗标题三语；ToolTip与可勾行勾态仍挂账，p128五颗托盘键待他的点验单，另有N1格式雷待修。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1846（后续深读候选续审）。
