@@ -12715,3 +12715,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **空态与选行**：widget.mon.none在IsEmpty时显示说明如何开启；widget.mon.pick按钮切换PickPanel显隐。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1822（后续深读候选续审）。
+## 第一千七百零四、片1822：ResearchPage.xaml 深读（StarMark.UI・63→63 行・纯深读片・零码改）：研究队列页——进度行+行模板（勾选/标题/描述/URI链接）用完成度调透明度，空态由HasItems取反显示。
+- **档**：src\StarMark.UI\Views\ResearchPage.xaml:1-63（63→63 行，未改）；无新测试文件。
+- **资源与页头**：BoolToVis与DoneToOpacity两转换器；研究队列注释钉住每行是一条研究{repo}待办，勾选写路径与桌面待办组件同一条，链接为URI快照。
+- **进度与列表**：ProgressText用Caption样式；Repeater绑Queue，每行两列自动/星，卡片底色CardBackgroundFillColorSecondaryBrush、圆角4，整行Opacity由IsDone经DoneToOpacity变化。
+- **行内交互**：CheckBox IsChecked OneWay绑IsDone但Click=Toggle_Click防双向提前改；列1含Title正文换行、Description最多两行、HyperlinkButton Tag=Uri且内部显示Uri省略最多宽520。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1823（后续深读候选续审）。
