@@ -9298,3 +9298,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **分层超时**：客户端自身 Timeout 控制总时长，外层 guard 只防测试无限挂起；夹具只实现需要的 ReadAsync，其余 Stream 成员抛 NotSupportedException 防止误走同步路径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1334（后续深读候选续审）。
+## 第一千二百一十六、片1334：UpdaterLauncherInstallBoundaryTests.cs 深读（Tests・56→56 行・纯深读片・零码改）：更新器启动前安装目录与落点重合（相等而非仅子目录）必须拒绝且安装树零改动的边界复核。
+- **档**：tests\StarMark.Tests\UpdaterLauncherInstallBoundaryTests.cs:1-56（56→56 行，未改）；无新测试文件。
+- **现场构造**：临时根下建 `homes/<pid>` 安装目录、`payload.new` 暂存目录与 runner 源目录，安装目录写 `keep.txt`，runner 源放更新器 exe。
+- **调用与拒因**：`UpdaterRequest(pid, staged, install)` 使 home 等于安装目录；`PrepareAndStart` 注入不真正启动的 `StartRunner`、固定 runner/home 覆写且 `Attempts=1`，断言状态 `NotStarted`、启动回调未跑。
+- **安全锚点**：`keep.txt` 必须仍存在，验证拒绝发生在任何递归删旧副本动作之前；注释指出旧前缀比较会漏掉相等格，把安装树当旧副本删掉。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1335（后续深读候选续审）。
