@@ -11868,3 +11868,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **参照画法上半**：PaintRef 取色/半径/变换点并分派；Text/Number 明拒；矩形四段；椭圆 steps 公式与夹取、AwayFromZero 取整、闭合步进；箭头躯干加两翼。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1701（后续深读候选续审）。
+## 第一千五百八十三、片1701：LocalPathResolutionTests.cs 深读（Tests・351→351 行・纯深读片・零码改）：批次 SH 本地 file URI 还原契约——FakeDisk 记录 Asked 防空转；生产者① UriForPath 原始候选四格往返（空格/裸#/裸%）；生产者② new Uri(path).AbsoluteUri 只解码格等于原路径且 raw 保留 %20；反面断言 100%20.txt 解码成空格影子、两斜杠形态 net9 两格同（更正盘符当主机名旧注释）、裸 # 解码截断；非 file 方案两格空；TryExistingPath 原始优先/仅解码命中问两次/两格皆在必取原始（夹具自证不同串）/皆不在 false 且空串/非 file 不问盘；UNC 无 raw 有 decoded；PreferredPathFromUri 先问盘再退原始、非 file 空串；判据不碰盘（Abstractions 方法体零 File.Exists/Directory.Exists 只用注入 existsOnDisk）；PreferredPath 无 %XX 不问盘；DisplayPath 原始 % 在盘取原形、编码为真取人话、皆不在留存储串、非 file 原样不空白、UNC 解码；裸盘路径不认（PathCandidates 两空、Try false 空串）但经 UriForPath 认文件与目录且夹具真建临时目录 finally 删；LaunchGuard.IsAllowedScheme 放裸盘路径且 new Uri 归 file。
+- **档**：tests\StarMark.Tests\LocalPathResolutionTests.cs:1-351（351→351 行，未改）；无新测试文件。
+- **候选生成/反面断言**：四格原始往返；生产者②解码命中且 raw 留 %20；100%20 解成空格影子；两斜杠两格同；裸# 截断；四非 file 输入两格空。
+- **选择/UNC/判据不碰盘**：Raw 命中只问一次；仅解码命中问两次；两格皆在必取原始（自证不同）；皆不在 false 空串；非 file 不问盘；UNC 解码；Preferred 先盘后退原始；方法体零磁盘 API。
+- **显示侧**：无 %XX 零询问；字面 % 在盘取原形；编码为真取人话无 %；皆不在留原串；非 file 原样不空白；UNC 解码。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1702（后续深读候选续审）。
