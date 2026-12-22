@@ -10608,3 +10608,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **目录点与 URI 往返**：目录 isDirectory:true 时 my.project 与 .git 保留点（尾斜杠也对，不然 GetFileName 返空），文件侧仍剥扩展名得 readme；TryPathFromUri 收两斜杠与三斜杠、UriForPath 往返含空格中文路径；拒 null、空串、https、缺盘符的 file://server/share 不臆造路径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1521（后续深读候选续审）。
+## 第一千四百零三、片1521：RssWordGateTests.cs 深读（Tests・172→172 行・纯深读片・零码改）：WI-65 片2（P-194）主窗 RSS 列状态两层交表——判据只交键与实参、主句＋半句拼接收口到胶水键 rss.statusJoin 与 LocMessage.Fold、宿主 LocText.SetMessage 贴屏、载体换型 LocMessage 且旧短路不回、嵌套相对时间随外层翻、尾句只在两数真不等时出现、14 颗键零新增。
+- **档**：tests\StarMark.Tests\RssWordGateTests.cs:1-172（172→172 行，未改）；无新测试文件。
+- **判据只交键不取词**：RssSourceStatus.cs 三颗 public static LocMessage（NeverFetched/FromCache/Describe）、两颗 private static LocMessage?（Grew/StillThere 可空半句）、一颗 private static LocMessage Join；Locale.T/Fmt 合计 0 次；LocMessage.Of( 恰 13 次（原 14，片116 拼接改交 Fold 主人减 1）；public static string 0 次——留一颗交字符串的出口这一行就又是半中半英。
+- **拼接归表归 Fold**：恰 1 处 LocMessage.Fold("rss.statusJoin", head, tail)、旧 LocMessage.Of("rss.statusJoin" 0 处、C# 里用 + 拼两半（" + StillThere( 与 " + Grew(）0 处；表里 rss.statusJoin 恰 1 行且三语逐字相同（纯胶水，I18nContract 白名单）。
+- **宿主贴不赋值**：RssPage.xaml.cs 无 Text = section.Status，有 1 处 LocText.SetMessage(statusText, section.Status)；Locale.Changed += 与 -= 计数成对相等，页面不为这一行再挂第二位重贴主人。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1522（后续深读候选续审）。
