@@ -9333,3 +9333,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **资源清理**：每测建 GUID 临时目录，Dispose 递归删；Save/Load 走 path 形参纯逻辑，不依赖 UI/网络或真正用户目录。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1339（后续深读候选续审）。
+## 第一千二百二十一、片1339：RssActivationTests.cs 深读（Tests・59→59 行・纯深读片・零码改）：RSS 栏总开关未表态时按有无可用源回退、明确表态优先、空源表不误开的一组判据断言复核。
+- **档**：tests\StarMark.Tests\RssActivationTests.cs:1-59（59→59 行，未改）；无新测试文件。
+- **未表态回退**：`IsOn(null, sources)` 下，有正常启用源→true；空列表/全停用/仅有非法 URL 源→false，保证升级用户已配好源能直接看到 RSS 项，又不为空页或抓不动源硬开栏。
+- **明确表态优先**：对 true/false 两种 stated 值分别配单可用源与空列表，`IsOn(stated,...)` 始终等于 stated；用户明确关过不能因仍有启用源被重新打开。
+- **空表边界**：`IsOn(null,null)`、`IsOn(false,null)` 为 false，`IsOn(true,null)` 为 true，说明 stated 的布尔语义独立于源列表是否缺失，只有 null 才需要回退判断。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1340（后续深读候选续审）。
