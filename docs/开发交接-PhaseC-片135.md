@@ -13513,3 +13513,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **对账与出站三道**：v1逐条对账得协议进8出6，桥订阅走prop、onPaste未装、id配对改单槽代次，出站CSP/WebResourceRequested/451缺前两道，新立P-248与P-249；随后片67补validateEmbeddable顶层false、三档资产判据与只数不挡观察者，片68补onLinkOpen先拦后递与宿主外链结果三痕，片69以隐藏宿主确认真实外呼为零并用WebResourceRequested/NewWindowRequested/NavigationStarting三门deny，发现虚拟站按站名劫持而非按方案。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1936（后续深读候选续审）。
+## 第一千八百一十八、片1936：excalidraw整合可行性深析.md 深读（docs・节选 2001→2455 行・纯深读片・零码改）：导出缩放收口、frame闸门两侧、建议档名消毒、P-242四旋钮、embeddable真机分叉与P-255提示及指针锚改造。
+- **档**：docs\excalidraw整合可行性深析.md:2001-2455（2001-2455 行，未改）；无新测试文件。
+- **导出与档名收口**：PNG缩放修后1x/2x/3x实测120x60/240x120/360x180，背景开关透明像素可辨，文案档名与落盘一致；建议名主人是BridgeProtocol.SanitizeExportName并配UniqueExportName，17种怪串含设备名、超长、路径与盘符冒号均有单行证人与九臂台架，横杠开头不属缺陷。
+- **frame与账本收口**：宿主FrameNavigationStarting按同一IsOutboundDenyUri取消外站子帧并只报方案主机，P-253两臂量到外站挡而同源放行且回话；片78修P-252双标题令账本254编号一一对应；P-242四旋钮中缩放背景已交回，深色与嵌画布数据只活在图片导出框且无路径拨真，归因更正为图片框归saveAsImage、JSON框归export，P-254补形状证人与注释。
+- **embeddable真机分叉**：P-248旧iframe夹具属无生成数据的错框，验证开关只控URL型embeddable；八臂加五臂实测产品当前隐藏embeddable但iframe照挂，画布框sandbox不含allow-same-origin致正文永不可读，宿主frame门与页内CSP分工在痕上量到；灰底改用红块正件证空框呈浅灰叠块而非白框，用户分不清未挂载与无内容。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1937（后续深读候选续审）。
