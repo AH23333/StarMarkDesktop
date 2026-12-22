@@ -9935,3 +9935,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **文本色与自动字色**：Window partial 含 `SetForegroundDeep(RootBorder, fg)` 恰 1、旧 panel 版 0、`ReferenceEquals(child, PinIcon)` 恰 1（图钉字色由 ApplyTopmost 管）、`ApplyTextScale(panel, _textScale)` 恰 1；`SurfaceReadability.ReadableOn(` 定义恰 1，Helper.AutoForeground 调 ReadableOn/BaseFor，Pane 色板调 ReadableOn，Window 调 `WidgetAppearance.AutoForeground(` 恰 1。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1425（后续深读候选续审）。
+## 第一千三百零七、片1425：WidgetDisableConfirmGateTests.cs 深读（Tests・115→115 行・纯深读片・零码改）：取消勾选组件须三选一确认（Committed 真删/Secondary 只隐藏/Cancelled 不动）、确认先于删除、顶栏与托盘同门且托盘旧直通删除清零、设置页单实例移除先问后删带 dedupeKey、ConfirmThreeWayAsync 次钮必填且焦点取消与 Esc 根隧道唯一。
+- **档**：tests\StarMark.Tests\WidgetDisableConfirmGateTests.cs:1-115（115→115 行，未改）；无新测试文件。
+- **三选一分账**：`ToggleWidgetsKindAsync` 含 `CenteredDialog.ConfirmThreeWayAsync(`、标题/正文/次钮三个键；Committed 走 `await mgr.SetEnabledAsync(kind, false);`，Secondary 走 `await mgr.HideKindAsync(kind);`，且确认调用索引早于 SetEnabledAsync。
+- **两路入口同门**：Menu.cs 含 `ToggleWidgetsKindAsync(captured, item)`，Tray.cs 含 `ToggleWidgetsKindAsync(k, null)` 且不得回旧直通 `_widgetManager.SetEnabledAsync(k, !_widgetManager.IsEnabled(k))`；BuildWidgetsMenu 内不得直接 SetEnabledAsync。
+- **设置页移除确认**：ConfirmRemoveInstanceAsync 含 ConfirmAsync、removeConfirmTitle/Body、`if (!confirm) return;`、`dedupeKey: $"widget-remove:{id}"`，确认早于 `mgr.RemoveAsync(id)`；BuildWidgetRows 不得保留 `_ = mgr.RemoveAsync(id);` 直通。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1426（后续深读候选续审）。
