@@ -7996,3 +7996,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **时间核对**：date_added 兼容 String 用 long.TryParse 与 Number 用 TryGetInt64（不走 double 防 >2^53 微秒丢精度），解析失败置 0；FromChromeTime 整除 1_000_000 减 1601→1970 秒差 11_644_473_600。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1148（后续深读候选续审）。
+## 第一千零三十、片1148：ItemRepository.Stale.cs 深读（Data/Stale・127→127 行・纯深读片・零码改）：失联对账置位/清位单事务、作用域隔离与书签一键清复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Stale.cs:1-127（127→127 行，未改）；无新测试文件。
+- **全绿面**：ReconcileStaleAsync 空 source 回 0；序列化 presentSourceIds 用 json_each；单事务先 SUM 算 toMark/toClear，各自 0 则提交返 0 不写不广播，否则 CASE 更新 stale 并提交后 Notify(Items) 回 toMark。
+- **作用域核对**：所有 SQL 以 source+type 双限定，不碰别源别类含 local RSS 收藏；present 空表把该源全部标失联，零条载荷保守闸由 SyncCoordinator 负责。
+- **清理核对**：CountStale/DeleteStale 固定 stale=1 AND type='bookmark'，只数/删失联书签族；DeleteStale 单事务删，只有删到行才 Notify；RSS 收藏不被对账置位故天然不进数。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1149（后续深读候选续审）。
