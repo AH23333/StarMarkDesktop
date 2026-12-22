@@ -12267,3 +12267,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **备份文案/四条源闸**：有图 manifestOnly+实参1+无压缩词、无图静默；桶单定义四形；读名早于 commit 早于删；命名参；恢复零删。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1758（后续深读候选续审）。
+## 第一千六百四十、片1758：StarHygieneTests.cs 深读（Tests・510→510 行・纯深读片・零码改）：Star 卫生体检契约（fork 归并＋重叠聚簇＋真库读面）——A：fork/parent 经 GitHubStarExtra 往返；fork 有而 parent 缺保持 null。B：fork 与上游同在成候选并带双方 id 名；上游未 star 不报；无 parent 跳过不吞同批候选；非 fork 忽略；大小写不敏感；三层链出两候选集合判；自指 parent 不报；空清单不崩。C：TryReadJson 好档全腿；坏 JSON/空串/null 三格回 null；FromJson 原文直达候选；坏行跳过不杀报告；空行不崩。D 真库：种子 fork/上游/失联 fork/书签，失联与异类不进读面；端到端一候选。E：topic 达阈值3成簇、两颗沉默、单条双 topic 各自独立、同语言3成簇、大小写不敏感、空白/null 跳过、同行重复 topic 只计一次、空白变体同行只计一次（防假报3）、默认阈值3、空不崩。F：FromJson 同时出 topic 与 language 两簇、坏行跳过仍成簇、空不崩。
+- **档**：tests\StarMark.Tests\StarHygieneTests.cs:1-510（510→510 行，未改）；无新测试文件。
+- **A/B fork 往返与归并**：两腿往返与 parent 缺 null；候选、上游缺、无 parent 跳过、非 fork、大小写、三层两候选、自指、空。
+- **C/D 原文入口与真库**：TryReadJson 好+三坏；FromJson 好/坏行/空；读面只取在册 Star 排失联与书签；端到端一候选。
+- **E 重叠聚簇**：阈值3报、两颗静默、双 topic 独立、语言簇、大小写、空白跳过。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1759（后续深读候选续审）。
