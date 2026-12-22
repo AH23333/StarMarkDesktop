@@ -10671,3 +10671,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界臂**：TextScale 0.1→0.6、0.59→0.6、0.6/1.0/1.8 原样、2.4→1.8；Border -2→0、0/0.5/1/12 原样、30→12（0＝无边框有意开放）；Corner -8→0、0/8/24/48、49→48（0＝直角）；Opacity -1→0.3、0.29→0.3、0.3/0.72/1.0 原样、1.5→1.0；SnapStrength -10/3→4、4/24/64、65→64；SnapSpacing -5→0、0/8/40、41→40；MaterialIntensity -0.1→0、0/0.65/1、2→1。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1530（后续深读候选续审）。
+## 第一千四百一十二、片1530：EncodedPathDisplayGateTests.cs 深读（Tests・180→180 行・纯深读片・零码改）：VR 的 file:// 两病各配证人——编码态路径显示先问磁盘再定显示串（树不许有单参 GetSegments、显示串只用于显示）、不返回话的 LauncherEx.OpenAsync 从 API 消失而六宿主与全仓统一走 OpenUriAndReport、磁盘事实唯一主人 ExistsOnDisk 双半、正则自证会咬。
+- **档**：tests\StarMark.Tests\EncodedPathDisplayGateTests.cs:1-180（180→180 行，未改）；无新测试文件。
+- **六宿主走单出口**：UriOnlyHosts（SearchWidget.ResultOpen_Click、QuickLaunchWidget.Card_OpenRequested、TrendingPage.Card_OpenRequested、GlanceWidget.Item_Click、ActivityPage.Activity_Click、PreviewHost.Open_Click）各方法体含 OpenUriAndReport，且不含 await LauncherEx.OpenAsync 与 _ = LauncherEx。
+- **全仓普查与反空转**：抹注释全 src 中 LauncherEx.OpenAsync 0、_ = LauncherEx 0、OpenUriAndReport ≥8（定义 1＋六宿主＋SearchWidget 回车，收官当天 9）。
+- **树先问磁盘**：FolderPathUtil.GetSegments(Item, Func<string,bool>) 与 FileSegments(Item, Func<string,bool>) 各 1，无单参 GetSegments(Item) 重载；FolderTreePageViewModel.LoadCoreAsync 含 GetSegments(item, 与 LauncherEx.ExistsOnDisk；全仓 FolderPathUtil.GetSegments 单参正则匹配 0；磁盘事实全 src 仅 1 处 File.Exists(...) || Directory.Exists(...)，主人 LauncherEx.ExistsOnDisk(string? path)，Abstractions 判据档不含 File.Exists（磁盘事实由宿主注入）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1531（后续深读候选续审）。
