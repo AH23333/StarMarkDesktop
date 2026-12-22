@@ -7163,3 +7163,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **字段核对**：SceneId 与 BoardPolicy.NewSceneId 形状一致，同时是板档名与板 items 行 Title；FTS 不进本表，板文字已在板条目索引。
 - **验证**：无码改；docgates-1028 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1029（后续深读候选续审）。
+## 第九百一十一、片1029：AppConstants.cs 深读（Abstractions・29→29 行・纯深读片・零码改）：全局魔法数集中常量与单位换算复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\AppConstants.cs:1-29（29→29 行，未改）；无新测试文件。
+- **全绿面**：AppName="StarMark"（仅路径拼接非产品展示名）；FolderTreePageSize=2000；EverythingMaxResults=20000（SDK 硬上限）；DefaultMaxResults=100；TreeDebounceMs=250；ThirtyDaysInSeconds=2592000。
+- **换算核对**：`2592000 = 30*24*3600` 与 30 天相对时间阈值一致；分页/去抖/默认返回数集中声明避免各模块裸数字。
+- **边界核对**：常量类型与量纲注释齐全（条/毫秒/秒）；AppName 注释区分目录拼接与展示名，防误用作 UI 标题。
+- **验证**：无码改；docgates-1029 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1030（后续深读候选续审）。
