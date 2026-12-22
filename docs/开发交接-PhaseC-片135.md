@@ -9816,3 +9816,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **隔离与零窗**：不同 Guid key 各自首次放行并独立压制；windowMs=0 时同毫秒重复调用两次均 Emit=true，保证节流关闭即每条都写。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1408（后续深读候选续审）。
+## 第一千二百九十、片1408：WidgetCloseToHideGateTests.cs 深读（Tests・103→103 行・纯深读片・零码改）：组件标题栏 ✕ 与系统关闭改临时隐藏 HideTemporaryAsync 非真删、退出直通 `_shuttingDown` 早于 Cancel、旧眼睛按钮彻底撤除、右键菜单保留真删 RemoveAsync、提示改 hideTip 并摘除孤儿 removeTip 键的源码门复核。
+- **档**：tests\StarMark.Tests\WidgetCloseToHideGateTests.cs:1-103（103→103 行，未改）；无新测试文件。
+- **✕ 改隐藏**：`CloseButton_Click` 须含 `HideTemporaryAsync(_instanceId)` 且不含 RemoveAsync，避免顺手点 ✕ 就把待办/随记随实例从 widgets.json 蒸发；隐藏走与“全部隐藏”同一机制。
+- **系统关闭与退出直通**：`OnAppWindowClosing` 中 `if (_shuttingDown) return;` 索引须早于 `e.Cancel = true;`，并含 HideTemporaryAsync 不含 RemoveAsync，保证非代码关闭隐藏、ShutdownAll 退出链不被截。
+- **撤眼睛与留真删**：Chrome.cs 与 WidgetWindow.xaml 均不得含 HideButton/HideButton_Click；`PopulateMenu` 保留 `widget.menu.removeOne` 与 `_manager.RemoveAsync(_instanceId)`，真删入口仅右键与设置页（后者另有确认门）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1409（后续深读候选续审）。
