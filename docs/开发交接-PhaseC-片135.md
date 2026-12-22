@@ -7597,3 +7597,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **收藏索引核对**：TrendingCollectIndex.FromItems 只取 Source=Local 且 SourceId 以 BookmarkSourcePrefix 开头，去前缀后 Normalize 入集合；IsCollected 对 null 集/坏名回 false。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1091（后续深读候选续审）。
+## 第九百七十三、片1091：ManifestFreshness.cs 深读（Core/Updates・69→69 行・纯深读片・零码改）：更新清单新鲜度三态与容差/告警阈值复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Updates\ManifestFreshness.cs:1-69（69→69 行，未改）；无新测试文件。
+- **全绿面**：Verdict 三态 Unknown/Fine/PredatesRelease；Decide 两时刻任一缺席回 Unknown，否则 gap=publishedUtc-generatedUtc，超过 24h 容差回 PredatesRelease，其余 Fine。
+- **时钟核对**：判据用两个服务器瞬间相减不依赖本机钟，故可硬拒；本机年龄只在 DaysOld 算并用于日志，超 45 天 WorthMentioning 为真，不拦更新。
+- **边界核对**：清单比发布更晚（gap 负）判 Fine，换载荷重签即更晚；DaysOld 遇本机钟偏慢负值夹 0，null 时返回 null 不猜。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1092（后续深读候选续审）。
