@@ -7625,3 +7625,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **范围核对**：空串/空白非法（历史空串读不出对象归 null）；顶层数组/数字/null 字面量均 false 因所有键都是 `$.xxx` 对象路径取法；Sanitize 只用于备份还原信任边界。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1095（后续深读候选续审）。
+## 第九百七十七、片1095：CursorCircle.cs 深读（Core/Canvas・72→72 行・纯深读片・零码改）：光标圆半径夹取、像素换算、外框与显示判据单源复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Canvas\CursorCircle.cs:1-72（72→72 行，未改）；无新测试文件。
+- **全绿面**：半径 DIP 默认 160、下限 40、上限 400；ClampRadiusDip 对有限值夹区间、NaN/∞ 回默认；RadiusInPixels 对非法 scale 回 1，再夹半径乘 scale 四舍五入 AwayFromZero。
+- **单源核对**：幕布亮区与光晕共用同一半径设置；脏区与提交外框共用 BoxOf=`X-r,Y-r,2r+1,2r+1`；只此一处换算物理像素防差一圈。
+- **显示核对**：ShowsHalo 为 `always && !HasFocusHole(backdrop)`，幕布开亮区不叠光防盖原色；按背景性质判而非枚举名，未来新增态自动落正确臂。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1096（后续深读候选续审）。
