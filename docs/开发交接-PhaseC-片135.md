@@ -7968,3 +7968,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **文件核对**：FileSegments 仅 file:// 经 PreferredPathFromUri 还原真实盘路径（先问 existsOnDisk 决定原样/解码形），去首尾斜杠按 / 与 \\ 拆且去掉末段文件名，至少两段才成层级否则 other-files。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1144（后续深读候选续审）。
+## 第一千零二十六、片1144：HealthReport.cs 深读（Abstractions/Insights・122→122 行・纯深读片・零码改）：健康度报告 DTO、延迟取词因子与活跃度直方/分组一致性契约复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Insights\HealthReport.cs:1-122（122→122 行，未改）；无新测试文件。
+- **全绿面**：HealthFactor 含 Key/Label(LocMessage)/Deduction/Detail(LocMessage)；Language/Tag/DateCount/DuplicateGroup 基础统计项；HealthReport 含 Score/Total/Factors/LanguageTop/NewTrend/DistinctDomains/TagHistogram/DuplicateTop/ActivityHistogram/ActivityGroups。
+- **延迟取词核对**：Factor 措辞交键+实参不在 Core 产成品句，换语言重算时按当前语言渲染；默认 Label/Detail 指向 duplicates 键仅防御初值。
+- **活跃度核对**：ActivityStat/ActivityRepo/ActivityGroup 只统计 GitHubStar；直方图只含非零档按质量序（活跃→放缓→沉寂→僵尸→归档→未知）；清单与直方图同一趟循环同一只钟产出保结构相等；档内星数降序同星标题字典序。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1145（后续深读候选续审）。
