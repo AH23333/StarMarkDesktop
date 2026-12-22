@@ -6953,3 +6953,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：纯图片时 ReadSnapshot 回 FormatText 占位，调用方按 Raw null 判断，非缺陷。
 - **验证**：无码改；docgates-998 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片999（Core/Updates）。
+## 八百八十一、片999：UpdateApplier.cs 深读（Core/Updates・189→189 行・纯深读片・零码改）：取包→审包→摊包→交棒顺序、地址自拼、载荷必删与结局二格全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Updates\UpdateApplier.cs:1-189（189→189 行，未改）；无新测试文件。
+- **全绿面**：空 tag/无地址不发请求；四阶段回调与失败明细齐全；审包默认内嵌信任根不受外部公钥；交棒仅报 HandedOff。
+- **核对**：finally 无条件删 zip 且删失败不改结局；进程目录不接受外部换树；取消重抛；进度与阶段两回调分离。
+- **观察**：审包日志取 Manifest 依赖 IsTrusted 保证非空，当前契约成立。
+- **验证**：无码改；docgates-999 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1000（Abstractions/I18n）。
