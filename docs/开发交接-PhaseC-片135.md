@@ -12694,3 +12694,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **行模板**：三列星/自动/自动，底色WidgetSubtleFillBrush圆角4；列0显示Name 13号省略与ErrorText 10号警示色（时区解析失败原因）；列1时间16号加偏移9号与日签9号。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1819（后续深读候选续审）。
+## 第一千七百零一、片1819：ActivityPage.xaml 深读（StarMark.UI・54→54 行・纯深读片・零码改）：动态流页面——整行透明按钮承载变化色条/类型词/标题/时间，转换器统一着色，空态以HasItems取反。
+- **档**：src\StarMark.UI\Views\ActivityPage.xaml:1-54（54→54 行，未改）；无新测试文件。
+- **资源与容器**：注册BoolToVis与ActivityChangeToBrush；透明ScrollViewer内距12,12,12,16竖向滚动。
+- **列表模板**：ItemsRepeater OneWay绑Activities，StackLayout间距6；DataTemplate x:DataType=viewModels:ActivityItemViewModel。
+- **行内布局**：整行Button Click=Activity_Click、Tag=x:Bind Uri；内四列网格前有4像素色条（Change经转换器），中间KindLabel同转换器着色、Title省略，右侧AtText弱化显示。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1820（后续深读候选续审）。
