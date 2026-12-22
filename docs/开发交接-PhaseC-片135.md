@@ -11973,3 +11973,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **⑥⑦ 日志/运行时换语**：Gateway 两日志与异常、Policy 两签名；Unreachable 中英异且地址不变英文无汉字；ServiceError、BadResponse、Unknown 兜底双语读数；枚举六带明细五不带。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1716（后续深读候选续审）。
+## 第一千五百九十八、片1716：ClipboardDropBackupAttachmentTests.cs 深读（Tests・383→383 行・纯深读片・零码改）：片292 拖入文件备份附件行为（盘真实文件）——夹具改道 ClipDropAssets.FolderOverride 与 SnapshotDirectoryOverride，Dispose 清两改道、db 三件、两临时目录、导出两路径；DropName 走 HashOf+FileNameOf，RecDropRowAsync 造 FormatFiles 行并可带 DropFiles 名册，WriteDrop 真写；导出：两行四件一包 zip、ItemCount 2/DropFiles 4/Missing 0/Failed 0/字节数>0，包内名全列且零字节无、压缩长=原长（store）、CountDropEntries 4；有删失件计 Missing 1 且不进包、保留件在、行仍导出；恢复：换机后按名册还原字节一致、成功且 Restored 2/Skipped 0/Failed 0、回执 dropCarried 四参 2/2 其余静默；drop 目录不存在时恢复仍建目录并写回；本机已有文件不覆盖计 skipped 且 dropSkipped 参数 1；未认领成员（名册形、.. 越界、盘符形）全拒且不落任何越权路径、记 skipped 3 同时合法两件 restored；临时名位置被目录占住制造写失败计 Failed 1 且 dropFailed 参数 1、另一件仍恢复；纯数据导出的恢复说 dropManifestOnly 1；附件包被删无法打开时条目恢复仍 Success 且 drops 三数 0 且回执静默；无源路径恢复零触碰 drop 目录且静默；闸门：MaxDropEntryBytes 等于 TodoVirtualFilePolicy.FallbackBudgetBytes，ExtractDropsAsync 体含 entry.Length > MaxDropEntryBytes。
+- **档**：tests\StarMark.Tests\ClipboardDropBackupAttachmentTests.cs:1-383（383→383 行，未改）；无新测试文件。
+- **导出侧**：四件一 zip 三数 4/0/0 与字节>0；包内四名且零字节无、size=compressed、CountDropEntries 4；删失件 Missing 1 留 1 不进包、原行仍导。
+- **恢复重写/目录缺/不覆盖**：换机字节一致、Restored2 三数、dropCarried 两参数静默；目录删掉恢复建回写；已有不覆盖 Skipped1 与 dropSkipped 参数1。
+- **越权/半写/纯清单**：三条越权拒落盘、Restored2/Skipped3/Failed0；临时名占目录 Failed1、dropFailed 1、另一件恢复；纯清单 dropManifestOnly1、Restored0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1717（后续深读候选续审）。
