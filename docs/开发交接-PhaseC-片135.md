@@ -8129,3 +8129,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **明细/趋势**：MaxRecordedAt SELECT MAX(at) null/DBNull 回 null（空表）；Recent 按 at DESC,rowid DESC 稳定取 take，model DBNull→null，estimated 整数转 bool；ByDay 用 SQLite `date(at,'unixepoch','localtime')` 按用户本地日 GROUP BY 升序。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1167（后续深读候选续审）。
+## 第一千零四十九、片1167：MaterialTint.cs 深读（Core/Appearance・159→159 行・纯深读片・零码改）：材质取色单一主人、换色不换材质 alpha、自定义底色整颗覆盖与 NaN 回落复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Appearance\MaterialTint.cs:1-159（159→159 行，未改）；无新测试文件。
+- **全绿面**：BackdropColor 先用 tintOverride 或 SurfaceRgb 定 RGB 再统一套 BackdropAlpha；None 恒 0xFF 不透明，Solid 用 Normalize 后 solidOpacity，半透明族按 RangeFor 档表 lerp 固定浓度产 alpha（AcrylicThin .46/AcrylicBase .62/Mica .90/MicaAlt .82）。
+- **单表核对**：RangeFor 一处给各材质 (AlphaFloor, AlphaCeiling, AccentBias) 三格，BackdropAlpha 读前两格、Tinted 读第三格；自定义 tintOverride 只替换 RGB，不改变档位 alpha，修掉选色变实色缺陷。
+- **算法核对**：Tinted 用固定 MaterialIntensityDefault(.65) 混 accentMix clamp + accentBias 与 overlayMix，经 ContentTintColor→BuildAccentSurfaceColor→BlendColors 两次混合；Solid 用独立 SolidRgb（暗底 #21242A、accentMix .18）；None 黑白纯色。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1168（后续深读候选续审）。
