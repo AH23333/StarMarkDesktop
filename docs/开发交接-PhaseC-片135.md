@@ -7884,3 +7884,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **文件夹核对**：RssFolders.Root=「RSS订阅」钉死；PathFor 源名空白只回根，否则根+Trim 后整段源名（含 `/` 保留一级）；DisplayPath 经 FolderPathUtil.DisplayName 延迟取词根名保持真实层级。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1132（后续深读候选续审）。
+## 第一千零一十四、片1132：IAiUsageRepository.cs 深读（Abstractions・108→108 行・纯深读片・零码改）：AI 用量账本 DTO、按天补零纯函数与读写接口契约复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\IAiUsageRepository.cs:1-108（108→108 行，未改）；无新测试文件。
+- **全绿面**：AiUsageEntry(At,Feature,Provider,Model?,Usage)；AiUsageTotals 含 Calls/Input/Output/EstimatedCalls 及 TotalTokens；Slice/Day/Snapshot/DashboardSnapshot 分层给窗口/仪表盘同账本读面。
+- **趋势纯函数**：LastDays 以 anchor 本地日为止往前铺 dayCount 连续日，同名后写胜，窗外丢弃，缺日补零，输出升序；dayCount<=0 回空；靠近 DateTime.MinValue 时 clamp 到可表示范围不抛。
+- **接口契约**：LogAsync 写只有一处且仅真实调用成功记一行、测试连接不记；Totals/ByFeature/ByModel 窗口聚合；MaxRecordedAt 作月度窗口「现在」防改系统钟绕预算；Recent 新→旧；ByDay 只回有账日。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1133（后续深读候选续审）。
