@@ -12883,3 +12883,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **量到与欠项**：S/F卡三语逐字、三PNG字节与sha、提示窗标题三语；ToolTip与可勾行勾态仍挂账，p128五颗托盘键待他的点验单，另有N1格式雷待修。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1846（后续深读候选续审）。
+## 第一千七百二十八、片1846：StarMark.Tests.csproj 深读（Tests・30→30 行・纯深读片・零码改）：主测试工程——xUnit 2.9.2、Test SDK、Sqlite包与四层项目引用，IsPackable false。
+- **档**：tests\StarMark.Tests\StarMark.Tests.csproj:1-30（30→30 行，未改）；无新测试文件。
+- **目标与属性**：net10.0-windows10.0.19041.0、x64、RootNamespace StarMark.Tests、Nullable/latest/ImplicitUsings、IsPackable false。
+- **测试包**：Microsoft.NET.Test.Sdk 17.11.1、xunit 2.9.2、xunit.runner.visualstudio 2.8.2（PrivateAssets all）。
+- **运行依赖**：Microsoft.Data.Sqlite 8.0.10供真库测试。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1847（后续深读候选续审）。
