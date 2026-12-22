@@ -8724,3 +8724,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **读档分档**：TryLoad 校验 id，主档存在则读 onMain；blocked=BoardPolicy.SceneFileIsBlocked(true,onMain)（在却一颗字节拿不出＝被攥/改名瞬间）为真立即 false 且不退 .bak（防旧的把可能更新的主档盖了）；仅主档缺失或 LooksLikeSceneDoc 不像时才读 .bak；最末交 PickReadableScene 定 bytes/fromBackup，fromBackup 告诉调用方主档位置不算有档；blocked 与“没有档”分族。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1252（后续深读候选续审）。
+## 第一千一百三十四、片1252：SettingsPageViewModel.Updates.cs 深读（UI/ViewModels・217→217 行・纯深读片・零码改）：更新开关即落盘并重排巡查、进页不联网只读上次答复、本次会话说明正文、手动检查/应用发布时刻同报告、状态句全交 LocMessage 与回灌不触发副作用复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\ViewModels\SettingsPageViewModel.Updates.cs:1-217（217→217 行，未改）；无新测试文件。
+- **开关/后端**：UpdateAutoCheckEnabled 变化在非回灌时 ApplyUpdateAutoCheck：Updates().AutoCheckEnabled=enabled → UpdateScheduler.Start(_settings,Updates()) 当场重排（关就不建表）→ RefreshUpdateStatus；UpdateShowChangelogEnabled 变化直接写 Updates().ShowChangelogEnabled；_suppressUpdateApply 在 BackfillUpdateState 期间挡副作用（只回灌显示不落盘不起停表）。
+- **手动检查/说明正文**：CheckForUpdatesAsync 调 Updates().CheckAsync(manual:true) 并把 report 存 _thisSessionReport（只有真问过的这一发带 Notes，LastReport 从设置档重算无正文，重启不冒充存档）；ReleaseNotesText 只读不改 markdown，HasReleaseNotes 判非空（空格也无）；HasDownloadableRelease/ReleasePageUrl 用 LastReport + UpdatePolicy.HasDownloadableRelease/PageUrl（地址按配置仓库拼非远端连接串）。
+- **状态句/回执**：RefreshUpdateStatus=BuildUpdateStatus + 通知 LocalVersionText/HasDownloadableRelease/ReleaseNotesText；BuildUpdateStatus 的节奏（autoOn 带 ProbeGapHours / off）、上次相对时间（DateTimeText.RelativeMessage）与上次 Text 全部嵌套 LocMessage 不预先 Render；ReportCheckCrash 记 Error 给 checkCrash(异常类型名)；ShowOpenReason 空白忽略否则 common.rawValue(LauncherEx 裸字符串)；ApplyUpdateAsync 同一份 LastReport 同时取 RemoteTag 与 PublishedUtc 交 ApplyAsync，防新标签配旧时刻误判清单；ShowApplyPhase/DownloadProgress/ApplyResult/Cancelled 全走 UpdatePolicy.Describe/Sentence；ReportApplyCrash 记 Error 给 applyCrash。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1253（后续深读候选续审）。
