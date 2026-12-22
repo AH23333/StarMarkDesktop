@@ -11203,3 +11203,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **收藏/加星排序**：两行 Created/Updated 同为 1000，直写 extra_json StarredAt 5000 与 9000 后 Sort=starred 得 new star repo 在前 old star 在后；两行 CreatedAt 1000 与 8000 Sort=collected 得 collected late 在前。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1606（后续深读候选续审）。
+## 第一千四百八十八、片1606：SyncReasonWordGateTests.cs 深读（Tests・228→228 行・纯深读片・零码改）：WI-81/P-212 走 B 同步原因族闸门（挂 LocaleGlobal 禁并跑）——①Error 出口从 string? 换 LocMessage? 零成品字赋值、sync.src.* 恰 12 颗键且 12 颗互异；②句厂不提前 Render（Error?.Render() 与 SourceNames.NameOf(...).Render() 零，正件两槽交对象）；③16 颗键表各一行代码各一问且槽数＝实参；④FailureLines 逐源一行含谁与为什么成功源不进；⑤同一 LocMessage 对象造一次三语重贴各念各的；⑥颗数＝失败源数、无失败为 null、不可用 Success=true 不算失败；⑦UI 只在 FailedCount != 0 换 Warning，Success 一处，FailureLines 换行实参不传；⑧enum Auth 有恰一读者且注释承诺改口、点按钮开设置常规页 top.syncFixToken；⑨14 颗三语互异、两颗胶水位 githubOther/other 各一槽、line 与 lineJoin 形状逐字钉。
+- **档**：tests\StarMark.Tests\SyncReasonWordGateTests.cs:1-228（228→228 行，未改）；无新测试文件。
+- **出口形状与不早念**：SyncCoordinator 代码有 `public LocMessage? Error { get; init; }` 恰 1、`public string? Error` 0、`Error = "` 0、LocMessage.Of("sync.src. 恰 12 且 sync.src.* 不同键恰 12；Error?.Render() 0、SourceNames.NameOf(s.SourceId).Render() 0、正件 `SourceNames.NameOf(s.SourceId), reason(s)` 恰 1。
+- **十六键与槽数**：16 颗（12 颗 sync.src.* 加 top.syncPartialTitle/syncFixToken/syncDoneTruncated/syncTruncatedTitle）在表各恰 1 行 Entry，全 src 除表外语料各恰 1 处问；Coordinator KeyedCallSites 每颗实参数等于表里该键 {n} 槽数。
+- **逐源一行与三语重贴**：三源中 Chrome 超时、Edge 限流、GitHub 成功：FailureLines 中文断行恰 2 行含 Chrome 书签/拉取超时或被取消（未中断其余源）/Edge 书签不含 GitHub Stars；中英日三语下同一 held 对象三句互异且 en 含 Chrome bookmarks/timed out/Credentials are invalid，ja 含 Chrome ブックマーク/タイムアウト/認証情報，zh 含 Chrome 书签/凭据无效或已过期（只在中文时造一次再换语言重贴才量得出早念）；全成功与不可用（Success=true, PulledCount 0, Error 非空）FailureLines 均 null；三失败 Render 断 3 行。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1607（后续深读候选续审）。
