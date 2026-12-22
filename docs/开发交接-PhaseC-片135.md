@@ -10629,3 +10629,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **混合、亮度数值与端点**：Over 全透抄底、全实抄上、半透白压黑结果 A=FF 且 R=G=B 落 127..129；Luminance 黑 0、白 1、0x80>0x7F、同色对比 1；线性化 sRGB 数钉：#808080 亮度落 0.20–0.23（<0.30，字节近似 0.502 会整体判偏），#404040 落 0.04–0.06。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1524（后续深读候选续审）。
+## 第一千四百零六、片1524：TodoVirtualFilePolicyTests.cs 深读（Tests・175→175 行・纯深读片・零码改）：虚拟文件物化纯判据（片290/P-307）——盘感知暂存预算、十二组魔数到扩展名、MOTW 正文构造与 CRLF 注入防线，全走无夹具单测。
+- **档**：tests\StarMark.Tests\TodoVirtualFilePolicyTests.cs:1-175（175→175 行，未改）；无新测试文件。
+- **暂存预算**：未知盘 null 回落 2GB；0、负值 -1、恰好 64MB 见底均返 0（不贴零写盘）；64MB+1 只余 1 字节；512MB 返 512MB-64MB；512MB+1 返 1；100GB 返 100GB-512MB（临界留量优先于安全留量）。
+- **魔数签名十二组**：PNG 8 字节→.png；JPEG FF D8 FF→.jpg；GIF87a 与 GIF89a 结构头→.gif；BMP 42 4D→.bmp；ICO 00 00 01 00 与光标组 02→.ico；TIFF 小端 49 49 2A 00 与大端 4D 4D 00 2A→.tif；RIFF 偏移 0＋WEBP 偏移 8→.webp；ftyp avif/avis→.avif；ftyp heic/heix/hevc/hevx/mif1/msf1 六品牌→.heic；%PDF-1.7→.pdf。
+- **认不出与截断**：纯文本、空头、RIFF 只到 8 字节、ftyp 只到 11 字节均返 null——未知内容保留原名不瞎猜，结构签名长度不够不认。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1525（后续深读候选续审）。
