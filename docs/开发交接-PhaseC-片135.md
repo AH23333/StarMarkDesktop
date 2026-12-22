@@ -7296,3 +7296,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **覆盖核对**：Sheet 截图冻帧不走全局路由，会话期间画布热键整批不注册且截图窗自有窗口内 Ctrl+Z/Y，故不列此判据。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1048（后续深读候选续审）。
+## 第九百三十、片1048：NetworkAdapterCounters.cs 深读（Abstractions/SystemMonitor・26→26 行・纯深读片・零码改）：网卡计数只读记录与判定分层复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\SystemMonitor\NetworkAdapterCounters.cs:1-26（26→26 行，未改）；无新测试文件。
+- **全绿面**：readonly record struct 六字段：IfType、TunnelType、OperStatus、HardwareInterface、InBytes、OutBytes；原生侧原样上报不做判断与算术。
+- **分层核对**：类型放 Abstractions，使「哪些网卡计入网速」判定留在可单测的 Core；避免 Integrations 引 Core，也避免判定只剩真机能验。
+- **字段核对**：IFTYPE 24 为回环、TUNNEL_TYPE 0 为非隧道、IF_OPER_STATUS 1 为链路起；HardwareInterface 用于分辨重复计数的托管/虚拟/直连接口。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1049（后续深读候选续审）。
