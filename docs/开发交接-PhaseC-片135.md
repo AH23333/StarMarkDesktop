@@ -12281,3 +12281,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **csproj/窗口托盘**：ApplicationIcon 与计数四形；SetIcon 单处与两处 BaseDirectory、SM_CXSMICON、LoadImageW、NIF_ICON 条件、全 src 两禁。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1760（后续深读候选续审）。
+## 第一千六百四十二、片1760：InsightsServiceTests.cs 深读（Tests・515→515 行・纯深读片・零码改）：健康报告扣分制、聚合与 Star 活跃度（固定时钟隔离因子）——空集合 100 无因子；重复：一组扣10并出 Top 3条；空/纯标点标题不成幽灵组；六组夹顶扣40；跨 owner 同标题异 URI 不算重；同目的地仅尾斜杠仍算重；未打标签 9/10 顶格25、恰0.2不罚、4/10 线性区 floor20 钉系数；陈旧 5/6 顶格15、恰0.4不罚、4/9 floor13 钉系数、long.Min 仍判陈旧扣15；组合三因子叠到50；聚合：语言 Top 只数 Star 且按数、域名只数 http 主机两枚；趋势：14天两桶、跨年同月日 400 天各归桶不撞；入库锚：2011 老仓但 SyncedAt 今天计入今日；负 days 回空不抛；直方图：只数 Star、质量序 Active/Dormant/Zombie、坏 JSON 归 Unknown、归档压过一切、无 Star 为空、release 信号把僵尸救成 Dormant 且与卡同输入；活跃清单：与直方图同遍计数逐档相等、行带原 Item 与 PushedAt、同档按星数降序再标题序、越界 PushedAt 产侧消毒为 null 且坏 JSON 行 null 日（不各自再转时间）。
+- **档**：tests\StarMark.Tests\InsightsServiceTests.cs:1-515（515→515 行，未改）；无新测试文件。
+- **基础/重复/未标签**：空100；重复一组10与Top；无效标题不分组；六组夹40；异URI不重、尾斜杠仍重；untagged 顶格、阈值、线性20。
+- **陈旧/组合/聚合/趋势**：stale 顶格15、阈值0.4、线性13、long.Min；组合50三因子；语言Top与域名；14天趋势、跨年桶、入库锚、负days空。
+- **直方图/清单同源**：只数 Star、质量序、坏JSON/归档、空；release 救僵尸；清单计数同遍、行带Item与PushedAt。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1761（后续深读候选续审）。
