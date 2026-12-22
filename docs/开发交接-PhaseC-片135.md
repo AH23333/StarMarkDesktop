@@ -11021,3 +11021,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **类型白名单/隐藏/实时回归**：Note、File、GitHubStar 中查 [Note,File] 只回 file 与 note；SetHiddenAsync(hidden,true) 后不入选；ut-cycle 带唯一标签时不在候选，RemoveTagAsync 去掉后立刻重回候选（不依赖缓存已整理清单）；plain 与 pinned 中置顶在前、其余按最新序，顺序 [pinned, plain] 与浏览页 recent 档同口径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1580（后续深读候选续审）。
+## 第一千四百六十二、片1580：TrendingServiceTests.cs 深读（Tests・206→206 行・纯深读片・零码改）：热榜编排契约护栏——同日缓存命中不发网且带来源、强制刷新重抓换时间戳、昨日缓存触发抓取且写回同一键、0 条缓存不算新鲜、抓取失败有缓存给 Stale 与同颗键 Notice 带实参、无缓存重抛给 UI 原因、取消绝不降级成旧缓存成功且旧缓存原样、缓存写失败保数据并点 trending.notice.write 键、周期与语言各有其键并透传、成功回退提示原样透传且缓存记 search-api。
+- **档**：tests\StarMark.Tests\TrendingServiceTests.cs:1-206（206→206 行，未改）；无新测试文件。
+- **缓存命中与强制刷新**：SeedCache（3 小时前、SearchApi）后 GetAsync(Weekly,null,force:false) 得 Calls=0、FromCache=true、Stale=false、唯一条 seed/0、Via=SearchApi（缓存记的来源带到界面）；force:true 得 Calls=1、FromCache=false、FetchedAt=Now 秒、条 o/r。
+- **昨日缓存与空载荷**：昨日缓存触发抓取且写入键恰为 Key()（周榜无语言），写后 Decode FetchedAt=Now 秒；缓存 0 条不算新鲜（抓一次、非缓存）。
+- **失败/取消/写失败**：有昨日缓存且源抛 TrendingException(trending.fetch.httpBad, 503) 时 Stale=true、FromCache=true、Notice.Key 同颗键且 Args[0] 为 503、数据仍 seed/0；无缓存抛同型异常再抛出；取消抛 OperationCanceledException 不降级成旧缓存成功且 Store 仍含该键未被改写；OnWrite 抛 disk full 时数据照出 Stale=false、Notice.Key 为 trending.notice.write。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1581（后续深读候选续审）。
