@@ -7632,3 +7632,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **显示核对**：ShowsHalo 为 `always && !HasFocusHole(backdrop)`，幕布开亮区不叠光防盖原色；按背景性质判而非枚举名，未来新增态自动落正确臂。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1096（后续深读候选续审）。
+## 第九百七十八、片1096：WidgetStartupPolicy.cs 深读（Core/Widgets・72→72 行・纯深读片・零码改）：开机组件窗内存成本、日志/上屏文案与点亮间隔复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\WidgetStartupPolicy.cs:1-72（72→72 行，未改）；无新测试文件。
+- **全绿面**：PerWindowPrivateMb=7（实测 6.85/7.9 取靠下整到 7 宁可少承诺）；TakesEffectWithoutRestart=true；EstimatedPrivateMb 负数/0 回 0；RevealIntervalMs=80。
+- **文案分流核对**：DescribeSkipped 回中文日志字符串（不进表），TradeoffNote 回未取词 LocMessage 键 `settings.widgets.startupTradeoff` 仅传裸数 7，不报会过期的“现有 N 颗省 M”。
+- **实测依据核对**：80ms 真墙钟间隔让逐颗首帧分进各自合成回合，单批首帧压到 1-2 颗 <400ms 低于 UIStallWatchdog 1s 线，12 颗多付约 0.9s 换全程可交互。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1097（后续深读候选续审）。
