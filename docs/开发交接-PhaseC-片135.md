@@ -12722,3 +12722,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **行内交互**：CheckBox IsChecked OneWay绑IsDone但Click=Toggle_Click防双向提前改；列1含Title正文换行、Description最多两行、HyperlinkButton Tag=Uri且内部显示Uri省略最多宽520。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1823（后续深读候选续审）。
+## 第一千七百零五、片1823：RssPage.xaml 深读（StarMark.UI・63→63 行・纯深读片・零码改）：订阅页四行布局——页头标题说明与刷新/源设置两钮、状态条、手风琴源码根、末行空态与进度环。
+- **档**：src\StarMark.UI\Views\RssPage.xaml:1-63（63→63 行，未改）；无新测试文件。
+- **结构纪律**：四行自动/自动/星/自动；注释说明每源为可展开文件夹、条目区代码按手风琴惰性构建，避开TreeViewItem压扁ItemCard，刻意无搜索框无排序下拉。
+- **页头与状态**：标题rss.title 18号、说明rss.note；刷新钮ToolTip=rss.refreshTip且正文由code-behind推LocText随抓取态换键（带读数标签禁挂静态键防坑#295/#276）；源设置钮双LocText键。StatusTextText绑HasStatus。
+- **源码区与末行空态**：SourceScroll内SourceRoot空栈由代码挂手风琴；末行栈在HasSections取反时显EmptyHintText与启用开关下的rss.switchButton，空态与进度不占列表行防滚动跳动。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1824（后续深读候选续审）。
