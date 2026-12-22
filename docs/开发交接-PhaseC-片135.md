@@ -13268,3 +13268,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **常用页**：模式下拉走数据项加本地化模板，提示块下方四槽两列两行按模式改标题占位且不用槽收起，由核心槽表说话；结果绑QuickResult带复制清空按钮。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1901（后续深读候选续审）。
+## 第一千七百八十三、片1901：make-installer.ps1 深读（scripts・159→159 行・纯深读片・零码改）：首装setup唯一产地——验签加钉哈希双闸取Inno Setup且强制落D盘，先verify-tree再ISCC，setup不列入自动更新载荷。
+- **档**：scripts\make-installer.ps1:1-159（159→159 行，未改）；无新测试文件。
+- **版本与树**：版本从Directory.Build.props单一来源读；默认树在dist stage版本目录并要求入口exe与Updater整目录同在，缺入口双击无反应缺更新器永远无法自动升级；打包前调verify-tree对冻结清单，防zip与setup吃不同字节。
+- **找ISCC与取用**：顺序为参数提示、仓内tools目录、注册表卸载项、两处常见目录、PATH；缺失时只从官方release下载并以签名状态Valid加签名者含Pyrsys B.V.加SHA256与钉值一致两道才能装，占位值故意不可用防没验过变验过。
+- **安装落盘**：安装目录断言必须在D盘否则退D:\StarMarkTools\，用PORTABLE只落文件不写注册表PATH；会弹UAC已明示并设四分钟上限与日志尾巴诊断；参数/DIR必须自带引号因仓库路径含空格，坑表记旧误归因为UAC。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1902（后续深读候选续审）。
