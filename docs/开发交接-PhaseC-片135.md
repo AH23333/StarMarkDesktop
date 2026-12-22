@@ -11490,3 +11490,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **④ 表交键与⑤ 单主人自证**：TodoCs 两表声明各 1、十颗键计数 10、MenuFlyoutItem 循环 2、八颗中文标签零字面；EveryNewWord 断言 Words 长 39，每 key 语料＋标记恰 1、new Entry(key 0、表有行、En 无 CJK、三语三对不等，三语 Render 填三参无残留且三颗互异。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1647（后续深读候选续审）。
+## 第一千五百二十九、片1647：StarListExporterTests.cs 深读（Tests・273→273 行・纯深读片・零码改）：片362/363 P-324 清单导出 markdown 与 HTML 两刀真库行为——读数共用 GetLiveStarsAsync：排除 stale 失联行、隐藏行、纪念行（type 过滤）；排序最近 star 在前与主视图同口径；markdown 行形 - [title](uri) — description 带语言中性计数头 # GitHub Stars (N)；空描述省破折号尾；标题与描述方括号转义为可见反斜杠；空库只输出标题行不炸；HTML 行形 li 锚加 span.desc、h1 计数、doctype 与 viewport 单文件自包含零 link/script/@import；HTML 全域转义（&lt;script&gt;、&quot;）且 &amp; 先换、无原始 script 注入；HTML 不做 markdown 方括号/反斜杠转义（保留 [v2] 可见且 C:\Tools 折单行、无反斜杠前缀）；HTML 空描述无尾巴、空库含空的 ul 与末尾 html 换行。
+- **档**：tests\StarMark.Tests\StarListExporterTests.cs:1-273（273→273 行，未改）；无新测试文件。
+- **Markdown 行形/排序/排除**：单星带描述含计数头 (1) 与行形；old 100 与 new 999 得 new 在前；对账 stale 掉 dead 后含 live 不含 dead 且计数 (1)；隐藏 hidden 与纪念 gone 后计数 (0) 二者皆无。
+- **Markdown 空描述/转义/空库**：空描述行不含破折号；描述 Use [v2] not [v1] 转义为带反斜杠方括号形；空库精确等于标题加换行。
+- **HTML 行形/自包含/空库**：单星含 h1 GitHub Stars (1) 与 li 锚加 span.desc 描述形；自包含无 link/script/@import 且以 doctype 起含 viewport meta；空库含 h1 (0)、空 ul 换行形且以闭合 html 换行收尾。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1648（后续深读候选续审）。
