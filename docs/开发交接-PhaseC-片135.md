@@ -7793,3 +7793,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **本地日核对**：IsSameLocalDay 由外部传 offset 便于测时区/夏令时；LocalDayNumber 用 UTC ticks 加偏移直接整除天并修负数向下取整，避免 ToOffset 在极值溢出。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1119（后续深读候选续审）。
+## 第一千零一、片1119：StarHealth.cs 深读（Abstractions・98→98 行·纯深读片·零码改）：Star 存活健康度落库分型、探针三态与巡检读/写模型复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\StarHealth.cs:1-98（98→98 行，未改）；无新测试文件。
+- **全绿面**：StarHealth 五档显式数值 Unknown=0/Alive=1/Archived=2/Unstarred=3/Dead=4 只追加；RepoProbeStatus 三态 Ok/NotFound/Unavailable；ClassifyInSync 归档→Archived 否则 Alive；ClassifyStale Ok→Unstarred、NotFound→Dead、其余 null 不认领。
+- **分工核对**：stale 只说来源清单没有它，health 把失联成因分型并常驻归档位供过滤/统计/体检；在册行每轮同步本地判归档零探针。
+- **读模型核对**：StarHealthRow 带 ItemId/SourceId/Title/Stale/Health/ExtraJson（SQL 不解析 JSON）；StarHealthUpdate 写项；StarHealthCounts 四计数 Archived/Unstarred/Dead/StaleUnprobed。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1120（后续深读候选续审）。
