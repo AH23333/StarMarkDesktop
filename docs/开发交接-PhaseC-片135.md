@@ -9711,3 +9711,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **订阅成对与线程**：Sync.cs 中 `SyncCompleted -=` 2 处、`SyncCompleted +=` 1 处、`DispatcherQueue.TryEnqueue` 1 处、`Unloaded +=` 0 处；壳文件 `Locale.Changed -= RepasteSyncStatus` 2 处、`+=` 1 处，Subscribe/UnsubscribeSyncStatus 各 1 处，防单例服务重复挂手。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1393（后续深读候选续审）。
+## 第一千二百七十五、片1393：WidgetDragEventStormGateTests.cs 深读（Tests・94→94 行・纯深读片・零码改）：组件拖动/缩放手势期零 Changed 订阅防 WinUIEx 重入 AV、起手摘两订阅收手回挂、缩放显式圆角、幂等标志、协同 peer 招募即摘取消路由的源码门复核。
+- **档**：tests\StarMark.Tests\WidgetDragEventStormGateTests.cs:1-94（94→94 行，未改）；无新测试文件。
+- **拖动手势**：`DragBar_PointerPressed` 须先调 `SuspendAppWindowEventsForGesture()` 再 `DragBar.CapturePointer`，Released 中 `ResumeAppWindowEventsAfterGesture`；避免每帧 MoveAndResize 触发 AppWindow.Changed 同步封送 NewWindowProc/RCW 压力导致拖动约 3 分钟后 coreclr AV。
+- **缩放手势**：`ResizeGrip_PointerPressed` 同摘、Released 同挂；`ResizeGrip_PointerMoved` 中 `ApplyRoundedWindow()` 必须在 `AppWindow.MoveAndResize(proposed)` 之后显式直调，因 Changed 已摘不能再等重入事件重裁圆角。
+- **摘挂本体**：`SuspendAppWindowEventsForGesture` 含 2 处 `AppWindow.Changed -=`、`Resume...` 含 2 处 `+=`，均有幂等早退（`if (_appWindowEventsSuspended) return;` / 反向）与布尔翻转；构造器仍保留 2 处常态 `AppWindow.Changed +=`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1394（后续深读候选续审）。
