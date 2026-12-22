@@ -7695,3 +7695,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **管线核对**：底在提交脏区阶段才逐像素叠，不写进预乘透明缓冲防取大混合被白底破坏；幕布半透明允许穿透，预乘黑 alpha128 不以未预乘值混入防偏亮。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1105（后续深读候选续审）。
+## 第九百八十七、片1105：HotkeyErrorText.cs 深读（Core/Hotkeys・79→79 行・纯深读片・零码改）：全局热键/钩子失败 Win32 错误码文案与兄弟实例提示复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Hotkeys\HotkeyErrorText.cs:1-79（79→79 行，未改）；无新测试文件。
+- **全绿面**：常量 1409=已注册、5=拒绝访问、1401=钩子创建失败；RegisterFailure 1409 有兄弟实例 pid 时交 `occupiedBySiblings` 带数量与 pid Join，无兄弟交 `occupied`，其余交 `registerDenied` 带错误码。
+- **钩子核对**：HookInstallFailure 5→`hookDenied`、1401→`hookCreate`、其余→`hookFailed` 带码；未知码保留编号不编解释，两处注册/钩子语义分开。
+- **本地化核对**：全回 LocMessage 键+实参不钉语言，绑定键逐颗字面量；RebindHint 返回键 `hotkey.err.rebindHint` 指路重录，不提重启也不自动改绑。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1106（后续深读候选续审）。
