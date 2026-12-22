@@ -9081,3 +9081,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **覆盖边界**：这是单条回归门，锁的是清理正则/解析的优先级；若将来新增 HTML 实体解码或不同协议自动链接，需扩展样本才能覆盖。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1303（后续深读候选续审）。
+## 第一千一百八十五、片1303：OcrPipelineLanguageFallbackTests.cs 深读（Tests・21→21 行・纯深读片・零码改）：识字换语言重试回报语言必须取引擎实报值、并保留请求 tag 兜底的两条源码门断言复核。
+- **档**：tests\StarMark.Tests\OcrPipelineLanguageFallbackTests.cs:1-21（21→21 行，未改）；无新测试文件。
+- **门测对象**：直接读 `src/StarMark.Core/Ocr/OcrPipeline.cs` 源码，锁定换语言重试成功后语言标签与真实识别语言不能分岔，要求首轮与重试统一口径。
+- **双断言**：必须包含 `(alt.EngineLanguage ?? tag, altText, altChars, true)`（优先引擎回报语言，缺失才回落请求 tag）；必须不含旧写法 `(usedLanguage, text, chars, swapped) = (tag, altText, altChars, true)`（盲信请求 tag）。
+- **来源路径**：用 `SourceGate.ReadRepoFile` 读仓库相对路径，不加载编译产物；属于文字级结构门，实现若换变量名需同步改门。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1304（后续深读候选续审）。
