@@ -12407,3 +12407,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **日期解析/结果/目录形状**：六格式+补年+六垃圾+null；多行逐行/错误单行；四模式唯一键表存/字段与占位形状/全填必算/必填8-20/端到端/样例四值。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1778（后续深读候选续审）。
+## 第一千六百六十、片1778：CanvasInkTests.cs 深读（Tests・652→652 行・纯深读片・零码改）：屏幕画布像素合成与荧光寿命（笔迹模型/空白alpha=1/取大合成/脏区/尾迹TTL/重烤擦旧）——模型：两点距<2合并且大坐标不溢；包围盒半径+1；荧光笔取外光晕半径；零宽拒；单点橡皮不留撤销笔点留；无开口不拖；进层 Undo；Clear 可撤销；橡皮宽于最粗笔；宽度档夹五格。合成：未画保持 Blank(alpha1到2且RGB0)；三条清路径同 Blank；快照叠加跳过空白；笔芯不透明原色；外环半覆盖外归 Blank；重涂不变深；增尾=全量；荧光三层严格递减且芯不透明255、外圈>0；荧光盖笔仍255；橡皮回到 Blank 且脏区非空；空板擦仍全 Blank；每像素预乘通道≤alpha；fade0.5 约半；脏区夹画布四边；笔opaque、荧光强制半透明；ClearRect 只清矩内；CopyRect 拷区不动区外；Glow 中心>中>边且脏区固定33方框；Glow 不改浓墨。脏区：Union 两框、全区外空、空表空；Clamp 负原点两格。尾迹：画中满强度；750ms 半、1500ms 空；续画重置满；无段 Extend 忽略不抛；时钟回绕当刚画；Clear 全清；Tick 未到期报空、到期回报原包围盒并清；两远段同到期并框；LiveBounds 两框并入且 Clear 空；Extend 太近返false仍刷新 LastPointTick 续命；TailBounds 单点=Bounds、双点精确、多点小于全框且脏区与 PaintTail 相等；默认 TTL1500、HaloColor 全不透明；穿透态只 Ctrl+Alt 认按两方向；Rebake 撤不相邻一条后原片逐像素全归 Blank、留者不少、外区不动；被丢橡皮点足迹也擦回不伤已有笔迹。
+- **档**：tests\StarMark.Tests\CanvasInkTests.cs:1-652（652→652 行，未改）；无新测试文件。
+- **笔迹模型与透明合成**：距/大坐标/包围盒/荧光半径/零宽/单点/入层撤销/清可撤/宽档；Blank三路与快照/笔芯/外环/重涂/增尾；荧光三层与盖笔。
+- **擦除/预乘/淡出/矩形/Glow**：橡皮归Blank+空擦；预乘全像素；fade半；脏区夹框；荧光强制半透；ClearRect/CopyRect；Glow三环+三值+不洗浓墨。
+- **脏区与尾迹TTL**：Union/Clamp；TTL四态/续画/无段不抛/回绕/Clear；Tick 未到与到期交原框；两段并框；LiveBounds；Extend刷TTL；TailBounds与PaintTail一致；默认常量；穿透两方向。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1779（后续深读候选续审）。
