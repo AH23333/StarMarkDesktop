@@ -8080,3 +8080,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **结构校验**：index 1..0xFFFF、mtu 0..0xFFFF、type 0..400 且 index 不重复，违者整表作废给 ifTableMismatch；刻意允许 MTU/Type 0（回环/WAN Miniport 等）；catch 分别报 noIpHelper/ipHelperTooOld/ifTableException。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1160（后续深读候选续审）。
+## 第一千零四十二、片1160：AppearanceSettingsPolicy.cs 深读（Core/Appearance・149→149 行・纯深读片・零码改）：外观与组件编辑器各滑杆量程/步进/默认值与归一函数单源复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Appearance\AppearanceSettingsPolicy.cs:1-149（149→149 行，未改）；无新测试文件。
+- **全绿面**：不透明度 0.3–1.0 默认 0.72 步进 0.02；磁吸 4–64 默认 24 步进 2；间距 0–40 默认 8 步进 1；材质浓度 0–1 默认 0.65；均配 Normalize* 夹取单颗函数。
+- **组件旋钮核对**：文本缩放 0.6–1.8 默认 1.0 步进 0.05；边框 0–12 默认 1 步进 0.5；圆角 0–48 默认 8 步进 1；编辑器与读档同源归一堵住单扇不透明度曾写 0–1 低于全局下限的破口。
+- **单位核对**：本类默认值均为 DIP/无量纲比例用户旋钮；WidgetSnapCalculator.Default* 是物理像素求解器兜底，不互寄生，换缩放比不冒险。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1161（后续深读候选续审）。
