@@ -6778,3 +6778,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **契约核对**：既有 `JudgeGuardsRangeNotFiniteness_NanPassesThrough` 钉住 double 归一 NaN 穿透、读档侧兜底，不改默认值；量程闸门与单扇组件范围测试均齐。
 - **验证**：无码改；docgates-973 34/34＋docgates-973b 34/34＋全量 `8625/8625`（wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片974（Core 边界续审）
+## 八百五十六、片974：EscapeRouter.cs 深读（Core/Capture・49→49 行・纯深读片・零码改）：Esc 全局分级与半件事优先顺序复核全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Capture\EscapeRouter.cs:1-49（49→49 行，未改）；无新测试文件。
+- **全绿面**：Resolve 首臂半件事仅 Board/Sheet 生效，Sheet→CancelSheet、两 Board→ExitBoard、Idle→Nothing 四态全覆盖。
+- **核对**：半件事优先于退板/取消；贴图与本地三级键表仍归各自链；Idle 脏记号返回 Nothing。
+- **观察**：新增枚举值由 `_` 落 Nothing，需要枚举/闸门提醒。
+- **验证**：无码改；docgates-974 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片975（Core/Hotkeys）。
