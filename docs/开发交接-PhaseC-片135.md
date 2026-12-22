@@ -11280,3 +11280,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **批量可搜与活动批**：拖 季度报告/现场数据 后 SearchAsync(报告) 命中 季度报告、SearchAsync(现场) 命中 现场数据；LogActivitiesAsync 30 条 ItemAdd 恰 1 连接，GetActivityAsync(30) 得 30 条皆 ItemAdd；空 ActivityDraft 批 LogActivitiesAsync 后连接 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1617（后续深读候选续审）。
+## 第一千四百九十九、片1617：RuleEvaluatorTests.cs 深读（Tests・241→241 行・纯深读片・零码改）：⑭·片329·P-320 第一刀规则评估器纯函数直测——九算符：eq 字符串不分大小写、数字跨 long/double/数字形串、ne 类型不匹配 false 不抛、gt/ge/lt/le 数值、非数值字段 false、contains 字符串子串与 extra.topics/tags 列表元素、startswith 仅前缀、in 跨字符串数组成员；AND 全中/OR 任一/空组与 null 条件恒 false（安全优先）、未知逻辑 XOR/空白 false 而 or 带空白容忍、OR 中 null 叶不连坐 AND 中标 false；未知字段与九算子外算子（regex）false 不抛；时间锚 now-180d/now 与坏形 now-1w/now- 原样当串比假；JsonElement 值入口归一；FieldValue 覆盖基础列与 extra.language（非 star 恒 null、字段名大小写不敏感）；in 接受程序类型数组。
+- **档**：tests\StarMark.Tests\RuleEvaluatorTests.cs:1-241（241→241 行，未改）；无新测试文件。
+- **九算符逐档**：eq 语言 Rust/Rust 真、go 假；stars_count==420L/420.0/"420" 皆真；type ne bookmark 真、title ne 123 假；gt/ge/lt/le 对 420 得真/假/真/真/真；title gt 100 假；title contains RAG 真 terminal 假；extra.topics contains LLM 真、挂 ai 标签后 tags contains AI 真、空 tags contains ai 假；startswith rag 真 chat 假；type in [bookmark,githubstar] 真、language in [go,zig] 假。
+- **组合与安全口径**：AND(type=githubstar 且 stars>=500) 420 假 900 真；OR(archived=true 或 stars>=10000) archived 真 普通假；空条件组与 null 条件假；XOR 双中假、空白 logic 假、" or " 带空白按 OR 正常真；OR 含 null 叶仍真、AND 含 null 叶假；no.such.field eq 与 title regex 皆假不抛。
+- **时间锚与 JsonElement**：updated_at lt now-180d：200 天前真、90 天前假；lt now：90 天前真；now-1w 与 now- 假（坏形当普通串）；Value 反序列化为 JsonElement 的 stars_count ge 500：900 真 100 假。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1618（后续深读候选续审）。
