@@ -13100,3 +13100,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **真机现状**：zh隔离实例日志确落D盘且遮罩可起；键盘Escape与Ctrl+S递得到，但注入鼠标PointerPressed/Released一次未到，旧归因误把悬停SizeText当选区确认，Ctrl+S实为合法取消；取消后沙盒零PNG零目录且真Pictures零新图。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1877（后续深读候选续审）。
+## 第一千七百五十九、片1877：架构健壮性分析与演进.md 深读（docs・84→84 行・纯深读片・零码改）：第五轮评审记录——同步保留用户状态、标签合并与版本迁移修数据完整性，列分层DI并发性能风险与演进路线。
+- **档**：docs\架构健壮性分析与演进.md:1-84（84→84 行，未改）；无新测试文件。
+- **数据完整性**：修Upsert覆盖隐藏笔记置顶（先读旧值合并且SET排除用户状态）、标签补充改为INSERT OR IGNORE不清空（折衷为源仍声明则用户删的复活，待归属列）、MigrationRunner用schema_version幂等加列、SetNote补tags统一FTS文本。
+- **交互与新能力**：卡片动作全部try/catch留日志；搜索防抖定时器复用；Enter跳过防抖打开选中项；count查询独立建参；键盘选中加视觉条；新增复制路径与打开所在位置及置顶，键盘上下选择Enter打开Ctrl+Enter定位Esc清空。
+- **分项评估**：分层无环但UI直引四工程（片212已更正旧单链说法）；DI有单例与瞬态区分及TagsPage定位器误读待统一；仓储每调用独立连接WAL、SearchService并行隔离失败、Everything队列信号量须保；性能标签云失去虚拟化与2000上限预留。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1878（后续深读候选续审）。
