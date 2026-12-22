@@ -10321,3 +10321,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **永久前提测与 BMP**：NaiveBeforeFix 恰在 39a+emoji+tail 这一形状留下 1 个未配对代理，另两形状 0——把「为何退一格」从注释变成会红断言；标/b/★/é 四形状 50 连与 A(40) 后再截均与旧写法一致（组合字符有意不处理，字素切分登记 P-130）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1480（后续深读候选续审）。
+## 第一千三百六十二、片1480：DataChangeHubTests.cs 深读（Tests・144→144 行・纯深读片・零码改）：DataChangeHub 广播链路与 P-44 族过滤——订阅/退订、载荷族、interests 过滤、默认全收、弱引用存活订阅、组件联动链、设置族源与全收订阅者各恰一颗。
+- **档**：tests\StarMark.Tests\DataChangeHubTests.cs:1-144（144→144 行，未改）；无新测试文件。
+- **订阅/退订/载荷**：Subscribe 后 Notify(Items) 收到；sub.Dispose 后 Notify(Items) 计数 0；Settings 广播处理器见到的 kind 是 Settings 且不等于 Items——族是广播载荷，不是处理器自己猜。
+- **族过滤与兼容**：ItemsOnly 与 SettingsOnly 两订阅各只收本族 1 次（过滤在 hub 侧做，防各订阅者自己 if 漂移）；默认 interests 全收，Items+Settings 共 2 次（向后兼容钉）；弱引用 Action 存活订阅收到 1 次（GC 回收语义靠实现与双保险，测试仅验存活路径）。
+- **组件联动与源码闸**：PinChange 模拟仓储 SetPinnedAsync 内 Notify(Items) 后到达组件订阅方；源码普查 src 中 `DataChangeKind.Settings)` 恰 1、`interests: DataChangeKind.All` 恰 1、`DataChangeHub.Notify()` 无参恰 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1481（后续深读候选续审）。
