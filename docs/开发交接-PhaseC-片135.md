@@ -12764,3 +12764,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **输入框**：InputBox占位tag.editor.placeholder，TextChanged与KeyDown分别接实时解析与提交/退格删除；注释钉住逗号空格回车提交、空输入按退格删最后一个chip。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1829（后续深读候选续审）。
+## 第一千七百一十一、片1829：WidgetWindow.xaml 深读（StarMark.UI・78→78 行・纯深读片・零码改）：桌面组件窗壳——圆角边框、36高标题拖动栏、右上四颗控制钮高ZIndex、内容滚动区隐藏条、八向grip由代码布置。
+- **档**：src\StarMark.UI\Views\WidgetWindow.xaml:1-78（78→78 行，未改）；无新测试文件。
+- **窗壳与标题栏**：RootBorder走WidgetBackgroundBrush/BorderBrush圆角8；RootGrid两行36与星；DragBar与内容区同底仅1px分隔，含WidgetGlyph与WidgetTitle粗体省略，整条为可拖动区且右键呼组件菜单。
+- **控制按钮**：ChromeButtons置Canvas.ZIndex 200压在grip之上；折叠钮带collapseTip、Pin钮无静态提示因ApplyTopmost按钉没钉交不同话、Add钮addTip、Close钮hideTip；✕按片340裁决兼临时隐藏，真删走右键与设置页。
+- **内容滚动**：ContentScroll横滚Disabled、竖滚Hidden（注释强调只是藏条不关滚轮），内直接子元素必须是StackPanel以免Grid被拉满视口裁切。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1830（后续深读候选续审）。
