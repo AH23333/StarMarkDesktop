@@ -7870,3 +7870,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **本地化核对**：错误全交 LocMessage 键+实参不交成品字；设备名判据转发 Files.DeviceNamePolicy 不再自带 22 行表且能认 CLOCK$；返回路径与真实带图载体扩展名可能不同由界面显示回执路径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1130（后续深读候选续审）。
+## 第一千零一十二、片1130：WidgetSnapshotService.cs 深读（Core/Widgets・107→107 行・纯深读片・零码改）：组件快照本地条目捕获、整实例替换还原与 ID 重编码复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\WidgetSnapshotService.cs:1-107（107→107 行，未改）；无新测试文件。
+- **全绿面**：GetInstancesWithLocalItemsAsync 转 HashSet Ordinal；CaptureLocalItemsAsync 空 instance 回空，按实例前缀全量读 GetLocalItemsForInstanceAsync，空字符串字段归 null，Tags 非空拷贝否则 null，保留 Hidden/Pinned/Notes/时间。
+- **还原核对**：RestoreLocalItemsAsync 空 target 跳过；每条生成全新 localId 重编码到目标实例并 used 集合判重，Type/Title/Notes/Tags/ExtraJson（done/color/due/order）/Hidden/Pinned 原样，CreatedAt<=0 填 now、UpdatedAt=now。
+- **事务核对**：交 ReplaceLocalItemsForInstanceAsync 单事务先按前缀删旧再插新并重挂 tags，任一步失败整体回滚，不留删了没插回的空实例。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1131（后续深读候选续审）。
