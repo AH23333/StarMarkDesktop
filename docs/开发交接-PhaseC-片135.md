@@ -6960,3 +6960,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：审包日志取 Manifest 依赖 IsTrusted 保证非空，当前契约成立。
 - **验证**：无码改；docgates-999 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1000（Abstractions/I18n）。
+## 八百八十二、片1000：Locale.cs 深读（Abstractions/I18n・200→200 行・纯深读片・零码改）：延迟取词 LocMessage/LocJoin/LocLines、语言解析优先级、逐户广播与未知键兜底全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\I18n\Locale.cs:1-200（200→200 行，未改）；无新测试文件。
+- **全绿面**：LocMessage 存键+实参延迟取词，Fold 跳 null 左折；LocJoin 连接符/ LocLines 换行贴屏时取；Resolve savedCode>系统>默认；TrySet 同值不触发。
+- **核对**：RaiseChanged 逐户 try/catch 不连累后续订阅者；未知键回 ⟨key⟩ 且只 Warn 一次；Fmt InvariantCulture 不吞格式异常。
+- **观察**：ReportedUnknown 进程内有界保留；Join/Lines 假定 Items 非 null；字段式事件线程安全由编译器保证。
+- **验证**：无码改；docgates-1000 34/34＋全量 `8625/8625`（wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1001（后续深读候选续审）。
