@@ -12176,3 +12176,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **v5 交界与安全**：两交界展开；五混合元字符校验；六组混合跨界端到端。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1745（后续深读候选续审）。
+## 第一千六百二十七、片1745：HotkeyBindingTests.cs 深读（Tests・460→460 行・纯深读片・零码改）：快捷键绑定合并/归并/目录/错误文案契约（批次 JB 等）——MergeWithDefaults：已存空手势保键压默认、缺键保默认、非空整条替换、保留自定 Layout 动作、每次新默认副本不污染（NotSame/Defaults 各次 NotSame）、null 回默认、显式 null 值当缺省；Defaults MainToggle=Ctrl+Alt+Space+NoRepeat 且掩码 0x4003、VK 0x20；空手势 JSON 往返保 IsEmpty 与非空值；GroupByGesture 跳空/显式 null、同手势合组、首见序、IsConflict；GestureKey 含 NoRepeat（16387:32 vs 无 NoRepeat 异）；GetConflicts 报共享非空组、单组 2 动作、空与 null 表空；动作目录：每种组件出 Toggle/Create/Show/Hide 四动作、分组身份 widget:<kind>、分类序含分类、分类标题键=KindTitleKey；All(layouts) 唯一、含 ToggleTopmostAll、每动作分类非 Other、DisplayName 非裸 id、Toggles 归 Widgets 且标题键 hotkey.cat.widgets；Palette 自成一类在 Main 之后且 TitleKey=hotkey.cat.palette；缺布局展示名「切换布局（已删除）」、存在「切换布局 · 工作」；修饰键表 11 码三视图一致（通用+左右），Main 三码非修饰；CodesOf/ModifierOf 每 bit 一致、Ctrl 首码 0x11、Win [0x5B,0x5C]、组合 6、NoRepeat 空；RegisterFailure 1409 占用、其他码留编号；有同实例 pid 时文案报实例数与 pid 不含其它程序、多 pid 全报、空表回其它程序、非 1409 不改写；HookInstall 四码带编号；RebindHint 含这一行/键位/保存快捷键且禁重启/请你/手动/已自动；CategoryTitleKey 拒数字 widget:1/999 回 hotkey.cat.other。
+- **档**：tests\StarMark.Tests\HotkeyBindingTests.cs:1-460（460→460 行，未改）；无新测试文件。
+- **合并八格与默认/往返**：空压默认、缺保、非空换、自定保留、每次新副本、null 回、显式 null 忽略；默认四断言；空手势 JSON 往返。
+- **归并/冲突/目录**：首见序两组合空；GestureKey 含 NoRepeat 两形；GetConflicts 单组与两空；组件四动作+分类+标题键；All 唯一+全注册+两分类标题。
+- **展示名/修饰键/错误文案**：两布局展示名；11 格修饰+3 主键；CodesOf/ModifierOf 一致与四计数；1409/5 两形；自己人 pid 四格；Hook 四码；RebindHint 三含四禁；数字身份两格。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1746（后续深读候选续审）。
