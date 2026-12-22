@@ -11392,3 +11392,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **孤儿句纯函数**：DescribeOrphans(0,0) 为 null；(1,2048) 与 (7,20MB) 的 Key 为 clip.orphans.some，Args 为 count 与 ClipAssets.DescribeBytes(bytes)；InChinese 先存后恢复 Locale 防抢静态语言。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1633（后续深读候选续审）。
+## 第一千五百一十五、片1633：SettingsExtendWordGateTests.cs 深读（Tests・262→262 行・纯深读片・零码改・挂 LocaleGlobal）：WI-61b/P-188 设置页拓展功能七行状态只住表里——①六颗状态属性零成品字赋值且声明为 LocMessage?（_rssStatus/_trendingStatus/_canvasStatus 在 EyeRest，_captureStatus 在 Capture，两颗盘在 LocalDisk），HasMissingFileRowsNotice 绑 is not null 不绑字符串判空；②XAML 不再 x:Bind 六行，六个目标 TextBlock 各 SetMessage 恰 1 次；③重试按钮名唯一主人是 XAML 键 retryPrepare，VM 零 LocalDiskSearchRetryLabel，表里 重试准备 Everything 唯一；④两作者共用一颗键：trendingOn/trendingOff/rssOnStatus/rssOffStatus/diskReady 各 2 次 Of，其余除 retryPrepare 各 1 次，retryPrepare Of 0；⑤34 颗键各在表恰一行且源码点名；⑥15 颗带槽键三语各含 {0}..{n-1} 不含 {n}、实参 M0 入槽、三语互异；⑦订阅成对：PaintDiagnostics 与 RepasteHotkeyRows 与 RepasteAiGroupRows 各 +1/-2，Unloaded 三位全摘，ApplyExtensionStatuses 定义 1 调用 2；⑧状态句不遮开关标签：glanceOn/glanceOff/rssOn/rssOff 标签与 *Status 状态句各一行、标签只在 XAML、VM 零 Of(label)。
+- **档**：tests\StarMark.Tests\SettingsExtendWordGateTests.cs:1-262（262→262 行，未改）；无新测试文件。
+- **属性形状**：六行属性在 AllSources 无 行名 = 字面量 或 $ 内插赋值；六颗私有字段声明为 [ObservableProperty] private LocMessage? 对应文件正确；无 private string 后接旧 string.Empty 回退；LocalDisk 含 HasMissingFileRowsNotice => MissingFileRowsStatus is not null 且无 string.IsNullOrEmpty(MissingFileRowsStatus)。
+- **XAML 与宿主贴**：PageXaml 无 {x:Bind ViewModel. 六行任一；六个目标名在 XAML 有 x:Name，宿主各 LocText.SetMessage(目标, ViewModel. 恰 1；LocalDisk 无 LocalDiskSearchRetryLabel，XAML 含 i18n:LocText.Key=settings.extend.retryPrepare，表里该中文唯一。
+- **颗数与槽数实读**：34 颗 Keys 中 Shared 五颗各出现 Of 2 次、其余（除 retryPrepare）各 1 次、retryPrepare 0 次；每颗 settings.extend. 键在表恰一行且被源码或 XAML 点名；ArgKeys 15 颗三语文本含前 slots 颗槽位不含下一颗，Locale.Fmt 传 M0.. 后无花括号且 M0 出现（slots>0），三语两两不等。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1634（后续深读候选续审）。
