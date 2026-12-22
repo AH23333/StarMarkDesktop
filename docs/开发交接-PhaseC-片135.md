@@ -7611,3 +7611,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **存储边界核对**：独立表非 extra_json（同步整体重写会抹掉），无外键同步不碰，条目删除残留读侧不认；缓存可再生不进备份包，换机/换模型/改提示词都重生成。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1093（后续深读候选续审）。
+## 第九百七十五、片1093：TrendingContracts.cs 深读（Abstractions/Trending・71→71 行・纯深读片・零码改）：热榜来源代码串、失败文案单源与抓取缝复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Trending\TrendingContracts.cs:1-71（71→71 行，未改）；无新测试文件。
+- **全绿面**：TrendingSource 两腿 TrendingHtml/SearchApi；TrendingSources.Code 映 `trending-html`/`search-api`，ParseCode 未知/null 回 null 不默认成某腿。
+- **文案核对**：TrendingFetchResult 携带 Via 与可空 LocMessage Notice（键+实参延迟取词）；TrendingException 同时给当场 Render 的 Message 与未取词 Reason。
+- **失败单源**：TrendingFailure.Of 对 TrendingException 直接回其 Reason，其它异常包 `trending.emptyFailed` 带原 Message，主窗/速览/stale 三路共用。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1094（后续深读候选续审）。
