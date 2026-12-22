@@ -13436,3 +13436,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **纯CSS材质示意**：亚克力版块用多层径向渐变作桌面底、半透明窗口配backdrop-filter模糊与内高光，再用HTML结构模拟侧栏导航与四条搜索结果，声明这一屏不是截图而由代码画出，降低宣传图与真实界面分岔。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1925（后续深读候选续审）。
+## 第一千八百零七、片1925：board-bridge.js 深读（tools/boards・481→481 行・纯深读片・零码改）：画板桥构建源副本——与随包资产同文的协议对账、单根双闸、载档插图导出与主菜单注入。
+- **档**：tools\boards\board-bridge.js:1-481（481→481 行，未改）；无新测试文件。
+- **双副本与协议口径**：本档位于tools/boards构建源，与assets/boards随包副本逐字同文，仍是页面侧桥实现；头部逐颗对账Core BridgeProtocol名册，页面发九颗回bridge.reply，AUTOSAVE_MS=1500与Core BoardPolicy跨语言等值受门测试约束。
+- **防丢数据核心**：hostArmed第二道写闸只挡挂载与载档那一拍，主闸仍在宿主；单React根避免主题语言重挂拆树；stickyProps整份合并防后到抹兄弟键；载档传活appState防深色兜底变浅，回board.loaded三颗同口径计数且数不出给-1。
+- **交互与导出**：插图文件值必带id、索引尾数码接最大元素、ALWAYS进撤销栈；主菜单MutationObserver注入六动作两读数，busy只压三颗且folder看folderEnabled；scene走serializeAsJSON，svg取outerHTML包Blob，promise全链return并回传export-failed。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1926（后续深读候选续审）。
