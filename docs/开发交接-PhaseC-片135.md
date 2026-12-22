@@ -8710,3 +8710,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **收尾/护栏**：SafeFileNameOf 只取 Path.GetFileName 防路径段逃逸到暂存外，空名退 dropped；DiscardStaged 删暂存件并只在父目录真空时 Directory.Delete（不递归），两步都只记日志不打断挂附件；TryQueryStagingDriveFreeBytes 对 UNC/未就绪/异常返 null 走兜底；TryDeleteQuietly 只删文件；TryDeleteEmptyDirQuietly 只删空目录。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1250（后续深读候选续审）。
+## 第一千一百三十二、片1250：VersionNoteActions.cs 深读（UI/Helpers・206→206 行・纯深读片・零码改）：版本锚定笔记管理面、已知最新 tag 预填、空输入与新增/覆盖回执分说、全清单 Any 判重、逐行移除与去重宿主复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\VersionNoteActions.cs:1-206（206→206 行，未改）；无新测试文件。
+- **入口/宿主**：ManageAsync 再验 xamlRoot 非空、vm 非空 Id>0 且 Type==GitHubStar（防快捷键等新入口绕过 CanVersionNotes）；取仓储 try ShowManagerAsync，异常只记 Error 不动库；宿主 CenteredDialog.ShowContentAsync（dedupeKey version-notes:<id>，560×440，owner ResolveWindow），一次性界面开窗当场取词不订语言。
+- **预填/清单**：开窗前 await GetReleaseBaselineTagAsync(vm.Id,None) 预填 tagBox（巡检已知最新版本 tag，没查过/无 release 就诚实空着不猜），noteBox 占位词，addButton；RefreshAsync 读 GetReleaseNotesAsync(vm.Id,None)，空提示仅空时亮；每行 BuildRow 版本 tag 粗体、笔记正文换行（不截断用户长句）、✕ 移除；RemoveAsync 调 RemoveReleaseNoteAsync(note.ItemId,note.Tag,None) 后刷新，反馈即清单少一行。
+- **新增/覆写**：AddFromBoxAsync trim 两框，任一空 Show vnote.list.badInput 不落库；先读整清单 Any(n.Tag==tag) 得 wasThere（重钉的不一定是最新一条，不用首行判），再 UpsertReleaseNoteAsync(new ReleaseNote{ItemId=vm.Id,Tag,Note,UpdatedAt=now,None}) 幂等 upsert，按 wasThere 报 refreshed 或 added(tag)，清空两框后刷新；按钮点击与 noteBox 回车都调同一 AddFromBoxAsync。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1251（后续深读候选续审）。
