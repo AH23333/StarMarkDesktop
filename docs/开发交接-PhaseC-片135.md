@@ -9774,3 +9774,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **标题标签兜底**：空白标题回退 URL 防 FTS 空标题；文件夹列表 [技术,前端] 只取最深“前端”作唯一标签，无文件夹则 Tags 空。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1402（后续深读候选续审）。
+## 第一千二百八十四、片1402：EverythingSourceTests.cs 深读（Tests・98→98 行・纯深读片・零码改）：Everything CSV 映射 File 条目与 SHA256 小写路径前 8 字节稳定 SourceId、同路径幂等、FetchAsync 恒空、SourceId 映射表键、禁用时短路不触原生且不查询的契约复核。
+- **档**：tests\StarMark.Tests\EverythingSourceTests.cs:1-98（98→98 行，未改）；无新测试文件。
+- **CSV 映射**：`ParseCsvLine` 解析 `report.pdf,C:\Users\me\Docs,1234,...`，Type=File、Source=ItemSources.FileSystem，SourceId 等于 `SHA256(path.ToLowerInvariant())` 前 8 字节的 16 位大写十六进制，Title=report.pdf、Subtitle=目录、Uri=`file://C:/Users/me/Docs/report.pdf`、FileSize=1234。
+- **路径幂等**：仅日期不同的同路径两行产生相同 SourceId，是幂等入库前提。
+- **批量入库已拆**：VQ 批次移除了索引同步臂，`FetchAsync` 恒返回空 Items，也是 `ItemCardPolicy.CanDeletePermanently` 放开文件行的前提；`SourceId` 为 FileSystem 且 `SourceNames.NameKeyOf` 映射到表键 `source.name.filesystem`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1403（后续深读候选续审）。
