@@ -9977,3 +9977,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **GET 同默认**：AiHttp.GetAsync 到 `/v1/models` 同样带出等于 DefaultUserAgent 的 UA。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1431（后续深读候选续审）。
+## 第一千三百一十三、片1431：BoardSceneBlockedGateTests.cs 深读（Tests・119→119 行・纯深读片・零码改）：画板档在盘上却读不出时的第三态分流门——SceneFileIsBlocked 只认“在而无字节”且空档不算、宿主 3 次×200ms 重试预算住 Core、存储只递事实不重判、窗先试满再开口且不开新板、两按钮单主人、旧 false 两义禁项来自抹注释代码。
+- **档**：tests\StarMark.Tests\BoardSceneBlockedGateTests.cs:1-119（119→119 行，未改）；无新测试文件。
+- **三态真身**：只对 present=true 且 read=null 返 true；present=true 且 read="" 为 false（读出空档归 P-238 垃圾档判据，不混措辞）；present=false 两种都 false，防把“没这颗档”说成“拿不出来”。
+- **重试预算住 Core**：`BoardPolicy.LoadRetryTries=3`、`LoadRetryDelayMs=200`，且断言 Tries>1，防额度一颗时“宿主先试几回”沦为空话。
+- **存储只递事实**：BoardSceneStore.TryLoad 切段含 `out bool blocked`、`blocked = BoardPolicy.SceneFileIsBlocked(true, onMain);`、`if (blocked) return false;`，抹注释后判据调用恰 1 处且不得出现 `blocked = BoardPolicy.SceneFileIsBlocked(false`，早退与无档两支不点旗。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1432（后续深读候选续审）。
