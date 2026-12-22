@@ -13457,3 +13457,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **洞察诊断与交互补强**：健康度按重复、无标签、长期未整理扣分并给语言与十四天趋势；补诊断页、结果分段、语言筛选、多标签AND搜索并顺带修正标签浏览OR真bug；TagEditor改提交式chip加历史建议与差集写库；搜索字段用纯函数切段高亮；ContentFrame移出NavigationView后搜索态整条折叠消除顶部留白。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1928（后续深读候选续审）。
+## 第一千八百一十、片1928：项目开发技术文档.md 深读（docs・520→520 行・纯深读片・零码改）：v1.0 总技术文档——四项技术论断验证、五层架构与进程边界、SQLite/FTS5双阶段查询、技术选型及工程约束与路线图。
+- **档**：docs\项目开发技术文档.md:1-520（520→520 行，未改）；无新测试文件。
+- **可行性验证与架构**：确认WinUI3性能跃迁、FTS5外部内容表避数值过滤悬崖、SharpShell进程外COM可行；补出Everything 1.5命名管道ACL限High-IL而主进程仅Medium-IL，须双模式或提权Helper；五层分层图列UI、Core、Data、Integrations、SystemIntegration与ShellExtension，并画搜索与规则引擎数据流和进程边界。
+- **数据模型与查询**：items统合文件、书签、Star、剪贴板，search_text交FTS5外部内容表三触发器同步，数值列留在主表供JOIN；tags与item_tags关联，notes表Markdown，rules与rule_runs持久化条件动作DSL；两阶段查询强制先用MATCH取rowid再JOIN置顶过滤。
+- **选型与工程约束**：.NET8 LTS、WinUI3/WinAppSDK2.4.0、MVVM工具包、SQLite、RegisterHotKey与SharpShell3 Native AOT；性能优化须opt-in并按页用ItemsRepeater；Everything 1.5高IL给降级1.4、Elevated Helper、运行时检测三方案；查询队列串行取消，WAL异步防UI阻塞，进程外Shell防explorer被拖崩，跨源疑似重复只提示，浏览器库锁定时降级HTML导入。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1929（后续深读候选续审）。
