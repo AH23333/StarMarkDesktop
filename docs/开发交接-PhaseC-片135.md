@@ -7177,3 +7177,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **生命周期核对**：条目删除后残留行无害，读侧只查活条目且指纹不认；无外键、同步 upsert 不碰、不进备份包（可再生物）。
 - **验证**：无码改；docgates-1030 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1031（后续深读候选续审）。
+## 第九百一十三、片1031：MarkdownText.cs 深读（Core/Exchange・30→30 行・纯深读片・零码改）：HTML/链接转义与描述折行清洗复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Exchange\MarkdownText.cs:1-30（30→30 行，未改）；无新测试文件。
+- **全绿面**：EscapeHtml 先替换 `&` 再 `<`/`>`/`"`，防先造实体后被二次转义；EscapeLinkText 先翻倍反斜杠再挡 `[`/`]`，防吞反斜杠或逃掉收尾括号。
+- **折行核对**：NormalizeDescription 先 Trim 再将 CRLF/CR/LF 折为单空格；SanitizeDescription 在其后做反斜杠与方括号转义，Markdown 与 HTML 共用折行但不套 Markdown 反斜杠。
+- **边界核对**：四个方法纯字符串无状态，顺序敏感处（`&` 首换、`\` 首转）注释已钉死；空串返回空串，不引入额外空白。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1032（后续深读候选续审）。
