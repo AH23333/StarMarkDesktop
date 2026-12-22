@@ -11749,3 +11749,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **⑥—⑦ 句厂/提示卡整族**：三句厂六形与旧 string 0、两宿主兜底、CardVm 两形且 hosts 选键 1；Status 三签与旧签 0、ShowInfoBar 两门两无、ActionButton 定义与总 3 及 SetStatusText；NoticeWin Apply 三门三无；Reporter 两形；LocalDisk 四裸 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1684（后续深读候选续审）。
+## 第一千五百六十六、片1684：EverythingDownloadTrustTests.cs 深读（Tests・318→318 行・纯深读片・零码改）：P-145(A) Everything 三处下载点验真行为+源码闸门（临时目录 Dispose 清）——行为①—⑦：SHA-256 比对随内容且 hex 大小写不敏感、末位差一位不过；B 内容哈希不同则拒；Microsoft 内嵌签名的 coreclr.dll 过 WinVerifyTrust（正件证人，不依赖网）；随机无签名文件拒；签名者读出含 Microsoft；签名有效但非 voidtools 拒且无签名读签名者回 null；签名主题按 O 全组织匹配（当前/旧组织/VoidTools 大小写皆真，null/空/域名伪装/前缀后缀/非 DN 全假）；TryDelete 三态（被独占握柄删不动回 false、松手删净 true、本不存在 true；临时文件 Dispose 清）。形状①—⑬：两钉住哈希皆 64 hex；两哈希全 src 各恰 1 处；三 URL 全 src 各 1；三下载点验各 1 且安装器验在 ProcessStartInfo 前；SDK 验不过 DLL 与 zip 皆 TryDelete 无裸 File.Delete；WinVerifyTrust P/Invoke 恰 1；SDK 先松手再验两 using 块（非 using var）各 1；安装器与便携臂 TryDelete（便携 zip 2 处）无裸删；EnableAsync 两臂结果皆接回（sdkReady && ownedRunning）；自带引擎在关开关与退出两处 StopOwnedEverything（只认 OwnedExePath、ForgetRunning、WaitForExit 2000，两竞态闸计数 2）；SYSLIB0057 压制单点成对（旧工厂调用 1、disable/restore 各 1）；签名证书 using var 收句柄；无签名 CryptographicException 仍吞回 null。
+- **档**：tests\StarMark.Tests\EverythingDownloadTrustTests.cs:1-318（318→318 行，未改）；无新测试文件。
+- **行为①—⑥**：正确 hex 大小写皆真、差一位假；篡改哈希假；coreclr Exists 且真；随机字节假；签名者含 Microsoft；coreclr 非 voidtools、无签名 subject null。
+- **行为⑥b⑦ 主题与删除**：八输入（三真五假加 null 空）全对；held 独占时 TryDelete false 文件仍在，松手后 true 文件不在，从未存在 true。
+- **形状①—⑧**：哈希 hex 与各 1；三 URL 各 1；三验与顺序；SDK TryDelete 双且无裸删；P/Invoke 1；两 using 块各 1 两 using var 0；安装器 TryDelete 且无裸删、便携 TryDelete 2 无裸删。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1685（后续深读候选续审）。
