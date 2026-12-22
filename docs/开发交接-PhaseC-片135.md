@@ -9165,3 +9165,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **真本机放行**：`127.0.0.1:1234`、`127.0.0.2:11434`、`127.255.255.254`、`[::1]:1234`、`localhost:11434` 五种地址都断言为真，覆盖 IPv4 整段回环、IPv6 回环与保留主机名。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1315（后续深读候选续审）。
+## 第一千一百九十七、片1315：BridgeExportNameSurrogateTests.cs 深读（Tests・35→35 行・纯深读片・零码改）：桥接导出名在字数上限处切到 emoji 代理对时，冲突后缀候选不得拆开代理对或留下孤立代理的回归断言复核。
+- **档**：tests\StarMark.Tests\BridgeExportNameSurrogateTests.cs:1-35（35→35 行，未改）；无新测试文件。
+- **构造**：`stem` 为 93 个 `a` 加一枚 `🐱`（代理对）加 `b`，断言长度恰等于 `BridgeProtocol.MaxStemLength`；`SanitizeExportName(stem+".png","fallback","png")` 应原样保留该名字。
+- **冲突候选检查**：`ExportNameCandidates(name,"fallback")` 至少两颗；取第二颗（带 `-2` 冲突后缀），本地 `HasUnpairedSurrogate` 逐 char 检查高低代理配对，断言没有孤立代理。
+- **期望值**：第二颗精确等于 93 个 `a` 加 `-2.png`，说明截断 stem 时不会把 emoji 拆半留下高代理，也不把整个 emoji 之后的内容错误保留。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1316（后续深读候选续审）。
