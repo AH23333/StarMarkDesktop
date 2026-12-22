@@ -11350,3 +11350,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **往返次数**：40 条各两标签批量 changed=40 且 bulkOpens=1，逐条 double 循环 loopOpens=80 且 bulkOpens*4<loopOpens；500 条分块 changed=500、opens=1 且末条有 分块标签；空 assignments 与 Id0 空标签数组各 0 且连接 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1627（后续深读候选续审）。
+## 第一千五百零九、片1627：StateWriteRowTests.cs 深读（Tests・253→253 行・纯深读片・零码改）：P-40 批次 SM 单行状态写落几行契约——每基元同时钉返回值说实话与没变化不广播（DataChangeHub 强持委托计数，装数据后 StartTally）；SetPinned/SetNote 命中 true 且广播 1；同值重写仍报 1 且广播 1（SQLite 报行数，故 false 唯一解释是行不在）；pinned/hidden/note 对缺行全 false 且 0 广播，缺行写笔记不动别条原文；AddTag 二挂同签 false 不广播不多挂；AddTag 缺条目抛 SqliteException 含 FOREIGN KEY 且事务未提交不留孤儿 tags 行；AddTag 裁首尾白成规范名、归一等同挂 false；纯空白名拒且零 tag 行；RemoveTag 摘到 true 广播 1、再摘 false 不再广播、未知名 false 0 广播 1 连接；DeleteBySourceId 命中 true 广播 1、缺席 false 0 广播、跨 source 作用域 false 0 广播且数据仍在。
+- **档**：tests\StarMark.Tests\StateWriteRowTests.cs:1-253（253→253 行，未改）；无新测试文件。
+- **命中行三基元**：SetPinned 已有行 true 广播 1；写 true 后再写 true 仍 true 且广播 1；SetNote 已有行 true 广播 1 且 GetNote 得原文。
+- **缺行三基元**：库非空时对 missing 987654321 执行 pinned/hidden/note 皆 false 且 0 广播；对缺行写笔记 false 且原条目笔记仍 原文。
+- **标签增删**：首次 AddTag 真，再挂 重点 false 0 广播且 item_tags 计数 1；给缺条目 AddTag 抛 SqliteException 消息含 FOREIGN KEY、0 广播且 tags 表无该名；AddTag 带首尾白  work  后 tags 只有 work，再挂 work false 0 广播；纯空白 AddTag false 0 广播 tags 表 0 行；RemoveTag 摘到 true 广播 1 再摘 false 仍 1；摘未知标签 false 0 广播 item_tags 仍 1。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1628（后续深读候选续审）。
