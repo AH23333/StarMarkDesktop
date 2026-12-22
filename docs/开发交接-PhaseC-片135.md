@@ -13184,3 +13184,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **每片流水线**：选可测源码、完整读码查活锚、先写旧码可红门测、统一模块路径构建跑红、修码跑定向与构建、改文档前后跑docgates、两档各留占位、后台全量再回填、显式add本地提交、关构建服务器清临时产物并保工作树干净。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1889（后续深读候选续审）。
+## 第一千七百七十一、片1889：scripts/publish-tree.ps1 深读（scripts・101→101 行・纯深读片・零码改）：发布树唯一产地——Release x64发布主程序与Updater整目录，逐项存在性自证，再冻结带版本commit哈希清单并读回自证。
+- **档**：scripts\publish-tree.ps1:1-101（101→101 行，未改）；无新测试文件。
+- **为何单脚本**：本机安装与打包两处产树共用防漏带Updater而构建不红的漂移；先发布UI框架依赖并强制win-x64，再把Updater整目录发布到子目录确保运行配置与依赖程序集齐全。
+- **存在性自证**：逐项检查主程序exe、更新器exe、编译XAML产物xbf与资源索引pri、两颗图标、许可证LICENSE；注释强调挪throw须与查同一行因发布包闸门按行读；XAML与图标及许可皆为publish易漏且链上不报错的形状。
+- **冻结清单**：版本读Directory.Build.props唯一出处，commit取git rev-parse；枚举树内文件归一斜杠排除清单自身，Ordinal排序，逐颗记path小写sha256与size，不含时间戳保同树两次产出逐字节一致。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1890（后续深读候选续审）。
