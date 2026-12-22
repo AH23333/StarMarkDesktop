@@ -12120,3 +12120,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **失焦/多屏/状态**：失焦回框选、锁屏取消、出屏保点；负原点跨屏 DPI、吸附最小框；读数。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1737（后续深读候选续审）。
+## 第一千六百一十九、片1737：AiSummaryUiGateTests.cs 深读（Tests・432→432 行・纯深读片・零码改）：WI-67 片3 AI 摘要/详情 UI 句链与词门——供话者清单与形状：ViewModel/Detail/Gateway/Service 无成品串，VM 仅 LocMessage 属性与集合；Render 只留宿主 3 处、VM 零 Render、零 Locale.T/Fmt；71 键 ai.*（含 settings.ai.*）表各一行、代码唯一主人（两处借用名单）、XAML 只绑属性零直字面、宿主零键名；三语：非空互异英文无 CJK、胶水键十二颗同形占位、带槽 N 颗全实参入句、无花括号残留、无全角空格与双标点；套娃：摘要卡标题/状态/详情分段整段三语互异，各建各贴结果相等含模型名与字数、英文骨架零 CJK；坏读数：失败 Reason 枚举支进句、截断 RetryAfter 分钟、空说明走 noReason、Unknown 兜底、空模型回退；格式：字节/毫秒/时长/百分比/计数与保留位数、语言相关小数点；操作与权限：复制/重试/停止入口状态、可见性随 IsBusy、快捷键转发唯一；日志：宿主日志恰两处含 DescribeWhere、异常仅记不改句、ArgumentOutOfRange 不静默；布局：XAML 四面板无 Flyout、ScrollViewer、ItemsSource OneWay、详情卡复用单模板、长文自动折叠与展开键；表结构：键唯一、行三列无控制字符。
+- **档**：tests\StarMark.Tests\AiSummaryUiGateTests.cs:1-432（432→432 行，未改）；无新测试文件。
+- **供话形/名单/三语**：零成品/三 Render/双零；71 键唯一主人与两借名、XAML 零字面；三语互异、胶水十二颗、带槽全实参、禁残留与双标点。
+- **套娃/坏读数**：整段三语互异、各建各贴相等含模型与字数、英文无 CJK；四坏读数兜底与空模型。
+- **格式/操作/日志**：六类读数、小数与位数；三入口状态与双形、唯一转发；两日志与两不吞。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1738（后续深读候选续审）。
