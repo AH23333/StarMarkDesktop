@@ -11805,3 +11805,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **备份第四族/三宿主**：BackupVm 九形四禁词；宿主逐行 1 无 SetMessage、三臂挂 1 摘 2；五键各 1 英无 CJK 日≠中；三宿主 foreach 1 无三禁项；三宿主挂摘各 1；noZone 1 与 AskedCode 0/语料 0；14 键三语 Distinct 3 无 {0} 与换点换读。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1692（后续深读候选续审）。
+## 第一千五百七十四、片1692：StarHealthUiGateTests.cs 深读（Tests・329→329 行・纯深读片・零码改）：P-309 巡检分型徽标与设置巡检卡及筛选/软删除词门——节 A 条目卡 6 键三语非空；卡 VM 六键全点名、徽标门只认 Archived/Unstarred/Dead 三档、XAML 零键字；卡片三绑 HasHealthBadge/HealthBadgeText/HealthBadgeTip 且 Health 读 Item.Health 列非额外解析；节 B 设置巡检 4 键三语；XAML 绑 HasStarHealthNotice/CleanStarHealthCommand/HasProbedStaleStars 且按钮词复用 cleanMissing；VM 三键点名、数失败复用 staleCountFailed（表无 starHealthCountFailed）、判据 counts.Unstarred+Dead>0、主 VM fire-and-forget 刷新、状态行经 LocText.SetMessage(StarHealthStatusText, ViewModel.StarHealthStatus)；节 C 筛选四新键三语各非空、三 tier 复用 card.health.* 且表无 health.filter.archived 等三键；工具栏六件套：HealthCombo 名/PlaceholderKey/ToolTipKey/NameKey/OneTime 选项源/LocOptionTemplate/SelectionChanged；搜索侧五档点名、alive 行带枚举值、无 Unknown、null 守卫、模式匹配取枚举、切 file 禁用；主 VM 存可空过滤与事件，文件夹 VM 订阅并随 BrowseFilter 传，SQL 带 type='githubstar' 闸与 health=@health 参数化；改名事件：Auditor 记 RepoRenamed 活动行、显示侧归 Neutral、事件名交 ActivityKindText 且三语；节 D 软删除 6 键三语；两键同可见性且纪念在前清除殿后、三列 Grid 与 Column=1；VM 确认四键与回执两键现取、先留着复用 cleanRowsKeep（无 starHealthSoftDeleteKeep）、去重键 softdelete-star-health 与仓储调用及取材判据同在；模型追加 StarMemorial=7 且手工创建注记、仓储类型值经参数无字面量、作用域 WHERE 两条件完整、Schema 零 memorial。
+- **档**：tests\StarMark.Tests\StarHealthUiGateTests.cs:1-329（329→329 行，未改）；无新测试文件。
+- **节 A/B 徽标与巡检卡**：CardKeys 6 键三语齐；CardVm 六键与门形、XAML 零六键；三绑与 Health 形；SettingsKeys 4 键齐；XAML 五形；VM 三键+复用+无孪生键+判据+主 VM 刷新+状态行 SetMessage。
+- **节 C 筛选 wired**：四键三语与三禁键不在表；Main XAML 七形；搜索五键、LocOption 带枚举、无 Unknown、null 守卫、模式匹配、file 禁用；MainVm 两形、TreeVm 两形、Items 两形。
+- **节 C 改名 + 节 D 键与两钮**：Auditor 两形、ActivityVm 映射行、KindText 显式键行、键三语；SoftDeleteKeys 6 键三语；XAML 六形+三列+Column1 与纪念键同行。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1693（后续深读候选续审）。
