@@ -6946,3 +6946,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：Tags 是字典键实时视图，顺序非接口契约，稳定展示走 InOrder，当前无风险。
 - **验证**：无码改；docgates-997 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片998（Integrations/Clipboard）。
+## 八百八十、片998：ClipboardNative.cs 深读（Integrations/Clipboard・182→182 行·纯深读片・零码改）：文本/文件/图片读取、格式优先级、重试与 HGLOBAL 上限全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Clipboard\ClipboardNative.cs:1-182（182→182 行，未改）；无新测试文件。
+- **全绿面**：先取前台进程名；OpenClipboard 4 次重试；文本/文件读取后关锁；失败节流 Warn。
+- **核对**：图片 DIBV5→DIB→PNG 优先级，坏格式记 reason 继续；PNG 验魔数读尺寸；64MB/20MB 先判后拷，finally 解锁。
+- **观察**：纯图片时 ReadSnapshot 回 FormatText 占位，调用方按 Raw null 判断，非缺陷。
+- **验证**：无码改；docgates-998 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片999（Core/Updates）。
