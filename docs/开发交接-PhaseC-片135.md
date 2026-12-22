@@ -11322,3 +11322,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **对比拉伸**：10×10 灰 100 加一 150 亮点后亮点 255 灰底 0 alpha 255 三通道相同；8×8 同形亮在末像素仍拉满；10×10 纯蓝块(0,0,200,alpha0)整块得 59/59/59/255；6×6 均匀 128 alpha255 不变；2×2 写灰三通同且 alpha 255；空缓冲与 8 字节短缓冲不抛。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1623（后续深读候选续审）。
+## 第一千五百零五、片1623：UriNormalizerTests.cs 深读（Tests・248→248 行・纯深读片・零码改）：URL 归一 source_id 去重键行为册——去尾斜杠/query/fragment、GitHub /owner/repo 收窄、默认端口 80/443 去掉、host 折小写、剥 utm_*/fbclid/gclid/mc_eid 追踪参但保其余参数原序（P-4 裁决 B 保序、顺序变体不并）；非 http(s) file:// 原样、本地文件 SourceIdForPath 16 位哈希恒等且幂等；整体幂等；多斜杠根折单斜杠；空/null 返空；保留非默认端口、IPv6 方括号保留与 443 去掉；www.github 折主域、gist 子域只升 https 且不收窄路径不改大小写、notgithub/mygithub/github.com.evil.com 不当 GitHub 且 http 不升路径不折；十种 GitHub 仓库写法收敛到同一键；http://github.com:443 升级后丢 443 端口；github apex 根与单段形式归一。
+- **档**：tests\StarMark.Tests\UriNormalizerTests.cs:1-248（248→248 行，未改）；无新测试文件。
+- **基本归一与追踪参**：https://github.com/a/b/ 去斜杠、?tab=readme 去参、/issues/123 收窄至 owner/repo；http :80 与 https :443 去端口；Example.COM 折小写；#frag 去掉；?utm_source=x&id=1 与 ?fbclid=abc&id=1 只留 id=1；file:///C:/x.txt 不变；SourceIdForPath 对三档路径恒等且二次归一不变；幂等样例 a 归一两次相同。
+- **斜杠根/空/端口/IPv6**：http://example.com// 与 /// 折为单斜杠、github.com// 同理且幂等；空串与 null 归一为空串；:8080 保留；[::1]:8080 保留方括号且幂等；[2001:db8::1]:443 去端口留括号。
+- **GitHub 子域与追踪参全剥**：www.github.com/owner/repo/issues/5 归一到主域 owner/repo；gist.github.com/alice/abc?tab=example 留 gist 路径去 query；notgithub.com/mygithub.com 不变；纯追踪参三形全剥后无 ? 等于去 query 裸形且幂等；十种仓库写法 Distinct 后只剩 https://github.com/owner/repo 且幂等；保序两例 a=1&b=2 与 b=2&a=1 不相等，剥 utm 后 b=2&a=1 原序保留。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1624（后续深读候选续审）。
