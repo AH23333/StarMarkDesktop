@@ -12218,3 +12218,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **画布链条/GDI/OCR**：画布两借键+两旧键缺；Gdi 三形+八计数+两零+八死+两调用；OCR 票面两处与管线；OcrRead 十形；三 join；管线三形；reader 七形；OcrText 两键；十死句三档+read。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1751（后续深读候选续审）。
+## 第一千六百三十三、片1751：ClipboardDropWordGateTests.cs 深读（Tests・483→483 行・纯深读片・零码改）：拖入文件两族屏幕字词门（节A占用10颗、节B备份9颗，同骨架第二位住户）——节A：DescribeUsage/DescribeOrphans 方法体 ScreenWords 归零且 ClipDropAssets 整档归零，Policy 对照分母≥9；供话者只交身份禁用 Locale.T/Locale.Fmt/.Render 且回型须 LocMessage/LocMessage?、禁 static string 两形；10颗名单唯一且 drop.usage. 9与 drop.orphans. 1，表内各一行、Assets+VM 点名恰一次、反向 drop. 族无漏网；KeyedCallSites 顶层实参数=槽数且共10处；三语非空互异（胶水 full/line 除外）、真取词无花括号无键前缀、带槽7颗含M0、三语渲染互异；嵌套行三语建三语贴逐字同且含件数/孤儿/路径；拼接禁11种叠标点，整行=三段按序相加，无临时件段缺席且不剩孤分隔符，recountBlocked 与孤儿互斥。节B：9颗＝drop 5+exportedDrops 3+carriesDrops 1，表各一行两档点名一次（Quoted 带尾引号防前缀双计）；KeyedCallSites 槽数相等共9处；三语互异全带槽真取词无 settings.data.；dropCarried 四档与 exportedDrops 两档三语建贴同形、读数进槽。
+- **档**：tests\StarMark.Tests\ClipboardDropWordGateTests.cs:1-483（483→483 行，未改）；无新测试文件。
+- **节A归零/形状/名单/槽数**：两方法体与 Assets 归零、Policy≥9；三禁项与两签名、四计数；10颗唯一与两类分布、表行/点名/反向清；调用点10处槽数相等。
+- **节A三语/套娃/标点**：三语非空互异+带槽7+真取词；三语建三语贴同句含读数路径；11禁串+三段相加+无临时件段+两尾互斥。
+- **节B名单/槽数/三语**：9颗分布5/3/1、表行与两档点名一次；调用点9处槽数相等；三语非空互异且全带槽、无键前缀、M0进槽。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1752（后续深读候选续审）。
