@@ -8374,3 +8374,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **恢复结果**：RestoreResult 全 init-only，Success 与 Cancelled 分开报；Message 为 LocMessage 身份交宿主贴屏时取词不存成品字；计数涵盖 Items/UserStates/Tags/Links/Widgets、图片/画板/拖入文件/README 各三颗（恢复/跳过/失败）及摘抄/版本笔记/issue/gist/问答/画板挂联恢复数。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1202（后续深读候选续审）。
+## 第一千零八十四、片1202：CanvasNative.cs 深读（Integrations/Canvas・234→234 行・纯深读片・零码改）：分层画布补充 Win32 声明、GetAsyncKeyState 最高位判按、BLENDFUNCTION/ULWINFO 布防与有符号坐标拆解复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Canvas\CanvasNative.cs:1-234（234→234 行，未改）；无新测试文件。
+- **全绿面**：只补 SystemTray 未声明的画布件，POINT 复用 SystemTray.NativeMethods.POINT 不重抄防错位；扩展样式 WS_EX_LAYERED/TRANSPARENT/TOOLWINDOW/TOPMOST/NOACTIVATE；HTTRANSPARENT=-1 按点命中放行；VK_LBUTTON/CONTROL/MENU 供货穿透态轮询；IsDown 只取 0x8000 最高位不看低位。
+- **分层提交**：ULW_ALPHA=2 必带否则 pblend 被忽略变黑墙；BLENDFUNCTION 四 byte 顺序固定（AC_SRC_OVER/0/255/AC_SRC_ALPHA 预乘）；UPDATELAYEREDWINDOWINFO 十槽顺序按 winuser.h 逐槽命名（pptDst 在槽3、pptSrc 槽6、prcDirty 槽10），cbSize 校验与栈上指针寿命由调用方管。
+- **窗口/绘制声明**：SetCapture/ReleaseCapture/GetCapture 防拖出屏丢抬起；SetCursor 单参；WindowFromPoint 返回最深 HWND 只能按进程认自己人；HWND_TOP=Zero 用于 topmost 带内提层；LoWordPoint 按 short 转负坐标支持多屏负原点；ToWin32Rect 用 left/top/right/bottom；PAINTSTRUCT 含 fixed byte[32]；老 UpdateLayeredWindow 留作 Indirect 失手兜底。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1203（后续深读候选续审）。
