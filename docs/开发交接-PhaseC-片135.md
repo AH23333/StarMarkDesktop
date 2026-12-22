@@ -8605,3 +8605,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **收藏动作**：ToggleCollectAsync 已收藏时用 TrendingItemDraft.BookmarkSourceId 精确按 (source=local, source_id) 调 DeleteBySourceIdAsync（不按 URI 误删其它来源同 URL 行）；无论删 0/1 都把本地 collected 置 false，回执区分 uncollected vs neverCollected，只有 removed 才记 BookmarkRemove 活动；未收藏时 Draft.ForBookmark 建书签行走 RecordItemAsync，置 collected 报 collected，id>0 才记 BookmarkAdd 并调 AiInstantClassifyHook.AfterCollect；异常按当前状态报 collectFailed/uncollectFailed；末了 RaiseCollectRequested。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1235（后续深读候选续审）。
+## 第一千一百一十七、片1235：TodoAttachmentStorage.cs 深读（UI/Services・167→167 行・纯深读片・零码改）：待办附件托管目录/复制避重名/MOTW ADS 标记/受管路径护栏回收站与 SHFileOperationW 双 NUL 契约复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Services\TodoAttachmentStorage.cs:1-167（167→167 行，未改）；无新测试文件。
+- **目录/开关**：RootDir=%LOCALAPPDATA%\StarMark\attachments\todo，ManagedDirFor(itemId)=RootDir\<行id>；CopyWanted 经 App.Services 可选取 SettingsStore 单例读 LoadTodoAttachmentCopyEnabled（读缓存避免每次整档反序列化），取不到/异常默认 false=Linked。
+- **MOTW/复制**：TryMarkInternetZone 仅当 path 非空，用 UTF-8 无 BOM（s_utf8NoBom，BOM 会进首行键名）写 path+":Zone.Identifier" ADS，内容取 TodoVirtualFilePolicy.BuildZoneIdentifierContent(hostUrl)；失败 Warn 返 false 不打断导入。CopyIn 建托管目录、取文件名、冲突从「 (2)」循环加后缀不覆盖、File.Copy(overwrite:false) 返完整路径。
+- **回收护栏**：RecycleManagedCopy 先 TodoAttachmentPolicy.IsUnder(path, ManagedDirFor(itemId))，不在该行托管目录直接返回防误删 Linked 原件/别行副本；文件不存在返回；TryRecycle 非 0 记 Warn 但记录已移除不阻塞界面；删完若目录存在且无条目则尝试删除空目录（异常记 Error）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1236（后续深读候选续审）。
