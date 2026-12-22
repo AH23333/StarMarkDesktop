@@ -7786,3 +7786,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **映射核对**：ForLayouts/ForSnapshots 以 Id 为键生成字典，布局与快照各用自己 fallback 键不混；Word 扩展遇未知 Id 回无序号单颗防保存回执被抛成失败。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1118（后续深读候选续审）。
+## 第一千、片1118：TrendingCacheCodec.cs 深读（Abstractions/Trending・97→97 行・纯深读片・零码改）：热榜缓存编解码容错、本地日判定与取词年龄文案复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Trending\TrendingCacheCodec.cs:1-97（97→97 行，未改）；无新测试文件。
+- **全绿面**：TrendingCachedEntry 含 Repos/FetchedAt/Via 与 HasContent；Encode 用 SnakeCaseLower+忽略 null；Decode 空串/坏 JSON/NotSupported/Repos null 或含 null 均回 null，非正或超 MaxUnixSeconds(9999年) 的 FetchedAt 归 0。
+- **键空间核对**：CacheStateKey=`trending:`+TrendingHtmlParser.CacheKeyOf(period,language)，防与 sync_state 其他检查点撞名；缓存不需迁移新表。
+- **本地日核对**：IsSameLocalDay 由外部传 offset 便于测时区/夏令时；LocalDayNumber 用 UTC ticks 加偏移直接整除天并修负数向下取整，避免 ToOffset 在极值溢出。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1119（后续深读候选续审）。
