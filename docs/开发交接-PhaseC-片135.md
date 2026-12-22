@@ -13352,3 +13352,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **四资产与临时名**：zip、清单、签名、setup四颗无NoteOnly全须存在；换公开版需显式ReplaceAssets；上传先挂uploading后缀临时名，全部成功才删旧名再逐颗改回，失败撤掉已传临时资产并保留旧载荷不动。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1913（后续深读候选续审）。
+## 第一千七百九十五、片1913：gc-ab-probe.ps1 深读（scripts・238→238 行・纯深读片・零码改）：ServerGC A/B取证尺——工作集私有内存CPU与启动主窗窗口，可选dotnet-counters否则明说测不到，对比模式同尺判读并只收自己进程。
+- **档**：scripts\gc-ab-probe.ps1:1-238（238→238 行，未改）；无新测试文件。
+- **定位与已知限制**：量四维为内存峰值均值CPU增量启动到主窗与可选GC计数器；.NET9不注册旧性能计数器故停顿无法自算测不到就说测不到；文档记启动器交接型exe会秒退，测前须确认起的号就是应用窗口所属进程。
+- **模式与函数**：支持ExePath启动测量、按ProcessName只读附加并列候选取最近启动、Compare两份CSV对比、SelfTest拿自身验链路不启GUI；Write-Line必须声明管道输入否则对比表静默消失；取样本逐项try防进程退出崩。
+- **参数与采样**：秒数毫秒间隔坏值回默认并打印原因；启动后60秒轮询主窗句柄仅算活着建窗下界，提前退出照实报等待时间；有dotnet-counters则后台采System.Runtime并收尾Kill，没有明说；导出UTF8 CSV并打印峰值均值与CPU窗口增量。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1914（后续深读候选续审）。
