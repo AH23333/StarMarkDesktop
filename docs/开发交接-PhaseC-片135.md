@@ -7639,3 +7639,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **实测依据核对**：80ms 真墙钟间隔让逐颗首帧分进各自合成回合，单批首帧压到 1-2 颗 <400ms 低于 UIStallWatchdog 1s 线，12 颗多付约 0.9s 换全程可交互。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1097（后续深读候选续审）。
+## 第九百七十九、片1097：RssRowDraft.cs 深读（Abstractions/Feed・73→73 行・纯深读片・零码改）：RSS 候选不入库行、收藏升格与落点元信息复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Feed\RssRowDraft.cs:1-73（73→73 行，未改）；无新测试文件。
+- **全绿面**：ForCandidate 生成 Id=0、Type=Bookmark、Source=Rss、SourceId 走 RssEntryIdentity.BookmarkSourceId(link)、Title/摘要 Trim、Uri=Trim 后链接；PublishedText 本地时区 `yyyy-MM-dd HH:mm` 不变文化，无时间回「源没给时间」。
+- **收藏核对**：ForCollect 由候选原样搬字段只改 Source→Local、Id=0、补 CreatedAt/UpdatedAt，防收进库后仍是 rss 被 ItemCardPolicy 降为二等公民。
+- **落点核对**：ExtraJson 预写 BookmarkMeta.FolderPaths=RssFolders.PathFor(sourceName)，收藏提示与真实文件夹共用同一落点计算。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1098（后续深读候选续审）。
