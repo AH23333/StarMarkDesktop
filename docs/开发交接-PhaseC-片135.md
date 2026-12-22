@@ -12274,3 +12274,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **E 重叠聚簇**：阈值3报、两颗静默、双 topic 独立、语言簇、大小写、空白跳过。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1759（后续深读候选续审）。
+## 第一千六百四十一、片1759：AppIconGateTests.cs 深读（Tests・513→513 行・纯深读片・零码改）：星标资产形状与接线同源闸门（ICO 容器/几何/配色/宿主/安装包/产树）——ICO：两份均 PNG-in-ICO、档位与生成器 SIZES 逐档等、plane1/bit32/256写0；主星：16/128/256 各格沿生成器 MAIN/MAIN_SMALL 中心，金质心距中心≤6%，五尖 72 度等长偏差≤25%、每尖≥外径80%，谷≤尖75%且至少4谷可测（小档 SAT1 盘覆盖可免一条）；星群：256 档 SAT1/SAT2/DOT1/DOT2 正心精确品牌金、主星至 SAT1 七成处连线金、16 档 SAT1 仍在；小档覆盖率≥大档1.25倍；配色：带底主中心原金、左中蓝压红不透明、角全透明；托盘不透明处逐格品牌金且星群外透明；接线：csproj ApplicationIcon 单处指 assets app 且文件在，星标资产名2次、托盘1次、boards 1次、PreserveNewest 3次；窗口 SetIcon 1次按 BaseDirectory 读、托盘按 BaseDirectory 读且 SM_CXSMICON+LoadImageW，NIF_ICON 仅1处且零句柄时交0，全 src 禁 CreateStarIcon/CreateIconIndirect；安装包 SetupIconFile 恰1处指 SourceDir 且指令区无 assets；产树脚本两 ico 各1次、循环含 Test-Path 且恰1个 throw。
+- **档**：tests\StarMark.Tests\AppIconGateTests.cs:1-513（513→513 行，未改）；无新测试文件。
+- **ICO/主星/星群/覆盖率**：两资产梯子/plane/位深/256宽字节；四档几何与质心、五尖五谷；四配角正金+连线+16档；覆盖≥1.25倍。
+- **配色两资产**：带底中心原金/左中渐蓝/角透明；托盘不透明全品牌金、星群外透明。
+- **csproj/窗口托盘**：ApplicationIcon 与计数四形；SetIcon 单处与两处 BaseDirectory、SM_CXSMICON、LoadImageW、NIF_ICON 条件、全 src 两禁。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1760（后续深读候选续审）。
