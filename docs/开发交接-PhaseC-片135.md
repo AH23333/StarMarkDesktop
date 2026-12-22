@@ -9277,3 +9277,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **活文本读取**：`SearchDebouncedAsync` 到期后仍调用 `RunSearchAsync(append:false)`，而 `RunSearchAsync` 里读 `Query.Trim()`（当下那句话），不把键入时的旧文本快照传下去，避免连打 `abc` 只搜了第一颗 `a`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1331（后续深读候选续审）。
+## 第一千二百一十三、片1331：Win32HotkeySignatureGateTests.cs 深读（Tests・50→50 行・纯深读片・零码改）：Win32 热键五枚 P/Invoke 与子类化回调签名、DefSubclassProc 只传四参的源码契约门复核。
+- **档**：tests\StarMark.Tests\Win32HotkeySignatureGateTests.cs:1-50（50→50 行，未改）；无新测试文件。
+- **签名钉死**：源码门对 `Win32Hotkey.cs` 逐颗计数 RegisterHotKey/UnregisterHotKey/SetWindowSubclass/RemoveWindowSubclass/DefSubclassProc 五枚 extern 的完整参数表，要求各恰 1 处。
+- **回调与调用分离**：`SubclassProc` 委托确实 6 参（含 uIdSubclass/dwRefData），但 `HotkeyService` 调 `DefSubclassProc(hWnd,uMsg,wParam,lParam)` 只传 4 参；旧六参写法出现次数必须为 0。
+- **为何是源码门**：片743 实锤 x64 调用约定会忽略多传参数看不出错，x86 stdcall 会因栈不平当场崩；测试工程不引用 StarMark.UI，运行时行为测覆盖不到 P/Invoke 契约。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1332（后续深读候选续审）。
