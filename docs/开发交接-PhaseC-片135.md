@@ -10692,3 +10692,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **未列保留与已删跳过**：4 条只排前两条，ids[1]=0、ids[0]=1，ids[2]/ids[3] 的 Order 仍 null（不顺手写成 2/3）；删掉 inst1|1 后按 [已删, ids[0]] 重排返 changed=1，剩下 ids[0] 写到位置 1 而不是抛（拖动期间被删是常态）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1533（后续深读候选续审）。
+## 第一千四百一十五、片1533：UpdateApplyWiringGateTests.cs 深读（Tests・180→180 行・纯深读片・零码改）：立即更新界面侧接线（UG-3）——按钮出厂 Collapsed 且只按 Core 判据出现、交棒先让单实例锁再退出且只有真交棒才退、同钮变取消并三条取消出口、两条进度回 UI 线程、读数措辞只住 UpdatePolicy、自动/手动说明分说、Applier 与包源各注册一次且不递 Token、VM 只交同份答复的标签与发布时刻。
+- **档**：tests\StarMark.Tests\UpdateApplyWiringGateTests.cs:1-180（180→180 行，未改）；无新测试文件。
+- **按钮存在且出厂藏**：XAML 有 x:Name=UpdateApplyButton、Click=UpdateApply_Click，元素内有 i18n:LocText.Key=settings.general.updateNow 与 Visibility=Collapsed；SettingsPage.Updates.cs 读 ViewModel.HasDownloadableRelease，不含 Verdict ==、RemoteTag >、AppVersion.TryParse（界面不二次判新版）。
+- **交棒先让锁再退**：MainWindow.ExitForUpdateHandoff 体含 App.ReleaseSingleInstanceForHandoff() 且位置早于 ExitApp()（先退再让锁会让新一版唤到马上消失的旧窗）；UpdateApply_Click 只有 `if (result.IsHandedOff) App.MainWindow?.ExitForUpdateHandoff();`，全 handler 该调用恰 1 处，失败绝不退出程序。
+- **取消/线程/措辞**：UpdateApply_Click 含 ?.Cancel()、LocText.SetKey(UpdateApplyButton, CancelUpdateKey)、catch (OperationCanceledException)、.Dispose()，不写 UpdateApplyButton.Content = " 与 UpdateCheckButton.Content = "；ShowApplyPhase 与 ShowDownloadProgress 均含 DispatcherQueue.TryEnqueue 回 UI 线程；VM ShowDownloadProgress 调 UpdatePolicy.Describe(progress)，不含 MB/FileSizeText；View+VM 不含正在下载等 8 句成品字面，含 UpdatePolicy.Describe 与 UpdateCancelledSentence。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1534（后续深读候选续审）。
