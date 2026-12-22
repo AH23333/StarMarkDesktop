@@ -13597,3 +13597,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **RG/RH 构建与文字手感**：RG-1 发现 AnyCPU 全局属性兜底从未生效并走 RID 通道，RG-2 以 Directory.Build.targets 覆盖原生平台判定所有未知拼法回落 x64 并读包原文设闸门；RH-1 把抓取判定收进 Annotation G rabAt 文字仅认框外半角，RH-2 补缩放对角轴与折基线，RH-3 取证发现 EndDrag 清零后再 Preview 落 default 缩放，整条拖动算式搬进 DraggedBy 纯函数并公开更正前两轮非真因。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1948（后续深读候选续审）。
+## 第一千八百三十、片1948：前端主题与材质切换审查报告.md 深读（docs・节选 5501→5942 行・纯深读片・零码改）：RI-5 尾–PQ批——性能清单复验与真实瓶颈、贴图窗合一编辑链及新维度默认值缺口，收尾至 2197 测。
+- **档**：docs\前端主题与材质切换审查报告.md:5501-5942（5501-5942 行，未改）；无新测试文件。
+- **RI-5/6 回编辑收口**：RI-5 补让位规则但未接线，RI-6 实测定位三处界面装配真因并修——BeginTextEdit 直接 Rebake、EndTextEditing 取消时烤回、命中前先落笔再取下标、编辑态屏蔽 Back/Delete 删整条，并把锚点补成活闸门。
+- **PO 系列性能复验**：PO-1 加 StartupProfile 分段度量并逐条复核 §14，6 条不成立、真凶是 12 颗组件窗约 1250ms；PO-2 删 SetBorderAndTitleBar 改 Win32 去框，恢复 1406→641ms；PO-4 主窗搜索加 150ms 合并窗口；PO-5 收拢 GitHubStarExtra 解析单一入口并逐条核对四份语义差；PJ/PK 修贴图缩放左上锚点与收边、框选后进入改框态与八向光标。
+- **PL 退出与单实例**：定位退出未结束进程、属主名写死致二次启动永不转交、残留攥互斥体三根因，补 Environment.Exit 与 5 秒保险、属主校验改用真实进程名、纯判定 InstanceHandoff 回收无窗口残留、测试日志改道临时目录，并实测第二实例唤起已有实例成功。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1949（后续深读候选续审）。
