@@ -12708,3 +12708,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **行结构**：五列星/自动×4；列0名称省略加Meta弱化；四按钮分别View_Click/snapshot.view、Extract_Click/snapshot.extractLayout、Apply_Click/settings.widgets.applyLayout、Delete_Click/dialog.delete，全部Tag绑Id。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1821（后续深读候选续审）。
+## 第一千七百零三、片1821：SystemMonitorWidget.xaml 深读（StarMark.UI・58→58 行・纯深读片・零码改）：系统监控组件——行模板含标签/数值/按需进度条/明细/错误原因，底部说明、选行按钮与三枚复选框面板。
+- **档**：src\StarMark.UI\Views\SystemMonitorWidget.xaml:1-58（58→58 行，未改）；无新测试文件。
+- **列表模板**：Repeater绑ViewModel.Rows，MonitorRow两列标签与值均OneWay（注释强调行名不可OneTime，换语言必须能重念）；ProgressBar仅ShowsBar为真时出现，网速不画占比防误读。
+- **错误与明细**：Detail 10号弱化；Error 10号警示色换行，可见性绑HasError，注释说明读不到要写原因不能只留短横让人误当0；Note绑ViewModel.Note。
+- **空态与选行**：widget.mon.none在IsEmpty时显示说明如何开启；widget.mon.pick按钮切换PickPanel显隐。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1822（后续深读候选续审）。
