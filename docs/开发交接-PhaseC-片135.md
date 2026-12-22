@@ -6890,3 +6890,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：区间模式外保留码落 Unknown，WMO 有效码无冲突，非缺陷。
 - **验证**：无码改；docgates-989 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片990（Core/Widgets）。
+## 八百七十二、片990：WidgetReclaimPolicy.cs 深读（Core/Widgets・130→130 行・纯深读片・零码改）：回收宽限期、逐类表态、不可见时长与日志格式全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\WidgetReclaimPolicy.cs:1-130（130→130 行，未改）；无新测试文件。
+- **全绿面**：5 分钟宽限；全枚举逐类表态（可收/持草稿/跑会话/未审）；未知兜底 NotAudited。
+- **核对**：ShouldReclaim 要求可收且 hiddenFor>=5min，负时长不收；InvisibleFor 取两钟 max；Reason 分五档。
+- **观察**：Format 负时长会报 0 秒，仅日志路径且无行为风险。
+- **验证**：无码改；docgates-990 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片991（Data/ReadmeSnapshots）。
