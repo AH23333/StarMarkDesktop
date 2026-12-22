@@ -7310,3 +7310,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：Ctrl+Alt 抢按前仍先问 LayerDirector.IsPointOnChrome，落点在自家工具条则不吃；判据方向单独纯函数并由闸门钉反向。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1050（后续深读候选续审）。
+## 第九百三十二、片1050：EverythingSort.cs 深读（Abstractions・27→27 行・纯深读片・零码改）：Everything 原生排序常量与 UI 排序映射复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\EverythingSort.cs:1-27（27→27 行，未改）；无新测试文件。
+- **全绿面**：常量取官方 SDK 值 NameAscending=1、DateModifiedDescending=14；Map 将 `recent` 映 14、`name` 映 1，其余返回 null 不下发。
+- **语义核对**：文件无收藏/Star 时间字段，stars/starred/collected 不用错序，交回 Everything 默认相关度排序。
+- **边界核对**：null/空/未知字符串统一走 `_ => null`，调用方须区分 null 与有效值，避免 SetSort(0) 被误解。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1051（后续深读候选续审）。
