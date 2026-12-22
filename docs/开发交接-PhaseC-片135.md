@@ -13065,3 +13065,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **欠项**：en-due两句未被屏幕逐字读到，归因为DueCount与targets同判据一摆上即被覆盖，且设置入口AutomationId不存在致旧路径未真走；rss.gapDaysPlus不可达；六句观感与深色排版未验；85颗存量交裁。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1872（后续深读候选续审）。
+## 第一千七百五十四、片1872：开发交接-本地文件检索-批次FL.md 深读（docs・65→65 行・纯深读片・零码改）：本地磁盘搜索开关按方案B即时生效落地UI三档，编译通过但未提交未真机验证。
+- **档**：docs\开发交接-本地文件检索-批次FL.md:1-65（65→65 行，未改）；无新测试文件。
+- **由来与断点**：用户否决stars查询DSL，转做本地文件检索；后端EverythingSource及DI链早已齐全，但SettingsStore.SaveLocalDiskSearchEnabled在UI零调用，标志永假，功能不可达（P-2三方案）。
+- **改动**：SettingsPageViewModel增启用属性与状态文本及回灌抑制，变更即落盘并实时翻FileIndexOptions单例、开启后台EnsureReady、关闭不动已装；Save推回roots与上限；SettingsPage.xaml加开关状态与说明；待决策档收窄P-35乱码路径影响面。
+- **验证状态**：编译0警0错，单元测试未跑（UI不在测试工程覆盖内，理论不影响718基线），真机开关运行改目录文件与全盘搜及回落待验，三处改动在树未提交。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1873（后续深读候选续审）。
