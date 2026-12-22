@@ -8584,3 +8584,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Draft 纯函数**：SceneId 校验后 PathOf(sceneId)；FileInfo 存在则取 CreationTimeUtc/LastWriteTimeUtc 转 Unix 秒，同目录时间读取异常吞掉留 0 由仓储填当下；生成 Item：Type=Board、Source=Board、SourceId=sceneId、Title=sceneId（不烘语言成品句，与档名同一物）、Subtitle 空、Uri=LocalFileIdentity.UriForPath(path)（支持打开/存在判定）、Description=digest（借 search_text 现有列即可被搜到，不新增表列）、CreatedAt/UpdatedAt。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1232（后续深读候选续审）。
+## 第一千一百一十四、片1232：MainWindow.Menu.cs 深读（UI/MainWindow・162→162 行・纯深读片・零码改）：组件菜单缓存与 LocText 键重贴、三选一停用确认与状态回写、诊断转储定时器流程复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\MainWindow.Menu.cs:1-162（162→162 行，未改）；无新测试文件。
+- **组件菜单构建**：WidgetsButton_Click 惰性 `_widgetsMenu ??= BuildWidgetsMenu()` 后 ShowAt 按钮下方；BuildWidgetsMenu 遍历 WidgetStorage.AllKinds 建 ToggleMenuFlyoutItem，名称用 LocText.SetKey 挂键（菜单缓存一次，换语言才能重贴，非成品串），Click 捕获 kind 调 ToggleWidgetsKindAsync；随后分割线、全部显示/隐藏/切换、管理设置，全部键化；Opening 事件按 AllKinds 下标从 _widgetManager.IsEnabled 回填 IsChecked。
+- **停用确认**：ToggleWidgetsKindAsync 未启用直接 SetEnabledAsync(true) 检查；已启用时弹 CenteredDialog.ConfirmThreeWayAsync（标题/正文带组件名，主按钮删除、次按钮只隐藏、取消，dedupe widget-disable-confirm，owner=this）；Committed→SetEnabledAsync(false) 删全部实例与内容，Secondary→HideKindAsync 保留实例内容仅隐藏；最后按 mgr.IsEnabled(kind) 回写菜单勾选态，取消自然保持勾选。
+- **诊断转储**：SetupDiag 仅 STARMARK_DIAG 非空时启用 1.5 秒 DispatcherTimer；每 tick 往文件追加 tick/当前页/搜索框文本，若当前 SearchPage 追加查询/空态/结果数/搜索中，若 FolderTreePage 追加根节点与 Hydrate 卡片摘要；STARMARK_SIM_QUERY 非空时模拟：空框写入查询，回车后查询匹配且 _diagSimStep=0 则置 1 并清空框。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1233（后续深读候选续审）。
