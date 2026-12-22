@@ -10145,3 +10145,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **先声后记**：两文件各取首个 StateWriteNotice.WriteFailed( 索引须 ≥0 且若存在 `StarLog.Error($"还原隐藏条目失败` 与 `StarLog.Error($"切换隐藏状态失败`，其索引均晚于发声点，防挪到 return 后再回只进日志。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1455（后续深读候选续审）。
+## 第一千三百三十七、片1455：ClipboardMissingImageTextTests.cs 深读（Tests・131→131 行・纯深读片・零码改，LocaleGlobal 串行）：缺失图片话术逐字与键面契约——事实半句“文件已不在本机”、状态行复用/卡片横幅各自出口并存且都必须包含事实半句、两宿主句不许合并（可置顶或删除 vs 可直接删掉这一条）、坏消息不含请/重试/重启/Exception、纯函数稳定；政策层交未取词 LocMessage：banner 键 clip.miss.banner 槽为 clip.miss.clause 键，先中文造串→换英文→贴旧对象渲染跟随英文且无汉字并与新造逐字相同→日文得三种不同读数。
+- **档**：tests\StarMark.Tests\ClipboardMissingImageTextTests.cs:1-131（131→131 行，未改）；无新测试文件。
+- **事实与两宿主逐字**：MissingFileClause.Render()==“文件已不在本机”；DescribeMissingImageForReuse 为“…复制不回去（条目仍保留，可置顶或删除）”；DescribeMissingImageBanner 为“…（条目仍保留，可直接删掉这一条；这一张复制不回去）”。
+- **包含与不合并**：两宿主 Render 均含事实半句；两读数 NotEqual 且 reuse 含“可置顶或删除”、banner 含“可直接删掉这一条”，并成一句会少一半出口。
+- **无 P-54 推回与无系统原话**：两句均不含“请”“重试”“重启”“Exception”；同输入两次 Render 逐字相等证明不读盘不看时钟。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1456（后续深读候选续审）。
