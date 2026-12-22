@@ -9550,3 +9550,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **防扫描空转**：`hits` 统计所有含正语义判据的行，断言至少 8 处，否则判据被整批删除或路径漂移时门会静默变绿；违规行收集完整文件/行号/文本便于定位。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1370（后续深读候选续审）。
+## 第一千二百五十二、片1370：StallEvidenceGateTests.cs 深读（Tests・79→79 行・纯深读片・零码改）：卡顿取证 OpenThread 权限位须为 THREAD_QUERY_INFORMATION、CPU 采样失败须 Warn、两条卡顿行须带卡住前最后完成刻度并在判定时快照的源码门复核。
+- **档**：tests\StarMark.Tests\StallEvidenceGateTests.cs:1-79（79→79 行，未改）；无新测试文件。
+- **权限位钉死**：`UIStallWatchdog.cs` 须有 `private const uint ThreadQueryInformation = 0x0040;`、调用 `OpenThread(ThreadQueryInformation,false,GetCurrentThreadId())` 及 `DllImport("kernel32.dll", SetLastError = true)`；禁止 0x0400/0x0800，防权限写错导致句柄 0、CPU ms 永远“未知”。
+- **失败必须出声**：`Start` 方法体须含 `if (_uiThread == IntPtr.Zero)`、`StarLog.Warn` 与 `GetLastWin32Error()`，取不到线程句柄时当场记录而不是静默少一列读数。
+- **刻度快照与恢复行**：`Probe` 方法体须有 2 处“卡顿前最后一个完成的刻度”，在 `Interlocked.CompareExchange` 分支内把 `_stallCheckpoint = CheckpointAtStallStart()`；恢复行用局部 `checkpointAtStart ?? "无"`，且局部快照在字段清 null 之前取出。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1371（后续深读候选续审）。
