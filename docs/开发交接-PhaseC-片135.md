@@ -8514,3 +8514,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **输入/滚轮**：两个 NumberBox ValueChanged 均在 _ready 后处理，double.NaN（清空文本）不解释成 0 而保留当前对应分钟；ApplyDurations 同时带上另一框的值；WheelStep 按 MouseWheelDelta 正负用 SmallChange（缺省 1）步进、NaN 时以 Minimum 为基准、Math.Round 后夹 Min/Max 并置 Handled，补 WinUI NumberBox 不原生响应滚轮的路径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1222（后续深读候选续审）。
+## 第一千一百零四、片1222：ResearchPageViewModel.cs 深读（UI/ViewModels・129→129 行・纯深读片・零码改）：研究队列行快照、读面含已完成、加载失败可见性复位、进度行与同路 SetDone+Upsert 复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\ViewModels\ResearchPageViewModel.cs:1-129（129→129 行，未改）；无新测试文件。
+- **行模型**：ResearchRowViewModel 在入队时冻结 Id/Title/Description/Uri 快照（主体消失仍可展示/打开），IsDone 从 LocalItemState.IsDone(todo) 初始化，ObservableProperty 只做屏幕影子；Description/Uri 空归空串。
+- **加载**：LoadAsync 置 IsLoading、清 Queue、GetResearchTodosAsync(CancellationToken.None) 取含已完成的全部研究待办建行，HasItems=Count>0，空时 EmptyHint=page.research.empty；catch 同步把 HasItems=false（否则失败句被可见性绑藏住）并给 common.loadFailed+ex.Message；finally 一律 UpdateProgress 与 IsLoading=false。
+- **进度/勾选**：UpdateProgress 空队列置 null 不念 0/0，否则 LocMessage page.research.progress 带完成数/总数；ToggleAsync 按 row.Id 现取库行（不用页面影子整行覆盖，防抹别页改动），缺行转 LoadAsync；LocalItemState.SetDone(todo,!row.IsDone) 后刷 UpdatedAt、UpsertLocalItemAsync，成功翻影子并更新进度；异常记 Error 后重载把勾选视觉拽回库真值。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1223（后续深读候选续审）。
