@@ -102,7 +102,7 @@ public static class SummaryPrompt
         if (excerpts is null || excerpts.Count == 0)
             return;
         var pieces = new List<string>();
-        for (var i = 0; i < excerpts.Count && i < MaxExcerpts; i++)
+        for (var i = 0; i < excerpts.Count && pieces.Count < MaxExcerpts; i++)
         {
             var piece = (excerpts[i] ?? string.Empty).Trim();
             if (piece.Length > 0)

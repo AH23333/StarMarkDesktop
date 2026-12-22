@@ -6654,3 +6654,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 自动链接保留尖括号作为普通文本（与裸写 URL 同口径，本程序不打开）；② `<kbd>`/`<b>`/`<br/>`/带属性 `<a href>` 仍照剥；③ 注释/链接/徽章/标题/粗体反引号既有次序未动。以上只记录不扩本轮。
 - **验证**：build 0/0（build954red.log/build954.log）＋旧码红 red954.trx 1 红（总计 1）＋定向 27/27＋docgates-954 34/34＋docgates-954b 34/34＋全量 `8610/8610`（wi37c-954.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片955（更新/导入边界续审）
+## 八百三十七、片955：SummaryPrompt.cs 深读（Core/Ai・218→218 行・实锤 1 颗 behavior 已修＋1 例门测）：AddExcerpts 空白段占掉 MaxExcerpts 槽位，挤出更早有效摘抄。
+- **档**：src\StarMark.Core\Ai\SummaryPrompt.cs:105-110（现 218 行）；tests\StarMark.Tests\SummaryPromptExcerptSlotTests.cs:1-21（新建，21 行；Fact :10）。
+- **实锤**：旧循环 `for (var i = 0; i < excerpts.Count && i < MaxExcerpts; i++)` 按原始索引计数，输入 `["  ", "第一段", "", "第二段", "第三段"]` 时前 3 槽含两段空白，只产出 `Excerpt 1: 第一段`，`第二段`/`第三段` 因索引 >=3 被丢。修法改循环条件 `pieces.Count < MaxExcerpts`，按有效段数取满 3 条；仍 218 行，`:77/:82/:101/:142/:149/:159` 旧指针零漂移。
+- **门测**：新建 Fact `BlankExcerptsDoNotConsumeTheThreeSlots`（SummaryPromptExcerptSlotTests.cs:10-20，新文件 21 行），断言三段有效摘抄依次进 Excerpt 1/2/3；旧码 red955.trx 1 红 0 绿（总计 1，`Excerpt 2: 第二段` 缺失），修后定向 `AiSummaryTests|SummaryPromptExcerptSlotTests` 32/32（target955.trx）。
+- **观察项**：① 摘抄仍新挂在前、顺序不变，单段仍截到 MaxExcerptChars 并补省略号；② null／纯空白段继续跳过，整节全空仍不发；③ 无摘抄或 excerpts=null 的早退未动。以上只记录不扩本轮。
+- **验证**：build 0/0（build955red.log/build955.log）＋旧码红 red955.trx 1 红（总计 1）＋定向 32/32＋docgates-955 34/34＋docgates-955b 34/34＋全量 `8611/8611`（wi37c-955.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片956（文本/AI 边界续审）
