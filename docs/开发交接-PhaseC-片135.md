@@ -7051,3 +7051,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：宿主缓存字符串时换语言不自动重贴，需走 LocText，属接线约束。
 - **验证**：无码改；docgates-1012 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1013（Abstractions）。
+## 八百九十五、片1013：SourceAvailabilityText.cs 深读（Abstractions・45→45 行・纯深读片・零码改）：来源可用/不可用文案分键、成因嵌套与事实长度上限全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\SourceAvailabilityText.cs:1-45（45→45 行，未改）；无新测试文件。
+- **全绿面**：可用按 kind 分 FilePresent/DependencyRunning/Configured 三键；不可用缺失走 missing，hint 空用 unknownReason。
+- **核对**：全交 LocMessage，hint 嵌套实参延迟取词；MaxFactLength=200 只管机器事实不切句子。
+- **观察**：未知 kind 落 configured，三值闭集由来源约定；新增类型需补分支。
+- **验证**：无码改；docgates-1013 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1014（Abstractions）。
