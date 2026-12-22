@@ -8101,3 +8101,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **路径安全**：IsSafeAssetRelativePath 拒空/超260、前导斜杠反斜杠、含反斜杠或冒号、空段、`.`/`..`、段尾点/空格、设备名主干；IsKnownAssetPath 仅放行五颗根文件或 fonts/<Xiaolai或八族>/<名>.woff2。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1163（后续深读候选续审）。
+## 第一千零四十五、片1163：ScreenOcrReader.cs 深读（Integrations/Ocr・152→152 行・纯深读片・零码改）：Windows OCR 语言可用性、替代语言挑选、引擎创建与失败原因键复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Ocr\ScreenOcrReader.cs:1-152（152→152 行，未改）；无新测试文件。
+- **全绿面**：AvailableLanguages 捕异常记 LastError 回空；NoEngineReason 无包用 noLanguagePack 有包用 languagesPresent(数量+LocJoin 标签 rawValue)；AlternativeLanguages 排 primary 忽略大小写最多取 2；CreateEngine 空回用户配置语言否则 TryCreateFromLanguage。
+- **识别核对**：RecognizeAsync 校验宽高>0 与缓冲长度 >= long w*h*4；引擎 null 按显式/跟随分别 tagCreateFailed 或 NoEngineReason 并带首个可用语言；SoftwareBitmap Bgra8 Premultiplied 交引擎，行词表映射 Abstraction OcrLine，成功清 LastError 回 engine 语言。
+- **异常核对**：WinRT catch 记 LastError 并把 ex.Message 嵌 common.rawValue 交 ocr.engine.incomplete；外层“没完成”用我们自己的键；DataWriter 写字节 DetachBuffer 后刻意不 Dispose 防已失效对象。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1164（后续深读候选续审）。
