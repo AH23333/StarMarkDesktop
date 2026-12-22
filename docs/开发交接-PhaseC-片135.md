@@ -10272,3 +10272,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **22 号位水合**：SetLifecycleAsync(1, Studied) 后，GetByIdAsync、GetAllAsync(BrowseFilter)、SearchAsync(alpha) 三条读路径返回的 Lifecycle 都是 Studied。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1473（后续深读候选续审）。
+## 第一千三百五十五、片1473：StateWriteRowGateTests.cs 深读（Tests・142→142 行・纯深读片・零码改）：P-40 六颗单行状态写必须收受影响行数、0 行不广播、契约 Task<bool>、RowGone 句全仓唯一出处、卡片/隐藏页/热榜收藏三处宿主守返回值的形状与接线闸门。
+- **档**：tests\StarMark.Tests\StateWriteRowGateTests.cs:1-142（142→142 行，未改）；无新测试文件。
+- **六颗基元逐颗扫方法体**：SetHiddenAsync/SetPinnedAsync/SetNoteAsync/AddTagAsync/RemoveTagAsync/DeleteBySourceIdAsync 经 Theory 取 Code(MethodBody)，各含 ExecuteNonQueryAsync(ct)、== 0、return false、return true，且 return false 的位置必须早于 DataChangeHub.Notify(DataChangeKind.Items)。
+- **契约与唯一句子**：IItemRepository 逐行钉六条 Task<bool> 签名（退化即又能把 0 行当成功）；GoneFingerprint「没落上去：这条已经不在这台机器的库里了」在 src 扫描中只命中 src/StarMark.Abstractions/I18n/UiStrings.cs 一次（≥200 文件反空转）。
+- **ItemCardActions 三守卫**：TogglePin 含 `if (!await GetRepo().SetPinnedAsync(` 与 StateWriteNotice.RowGone；EditNote 的 RowGone 先于 LogModify(vm)（库里没发生的事不记时间线）；RemoveTag 用 `if (unlinked) await LogModify(vm)` 决定是否记活动。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1474（后续深读候选续审）。
