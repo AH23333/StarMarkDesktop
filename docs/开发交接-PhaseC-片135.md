@@ -10012,3 +10012,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **补跑与守卫**：RefreshCoreAsync 保留 `_refreshPending = true` 与 `while (_refreshPending && IsAvailable && !_disposed)`，只砍日志级别不拆修“切歌显示旧曲”的补跑；TryGetCurrentSession 助手含 GetCurrentSession、catch、Error("读取系统当前媒体会话失败")；WithoutMethod 去掉助手与 ResolveSession 后全文不得再出现 `.GetCurrentSession()`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1436（后续深读候选续审）。
+## 第一千三百一十八、片1436：SourceAvailabilityTextTests.cs 深读（Tests・120→120 行・纯深读片・零码改）：源不可用诊断话语按 kind 交键——可用时三种 kind 各一颗键且成因不拼槽、不可用无因时嵌 source.avail.unknownReason 键非成品句、接口默认 AvailabilityHint/ AvailabilityKind 让旧桩不改动、成因原样嵌套同引用、Edge/Ditto 实源提示带各自探测路径。
+- **档**：tests\StarMark.Tests\SourceAvailabilityTextTests.cs:1-120（120→120 行，未改）；无新测试文件。
+- **可用不拼因**：Configured/FilePresent/DependencyRunning 三 kind 在 available=true 时分别得 `source.avail.kind.configured`/`filePresent`/`dependencyRunning`，Args 必为 null（给了成因也不拼进“可用”半句）。
+- **缺因嵌键**：available=false 且无 hint 时外层键 `source.avail.missing`，Args[0] 是 LocMessage 且 Key 为 `source.avail.unknownReason`，不在调用处拼成品字，换语言随外层重贴。
+- **接口默认与引用嵌套**：BareSource 仅实现旧成员，经 IItemSource 取 AvailabilityHint 为 null、AvailabilityKind 为 Configured，输出与显式 Configured 缺失逐键一致（逐字段比因 object?[] 引用相等）；有成因时 `Assert.Same(why, text.Args![0])` 原样嵌同对象，取词发生在贴上那一刻。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1437（后续深读候选续审）。
