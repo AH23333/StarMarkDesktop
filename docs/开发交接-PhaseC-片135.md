@@ -6834,3 +6834,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：TryParse 大小写敏感、不 Trim，仅规范小写码输入可接受，非缺陷。
 - **验证**：无码改；docgates-981 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片982（Abstractions/Feed）。
+## 八百六十四、片982：RssTransportReason.cs 深读（Abstractions/Feed・93→93 行・纯深读片・零码改）：异常五档识别、优先级与链封顶全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Feed\RssTransportReason.cs:1-93（93→93 行，未改）；无新测试文件。
+- **全绿面**：Refused/Tls/Timeout/Unreachable/Other 仅按类型分档，枚举序控制具体优先。
+- **核对**：Classify 交表键延迟取词；Detail 只供日志；MaxChainHops=8 封顶防自指链死循环。
+- **观察**：Detail 截断无省略标记，日志可读性观察，非缺陷。
+- **验证**：无码改；docgates-982 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片983（Integrations/Bookmarks）。
