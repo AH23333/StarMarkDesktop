@@ -7709,3 +7709,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **事务核对**：三腿均单语句不开事务，避免白占 IMMEDIATE 写锁；不进 FTS 无重建；无外键、同步 upsert 不碰，参数全部 AddWithValue 绑定。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1107（后续深读候选续审）。
+## 第九百八十九、片1107：RssSourceStatus.cs 深读（Core/Feed・85→85 行・纯深读片・零码改）：订阅源本轮状态六分支与缓存时光/下一轮文案复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Feed\RssSourceStatus.cs:1-85（85→85 行，未改）；无新测试文件。
+- **全绿面**：FromCache 用饱和 elapsed 夹 TimeSpan.MaxValue，按 <2min/1h/1d 分 JustNow/MinutesAgo/HoursAgo/DaysAgo，下一轮 UntilDue <=0 说 dueNow 否则 ceil 小时 dueIn，外包 cacheLine。
+- **分支核对**：Describe 依次 null→notInRound、Stopped、!Enabled、NotModified、Ok=false(failed 带 Error)、Entries.Count==0(emptyOk)、fetched；前六支用 StillThere(cachedTotal>0) 说明旧缓存仍在，fetched 用 Grew 仅总数不等时补增量。
+- **本地化核对**：全部 LocMessage 延迟取词；粘句走 `rss.statusJoin` 的 LocMessage.Fold 不 C# 拼接，分别各自标点并随语言；FromCache 内层片段同为 LocMessage 防半中半英。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1108（后续深读候选续审）。
