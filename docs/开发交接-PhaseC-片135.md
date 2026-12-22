@@ -13877,3 +13877,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **方法与读数**：本批反复区分「数汉字的尺看不见运行时替换」「日志串不进表」「锁进库的成品字不算瞬时面」；多批用对照快照自证减量而非只报新数；集成层与 Core 的收口都要求逐颗读到消费点或真机三语画面，造不出的分支照实登记未验证，不写成已实现。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1986（后续深读候选续审）。
+## 第一千八百六十八、片1986：待决策事项.md 深读（docs・节选 6501→7000 行・纯深读片・零码改）：P-193 尾–P-195 开头——P-194 活口子逐刀清零与屏幕读数收口。
+- **档**：docs\待决策事项.md:6501-7000（6501-7000 行，未改）；无新测试文件。
+- **P-193 余量与 P-194 登记**：WI-67 片4 把 ItemCardPolicy 八颗 label/tip 工厂改 LocMessage，Star 提示用三层套娃不另立分隔符；片5 交 WidgetLayout/WidgetSnapshot 的 Summary，四键落表；片7 把 AI 上屏链整扇 11 档交 50 颗键，删两颗零消费者死出口，剩 22 行皆给模型的提示词。新立 P-194：Core/Abstractions/Integrations 早已把字进表却在 Core 当场取词成 string，五把汉字字面尺全看不见，首次量得 Core 15 档 155 处、Abstractions 5 档 14 处、Integrations 1 档 10 处。
+- **P-194 逐刀**：WI-65a 按宿主分 A 长命必修、B 瞬面仍算射程、C 判非射程；WI-65b 片1 更新状态行两层同批、DateTimeText.RelativeMessage 补上，数据门名册 10→9；片2 RSS 列 13 处改 LocMessage，用已有 rss.statusJoin 胶水；片3a 画笔词厂 28 处＋CaptureGeometry 4 处，连接符交 LocJoin，退掉 common.rawValue 门；片3b 贴图两颗、识字 7 处、HotkeyGate/CaptureGate 各 2 颗，六档归零，宿主撤十道 rawValue 门并补 ocr.body.join；片4 提示卡三处、截图 8 颗键同批交，撤五道门，修 smoke test 显式 Render；片5a 缺图四政策句改 LocMessage；片5b 贴图组五颗念法交键＋实参，PinGrouping 整档归零；片5c 删 DateTimeText 四个无人用的 string 相对时间出口，停在 31 处/7 档且全部在册：UpdatePolicy 日志、TrayHost 重建、DateTimeText 双出口等。
+- **真机读数与结案**：片124-128 三语主窗转储，主尺命中 0 组并被迫开火自证，逐格覆盖由 10→23/35；片131/134/135 用 message-only 托盘窗直取、自窗开菜单与 HMenu 梯补齐存图成功/失败、托盘贴图组五键三语逐字，名册复称 28/35，剩 7 颗 capture.card.* 挂账；Phase C 片153 两列口径并一，现读 12 档/50 处；片159 RSS tooltip 三拍 A/B/C 整句换语，无法复现半句旧话，并记一次误清表后用会话转录抢回四键的事故；片160 逐颗读完 50 处＝日志 14、重建 12、已接线 16、每秒自愈 5、计数键 1、现念表 1、他条账 1，零必修，P-194 结案。片尾进入 P-195：AI 整理 FirstError 只在 FailedBatches>0 才被念，预算熔断那发原因没上屏。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1987（后续深读候选续审）。
