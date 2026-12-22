@@ -9319,3 +9319,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **XAML 接线**：`ClipboardPage.xaml` 必须同时含 `OpenRequested="Card_OpenRequested"` 与 `CopyLinkRequested="Card_CopyRequested"`；事件处理器名是字符串，接错只在运行时爆。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1337（后续深读候选续审）。
+## 第一千二百一十九、片1337：EnumWireContractTests.cs 深读（Tests・59→59 行・纯深读片・零码改）：ItemType 与 WidgetChromeMode 持久化整数序号冻结、ItemType 无洞全枚举及 Json 写整数的线格式契约复核。
+- **档**：tests\StarMark.Tests\EnumWireContractTests.cs:1-59（59→59 行，未改）；无新测试文件。
+- **ItemType 冻结**：八颗成员 File..StarMemorial 逐一断言 (int) 为 0..7，注释规定只许向尾部追加，禁止插入/重排，防旧备份或配置的整数静默重映射。
+- **无洞检查**：取 `Enum.GetValues<ItemType>` 整数排序后必须精确等于 0..7；历史片146 接 6、片358 接 7，测试在有人新增成员却忘归类时立即红。
+- **真实线格式**：`JsonSerializer.SerializeToElement(new Item{Type=...})` 断言 `type` 属性为 Number 而非 String，且 GitHubStar=2、Note=5；仓库无 JsonStringEnumConverter，备份校验和只重算已解析载荷查不出序号漂移。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1338（后续深读候选续审）。
