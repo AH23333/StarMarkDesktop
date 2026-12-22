@@ -10769,3 +10769,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **字体族清单**：按 fonts/ 下二级目录分组，RequiredFontFamilies 全在、XiaolaiFamilyName 片数 >0（决策 3 中档），名单外 strayFamilies 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1544（后续深读候选续审）。
+## 第一千四百二十六、片1544：BoardsSettingsGateTests.cs 深读（Tests・187→187 行・纯深读片・零码改）：画板设置接线闸（Phase C 片20）——开关默认关的整句式 Load() is { } d && == true（历史倒置教训）、关开关经 BoardsWindows.CloseAll 逐扇 CloseThroughNegotiation 收窗且排在存盘刷托盘后、VM/卡/主题下拉独立格复用主窗三档、托盘两入口同收、七键三列唯一。
+- **档**：tests\StarMark.Tests\BoardsSettingsGateTests.cs:1-187（187→187 行，未改）；无新测试文件。
+- **开关默认关**：StoreMain 有 bool? BoardsEnabled；StoreBoards 读 d.BoardsEnabled == true、写 d.BoardsEnabled = enabled，抹注释后无 != false；整句式 `Load() is { } d && d.BoardsEnabled == true` 在、默认开句式 is not { } d || 不在——片204 旧文只翻比较子不翻句式致未表态=开，碎片判据全绿而口径相反。
+- **关开关收窗**：VmBoards 含 StarMark.UI.Boards.BoardsWindows.CloseAll() 且位于 App.MainWindow?.ApplyTraySettings() 之后（先落盘刷托盘再动窗），仅 if (!value) 臂动窗；BoardsWindows.CloseAll 体先 lock 快照 windows = _open.ToArray()，逐扇 w.CloseThroughNegotiation() 并 catch（代码调 Close 不触 AppWindow.Closing，片205 真机钉静默关窗，片206 改协商）。
+- **VM/设置卡/主题格**：VmBoards 有 _boardsEnabled、SaveBoardsEnabled、ApplyTraySettings、if (_suppressBoardsApply) return;；VmMain 有 _suppressBoardsApply 置 true/false 与 Safe(_settings.LoadBoardsEnabled, false, "画板")；XAML 中 boardsTitle/boardsNote/ViewModel.BoardsEnabled 各 1 且 TwoWay；画板主题独立 BoardTheme 格：StoreMain int? BoardTheme、StoreBoards LoadBoardTheme 与 d.BoardTheme=(int)pref，VM _boardThemeIndex 与 LoadBoardTheme 回灌抑制成对，XAML boardsThemeTitle 1、ViewModel.BoardThemeIndex 1、ItemsSource ThemeOptions OneTime 复用主窗 ThemePreference 三档（不另写同义清单）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1545（后续深读候选续审）。
