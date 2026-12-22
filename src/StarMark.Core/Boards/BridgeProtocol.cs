@@ -374,9 +374,9 @@ public static class BridgeProtocol
         var stem = System.IO.Path.GetFileNameWithoutExtension(name);
         var ext = System.IO.Path.GetExtension(name);
         var suffix = "-" + n.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        var stem2 = stem.Length + suffix.Length > MaxStemLength
-            ? stem[..(MaxStemLength - suffix.Length)]
-            : stem;
+        var limit = MaxStemLength - suffix.Length;
+        var stem2 = stem.Length > limit ? stem[..limit] : stem;
+        if (stem2.Length > 0 && char.IsHighSurrogate(stem2[^1])) stem2 = stem2[..^1];
         stem2 = stem2.TrimEnd('.', ' ');
         if (stem2.Length == 0) return string.Empty;
         return stem2 + suffix + ext;

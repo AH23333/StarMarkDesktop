@@ -6682,3 +6682,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① Write 的 `ToString("O")` 产出 `+00:00` 而非注释旧称 `Z`，本轮保留产出字节不动，读侧零偏移两形都收；② System.Text.Json 把 `+` 转义为 `\u002B`，新测先断言转义形再替换，直接 `Replace("+00:00")` 空操作；③ `IsSafeRelativePath` 未拒 `*`/`?` 等 Windows 非法字符，本轮不扩。以上只记录不扩本轮。
 - **验证**：build 0/0（build958red.log/build958.log）＋旧码红 red958.trx 1 红（总计 1）＋定向 258/258＋docgates-958 34/34＋docgates-958b 34/34＋全量 `8614/8614`（wi37c-958.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片959（更新/清单边界续审）
+## 八百四十一、片959：BridgeProtocol.cs 深读（Core/Boards・414→414 行・实锤 1 颗 behavior 已修＋1 例门测）：序号截断劈开边界 emoji 留下未配对高代理。
+- **档**：src\StarMark.Core\Boards\BridgeProtocol.cs:377-379（现 414 行）；tests\StarMark.Tests\BridgeExportNameSurrogateTests.cs:1-35（新建，35 行；Fact :21）。
+- **实锤**：`WithSequenceSuffix` 在主干＋序号超 96 时 `stem[..(96 - suffix.Length)]` 硬切；96 单元主干里 emoji 横跨 94 刀口时（93 个 `a`＋🐱＋`b`），撞名 `-2` 留下未配对高代理，违「不许把一枚 emoji 切成半个」并让文件名/日志渲染成方块。修法：`:377-379` 算 `limit` 切片后，若尾字 `char.IsHighSurrogate` 再退一格，再走既有 `TrimEnd('.', ' ')`；产出 `93×a + "-2.png"`；仍 414 行，旧指针零漂移。
+- **门测**：新建 Fact `CollisionSuffix_DoesNotSplitEmojiAtStemLimit`（BridgeExportNameSurrogateTests.cs:21-34，新文件 35 行），构造 96 单元含 emoji 主干并断言 Sanitize 原样接受，取候选第二项断言无未配对代理且等于 `93×a + "-2.png"`；旧码 red959.trx 1 红 0 绿（总计 1），修后定向 153/153（target959.trx）。
+- **观察项**：① 合法代理对截断只会以高代理收尾，退一格足够，低代理孤立不会由切片产生；② 输入本身以孤立高代理结尾时撞名候选也顺手去掉该坏尾字（首项不动），无害收紧；③ 主干超 96 时 Sanitize 已整体换兜底，本缺陷仅在恰 96 且撞名加序号时触发。以上只记录不扩本轮。
+- **验证**：build 0/0（build959red.log/build959.log）＋旧码红 red959.trx 1 红（总计 1）＋定向 153/153＋docgates-959 34/34＋docgates-959b 34/34＋全量 `8615/8615`（wi37c-959.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片960（画板/导出边界续审）
