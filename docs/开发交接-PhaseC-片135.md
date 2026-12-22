@@ -11371,3 +11371,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **行为诚实面**：HonestTree 三档（StarMark.UI.exe/App.xbf/Updater 子目录 updater）写清单后 RunVerifier(9.9.9) exit 0；MakeZip 后带 zipPath 同验仍 exit 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1630（后续深读候选续审）。
+## 第一千五百一十二、片1630：ClipboardCaptureTests.cs 深读（Tests・256→256 行・纯深读片・零码改）：批次 ID 采集裁决链（去重→策略→建条目→落库）由纯参数静态 CaptureAsync 在临时真库上钉死——正常复制 CopyCount=1 记 App=Code；密码管理器来源 KeePass 不落盘；私钥/卡号/JWT 敏感形状即使可信来源亦拒；同一次复制连发同条 50ms/600ms 窗内只记一次、60s 后出窗再记同一条 CopyCount=2 历史仍 1 条；自有回声 NoteOwnWrite 在 t0+1s 吞掉不记、t0+60s 真再抄再计；空/单字符不记；文件列表副本 FormatFiles 标题取首行加省略号、正文全路径；未知前台 app=null 仍记库里 Subtitle 空串（显示侧现念）；null repo/dedupe 抛 ArgumentNullException；P-306 拖入口不带去重/回声只过策略（文本两次拖 CopyCount 2 仍 1 条；空/单字/私钥拒；文件路径同形；不可用路径拒；null 参数抛）；P-307 认领名单随草稿落库（DropFileNamesOf 出生即有）、同源再拖合并旧新认领并 CopyCount 2、无认领不留 key。
+- **档**：tests\StarMark.Tests\ClipboardCaptureTests.cs:1-256（256→256 行，未改）；无新测试文件。
+- **正常/排除/去抖**：NormalCopy CopyCount 1、App 为 Code、库 1 条；KeePass 返回 null 库 0；RSA 头/4111 卡号/JWT 三段式皆 null 库 0；同文 t 与 t+50/t+600 皆 null，t+60_000 非 null 且 CopyCount 2 库仍 1。
+- **回声/静默/文件/未知源/null 参数**：NoteOwnWrite 后 t0+1s null，t0+60_000 再记 CopyCount 2；null/空/单字 x 皆 null 库 0；文件两行路径 FormatFiles、Title 为 C:\a.txt…、Description 原两行；app=null 非 null 且 Subtitle 空串；CaptureAsync 传 null repo 与 null dedupe 各抛 ArgumentNullException。
+- **P-306 拖入两口**：ImportDroppedTextAsync 首次 FormatText 库 1，同文再拖非 null CopyCount 2 库 1；null/空/x/私钥皆 null 库 0；ImportFiles 两路径 FormatFiles Title 首行省略号 Description 两行；空参数与空白路径数组皆 null 库 0；ImportDroppedTextAsync(null,x) 与 ImportDroppedFilesAsync(null,paths) 与 (repo,null) 各抛 ArgumentNullException。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1631（后续深读候选续审）。
