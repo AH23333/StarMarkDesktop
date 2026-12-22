@@ -8178,3 +8178,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **错误分型**：Succeeded=Connected 且 2xx；用户取消 OperationCanceled 且 userToken 已取消原样重抛；其余 OperationCanceled 归 TimedOut 键 ai.transport.waitedOut；HttpRequestException 归 Unreachable、其他 Exception 归 Unknown，原文走 common.rawValue。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1174（后续深读候选续审）。
+## 第一千零五十六、片1174：StarHygiene.cs 深读（Abstractions・173→173 行・纯深读片・零码改）：fork 链归并候选、topic/语言重叠簇聚簇、读模型与坏 JSON 跳过复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\StarHygiene.cs:1-173（173→173 行，未改）；无新测试文件。
+- **全绿面**：FindForkMerges 建 OrdinalIgnoreCase 全名首行对照表；仅 fork 且 Parent 非空、非自指、上游在册且非同一行成候选；上游不在册为孤 fork 不报；FindForkMergesFromJson 经 GitHubStarExtra.TryReadJson 坏行跳过再委托纯判据。
+- **重叠簇**：DefaultOverlapThreshold=3；topic/language 各自字典聚簇忽略大小写；每行 topic 先 Trim 后再进 seen 去重防空白变体双计；空白 topic/语言跳过；计数 >= threshold 产出 OverlapFinding；FindOverlapsFromJson 复用同一解析段。
+- **契约核对**：只报候选不排序不处置，簇 key 为 Trim 后词（语言保留原大小写作 key）；行模型收窄 Topics/Language 避免整 meta 入判据；返回 ItemIds 为出现顺序列表。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1175（后续深读候选续审）。
