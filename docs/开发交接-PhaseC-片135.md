@@ -8759,3 +8759,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **行过滤/状态回填**：RebuildRows 按 PeriodCode 与 via（_lastResult?.Via ?? TrendingHtml）把 _last 过滤（needle trim 匹配 FullName/Description/Language 忽略大小写）重建 ItemCardViewModel(TrendingRowDraft.ForRow)；HasRowsChanged；EmptyHint 分 emptyNoCandidates（原始 0）与 emptyNoMatch(_last.Count,needle)（过滤后 0）及 null；fire-and-forget RefreshRowStatesAsync 读本机 star/书签回填两态失败 Warn 按钮仍可用；Describe 的 via/age/stale/fromCache/statusViaAge 与 LocMessage.Fold(statusNotice, head, Notice) 全交未取词键句不预 Render。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1257（后续深读候选续审）。
+## 第一千一百三十九、片1257：CompareActions.cs 深读（UI/Helpers・234→234 行・纯深读片・零码改）：对比篮翻转三态回执与入口护栏、≤4 篮并排对比面、失效项自动清篮、四行读数缺省诚实空、逐颗移除重建与清空仅提交后生效复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\CompareActions.cs:1-234（234→234 行，未改）；无新测试文件。
+- **翻转回执**：Toggle 验 vm 非空 Id>0 且 Type==GitHubStar（虚拟热榜行/启动器不进篮，入口 CanCompare 之外再守一道）；唯一状态取 MainViewModel.ToggleCompare；按 CompareToggleResult 给 InfoBarSeverity（Added Success / Removed Informational / 满篮 Warning）与 LocMessage compare.added(在篮数)/removed/full，ShowCompareNotice 4000ms 全局通知栏（star 卡跨页复用回执全局可见）。
+- **对比面开合**：ShowAsync 取 MainViewModel/仓储；content StackPanel；RefreshAsync 清空后按 Compare.Ids 加入顺序逐颗 GetByIdAsync，行没了或类型不再是 GitHubStar 就 main.RemoveCompare(id) 顺手清篮不摆空列；不足 2 项只显 compare.hint（不摆单列明细）；否则 ScrollViewer 包 BuildGrid（MaxHeight320 双滚动条）；CenteredDialog.ShowContentAsync(title compare.title, owner App.MainWindow, dedupeKey compare, 760×420, primary compare.clear, cancel dialog.close)；仅 Committed 调 main.ClearCompare()，取消不清；catch Error 不动篮。
+- **并排网格**：BuildGrid 列=标签 Auto+每项 Star MinWidth150；行=列头+四行 RowKeys（language/activity/license/stars）；行标 Locale.T(RowKeys[r])；列头 repo 全名（meta.FullName 非空否则 item.Title，粗体换行 MaxWidth210）+✕（点后 RemoveCompare 并整面 Refresh）；每格值：语言缺→「—」；活跃度 ActivityNames.NameOf(RepoActivityProfile.Classify(item,now)).Render()；license meta.LicenseDisplay 缺→「—」（取舍归模型层）；星数 long>0 给 `★ Grouped` 否则「—」；值全部 Wrap 排对应行列。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1258（后续深读候选续审）。
