@@ -9907,3 +9907,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **日期切换与档 builder**：恰好 30 天（ThirtyDaysInSeconds）改出 `yyyy-MM-dd`；MinutesAgoMessage(1/59)、HoursAgoMessage(3/23)、DaysAgoMessage(1/29) 的 Render 逐字正确，JustNowMessage 为“刚刚”。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1421（后续深读候选续审）。
+## 第一千三百零三、片1421：ClipboardImageIntakeTextTests.cs 深读（Tests・113→113 行・纯深读片・零码改）：设置页图片采集状态行三格交键（off/paused/on）、仅双开带三实测值 160/20 MB/16、三判据常量、超限拒绝同梯子带小数读实际体积、刚过线 1 字节塌成 20 MB 已知边界、过小拒收读数逐字。
+- **档**：tests\StarMark.Tests\ClipboardImageIntakeTextTests.cs:1-113（113→113 行，未改）；无新测试文件。
+- **三格分流**：DescribeImageIntake 在 collecting 真 imageOn 假→clip.intake.off；collecting 假 imageOn 真→clip.intake.paused（不得误写 on）；双真→clip.intake.on 且仅此格 Args 非 null；双假断言未直接测但同族。
+- **实测值绑定**：双开时 Args 等于 `{160, "20 MB", 16}`，分别来自 ClipAssets.ThumbnailMaxEdge=160、ClipboardPolicy.MaxImageBytes=20MiB 且 DescribeBytes 得“20 MB”、MinImageEdge=16；其他两格 Args 为 null。
+- **超限拒绝同梯子**：4000×4000 配 20.5MiB/21MiB/60MiB 三值均 ShouldRecordImage false，reason 含“图片 20.5 MB 超过”（或 21/60 MB）与“20 MB 上限，未记录”，修复旧整数除法导致“图片 20 MB 超过 20 MB”自相矛盾。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1422（后续深读候选续审）。
