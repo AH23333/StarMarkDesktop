@@ -6640,3 +6640,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① JSON 选项与 string 列表行为不变；② string 排除按字符枚举；③ 其余算符未动。
 - **验证**：build 0/0（build952red.log/build952.log）＋旧码红 red952.trx 1 红（总计 24）＋定向 37/37＋docgates-952 34/34＋docgates-952b 34/34＋全量 8608/8608（wi37c-952.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片953（规则/同步边界续审）
+## 八百三十五、片953：ItemRepository.Snapshots.cs 深读（Data・149→149 行・实锤 1 颗 behavior 已修＋1 例门测）：SQLite LIKE 对 ASCII 大小写不敏感，实例前缀 "Ab" 会连带读删兄弟 "ab"。
+- **档**：src\StarMark.Data\ItemRepository.Snapshots.cs:27,36,39,55,57,116-118（现 149 行）；tests\StarMark.Tests\SnapshotInstanceCasePrefixTests.cs:1-68（新建，68 行；Fact :45）。
+- **实锤**：旧实现用 `source_id LIKE @prefix ESCAPE '\'` 按实例圈定；SQLite LIKE 对 ASCII 默认大小写不敏感，`"Ab"` 与 `"ab"` 在 WidgetStorage.Normalize 按 Ordinal 是两个实例，但读 `"Ab"` 会连 `"ab"` 行一起捞，整实例替换更会删掉 `"ab"` 行。修法两处 SQL 改 `substr(source_id, 1, length(@prefix)) = @prefix` 的二进制精确前缀比较，参数改绑 `instanceId + "|"`，保持 149 行与 `:104-105` 旧指针零漂移；EscapeLikePrefix 原位保留。
+- **门测**：新建 Fact `CaseVariantInstanceIds_DoNotLeakOrDeleteSiblingInstance`（SnapshotInstanceCasePrefixTests.cs:45-67，新文件 68 行），先断 `"Ab"`/`"ab"` 读各只回本实例，再整实例替换 `"Ab"` 断兄弟 `"ab"` 仍存活；旧码 red953.trx 1 红 0 绿（总计 1，Assert.Single 收到 2 条），修后定向 16/16（target953.trx）。
+- **观察项**：① 默认实例 ID 为小写十六进制 Guid N，日常不撞大小写；手改 widgets.json/旧配置/公共 API 不保证，故仓储层兜底；② `|` 分隔符仍按既有编码直接拼；③ Replace 仍要求调用方传已编码且唯一的 source_id；④ EscapeLikePrefix 不再被调用，保留原位只为历史指针不漂移。以上只记录不扩本轮。
+- **验证**：build 0/0（build953red.log/build953.log）＋旧码红 red953.trx 1 红（总计 1）＋定向 16/16＋docgates-953 34/34＋docgates-953b 34/34＋全量 `8609/8609`（wi37c-953.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片954（仓库/同步边界续审）
