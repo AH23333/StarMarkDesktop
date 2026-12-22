@@ -12680,3 +12680,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **退出提示**：HintExit单独一行13粗体，注释说明换行属于布局而非表内字符，由UiStrings幕布节提供键。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1817（后续深读候选续审）。
+## 第一千六百九十九、片1817：FocusTimerWidget.xaml 深读（StarMark.UI・53→53 行・纯深读片・零码改）：专注计时组件——状态/大倒计时/任务三行、任务输入框、主按钮与停止、焦点/休息两个NumberBox隐藏步进改滚轮、提示行。
+- **档**：src\StarMark.UI\Views\FocusTimerWidget.xaml:1-53（53→53 行，未改）；无新测试文件。
+- **显示区**：竖栈Padding 12,10,12,12 Spacing 8；StatusText 11号、CountdownText 34粗体居中、TaskText 11号最多高32省略，均OneWay绑ViewModel。
+- **输入与操作**：TitleBox用widget.pomo.taskHint占位与WidgetInputBox样式，Text双向绑EditTitle；PrimaryButton文案绑PrimaryText走Click=Primary_Click；停止钮走widget.pomo.stop并以CanStop控制可用。
+- **时长设置**：四列网格放焦点标签/FocusBox/休息标签/RestBox；两NumberBox均1–180、SpinButtonPlacementMode Hidden，理由是真Compact会弹出巨大+/-浮层挡输入且Esc关不掉；SmallChange分别5/1、LargeChange 10/5，接ValueChanged与PointerWheelChanged。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1818（后续深读候选续审）。
