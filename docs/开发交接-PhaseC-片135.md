@@ -10566,3 +10566,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **翻页与相关度正向对照**：name 8 得 alpha01..alpha08（SearchService 分页把窗口加宽到本页末，截断在排序后不跳中间行）；relevance 5 仍只 5 条、不含 alpha01、含 alpha12——护栏不能反向把 P-49 换来的相关度短路也关掉。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1515（后续深读候选续审）。
+## 第一千三百九十七、片1515：BoardLinkGateTests.cs 深读（Tests・169→169 行・纯深读片・零码改）：画板链接两半（片68/P-249 前半）——页面拦引擎默认再递宿主顶层钩子、页面不开窗不判协议、宿主把开没开成念成痕且痕不带 URL、桥头九颗真发名单整段钉死、IsSafeExternalUrl 唯一定义在 Core。
+- **档**：tests\StarMark.Tests\BoardLinkGateTests.cs:1-169（169→169 行，未改）；无新测试文件。
+- **页面递宿主**：Js 原文恰 1 处 `postIn("open.external", { url: String(url) })`、Stripped 恰 1 处 onLinkOpen: function；BridgeProtocol.InboundFields["open.external"] 精确等于 [url]——字段名错整条会被 Check 判 MissingField 而不响。
+- **先拦后递**：HookBody 中 preventDefault 位置早于 postIn（先递后拦引擎两支 _blank/_self 已走）；含 `if (!url) return;`——钩子被两处消费点共用，无差别 preventDefault 会把别的分支一起闷掉。
+- **顶层与无二主人**：onLinkOpen 在 baseProps 深度 1（兄弟 excalidrawAPI 读回 1，UIOptions 里 image:false 读回 3 自证尺子）；Stripped 中 window.open/showSaveFilePicker/IsSafeExternalUrl 各 0（注释摘引不算残留）；Js 原文 https://、http://、indexOf("http 各 0（协议字面量必须原文数，抹字符串那份会把真字面量抹掉变恒绿）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1516（后续深读候选续审）。
