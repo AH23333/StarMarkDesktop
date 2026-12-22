@@ -9718,3 +9718,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **摘挂本体**：`SuspendAppWindowEventsForGesture` 含 2 处 `AppWindow.Changed -=`、`Resume...` 含 2 处 `+=`，均有幂等早退（`if (_appWindowEventsSuspended) return;` / 反向）与布尔翻转；构造器仍保留 2 处常态 `AppWindow.Changed +=`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1394（后续深读候选续审）。
+## 第一千二百七十六、片1394：FtsReservedWordTests.cs 深读（Tests・95→95 行・纯深读片・零码改）：FTS5 大写保留字 AND/OR/NOT/NEAR 须降级为字面检索词走前缀不抛语法错误、独立 AND 仍召回及混合大小写前缀仍生效的数据库复核。
+- **档**：tests\StarMark.Tests\FtsReservedWordTests.cs:1-95（95→95 行，未改）；无新测试文件。
+- **七种关键词不崩**：初始库种中文笔记、bread and butter、android runtime 三条；对“笔记 AND 工具”、独立 AND/OR/NOT/NEAR、rust NOT async、SQL OR NoSQL 调 SearchAsync，`Record.ExceptionAsync` 须为 null，修复前裸前缀生成 `AND*` 触发 fts5 语句级语法错误整条崩。
+- **保留字按字面召回**：搜独立 `AND` 结果标题须含“bread and butter”，说明被小写化去算符身份并以前缀匹配，不是简单丢弃或整条返空。
+- **混合大小写不过度降级**：搜 `And` 同时命中 bread and butter 与 android runtime，证明前缀匹配未被破坏。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1395（后续深读候选续审）。
