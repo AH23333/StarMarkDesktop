@@ -12036,3 +12036,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **.iss 纪律/运行时/提权**：[Code] 段头行首形零分号；共享框架检测六形；PrepareToInstall 五形无旧入口；每用户四形+卸载段两禁；winget 守卫与计数；[Files] 三形。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1725（后续深读候选续审）。
+## 第一千六百零七、片1725：MonitorWordGateTests.cs 深读（Tests・407→407 行・纯深读片・零码改）：WI-60 系统监控三层词门（P-188/192/193）——供话三层 Core/Probe/Native 零 Locale.T/Fmt/.Render；Probe 三颗 LocMessage? Error 零 string? Error；VM 三颗 private LocMessage?、零 string.Join、.Render() 恰 6、Locale.T 恰 1、零 Fmt 与三格贴成品串；宿主零 .Render；屏幕字归零：五档（VM/Core/Probe/Native/Host）ScreenWords 0，XAML 剥注释后 Text= 含 CJK 为 0、LocText.Key=widget.mon. 恰 5；KeyedCallSites 三档 watched=24 且实参=表槽；名单主人：Probe 11 颗各一且名单精确（11 个 widget.mon.err.*），Native 2 颗 fieldOffset/rowSize，VM 11 处 9 颗、accruing 恰 3、其余各 1；行名与勾选标签：Catalog 元组形零 string Label,，表无 widget.mon.row.net，Network 行名键=widget.mon.net，CPU/Mem 两颗与勾选键三语真不同，Network 同键；语言事实：Memory 行名中英日（中/日含 CJK、英零 CJK、三语互异），Network 中英异；带参 11 键（sysTimeWin32/memStateWin32/ifTableHelper/ifRowCount/rowSize/fieldOffset/三 Exception/mem.used/net.virtualFallback）三语每实参逐字在场、三语两两异、无花括号无键名；无参 10 键三语互异英文无 {；两颗刻意同形 row.cpu 与 upRate 三列相等且零 CJK，三语渲染同串，upRate 1 槽渲染含读数无 {，row.cpu 0 槽；套娃 note.join：两内层 LocMessage 在外层贴时取值，中文含两个内层词与全角分号、英文含两词无分号零 CJK 无 {，三语异，槽=2，VM 用 LocMessage.Fold(note.join, notes) 零 Aggregate 零旧 Of；重贴：VM 无 Locale.Changed，RepaintWords 调 row.Repaint 零 _probe./RebuildRows/Tick，MonitorRow.Repaint 取 LabelKey、零 _probe.，构造调 Repaint，Fail 无原因走 widget.mon.unavailable；XAML Label 绑 OneWay 非 OneTime。
+- **档**：tests\StarMark.Tests\MonitorWordGateTests.cs:1-407（407→407 行，未改）；无新测试文件。
+- **供话身份/屏幕归零/实参/名单**：三层双零零 Render、Probe 3/0、VM 3/0/6/1/0/无成品；五档 ScreenWords 0 与 XAML 两数；watched 24 全等；三档 11/2/11(9,3) 名单。
+- **行名/标签/母语读数**：Catalog tuple 形与旧字段零、禁 row.net、Network 同键、两勾选三语不同；Memory 三语字符性质；三带参组全实参在场与无花括号；无参 10 键。
+- **同形两键/套娃折叠**：row.cpu 与 upRate 三列相等零 CJK、三语同串、槽 1/0 与读数；note.join 两内层中英读数与符号差异、槽=2、VM Fold 与零旧两形。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1726（后续深读候选续审）。
