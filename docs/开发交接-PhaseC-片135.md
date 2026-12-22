@@ -7485,3 +7485,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：TryReadJson 不做 type 门，调用方作用域由 SQL source+type 限定；LanguageOf 对缺/空串语言归 null，保证空串不进直方图也不当筛选值。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1075（后续深读候选续审）。
+## 第九百五十七、片1075：MusicPlaybackMode.cs 深读（Core/Media・55→55 行・纯深读片・零码改）：播放模式三态切换、字形与本地化键复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Media\MusicPlaybackMode.cs:1-55（55→55 行，未改）；无新测试文件。
+- **全绿面**：NextMode 按能力跳过不可用态：Normal 能随机则 Shuffle 否则能循环则 Repeat；Shuffle 能循环则 Repeat 否则 Normal；Repeat 回 Normal；未知回 Normal。
+- **字形核对**：Glyph 用 Segoe Fluent 固定码位：Shuffle \uE8B1、Repeat \uE8EE、其余（Normal/未知）\uE8CB，避免无字形变豆腐块。
+- **本地化核对**：ModeKey 三态各一键 `widget.music.mode.shuffle/repeat/normal`，交键不交中文成品句，未知回 normal。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1076（后续深读候选续审）。
