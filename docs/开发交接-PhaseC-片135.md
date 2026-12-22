@@ -8367,3 +8367,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Save/Mutate**：Save 在降级态 WarnThrottled 拒写返 false；否则 CreateDirectory、写 .tmp、File.Move 原子覆盖、成功返 true；失败日志 Error 清 tmp 吞删异常返 false 保留旧档；Mutate 在同一重入锁内 Load→就地改→Save（无缓存）；Normalize 滤 null/非法 Id/大小写忽略重复 Id 保留首条，X/Y 非有限回 0，Zoom 交 CaptureGeometry.ClampZoom，Opacity 非有限回 1 否则夹 0.1..1，Version 强制 1。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1201（后续深读候选续审）。
+## 第一千零八十三、片1201：BackupEnvelope.cs 深读（Core/Backup・227→227 行・纯深读片・零码改）：桌面专用信封归属闸、载荷字段分层与缺省兼容、恢复结果计数族与异常只交键身份复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Backup\BackupEnvelope.cs:1-227（227→227 行，未改）；无新测试文件。
+- **全绿面**：AppId=starmark-desktop 与扩展侧 starmark 刻意互斥，靠里/靠外各一道唯一闸防读错档静默改库；CurrentVersion=1 同时是读侧前向拒绝上限；信封 app/version/exportedAt/checksum/payload 均有稳定 JSON 名与默认值。
+- **载荷分层**：Items/UserState/Tags/ItemTags 初始化非 null 常量节；Excerpts/ReleaseNotes/IssueBookmarks/GistBookmarks/AiChatTurns/ItemBoards 声明为可空列表走 WhenWritingNull，缺席≠空表，保证老备份校验和按规范序列化重算仍同形；WidgetsJson 原样保手写待办随记。
+- **恢复结果**：RestoreResult 全 init-only，Success 与 Cancelled 分开报；Message 为 LocMessage 身份交宿主贴屏时取词不存成品字；计数涵盖 Items/UserStates/Tags/Links/Widgets、图片/画板/拖入文件/README 各三颗（恢复/跳过/失败）及摘抄/版本笔记/issue/gist/问答/画板挂联恢复数。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1202（后续深读候选续审）。
