@@ -6724,3 +6724,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① EngineLanguage 为 null 回退请求 tag，避免成功结果语言栏变空；② 首轮 `:76` 口径未动；③ ScreenOcrReader 无注入边，因此以源码闸门钉赋值形态。以上只记录不扩本轮。
 - **验证**：build 0/0（build964red.log/build964.log）＋旧码红 red964.trx 1 红（总计 1）＋定向 70/70＋docgates-964 34/34＋docgates-964b 34/34＋全量 `8620/8620`（wi37c-964.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片965（识字/识别链边界续审）
+## 八百四十七、片965：LayerRules.cs 深读（Core/Capture・125→125 行・纯深读片・零实锤零观察项・零码改）：Z 序排法、指针让位/重排、玻璃穿透样式与 NearestAbove 全档实读，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Capture\LayerRules.cs:1-125（125→125 行，未改）；无新测试文件。
+- **全绿面**：`Rank` Strip1/Sheet2、绘制态 Board3/Pin4、其余 Board4/Pin3；`ShouldYieldPointer` 与 `ShouldReorderFor` 仅绘制态且按进程归属互斥；`ShouldGlassBeClickThrough = !GlassTakesPointer`；`IsSafeInsertAfter = topmost && usable`；`NearestAbove` 取严格高于自己且 rank 最大的角色，无则 null。
+- **观察项**：① NearestAbove 按角色而非窗口实例；② 未知角色 Rank 兜底 9；③ insertAfter 必须同时 topmost 与 usable。无实锤不扩改。
+- **验证**：无码改；docgates-965 34/34＋docgates-965b 34/34＋全量 `8620/8620`（wi37c-965.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片966（捕获/层级边界续审）
