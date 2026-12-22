@@ -9291,3 +9291,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清单边界**：先写正常清单并断言可编码，再把版本字段替换为 `1.2.3-../../outside`，断言 `UpdateManifestCodec.TryRead` 返回 false 且拒绝类型为 `ManifestRejectKind.Unreadable`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1333（后续深读候选续审）。
+## 第一千二百一十五、片1333：RssClientBodyTimeoutTests.cs 深读（Tests・52→52 行・纯深读片・零码改）：RSS 响应头后正文无限停顿须走客户端总超时并归为 timeout 错误键的流式回归复核。
+- **档**：tests\StarMark.Tests\RssClientBodyTimeoutTests.cs:1-52（52→52 行，未改）；无新测试文件。
+- **夹具**：`HeaderThenStallHandler` 立即返回 200 响应，内容流用 `StallStream.ReadAsync` 无限等待取消令牌模拟“头已到、正文卡死”；`HttpClient.Timeout` 设 200ms，外层另设 5s 兜底取消。
+- **断言**：`RssClient.FetchAsync` 结果 `Status == Failure`、`Error` 非空且键精确等于 `rss.fetch.err.timeout`，证明正文停顿被归为超时而非普通 IO 失败或永久悬挂。
+- **分层超时**：客户端自身 Timeout 控制总时长，外层 guard 只防测试无限挂起；夹具只实现需要的 ReadAsync，其余 Stream 成员抛 NotSupportedException 防止误走同步路径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1334（后续深读候选续审）。
