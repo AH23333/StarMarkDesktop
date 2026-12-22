@@ -13331,3 +13331,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **四方向与可行性**：A差异化四格标签搜索活动置顶是护城河；B抄胶囊分组拓扑性能外观但分组与每kind独立HWND冲突宜折衷组合栏；C新内容Glance强烈推荐天气音乐可选；D文件格多语言Native AOT与sidecar不建议；表列工程量风险推荐度与参考文件。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1910（后续深读候选续审）。
+## 第一千七百九十二、片1910：全方位改造提示词-2026-09-18.md 深读（docs・179→179 行・纯深读片・零码改）：全面改造执行指令书——主题冻结根因与十二反模式、Phase0至6任务与硬约束质量门及总验收清单。
+- **档**：docs\全方位改造提示词-2026-09-18.md:1-179（179→179 行，未改）；无新测试文件。
+- **上下文与现存问题**：产品定位与分层栈列全；留存问题含主题切换六处应用资源画笔、十六编译警告、多窗口状态不同步、DI兜底、启动入口缺发布与快捷方式；已定决策留WinUI3、三规则治主题、WeakReferenceMessenger、构造注入、保持UI层薄。
+- **主题根因与反模式**：应用请求主题首窗后冻结，代码走Application.Current.Resources在切换后拿到旧主题画笔致白字白底，已建ThemeBrush与显式字典；十二反模式含x:Bind默认OneTime、ItemsRepeater不设DataContext、窗口无OnClosed、AppWindow.Move坐标结构、SELECT列序对应MapItem、async void保护、带Platform构建、Upsert保用户状态、禁空catch、定时器复用、沙盒环境变量。
+- **Phase任务**：Phase0勘察清警告；Phase1清零画笔滥用补字典组件窗主题重建并加grep守门；Phase2消息类型与增删改置顶开关主题发送接收注意线程与注销；Phase3消ServiceLocator兜底；Phase4置顶全链路排查与组件管理吸附自启；Phase5发布脚本与快捷方式及README；Phase6补测试与文档。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1911（后续深读候选续审）。
