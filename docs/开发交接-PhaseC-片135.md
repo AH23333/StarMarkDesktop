@@ -10587,3 +10587,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **别处名字交实参且角标现取**：pin.group.title 恰 3 处（P-260 GroupTip 两枝＋穿透句指托盘那一行）；图形名走 AnnotationTools.Shapes.Select(...) 1 处；档位名交 LocJoin 2 处且无 string.Join(" / ", Annotation.；Pin 恰 2 处 Locale.Fmt("pin. 且不含 LocText.Set/Attach——角标每次状态变化重贴，常驻路只会多空壳。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1518（后续深读候选续审）。
+## 第一千四百、片1518：ClipboardCopyImageGateTests.cs 深读（Tests・171→171 行・纯深读片・零码改）：右键「复制图片」（ClipIMG-2d）守门——交 Byte 位图不交路径、回声登记早于 SetContent 且登记像素、无图行早退并说原因、两处菜单同序（复制链接→复制图片→贴到桌面→放到画板→预览）、VM 只问 Core、文件侧解码转码与解码身份各唯一、缺文件句共用政策层。
+- **档**：tests\StarMark.Tests\ClipboardCopyImageGateTests.cs:1-171（171→171 行，未改）；无新测试文件。
+- **交数据不交路径**：ItemCardActions.CopyImage 方法体含 SetBitmap、CreateFromStream、Clipboard.Flush()（不 Flush 窗口挂起内容就没）、Task.Run；不含 CreateFromUri（交位置粘出来是路径）、SetStorageItems（那才是复制文件）、SetText、ReadAllBytes、TryDecodePng（读盘解码留文件侧，两处各读算出两种哈希回声失效）。
+- **回声与拒绝**：NoteClipboardOwnImageWrite 位置早于 Clipboard.SetContent 且实参 frame.Bgra（登记像素非文件字节，系统会把 PNG 重排成 CF_DIB 广播回来）；`if (!vm.CanCopyAsImage) return;` 动作自己也收住；坏消息走 LocMessage.Of("card.copyImage.fail")＋ShowError＋why。
+- **两菜单同序**：ItemContextMenu.Build 里 CopyUri < CopyImage < PinImageToDesktop < SendImageToBoard < ShowsPreview，出现只看 vm.CanCopyAsImage；ItemCard.xaml ContextFlyout 里 Menu_CopyLink < Menu_CopyImage、card.menu.copyImage 键、恰 3 处 ViewModel.CanCopyAsImage（三出口各一）、Menu_PinToDesktop 后 Menu_SendToBoard 且 card.menu.toBoard、BoolToVis；Card CS handler 直调 ItemCardActions.CopyImage(ViewModel)，不抛 Requested 事件（卡片十余处复用，走页面事件必有一处点了没反应）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1519（后续深读候选续审）。
