@@ -11056,3 +11056,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Normalize 清洗**：含 null、空 Id、重复 Id first 的档归一保 first(X=10 首个) 与 second 共 2 条；AbC123 与 abc123 归一保 AbC123（Windows 同一 pin-*.png）；../outside、..\..\outside、C:\Windows\evil 全丢只留 safe 且 store.PngPathOf("..\\..\\outside") 抛 ArgumentException；nan 档回落 X/Y/Zoom/Opacity 全 0→1，wild(Zoom6/Op0.01) 夹到 MaxPinZoom 与 0.1，floor(Zoom0.1/Op3) 夹到 MinPinZoom 与 1。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1585（后续深读候选续审）。
+## 第一千四百六十七、片1585：BoardBridgeShapeGateTests.cs 深读（Tests・209→209 行・纯深读片・零码改）：Phase C 片12 画板族写法形状闸——设备名判据一颗主人三读者（CLOCK$ 只住 DeviceNamePolicy，备份/清单/桥各调 IsReservedStem 且不自带成员表）；桥的进向命令名只许 BridgeProtocol 名单本体＋BoardWindow 分发 switch 两处（读抹注释后代码且带 BoardPolicy 注释正件）；自给尺寸上限必带真存在的正本出处（取紧邻文字块的 /// 不按窗口，EngineReported 两颗除外、ImageCeilingsMeasured 已 true）；Fault 五颗各有恰一处生产者 return。
+- **档**：tests\StarMark.Tests\BoardBridgeShapeGateTests.cs:1-209（209→209 行，未改）；无新测试文件。
+- **设备名一颗主人**：全 src 含 "CLOCK$" 的文件恰等于 DeviceNamePolicy.cs；BackupPathPolicy 用 DeviceNamePolicy.IsReservedStem 恰 1 次、UpdateManifestCodec 恰 2 次（包名与解包路径两入口）、BridgeProtocol 恰 1 次，三读者代码都不含 "CLOCK$"（备份侧曾自带 22 行且不认 CLOCK$，与清单侧算法两套口径）。
+- **桥名唯一与防误伤正件**：抹注释后含 bridge.ready 的文件恰 [BridgeProtocol.cs, BoardWindow.cs]（名单本体＋已接线分发 switch）；BridgeProtocol 的 InboundCommands 与 OutboundEvents 各 1 处；原文件 rawHolders 含 BoardPolicy.cs 而 codeHolders 不含（注释里那句「崩那一拍等 bridge.ready 再来」证明尺按代码读准了）。
+- **上限出处闸**：BoardPolicy.cs 原文中 CeilingNames 非空（片58 起 SceneBytesCeilingBytes 在名单）；每颗 offender 在原文找 `public const (int|long) NAME =` 声明行，取其正上方连续 /// 块，块内须匹配 bin/WI\d+/…txt 且至少一颗真在盘上（* 按通配查）；两颗 EngineReported\w+ 常量仍在，代码含 ImageCeilingsMeasured = true；CeilingNames 正件：ImageBytesCeiling 与 MaxSceneFileBytes 都被抓，片24 的 CloseFlushBudgetMs 与 MaxRecreatePerWindow 不被抓（名字形状须同时含尺寸词与档位词）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1586（后续深读候选续审）。
