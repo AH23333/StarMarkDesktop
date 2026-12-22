@@ -7121,3 +7121,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **继承核对**：扫描、Profile 目录过滤、书签解析、映射与去重全部复用基类与 BookmarkItemFactory，本类无额外状态或逻辑。
 - **验证**：无码改；docgates-1022 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1023（后续深读候选续审）。
+## 第九百零五、片1023：TodoAttachment.cs 深读（Abstractions・15→15 行・纯深读片・零码改）：待办附件记录模型与托管副本路径判据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\TodoAttachment.cs:1-15（15→15 行，未改）；无新测试文件。
+- **全绿面**：`TodoAttachment(Name, Path)` 不可变 record；Name 供展示、Path 存最终形态，Linked＝源路径、Copy＝%LOCALAPPDATA%\StarMark\attachments\todo\<行id>\ 下副本。
+- **契约核对**：extra_json 的 attachments 数组以 `{n,p}` 存最终形态；是否托管副本不看记录字段而看路径前缀（TodoAttachmentPolicy.IsUnder），删条目护栏单前缀判断即可。
+- **边界核对**：跨条目托管副本与用户原件不被误删；条目 id 段由存储层构建路径，本 DTO 不校验也不拼路径，无 I/O 无状态。
+- **验证**：无码改；docgates-1023 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1024（后续深读候选续审）。
