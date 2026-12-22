@@ -9823,3 +9823,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **撤眼睛与留真删**：Chrome.cs 与 WidgetWindow.xaml 均不得含 HideButton/HideButton_Click；`PopulateMenu` 保留 `widget.menu.removeOne` 与 `_manager.RemoveAsync(_instanceId)`，真删入口仅右键与设置页（后者另有确认门）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1409（后续深读候选续审）。
+## 第一千二百九十一、片1409：ForgottenSortUiGateTests.cs 深读（Tests・105→105 行・纯深读片・零码改）：“被遗忘的 star”最久未打开排序接线门——两键三语无占位英文无汉字、下拉第 6 档具名 tipKey、打开路径 fire-and-forget 埋点带 catch、浏览/搜索两腿 forgotten 同用 COALESCE(last_opened_at,0) ASC 且置顶最前、键各问一次。
+- **档**：tests\StarMark.Tests\ForgottenSortUiGateTests.cs:1-105（105→105 行，未改）；无新测试文件。
+- **词面**：sort.forgotten 与 sort.forgottenTip 两键 TryGet 成功，三语非空、三语均不含 `{0}`（短标签/提示不能漏花括号上屏），en 列无汉字。
+- **下拉接线**：`MainWindow.Search.cs` 须含 `"sort.forgotten", "forgotten"` 档名/排序键配对，及 `LocOption.T("sort.forgotten", "forgotten", tipKey: "sort.forgottenTip")` 具名实参，防位置字面量误把排序键当词条键。
+- **打开埋点形状**：`ItemCardActions.cs` 在真 URI 分支内（剪贴板/画板不埋点）须 `_ = repo.TouchOpenedAsync(item.Id, DateTimeOffset.UtcNow.ToUnixTimeSeconds()...`，同分支含 `catch (Exception touchEx)` 与 StarLog.Warn，埋点失败不炸开条目。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1410（后续深读候选续审）。
