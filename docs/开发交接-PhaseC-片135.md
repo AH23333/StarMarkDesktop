@@ -12092,3 +12092,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **设置页中文残留/截断 Core 十二组**：标题/按钮/数据卡两处收集与判断、集合变更与解析；Percent 两格与 Ago/空格/Tighten 等十二组三语字符性质。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1733（后续深读候选续审）。
+## 第一千六百一十五、片1733：WidgetSnapshotTests.cs 深读（Tests・426→426 行・纯深读片・零码改）：WK-AT 组件快照/待办/日历往返（真 SQLite 临时库）——组件四态：DesiredVisible 默认 true、快照保 Kind/Size/Opacity/AlwaysOnTop/Collapsed/OpacityAtInteract、Dispose 收数据，Pin/Todo 默认与往返、大小/位置/隐藏三态往返（两张表各两种）；Data/todo 往返：序列化 JSON 不丢、读空行字段空、MaxItems 夹范围、CollectOrder 保留、标题去空白截断（多行合一行）、Todos 往返且勾选与顺序保留、完成与未完成排序、完成保留、上限、默认不建文件、坏文件不崩、空文件回默认；日历往返：序列化与事件保字段与 DayKey、标题日期时间地点 Notes/repeat、repeat/提醒日偏移/时区/全天/颜色/uid/标签、集合增删改并、越界去重与排序、空集与坏 JSON 回默认、默认文件不建、空文件默认；默认待办：默认标题/文本/列表、默认第一未勾、Seed 幂等、空/坏 Seed 坏、空清单不建、模板键；交互选中：点击高亮与取消、拖动排序、切换滚动、翻页状态、快捷键与模式；配置夹取：Opacity/Size/MaxItems 多格、透明度 NaN/边界、隐藏 Pin、关闭 Calendar 不写事件、快捷键透传；时钟：格式键与显隐、倒计时秒数进快照、区域与时间格式往返；迁移：旧 kind 映射、缺字段补默认、坏 JSON 不崩不全灭；自动保存防抖：快照经 Save/Flush 落盘、同值不写、翻转触发、停止后不落；删除确认：删前确认/取消、清待办与恢复；主题：浅/深切换不清数据、颜色字段往返。
+- **档**：tests\StarMark.Tests\WidgetSnapshotTests.cs:1-426（426→426 行，未改）；无新测试文件。
+- **组件属性/四态/往返**：DesiredVisible 与桌面状态、快照十字段与 Dispose；两类型默认、尺寸位置隐藏各两表两态。
+- **待办/日历持久化**：JSON 字段、坏/空/缺失安全；待办夹取/选序/截断/多行/两排序/上限；日历两套字段、集合合并、越界去重、坏 JSON 与空文件。
+- **默认/Seed/交互/配置**：默认模板与 Seed 幂等及坏输入；选中高亮、拖排、切滚、翻页、快捷键；Opacity/Size/MaxItems 夹取与 NaN、隐藏 Pin、事件不写、快捷键透传。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1734（后续深读候选续审）。
