@@ -13149,3 +13149,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **集成分级与风险**：一级含Everything/Ditto/TagSpaces/QuickLook/FlowLauncher借鉴；二级含USN自建索引/DeskBox格子/插件系统等；三级自动化与包管理愿景；FTS5数值过滤必须外部表JOIN防全表扫描悬崖；风险矩阵覆盖WinUI效率设计器线程安全查询阻塞Shell崩溃与书签锁。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1884（后续深读候选续审）。
+## 第一千七百六十六、片1884：组件重构R3收官阶段工作文档.md 深读（docs・88→88 行・纯深读片・零码改）：Todo/QuickNote/Clock三组件迁出code-behind——五提交明细、CheckBox用Click防重入、Clock启停接线与后续三组补记。
+- **档**：docs\组件重构R3收官阶段工作文档.md:1-88（88→88 行，未改）；无新测试文件。
+- **阶段范围与提交**：按R1/R3路线把最后三颗code-behind组件迁为独立XAML加VM且数据契约零改；五提交含三颗迁移、清xUnit2031告警与路线状态置✅，合计13文件，构建零警零错且169/169。
+- **关键决策**：CheckBox订阅Click不订阅Checked/Unchecked以免赋值触发刷新循环；集合Clear再Add保持Normalize排序并改善输入框与滚动；Tick加no-op守卫；Clock定时器迁组件由宿主可见性驱动并Unloaded兜底；视觉与旧实现对齐。
+- **验证与局限**：每提交构建加三轮测试，残留grep零代码，Core diff为空；独立评审子代理两次启动失败改由主线走查，GUI交互待人工冒烟；建议保留防重入纪律。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1885（后续深读候选续审）。
