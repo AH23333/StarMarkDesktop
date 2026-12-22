@@ -12596,3 +12596,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界**：UserControl x:Class指到代码侧，XAML不写文字、不挂事件、不引业务VM，只负责外观壳。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1805（后续深读候选续审）。
+## 第一千六百八十七、片1805：board.html 深读（tools/boards・24→24 行・纯深读片・零码改）：源码工作树画板页——与assets基线逐字同形，CSP四维自持、EXCALIDRAW_ASSET_PATH前置、引擎bundle与桥脚本按序引入。
+- **档**：tools\boards\board.html:1-24（24→24 行，未改）；无新测试文件。
+- **CSP**：meta只锁frame-src/object-src/base-uri/form-action为none，理由与资产版一致：虚站响应没有WebResourceRequested可加头，且不能让资源维把外站字体请求带进来。
+- **DOM与样式**：单root容器满视口，body零边距白底，index.css先入；页面本身不放工具条、弹窗或业务节点。
+- **加载契约**：内联先设window.EXCALIDRAW_ASSET_PATH=/，再excalidraw.min.js后board-bridge.js；顺序颠倒会让引擎找不到字体/语言资源或桥拿不到全局。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1806（后续深读候选续审）。
