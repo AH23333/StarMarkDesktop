@@ -9795,3 +9795,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **九宿主正向凭据**：ConvertedHosts 固定 9 家（ItemCardPolicy、BrowserBookmarksSource、AiFailures、AiClassify、ClipboardPolicy、RssParser、AlarmPolicy、DittoSource、TodoWidgetViewModel）每家在 src 中须含 `TextTrim.` 且无手写切片匹配，名单长度恰 9 防删名静默变宽。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1405（后续深读候选续审）。
+## 第一千二百八十七、片1405：BackupCancelGateTests.cs 深读（Tests・102→102 行・纯深读片・零码改）：备份导出/恢复可取消接线门——仓储八处以上长循环检查令牌、迁移 Reindex 带 ct 重载、仅直写路清半截且写前查取消、Core 分档 cancelledBefore/Mid 与通知、UI 真令牌作用域与取消命令配对的源码复核。
+- **档**：tests\StarMark.Tests\BackupCancelGateTests.cs:1-102（102→102 行，未改）；无新测试文件。
+- **仓储与迁移听令牌**：`BackupRepository.cs` 中 `ct.ThrowIfCancellationRequested()` 至少 8 处且含 `RebuildSearchTextAndIndex(conn, ct)`；`MigrationRunner.cs` 保留 None 旧签名与 `(SqliteConnection conn, CancellationToken ct)` 新重载，且 ct 检查至少 2 处（读行/回写两段）。
+- **Core 清半截与分档**：`BackupService.cs` 中 `TryDeletePartial(target);` 恰 2 处（仅直写 target 两路，zip 原子 temp+Move 不清）、`ct.ThrowIfCancellationRequested();` 恰 4 处（两直写写前查＋Reindex 后＋附件解包后）；含 cancelledBefore、cancelledMid 两键与 `DataChangeHub.Notify(DataChangeKind.Items)` 停在半路也刷新；BackupEnvelope 含 `Cancelled { get; init; }`。
+- **UI 真令牌与范围**：`SettingsPage.Backup.cs` 不得出现四处 `CancellationToken.None` 装样子调用；含 Begin/EndBackupCancelScope、cancelledExport、cancelledBefore、`rr.Cancelled` 分档；VM 含 Begin/End 方法、`_backupCts?.Cancel()`、RelayCommand；XAML 绑 CancelBackupCommand 与 IsBackupCancellable。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1406（后续深读候选续审）。
