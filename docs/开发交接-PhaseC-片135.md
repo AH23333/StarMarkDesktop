@@ -9340,3 +9340,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **空表边界**：`IsOn(null,null)`、`IsOn(false,null)` 为 false，`IsOn(true,null)` 为 true，说明 stated 的布尔语义独立于源列表是否缺失，只有 null 才需要回退判断。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1340（后续深读候选续审）。
+## 第一千二百二十二、片1340：LocalFileIndexGateTests.cs 深读（Tests・60→60 行・纯深读片・零码改）：本地磁盘搜索门控默认关闭优先、未装服务仅提示提权不显扫描、启动阶段推进与就绪才查询的纯逻辑断言复核。
+- **档**：tests\StarMark.Tests\LocalFileIndexGateTests.cs:1-60（60→60 行，未改）；无新测试文件。
+- **默认关最高优先**：即使 ServiceInstalled/ServiceRunning/IndexReady 全 true，只要 Enabled=false 就判 Disabled，且查询/扫描进度/提权请求三问全 false，保证零内存零打扰。
+- **未安装支路**：Enabled=true 但 ServiceInstalled=false 时判 NeedsSetup，只允许提权提示，不显示扫描进度、不允许查询，避免未授权先报“首次扫描中”。
+- **阶段阶梯**：已安装未运行→Starting；运行中未就绪→Indexing；运行且就绪→Ready；`ShouldShowScanProgress` 仅 Indexing 为真，`ShouldQuery` 仅 Ready 为真，其他阶段全拒绝。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1341（后续深读候选续审）。
