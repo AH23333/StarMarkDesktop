@@ -12232,3 +12232,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **分页**：60+100 两页接续与 f0000；全页不重不漏160；越界空停；负偏移两格首屏。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1753（后续深读候选续审）。
+## 第一千六百三十五、片1753：TrendingFetchTests.cs 深读（Tests・486→486 行・纯深读片・零码改）：热榜抓取两腿/退避/安全上限与缓存编解码（假传输不触网）——HTML 腿成功报 TrendingHtml 无 Notice 且不碰 API；HTML 失败降 SearchApi 有 Notice 且带 language:rust；HTML 200 但零条算失败走兜底并带 htmlZero 键；两腿皆败抛 TrendingException 含 bothEmpty 与两码403/401。退避：429 Retry-After 3s 只重试一次且共两请求；一小时夹到20s；404 不重试。Token：只发 api.github.com、抓页裸奔；空白不发；tokenProvider 每请求现取且 Trim（tk-old 后 tk-new）；provider 空白不发。取消：OperationCanceled 直穿且不降级只一请求；超时（TaskCanceled 内阁 TimeoutException）HTML 腿按失败兜底带 htmlFailed，API 腿按双败抛含 allFailed/apiFailed。响应体：5M HTML 超限兜底含 tooLarge；坏 JSON 抛异常。缓存：编解码往返字段齐全 HasContent；五类坏档 null、null repo 元素当缺；越界 fetchedAt 夹0、StateKey 前缀与语言规整（Rust 变 rust、null 空）；本地日依赖偏移与极值 max/min 不溢、跨午夜分日；DescribeAge 缺/非法 null、分钟/小时/天档、未来 justNow、小时与天截断不四舍五入。
+- **档**：tests\StarMark.Tests\TrendingFetchTests.cs:1-486（486→486 行，未改）；无新测试文件。
+- **两腿四格**：HTML 成功无 Notice；失败降级带语言与 Notice；零条判失败 htmlZero；双败含双码与 bothEmpty。
+- **退避与 Token**：429 一次 3s、上限20s、404 不重试；页无证、API Bearer、空白与 provider 空白不发、provider 现取 Trim。
+- **取消/超时/上限/坏 JSON**：取消直穿不降级；两腿超时分别兜底与双败键；5M 超限 tooLarge；坏 JSON 上报。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1754（后续深读候选续审）。
