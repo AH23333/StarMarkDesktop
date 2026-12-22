@@ -9578,3 +9578,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **App 错峰**：StaggerDelay 唯一出处为引擎 `TimeSpan.FromMinutes(3)`；`App.xaml.cs` 两处触发臂分别 `await Task.Delay(...StaggerDelay)` 与 `TimeSpan.FromSeconds(30) + ...StaggerDelay`，避开同步分页与巡检探针。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1374（后续深读候选续审）。
+## 第一千二百五十六、片1374：CompareBasketTests.cs 深读（Tests・83→83 行・纯深读片・零码改）：对比选择篮三态翻转、上限 4 拒绝且不污染篮、插入顺序保持、缺席移除无操作与幂等清空的纯逻辑复核。
+- **档**：tests\StarMark.Tests\CompareBasketTests.cs:1-83（83→83 行，未改）；无新测试文件。
+- **翻转对称**：新建 CompareBasket 对 id=7 首次 Toggle 返 Added 且 Contains 真、Count=1；再 Toggle 返 Removed 且清空计 0。
+- **满篮保真**：依次加入 1..MaxEntries 均 Added；第 5 颗 99 得 Full、Count 不变且不包含 99；移除 2 后再 Toggle(99) 得 Added，证明 Full 无拉黑等副作用。
+- **顺序与幂等**：Toggle 3、1、2 后 `Ids` 等于 `[3,1,2]` 保持插入顺序供对比列摆位；Remove(99) 对缺席 id 无操作；Clear 后 Count=0、Ids 空，空篮再 Clear 不抛。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1375（后续深读候选续审）。
