@@ -8017,3 +8017,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清理核对**：CleanAsync 不接界面旧名单而是自己重扫防刚被复用的名字被误删；空待清回全零不是完成；DeleteAll 逐个取消检查，删前取 FileInfo.Length 算清掉体积，TryDelete 失败计失败并 Warn。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1151（后续深读候选续审）。
+## 第一千零三十三、片1151：CanvasShapes.cs 深读（Core/Canvas・133→133 行・纯深读片・零码改）：矩形/椭圆/箭头/折线展点描边与采样密度复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Canvas\CanvasShapes.cs:1-133（133→133 行，未改）；无新测试文件。
+- **全绿面**：Outline 按工具分派：Rectangle 四角闭口走一圈；Ellipse 以拖拽矩形为外切框；Line/PolyLine 直回 from/to；Arrow 箭杆+两撇；非图形兜底直线便于定位接线错。
+- **采样核对**：椭圆半轴至少 1 原地按也落小圈，步长取 min(半径*1.2, sqrt(8*max半轴)) 同时满足弦高≤1 与不超过笔宽，点数 ceil(π(rx+ry)/step) 夹 16..512，首尾重复点闭口。
+- **箭头/折线核对**：Arrow 长度<1 退化 from/to 不猜方向；头长 clamp(radius*4,10,60)，张角 30° 固定 cos/sin 亮圆，点列 `[from,to,撇1,to,撇2]` 借取大合成返回重涂不变深；PolyLinePreview 不足两点回空防孤点。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1152（后续深读候选续审）。
