@@ -10384,3 +10384,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **VM 初值与兜底**：SettingsPageViewModel.cs 按包含锚查 `private double _cacheBudgetMb = ` 与 `private int _maxCacheCount = `（前挂 [ObservableProperty] 故不按行首）及 `Safe(_settings.LoadCacheBudgetMb,` 与 `Safe(_settings.LoadMaxImageCacheCount,`，四行都必须含 PerformanceSettingsPolicy.。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1489（后续深读候选续审）。
+## 第一千三百七十一、片1489：PruneSingleItemTagsTests.cs 深读（Tests・149→149 行・纯深读片・零码改）：清理单条目标签真库行为——靶子是非隐藏计数恰为 1 的标签、摘全部关联含隐藏残留、只删关联不删 tags、索引与 auto_tagged 位同收、计数 0 幽灵不动、无靶子空手回。
+- **档**：tests\StarMark.Tests\PruneSingleItemTagsTests.cs:1-149（149→149 行，未改）；无新测试文件。
+- **靶子与返回名单**：四条目（独苗／共享+另一颗独苗／共享／无标签）执行 PruneSingleItemTagsAsync 后返回按 SQL 码点序 [另一颗独苗, 独苗]（另 U+53E6 在 独 U+72EC 前）；标签云只剩共享 Count=2；条目本身一颗没少、共享条目的标签只剩共享。
+- **隐藏残留与幽灵**：可见+隐藏共享「混合」时清理把两条关联都摘掉（只摘可见半边会留计数 0 幽灵），隐藏件专属保留并以 Count=0 幽灵留在云里；全隐「全隐」计数 0 不属靶子，不在返回且关联保留（用户看不到它们，动了等于删看不见的信息）。
+- **索引与来源位同收**：手动置 auto_tagged=1 的条目被清标签后 search_text 仍含标题「2023」但不含被摘标签「独门」，auto_tagged 清回 0（用户动过标签，自动徽标消失）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1490（后续深读候选续审）。
