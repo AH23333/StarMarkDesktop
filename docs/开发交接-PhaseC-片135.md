@@ -12008,3 +12008,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **坏消息**：缺文件/无路径三形/谎扩展/截断 PNG/超 20MB 共五组断言；历史行与文件路 bytes/BGRA 同且 why 空并 finally 删。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1721（后续深读候选续审）。
+## 第一千六百零三、片1721：BoardBackupChainGateTests.cs 深读（Tests・391→391 行・纯深读片・零码改）：集成矩阵第六行场景→备份链（Phase C 片146，真跑沙盒盘）——夹具只用 ScenePath 造板并登记 _mine 收尾只删自造；导出：两板进包 BoardsPrefix 前缀、manifest 字节逐字不变、clips/drops/readmes 三族计数与字节恒 0、无 .. 路径；混入 .bak/scene.tmp/not-a-scene.txt 三颗进不了包，仅清单+一块板两条；计划两块有一块没造时 reported=1 与 CountBoardEntries=1；还原：包里两块一缺一在，opened true/carried 2/written 1/skipped 1/failed 0，缺的回写字节等包里、已有的一字节不动、临时件不残留；恶意包：合规名写好、.bak 名与 .. 越界名与半截 JSON 三颗 skipped、written 1/skipped 3/failed 0 分箱、拒写名不落盘、半截文档不落盘；两族前缀互不吃：板包 CountBoard=1/Clip=0/Readme=0，删盘后 Extract 得 1/0/1，无可读板包 carried 0 且 Count 0；.json 纯清单 Count 0、Extract Carried 0 且 Opened true 不抛；接线：ExportWithClipImagesAsync 含 PlanBoardScenes、AgreeExtensionWithContent 恰 1，carries = 四族任一非空，全库零 carriesImages/includeBoards/carryBoards；恢复三数 BoardsRestored/Skipped/Failed 接 boards 三数；表含导出外层 {0}..{7} 与合并/覆盖回执三槽及 restoredBoards/restoredBoardsFailed/exportedBoards/carriesBoards；导入确认框读 CountBoardEntries 与 carriesBoards/exportedBoards，BoardsRestored>0 调 BoardSceneIndex.BackfillAsync；画板目录唯一主人 BoardPolicy 用 Subdirectory(BoardsDirectoryName)，全 src 零 Subdirectory("boards") 字面，BoardSceneStore 转发 Folder/PathOf/TempSuffix；四族解包收 CancellationToken，取消时抛 OperationCanceledException 不被吞成 opened。
+- **档**：tests\StarMark.Tests\BoardBackupChainGateTests.cs:1-391（391→391 行，未改）；无新测试文件。
+- **导出**：两板前缀名与 manifest 逐字、三族零/零、无 ..；三脏件过滤到二条目；计划 2 存在 1 报 1 与数 1。
+- **还原**：一缺一在得 2/1/1/0 且字节/不动/无残留；恶意包 4 携带含好/坏名/越界/半截，written1 skipped3 failed0 分箱且拒写。
+- **族隔离/纯清单/接线**：板包 1/0/0 删盘还原 1/0/1，空包 carried0/Count0；纯清单 0/Carried0/Opened true；导出接线四形、全库零旧键两词；三数与表七颗键及宿主 Count/Backfill 两形。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1722（后续深读候选续审）。
