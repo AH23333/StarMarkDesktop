@@ -11343,3 +11343,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **行构造槽位与转发**：GridVm 的 new ItemRowItem( 与 SearchVm 的 new SearchResultItem( 每处顶层逗号切分恰 8 段且 parts[4] == ItemCardPolicy.GlyphOf(it.Type)；CardVm SourceIcon 方法体箭头右侧等于 ItemCardPolicy.GlyphOf(Type) 且无 switch。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1626（后续深读候选续审）。
+## 第一千五百零八、片1626：BulkTaggingTests.cs 深读（Tests・253→253 行・纯深读片・零码改）：PA-1 批量打标签写入基元（真库临时档，连接数计往返）——只补缺不替换已有；标签行不分大小写复用同一颗（FrontEnd/frontend 目录只一条）；无新增不写库不添活动足迹（幂等重放 工具 与 工具 带尾白仍 0）；search_text 连同标签重算（含 财报/2023/年度 展开）；空白与 null 折叠、重复名去重、Id 0 与负数跳过只计有效条；中途已删条目跳过不回滚；每条变更一条 ItemModify 活动且 ItemKey 为 Local:sourceId；40 条×2 标签批量 1 连接 vs 逐条 AddTagAsync 80 连接（且 1×4<80）；500 条跨 IN 分块仍 1 连接且末条挂上；空输入与空标签数组 0 连接；灌 505 条后批量打标活动环仍 ≤500。
+- **档**：tests\StarMark.Tests\BulkTaggingTests.cs:1-253（253→253 行，未改）；无新测试文件。
+- **语义前三**：已有 手打过 再挂 手打过+新标签 changed=1 得两条按码点排序；两条目分别挂 FrontEnd/frontend 后 GetAllTags 只看大小写不敏感只 1 行；已挂 工具 再挂 工具带尾白 changed=0 活动总数不变。
+- **搜索文本/折叠/中途删除**：打 财报 后 search_text 含 财报、2023、年度；含空白/null/重复与 Id 0/-7 的混合批 changed=1、标签去重后 乙 甲 且 -7 无标签；已删 bt6 与在库 bt7 同批 changed=1 只剩 正常；单条打 标签甲 得一条活动 Title 活动甲、Kind=ItemModify、ItemKey=local:bt8a。
+- **往返次数**：40 条各两标签批量 changed=40 且 bulkOpens=1，逐条 double 循环 loopOpens=80 且 bulkOpens*4<loopOpens；500 条分块 changed=500、opens=1 且末条有 分块标签；空 assignments 与 Id0 空标签数组各 0 且连接 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1627（后续深读候选续审）。
