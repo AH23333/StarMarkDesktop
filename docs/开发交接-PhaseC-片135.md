@@ -10166,3 +10166,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **工厂/VM/宿主三接线**：Factory 含 Register Release → new ItemGridWidget(ItemGridMode.Release, w)（零新 Locale.Changed 订阅）；VM LoadAsync 方法体含 GetActivityByKindAsync(ActivityKind.ReleaseSeen, 200, CancellationToken.None) 与 ApplyEvents(recs)，含 Regex `ItemGridMode.Release => LocMessage.Of("widget.release.empty")`；Host 含两处 `mode is ItemGridMode.Activity or ItemGridMode.Release` 与 `ViewModel.Mode is ...`，EventRow_Tapped 含 `ViewModel.Mode != ItemGridMode.Release` 与 `LauncherEx.TryOpenAsync(row.Uri)`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1458（后续深读候选续审）。
+## 第一千三百四十、片1458：SettingsLayoutGateTests.cs 深读（Tests・132→132 行・纯深读片・零码改）：设置页摆位门——按自维护标签深度扫描（非正则切 </Grid>，剥注释保行号），页内每颗带 ColumnDefinitions 的 Grid 每个直接孩子都必须显式写 Grid.Column，防漏写掉进第 0 列与邻居重叠（Ollama 地址曾盖住标题）；ThemeSelect 与 LanguageSelect 两张单控件卡的名字 TextBlock 须在左格 Grid.Column="0" 且挂 settings.general.themeTitle / settings.languageTitle，ComboBox 同在第 1 列，同一行内完成。
+- **档**：tests\StarMark.Tests\SettingsLayoutGateTests.cs:1-132（132→132 行，未改）；无新测试文件。
+- **扫法**：Markup 将 XML 注释替换为等行数换行保留报错行号；Rows 用正则匹配起止标签并维护 Frame 栈，仅把非属性元素（名不含点）直接子元素归父 Frame，遇带 ColumnDefinitions 属性的 Grid 记列定义，自闭合立即出栈，嵌套 Grid 不影响归属。
+- **全局不漏列号**：NoElementOnSettingsPageLandsInAColumnWithoutNamingIt 对每颗 Cols 非空的 Grid 每个直接孩子检查 Attrs 是否含 `Grid.Column=`，缺失即收集 `L行 <名>（父 Grid 起于 L行，列定义=…）`，断言 offenders 空。
+- **两张单控件卡同排**：TheThemeAndLanguageNamesSitInTheSameRowAsTheirPickers 分别找直接孩子含指定 ComboBox x:Name 的 Rows 恰 1 条，行内名 TextBlock 且带 `Grid.Column="0"` 的恰 1 且其属性含对应标题键，而 ComboBox 直接孩子恰 1 且属性含 `Grid.Column="1"`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1459（后续深读候选续审）。
