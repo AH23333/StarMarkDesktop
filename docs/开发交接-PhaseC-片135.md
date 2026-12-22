@@ -10096,3 +10096,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **自订重贴与摘除**：原文含 Locale.Changed += RebuildWords 与 -=；不得 LocText.SetKey(LunarBlock/CountdownBlock（会冻结实参）；Unloaded += 到 Loaded += 之间的区段须含 Locale.Changed -= RebuildWords，防挂在 Loaded 越挂越少。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1448（后续深读候选续审）。
+## 第一千三百三十、片1448：WidgetZOrderPolicyTests.cs 深读（Tests・128→128 行・纯深读片・零码改）：空闲期组件 Z 序纯策略——靠下在上防投影压顶边、同 Top 左侧在后窗最上（列表首为最上）、句柄 0 丢弃、重复句柄保留首个、按 DisplayKey 分组先于位置、全平局按 StableKey；新增 DQ 两格用 B(U+0042) 与 a(U+0061) 在 Ordinal 与文化排序分歧对钉死 DisplayKey 分组与 StableKey 兜底均用 StringComparer.Ordinal，仅断言 Ordinal 结果与宿主区域无关。
+- **档**：tests\StarMark.Tests\WidgetZOrderPolicyTests.cs:1-128（128→128 行，未改）；无新测试文件。
+- **位置与平局**：Top 400 的 b 排在 Top 100 的 a 前（下在上）；同 Top 200 时 Left 500 的 b 在 Left 0 的 a 前（左侧靠后窗居顶）；同 Top/Left 200/300 时 StableKey "a" 排 "z" 前。
+- **过滤与去重**：WindowHandle=0 的候选被剔除只剩有效 7；同句柄 5 两颗只留首个 StableKey="first"；空输入返空。
+- **分组先于位置**：DISPLAY2 的 Top 900 与 DISPLAY1 的 Top 100 共存时 DISPLAY1 在前，屏幕分组是首要排序键。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1449（后续深读候选续审）。
