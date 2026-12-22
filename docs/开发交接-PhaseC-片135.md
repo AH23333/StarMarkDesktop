@@ -10440,3 +10440,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **页面族形状**：ResearchPage.xaml.cs ctor 经 App.Services.GetRequiredService 取 VM；OnNavigatedTo 执行 LoadCommand；OnNavigatedFrom 摘 OnEmptyHintChanged 与 OnProgressChanged 两订阅；Toggle_Click 调 ToggleCommand.ExecuteAsync(row)；RowLink_Click 调 ItemCardActions.OpenUriAndReport(uri)；EmptyHint/ProgressLine 走 LocText.SetMessage；XAML Queue 单向绑定、IsDone 单向（视觉翻在点击拍，真值等库写完回填）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1497（后续深读候选续审）。
+## 第一千三百七十九、片1497：AccentResourceSyncGateTests.cs 深读（Tests・156→156 行・纯深读片・零码改）：自定义色只走背景缓存刷新，禁全局强调色资源覆盖与强制重解主题，保留 AppPalette 纯算术契约，并钉启动/保存/组件刷新/主题传播接线。
+- **档**：tests\StarMark.Tests\AccentResourceSyncGateTests.cs:1-156（156→156 行，未改）；无新测试文件。
+- **纯算术契约**：AccentRamp 对 #12B76A 得五档固定 RGB（41C588/71D4A6/10A55F/0E9255/0D804A），全实色、亮档亮度递增、暗档递减且分别跨过原色；MixToward 的 t=0 原样、t=1 纯白、t=99 纯黑、t=-3 原样且恒实色；纯黑纯白极端至少 3 颗互异且端点停住（白 l2==c、黑 d3==c）。
+- **删掉的写入器不许复活**：AccentResourceSync.cs 文件必须不存在；全 src 代码不含 AccentResourceSync、SystemAccentColor 字面、RethemeAccent；ViewModel 无 accentChanged；App/ViewModel/WidgetWindow/WidgetManager 四档 Code 均无 Retheme。
+- **启动与保存接线**：App.xaml.cs 中 `Helpers.ThemeAccent.Apply(fileSettings.LoadThemeAccent());` 恰 1 且早于 MigrationRunner EnsureSchema（迁移与首窗创建前填好背景缓存）；ViewModel.Save 中 accentText 按 AccentIndex==1 取 ToHexText 否则 null、SaveThemeAccent 1 处、ThemeAccent.Apply(accentText); 1 处，且先于 RefreshThemeIcon、ScheduleAppearanceReapply（防抖合并，不直调 RefreshAppearance）、mgr.RefreshAppearanceAsync 三刷新；全 src ThemeAccent.Apply( 共 2 处。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1498（后续深读候选续审）。
