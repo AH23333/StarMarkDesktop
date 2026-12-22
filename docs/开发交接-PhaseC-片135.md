@@ -10811,3 +10811,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **空转缓存与锁读保护**：5 次 no-op Mutate 只 DiskReads=1、DiskWrites=0；持 FileShare.None 独占时 Load 回退空档，Mutate 回调确实见空且 return true，但返 false、DiskWrites=0、盘上真实配置完好（P-16：一次文件占用清空全部组件配置那形状）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1550（后续深读候选续审）。
+## 第一千四百三十二、片1550：AiSettingsWiringGateTests.cs 深读（Tests・189→189 行・纯深读片・零码改）：AI 设置页三格接线（R4）——分类模型格装载与保存成对且 _aiClassifyModelHeld 透传消失、超时与预警比例各过判据且装厂压写盘闸、两分类调用点都读超时、固定批量数只来自常数、上下界常数只住 ClassifyRunner/预算判据读统一 WarnRatio、去重夹在拆分与每次合并之间且预估同刀、两应用入口共用 _aiApplying 闩与列表禁用。
+- **档**：tests\StarMark.Tests\AiSettingsWiringGateTests.cs:1-189（189→189 行，未改）；无新测试文件。
+- **三格与分类模型**：SettingsPage.xaml 的 TabAi 内有 AiClassifyModelBox、AiTimeoutBox、AiWarnRatioBox；SettingsPage.Ai.cs 装载 `AiClassifyModelBox.Text = stored.ClassifyModel` 与保存 `ClassifyModel: AiClassifyModelBox.Text`，且不含 _aiClassifyModelHeld（临时持有人留着会长第二事实源）。
+- **超时与预警过存储**：超时 handler 有 `if (_aiLoading) return;`、InitAiOrganiseSection 置 _aiLoading = true，store.SaveAiBatchTimeout(asked) 与 LoadAiBatchTimeout()；预警走 store.LoadAiBudget().WithWarnRatio(percent)，InitAiUsagePanel 调 RefreshAiWarnRatioNote()，handler 同闸，页面不赋 WarnRatioOverride =；StoreAi 的 Load/Save 超时都过 ClassifyRunner.NormalizeTimeoutSeconds，LoadAiBudget 经 budget.WithWarnRatio(ratio)（读取消毒，判额与展示同实例）、SaveAiBudget 写 d.AiWarnRatio = budget.WarnRatioOverride；OrganiseCoreAsync 与 TryInstantClassifyAsync 两处调用都传 timeoutSeconds: _store.LoadAiBatchTimeout().Seconds。
+- **常数唯一与判据口径**：DescribeFixedBatchLimits 用 ClassifyPrompt.MaxItemsPerBatch、UserBudgetChars、MaxReferenceTags 与 AiRequest.MaxPromptChars（真正会挡的闸同数）；StoreAi/PageAi/PageUsage 均不含 MaxTimeoutSeconds =、MinTimeoutSeconds =、DefaultWarnRatio =、WarnRatioOverride =；AiBudget.Judge 用 MonthlyTokenBudget * WarnRatio 且不读 WarnRatioOverride（否则未设过预警的用户被熔断前没提示）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1551（后续深读候选续审）。
