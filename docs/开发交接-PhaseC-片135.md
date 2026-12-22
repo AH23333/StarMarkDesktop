@@ -7268,3 +7268,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **安全核对**：删除护栏仅用该条目托管目录前缀，跨条目副本与用户原件均不会被误删；record 值相等便于列表去重比对。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1044（后续深读候选续审）。
+## 第九百二十六、片1044：EdgeBookmarksSource.cs 深读（Integrations/Bookmarks・16→16 行・纯深读片・零码改）：Edge 书签源路径、SourceId 与测试构造复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Bookmarks\EdgeBookmarksSource.cs:1-16（16→16 行，未改）；无新测试文件。
+- **全绿面**：继承 BrowserBookmarksSource，SourceId=ItemSources.Edge，BrowserSubPath=`Microsoft\Edge`，默认路径指 `%LOCALAPPDATA%\Microsoft\Edge\User Data\Default\Bookmarks`。
+- **构造核对**：提供无参与显式 bookmarksPath 构造，后者交基类用于测试/自定义；不改变生产默认路径解析。
+- **边界核对**：与 Chrome 子类保持同构，SourceId 走共享常量；Edge 与 Chrome 书签解析共用基类 parser，差异只在路径与来源标识。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1045（后续深读候选续审）。
