@@ -8738,3 +8738,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **面板输入**：TextChanged 重新过滤；KeyDown ↑/↓ 边界夹住并 ScrollIntoView 选中项（用户看得见选中行）、Enter 执行选中行、Esc 关闭；ItemClick 鼠标点哪行执行哪行；Backdrop_Click 关闭；PaletteInput 每次 Open 清空且无条目搜索（定位是命令跳转，搜索框常驻主窗），复用主窗浮层不建独立窗。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1254（后续深读候选续审）。
+## 第一千一百三十六、片1254：CanvasService.cs 深读（UI/Services・226→226 行・纯深读片・零码改）：屏幕画布静态编排字段、持久层/荧光/脏区/光晕快照、折线与选择态实例化、穿透读状态机与回报双出口复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Services\CanvasService.cs:1-226（226→226 行，未改）；无新测试文件。
+- **屏幕/预算**：FrameGap 33ms（30fps 足够淡出光晕）；DragThrottleMs 16 节流拖动提交；Screen 保存 LayeredCanvasWindow、物理 Bounds、DIP Scale、Persistent 缓冲、InkDoc（SurfaceRole.Board+屏号）、Drawing 半成品（刻意不进历史防撤销半椭圆，抬手才 ToAnnotation 入历史）、EphemeralInk Trail、Dirty 脏区表、Composited（曾烤进持久层的并集，撤销/丢弃要照它擦，不能只按剩余笔迹算）、LastGlow、GlowAt、GlowRadius（算脏区与叠圆同快照防滑杆中途变半径）、LastFlushMs。
+- **状态/输入态**：静态 Screens/_toolbar/_frame/_busy、_tool Pen/_colorIndex/_widthStep；ClickThroughHere 读 AnnotationHub.Stage.GlassTakesPointer 不存第二份穿透位；Press 枚举 None/Drawing/Ephemeral/QuickPen/Shape/PolyLine/SelectMove/SelectBand 与 _press；_haloAlways；_shapeFrom；折线 _polyPoints/_polyScreen/_polyColour/_polyWidth（跨按保存风格防画到一半变粗细颜色）；_selectTool；选择 _selected 按 Annotation 实例非下标、_selectionBoxes/_selectScreen/_selectOrigin/_selectOffset；橡皮筋 _bandFrom/_bandTo；_pressScreen 记归属屏。
+- **对外读口/事件**：IsRunning=Screens.Count>0；IsClickThrough；PressInFlight=_press!=None（每帧验层跳过）；HasWorkInProgress=折线或选中非空（Esc 第一级退）；Tool/ColorIndex/WidthStep/HaloEnabled；CursorCircleRadiusDip 每帧从 SettingsStore 现读并退 DefaultRadiusDip（与幕布亮区共用，不缓存防通知漏）；Palette 转发 Annotation.Palette；StateChanged 事件与 RaiseStateChanged；_panel 快捷键面板窗（不参与穿透，排工具条下画布上）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1255（后续深读候选续审）。
