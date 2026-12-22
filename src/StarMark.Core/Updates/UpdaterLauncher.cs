@@ -117,8 +117,15 @@ public static class UpdaterLauncher
     }
 
     private static bool Inside(string candidate, string parent)
-        => Path.TrimEndingDirectorySeparator(candidate).StartsWith(
-            Path.TrimEndingDirectorySeparator(parent) + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
+    {
+        var trimmedCandidate = Path.TrimEndingDirectorySeparator(candidate);
+        var trimmedParent = Path.TrimEndingDirectorySeparator(parent);
+        if (string.Equals(trimmedCandidate, trimmedParent, StringComparison.OrdinalIgnoreCase)) return true;
+        var prefix = Path.EndsInDirectorySeparator(trimmedParent)
+            ? trimmedParent
+            : trimmedParent + Path.DirectorySeparatorChar;
+        return trimmedCandidate.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>
     /// 起那个进程。<b>参数走 <c>ArgumentList</c> 而不是拼一条长串</b>：安装路径里带空格是常态

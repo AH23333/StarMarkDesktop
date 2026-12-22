@@ -6703,3 +6703,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 只兜目录名，清单内文件路径仍以编解码器相对路径闸为准；② 不新增枚举，沿用 `DiskWriteFailed`；③ Windows 设备保留名由 OS 异常落同一兜底，未单列。以上只记录不扩本轮。
 - **验证**：build 0/0（build961red.log/build961.log）＋旧码红 red961.trx 1 红（总计 1）＋定向 279/279＋docgates-961 34/34＋docgates-961b 34/34＋全量 `8617/8617`（wi37c-961.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片962（更新/暂存边界续审）
+## 八百四十四、片962：UpdaterLauncher.cs 深读（Core/Updates・140→147 行・实锤 1 颗 behavior 已修＋1 例门测）：Inside 漏掉落点与安装目录重合及根目录父路径，重合时会把安装树递归删掉再塞入更新器。
+- **档**：src\StarMark.Core\Updates\UpdaterLauncher.cs:119-128（140→147 行）；tests\StarMark.Tests\UpdaterLauncherInstallBoundaryTests.cs:1-56（新建，56 行；Fact :17-55）。
+- **实锤**：旧 `Inside` 仅 `StartsWith(parent + 分隔符)`，`home == InstallDir` 判 false；旧码继续走到 `TryCopyTree` 的 `Directory.Delete(target, recursive: true)`，把安装目录里的 `keep.txt` 删掉并复制更新器，返回 `Started`（旧码 red962.trx 1 红）。同时父目录为 `C:\` 时 `Trim` 保留根尾分隔符再补一枚变双分隔符，漏判全部子路径。修法：显式修剪两端、先判相等，再用 `EndsInDirectorySeparator` 决定是否补分隔符，保持 OrdinalIgnoreCase；`:21` 旧指针不动。
+- **门测**：新建 Fact `HomeEqualInstallDir_IsRejectedWithoutWipingInstallTree`（UpdaterLauncherInstallBoundaryTests.cs:17-55，新文件 56 行），令 homeRoot 下以当前 PID 命名的目录即安装目录，放假 `StartRunner` 与真 runner 源文件，断言 `NotStarted`、未起进程且安装目录 `keep.txt` 仍在；旧码 red962.trx 1 红 0 绿（总计 1），修后定向 95/95（target962.trx）。
+- **观察项**：① 只改 Inside 判据，不改 PrepareAndStart 顺序，不新增路径归一化；② 相等时在 SweepStaleHomes/TryCopyTree 前返回，不碰盘；③ 根目录重复分隔符盲区一并消除。以上只记录不扩本轮。
+- **验证**：build 0/0（build962red.log/build962.log）＋旧码红 red962.trx 1 红（总计 1）＋定向 95/95＋docgates-962 34/34＋docgates-962b 34/34＋全量 `8618/8618`（wi37c-962.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片963（更新/启动边界续审）
