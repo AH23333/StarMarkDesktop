@@ -9368,3 +9368,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **防御层理由**：即使清单编解码通常已拒坏版本，旧版本或手造 trusted 判决仍可能传入；暂存层不能信任上游单点校验，否则会以版本名为子目录递归清理时越界。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1344（后续深读候选续审）。
+## 第一千二百二十六、片1344：ClipboardDropBackupWriteLockGateTests.cs 深读（Tests・61→61 行・纯深读片・零码改）：拖入文件恢复写回必须与 TryWriteAsync 共用写锁、拿锁前不得落临时件、放锁后成功落盘的并发门复核。
+- **档**：tests\StarMark.Tests\ClipboardDropBackupWriteLockGateTests.cs:1-61（61→61 行，未改）；无新测试文件。
+- **反射取锁**：通过 NonPublic|Static 反射取 `ClipboardDropFileStore.WriteLock` 静态 SemaphoreSlim；测试先 `WaitAsync` 占住共享锁，构造 claimed 集合后启动 `WriteBackFromBackupAsync`。
+- **等待验证**：`Task.WhenAny(task, Task.Delay(200))` 断言 winner 不是任务本身（旧码绕过锁会立即完成），且锁未放行期间 `ListFiles()` 为空，一个临时件都不许落盘。
+- **放行后收口**：测试调用 `gate.Release()` 并标记 released，任务必须在 10 秒内返回 true 且目录恰有一个正式文件；finally 防未释放时重复释放锁。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1345（后续深读候选续审）。
