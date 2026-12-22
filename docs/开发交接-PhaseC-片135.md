@@ -8276,3 +8276,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清单核对**：Ollama 读 names，空且 body 不含 models 判 notModelList，含 models 则允许零模型成功；OpenAI names 空判 emptyInventory；两者非 2xx 都带 FromStatus+Detail；连接层错误透传 Failure/Problem。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1188（后续深读候选续审）。
+## 第一千零七十、片1188：DiagnosticsService.cs 深读（Core/Diagnostics・188→188 行・纯深读片・零码改）：诊断条目键+实参模型、库体积/实际 schema/计数容错、各源可用性/同步检查点与 ETag 中间省略复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Diagnostics\DiagnosticsService.cs:1-188（188→188 行，未改）；无新测试文件。
+- **全绿面**：DiagnosticEntry Label/Value 全 LocMessage，Fact 走 diag.fact 直通管机器事实；Collect 依序收录 BuildInfo.Display、可选 StartupProfile 分段耗时（diag.value.startupSegments 带连接串）、DbPath、DbSize、schema 版本、条目总数按四类分列、items_fts/activity COUNT、各源可用性、GitHub last_synced_at/etag。
+- **容错核对**：GetDbSizeBytes 累加 db/-wal/-shm，异常回 0；schema 读 sync_state.schema_version 与 MigrationRunner.CurrentVersion 比对：缺失/非数→schemaUnrecorded、相同→Fact、不同→schemaMismatch、异常→queryFailed；Scalar 异常同归 queryFailed；源值交 SourceAvailabilityText.Of(kind,available,hint)。
+- **时间/ETag**：FormatUnixSeconds 空/非正/非数/超范围→diag.value.never，否则本地时间 Invariant yyyy-MM-dd HH:mm:ss 防佛历漂移；ETag 空→etagNone，否则 ShortenEtag ≤24 原样，超则头12+…+尾6；计数总数累加 counts.Values，缺类回 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1189（后续深读候选续审）。
