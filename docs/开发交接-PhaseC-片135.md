@@ -12477,3 +12477,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **求值族/瞬时提示/兜底**：表达式14种真输入取错误句（empty/tooLong/trailing/divZero/overflow/badNumber/unknownName/unsupportedChar/incomplete/missingRParen/extraRParen/percentNoNumber/needNumber/deepNest）；27行双向对账、走不到名单13项各有理由且源码真在问；UI六句Locale.T与copied用Fmt、clip.status.copyFail两处、禁LocText.SetKey；IdleText一处主人两调用；三列同槽；复制失败句全表唯一；两catch与numberRange/unspecified兜底接线、除零判在NaN前、无裸new CalcResult；SupportedNames常量单处且不抄进句子。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1788（后续深读候选续审）。
+## 第一千六百七十、片1788：LivingSourcePointerGateTests.cs 深读（Tests・768→768 行・纯深读片・零码改）：活档指针闸门（banned裸号与散文行号、66逐字锚双向在场、带前缀盲区与歧义、第三档文档棘轮、裸简写尺自咬）——以四步Resolve与行基计数钉住指针可搜与历史证据边界。
+- **档**：tests\StarMark.Tests\LivingSourcePointerGateTests.cs:1-768（768→768 行，未改）；无新测试文件。
+- **主指针闸门与锚**：两活档为待决策事项与excalidraw深析；源根src/tests/tools/scripts/build，跳bin/obj/TestResults/.vs/.git/node_modules；禁项39条名号与散文禁串8条不得写回；66颗RewrittenAnchors须源档读得到且两活档合体也念得到；Pointer认半/全角冒号与区间；Resolve按全路径/后缀/裸尾段/.尾段解析且不把前缀简写放宽；FallenPointerBaseline=18、PrefixBlindPointerBaseline=0、AmbiguousPrefixPointerBaseline=0。
+- **尺自证与盲区/歧义**：Resolve("Core/Widgets/WidgetStorage.cs")空、("WidgetStorage.cs")非空；FallenPointers非空防恒绿；PrefixShapes只收带前缀既非全路径也非后缀可认且末段有候选，歧义与盲区各列一维不可合并；当前PrefixedAbbreviationShapes为0；活档各超10万字、源索引超300档且含partial搜索档；禁项与锚张数钉39与66。
+- **散文行号与第三档**：Prose抓「第N行」且须同行带§21.0/那一版把出处写成/由这颗顺序得出的判断三指称之一；当前ProsePointerBaseline=10、未带指称0；BannedProseHits复用同一判据；第三档报告/坑表/审计的散文行号基线17/24/0只钉总颗不要求指称，因全是历史叙述；名单与基线长度各3钉死。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1789（后续深读候选续审）。
