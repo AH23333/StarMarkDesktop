@@ -13555,3 +13555,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **AX–BI 独立复核、代理线索与三新透镜**：AX 深化 P-13 栈可读性权衡推荐 A1、五路复核净；AY 修 DbConnectionFactory 含分号路径连接串 475；AZ 修浏览 starred/collected 排序、语言筛选限 githubstar、GitHub per_page 钳 1..100，转 P-17..P-20；BA 深化 P-17/评审 P-19/新需求 P-21；BB 纯模型、窄化溢出、比较器三透镜净；BC 修 FTS 空关键词与裸 AND* 崩、AnchorDate 越界、PageSize 小截断、null 备份 NRE 至 508，转 P-22/P-23/P-24；BD 三透镜净并补 Import 200 批边界测 509；BE 转 P-25、GitHub ISO 契约护栏 512、P-26；BF 安全/凭据/PII 日志审计净并收尾汇总。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1942（后续深读候选续审）。
+## 第一千八百二十四、片1942：前端主题与材质切换审查报告.md 深读（docs・节选 2501→3000 行・纯深读片・零码改）：BJ–CP批——凭据日志审计、P-27 探针定级、P-28 精化、补测护栏、命名安全面闭合与可靠性透镜续扫。
+- **档**：docs\前端主题与材质切换审查报告.md:2501-3000（2501-3000 行，未改）；无新测试文件。
+- **BJ–BY 审计闭合与测试护栏**：BJ 审 GitHub PAT 不入日志/URL/异常且 PII 仅本地日志；BK 补 ReadAsync 未来版本闸门契约护栏 513；BL 评审 IItemSource 错误上报缺口登记 P-28；BM 收尾交接；BN 用纯 .NET 探针定级 P-27 为 cosmetic（SQLite/STJ 静默替换孤立代理项），探针跑后即删；BO/BP 精化 P-28 为按失败站点分级并纳入 Ditto busy_timeout 不对称；BQ 审 UriNormalizer 饱和；BR 在待决策档加 P 四色动作索引；BS 加卷首四支柱总览；BT 审备份反序列化与写盘路径净；BU 补 LruCache 四测 517；BV 补 LanguageDetector 十六测 533；BW 补 BrowserBookmarksSource 八测 541；BX 校正卷首并核读侧 corrupt extra_json 净；BY 复核还原原子性挂起并精修 P-9。
+- **BZ–CD 攻防面普查与 P-13 落地**：BZ 进程/命令注入审计并登记 P-29 下载未校验；CA 将 P-29 扩至 SDK 原生 DLL 加载，Zip Slip 证净；CB 反序列化/XXE/遗留二进制三面普查零；CC 静态密钥普查仅 GitHubOptions.Token 明文登记 P-30；CD 生产修复 P-13 日志 CR/LF 净化（A1 保留栈缩进）并补 StarLogTests 至 554；CE 复筛余下 🟢 皆不达四闸门、三新透镜净。
+- **CF–CN 补测、并发与生命周期登记及复核**：CF 补 PerformanceSettingsPolicy 四测 558；CG 并发事务透镜登记 P-31；CH 以临时探针实测更正 P-31 为约 30s 后 BUSY 且 517 快照不可解，登记 P-32（TrayHost 类不注销与 DittoSource 假异步吞 ct）；CI 事件订阅泄漏净；CJ 延迟枚举净；CK 将磁盘搜索 AC-D2 前置立真异步/下传 ct/独立超时三条要求；CL 于 HEAD 实跑复验 558/558 build 0/0 非记忆；CM 坐实 P-32 站点①可达性并收窄为右键失灵与泄漏；CN 精修 P-31 两条真可达向量。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1943（后续深读候选续审）。
