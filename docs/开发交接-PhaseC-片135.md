@@ -11917,3 +11917,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **取证/添加表单**：DragEnter 挂接与日志/守卫；Drop 两日志、AddPicked 净新增；两路汇 Submit、SayAddProblem 门、失败包装、bool 被问、badUri、空返、HasLink、三句、Collapsed 1 与 null 清 1。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1708（后续深读候选续审）。
+## 第一千五百九十、片1708：AiUsageTests.cs 深读（Tests・361→361 行・纯深读片・零码改）：含四个测试类——AiUsageWireTests：ReadOllamaUsage 读 prompt_eval_count/eval_count 且非估算总 258；缺任一边/null/非 JSON 回 null；0/0 是真用量；字符串数字与负数拒；ReadOpenAiUsage 读 prompt_tokens/completion_tokens；无 usage 回 null（正文照收）；EstimateTokens CJK 1 字、拉丁 4 字向上取整（8→2、6→2、2→1、5→2、空/null 0）；Approximate 标 Estimated，8 汉字=8、ok=1；AiUsage.Total 与 Combine 在 int.Max 夹顶不回绕负。AiUsageRunnerTests：成功批透传 usage 1234/56；失败批 Usage null。AiUsageRepositoryTests：临时库真迁移，Dispose ClearAllPools+删库；Log 三行 TotalsSince 0 得 Calls3/In157/Out33/Est1/Total190；时间窗 5 天前落 1 天窗外；ByFeature/ByModel 按消耗排、空模型归空名不丢、EstimatedOnly 仅全组估算真；MaxRecordedAt 空 null 后非空；Recent 限制 3、新→旧、整圈往返、null model 保留、估算位往返；ByDaySince 本地日分组升序 YYYY-MM-DD、同日合并、3 天前单行；表不存在 Log 内部吞不抛（orphan 临时库 finally 清）。AiUsageTrendTests：Anchor 用本地 2026-11-07 18:30 构造；LastDays 4 天锚末日本地日、缺日补零、窗外旧账丢弃、重复后者胜；count 0/-1 空；锚点 Unix 下界 0001-01-01 不抛且保可用日。
+- **档**：tests\StarMark.Tests\AiUsageTests.cs:1-361（361→361 行，未改）；无新测试文件。
+- **Wire 读侧/估算**：Ollama 四格与缺边/null/坏 JSON；0/0 真用量；字符串/负数拒；OpenAI 两格与无 usage null；Estimate 三值与向上取整四值；Approximate 标估算与两读数；Total/Combine 夹 int.Max。
+- **Runner/仓储基础**：成功批透传 1234；失败批 null；临时库迁移与清理；Log 三行汇总六值；时间窗截断。
+- **仓储分组/往返**：ByFeature 排序与 Calls；ByModel 空名不丢；EstimatedOnly 真/假；MaxRecorded null→值；Recent 限 3、新→旧、整圈、null 与估算往返。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1709（后续深读候选续审）。
