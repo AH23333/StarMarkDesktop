@@ -10678,3 +10678,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **树先问磁盘**：FolderPathUtil.GetSegments(Item, Func<string,bool>) 与 FileSegments(Item, Func<string,bool>) 各 1，无单参 GetSegments(Item) 重载；FolderTreePageViewModel.LoadCoreAsync 含 GetSegments(item, 与 LauncherEx.ExistsOnDisk；全仓 FolderPathUtil.GetSegments 单参正则匹配 0；磁盘事实全 src 仅 1 处 File.Exists(...) || Directory.Exists(...)，主人 LauncherEx.ExistsOnDisk(string? path)，Abstractions 判据档不含 File.Exists（磁盘事实由宿主注入）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1531（后续深读候选续审）。
+## 第一千四百一十三、片1531：GuideWizardGateTests.cs 深读（Tests・180→180 行・纯深读片・零码改）：首启分步向导（WJ-1）内容在 Core、跳转落真页、示意图两侧对账——页签名在 NavigateToPage switch、图名在 GuideArtView case 两边相等、标题不焊步数、按钮词只交表、无页步藏钮、跳转只走 NavigateTo 一门、进度点用形状、图内零文字且坏图名出声画框。
+- **档**：tests\StarMark.Tests\GuideWizardGateTests.cs:1-180（180→180 行，未改）；无新测试文件。
+- **扫描器先自证**：NavigableTags ≥9 页、DrawnArt 覆盖 GuideArt.All.Count、FirstRunGuide.Steps ≥4；跳转步 ≥3 且每步 JumpTag 必须落在 MainWindow.Nav.cs 的 NavigateToPage switch 的标签集里，否则按钮点了没反应。
+- **示意图双向对账**：每步 Art 非空、GuideArt.IsReal、且 GuideArtView 里有对应 GuideArt.X => case（名字按忽略大小写比常量名）；used 集合（各步在用图）与 GuideArt.All 且 IsReal 完全相等——引用了没画是一片空白，画了没人引是白维护。
+- **题目/词/跳转**：FirstRunGuide.TitleKey 的译文不含「N 步/这几件事」步数（Locale.Fmt 传 index+1 与 steps.Count 由表算）；GuideUi.cs 恰 1 处 var steps = FirstRunGuide.Steps()、0 处 new GuideSection(、0 处 ButtonText = " 与 Content = "，六键 guide.next/prev/jump/step/primary/secondary 均在；无页步跳转按钮 `step.JumpTag is null ? Visibility.Collapsed : Visibility.Visible` 且无无条件 Visible 赋值；跳转只走 App.MainWindow?.NavigateTo(tag)，无 NavView.SelectedItem、无 ContentFrame.Navigate（绕门会跳过刷新闸）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1532（后续深读候选续审）。
