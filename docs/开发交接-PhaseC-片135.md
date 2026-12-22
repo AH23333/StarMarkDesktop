@@ -10643,3 +10643,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **年龄与措辞唯一出处**：DaysOld(null)=null；本机钟慢差值负（0/-1/-400 天）报 0 天，不摆 −3 天假读数；3/44/45/3650 天差；WorthMentioning 0/44 假、45/400 真；ManifestFreshness.cs 恰 1 处 FromDays、1 处 FromHours，且 DateTimeOffset.Now/DateTime.UtcNow/DateTimeOffset.UtcNow 均 0（碰系统钟则传时刻的用例全成摆设）；UpdatePolicy.DescribeManifestAge 四态文字（没写不判／今天签／3 天前／45 天前，44 与 45 不同、null 与 0 不同）；UI/Store 三档不含「天前」与 generatedAt。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1526（后续深读候选续审）。
+## 第一千四百零八、片1526：StarFirstSeenTests.cs 深读（Tests・178→178 行・纯深读片・零码改）：片312/P-314 star 首见快照存储刀与对比读数——Ensure 首见落锚/写一次永不改/缺数与坏串容错、唯一写入者同步 upsert 且映射层不碰、DescribeDelta 涨跌静默/分组/long.MinValue 差防溢出。
+- **档**：tests\StarMark.Tests\StarFirstSeenTests.cs:1-178（178→178 行，未改）；无新测试文件。
+- **首见与回填落锚**：新行旧串 null、stars=100、Now 得含 FirstSeenStars:100 与 FirstSeenAt:Now；存量老行无快照字段时以现值 120 回填、锚拍为回填拍；Ensure 对 null/空新串也照样落锚（带旧锚照搬，无旧锚起只装快照对象），不漏锚。
+- **写一次与容错**：旧锚 100/1770000000 本轮 stars 涨 150 时锚逐字照搬且不留 150 在锚字段；无锚且 stars=null 原样返回下轮再试；坏旧串 {not json 当没锚照常落新锚不抛（上万行同步循环里不能炸）；坏新串 {broken 原样返回让同步自己找原因。
+- **接线面**：全 src 中 Code 含 StarFirstSeen.Ensure( 仅 1 处且位于 src/StarMark.Data/ItemRepository.cs（挪去映射层/巡检器＝多口径漂移）；GitHubSource.cs 不含 FirstSeenStars 与 FirstSeenAt——映射层落会每轮把锚冲成现值，永不改作废。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1527（后续深读候选续审）。
