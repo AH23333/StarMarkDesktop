@@ -10832,3 +10832,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **重叠提示三裁决住 VM**：VM 含 "hacktoberfest" 黑名单（片326 拍板滤噪住界面侧，Abstractions/StarHygiene.cs 不含该词，引擎中立不裁 key）；定序 OrderByDescending(f => f.ItemIds.Count) 加 ThenBy(f => f.Key, StringComparer.OrdinalIgnoreCase)（簇大在前、同大小 key 字母序）；多行折行走 common.rawValue（全仓唯一一颗 {0} 透传骨架）与 new LocLines(lines)，词表无 settings.extend.starOverlapLines。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1553（后续深读候选续审）。
+## 第一千四百三十五、片1553：WidgetGeometryPersistGateTests.cs 深读（Tests・190→190 行・纯深读片・零码改）：组件几何持久化结构门（PA-7）——WidgetWindow/WidgetManager 分段读整套防扫 0、八向 grip 必须进名册且折叠显式清线程级光标、隐藏只走 HideTemporaryAll 批量出口、关窗调用点各自声明 persist: 且旗标真被读、窗口自身不落盘、Ctrl 拖动一次 Mutate、WriteBoundsInto 不碰磁盘、套布局三方法体循环内零读写。
+- **档**：tests\StarMark.Tests\WidgetGeometryPersistGateTests.cs:1-190（190→190 行，未改）；无新测试文件。
+- **分段读整套守门**：ReadRepoPartials(WidgetWindow.xaml.cs) 能见各分段代表方法——Geometry 的 WriteBoundsInto、Appearance 的 ApplyAppearanceCore、Menu 的 PopulateMenu、Chrome 的 ApplyChromeMode、DragResize 的 PersistPositionsAfterDrag、QuickLaunchDrop 的 QuickLaunch_Drop 及主文件 Reveal；WidgetManager 同理能见 OnUiAsync、HideTemporaryAll、ToggleAllTopmostAsync、GetLayouts、CaptureSnapshotInternalAsync、AddLinksAsync、SaveCountdownsAsync、LogActivitiesAsync（读法退回单档会扫到 0 而「零差异」照样绿）。
+- **八向 grip 与光标**：AddGrip 内 rootGrid.Children.Add(grip) 且 _grips.Add(grip)（曾只加不记，SetGripsVisible 空转、胶囊态八条隐形命中带照吃鼠标）；全档 AddGrip( 恰 8 次（八向一条不能少）；SetGripsVisible 调 g.ResetCursor()，ResetCursor => ProtectedCursor = null（Collapsed 那刻不投 PointerExited，须显式清线程级光标防残留 SizeWestEast 漏到画布）。
+- **批量隐藏与关窗 persist:** WidgetManager HideTemporaryAll( 计数 >=6，方法外无 .HideTemporary()（不许逐个隐藏）；CloseInternal 与 CloseAll 之外的关窗调用点 >=4 且每行都含 persist:（不许吃默认值）；CloseInternal 体含 if (persist) 与 window.Shutdown()（persist 旗标曾经没人读，persist:false 照样落盘致旧几何盖回快照）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1554（后续深读候选续审）。
