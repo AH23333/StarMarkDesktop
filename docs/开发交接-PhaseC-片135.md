@@ -9235,3 +9235,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **缺省与自洽**：`null` 回默认；并断言 `DefaultTimeoutSeconds` 落在 `[MinTimeoutSeconds,MaxTimeoutSeconds]` 内且下界严格小于上界，避免“留空默认”与“可填档位”两套口径分岔。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1325（后续深读候选续审）。
+## 第一千二百零七、片1325：DittoDatabaseReaderPathTests.cs 深读（Tests・43→43 行・纯深读片・零码改）：Ditto 数据库路径含分号时只读连接仍能打开并读出最近记录的集成回归复核。
+- **档**：tests\StarMark.Tests\DittoDatabaseReaderPathTests.cs:1-43（43→43 行，未改）；无新测试文件。
+- **造库**：在临时路径创建名字含 `;` 的 SQLite 文件，建 `Main`/`Data` 两张 Ditto 结构表并插入一条 lID=1、lDate=1700000000、mText=`hello`、bIsGroup=0 的记录后关闭。
+- **读取断言**：构造 `DittoDatabaseReader(path)` 后 `IsOpen` 为真，`ReadRecent(10)` 恰返回一条且 `Text == "hello"`；证明连接串构造时对路径里的分号做了正确转义。
+- **清理**：finally 调 `SqliteConnection.ClearAllPools()`，并删除主文件及 `-wal`/`-shm` 兄弟文件，避免临时库锁住或残留。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1326（后续深读候选续审）。
