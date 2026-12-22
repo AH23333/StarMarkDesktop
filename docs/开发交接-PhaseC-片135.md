@@ -7282,3 +7282,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **分层核对**：仓储只管存，空内容与超线由调用方/摘抄面守住，与 release_notes 的空笔记/空 tag 同族口径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1046（后续深读候选续审）。
+## 第九百二十八、片1046：IPerformanceSettingsSource.cs 深读（Core/Performance・18→18 行・纯深读片・零码改）：性能设置读取接口与测试注入面复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Performance\IPerformanceSettingsSource.cs:1-18（18→18 行，未改）；无新测试文件。
+- **全绿面**：三方法：LoadPerformanceMode 回当前档、LoadCacheBudgetMb 回自定义工作集预算 MB、LoadMaxImageCacheCount 回有界缓存最大条目数。
+- **解耦核对**：Core 定义接口不依赖 UI SettingsStore，UI 启动时注入真实实现，单测注入假数据；PerformanceSettingsPolicy 只经此读取。
+- **边界核对**：接口三个读取均无参无异步，调用方缓存或每次直读由策略决定；预算用 double 匹配设置存储精度。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1047（后续深读候选续审）。
