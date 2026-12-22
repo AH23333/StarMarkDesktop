@@ -12785,3 +12785,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **发布纪律**：必须同带主程序与Updater整目录；换载荷须zip+清单+签名三颗同换防新包配旧清单；对账须比sha256不只比字节数。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1832（后续深读候选续审）。
+## 第一千七百一十四、片1832：StarMark.Abstractions.csproj 深读（StarMark.Abstractions・19→19 行・纯深读片・零码改）：抽象层工程文件——net10 Win10目标、x64、Nullable/latest、InternalsVisibleTo测试与ProtectedData引用。
+- **档**：src\StarMark.Abstractions\StarMark.Abstractions.csproj:1-19（19→19 行，未改）；无新测试文件。
+- **目标与属性**：Microsoft.NET.Sdk，TargetFramework net10.0-windows10.0.19041.0，Platforms x64，RootNamespace StarMark.Abstractions，Nullable与ImplicitUsings启用，LangVersion latest，SupportedOSPlatformVersion 10.0.19041.0。
+- **测试可见性**：InternalsVisibleTo给StarMark.Tests，允许单测直接触达内部类型而不放宽公共API。
+- **依赖**：PackageReference System.Security.Cryptography.ProtectedData 9.0.0，用于SecretProtector的DPAPI封装，注释说明Windows原生无第三方。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1833（后续深读候选续审）。
