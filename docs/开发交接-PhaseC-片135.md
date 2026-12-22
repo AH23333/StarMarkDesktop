@@ -8486,3 +8486,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **交互**：勾选事件仅认 CheckBox.Tag=ResearchRowViewModel 调 ToggleCommand.ExecuteAsync(row)（fire-and-forget `_=`），写路径与桌面待办组件同一条 SetDone+Upsert 不另造完成路；RowLink_Click 仅认 HyperlinkButton.Tag 非空 string 调 ItemCardActions.OpenUriAndReport(uri)，异常兜底与回执统一由该助手负责；行含已完成条目供进度数「研究过了」。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1218（后续深读候选续审）。
+## 第一千一百、片1218：ClipboardPage.xaml.cs 深读（UI/Views・111→111 行・纯深读片・零码改）：剪贴板历史页数据变更重载、空态/状态行延迟贴屏、点卡再复制、卡片菜单分流、暂停与清空确认复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Views\ClipboardPage.xaml.cs:1-111（111→111 行，未改）；无新测试文件。
+- **重载/生命周期**：构造取 ClipboardPageViewModel、订阅 PropertyChanged、首次贴空态与状态行，Unloaded 释放重载器；OnNavigatedTo 惰性建 DataChangeReloader（回调 LoadCommand）并立即 Load 一次；OnNavigatedFrom 释放并置空重载器；DataChangeReloader 统一去抖/合并窗口，页面只管重载一次。
+- **文案**：ApplyEmptyHint/ApplyStatusLine 均 LocText.SetMessage，null 也走同门摘掉换语言重贴名单；空态与状态短语由 VM 交键+实参；暂停切换的两句 clip.pause.on/off 各自 LocMessage.Of 独立写，避免三元内联实参让键扫描仪器漏看。
+- **交互分流**：点卡片 Card_OpenRequested 用 sender 的 ItemCard.ViewModel 调 ReuseAsync（剪贴板条目无 URI，再复制一次且成功/失败都落状态行）；复制链接菜单只调 ItemCardActions.CopyUri；Pin/Hide/EditNote/EditTags/AddTag/RemoveTag/TagFilter 逐项转交 ItemCardActions 或导航 tags；Pause_Changed 同步 ViewModel.Paused 与 App.SetClipboardPaused 并写状态句；Clear_Click 先数条数走 CenteredDialog 确认（dedupeKey clearclipboard）再 ClearAllAsync。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1219（后续深读候选续审）。
