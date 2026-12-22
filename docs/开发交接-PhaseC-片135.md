@@ -9249,3 +9249,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **反空转计数**：整个方法体 `DWMWCP_ROUND` 为 0、`DWMWCP_DONOTROUND` 恰 2 处（直角分支与自定义半径分支各一，后者避免双重圆角）；少于 2 说明分支被删或抹注释失效，闸门空转。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1327（后续深读候选续审）。
+## 第一千二百零九、片1327：ClipboardImageBackupCancelGateTests.cs 深读（Tests・45→45 行・纯深读片・零码改）：剪贴板图片备份写回遇已取消令牌须抛取消并同拍收回半写临时件的文件系统断言复核。
+- **档**：tests\StarMark.Tests\ClipboardImageBackupCancelGateTests.cs:1-45（45→45 行，未改）；无新测试文件。
+- **隔离夹具**：构造时把 `ClipAssets.FolderOverride` 指到 `%TEMP%` 下 GUID 目录，Dispose 复位为 null 并递归删目录，保证不碰真实剪贴板图片目录。
+- **断言链**：安全文件名 `2026-09-27_1432_9f2a3b8c.png` 加入 claimed 集合，取消令牌器已取消后调 `ClipboardImageStore.WriteBackFromBackupAsync(name,stream,claimed,token)`，必须抛 `OperationCanceledException`。
+- **残件与落盘**：随后 `ListFiles()` 为空且最终文件不存在；强调取消是正当收手，不能吞成 false 让恢复继续，也不能把半写 `*.tmp` 留在 clip 目录等启动对账。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1328（后续深读候选续审）。
