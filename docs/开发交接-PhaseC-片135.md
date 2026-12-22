@@ -12288,3 +12288,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **直方图/清单同源**：只数 Star、质量序、坏JSON/归档、空；release 救僵尸；清单计数同遍、行带Item与PushedAt。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1761（后续深读候选续审）。
+## 第一千六百四十三、片1761：BoardBridgeProtocolTests.cs 深读（Tests・520→520 行・纯深读片・零码改）：桥白名单与导出名闸门（名单闭合/字段整条拒/方向/外链）——名单闭合：进向11颗逐字、出向8颗逐字，两张字段表键集合与名单双向相等；离单6格（scene.save/scene.dirty/scene/load/EXPORT.BYTES/尾空格/空）及null均拒UnknownName且不抛；多一颗键（path/Path/absolutePath/dir/fileName/空）整条UnexpectedField；文档三参通；suggested在册非必带且缺bytes时报MissingField；sessionId摘净加回即UnexpectedField；无参命令拒任意键、空参数过。缺参/版本：九组缺参MissingField；board.loaded两数必带、缺一/多一各拒；版本0/2/-1先拒WrongVersion；出向：board.load缺id、export.pick缺kind拒，带bytes+id过，skipInliningFonts/exportScale/exportBackground通而拼写变体拒、只kind亦可；theme.set/lang.set/feature.flags各带一值过；autosave.arm空参过、带id拒；image.insert四参必带且多token拒。方向：board.load进向拒、pin.request出向拒。bridge.reply只在进向且ok必带、err可选、多键拒。菜单族：export.request须kind；pin/scale/background/folder.request四颗无参且多token拒、pin字段表为空；menu.set十键全必带、少busy/multi token各拒。导出名：九种越界入参均出裸安全名（尾.png、无斜杠冒号、非空、无保留名）；好名保留但后缀随档位（scene改.excalidraw）、大小写归一；超长主干回兜底不截断；ExtensionForKind八格（png/svg/scene/exe/.png/PNG/空/null）；每档恰有一后缀；三坏叠仍得可用名；首点前保留名（CON.tar.gz/nul.backup.txt/COM1.a.b/LPT9.x.y）换兜底、普通多点名原样。外链13格只放行无凭据http/https；档位3颗与粘贴四形单枚举、大小写/null拒、image不属四形。
+- **档**：tests\StarMark.Tests\BoardBridgeProtocolTests.cs:1-520（520→520 行，未改）；无新测试文件。
+- **名单闭合与越权面**：11进8出逐字+字段表双向等；离单/null全UnknownName不抛；多加一键整拒；suggested可选、sessionId已摘；无参命令过空拒多键。
+- **缺参/版本/出向各形状**：九组缺参MissingField；board.loaded双数；版本1且异版先拒；出向必需/可选/禁拼写变体全覆盖；autosave无参、image.insert四必带。
+- **方向与nack/菜单族**：反方向UnknownName；bridge.reply只在进向且ok必带；五颗索取形状（export须kind、其余无参）+pin零字段+menu.set十键全必带。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1762（后续深读候选续审）。
