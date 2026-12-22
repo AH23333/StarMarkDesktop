@@ -9767,3 +9767,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **进页与离页**：OnNavigatedTo 须含 LoadFromStoreSilently、LoadHealthAsync、LoadDiagnosticsAsync 及三族行构建；OnNavigatedFrom 须含 StopRecording、`_hotkeysDirty`、ApplyHotkeyBindings、SaveCommand.Execute，缓存后每次导航都走 From 丢一件就丢一辈子。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1401（后续深读候选续审）。
+## 第一千二百八十三、片1401：BookmarkItemFactoryTests.cs 深读（Tests・98→98 行・纯深读片・零码改）：书签映射契约——归一 URL 作去重 SourceId 但保留原始 Uri（含 GitHub 深链锚点）、空标题回退 URL、仅最深层文件夹成标签、未知/负收藏时间回落 Now、副标题取域名。
+- **档**：tests\StarMark.Tests\BookmarkItemFactoryTests.cs:1-98（98→98 行，未改）；无新测试文件。
+- **去重键与打开目标分离**：尾斜杠与 utm 变体的两书签 SourceId 同为 `https://github.com/a/b`，但 Uri 分别保留原样尾斜杠与 query；Source 为 `chrome_bookmarks`、Type=Bookmark。
+- **GitHub 深链**：`.../blob/master/src/lib.rs#L42` 的 Uri 原样保留文件路径与锚点，SourceId 折叠到 `https://github.com/rust-lang/rust` 合并同仓库变体。
+- **标题标签兜底**：空白标题回退 URL 防 FTS 空标题；文件夹列表 [技术,前端] 只取最深“前端”作唯一标签，无文件夹则 Tags 空。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1402（后续深读候选续审）。
