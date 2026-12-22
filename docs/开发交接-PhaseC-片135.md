@@ -10152,3 +10152,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **无 P-54 推回与无系统原话**：两句均不含“请”“重试”“重启”“Exception”；同输入两次 Render 逐字相等证明不读盘不看时钟。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1456（后续深读候选续审）。
+## 第一千三百三十八、片1456：ClipboardSelectorGateTests.cs 深读（Tests・131→131 行・纯深读片・零码改）：剪贴板选择器浮层守门——默认 Ctrl+Alt+V（VK_V＋Control|Alt|NoRepeat）且目录/分类 Main/显示键 hotkey.act.clipboard.selector 四件齐全、三颗词条三语齐、App 注册 RegisterHandler；源码侧单例隐藏不关闭（_instance ??=、Closed 置空、ShowWindow SW_HIDE＋AppWindow.Hide 双保险）、Esc/Enter/Active 失焦切换/启动聚焦 SearchBox/上下键移列表选中且初始 0 或 -1；复制语义全委 _vm.ReuseAsync(vm) 不碰 Clipboard.SetContent/SetBitmap/NoteClipboardOwnWrite、列表复用 _vm.LoadCommand 与 _vm.Entries；XAML 两句绑键且无 PlaceholderText 字面量。
+- **档**：tests\StarMark.Tests\ClipboardSelectorGateTests.cs:1-131（131→131 行，未改）；无新测试文件。
+- **热键默认与词条**：HotkeyActions.All() 含 ClipboardSelector、CategoryOf 为 Main、DisplayMessage 键 hotkey.act.clipboard.selector；Defaults 的键位 VK 0x56、修饰 Control|Alt|NoRepeat；三键在 UiStrings 三语非空白；App.xaml.cs 含 RegisterHandler(HotkeyActions.ClipboardSelector。
+- **单例与隐藏**：WindowCode 含 `_instance ??= new ClipboardSelectorWindow();`、`Closed += (_, _) => _instance = null;`、`WindowInterop.ShowWindow(WindowInterop.GetHwnd(this), WindowInterop.SW_HIDE);` 与 `AppWindow.Hide();`，热键重复按不叠第二扇 topmost。
+- **键盘出口与自动聚焦**：WindowCode 含 case VirtualKey.Escape、Enter、Up、Down；失焦经 e.WindowActivationState == WindowActivationState.Deactivated；显示后 `SearchBox.Focus(FocusState.Programmatic);`；`List.SelectedIndex = _view.Count > 0 ? 0 : -1;`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1457（后续深读候选续审）。
