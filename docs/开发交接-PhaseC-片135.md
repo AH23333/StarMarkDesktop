@@ -10496,3 +10496,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **出厂键位**：HotkeyBindings.Defaults 中 ScreenCapture=F1(0x70)、ScreenPin=F3(0x72)、ScreenPinToggleHidden=F4(0x73)、ScreenPinClickThrough=F5(0x74)，四颗均带 NoRepeat 且为裸键；ScreenOcr 不在默认绑定但列入 HotkeyActions.All()；穿透必须有默认键（穿透窗唯一自救路径）；全部默认键 GestureKey 互不重复。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1505（后续深读候选续审）。
+## 第一千三百八十七、片1505：StaleReconcileTests.cs 深读（Tests・161→161 行・纯深读片・零码改）：失联对账三件套真库——ReconcileStale 标灰与回归清位、只报新标、空清单全标、作用域 source+type 不陪绑、空源名返 0、无变化不广播、有变化每轮广播一次；DeleteStale 只删 stale 的 bookmark 行。
+- **档**：tests\StarMark.Tests\StaleReconcileTests.cs:1-161（161→161 行，未改）；无新测试文件。
+- **标灰、清位与返回值**：Upsert chrome 的 a/b/c 后，以清单 [a] 对账返 newlyStale=2、CountStale=2；GetAllAsync 读出 a.Stale=false、b/c.Stale=true（含 i.stale SELECT 与 MapItem 18 号位）；再以 [a,b,c] 对账返 0 且 CountStale 归 0（回归清位不计返回值）。
+- **空清单与作用域**：以空数组对账把该源该族全标（2 条均 stale）；三行 chrome/bookmark、chrome/GitHubStar、edge/bookmark 只标中 chrome/bookmark，另两行不陪绑；空源名返 0 不炸不动表。
+- **广播节拍**：库与清单一致时 changed=0 且 DataChangeHub 订阅 fired=0（每轮同步都广播会让界面与组件空转重载）；标灰一轮 fired=1，同样清单幂等重放仍 1，清位回归后再 1（共 2）；测试用 GC.KeepAlive 保弱引用 handler。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1506（后续深读候选续审）。
