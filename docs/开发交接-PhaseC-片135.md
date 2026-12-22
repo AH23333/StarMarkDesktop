@@ -6772,3 +6772,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 策略复判 app 传 null 依赖 watcher 先挡；② 去重线性 Any 语义正确。
 - **验证**：无码改；docgates-972 34/34＋docgates-972b 34/34＋全量 `8625/8625`（wi37c-972.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片973（Integrations/Data 续审）
+## 八百五十五、片973：AppearanceSettingsPolicy.cs 深读（Core/Appearance・149→149 行・纯深读片・零码改）：滑杆量程/步进/默认唯一出处、五组 `Math.Clamp` 归一与 NaN 穿透既有契约全档复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Appearance\AppearanceSettingsPolicy.cs:1-149（149→149 行，未改）；无新测试文件。
+- **全绿面**：不透明度/磁吸强度/对齐间距/材质浓度/文本缩放/边框粗细/圆角半径七组常量、默认值、步进与 Normalize 函数一致；int 归一直接 Math.Clamp。
+- **契约核对**：既有 `JudgeGuardsRangeNotFiniteness_NanPassesThrough` 钉住 double 归一 NaN 穿透、读档侧兜底，不改默认值；量程闸门与单扇组件范围测试均齐。
+- **验证**：无码改；docgates-973 34/34＋docgates-973b 34/34＋全量 `8625/8625`（wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片974（Core 边界续审）
