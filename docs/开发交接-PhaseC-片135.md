@@ -13317,3 +13317,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **模型与搜索**：标签存储关系表拼列拆回与Dexie数组成对、去重大小写与时间戳单位不同；搜索桌面FTS已谓词下推但服务层二次过滤致计数偏大，索引字段少而扩展多；两边布尔算符均不支持且刻意。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1908（后续深读候选续审）。
+## 第一千七百九十、片1908：StarMarkTheme.xaml 深读（src/StarMark.UI/Themes・176→176 行・纯深读片・零码改）：全局主题字典与组件样式——显式Light/Dark画笔修代码解析冻结，材质对齐输入框按钮与计算器页签，下拉共用模板分列。
+- **档**：src\StarMark.UI\Themes\StarMarkTheme.xaml:1-176（176→176 行，未改）；无新测试文件。
+- **为什么双桶**：应用级请求主题启动后冻结，代码取资源在浅色下仍拿深色或反之；主题字典须用Dark与Light键而非Default，供ThemeBrush按ActualTheme解析；Light与Dark各列强调柔色弱化成功警示，以及组件背景外框细填充分隔与弹窗卡片色。
+- **组件样式**：WidgetChromeButton统一标题栏图标钮尺寸；WidgetInputBox与WidgetActionButton改半透明同源画笔透出材质并随主题；WidgetTabs仅计算器使用，用显式字号模板压掉WinUI默认24页签大留白避免组件字偏大观感；正文弱化标题卡片区普通与强调按钮及图标小钮一应俱全。
+- **全局中性理念**：只保留结构样式字号间距圆角卡片，颜色走默认主题资源随系统深浅切换；保留DefaultFontFamily三段字体栈，普通按钮只调尺寸，强调按钮基于默认模板改内边距圆角与强调画笔。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1909（后续深读候选续审）。
