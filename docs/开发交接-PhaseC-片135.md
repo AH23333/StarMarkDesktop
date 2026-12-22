@@ -8556,3 +8556,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **例外/方向**：HighlighterGlyph 固定 0x88 半透明白笔身（这支笔的画法身份，不是底色），底线吃 inkDim；UndoGlyph 通过 X(v)=left?v:Side-v 镜像左右，同一支箭头只差方向；Copy/Board/Highlighter/Clear 区分主墨与弱墨参数。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1228（后续深读候选续审）。
+## 第一千一百一十、片1228：TagsPage.xaml.cs 深读（UI/Views・147→147 行・纯深读片・零码改）：标签云延迟加载防 ItemsRepeater 重入、主题切换重算、单例 VM 退订、筛选 chip 队列尾移除、单条目标签确认清理与卡片动作复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Views\TagsPage.xaml.cs:1-147（147→147 行，未改）；无新测试文件。
+- **生命周期/重入防线**：构造 DI TagsPageViewModel、订 EmptyHint 并贴 LocText；LoadCommand 不构造同步执行而 TryEnqueue 到 UI 队列尾，避 Clear 给活 ItemsRepeater 发 Reset 时量排中回 E_FAIL（坑 #1198）；ActualThemeChanged 也入队重载使标签色按主题明度刷新；OnNavigatedFrom 退订单例 VM（坑 #386）；OnNavigatedTo 入队 Load，导航参数非空 tag 走 FilterByTagAsync。
+- **筛选交互**：Tag_Click 依 Button.Tag 调 ToggleTagCommand；RemoveFilterChip_Click 与 ClearFilters_Click 均先 TryEnqueue 再动全局筛选集合（防被点元素测量中移除/末 chip 父容器折叠触发 WinUI 重入崩溃，坑 #36 同族）；PruneSingleItemTags_Click 先看 SingleItemTagCount=0 早退，过 CenteredDialog 确认（dedupeKey tags.prune.confirm）后入队 PruneSingleItemTagsAsync。
+- **卡片事件**：OpenRequested 有 ItemCard.ViewModel 就 Open(XamlRoot,vm)（覆盖 Id=0 本地虚拟条目），否则 Open(XamlRoot,itemId)；EditNote/EditTags/Hide(await ToggleHidden)/Pin/CopyUri/OpenLocation 均转 ItemCardActions；TagFilter 导航 tags 带参数；TagRemove/TagAdd 交 ItemCardActions 后再入队 LoadCommand。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1229（后续深读候选续审）。
