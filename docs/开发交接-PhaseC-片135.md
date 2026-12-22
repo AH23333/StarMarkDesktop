@@ -7905,3 +7905,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **并发核对**：Trim 策略读数在锁外防重入/长持锁，写入在锁内原子；EvictBeyond 总从最旧端删到计数不超；Set 更新已存在键不会产生双节点/旧映射残留。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1135（后续深读候选续审）。
+## 第一千零一十七、片1135：ItemRepository.Excerpts.cs 深读（Data/Excerpts・111→111 行・纯深读片・零码改）：摘抄挂/列/删三腿、AUTOINCREMENT 与同事务重建 FTS 复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Excerpts.cs:1-111（111→111 行，未改）；无新测试文件。
+- **全绿面**：AddItemExcerptAsync 在 BeginImmediate 事务内 INSERT+last_insert_rowid 回 id，再 RebuildSearchTextAsync 后提交；Get 按 item_id 查、id DESC 新挂在前；Remove 双键删，删到才重建并提交否则 Rollback 回 false。
+- **FTS 核对**：挂/删均同事务重建条目 search_text，使摘抄全文进 FTS 且删除即退出检索；重建遇孤儿条目无行直接返回不拦插入，同步/全表重算两路也带既有摘抄防不自愈内容被抹。
+- **边界核对**：空内容/超 ExcerptPolicy.MaxChars 由摘抄面守，本层只管存；无 UNIQUE 同条目多段像的全存；重复拦截归摘抄面；无外键同步 upsert 不碰，条目删除残留行无害且 id 不复用。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1136（后续深读候选续审）。
