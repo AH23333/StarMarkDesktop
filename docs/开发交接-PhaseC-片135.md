@@ -8507,3 +8507,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **打开分流**：本机文件/文件夹/.exe/.lnk 用 Process.Start(new ProcessStartInfo{FileName=path,UseShellExecute=true})＝资源管理器双击等价（WinRT LaunchFileAsync 拒 exe、LaunchUriAsync 不认 file://），异常日志后返 Error+ex.Message；网页用 Launcher.LaunchUriAsync(parsed)，false 判 NoHandler（系统无默认处理程序，不能静默当成功），true 返 None null；外层 catch 日志后 Error；TryOpenAsync 仅取 Message。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1221（后续深读候选续审）。
+## 第一千一百零三、片1221：FocusTimerWidget.xaml.cs 深读（UI/Views・126→126 行・纯深读片・零码改）：番茄钟组件配置加载、NumberBox 首帧回填与 NaN 守卫、阶段结束提示卡、滚轮步进与可见性驱动计时复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Views\FocusTimerWidget.xaml.cs:1-126（126→126 行，未改）；无新测试文件。
+- **构造/外部入口**：继承 UserControl/IWidgetTicker；从 WidgetInstanceConfig.Focus ?? new FocusTimerConfig 建 FocusTimerViewModel，记 manager 与 config.Id；InitializeComponent 后订 ConfigChanged/PhaseFinished、Refresh 当前时间、把初始分钟写进两个 NumberBox（OneWay 避免首帧空），_ready 置真作初始化闸；StartFromTodo 直接转 ViewModel.StartExternal(title) 返回是否真开始。
+- **配置/完成事件**：OnConfigChanged 在 _ready 后 fire-and-forget SaveFocusConfigAsync(_instanceId, ViewModel.ToConfig())；OnPhaseFinished 按 ended 与 restSkippedAsStale 选 LocMessage 键，标题经 TrayReporter.CardTitle(widget.kind.focus,title)，正文交 NoticeCard.Show；Show 返回 false 仅记 Info 日志，组件内显示兜底；刻意不做统计持久化，重启回空闲符合 2026-09-23 裁决。
+- **输入/滚轮**：两个 NumberBox ValueChanged 均在 _ready 后处理，double.NaN（清空文本）不解释成 0 而保留当前对应分钟；ApplyDurations 同时带上另一框的值；WheelStep 按 MouseWheelDelta 正负用 SmallChange（缺省 1）步进、NaN 时以 Minimum 为基准、Math.Round 后夹 Min/Max 并置 Handled，补 WinUI NumberBox 不原生响应滚轮的路径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1222（后续深读候选续审）。
