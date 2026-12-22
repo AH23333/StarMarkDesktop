@@ -7408,3 +7408,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **分层核对**：两类型同放 Abstractions，供 Core 几何判据与 Integrations 抓屏/GDI 共用，避免把 WinRT PointInt32 漏进纯判据层。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1064（后续深读候选续审）。
+## 第九百四十六、片1064：WidgetZOrderPolicy.cs 深读（Core/Widgets・42→42 行・纯深读片・零码改）：空闲期组件 Z 序分组去重与排序链复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\WidgetZOrderPolicy.cs:1-42（42→42 行，未改）；无新测试文件。
+- **全绿面**：`OrderHighestToLowest` 剔除 WindowHandle==0，按句柄 GroupBy 取 First 去重，再按 DisplayKey 升序、Top 降序、Left 降序、StableKey 升序。
+- **方向核对**：Top 降序使位置靠下（Top 更大）的窗口排前＝在上方，保证上方组件投影不压暗下方顶边；返回值首元素为最上层。
+- **确定性核对**：跨屏先按 DisplayKey 分组排序，次键 Top/Left 后仍可能同坐标，由 StableKey 提供稳定终序保证纯函数可复现。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1065（后续深读候选续审）。
