@@ -7065,3 +7065,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：WriteFailed 透传 ex.Message 可能带系统语言，但定位为机器事实且仅异常路径。
 - **验证**：无码改；docgates-1014 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1015（Core/Performance）。
+## 八百九十七、片1015：PerformanceMode.cs 深读（Core/Performance・13→13 行・纯深读片・零码改）：性能模式三档枚举与预算语义全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Performance\PerformanceMode.cs:1-13（13→13 行，未改）；无新测试文件。
+- **全绿面**：Balanced=0/ResourceSaver=1/Custom=2 显式整数；分别对应默认体验、收紧预算省资源、精确预算控制。
+- **核对**：纯枚举无依赖，持久化稳定；预算换算法与设置源在其他层分工。
+- **观察**：未知整数回退由读档换算层负责，当前设置服务校验，属既有分工。
+- **验证**：无码改；docgates-1015 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1016（Core/Capture）。
