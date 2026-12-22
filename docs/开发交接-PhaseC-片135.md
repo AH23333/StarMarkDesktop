@@ -13296,3 +13296,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **字体筛选**：逐族复制字体目录；从bundle正则抽字体变量映射与unicodeRange描述，交集主区且未重复者保留，缺档即报；打印registry/kept/dead三数；清单含schema版本生成时间源包哈希版本及裁切口径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1905（后续深读候选续审）。
+## 第一千七百八十七、片1905：TodoWidget.xaml 深读（src/StarMark.UI/Views・163→163 行・纯深读片・零码改）：待办组件ListView拖拽重排——筛选徽标、六色标记、截止与附件入口、行级文件拖放靶和删除撤销条。
+- **档**：src\StarMark.UI\Views\TodoWidget.xaml:1-163（163→163 行，未改）；无新测试文件。
+- **资源与输入**：五项转换器含完成态置灰删除线、六色画笔、空文本折叠、附件计数显隐，注释记漏声明会在渲染行抛COMException逃过业务catch；输入框带本地化占位与按键处理；筛选三按钮用Tag传枚举由代码切选中态。
+- **列表与重排**：选ListView不选ItemsRepeater因内置CanReorderItems会调好集合，避免自己算插入位与UI线程重入崩；容器样式压平默认内边距选中底最小高；行根Grid绑Text作读屏名与Id作Tag并作文件拖放靶，只认StorageItems不偷排序拖拽。
+- **行控件**：勾选Click防重入；颜色按钮现建菜单并淡占位点防跳动；截止按钮唯一入口由门测盯；附件按钮仅在计数大于零显示回形针与颗数；文本区标题省略加完成态，次行截止文本空则折叠；末列删除叉。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1906（后续深读候选续审）。
