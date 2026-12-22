@@ -8255,3 +8255,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **FromPath 构造**：目录取 TrimEndingDirectorySeparator 后末段原样保留点，文件 GetFileNameWithoutExtension；空叶回整条路径；title 空白用叶否则标题原样；Subtitle 所在目录；Uri/SourceId 走本类基元；SearchText=标题+空格+目录；Type=File、Id=0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1185（后续深读候选续审）。
+## 第一千零六十七、片1185：UnitTables.cs 深读（Core/Calc・184→184 行・纯深读片・零码改）：8 类 58 单位换算表、温度仿射偏移、零换算率/溢出拒因键与 G12 格式复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Calc\UnitTables.cs:1-184（184→184 行，未改）；无新测试文件。
+- **全绿面**：8 类别 length/mass/area/volume/speed/duration/storage/temperature 共 58 单位，每单位带 ASCII Key 与 LabelKey 不存成品字；基准单位 ToBase=1 且偏移 0；Length 含市制里 500m、Mass 含斤 .5kg/两 .05kg、Area 亩取 2000/3 高精 decimal、Storage 1024 进制。
+- **换算核对**：Category/Find 忽略大小写；TryConvert 类别空→noCategory、单位缺→badUnit、to.ToBase=0→zeroRate；inBase=value*from.ToBase+from.BaseOffset，result=(inBase-to.BaseOffset)/to.ToBase；温度 C/K/F/R 共用仿射式；OverflowException 捕后归零并交 calc.convert.failed；Format 用 G12 Invariant 收十进制尾巴。
+- **契约核对**：Find 用 FirstOrDefault；IsAffine 任一单位偏移非零；月/年用平均 30/365 天；米制/英制/市制换算率精确注释；缺汇率离线确定表。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1186（后续深读候选续审）。
