@@ -6717,3 +6717,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① 已运行时快路径不构造计时器，保持幂等早退；② 启动失败复位幂等位并清字段，不留半启动态；③ 启动后测量吞异常口径未变。以上只记录不扩本轮。
 - **验证**：build 0/0（build963red.log/build963.log）＋旧码红 red963.trx 1 红（总计 1）＋定向 45/45＋docgates-963 34/34＋docgates-963b 34/34＋全量 `8619/8619`（wi37c-963.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片964（资源回收/性能边界续审）
+## 八百四十六、片964：OcrPipeline.cs 深读（Core/Ocr・106→106 行・实锤 1 颗 behavior 已修＋1 例门测）：换语言重试成功时把生效语言写成请求 tag 而非引擎回报的 EngineLanguage，语言标签与实际识别语言分岔。
+- **档**：src\StarMark.Core\Ocr\OcrPipeline.cs:92（106→106 行）；tests\StarMark.Tests\OcrPipelineLanguageFallbackTests.cs:1-21（新建，21 行；Fact :13-20）。
+- **实锤**：`:74-76` 口径是实际生效语言（首轮取 `first.EngineLanguage`），但 `:92` 旧元组用请求 `tag` 覆盖 `usedLanguage`，丢掉 `ScreenOcrReader` 回报的 `alt.EngineLanguage`；引擎实际语言与请求标签不同即报错。修法：`:92` 改 `(alt.EngineLanguage ?? tag, altText, altChars, true)`；文件仍 106 行，旧指针零漂移。
+- **门测**：新建 Fact `SwappedLanguage_ComesFromEngineReportedLanguage_WithRequestedTagFallback`（OcrPipelineLanguageFallbackTests.cs:13-20，新文件 21 行），源码闸门断言含 `(alt.EngineLanguage ?? tag, altText, altChars, true)` 且不含旧 `= (tag, altText, altChars, true)`；旧码 red964.trx 1 红 0 绿（总计 1），修后定向 70/70（target964.trx）。
+- **观察项**：① EngineLanguage 为 null 回退请求 tag，避免成功结果语言栏变空；② 首轮 `:76` 口径未动；③ ScreenOcrReader 无注入边，因此以源码闸门钉赋值形态。以上只记录不扩本轮。
+- **验证**：build 0/0（build964red.log/build964.log）＋旧码红 red964.trx 1 红（总计 1）＋定向 70/70＋docgates-964 34/34＋docgates-964b 34/34＋全量 `8620/8620`（wi37c-964.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片965（识字/识别链边界续审）

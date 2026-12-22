@@ -89,7 +89,7 @@ public static class OcrPipeline
                 var altText = OcrText.Assemble(alt.Lines);
                 var altChars = OcrText.CountMeaningful(altText);
                 if (altChars <= chars) continue;     // 并列时保持用户配置语言：换了也没多认出东西
-                (usedLanguage, text, chars, swapped) = (tag, altText, altChars, true);
+                (usedLanguage, text, chars, swapped) = (alt.EngineLanguage ?? tag, altText, altChars, true);
             }
         }
 
