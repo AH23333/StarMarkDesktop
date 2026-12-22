@@ -12169,3 +12169,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **发布凭据/上线闸/换版/URL/对账**：令牌四禁+dpapi 两形；上线前后 GET/计数/上传序/草稿 throw；开关+先传后删+1/2/3 计数+两 throw+Get-Item 序；URL 三形；摘要两比+警告退档。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1744（后续深读候选续审）。
+## 第一千六百二十六、片1744：CjkSearchTests.cs 深读（Tests・448→448 行・纯深读片・零码改）：中文全文检索回归（FTS5 unicode61 下 CJK 子串展开）——分词器：IsCjk 基本四类、三旧未入区间（扩展A 3400/4DBF/4DC0、兼容 F900/FAFF/FB00、半角片假名 FF66/FF9F/FFA0）闭区间两侧；ExpandForIndex 搜索→单字+二元组、六字不出整串而二元全覆盖、非 CJK 原样保留、200 长串不出整串；SplitForQuery 四字仅二元、单字自身、混合多段、全角/U+3000 与 NBSP 同 ASCII 空格、三种标点作分隔；端到端 FTS：四语料 8 子串查询精确命中（中段/尾/跨条/跨词界/4字/2字）、标点连接可召回、标点降为分隔不邻接（Alpha，Gamma 命中间隔词）、无命中空、English 前缀、C# 不抛；全角/NBSP 连接端到端召回；迁移 v3：人为退旧 search_text 并 schema_version=2 + rebuild 后「笔记」空，EnsureSchema 重建后命中；v5 交界：2023年度报告展开含 2023/年 不出 2023年，年report年三段；CJK 词元永不带 FTS5 元字符（五种混合关键词）；混合脚本端到端六组（2023年度报告/ WinUI桌面 跨界）；v5 迁移旧并词行重算后可搜「年」。
+- **档**：tests\StarMark.Tests\CjkSearchTests.cs:1-448（448→448 行，未改）；无新测试文件。
+- **IsCjk/展开/查询分词**：四类+三区间 9 格；展开三组+长串；SplitForQuery 四组、空格两格、标点三格。
+- **端到端召回**：八组子串精确；标点两种召回；Alpha Gamma 不邻接；无命中/英文/C#；全角与 NBSP 两格；迁移 v3 前后。
+- **v5 交界与安全**：两交界展开；五混合元字符校验；六组混合跨界端到端。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1745（后续深读候选续审）。
