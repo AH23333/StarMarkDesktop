@@ -11336,3 +11336,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **节C 剪贴板/闸门/回声/双键删**：Helper 含 Clipboard.GetContent()、StandardDataFormats.Text、GetTextAsync()；PasteFromClipboardAsync 体无 ClipboardWatcher/ClipboardNative；整份无 AddClipboardFormatListener/ClipboardNative；含 excerpt.list.clipboardEmpty、ExcerptPolicy.MaxChars ≥2 且 tooLong、existing.Any 且 e.Content == content 且 duplicate；CopyBackAsync 中 NoteClipboardOwnWrite 索引早于 Clipboard.SetContent、含 Clipboard.Flush()、Helper 含 copied；Helper 含 RemoveItemExcerptAsync(excerpt.ItemId, excerpt.Id。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1625（后续深读候选续审）。
+## 第一千五百零七、片1625：ItemTypeGlyphGateTests.cs 深读（Tests・252→252 行・纯深读片・零码改）：批次 RX/P-123 条目类型图标一条映射三宿主＋主窗分段第四出处——GlyphOf 逐类型钉死（GitHubStar ⭐、Bookmark 🔖、File 📁 因为含文件夹、Clipboard 📋、Todo ✅、Note 📝、Board 🎨、StarMemorial 🕯️）；全枚举互不相同且不落兜底、未知 999 给中性兜底不含 📌；形状门：全库 ItemType.X => 图标字面量臂只许在 ItemCardPolicy（已知图标＋📌 禁集合，放过类别名与 📁 分组头），三宿主 VMs 无 EmojiFor、必含 ItemCardPolicy.GlyphOf(、无 ItemType.X => 臂、无任何已知图标字面量（★ 星数不算）；行构造图标槽第 5 实参逐字为 ItemCardPolicy.GlyphOf(it.Type) 且实参恰 8 颗（防三元局部变量）；Card SourceIcon 纯转发无 switch；主窗分段 SourceStar/Bookmark/File/Clipboard 四按钮 Content 字面量逐字等于判据。
+- **档**：tests\StarMark.Tests\ItemTypeGlyphGateTests.cs:1-252（252→252 行，未改）；无新测试文件。
+- **判据逐型**：GlyphOf 八型对应 ⭐/🔖/📁/📋/✅/📝/🎨/🕯️；File 单钉 📁；枚举全值 GlyphOf 非空、不出现兜底符号、Distinct 数等于枚举长度；999 得兜底且兜底不在 TypeGlyphs 中且不含 📌。
+- **单一真源**：除 ItemCardPolicy.cs 外全 src 中匹配 ItemType.X => 字符串且右值属已知图标或 📌 的为 0；CardVm/GridVm/SearchVm 各不含 EmojiFor、含 ItemCardPolicy.GlyphOf(、无 ItemType.X => 臂、不含任一已知图标带引号字面量。
+- **行构造槽位与转发**：GridVm 的 new ItemRowItem( 与 SearchVm 的 new SearchResultItem( 每处顶层逗号切分恰 8 段且 parts[4] == ItemCardPolicy.GlyphOf(it.Type)；CardVm SourceIcon 方法体箭头右侧等于 ItemCardPolicy.GlyphOf(Type) 且无 switch。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1626（后续深读候选续审）。
