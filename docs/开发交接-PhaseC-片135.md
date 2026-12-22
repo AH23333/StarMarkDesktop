@@ -10089,3 +10089,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **信封腿**：GitHubClient.GetStarredPageAsync 方法体含 `application/vnd.github.star+json` 与 `repo.StarredAtRaw = envelope.StarredAt;`，断此腿则 StarredAtRaw 空退 now，标签“最近 Star”名存实亡。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1447（后续深读候选续审）。
+## 第一千三百二十九、片1447：GlanceI18nTests.cs 深读（Tests・128→128 行・纯深读片・零码改）：今日速览 i18n 收官门（LocaleGlobal 串行，Dispose 恢复语言）——widget.glance.ym 三语形（中/日 2026年10月、英 2026/10 不补零）；农历日序只中文档、三档各有节日清单；源码两消费点同问 ym 键且旧插值骨架以抹注释代码为零；当场读数由组件自订 Locale.Changed 重贴且在 Unloaded 摘除、禁挂 LocText 冻实参；WeekHeaders() 逐取非 static readonly 缓存；月历圆点走 GlanceCalendar.FestivalMessage 不重排节日且 Festival 旧出口清零。
+- **档**：tests\StarMark.Tests\GlanceI18nTests.cs:1-128（128→128 行，未改）；无新测试文件。
+- **月题与日序**：中文/日文 Fmt(ym,2026,10)=="2026年10月"、英文 "2026/10" 且 3 月 "2026/3"；ShowsLunarDayText 仅 Chinese 为 true，En/Ja 为 false。
+- **两消费点与禁旧形**：GlanceWidget.xaml.cs 原文 `Locale.Fmt("widget.glance.ym"` 恰 2 处；抹注释后不得有 `{today.Year}年{today.Month}月`、`{_calendarYear}年{_calendarMonth}月`、`$"农历{lunar}`、`距「{next.Name}」还有`；须含 ShowsLunarDayText(Locale.Current) 与 lunarDay/lunarDayWithFestival/nextFestival 三处 Locale.Fmt 及 LunarBlock Visibility 按空文本折叠三元式。
+- **自订重贴与摘除**：原文含 Locale.Changed += RebuildWords 与 -=；不得 LocText.SetKey(LunarBlock/CountdownBlock（会冻结实参）；Unloaded += 到 Loaded += 之间的区段须含 Locale.Changed -= RebuildWords，防挂在 Loaded 越挂越少。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1448（后续深读候选续审）。
