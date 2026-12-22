@@ -11903,3 +11903,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **源码/JS 工具**：Code 抹注释；PsCode 按 # 截行；WithoutMethod；Between 校验；JsBraceDepthInBaseProps 判顶层；StripJsCommentsAndStrings 等长保换行。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1706（后续深读候选续审）。
+## 第一千五百八十八、片1706：RuleEngineTests.cs 深读（Tests・358→358 行・纯深读片・零码改）：片329/P-320 规则引擎全链钉测（真 SQLite 临时库 Dispose 删 db/wal/shm）——Ctx 组工厂/Items/Rules/Engine（ResearchQueueService），InsertRule 直插 rules，SeedStarAsync 写 GitHubStarMeta；add_tag 命中打标且 auto_tag_tombstones 0、rule_runs ok 1，二轮不重触发；用户删标签后 ok 台账仍阻止重触发（行数不变）；已有同名标签空转仍记 ok；add_todo 建研究待办一次并二轮不重、非 star 书签 no-op 成功记 ok；hidden/stale 行不进评估面只 visible 记 ok；空条件组 AND [] 永不触发（零标签零台账）；未知动作 move_file 记 error 且下轮重试（两轮 error 2、ok 0），异常收编不抛；坏 JSON 规则跳过不拖好规则；规则内第一条失败后续不执行：add_tag 先收集后批量落，遇 move_file 整条 error 且已收集标签不落；add_tag 批量落库失败只降级等待该批标签的规则（BEFORE INSERT trigger RAISE ABORT），同轮 add_todo 规则仍 ok；零规则静默成功零台账；params:null 的 add_tag 记单条 error 不 NRE 且好规则照常 ok。
+- **档**：tests\StarMark.Tests\RuleEngineTests.cs:1-358（358→358 行，未改）；无新测试文件。
+- **夹具与 add_tag**：临时库三件清理；Ctx 四件；InsertRule SQL；SeedStar 写 JSON；打标免墓碑 ok 1、二轮零新行；删标签不重触发；同名空转记 ok。
+- **add_todo/作用域**：研究待办一次且二轮单条；非 star no-op 记 ok；hidden/stale 零台账只 visible 记 ok；空条件组零标签零台账。
+- **error 腿/健壮性**：move_file 两轮 error 2 ok 0 不抛；坏 JSON 跳过好规则照跑；半套动作遇错已收集标签不落且记 error。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1707（后续深读候选续审）。
