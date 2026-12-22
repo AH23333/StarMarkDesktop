@@ -7478,3 +7478,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **成功判据**：Success 要求 Kind!=Unsupported 且 ErrorMessage 为空；UI 据 Kind 选 Image/TextBlock/WebView 渲染，不直接依赖具体控件类型。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1074（后续深读候选续审）。
+## 第九百五十六、片1074：GitHubStarExtra.cs 深读（Abstractions・53→53 行・纯深读片・零码改）：Star 元信息统一解析入口与坏 JSON 兜底复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\GitHubStarExtra.cs:1-53（53→53 行，未改）；无新测试文件。
+- **全绿面**：TryRead 对 null/非 GitHubStar 回 null，再交 TryReadJson；TryReadJson 对空串回 null，反序列化 GitHubStarMeta 捕 JsonException 回 null 绝不抛。
+- **收敛核对**：合并语言直方图/趋势归属日/搜索语言筛选/语言下拉四份重复解析，坏 JSON 与无元信息同义只说一次。
+- **边界核对**：TryReadJson 不做 type 门，调用方作用域由 SQL source+type 限定；LanguageOf 对缺/空串语言归 null，保证空串不进直方图也不当筛选值。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1075（后续深读候选续审）。
