@@ -10909,3 +10909,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **改：台账跟条件/动作走**：两条规则各插一条 rule_runs 后只改 mine 的 actions_json，CountRuns(mine)=0（想重来才清台账）而 other 仍 1（不连坐）；再只改名与只停用（条件动作不变）CountRuns 仍 1（触发过的事实照旧，重新启用不许把旧动作再打一遍）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1564（后续深读候选续审）。
+## 第一千四百四十六、片1564：WeatherWordGateTests.cs 深读（Tests・197→197 行・纯深读片・零码改）：批次 WI-53/P-182a 天气族词门——WeatherCode.cs 与 WeatherWidget.xaml.cs 抹注释后无自留汉字面字（StarLog 行除外）、DescribeMessage 交 LocMessage 键（29 臂恰 29 次 LocMessage.Of、零 Locale.T/Fmt）、53/61 等共词共键且 29 码去重 25 加兜底 26、44 颗海运行逐颗真被点名、更新行唯一画笔 PaintUpdatedLine 与失败态跨 Render 存活、XAML 五类面字属性无汉字、表行无控制字符、两颗 today 键各归各。
+- **档**：tests\StarMark.Tests\WeatherWordGateTests.cs:1-197（197→197 行，未改）；无新测试文件。
+- **无自留面字与交键**：CjkLines 抹注释后取含连续汉字且不含 StarLog 的行，WeatherCode.cs 与 WeatherWidget.xaml.cs 剩余均为 0（修长条件式不钉旧写法）；WeatherCode 无 public static string Describe(，有 DescribeMessage(int code)，全档 LocMessage.Of("weather.desc. 恰 29 次（28 颗 WMO 码＋兜底）、Locale.T( 与 Locale.Fmt( 各 0；对 29 个码逐一调 DescribeMessage，Key 全登记在 UiStrings。
+- **共词共键与点名**：53/61、55/63、57/66 各自 DescribeMessage 的 Key 去重后为 1（同一句话不许四主人）；29 码 Key 去重 25 加兜底未知共 26 与表里 26 行对齐；Shipped 44 颗（26 天气现象名＋18 本宿主语，含 dailyView/hourlyView/updated/updateFailed/noData/city.*/today/metric.*/feels*）长度 44、互异、每颗在 Code／cs／xaml 原文有裸引号字面被问；测试工程引用不到 UI，能真跑的一格就点 Core 读数。
+- **更新行唯一主人与失败态**：WeatherWidget.xaml.cs 中 Locale.T("widget.weather.updateFailed") 恰 1、Locale.Fmt("widget.weather.updated") 恰 1、PaintUpdatedLine( 共 3 处（声明＋Render＋ShowError）；_failed = 赋值恰 3 处（ShowError 立 true、Render 清 false，空态也清），换语言重画走 Render 时失败态不丢。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1565（后续深读候选续审）。
