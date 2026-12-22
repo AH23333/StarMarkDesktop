@@ -7331,3 +7331,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **残留核对**：无外键、同步 upsert 不碰；条目删除或板档删除后残留行无害，读侧对缺板照实提示只给解除不给打开。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1053（后续深读候选续审）。
+## 第九百三十五、片1053：ItemExcerpt.cs 深读（Abstractions・28→28 行・纯深读片・零码改）：条目摘抄 DTO、AUTOINCREMENT 排序与存储边界复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ItemExcerpt.cs:1-28（28→28 行，未改）；无新测试文件。
+- **全绿面**：四字段 Id/ItemId/Content/CreatedAt；AUTOINCREMENT 删除不复用，清单按 id 降序新挂在前；一颗条目可多段无 UNIQUE。
+- **内容核对**：Content 存用户贴入代码原文不裁不改；空内容与超 10_000 字符由摘抄面按 ExcerptPolicy 守住拒收，不入库。
+- **隔离核对**：无外键、同步 upsert 不碰；条目删除残留行无害，读侧只查活条目且 id 不复用，同墓碑/基线/笔记族口径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1054（后续深读候选续审）。
