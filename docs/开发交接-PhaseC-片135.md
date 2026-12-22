@@ -8248,3 +8248,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Tick 核对**：从后往前遍历删除防索引错位；ttlMs=max(1,Ttl)；age<=0（时钟反跳/同刻）恒 1；否则 clamps 1-age/ttl 到 0..1；AlphaScale<=0 删除并把 Bounds 并入 expired 返回；预览不参与 TTL。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1184（后续深读候选续审）。
+## 第一千零六十六、片1184：LocalFileIdentity.cs 深读（Abstractions・183→183 行・纯深读片・零码改）：本地路径哈希身份、file:// 原始/解码双候选、磁盘事实优先显示路径与 FromPath 构造复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\LocalFileIdentity.cs:1-183（183→183 行，未改）；无新测试文件。
+- **全绿面**：SourceIdForPath 对 fullPath ToLowerInvariant UTF8 算 SHA256 取前 8 字节大写十六进制，与 Everything/全量索引共用；UriForPath 拼 `file://`+反斜杠转正斜杠不编码；Source=ItemSources.FileSystem。
+- **URI 还原**：TryPathFromUri 仅认 file:// 忽略大小写前缀，有盘符字母+冒号即成功原样换反斜杠不 percent 解码；PathCandidates 同时给 Raw（上述）与 Decoded（new Uri.LocalPath，捕 UriFormat/InvalidOperation 返空）；TryExistingPath 先 Raw 后 Decoded 交宿主 existsOnDisk；PreferredPathFromUri 对无 % 的 Raw 短路，否则按 TryExistingPath 否则优先 Raw；DisplayPath 非 file 时回落原串。
+- **FromPath 构造**：目录取 TrimEndingDirectorySeparator 后末段原样保留点，文件 GetFileNameWithoutExtension；空叶回整条路径；title 空白用叶否则标题原样；Subtitle 所在目录；Uri/SourceId 走本类基元；SearchText=标题+空格+目录；Type=File、Id=0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1185（后续深读候选续审）。
