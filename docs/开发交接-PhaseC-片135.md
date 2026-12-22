@@ -10335,3 +10335,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **提取器自证与分工**：三行 $、@$、$@ 写法内插都认出（共 3 条），普通串与注释里的示例不算；FormattedHolesAreLeftToTheOtherGate 钉带 :0.# / :P0 的孔不归本条管，由 RZ 格式串闸门接。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1482（后续深读候选续审）。
+## 第一千三百六十四、片1482：ItemBoardTests.cs 深读（Tests・144→144 行・纯深读片・零码改）：item_boards 引擎真库行为与 schema v23——挂联、UNIQUE 幂等、created_at 降序加 scene_id 决平局、双键解除幂等、无外键、建表索引与版本号 23。
+- **档**：tests\StarMark.Tests\ItemBoardTests.cs:1-144（144→144 行，未改）；无新测试文件。
+- **挂联与幂等锚**：AddItemBoardAsync(7, scene, 1000) 后 GetItemBoardsAsync(7) 回单行 ItemId=7、SceneId、CreatedAt=1000；同 item 同 scene 再写（2000）被 UNIQUE(item_id, scene_id)+INSERT OR IGNORE 挡下只留一行，CreatedAt 仍 1000（IGNORE 挡第二发，首发钟不动）。
+- **清单序与归属**：三条 1000/3000/2000 按 created_at 降序得 3000、2000、1000（同拍按 scene_id 升序，不赌枚举顺序）；同一 scene 可挂多个条目，item 7 回 2 条、item 8 回 1 条互不串门。
+- **双键解除与无外键**：RemoveItemBoardAsync 未挂过或 item_id 对不上都返 false 且行不动（只凭 scene_id 删会带走别人的挂联）；真删返 true、再删 false 幂等；只解除 7 的，8 对同板挂联保留；未知 itemId 12345 也能挂（无外键口径同墓碑/摘抄/问答历史，id 不复用，残留行无害）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1483（后续深读候选续审）。
