@@ -8500,3 +8500,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **开关单次读**：LoadRssEnabled 只调用一次 Load()，同时取 RssEnabled 与 RssSourcesJson 交 RssActivation.IsOn，避免两次读档间被改造成开关 A 表 B 撕裂；SaveRssEnabled 写显式表态覆盖未表态兜底；SaveRssSources 序列化传入列表写回。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1220（后续深读候选续审）。
+## 第一千一百零二、片1220：LauncherEx.cs 深读（UI/Helpers・120→120 行・纯深读片・零码改）：全程序唯一磁盘存在判据、协议白名单闸、file/网页分流、本机文件丢失退化与 ShellExecute 例外处理复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\LauncherEx.cs:1-120（120→120 行，未改）；无新测试文件。
+- **唯一判据**：ExistsOnDisk 非空且 File.Exists||Directory.Exists，是全程序唯一磁盘事实入口（文件/目录都算存在）；刻意住 UI 侧不污染不碰盘的 Abstractions 判据，把 existsOnDisk 注入 LocalFileIdentity.TryExistingPath/DisplayPath；裸磁盘路径不在射程（new Uri("D:\\x") 虽解析成 file: 但 TryExistingPath 入口只认 file:// 前缀，两候选皆空落 MissingOnDisk）。
+- **TryOpenDetailedAsync**：空白→NothingToOpen；LaunchGuard.IsAllowedScheme 白名单只放 http/https/file 挡 javascript:/data:/ms-msdt:/自定义协议并 Warn 日志返 SchemeRejected；非绝对 URI→NotAbsolute；file 走 Task.Run 做 TryExistingPath（冷盘/网络盘不冻 UI），找不到先退化 Launcher.LaunchUriAsync 再返回 MissingOnDisk + ItemCardPolicy.MissingRowMessage(DisplayPath(...)).Render() 给用户说人话路径。
+- **打开分流**：本机文件/文件夹/.exe/.lnk 用 Process.Start(new ProcessStartInfo{FileName=path,UseShellExecute=true})＝资源管理器双击等价（WinRT LaunchFileAsync 拒 exe、LaunchUriAsync 不认 file://），异常日志后返 Error+ex.Message；网页用 Launcher.LaunchUriAsync(parsed)，false 判 NoHandler（系统无默认处理程序，不能静默当成功），true 返 None null；外层 catch 日志后 Error；TryOpenAsync 仅取 Message。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1221（后续深读候选续审）。
