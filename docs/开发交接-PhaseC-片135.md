@@ -10776,3 +10776,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **VM/设置卡/主题格**：VmBoards 有 _boardsEnabled、SaveBoardsEnabled、ApplyTraySettings、if (_suppressBoardsApply) return;；VmMain 有 _suppressBoardsApply 置 true/false 与 Safe(_settings.LoadBoardsEnabled, false, "画板")；XAML 中 boardsTitle/boardsNote/ViewModel.BoardsEnabled 各 1 且 TwoWay；画板主题独立 BoardTheme 格：StoreMain int? BoardTheme、StoreBoards LoadBoardTheme 与 d.BoardTheme=(int)pref，VM _boardThemeIndex 与 LoadBoardTheme 回灌抑制成对，XAML boardsThemeTitle 1、ViewModel.BoardThemeIndex 1、ItemsSource ThemeOptions OneTime 复用主窗 ThemePreference 三档（不另写同义清单）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1545（后续深读候选续审）。
+## 第一千四百二十七、片1545：CanvasSnapshotPinGateTests.cs 深读（Tests・187→187 行・纯深读片・零码改）：Board 快照成贴接线闸（S4-⑤）——贴图按 DIP 边裁墨并以原点加偏移贴回原处、叠幕布底之前量墨、贴图/放板两支同尺裁而复制/存图有意交整幅、空板出声点动态截图键再谈裁、按钮提示与热键目录同故事、三条纯函数只住 Core。
+- **档**：tests\StarMark.Tests\CanvasSnapshotPinGateTests.cs:1-187（187→187 行，未改）；无新测试文件。
+- **贴图裁墨回原位**：CanvasService.SnapshotToPin 含 `CanvasSnapshotMath.PaddingDip * shot.Scale`（DIP 按屏缩放换算）、FrameOf、CropBgra、落点 shot.Screen.X + region.X/Y 与尺寸 region.Width/Height；不含 PinPixels(shot.Pixels（整幅+整屏=盖住桌面的静止图，Pin 在 Z 序层 3 压玻璃且默认吃鼠标）。
+- **叠底前量墨**：Compose 中带分号的 measure 式 `var inkRegion = CanvasSnapshotMath.InkRegionOf(ink, boardWidth, boardHeight);` 必须早于 blend 式 `screen.Window.CompositeForSnapshot(ink);`——叠过半透明底后 alpha 处处 128 判成整幅，单测不红只有接线顺序能钉；锚点必须带分号调用式，裸方法名会被注释抢 IndexOf。
+- **两裁两支与合成唯一**：SnapshotToClipboard 与 SavePng 各恰 1 Compose()、无 CropBgra/FrameOf、交 shot.Pixels,shot.Width,shot.Height 整页（留档要看整块板上下文，唯一有意分岔）；SnapshotToPin 与 SnapshotToBoard 都含同一 FrameOf/ PaddingDip*shot.Scale /CropBgra（同尺不各算）；全档 Compose(); 恰 4 处。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1546（后续深读候选续审）。
