@@ -12519,3 +12519,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **马赛克/抓取/拖拽/选择**：PaintPreview走AnnotationPainter.Paint(scratch)不Rebake，BeginStroke起点存两份并StartMosaicScratch，EndStroke全烤且_composed同源；Root_PointerPressed先TryBeginGrab再BeginToolStroke；TryBeginGrab编辑或折线时退让、调mark.GrabAt、轴由mark.WithScalePivotTowards选；RotateHandle按box.Y-lift<0夹入；SlopInSource=screenPixels/_sourceScale；UI无Grab枚举/Corners().Any/HandleSlop/Atan2/ScalePivot；DragTo一次BlockCopy一重画不用Render/Rebake；EndDrag把_grab抄入局部后传DraggedBy绝不再读字段；各历史变换与落笔点都DropSelection；点空未拖选脚下条（马赛克除外）；写新字后即选中。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1794（后续深读候选续审）。
+## 第一千六百七十六、片1794：AiClassifyTests.cs 深读（Tests・867→867 行・纯深读片・零码改）：批量标签整理的非模型半边（标签折叠/清洗/提示词锚定与预算同源/逐行与JSON多形解析/未知编号拒用/行级去重扇出/重试退避与Retry-After/连败熔断与致命短路/截断升帽地板与双发并账/取消留成与检查点）——编号回映真id、去重按实际发送行。
+- **档**：tests\StarMark.Tests\AiClassifyTests.cs:1-867（867→867 行，未改）；无新测试文件。
+- **标签/提示词/分批/载荷/预估**：Normalize折空白与换行、全角空格转半角、去零宽与仅符号/括号空串、删char31分隔符、超长处截；Sanitize大小写不敏感去重、默认上限3可改4；SystemPrompt锚定已有标签逗号连接、要求一行一条1-3 tags、至少3条才成类、宁少勿一条一签、英文标签、无catalog明说，禁旧JSON口径；UserPrompt多行描述压成单行无tab；Batches按80条与字符预算双限、CostOf≥实际载荷；ItemLine标题截40字+省略号、副标题与已有标签不发、薄标题用Desc兜底；Estimate批数与字节/字符与实际Batches+System+User逐字相等，空→0。
+- **解析三形/行协议/容错/防幻觉**：逐行「编号: 标签」全半角冒号、全角数字、项目符号与前言容忍、空标签算合法缺行、越界编号进UnknownIds不丢；无行无JSON读不出且错误提编号；半截JSON仍有可读行则行分支兜；items按序号→真实id、categories反透视、裸数组按位置并丢多余；```json围栏与前后散文可剥；null/空/散文/半截/无result皆不可读并列MissingIds；凭空编号99进UnknownIds、0无效算缺行；字符串id与松散分隔标签可读；NewTags仅相对非空catalog报告，空库不回噪。
+- **批次编排/重试/熔断/截断/并账**：一批三试全超时失败不毁别批、退避5/15固定；瞬断一重试即愈且FirstFailure=Unknown；RetryAfter优先7秒、超60夹60；连续两批三试全死熔断第三批零问且AbortReason指明第3批与超时；QuotaExhausted致命一试不走退避跳过其余、原因含充值；2400帽空正文截断升帽4000再发仍截断两发并账5000、致命跳余批；升帽救回批Ok不挂Truncated且两发token/Estimated并账；不可读答复重试救回仍并账；升帽撞限流按Retry-After退避且帽留4000、总试数夹3；半答CutOff批仍Ok挂Truncated计数但不计失败；20条输出帽地板2400。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1795（后续深读候选续审）。
