@@ -7702,3 +7702,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **本地化核对**：全回 LocMessage 键+实参不钉语言，绑定键逐颗字面量；RebindHint 返回键 `hotkey.err.rebindHint` 指路重录，不提重启也不自动改绑。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1106（后续深读候选续审）。
+## 第九百八十八、片1106：ItemRepository.Boards.cs 深读（Data/Boards・83→83 行・纯深读片・零码改）：条目画板挂联三腿单语句读写与双键幂等复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Boards.cs:1-83（83→83 行，未改）；无新测试文件。
+- **全绿面**：AddItemBoardAsync 用 INSERT OR IGNORE 靠 UNIQUE(item_id,scene_id) 幂等防重复；Get 按 item_id 查询并按 created_at DESC、scene_id ASC 排序；Remove 按双键 DELETE 返回是否删到行。
+- **身份核对**：无自增 id，双键即身份；Remove 带 item_id 防只按 scene_id 误删别条目对同板挂联；只解除归属不动板档与板条目，缺板时残留行无害。
+- **事务核对**：三腿均单语句不开事务，避免白占 IMMEDIATE 写锁；不进 FTS 无重建；无外键、同步 upsert 不碰，参数全部 AddWithValue 绑定。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1107（后续深读候选续审）。
