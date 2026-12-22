@@ -7548,3 +7548,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **薄壳核对**：注释明确所有判断在 Core 可单测，壳内不挪目录/不等进程/不决定回滚；OldTreePresent 只查 `--target` 下一参数后拼 `_old` 存在性，仅作可查线索不参与决定。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1084（后续深读候选续审）。
+## 第九百六十六、片1084：ReleaseWatch.cs 深读（Abstractions・66→66 行・纯深读片・零码改）：版本观察四态、回执与观察行模型复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ReleaseWatch.cs:1-66（66→66 行，未改）；无新测试文件。
+- **全绿面**：RepoLatestReleaseStatus 四态 Ok/NoReleases/Unavailable/NotModified；回执 RepoLatestReleaseResult 带 Status/Tag/Name/PublishedAt/Etag（原样含引号，可空）。
+- **语义核对**：404 是合法事实可写基线；Unavailable 不写基线不认领；304 基线原样有效只刷 checked_at 不整写，避免抹掉 200 快照且零配额；Tag 是变化唯一锚。
+- **观察行核对**：ReleaseWatchRow 含 ItemId/SourceId/Title/Uri/KnownTag/KnownEtag；KnownTag null 表首见不发事件，空串表查过但无 release 后续有 tag 算新事件，非空按 tag 比对。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1085（后续深读候选续审）。
