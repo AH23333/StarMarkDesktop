@@ -11119,3 +11119,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **平移标注与不进撤销栈**：ShiftAllBy(-20,10) 后 Text 点 (30,40)→(10,50)、Pivot(10,12)→(-10,22)、Rectangle 首点 (1,2)→(-19,12)；空栈 ShiftAllBy(7,7) 后 CanUndo 假；Add 一笔再 ShiftAllBy(12,12) CanUndo 仍真 CanRedo 假、点 (5,5)→(17,17)、Undo 一步即空（平移不记步骤）；ShiftAllBy(0,0) 安全。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1594（后续深读候选续审）。
+## 第一千四百七十六、片1594：GitHubSourceLazyClientTests.cs 深读（Tests・217→217 行・纯深读片・零码改）：P-135 半边＋P-140 凭据推给真正在用的那颗——没 Token 不问可用性/跑完一轮都不建客户端；IsAvailable 读 live options 填 Token 即翻真仍不建；配 Token 两轮只建一次；借来的容器单例源 Dispose 不许释放（共享实例仍可用），P-23 收尾：注入 HttpClient 客户端不代收、谁建谁收；反向对照注入客户端源仍拥有并释放（释放后再拉 ObjectDisposedException）；形状面：GitHubSource 零 new GitHubClient(、App 注册工厂 GetRequiredService 交容器同一颗不 new、IsConfigured 唯一定义在 GitHubOptions 而 Client 只转发。
+- **档**：tests\StarMark.Tests\GitHubSourceLazyClientTests.cs:1-217（217→217 行，未改）；无新测试文件。
+- **零 Token 不建客户端**：options.Token=null，builds=0；问 IsAvailable 假且 builds 仍 0；FetchAsync 返回 Items 空 Truncated 假且 builds 0（空页响应不触发）。
+- **live 读与只建一次**：构造后 Token 由 null 填 ghp_filled_later，IsAvailable 当场真、builds 0（建客户端的是第一次真发请求）；有 Token 时 FakeHandler 两轮 Fetch 后 builds==1。
+- **借来的不释放 vs 注入的释放**：外部建 client（配测试自建 HttpClient）经工厂借给源用一轮再 DisposeAsync，handler 未被 Dispose 且 client.GetAllStarredAsync 仍可用（Requests≥2）；随后 client.Dispose() 不代收注入 HttpClient（handler 仍活），测试自己 http.Dispose() 后 handler.Disposed 才是真；注入自有 client（不注入 HttpClient）则 source.DisposeAsync 后 client.GetAllStarredAsync 抛 ObjectDisposedException（P-19 契约未被懒建放宽）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1595（后续深读候选续审）。
