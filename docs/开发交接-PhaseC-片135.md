@@ -11826,3 +11826,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **③b 双维 + ④ 行为**：记录早于发问、各 1；两 sent 赋值、四读点、缩放/开关推进各 1；日志两列与 saved 锚、无旧拼；copySaved 英中、日文与 stuck 无洞、三语落点整串、关背景两串。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1695（后续深读候选续审）。
+## 第一千五百七十七、片1695：ExtraJsonRobustnessTests.cs 深读（Tests・340→340 行・纯深读片・零码改）：P-17 批次 SK items.extra_json 坏值鲁棒性（真 SQLite，临时库析构清池+删三件）——守卫：Safe 两输入逐字吐出 CASE WHEN json_valid THEN 原列 ELSE '{}'（ELSE 必须带引号空对象）；可存性七格：null/空/空白/{bad/[1,2]/null 皆不存且 Sanitize 回 null，仅 {} 可存并原样透传；读侧五种坏值（非法/空串/数组/null 字面量）各跑六条查询：语言下拉仍只出好行 C#；按语言筛出好行；按 Star 排坏行按 updated_at 回落仍两行且在正确序；搜索带语言筛只剩好行；搜索按 Star 排两行皆在不消失、坏行按 updated_at 落后；图片资产分桶坏行不进图片清单但查询不炸；写侧：备份还原三行一坏一空一好全导入成功、两条坏 extra 入库为 null、合法对象逐字保留（临时目标库+快照目录兜底清理）；标缺失旗遇坏行：SetClipboardMissingFlagsAsync 改 0 行且坏串原文未被 JSON 函数抹成 NULL；坏行存在下仍能正常记下一条剪贴板文本（Id 非 0）；裸插剪贴板助手用 last_insert_rowid，坏行手工 UPDATE 模拟历史毒行。
+- **档**：tests\StarMark.Tests\ExtraJsonRobustnessTests.cs:1-340（340→340 行，未改）；无新测试文件。
+- **守卫两格**：Safe 带表别名与裸列两串逐字相等；可存性七输入与 Sanitize 透传/null 逐格对。
+- **读侧六查询**：语言下拉；按语言浏览；按 Star 排回落；搜索+语言；搜索按 Star；剪贴板图片分桶——五种坏值 theory 各全过。
+- **写侧/坏行保护/继续记录**：备份还原 Success/3 行/两 null/好对象逐字；标旗 0 改且原串 {bad 留；坏行后新剪贴板仍记入且 Id 非 0。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1696（后续深读候选续审）。
