@@ -85,12 +85,16 @@ public sealed class RssClient : IDisposable
 
         try
         {
+            using var timeoutCts = new CancellationTokenSource();
+            if (_http.Timeout != Timeout.InfiniteTimeSpan) timeoutCts.CancelAfter(_http.Timeout);
+            using var linked = CancellationTokenSource.CreateLinkedTokenSource(ct, timeoutCts.Token);
+            var token = linked.Token;
             using var request = new HttpRequestMessage(HttpMethod.Get, target);
             if (!string.IsNullOrWhiteSpace(etag)) request.Headers.TryAddWithoutValidation("If-None-Match", etag);
             if (!string.IsNullOrWhiteSpace(lastModified)) request.Headers.TryAddWithoutValidation("If-Modified-Since", lastModified);
 
             // ResponseHeadersRead：先把头部拿回来，正文限长读完就断——不然对方可以一直喂
-            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            using var response = await _http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
 
             if (response.StatusCode == HttpStatusCode.NotModified)
                 return new RssFetchResult(RssFetchStatus.NotModified, null, etag, lastModified, null);
@@ -98,7 +102,7 @@ public sealed class RssClient : IDisposable
                 return new RssFetchResult(RssFetchStatus.Failure, null, null, null,
                     LocMessage.Of("rss.fetch.status", (int)response.StatusCode, response.ReasonPhrase));
 
-            var bytes = await ReadBoundedAsync(response, ct);
+            var bytes = await ReadBoundedAsync(response, token);
             if (bytes is null)
                 return new RssFetchResult(RssFetchStatus.Failure, null, null, null,
                     LocMessage.Of("rss.fetch.tooBig", MaxBodyBytes / 1024 / 1024));

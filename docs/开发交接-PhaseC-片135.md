@@ -6730,3 +6730,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① NearestAbove 按角色而非窗口实例；② 未知角色 Rank 兜底 9；③ insertAfter 必须同时 topmost 与 usable。无实锤不扩改。
 - **验证**：无码改；docgates-965 34/34＋docgates-965b 34/34＋全量 `8620/8620`（wi37c-965.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片966（捕获/层级边界续审）
+## 八百四十八、片966：RssClient.cs 深读（Integrations/Feed・180→184 行）：ResponseHeadersRead 后正文读只带用户 ct、不吃 HttpClient.Timeout，补与客户端超时联动的 CancelAfter，旧码红 1/1、修后定向 14/14。
+- **档**：src\StarMark.Integrations\Feed\RssClient.cs:80-108（180→184 行）；新增 tests\StarMark.Tests\RssClientBodyTimeoutTests.cs。
+- **实锤**：`ReadBoundedAsync(response, ct)` 只带用户 token；头到达后正文停滞会使 `HttpClient.Timeout` 失效，旧测 5 秒护栏下抛 `TaskCanceledException`（red966 1/1）。
+- **修法**：`FetchAsync` 内以 `_http.Timeout`（非 Infinite）构造 CancelAfter CTS，与用户 ct 建 linked token 同时传 `SendAsync` 与 `ReadBoundedAsync`；用户取消仍重抛，超时经 `RssTransportReason` 成 `rss.fetch.err.timeout` Failure。
+- **验证**：build 0/0；定向 14/14；docgates-966 34/34＋docgates-966b 34/34＋全量 `8621/8621`（wi37c-966.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片967（Integrations 传输/边界续审）
