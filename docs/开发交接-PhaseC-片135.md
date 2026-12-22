@@ -7499,3 +7499,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **单真源核对**：MainViewModel 持唯一实例由 CompareActions 消费，对比面列头不另存选择态；三态结果通知回执区分「满了」与成功。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1077（后续深读候选续审）。
+## 第九百五十九、片1077：RssSourceList.cs 深读（Core/Feed・59→59 行・纯深读片・零码改）：RSS 源列表规范化去坏/去重/重编号复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Feed\RssSourceList.cs:1-59（59→59 行，未改）；无新测试文件。
+- **全绿面**：Normalize 对 null 返回空表；逐行跳过 null 与 UrlProblem 非空（空/非绝对/非 http(s)），按忽略大小写去重 URL 保留首条，保持原顺序。
+- **编号核对**：Id<=0 或与已处理重复时从 1 起找既不撞 reservedIds（原档所有正 id）也不撞 usedIds 的最小空闲号，防抓取结果与校验符按 id 对错源。
+- **名称核对**：Name 空白以 RssSourceConfig.FallbackName(url) 域名兜底；Url 与 Name 均 Trim 后以 with 回写，不改用户的 Enabled 等其它字段。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1078（后续深读候选续审）。
