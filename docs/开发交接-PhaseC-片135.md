@@ -7170,3 +7170,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：常量类型与量纲注释齐全（条/毫秒/秒）；AppName 注释区分目录拼接与展示名，防误用作 UI 标题。
 - **验证**：无码改；docgates-1029 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1030（后续深读候选续审）。
+## 第九百一十二、片1030：ItemSummaryCache.cs 深读（Abstractions・30→30 行・纯深读片・零码改）：总结缓存 DTO、材料指纹与可再生态复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ItemSummaryCache.cs:1-30（30→30 行，未改）；无新测试文件。
+- **全绿面**：四字段：ItemId（主键，一颗条目最多一行）、Summary 默认空串、MaterialKey 默认空串（System+User 提示全文 SHA-256 hex）、GeneratedAt Unix 秒。
+- **缓存契约核对**：指纹对得上命中零 token，对不上按无缓存重生成；重复/重新总结整行覆盖；指纹与句子成对，防旧句按新材料念。
+- **生命周期核对**：条目删除后残留行无害，读侧只查活条目且指纹不认；无外键、同步 upsert 不碰、不进备份包（可再生物）。
+- **验证**：无码改；docgates-1030 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1031（后续深读候选续审）。
