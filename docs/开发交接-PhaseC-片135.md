@@ -7555,3 +7555,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察行核对**：ReleaseWatchRow 含 ItemId/SourceId/Title/Uri/KnownTag/KnownEtag；KnownTag null 表首见不发事件，空串表查过但无 release 后续有 tag 算新事件，非空按 tag 比对。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1085（后续深读候选续审）。
+## 第九百六十七、片1085：ReleaseNotes.cs 深读（Core/Updates・66→66 行・纯深读片・零码改）：发布说明 markdown 清洗规则与截断上限复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Updates\ReleaseNotes.cs:1-66（66→66 行，未改）；无新测试文件。
+- **全绿面**：Clean 空白回 null；先统一 CRLF/CR 为 LF，去 HTML 注释，逐行去标题井号、去图片、链接留文字、去 HTML 标签与粗体/反引号记号，折叠 3+ 换行为双换行 Trim。
+- **顺序核对**：图片先于链接，防 `[![img](png)](link)` 先替链接留下孤立 `!`；先换行归一防行尾隐藏 CR；最终空串回 null 不摆空折叠区。
+- **安全/取舍核对**：链接地址丢弃只留文字；裸写 URL 原样保留作可复制下一步；单个 `*`/`_` 不剥防改坏 `2*3*4`/`a_b_c`；超 4000 字用 TextTrim.Ellipsize 截断。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1086（后续深读候选续审）。
