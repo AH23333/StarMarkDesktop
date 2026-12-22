@@ -8045,3 +8045,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **实体核对**：GistBookmark 字段与独立表列对应；GistId 业务键唯一规范小写，Url 规范形 `https://gist.github.com/{hash}`，Description/Owner null 表诚实空，FileNames 坏 JSON 空集合防御。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1155（后续深读候选续审）。
+## 第一千零三十七、片1155：AutoTagKeywords.cs 深读（Core/Sync・137→137 行・纯深读片・零码改）：description 类别词表、ASCII 边界切词、词组连续匹配与去重封顶复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Sync\AutoTagKeywords.cs:1-137（137→137 行，未改）；无新测试文件。
+- **全绿面**：Defaults 28 条判据按置信度序含 terminal/cli/command line/database/proxy 等及 static-analysis/package-manager/dialect 词组；Match 空/非正 maxTags 回空，按序命中、忽略大小写去重标签、到上限即停。
+- **切词核对**：Tokenize 仅 ASCII a-z/A-Z/0-9 成词并小写，其余含连字符/标点/CJK/全角/带音标字母全作分隔符，解决中文紧贴英文漏判与 command-line 同 command line。
+- **匹配核对**：MatchesPhrase 将词组按空格拆再在词表找 Ordinal 连续段；不做复数/时态折算守零猜测；词表窄是特性只收类别词不收形容词/生态/歧义词。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1156（后续深读候选续审）。
