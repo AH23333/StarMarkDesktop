@@ -10503,3 +10503,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **广播节拍**：库与清单一致时 changed=0 且 DataChangeHub 订阅 fired=0（每轮同步都广播会让界面与组件空转重载）；标灰一轮 fired=1，同样清单幂等重放仍 1，清位回归后再 1（共 2）；测试用 GC.KeepAlive 保弱引用 handler。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1506（后续深读候选续审）。
+## 第一千三百八十八、片1506：AsyncEscapeGateTests.cs 深读（Tests・162→162 行・纯深读片・零码改）：async 逃逸形状门——时钟 Persist 双臂收编、QuickNote Save/Delete 无未观察 Task、AutoClassify 三锚在 try 内返空方案、InfoBar 世代号、Trending cts Dispose 在 finally、Tray DestroyMenu 一次在 finally 与 NIM_ADD 失败清场、Everything 日期双尺＋Warn、Reloader Tick 走守卫臂。
+- **档**：tests\StarMark.Tests\AsyncEscapeGateTests.cs:1-162（162→162 行，未改）；无新测试文件。
+- **时钟与便签**：ClockWidget 的 PersistIfNotifiedAsync 含 `if (ViewModel.Update() > 0) await PersistAsync();`、catch(Exception ex)、StarLog.Error，Apply 菜单臂也有 catch；QuickNote Save 含 await ViewModel.SaveAsync(NoteBox.Text) 与 catch，Code 档不含 `_ = ViewModel.DeleteAsync`，DeleteGuardedAsync 含 await ViewModel.DeleteAsync(id) 与 catch。
+- **分类与 InfoBar**：AiClassifyService.AutoClassifyStarsAsync 保留 OrganiseAsync(DefaultCandidates、StarsOnly、skipItemsWithPendingProposals: true 三锚，并有 catch 与 StarLog.Error，回口 new OrganiseOutcome(ClassifyPlan.Empty；MainWindow.Status.cs 有 `private long _infoBarGeneration;`，ShowInfoBar 内 Interlocked.Increment 与 Volatile.Read 比对在 SyncInfoBar.IsOpen=false 之前，Squash 后不含无守卫 TryEnqueue 旧形。
+- **CTS、托盘与日期**：TrendingPageViewModel.LoadAsync 的 cts.Dispose() 位于 finally 之后；TrayHost.ShowContextMenu 中 DestroyMenu(menu) 恰 1 且位于 finally 内、TrackPopupMenuEx 在 finally 前；Initialize 的 NIM_ADD 失败后 DestroyIcon/DestroyWindow/把 _current 置 null；Everything ParseCsvLine 含本机 DateTime.TryParse 与 InvariantCulture 两尺，失败 StarLog.Warn。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1507（后续深读候选续审）。
