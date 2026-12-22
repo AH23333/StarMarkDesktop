@@ -9970,3 +9970,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **各月与表头**：2026-02 平年 28、2024-02 闰年 29、2026-12 31，总格数等于 CellCount 且为 Columns 整数倍；WeekHeaders 长度 7，首“日”末“六”。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1430（后续深读候选续审）。
+## 第一千三百一十二、片1430：AiHttpUserAgentTests.cs 深读（Tests・119→119 行・纯深读片・零码改）：AiHttp 默认 User-Agent 在 POST 与 GET 线上原始请求头须等于 DefaultUserAgent（含 Mozilla/5.0 浏览器形与 StarMarkDesktop 标识过 Cloudflare 1010 拦截）、调用方自带 UA 不被覆盖，用回环一次性 TCP 桩捕获原始字节。
+- **档**：tests\StarMark.Tests\AiHttpUserAgentTests.cs:1-119（119→119 行，未改）；无新测试文件。
+- **原始线上采样**：CaptureWireUserAgentAsync 起 127.0.0.1 随机端口 TcpListener，后台任务 AcceptTcpClient 后循环读到 `\r\n\r\n`，解析 Content-Length 并把 POST 体收干再回 `200 OK`（防半途回包致连接重置），从请求头逐行找 User-Agent 返回其值。
+- **POST 默认 UA**：AiHttp.PostAsync 带 Authorization 且未传 UA 时，线上值等于 `AiHttp.DefaultUserAgent`，且包含 `Mozilla/5.0` 与 `StarMarkDesktop` 两段；起因是 .NET HttpClient 默认无 UA 被 Cloudflare 前置 OpenAI 兼容端点 403/1010 拦门外。
+- **GET 同默认**：AiHttp.GetAsync 到 `/v1/models` 同样带出等于 DefaultUserAgent 的 UA。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1431（后续深读候选续审）。
