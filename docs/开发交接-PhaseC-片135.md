@@ -10755,3 +10755,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **工具栏与通知**：MainWindow.xaml 有 CompareButton、Click=CompareButton_Click、compare.tip、top.compareLabel；RefreshCompareButton 含 compare.button/compare.buttonCount 双键与 count；MainWindow.cs 构造订阅 ViewModel.CompareSelectionChanged += RefreshCompareButton 并调 RefreshCompareButton() 初贴；ShowCompareNotice 薄包 ShowInfoBar(severity, title, null, autoCloseMs)（卡片跨页回执全局可见）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1542（后续深读候选续审）。
+## 第一千四百二十四、片1542：TodoWriterWiringGateTests.cs 深读（Tests・186→186 行・纯深读片・零码改）：待办组件接线闸（UM）——VM 每颗公开 Async 写入方法必须有人调（SetDueAsync 哑一年多的真缺陷教训）、颜色/截止入口行 id 只从被点按钮 Tag 取且档位是捕获变量、XAML 声明 MenuFlyoutItem 反查 Parent 旧路禁绝、次日算法只走 DayOffsetStartUnix、撤销先重插再回挂标签与置顶。
+- **档**：tests\StarMark.Tests\TodoWriterWiringGateTests.cs:1-186（186→186 行，未改）；无新测试文件。
+- **公开写入面普查**：PublicWriter 正则认出 public [async] Task(<T>) XxxAsync，writers≥9（HEAD 10 含刷新用 LoadAsync）；九颗 AddAsync/ToggleAsync/SetColorAsync/SetDueAsync/DeleteAsync/UndoDeleteAsync/PersistVisibleOrderAsync/AddDroppedFilesAsync/RemoveAttachmentAsync 必须认出且 Wired（behind 调 ViewModel.X( 或 VM 内别处再调）；NoSuchWriterEverExistedAsync 必须判不 Wired（判据能挑出没人调），dead 名单为空。
+- **行 id 关口与旧路禁绝**：抹注释 XAML 中 ColorButton_Click 与 DueButton_Click 各恰 1 颗 Button 开标签同时带 Tag="{x:Bind Id}"；CodeBehind 有 StarLog.Warn、TryRowId(sender, out var id) 恰 4 处（颜色/截止/回形针/行拖放）、正则 sender is FrameworkElement { Tag: long ... }；MarkupXaml 无 <MenuFlyoutItem、behind 无 item.Parent is not MenuFlyout（那颗颜色点哑一年多就是反查 Parent 从没通过）。
+- **档位变量与档表**：SetColorAsync(id, 变量) 与 SetDueAsync(id, 变量) 匹配且不匹配 id 后跟数字字面；无 .Items.IndexOf(（档位不靠菜单位置反推）；ColorTiers 7 档 0..6 各恰 1、DueTiers 3 档（0/1/null）；VM 次日走 LocalItemState.DayOffsetStartUnix(DateTimeOffset.Now, dayOffset.Value)，不含 DateTimeOffset.Now.AddDays(（定长 24h 在夏令时回拨跳错日历日，P-37）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1543（后续深读候选续审）。
