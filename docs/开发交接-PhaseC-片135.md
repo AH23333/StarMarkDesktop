@@ -12204,3 +12204,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **DI/DU 契约**：IntervalGap 八组；DU-1a/1b 跨轴守卫；DU-2 闭区间 12 与 13。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1749（后续深读候选续审）。
+## 第一千六百三十一、片1749：StartupProfileTests.cs 深读（Tests・475→475 行・纯深读片・零码改）：启动分段计时契约（PO-1/SS/TC/WE-2，独占集合防句柄读数飘）——夹具改道 Sink/MemoryReader/ThreadCpuMsReader(7) 并还原；配对：每 Mark 紧跟同名 [内存] 行、第二段配第二标签；Measure 无内存行且单行 [耗时]；读数委托抛不拖 Mark 落「读数不可得（InvalidOperationException）」；Sink 抛不拖 Mark/Measure/Elapsed；CPU 每刻度各取（7/41 累加各行）、取不到写未知非 0、未接线写未知、标线程号#CurrentId、Measure 不配 CPU；层次：Abstractions 零 DllImport/GetThreadTimes 有可注入口，UI Watchdog 自读用伪句柄 new(-2) 无 OpenThread、换算式恰 2；App 接线早于首刻度；CpuUnknown 含 StarLog.Warn 与只报一次标志；CPU 格式只一处；真内存行五字段正则、程序集>0 句柄>0；每行重问系统：独占集合下开 200 句柄后读数增量>=100（防缓存），finally 全关删文件；Mark 两段报告 +40 与 +50 累计 40/90 并带 CPU 尾；SegmentTimings 只编号+毫秒且不含「第」字，LastCheckpoint 带段名，日志两行带段名；Measure 阈值未达不写日志但返回值原样；Measure 不吞异常（两臂）；时钟≥1e6 ticks/s 且 6ms 细段读数落 2..60、Elapsed 从调用方起点算且推进 LastCheckpoint；唯一时钟是 Stopwatch.StartNew 1 且代码行零 Environment.TickCount64；安静 Measure 也推 checkpoint（两臂）；抛错的 Measure 不推 checkpoint（两臂）；年龄：无刻度 null、空转约 6ms 年龄>0、新刻度后变小。
+- **档**：tests\StarMark.Tests\StartupProfileTests.cs:1-475（475→475 行，未改）；无新测试文件。
+- **内存配对/静默/防御/CPU 六格**：两段标签、Measure 单行、读者抛与 Sink 抛不反噬；CPU 逐刻度/未知两形/线程号/Measure 无；层次三形与接线早于首刻度；CpuUnknown 两形与唯一出处。
+- **真实读数与重读**：真内存五字段与两正数；独占集合 200 句柄增量>=100。
+- **Mark/Timings/Measure/时钟/Elapsed**：累计与增量尾；编号毫秒无第字；阈值与返回值；异常不吞；时钟两形与 6ms；Elapsed 双形。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1750（后续深读候选续审）。
