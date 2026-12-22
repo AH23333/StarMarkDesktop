@@ -12645,3 +12645,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **底部三态**：StatusLine警示色默认Collapsed、EmptyText用clip.selector.noMatch默认Collapsed、SearchHint用clip.selector.search常显；均有浅色透明前景与换行。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1812（后续深读候选续审）。
+## 第一千六百九十四、片1812：PreviewHost.xaml 深读（StarMark.UI・44→44 行・纯深读片・零码改）：统一预览宿主——文本滚动/图片PDF滚动/音视频播放/兜底打开面板/加载环五层叠放，全部Collapsed起步由代码切态。
+- **档**：src\StarMark.UI\Controls\PreviewHost.xaml:1-44（44→44 行，未改）；无新测试文件。
+- **容器约束**：UserControl MinWidth 360 MinHeight 220，单Grid叠放五块，各块以Visibility由code-behind切换。
+- **文本与图像**：TextScroll内TextPreview用Consolas 13、主文本主题笔、可换行与水平滚动；ImageScroll双向滚动条自动，内嵌Image Stretch Uniform，服务图片与PDF。
+- **媒体与兜底**：MediaPlayerElement默认Collapsed、带传输控件与Uniform，注释说明解码失败回落默认程序打开；FallbackPanel竖排标题/次要说明/OpenButton，LoadingRing居中28×28默认停转。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1813（后续深读候选续审）。
