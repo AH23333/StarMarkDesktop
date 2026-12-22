@@ -8332,3 +8332,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **广播/取词**：RaiseChanged 取 GetInvocationList 逐户 try/catch，单户抛只 Warn 订阅类型/方法/异常类型不阻后继；T 未登记键 WarnUnknownOnce 节流一次并返 ⟨key⟩ 哨兵；Fmt 用 InvariantCulture 且不吞格式异常让闸门抓配错表；未知键不抛不冒充旧语言。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1196（后续深读候选续审）。
+## 第一千零七十八、片1196：IssueBookmark.cs 深读（Abstractions・203→203 行・纯深读片・零码改）：issue/PR/discussion 收藏模型、存库短名映射、URL 解析规范形与三态回执模型复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\IssueBookmark.cs:1-203（203→203 行，未改）；无新测试文件。
+- **全绿面**：IssueBookmarkKind Issue/PullRequest/Discussion；IssueBookmarkKinds 短名 issue/pr/discussion，ToStorage 唯一映射，FromStorage 未知或非精确短名防御回落 Issue（手改库不崩）；IssueRef.CanonicalUrl 按 Kind 选 issues/pull/discussions 拼回规范网址；IssueBookmark 九字段含首收 CollectedAt 不随重复收藏刷新。
+- **URL 解析**：TryParse 仅 http/https、github.com 或 www.github.com 忽略大小写、默认端口；路径段去首尾斜杠滤空后至少 4 段；第 3 段严格 issues/pull/discussions 定门；额外段仅允许 PR 恰 5 段且第 5 段 files；编号 NumberStyles.None 纯数字且 >0；owner/repo 经 GitHubRepoId.Normalize 校验与规范拆分；失败一律 null 不猜近亲。
+- **回执模型**：IssueApiStatus Ok/NotFound/Unavailable 区分合法 404 与本次说不清（403/429/5xx/网络/未配 Token/半截回执不收藏）；IssueApiResult 携 Title/State/Author 仅 Ok 有意义；PullMergeApiResult 复用三态携 Merged 仅 Ok 有意义；State 值域注释覆盖 open/closed/merged/answered。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1197（后续深读候选续审）。
