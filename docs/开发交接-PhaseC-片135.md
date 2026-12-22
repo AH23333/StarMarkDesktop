@@ -8297,3 +8297,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Tick/宽限**：仅 Focusing/Resting 推进，now<deadline 无事件；到点记 ended，stale=now-deadline>StaleGrace(5min)；Focusing 且非 stale 进入休息以 now 起算 RestMinutes，其余 Reset；FocusTick(PhaseEnded, EndedPhase, RestSkippedAsStale=ended==Focusing&&stale) 供界面提醒/落盘。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1191（后续深读候选续审）。
+## 第一千零七十三、片1191：RuleEngine.cs 深读（Core/Rules・195→195 行・纯深读片・零码改）：规则全量评估、台账防重、add_tag 收集后批量落库降级、add_todo 幂等与单飞闸异常收编复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Rules\RuleEngine.cs:1-195（195→195 行，未改）；无新测试文件。
+- **全绿面**：RunAsync 单飞闸 WaitAsync(0,ct) 抢不到跳过 false；RunCore 除取消外异常 Warn 收编，finally 放闸；读启用规则空则静默；GetSucceededRunKeysAsync 台账做减法，(rule,item) 已 ok 跳过；GetRuleScopeItems 限 MaxScopeItems=5000 仅取可见在册条目。
+- **动作执行**：ExecuteActions 顺序执行，空动作或空类型报 action missing type，未知类型返回错因即停；add_tag 从 Params.tag 归一字符串，空白报错，已挂忽略大小写空转成功，否则收集去重；add_todo 仅 GitHubStar 调 ResearchQueueService.EnqueueAsync（幂等返 null 空转），新建才计 todosCreated；一条命中全动作成功记 ok 否则 error。
+- **批量标签/台账**：pendingTags 按 itemId 聚合并忽略大小写去重，tagRunIndices 记等标签的 ok 命中；ApplyRuleTagsAsync 批量成功日志，异常只把等标签的 ok 行 with 降级 error 并写原因（无关 add_todo 命中不连坐）；runs 含 ok/error 统一 AddRunsAsync；error 下轮重试、ok 不再触发。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1192（后续深读候选续审）。
