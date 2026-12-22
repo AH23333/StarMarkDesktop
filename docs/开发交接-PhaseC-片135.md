@@ -8360,3 +8360,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **默认清单**：20 种组件按声明顺序：QuickLaunch/Todo/QuickNote/Clock/Search/TagGrid/Clipboard/Activity/Pinned/Glance/Weather/Music/Calc/WorldClock/Countdown/Focus/SystemMonitor/Release/DailyStar/ResearchProgress，均设默认物理尺寸与 TitleKey/Glyph，均启用可创建、可缩放（Clock/Focus 特意审过）、标准外壳可用实现。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1200（后续深读候选续审）。
+## 第一千零八十二、片1200：PinStore.cs 深读（Core/Capture・216→216 行・纯深读片・零码改）：贴图元数据 pins.json 读取三态、降级拒写保护、临时档原子替换、Id 安全与量程归一复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Capture\PinStore.cs:1-216（216→216 行，未改）；无新测试文件。
+- **全绿面**：PinStoreData Version=1+Pins 列表；PinRecord 七格 Id/X/Y/Zoom/Opacity/ClickThrough/Hidden；默认目录 UserDataPaths.Subdirectory("pins")；JsonPath=pins.json，PngPathOf 校验安全 Id 后拼 pin-{Id}.png；PngDirectory 暴露目录供孤儿 PNG 清理。
+- **Load 三态**：档不存在→degraded=false 返空可落盘；JsonException→degraded=false 日志 Error 拷 .bak（吞拷贝异常）返空允许覆盖坏档；其他异常（占用/权限）→degraded=true WarnThrottled 键 pins-read:{dir} 返空并令 Save 拒写防空数据覆盖真记录；成功读经 Normalize 并清降级位。
+- **Save/Mutate**：Save 在降级态 WarnThrottled 拒写返 false；否则 CreateDirectory、写 .tmp、File.Move 原子覆盖、成功返 true；失败日志 Error 清 tmp 吞删异常返 false 保留旧档；Mutate 在同一重入锁内 Load→就地改→Save（无缓存）；Normalize 滤 null/非法 Id/大小写忽略重复 Id 保留首条，X/Y 非有限回 0，Zoom 交 CaptureGeometry.ClampZoom，Opacity 非有限回 1 否则夹 0.1..1，Version 强制 1。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1201（后续深读候选续审）。
