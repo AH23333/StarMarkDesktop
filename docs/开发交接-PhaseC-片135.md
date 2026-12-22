@@ -10839,3 +10839,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **批量隐藏与关窗 persist:** WidgetManager HideTemporaryAll( 计数 >=6，方法外无 .HideTemporary()（不许逐个隐藏）；CloseInternal 与 CloseAll 之外的关窗调用点 >=4 且每行都含 persist:（不许吃默认值）；CloseInternal 体含 if (persist) 与 window.Shutdown()（persist 旗标曾经没人读，persist:false 照样落盘致旧几何盖回快照）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1554（后续深读候选续审）。
+## 第一千四百三十六、片1554：ExcerptAutoTests.cs 深读（Tests・191→191 行・纯深读片・零码改）：片390 自动摘抄裁决链真库身份断言——文本帧落行且钟由调用方给、files 帧与过短全空白拒收、超 MaxChars 拒收不截断、重复 Ordinal 判含跨路认手贴行、CRLF 折 LF＋Trim 归一、目标缺失不挂孤儿、0/负目标拒收；watcher 臂默认 0、设 42 读回、Stop 清 0。
+- **档**：tests\StarMark.Tests\ExcerptAutoTests.cs:1-191（191→191 行，未改）；无新测试文件。
+- **成功落行与文本形状**：SeedItemAsync 种真 Bookmark 条目后，文本帧 AttachAsync(_repo, id, 文本, ClipboardEntry.FormatText, 5000) 返 Attached，GetItemExcerptsAsync 恰一行且 Content 原文、CreatedAt=5000（钟调用方给才钉得住）；files 帧（FormatFiles，raw 非空）返 SkippedNotText 不落行（摘抄只收关键代码片段文本）；过短 a（< MinStoredChars=2）与全空白均返 SkippedByPolicy（复判 ClipboardPolicy.ShouldRecord 同门）。
+- **上限拒收与重复 Ordinal**：ExcerptPolicy.MaxChars + 1 长的串返 SkippedTooLong 且不落行（拒收不截断，免得用户以为存全了）；同一段关键代码二次挂（不同钟 9000）返 SkippedDuplicate 只有一行；手动 AddItemExcerptAsync 先挂的文本，自动路同文也返 SkippedDuplicate（跨路同判，闸门一套两路互认）。
+- **归一与目标门**：输入 "  line1\r\nline2  " 落库为 "line1\nline2"（NormalizeText 同历史路，CRLF 折 LF＋Trim；存原文会与手贴形状岔开使跨路重复判失效）；目标 987_654 不存在返 SkippedTargetMissing 且无孤儿行（无外键是表宽容不是许可，收臂归 watcher）；目标 0 与 -1 返 SkippedNoTarget。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1555（后续深读候选续审）。
