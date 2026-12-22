@@ -8717,3 +8717,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **新增/覆写**：AddFromBoxAsync trim 两框，任一空 Show vnote.list.badInput 不落库；先读整清单 Any(n.Tag==tag) 得 wasThere（重钉的不一定是最新一条，不用首行判），再 UpsertReleaseNoteAsync(new ReleaseNote{ItemId=vm.Id,Tag,Note,UpdatedAt=now,None}) 幂等 upsert，按 wasThere 报 refreshed 或 added(tag)，清空两框后刷新；按钮点击与 noteBox 回车都调同一 AddFromBoxAsync。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1251（后续深读候选续审）。
+## 第一千一百三十三、片1251：BoardSceneStore.cs 深读（UI/Boards・209→209 行・纯深读片・零码改）：板档落点交 Core 唯一主人、写盘锁与目录名缓存自愈、滚备份前问盘上事实、坏主档退 .bak 与 blocked 分族、最近板选序复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Boards\BoardSceneStore.cs:1-209（209→209 行，未改）；无新测试文件。
+- **落点/缓存/锁**：Folder/PathOf 转发 BoardPolicy.ScenesFolder/ScenePath、根归 UserDataPaths（落点规则只此一处）；_folderReady 缓存的是目录名字符串而非 bool（根随设置/单测改道能识别），DirectoryNotFoundException 清缓存下一拍重建；WriteGate 静态锁保证同一瞬间只有一发摸盘（.tmp 不被两发同踩），先后序仍归每窗串行闸。
+- **原子写**：TrySave 先验 IsSceneId（不合法 fault=bad-id false），锁内 WriteOnce：确认/创建目录→main→BoardPolicy.BackupRollNeeded(ReadIfExists(main),bytes) 问盘上那份（同件/旧主档不像档时不滚，保住唯一有效 .bak）→需滚才 File.Copy(main,.bak,overwrite:true) 置 rolledBackup→写 main+TempSuffix→File.Move(tmp,main,overwrite:true)；任何异常 catch 转 false+fault 类型名（目录丢归 null 自愈），不向外抛。ReadIfExists 只服务滚不滚的问题，不存在/读不动都 null。
+- **读档分档**：TryLoad 校验 id，主档存在则读 onMain；blocked=BoardPolicy.SceneFileIsBlocked(true,onMain)（在却一颗字节拿不出＝被攥/改名瞬间）为真立即 false 且不退 .bak（防旧的把可能更新的主档盖了）；仅主档缺失或 LooksLikeSceneDoc 不像时才读 .bak；最末交 PickReadableScene 定 bytes/fromBackup，fromBackup 告诉调用方主档位置不算有档；blocked 与“没有档”分族。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1252（后续深读候选续审）。
