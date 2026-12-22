@@ -8570,3 +8570,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **筛选/隐藏**：Card_HideRequested 记 wasHidden 等 ToggleHidden 返回 nowHidden，仅在本来可见→现隐藏且 !ShowHidden 时 RemoveItem(vm.Id) 即时移出当前结果；Card_TagFilterRequested 不跳标签页，直接 ToggleGlobalTagFilter 叠成「关键词且标签」AND；TagRemove/Add 交 ItemCardActions；吸顶 chip 移除/清空全部 TryEnqueue 到队列尾防重入（坑 #36）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1230（后续深读候选续审）。
+## 第一千一百一十二、片1230：TagsPageViewModel.cs 深读（UI/ViewModels・150→150 行・纯深读片・零码改）：标签云加载与重载失败降级、单条目标签计数派生、全局筛选单源转发与选中态同步、清理委托复核，记两条边界观察项。
+- **档**：src\StarMark.UI\ViewModels\TagsPageViewModel.cs:1-150（150→150 行，未改）；无新测试文件。
+- **状态/派生**：Observable IsLoading 初真、EmptyHint、SingleItemTagCount（NotifyPropertyChangedFor HasSingleItemTags）；HasSingleItemTags=Count>0 控清理按钮；Tags 集合；Main 转发 HasActiveFilter 与 ActiveFilterChips 同一份 Main.GlobalTagFilters；构造单例订阅 Main.GlobalTagFiltersChanged 一次，变化时通知两转发属性并 RefreshSelection 按忽略大小写重算 IsSelected。
+- **加载**：LoadAsync 置 IsLoading，try 内先 Tags.Clear（注释明示移进 try，若原生 ItemsRepeater 重入回 E_FAIL 则降级为加载失败而非 IsLoading 永真），GetAllTagsAsync 建 TagItemViewModel，重算 SingleItemTagCount=Count==1，空表给 page.tags.empty 并 RefreshSelection；catch 给 common.loadFailed+ex.Message；finally IsLoading=false。
+- **筛选/清理**：ToggleTagAsync 调 Main.ToggleGlobalTagFilter 后刷新每颗 IsSelected；ClearFiltersAsync 调 Main.ClearGlobalTagFilters 并全置 false；FilterByTagAsync 用 SetGlobalTagFilters 单标签集并逐颗置选中；PruneSingleItemTagsAsync 委托仓储一次事务清理，仅 pruned.Count>0 时 await LoadAsync 重算云与计数，返回被摘标签名。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1231（后续深读候选续审）。
