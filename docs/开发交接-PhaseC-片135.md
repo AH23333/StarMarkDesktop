@@ -11091,3 +11091,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **写回字节/流/回声**：EncodePngAsync 后写盘，TryReadEntryImage 出 bytes==png 原字节、back 8×6、Bgra==bgra、ClipboardPolicy.BuildImageSourceId(back.Bgra) 等于原像素哈希；StreamOf(blob) Position==0，AsStreamForRead 读回逐字节等于 blob；往返解码帧 back.Bgra 经 dedupe.NoteOwnWrite(back.Bgra, 1000) 后 dedupe.ShouldSkip(bgra, 1001) 为真（两边键算法若不同回声就漏）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1590（后续深读候选续审）。
+## 第一千四百七十二、片1590：LedgerStatusNarrationGateTests.cs 深读（Tests・211→211 行・纯深读片・零码改）：Phase C 片106 活档叙事对牌门——待决策事项.md 与开发进度报告.md 里说「现在」的那几行（账本自查到圈号最大本批落地行起、报告只认末节）不得把题行已打 ✅ 的条目写成照旧开放/未闭/仍开放；词形五颗、主语＝词前 60 字最后一颗 P、圈号子项形状豁免、题行无 ✅ 或认不到豁免；行切分把孤 CR 当行尾；自检合成件四格（只咬幻影、放过历史、放过子项、放过真开放）＋真账本非空防尺聋；主判据基线与格式。
+- **档**：tests\StarMark.Tests\LedgerStatusNarrationGateTests.cs:1-211（211→211 行，未改）；无新测试文件。
+- **扫法与豁免正件**：合成账本含 ## ✅P-901、## ✅P-902、## P-900 三节：Scan 只报 1 颗幻影，Pid=901、Line=7、Heading 以 ## P-900 开头；题行状态 statuses 为 901/902 真、900 假；allRows:true 下历史证据行（Line=6）也认出 P-901 只是不罚；报告只认末节——倒数第二节历史快照 0 命中，末节现时陈述报 1 颗 Line=3。
+- **豁免二维**：词后紧跟圈号（P-902 ⑩ 那半颗未验证项仍开放）判 SubItem 放过；题行不带 ✅（P-900 自己照旧开放）或认不到题行放过；History 豁免靠 CurrentLines 起点（账本从最大 Ordinal 的 Row 起、报告只末节）而非靠词形过滤。
+- **真档防聋与主判据**：Statuses(Read(Ledger)) 非空；整档 allRows:true 扫真账本至少命中 1 颗（防扫描器瞎了把现时段 0 当绿）；主判据对真账本与真报告现时段合并 offenders 必须 0，报错串给出 Doc/行号/Pid/归属节并提示补更正且重写最新行清单（不删历史原文）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1591（后续深读候选续审）。
