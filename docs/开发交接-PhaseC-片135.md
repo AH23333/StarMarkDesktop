@@ -10685,3 +10685,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **题目/词/跳转**：FirstRunGuide.TitleKey 的译文不含「N 步/这几件事」步数（Locale.Fmt 传 index+1 与 steps.Count 由表算）；GuideUi.cs 恰 1 处 var steps = FirstRunGuide.Steps()、0 处 new GuideSection(、0 处 ButtonText = " 与 Content = "，六键 guide.next/prev/jump/step/primary/secondary 均在；无页步跳转按钮 `step.JumpTag is null ? Visibility.Collapsed : Visibility.Visible` 且无无条件 Visible 赋值；跳转只走 App.MainWindow?.NavigateTo(tag)，无 NavView.SelectedItem、无 ContentFrame.Navigate（绕门会跳过刷新闸）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1532（后续深读候选续审）。
+## 第一千四百一十四、片1532：LocalItemReorderTests.cs 深读（Tests・180→180 行・纯深读片・零码改）：拖动排序写入出口（PA-4）真库三点——给定序列按位落 order、只动 order 与 updated_at（笔记/隐藏位/标题不动、无变化不写）、未列条目保留原序、已删条目跳过不抛、一次拖动恰 1 连接（20 与 500 条皆然、空输入 0 连接）。
+- **档**：tests\StarMark.Tests\LocalItemReorderTests.cs:1-180（180→180 行，未改）；无新测试文件。
+- **序列变存储序**：5 条待办 Upsert 后，按 [ids[3],ids[0],ids[4],ids[1],ids[2]] 重排返 changed=5；TodosAsync 读出 map，每颗 wanted 的 LocalItemState.GetOrder 恰等于其下标。
+- **只动顺序与更新钟**：先 SetNote(ids[0], 后来改的笔记) 与 SetHidden(ids[1], true) 再重排，笔记仍后来改的笔记、ids[1] 仍 Hidden、待办 0 标题还在；已是目标序时再排返 0 且全员 UpdatedAt 不变（拖回原位不产生第二次写）。
+- **未列保留与已删跳过**：4 条只排前两条，ids[1]=0、ids[0]=1，ids[2]/ids[3] 的 Order 仍 null（不顺手写成 2/3）；删掉 inst1|1 后按 [已删, ids[0]] 重排返 changed=1，剩下 ids[0] 写到位置 1 而不是抛（拖动期间被删是常态）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1533（后续深读候选续审）。
