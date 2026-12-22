@@ -7247,3 +7247,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **精度核对**：Mix 用 `(t+(t>>8)+127)>>8` 整数近似替代裸 `>>8`，避免系统性偏暗蒙灰；通道取自 ARGB 低字节布局 B/G/R/A。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1041（后续深读候选续审）。
+## 第九百二十三、片1041：ChromeBookmarksSource.cs 深读（Integrations/Bookmarks・11→11 行・纯深读片・零码改）：Chrome 书签源路径与 SourceId 子类复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Bookmarks\ChromeBookmarksSource.cs:1-11（11→11 行，未改）；无新测试文件。
+- **全绿面**：继承 BrowserBookmarksSource，仅覆写 SourceId=ItemSources.Chrome 与 BrowserSubPath=`Google\Chrome`，默认书签位置由基类拼到 `%LOCALAPPDATA%\<BrowserSubPath>\User Data\Default\Bookmarks`。
+- **构造核对**：未声明自定义构造，沿用基类无参/显式路径构造；测试可经基类传入临时书签文件而不碰真实用户目录。
+- **边界核对**：BrowserSubPath 用 Path.Combine 跨平台拼段，SourceId 对齐 ItemSources 常量避免字面量分叉。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1042（后续深读候选续审）。
