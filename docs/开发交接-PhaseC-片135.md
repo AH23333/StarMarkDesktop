@@ -8598,3 +8598,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **对比选择篮**：Compare 持有唯一 CompareBasket 实例；ToggleCompare 调 Compare.Toggle 后无论成功或满篮拒绝都触发 CompareSelectionChanged（回执“满了”也需刷新提示）；RemoveCompare 不含则不动，否则移除并广播；ClearCompare 空篮不动，否则清空并广播。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1234（后续深读候选续审）。
+## 第一千一百一十六、片1234：TrendingItemActions.cs 深读（UI/Helpers・165→165 行・纯深读片・零码改）：热榜 Star/收藏三入口同源动作、远端成功才改本地态、删除按业务键与幂等回执、状态扫描回填复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\TrendingItemActions.cs:1-165（165→165 行，未改）；无新测试文件。
+- **通知/标识**：静态 NoticeRaised 事件广播 LocMessage 成功与失败（早先卡片 Result 槽已删）；Report 统一触发；RepoOf 先 GitHubRepoId.Normalize(vm.Title) 再 TryFromUri(vm.Uri)；ScanLimit=5000 与既有扫描口径同源；HasPendingStarChanges 转发 TrendingStarState。
+- **Star 动作**：ToggleStarAsync 取 fullName 缺则 badRepoStar；want=!vm.IsStarred；await GitHubClient.SetStarredAsync(fullName,want,None) 成功后才 TrendingStarState.Record 并 vm.SetTrendingState(want, IsCollected, hasToken:true)，报 starred/unstarred；异常 Warn 并报 starFailed(ex.Message)；末了无论结果 RaiseStarRequested 让卡面刷新。
+- **收藏动作**：ToggleCollectAsync 已收藏时用 TrendingItemDraft.BookmarkSourceId 精确按 (source=local, source_id) 调 DeleteBySourceIdAsync（不按 URI 误删其它来源同 URL 行）；无论删 0/1 都把本地 collected 置 false，回执区分 uncollected vs neverCollected，只有 removed 才记 BookmarkRemove 活动；未收藏时 Draft.ForBookmark 建书签行走 RecordItemAsync，置 collected 报 collected，id>0 才记 BookmarkAdd 并调 AiInstantClassifyHook.AfterCollect；异常按当前状态报 collectFailed/uncollectFailed；末了 RaiseCollectRequested。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1235（后续深读候选续审）。
