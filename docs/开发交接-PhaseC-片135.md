@@ -7303,3 +7303,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **字段核对**：IFTYPE 24 为回环、TUNNEL_TYPE 0 为非隧道、IF_OPER_STATUS 1 为链路起；HardwareInterface 用于分辨重复计数的托管/虚拟/直连接口。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1049（后续深读候选续审）。
+## 第九百三十一、片1049：CanvasModes.cs 深读（Core/Canvas・26→26 行・纯深读片・零码改）：穿透态抢按判据与 2026-09-27 改判口径复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Canvas\CanvasModes.cs:1-26（26→26 行，未改）；无新测试文件。
+- **全绿面**：ClaimsPressInPenetrating 仅返回 ctrlAltDown，参数不含工具；穿透态只认显式 Ctrl+Alt 圈画抢按。
+- **改判核对**：工具选择与能否画解耦，穿透态一律先关穿透再画；消除荧光笔穿透仍能画与抢按吃掉工具条点击两处矛盾。
+- **边界核对**：Ctrl+Alt 抢按前仍先问 LayerDirector.IsPointOnChrome，落点在自家工具条则不吃；判据方向单独纯函数并由闸门钉反向。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1050（后续深读候选续审）。
