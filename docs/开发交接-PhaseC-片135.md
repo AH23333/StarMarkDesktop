@@ -7233,3 +7233,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **分层核对**：SQL 不解析 JSON，FullName/Fork/ParentFullName 解析与 fork 归并判据全归 StarHygienePolicy，避免口径多主人。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1039（后续深读候选续审）。
+## 第九百二十一、片1039：HostPrivilege.cs 深读（Integrations・41→41 行・纯深读片・零码改）：宿主提权自检 P/Invoke 与句柄关闭复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\HostPrivilege.cs:1-41（41→41 行，未改）；无新测试文件。
+- **全绿面**：`:32-40` 对当前进程 OpenProcessToken(TOKEN_QUERY=0x0008)，查 TokenElevation=20 的 uint 信息并判 elev==1；finally 必 CloseHandle，失败回 false。
+- **动机核对**：Everything 子进程继承宿主令牌，提权宿主会拉出收不走的提权常驻；拉起点使用本判据并把后果写入日志，避免事后猜。
+- **收敛核对**：全仓单实现位，UI Helper.Privilege 转发到此；仓内 OpenProcessToken P/Invoke 仅此一份由护栏测试钉住，不引额外安全包。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1040（后续深读候选续审）。
