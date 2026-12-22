@@ -8108,3 +8108,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **异常核对**：WinRT catch 记 LastError 并把 ex.Message 嵌 common.rawValue 交 ocr.engine.incomplete；外层“没完成”用我们自己的键；DataWriter 写字节 DetachBuffer 后刻意不 Dispose 防已失效对象。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1164（后续深读候选续审）。
+## 第一千零四十六、片1164：AiSettings.cs 深读（Abstractions/Ai・156→156 行・纯深读片・零码改）：AI 通道配置默认关闭、Problem 单一入口、Key 本机豁免与 URL/传输安全判据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Ai\AiSettings.cs:1-156（156→156 行，未改）；无新测试文件。
+- **全绿面**：AiProviderKind 持久化值 Ollama=0/OpenAiCompatible=1；默认 Enabled=false；EffectiveClassifyModel 空沿用 Model，ForClassify 折叠到 Model；EffectiveOllamaBaseUrl 默认 127.0.0.1:11434 去尾斜杠；EffectiveBaseUrl 按通道。
+- **Problem 顺序**：!Enabled→notEnabled，Model 空白→noModel，UrlProblem 校验绝对 http/https 且 host 非空，Provider==Ollama 或 IsLocalHost 免 Key，否则 ApiKey 空白→noApiKey，再 InsecureTransportProblem（公网非 https 且带 Key 拒）。
+- **本地判据**：IsLocalHost 仅 localhost 与 IPAddress.IsLoopback IP 字面量（处理 IPv6 方括号），不把 0.0.0.0 或 127.attacker.example 域名算本机；所有 Problem/DescribeWhere 返回未取词 LocMessage，NameKeyOf 未知枚举回 null。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1165（后续深读候选续审）。
