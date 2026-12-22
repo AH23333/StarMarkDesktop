@@ -10706,3 +10706,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **屏上按语言、日志留原文**：系统中文原文 + Refused 的 outcome 在 English 下 RssSourceStatus.Describe().Render() 逐字等于 Failed: The source refused the connection，无原串且不匹配 CJK，而 RssTransportReason.Detail(error) 仍含系统原串；切 Chinese 渲染为 失败：这个源拒掉了连接 且匹配 CJK（同一把尺不瞎）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1535（后续深读候选续审）。
+## 第一千四百一十七、片1535：TodoAttachmentWiringGateTests.cs 深读（Tests・182→182 行・纯深读片・零码改）：待办附件（片284/P-305）接线门——行根四件同开标签、拖放 Deferral 还延迟与文件载荷判定、回执失败优先且常驻槽、回形针菜单行 id 过 TryRowId 与打开走 UriForPath、默认 Linked 只在两裁决复制、删除先改记录再回收且护栏自带、回形针徽标 0 藏、复制开关唯一编辑处、10 新键与两槽各 1。
+- **档**：tests\StarMark.Tests\TodoAttachmentWiringGateTests.cs:1-182（182→182 行，未改）；无新测试文件。
+- **行根四件同标记**：抹注释 XAML 中唯一含 Drop="Row_Drop" 的 Grid 开标签同时含 Tag="{x:Bind Id}"、AllowDrop="True"、DragOver="Row_DragOver"——少一件行级靶收不到或认不出哪行。
+- **拖放两 handler**：Row_Drop 含 e.GetDeferral()、deferral.Complete()、ViewModel.AddDroppedFilesAsync(（异步收路径前先记延迟，结局交回执不吞）；Row_DragOver 含 e.DataView.Contains(StandardDataFormats.StorageItems) 且 e.Handled = true（不含文件载荷时零接触，内部重排照旧冒泡）。
+- **回执与菜单**：AttachmentReceiptFor 中 attachFailed 位置早于 attachAdded 早于 attachDup（失败优先，沉默失败最坏）；DropReceipt 在 XAML 初始 Collapsed、SayAttachmentReceipt 置 Visible；AttachButton_Click 含 TryRowId(sender, out var id)、ViewModel.AttachmentsOf(、RemoveAttachmentAsync(、MenuFlyoutSubItem、widget.todo.attachOpen/attachRemove；OpenAttachment 先 LocalFileIdentity.UriForPath 再 LauncherEx.TryOpenDetailedAsync（不裸路径直进）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1536（后续深读候选续审）。
