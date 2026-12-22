@@ -10664,3 +10664,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **往返真形状**：磁盘写 5/101/101 → Load 读出 101/101 → 加一条 link → Save，JSON 里 Links 数组 102、Notes 101、Todos 5（别的桶不被顺手裁）；201 待办经两轮 Load/Save 仍 201，不再逐轮缩水。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1529（后续深读候选续审）。
+## 第一千四百一十一、片1529：AppearanceSettingsPolicyTests.cs 深读（Tests・180→180 行・纯深读片・零码改）：外观设置判据真行为（SD，P-123 #4）——七组默认在量程内与步进不粗于量程、今天读数逐字钉死、不透明度/吸附强度/吸附间距/材质强度/文本缩放/边框/圆角边界臂、只夹范围不做有限性（NaN 穿过）。
+- **档**：tests\StarMark.Tests\AppearanceSettingsPolicyTests.cs:1-180（180→180 行，未改）；无新测试文件。
+- **不变量**：七组（Opacity、SnapStrength、SnapSpacing、MaterialIntensity、TextScale、BorderThickness、CornerRadius）floor≤default≤ceiling；前三组步进 >0 且 step≤ceiling-floor，否则滑杆推不动或档位塌成一格。
+- **当天读数逐字钉**：Opacity 0.3–1.0 默认 0.72；SnapStrength 4–64 默认 24；SnapSpacing 0–40 默认 8；MaterialIntensity 默认 0.65；WI-82 三根：TextScale 默认 1.0/0.6–1.8/步 0.05、Border 1.0/0–12、Corner 8.0/0–48；默认不透明度按 (int)Math.Round(*100) 印 72%。
+- **边界臂**：TextScale 0.1→0.6、0.59→0.6、0.6/1.0/1.8 原样、2.4→1.8；Border -2→0、0/0.5/1/12 原样、30→12（0＝无边框有意开放）；Corner -8→0、0/8/24/48、49→48（0＝直角）；Opacity -1→0.3、0.29→0.3、0.3/0.72/1.0 原样、1.5→1.0；SnapStrength -10/3→4、4/24/64、65→64；SnapSpacing -5→0、0/8/40、41→40；MaterialIntensity -0.1→0、0/0.65/1、2→1。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1530（后续深读候选续审）。
