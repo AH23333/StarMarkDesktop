@@ -12736,3 +12736,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **手风琴容器**：FolderRoot空StackPanel在ScrollViewer内，层级头部与惰性卡片区全由代码创建，注释说明不用TreeViewItem防固定行高压扁ItemCard。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1825（后续深读候选续审）。
+## 第一千七百零七、片1825：ClipboardPage.xaml 深读（StarMark.UI・69→69 行・纯深读片・零码改）：剪贴板历史页——页头标题说明+暂停切换与清空、状态条、ItemCard列表接九类事件、底部空态。
+- **档**：src\StarMark.UI\Views\ClipboardPage.xaml:1-69（69→69 行，未改）；无新测试文件。
+- **页头**：三列星/自动/自动；标题settings.data.clipboardTitle 18号、说明clipboard.note；PauseButton为ToggleButton双向绑Paused且Checked/Unchecked同交Pause_Changed并挂提示；ClearButton走clipboard.clear。
+- **状态条**：HasStatus为真时显示Border内StatusLine，覆盖未开启与暂停中两种照实说明，避免空列表让用户猜。
+- **历史列表**：Repeater绑Entries，模板为ItemCard，接线Open/Pin/Hide/EditNote/EditTags/CopyLink/TagFilter/TagRemove/TagAdd共九事件。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1826（后续深读候选续审）。
