@@ -10482,3 +10482,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **工程级兜底与唯一平台**：StarMark.UI.csproj 含 RuntimeIdentifier Condition、'$(Platform)' == 'AnyCPU'、win-x64 与「全局属性」注释（说明为何归一不够）；Platforms 节点值精确为 x64。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1503（后续深读候选续审）。
+## 第一千三百八十五、片1503：ClipboardImageRowUiGateTests.cs 深读（Tests・160→160 行・纯深读片・零码改）：图片行界面层守门——ReuseAsync 先分流图片再读 Description、回声登记早于 SetContent、SetBitmap 不走文本或文件、缺图走 DescribeMissingImageForReuse、App 转发像素重载、缩略图尺寸取 ClipAssets.ThumbnailMaxEdge 且只建一次、XAML 绑定与宽度同边。
+- **档**：tests\StarMark.Tests\ClipboardImageRowUiGateTests.cs:1-160（160→160 行，未改）；无新测试文件。
+- **分流顺序**：ClipboardPageViewModel.ReuseAsync 方法体中 IsClipboardImageRow 位置早于 vm.Description（反了会点历史图得到「没有可复制的正文」假话），且返回 `return await ReuseImageAsync(vm);`。
+- **回声与写剪贴板**：ReuseImageAsync 中 NoteClipboardOwnImageWrite 必须早于 Clipboard.SetContent（WM_CLIPBOARDUPDATE 随后即到）；含 SetBitmap、CreateFromStream、Clipboard.Flush()、TryReadEntryImage 与 Task.Run，不含 CreateFromUri/SetStorageItems/SetText/TryDecodePng（通货是位图数据，像素从 PNG 入口解，登记材料是像素身份哈希）。
+- **缺图与 App 转发**：ReuseImageAsync 含 ClipboardPolicy.DescribeMissingImageForReuse()、File.Exists 且早于 TryReadEntryImage，Code 体不含「不在本机」抄本与 ReadAllBytes；App.xaml.cs 的 NoteClipboardOwnImageWrite(byte[]? pixels) 体调 NoteOwnWrite(pixels)，不含 FileName（接成文件字节则登记与采集哈希不同源）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1504（后续深读候选续审）。
