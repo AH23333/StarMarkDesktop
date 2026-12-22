@@ -9921,3 +9921,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **同一载体**：`CanvasService` 合并 partial 后 Screen 类片段须含 `public required InkDoc Ink { get; init; }` 与 `public CanvasStroke? Drawing { get; set; }`，有 `new InkDoc(new InkSurface(SurfaceRole.Board, Screens.Count))` 且全档不得出现 CanvasInk。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1423（后续深读候选续审）。
+## 第一千三百零五、片1423：LocTextReapplyResilienceGateTests.cs 深读（Tests・115→115 行・纯深读片・零码改）：换语言 ReapplyAll 六半守门——快照前清死引用、每项 SetValue 独立 try/catch、抛者按 ReferenceEquals 身份逐出并记名、WindowTitles 同款、两轮后一行有界 Warn 汇总（Take(3)+总数）、类级预分配单槽进方法先清且重贴体零 new。
+- **档**：tests\StarMark.Tests\LocTextReapplyResilienceGateTests.cs:1-115（115→115 行，未改）；无新测试文件。
+- **清死引用**：ReapplyAll 体须含 `Live.RemoveAll(r => !r.TryGetTarget(out _))` 与 `WindowTitles.RemoveAll(t => !t.TryGetTarget(out _))`，且 Live 清理索引早于 `snapshot = Live.ToArray()`。
+- **逐项 try 包 SetValue**：snapshot foreach 循环内 try 早于 `target.SetValue(registration.Property`，后者早于 `catch (Exception)`，防一颗断线元素 COMException 截断整批后续注册项停在旧语言。
+- **按身份逐出与带名**：首个 catch 之后须含 `Live.RemoveAll(r => ReferenceEquals(r, registration))` 与 `DroppedNames.Add($"`；Title 循环同 try 包裹 `window.Title = Text(title.Key, title.Args)` 且 catch 中 `WindowTitles.RemoveAll(t => ReferenceEquals(t, title))`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1424（后续深读候选续审）。
