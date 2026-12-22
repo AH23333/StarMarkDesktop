@@ -13135,3 +13135,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **滚动与空态**：多日纵向滚动藏条，逐时横向滚动藏条并支持横向模式，代码注释记此前逐时行索引越界会漂移；EmptyHint绑本地化选城市键默认折叠。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1882（后续深读候选续审）。
+## 第一千七百六十四、片1882：StarMark.sln 深读（仓库根・86→86 行・纯深读片・零码改）：解决方案仅有Debug/Release x64两配置，纳六颗src工程、两颗tests与一颗tools签名工具并按文件夹嵌套。
+- **档**：StarMark.sln:1-86（86→86 行，未改）；无新测试文件。
+- **工程集合**：src下Abstractions/Core/Data/Integrations/UI/Updater六工程，tests下SmokeTest与Tests，tools下UpdateSigner；ShellExtension与SystemIntegration未在当前方案工程表内。
+- **配置**：SolutionConfiguration仅Debug x64与Release x64，所有九个工程逐一如常映射ActiveCfg及Build.0，无AnyCPU配置，与全仓只发x64口径一致。
+- **结构**：src/tests/tools三颗解决方案文件夹GUID，嵌套表把各工程分别归入对应文件夹，HideSolutionNode为false。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1883（后续深读候选续审）。
