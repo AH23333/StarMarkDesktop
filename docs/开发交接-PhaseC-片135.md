@@ -12428,3 +12428,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **措辞/退出码/源码射程**: 句数各互异+策略/契约每值有臂；仅Success码0且避开9、码唯一；四禁词+RollbackFailed唯一重装；NothingSwapped先起后判+三入口共享+两 Invalid+早退先等不自起；Launch四态；薄壳八禁；仅引擎移动；后缀单定义无字面；家取 LocalAppData。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1781（后续深读候选续审）。
+## 第一千六百六十三、片1781：WeatherTests.cs 深读（Tests・695→695 行・纯深读片・零码改）：天气码映射/URL防注入/单位与滞回布局/预报解析/城市搜索失败分型”——逐格钉死码→键与日/夜分支、地理与预报 URL 编码、温度风速单位与半度舍入、尺寸滞回、残缺 JSON 分节容错、null 与空数组的失败语义。
+- **档**：tests\StarMark.Tests\WeatherTests.cs:1-695（695→695 行，未改）；无新测试文件。
+- **WMO映射/图标/分类**：53与61同归lightRain、未知码回unknown；Glyph 0晴日U+E706夜U+E708、1/2日夜各有支；Emoji 0/1/2夜恒U+1F319且日≠夜；Classify 80–82雨、85–86雪；IsPrecipitation排除晴雾含阵雨阵雪；表外码与Unknown同呈❓/U+E9CB不落太阳。
+- **URL/展示/单位**：地理 URL 中文百分号编码、&与=被编码不可注入count且仅一份；预报含current/hourly/timezone=auto/forecast_days；de-DE下仍点号；Display仅Admin1异才拼；华氏换算、华氏配mph、AwayFromZero半度、UnitSuffix、缺字段与坏值回摄氏。
+- **布局滞回与档位**：升300×260降280×240缓冲保持；Expanded宽或高任一≤降档线即降、280/281边界、非数/零/负尺寸保持；字号放大提前降档；ShowForecast仅Mini否；ShowExtraMetrics仅Expanded；温度字号随档递增。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1782（后续深读候选续审）。
