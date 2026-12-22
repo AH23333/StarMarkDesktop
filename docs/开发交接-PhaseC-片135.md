@@ -7506,3 +7506,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **名称核对**：Name 空白以 RssSourceConfig.FallbackName(url) 域名兜底；Url 与 Name 均 Trim 后以 with 回写，不改用户的 Enabled 等其它字段。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1078（后续深读候选续审）。
+## 第九百六十、片1078：LocalFileIndexStatus.cs 深读（Abstractions・61→61 行・纯深读片・零码改）：本地索引五阶段状态机与门控纯函数复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\LocalFileIndexStatus.cs:1-61（61→61 行，未改）；无新测试文件。
+- **全绿面**：LocalFileIndexGate.Evaluate 按 Enabled→ServiceInstalled→ServiceRunning→IndexReady 顺序落 Disabled/NeedsSetup/Starting/Indexing/Ready 五阶段。
+- **门控核对**：ShouldQuery 仅 Ready 为真；ShouldShowScanProgress 仅 Indexing 为真（未授权阶段不提示扫描）；ShouldRequestElevation 仅 NeedsSetup 为真。
+- **需求核对**：默认关时 0 查询 0 内存不启提权服务；服务在线但首次索引未完成只进 Indexing 不发查询；Starting 不弹授权也不显示扫描等待。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1079（后续深读候选续审）。
