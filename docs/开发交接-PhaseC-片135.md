@@ -7590,3 +7590,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：命中长度 `Math.Min(q.Length, text.Length-idx)` 防越界，保留原文大小写切片；无命中回单段非命中不丢文本。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1090（后续深读候选续审）。
+## 第九百七十二、片1090：TrendingStarState.cs 深读（Abstractions/Trending・69→69 行・纯深读片・零码改）：热榜已 Star 状态叠加、仓库名归一与收藏索引复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Trending\TrendingStarState.cs:1-69（69→69 行，未改）；无新测试文件。
+- **全绿面**：TrendingStarState 用 GitHubRepoId.Comparer 维护同步集合与会话覆写表；ReloadFrom 重建同步集合并清覆写；IsStarred 先 Normalize 再覆写优先于同步；Record 仅在归一成功后记；HasPendingChanges 看覆写数。
+- **语义核对**：不 HEAD 探测省配额；Star 成功先记覆写防刷新回落未 Star；远端调用失败不记；下次同步 ReloadFrom 权威列表覆盖并清手动，避免永久掩盖远端变化。
+- **收藏索引核对**：TrendingCollectIndex.FromItems 只取 Source=Local 且 SourceId 以 BookmarkSourcePrefix 开头，去前缀后 Normalize 入集合；IsCollected 对 null 集/坏名回 false。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1091（后续深读候选续审）。
