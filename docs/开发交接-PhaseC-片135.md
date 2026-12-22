@@ -10475,3 +10475,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **唯一清洗处与切法**：全 src 中 Code 含 ReleaseNotes.Clean 的文件名单精确等于 src/StarMark.Core/Updates/UpdateService.cs，且该档内恰 2 处（VX 折叠区＋片280 说明卡同规则两调用）；ReleaseNotes.cs 用 TextTrim.Ellipsize 且不含 Substring；UpdateService 中 LocMessage.Of(「common.rawValue」) 恰 1 处且配 notes 实参。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1502（后续深读候选续审）。
+## 第一千三百八十四、片1502：BuildConfigGateTests.cs 深读（Tests・160→160 行・纯深读片・零码改）：构建配置守门——覆盖 GetWindowsAppSDKNativePlatform 未知拼法落 x64、被覆盖包 target 仍只算属性、csproj AnyCPU RID 兜底与注释保留、UI 只声明 x64、sln 仅 x64 且工程双向对账。
+- **档**：tests\StarMark.Tests\BuildConfigGateTests.cs:1-160（160→160 行，未改）；无新测试文件。
+- **架构自决**：Directory.Build.targets 的 GetWindowsAppSDKNativePlatform target 体含 NativePlatform=x64 默认、ToLowerInvariant() 归一，不含 Error 报天书，且覆盖无条件（带 SelfContained 条件会留空架构窗口）；根因是全局属性 Platform 改不动、csproj 字面归一从未生效。
+- **被覆盖方未变**：按 NUGET_PACKAGES 或用户目录找 microsoft.windowsappsdk.base 包内 Microsoft.WindowsAppSDK.SelfContained.targets，必须仍含 NativePlatform 与 requires a supported Windows architecture 文案，且不含 Exec/Copy/ItemGroup/MakeDir/Delete/MSBuild，包升级变形状即红。
+- **工程级兜底与唯一平台**：StarMark.UI.csproj 含 RuntimeIdentifier Condition、'$(Platform)' == 'AnyCPU'、win-x64 与「全局属性」注释（说明为何归一不够）；Platforms 节点值精确为 x64。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1503（后续深读候选续审）。
