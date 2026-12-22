@@ -9949,3 +9949,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **禁截断**：方法名以 `_` 结尾或紧随 `…` 的引用均列坏指针，断言 0 条，防止改名时截断指针不再跟红。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1427（后续深读候选续审）。
+## 第一千三百零九、片1427：ThemeRulesGateTests.cs 深读（Tests・116→116 行・纯深读片・零码改）：UI 源码禁止用 Application.Current.Resources 解析 Brush（须走 ThemeBrush.For/Resolve，Style 查找须有注释豁免）、禁向 ThemeBrush.For 传字面 ElementTheme.Default（须传元素 ActualTheme 或折算主题）并带 ≥10 调用点正向对照。
+- **档**：tests\StarMark.Tests\ThemeRulesGateTests.cs:1-116（116→116 行，未改）；无新测试文件。
+- **画笔解析禁令**：遍历 src/StarMark.UI 除 Helpers/ThemeBrush.cs 外的 .cs 非注释行，凡含 Application.Current.Resources 的行用 ResourceKeyRegex 抓键：键含 Brush 即违规（运行期切主题拿到冻结错误画笔，白字白底根因）；非画笔键须同行或上一行含“仅 Style/非画笔/Style 查找”注释。
+- **Default 字面量禁令**：再扫所有 UI .cs（排除 ThemeBrush.cs）非注释行里 `ThemeBrush.For(` 调用，取左括号后参数首部，若以 ElementTheme.Default 开头即违规；因 Default 会退化读 OS 实时主题，OS 深色＋应用强制浅色时解析近白画笔导致浅底白字。
+- **正向对照**：记录 callSites 计数并断言 ≥10，防路径或写法漂移后零违规只是空转；违规列表拼文件行号与源码内容报错。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1428（后续深读候选续审）。
