@@ -13142,3 +13142,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **结构**：src/tests/tools三颗解决方案文件夹GUID，嵌套表把各工程分别归入对应文件夹，HideSolutionNode为false。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1883（后续深读候选续审）。
+## 第一千七百六十五、片1883：项目功能可行性分析.md 深读（docs・87→87 行・纯深读片・零码改）：早期可行性评估——统一条目模型与Everything及跨源规则引擎四亮点，列技术栈约束风险矩阵与五阶段路线图。
+- **档**：docs\项目功能可行性分析.md:1-87（87→87 行，未改）；无新测试文件。
+- **定位与亮点**：Windows桌面统一本地文件书签GitHub Stars为同表条目，跨源标签笔记索引规则统一；系统级Shell扩展热键托盘；复用Everything毫秒索引；跨类型规则条件共存。
+- **技术栈与约束**：WinUI3加MVVM加Everything SDK加SQLite FTS5加RegisterHotKey加可选SharpShell；指出性能优化非默认且无XAML设计器影响效率；Everything须队列取消且动态最小查询标志。
+- **集成分级与风险**：一级含Everything/Ditto/TagSpaces/QuickLook/FlowLauncher借鉴；二级含USN自建索引/DeskBox格子/插件系统等；三级自动化与包管理愿景；FTS5数值过滤必须外部表JOIN防全表扫描悬崖；风险矩阵覆盖WinUI效率设计器线程安全查询阻塞Shell崩溃与书签锁。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1884（后续深读候选续审）。
