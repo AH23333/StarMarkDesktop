@@ -12771,3 +12771,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **内容滚动**：ContentScroll横滚Disabled、竖滚Hidden（注释强调只是藏条不关滚轮），内直接子元素必须是StackPanel以免Grid被拉满视口裁切。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1830（后续深读候选续审）。
+## 第一千七百一十二、片1830：MusicWidget.xaml 深读（StarMark.UI・81→81 行・纯深读片・零码改）：音乐组件——三行网格（曲目与多音源下拉/宽热区进度条/五颗传输钮），提示条归属明确防静态键盖状态。
+- **档**：src\StarMark.UI\Views\MusicWidget.xaml:1-81（81→81 行，未改）；无新测试文件。
+- **曲目区**：首行星号吃掉余高；TitleBlock 16粗体与ArtistBlock 12弱化均省略；SourceBlock显示音源，SourceButton默认Collapsed仅多播放器出现，点开MenuFlyout SourceFlyout动态装项，文案widget.music.source带提示。
+- **进度条**：三列自动/星/自动；SeekHost高16透明承接触摸（Pressed/Moved/Released/Canceled/CaptureLost五事件），内ProgressBar仅3高且IsHitTestVisible False，ToolTip=widget.music.seekTip，两端为当前位置与总长。
+- **传输按钮**：Prev/Play/Next/Mode四主按钮用Segoe Fluent字形，尺寸36/44/36/36；播放钮提示仅由code-behind按当前是否播放交键，禁止XAML挂静态键（坑#295同族）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1831（后续深读候选续审）。
