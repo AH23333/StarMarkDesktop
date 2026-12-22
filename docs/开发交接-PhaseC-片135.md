@@ -7618,3 +7618,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **失败单源**：TrendingFailure.Of 对 TrendingException 直接回其 Reason，其它异常包 `trending.emptyFailed` 带原 Message，主窗/速览/stale 三路共用。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1094（后续深读候选续审）。
+## 第九百七十六、片1094：ExtraJsonGuard.cs 深读（Abstractions・72→72 行・纯深读片・零码改）：extra_json SQL 函数实参守卫与可存对象判据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ExtraJsonGuard.cs:1-72（72→72 行，未改）；无新测试文件。
+- **全绿面**：Safe 生成 `(CASE WHEN json_valid(ref) THEN ref ELSE '{}' END)`，Case 惰性逐行护住 json_extract/set/remove；IsStorableObject 仅合法 JSON 对象为真；SanitizeForStore 非对象归 null 对象透传。
+- **机制核对**：坏 JSON 让 SQLite json_* 报语句级错整页失败，json_set/remove 甚至把整列写成 NULL；放 WHERE 的 AND json_valid 因求值次序不保证挡不住，必须包在函数实参上。
+- **范围核对**：空串/空白非法（历史空串读不出对象归 null）；顶层数组/数字/null 字面量均 false 因所有键都是 `$.xxx` 对象路径取法；Sanitize 只用于备份还原信任边界。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1095（后续深读候选续审）。
