@@ -6939,3 +6939,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：重复 ItemId 会重复计数；跨表残留由孤儿清扫/档案链收口，属观察非缺陷。
 - **验证**：无码改；docgates-996 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片997（Core/Guide）。
+## 八百七十九、片997：PageGuides.cs 深读（Core/Guide・179→179 行・纯深读片・零码改）：页面说明/首启向导键表、缓存语言无关与示意图名对账全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Guide\PageGuides.cs:1-179（179→179 行，未改）；无新测试文件。
+- **全绿面**：11 页键表逐颗字面量键，InOrder 只组装不取词；重复 tag 抛异常；ForOrSaySo 兜底不进 Tags。
+- **核对**：FirstRunGuide 六步交键与动作名，不写死按键与步数；GuideArt 六名与 All 一致，IsReal Ordinal 查表。
+- **观察**：Tags 是字典键实时视图，顺序非接口契约，稳定展示走 InOrder，当前无风险。
+- **验证**：无码改；docgates-997 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片998（Integrations/Clipboard）。
