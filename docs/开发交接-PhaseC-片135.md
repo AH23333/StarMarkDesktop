@@ -7982,3 +7982,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **存储核对**：Remove 单键删返 bool 幂等；独立表不进 extra_json 防同步整写抹掉；无 repo 挂靠无孤儿清扫对应物；业务只走这两扇门，备份还原另走 BackupRepository。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1146（后续深读候选续审）。
+## 第一千零二十八、片1146：WeeklyDigestExporter.cs 深读（Core/Exchange・124→124 行・纯深读片・零码改）：周报滚动七天窗口、三节空态与动态/新增/重温同源复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Exchange\WeeklyDigestExporter.cs:1-124（124→124 行，未改）；无新测试文件。
+- **全绿面**：一次 GetActivityAsync(500) 内存滤 [now-7d, now] 排除未来脏时刻；新增只筛 ActivityKind.StarAdd 保留逐次事件不去重；重温取 GetForgottenStarsAsync 前 5；三节空态均落空态句不失败。
+- **时间核对**：标题与摘要用 LocMessage.Render 当场按 UI 语言出稿（私人读物；与清单分享物中性语言策略刻意不同）；日期范围转本地时区 DateTimeText.Day(now本地±7)；活动分钟本地时区；重温证据走 Relative 与 dailystar 同键。
+- **复用核对**：事件名复用 ActivityKindText 唯一主人；标题有 Uri 走 Markdown 链接并 EscapeLinkText，无 Uri 裸标题；页脚斜体 digest.footer。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1147（后续深读候选续审）。
