@@ -11049,3 +11049,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **托盘占号与归组入口**：TrayHost.AppendCommands 含 _hostCommands.Add(item); 且在 item.Children 之前（父行先占号），全档 HostCommandBase + index 恰 1 处，含 AppendMenuW(parent, MF_POPUP, sub, item.Label);；ToolBar 贴图条内 _groupButton 点击切 ToggleGroupPicker 且 `LocText.SetMessage(_groupButton, ToolTipService.ToolTipProperty, GroupTip());`；Pickers 含 foreach (var group in PinManager.Groups)、NewGroup(this)、JoinGroup(this, target.Serial)、LeaveGroup(this)、不含 组 1 字面，ShowGroupPicker 末调 ShowPicker(anchor, row);；NewGroup 与 JoinGroup 都先 Detach(pin);，JoinGroup 含 target.Members.Add(pin); 与两句回执 pin.group.title/card.groupGoneTitle 及 pin.card.goneBeforeBody(PinGrouping.NameOf(serial))。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1584（后续深读候选续审）。
+## 第一千四百六十六、片1584：PinStoreTests.cs 深读（Tests・208→208 行・纯深读片・零码改）：P-80 贴图存储件纯逻辑——缺档空且可存（目录现建）、七字段往返、坏 JSON 原文留 .bak 并允许覆写、瞬时占用降级空且 Save 拒写（成功 Load 清降级位）、Normalize 去 null/空 Id/重复 Id 留首个、大小写变体算同一 PNG、越目录 Id 丢弃且 PngPathOf 抛 ArgumentException、坐标 NaN/∞ 回落 0 而 Zoom/Opacity 夹范围、Mutate 读改存一趟、读路径不截断（上限由恢复侧守）、路径挂目录。
+- **档**：tests\StarMark.Tests\PinStoreTests.cs:1-208（208→208 行，未改）；无新测试文件。
+- **首启与往返**：新 PinStore 缺档 Load 空；Save 建目录落盘返回 true 且 Load 得 first；PinRecord 七字段 abc123/-200.5/88.25/2.5/0.7/ClickThrough true/Hidden true 往返逐值相等。
+- **坏档与锁定降级**：手写坏 JSON 后 Load 空、JsonPath+'.bak' 原文为 { not json、再 Save fresh 成功可读；持 FileShare.None 打开时 Load 空（降级位），Save imposter 返 false（空数据不许覆写真实记录），解除后原档含 survivor 且 Load 恢复成功并清降级位。
+- **Normalize 清洗**：含 null、空 Id、重复 Id first 的档归一保 first(X=10 首个) 与 second 共 2 条；AbC123 与 abc123 归一保 AbC123（Windows 同一 pin-*.png）；../outside、..\..\outside、C:\Windows\evil 全丢只留 safe 且 store.PngPathOf("..\\..\\outside") 抛 ArgumentException；nan 档回落 X/Y/Zoom/Opacity 全 0→1，wild(Zoom6/Op0.01) 夹到 MaxPinZoom 与 0.1，floor(Zoom0.1/Op3) 夹到 MinPinZoom 与 1。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1585（后续深读候选续审）。
