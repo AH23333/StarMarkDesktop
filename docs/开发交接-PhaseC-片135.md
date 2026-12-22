@@ -13604,3 +13604,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **PL 退出与单实例**：定位退出未结束进程、属主名写死致二次启动永不转交、残留攥互斥体三根因，补 Environment.Exit 与 5 秒保险、属主校验改用真实进程名、纯判定 InstanceHandoff 回收无窗口残留、测试日志改道临时目录，并实测第二实例唤起已有实例成功。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1949（后续深读候选续审）。
+## 第一千八百三十一、片1949：踩坑记录.md 深读（docs・节选 1→500 行・纯深读片・零码改）：#1–#85 总纲——构建/XAML/JSON/窗口/热键/性能/组件与材质前段。
+- **档**：docs\踩坑记录.md:1-500（1-500 行，未改）；无新测试文件。
+- **构建与 XAML 基础坑**：#1 必须显式 -p:Platform=x64 与 --disable-build-servers；#2/#3/#49/#102 强调任何 C# 错误都会级联成 WMC0001/WMC1509 假错，先修 CS 再看 XAML；#7 x:Bind 默认 OneTime 是 UI 不刷新首因；#10–#14 记录根 Grid 画笔缺失崩溃、冻结应用级主题致浅色白字改 ThemeBrush 按 ActualTheme 解析、拖拽区吞按钮、录制按钮无 MinHeight 塌缩。
+- **JSON、窗口与快捷键**：#15–#20 要求 CJK 用 UnsafeRelaxedJsonEscaping、持久化模型禁用 readonly record struct、可空设置禁 ?? default 后直接 .Value、同文件多 Edit 串行复核；#21–#26 记 8 向 grip 只能用 Panel、DIP 与物理像素混算、DesktopAcrylicController 挂载与 DWM 圆角无边框序列；#27–#32 记录制挂按钮自身、录制期 Suspend 全局热键、OEM 标点显示、保存才生效等强约束。
+- **MVVM、性能与扩展注册**：#33–#39 要求单例 VM 离页退订、展开卡片与批量读延迟到消息帧；#40–#43 写死 Core→Data 循环依赖红线、标签筛选单一真源、语言下拉按编程语言、同步合并保留用户状态；#47–#54 新增组件三处同步注册（枚举/描述符/内容工厂）、XAML Resources 随片段复制、RowDefinition 不能加 x:Name、多显示器走 Win32 MONITORINFOEX；#55–#59 记 test 只引 Core 须下沉、WinUI 代码拼 UI 四误用。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1950（后续深读候选续审）。
