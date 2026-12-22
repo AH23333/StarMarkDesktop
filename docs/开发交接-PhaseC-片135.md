@@ -10636,3 +10636,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **认不出与截断**：纯文本、空头、RIFF 只到 8 字节、ftyp 只到 11 字节均返 null——未知内容保留原名不瞎猜，结构签名长度不够不认。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1525（后续深读候选续审）。
+## 第一千四百零七、片1525：ManifestFreshnessTests.cs 深读（Tests・177→177 行・纯深读片・零码改）：清单新鲜度算术（VZ）全部传时刻不读系统钟——只有早于发布超容差一种坏、24h 闭区间边界、晚签与跨时区归一瞬间、DaysOld 负数按 0 说、判据零系统钟、三句措辞归 UpdatePolicy、签名工具把时刻签进字节、UpdateService 同条件写标签与发布时刻。
+- **档**：tests\StarMark.Tests\ManifestFreshnessTests.cs:1-177（177→177 行，未改）；无新测试文件。
+- **Decide 单病与闭边界**：任一侧 null 返 Unknown；发布前 0/1/13.5/23.999 小时 Fine；正好 ReleaseTolerance(24h) 仍 Fine，多 1 tick 才 PredatesRelease；25h 与 30 天 PredatesRelease。
+- **晚签正常与瞬间比较**：发布后 0.5h 与 400 天 Fine（发完换载荷重签是常态，不许判坏）；+8 时区同瞬间归一后 Fine、早 30 天则 PredatesRelease（比同一瞬间而非字面串）。
+- **年龄与措辞唯一出处**：DaysOld(null)=null；本机钟慢差值负（0/-1/-400 天）报 0 天，不摆 −3 天假读数；3/44/45/3650 天差；WorthMentioning 0/44 假、45/400 真；ManifestFreshness.cs 恰 1 处 FromDays、1 处 FromHours，且 DateTimeOffset.Now/DateTime.UtcNow/DateTimeOffset.UtcNow 均 0（碰系统钟则传时刻的用例全成摆设）；UpdatePolicy.DescribeManifestAge 四态文字（没写不判／今天签／3 天前／45 天前，44 与 45 不同、null 与 0 不同）；UI/Store 三档不含「天前」与 generatedAt。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1526（后续深读候选续审）。
