@@ -6792,3 +6792,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：GestureKey 使用当前文化数字，仅内存归并暂不构成缺陷。
 - **验证**：无码改；docgates-975 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片976（Core/Hotkeys）。
+## 八百五十八、片976：HotkeyKeys.cs 深读（Core/Hotkeys・58→58 行・纯深读片・零码改）：修饰键虚拟键码单真源与判定/取位同表全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Hotkeys\HotkeyKeys.cs:1-58（58→58 行，未改）；无新测试文件。
+- **全绿面**：ModifierOf 覆盖 Ctrl/Alt/Shift 通用码与左右码及 Win 左右键；IsModifier 复用同表。
+- **核对**：CodesOf 按 ModifierBits 顺序拼并集，通用码在前、左右码在后，None/NoRepeat 不误判。
+- **观察**：AllCodesOf 每次新分配数组，低频路径可接受，非缺陷。
+- **验证**：无码改；docgates-976 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片977（Core/Hotkeys）。
