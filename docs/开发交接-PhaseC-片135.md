@@ -12911,3 +12911,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **单源理由**：调用Core的UpdateManifestCodec.Write而非脚本拼JSON，防签验两边格式漂移致全线更新不可用。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1850（后续深读候选续审）。
+## 第一千七百三十二、片1850：开发交接-PhaseC-片107.md 深读（docs・34→34 行・纯深读片・零码改）：P-249两颗未验证项真机腿与P-257新缺陷——面板占用挡住坏话三臂读数、现场造法与仪器事故。
+- **档**：docs\开发交接-PhaseC-片107.md:1-34（34→34 行，未改）；无新测试文件。
+- **三臂读数**：C-Control空面板file:///被拒且报画板只放行；A-failface坏URL走accepted+opened弹出Edge；B-held被已停止保存占住时先rejected后held，坏话0颗旧话1颗，证明坏话被在场旧句挡住；系统默认程序那支本机造不出仍未验。
+- **现场造法**：不用八秒竞速改用无计时占用者，在沙盒桥脚本打patch阻止写闸arm，失焦回场景被拒触发ShowArmStuckNotice；落指配方多拍取景核对窗口归属与悬停气泡；起手清自己孤儿沙盒实例不碰用户安装。
+- **P-257裁决**：BoardWindow只问_noticeKey非空且仅LinkNoticeKeys两句自退，占用者只由部分HideNotice退场；选C两行并存各说各的，不放宽判据也不把坏状态说好；结案需两格照片加机检证人并过浮出长句宽度旧判据。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1851（后续深读候选续审）。
