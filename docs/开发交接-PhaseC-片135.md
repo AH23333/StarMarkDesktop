@@ -8220,3 +8220,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **标签/通知**：每条 tag 非空白 Trim 后 LinkTagByNameAsync 在 SELECT id COLLATE NOCASE 命中复用，否则 INSERT 后 last_insert_rowid；INSERT OR IGNORE item_tags 幂等；回填 item.Id 新 id；提交后 DataChangeHub.Notify(Items)。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1180（后续深读候选续审）。
+## 第一千零六十二、片1180：OcrImagePrep.cs 深读（Core/Ocr・180→180 行・纯深读片・零码改）：OCR 整数倍放大上限、最近邻不透明输出、灰度百分位对比拉伸、补边与多语言候选挑选复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Ocr\OcrImagePrep.cs:1-180（180→180 行，未改）；无新测试文件。
+- **全绿面**：UpscaleFactor 在长边<=1600 且总像素<=4M 且<=4x 内取最大整数倍，非法尺寸回 1；Upscale factor<=1 原数组不拷贝，短缓冲抛 ArgumentException，>512MB 抛 OutOfMemoryException；最近邻每像素写 BGR 并 alpha=255 防 GDI 透明。
+- **对比拉伸**：StretchContrast 对空/非法/短缓冲静默返回；Rec.601 灰度直方图；cut=max(1,count/100) 各削 1% 两端求 lo/hi；hi<=lo 时保持原亮度但写不透明 BGR 灰；否则线性拉伸 clamp 0..255 输出不透明灰。
+- **选区/重试**：Pad 四周加 pad 后交 CaptureGeometry.Intersect 夹回 bounds，不相交回原选区；ShouldRetryWithOtherLanguage 仅在 meaningfulChars<4 且 sourcePixels>=4096 判值得换语言；BestCandidateIndex 取 MeaningfulChars 最大、并列先来优先（用户配置语言在前）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1181（后续深读候选续审）。
