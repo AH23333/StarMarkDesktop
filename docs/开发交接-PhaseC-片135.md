@@ -7807,3 +7807,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **逆映射核对**：SourceOf 用 R(-θ) 矩阵 `[cos sin; -sin cos]` 将目标像素绕中心旋转回源位置，四角与绘制端共用同一 RotationOf；顺时针约定依屏幕 y 向下。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1121（后续深读候选续审）。
+## 第一千零三、片1121：FileKindQuery.cs 深读（Abstractions・102→102 行・纯深读片・零码改）：搜索类型多选到 Everything 检索式映射与稳定拼接复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\FileKindQuery.cs:1-102（102→102 行，未改）；无新测试文件。
+- **全绿面**：FileKind 八档 Folder/Document/Picture/Music/Video/Archive/Large/Recent；五类扩展名表与固定输出顺序；Fragments 类别合并成单个 `ext:a;b;c`，修饰 Large=`size:>100mb`、Recent=`dm:7days` 作 AND 词条。
+- **边界核对**：勾 Folder 时不产 ext:（文件夹无扩展名防必空），其余类别按 CategoryExts 顺序 SelectMany 并 Distinct 忽略大小写；空集合返回空表；Compose 过滤空片段，空 query 只回片段否则 `query.Trim() + 空格 + 片段`。
+- **语法核对**：扩展名并集用分号而非括号加竖线，遵循官方 Search Functions 文档锁定写法，不赌未文档化的函数级 OR；片段只进查询不回写搜索框。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1122（后续深读候选续审）。
