@@ -13506,3 +13506,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **协议与存储v1**：进向6颗出向4颗并立六条硬线，25旋钮分用8、候选2、不用15；载档必须是loadFromBlob再updateScene(NEVER)再addFiles三步，序列化serializeAsJSON local，板档内嵌base64，四拍autosave、.bak、对账不静默删与多窗聚焦已有；补记片24至32真机：停笔与崩两拍曾不通，修成board.loaded三数开闸与单React根，补主窗退出FlushAll与150ms关窗宽限，P-224拒时上屏。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1935（后续深读候选续审）。
+## 第一千八百一十七、片1935：excalidraw整合可行性深析.md 深读（docs・节选 1501→2000 行・纯深读片・零码改）：Xiaolai分片与字族真名、MainMenu接管、四拍上屏修、v1对账、P-248出站三门与CSP落定。
+- **档**：docs\excalidraw整合可行性深析.md:1501-2000（1501-2000 行，未改）；无新测试文件。
+- **字族与菜单接管**：档5实为Excalifont、Xiaolai是其回退，档1废弃故探针看走眼；209片中205注册、主区100片5.43MB而常用一句仅3片135KB，4颗URI是死常量；UIOptions深合并可关Open/Export/Reset/Dark四行但关不掉Save to；宿主自排MainMenu是接管第一杠杆，registerAction不改菜单；zh语料缺commandPalette键，6至9档字体全走本地。
+- **写入与恢复真机**：board.loaded加elements/canvas两数且Core三数全等才开闸，null折不替0；第二棵React根是空档真因，修成只生一次；宿主写闸每趟ready重闩，拒写不记seen；P-224补宿主重递一次、仍不对贴面板与另存按钮，按钮三色钉死并记取消防写；四拍中停笔/失焦/关窗/崩经多批真机修复，主窗退出加FlushAll、关窗宽限150ms、8MiB整档上限。
+- **对账与出站三道**：v1逐条对账得协议进8出6，桥订阅走prop、onPaste未装、id配对改单槽代次，出站CSP/WebResourceRequested/451缺前两道，新立P-248与P-249；随后片67补validateEmbeddable顶层false、三档资产判据与只数不挡观察者，片68补onLinkOpen先拦后递与宿主外链结果三痕，片69以隐藏宿主确认真实外呼为零并用WebResourceRequested/NewWindowRequested/NavigationStarting三门deny，发现虚拟站按站名劫持而非按方案。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1936（后续深读候选续审）。
