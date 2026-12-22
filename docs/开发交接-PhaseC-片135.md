@@ -7730,3 +7730,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **读数核对**：DescribeDelta 首见或现值缺失或相等回 null；不等用 decimal 求差拼 `+/−` 与 NumberText.Grouped 三参，键 `card.tip.starsFirstSeen` 延迟取词，语义严格称「自首见起」不称「自收藏起」。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1110（后续深读候选续审）。
+## 第九百九十二、片1110：ExchangeEnvelope.cs 深读（Core/Exchange・90→90 行・纯深读片・零码改）：交换格式 v1 信封与单行字段边界、显式 JSON 名复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Exchange\ExchangeEnvelope.cs:1-90（90→90 行，未改）；无新测试文件。
+- **全绿面**：ExchangeEnvelope 固定 `format=starmark-exchange`、`version=1`、exportedAt 与 items；ExchangeItem 钉死 type/source/sourceId/title/subtitle/uri/notes/tags/createdAt/updatedAt/starredAt/language 的 JsonPropertyName。
+- **契约核对**：与备份档互不可认——备份凭 app 头与校验和作回滚点，交换凭 format 头无校验和作可移植面；JSON 字段名显式钉模型不依赖全局序列化选项。
+- **字段取舍**：只带身份三元组、展示三元组、用户笔记标签与时刻；不带巡检态 health/stale、内部 ExtraJson（starredAt/language 已解出平铺）、可从 GitHub 重拉的 description/stars_count。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1111（后续深读候选续审）。
