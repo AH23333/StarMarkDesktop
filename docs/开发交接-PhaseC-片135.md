@@ -7191,3 +7191,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **语义核对**：手写笔记无首见语义，修改时刻即行时刻；无外键、同步 upsert 不碰，条目删除残留行由读侧活条目约束兜底。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1033（后续深读候选续审）。
+## 第九百一十五、片1033：AiChatTurn.cs 深读（Abstractions・34→34 行・纯深读片・零码改）：问答历史 DTO、AUTOINCREMENT 回放序与落库边界复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\AiChatTurn.cs:1-34（34→34 行，未改）；无新测试文件。
+- **全绿面**：五字段 Id/ItemId/Question/Answer/CreatedAt 默认空串；AUTOINCREMENT 删除后不复用，按 id 升序即时间序，防清空后再问倒插。
+- **落库核对**：仅成功轮成对落库，失败轮不存；一颗条目可多轮无 UNIQUE，追问不按重复拦截；对话不是检索面不进 FTS。
+- **隔离核对**：无外键、同步 upsert 不碰，条目删除残留行无害；summary_caches 为另一张表，开场白不是对话轮，「清空对话」不动总结缓存。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1034（后续深读候选续审）。
