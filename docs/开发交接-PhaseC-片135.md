@@ -12253,3 +12253,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清洗/落盘**：版本、坏条/id 去重/上限、null 归档；缺档/往返校验符/坏档/原子无 tmp/写败/删源/环境变量路径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1756（后续深读候选续审）。
+## 第一千六百三十八、片1756：StarAutoTaggerTests.cs 深读（Tests・499→499 行・纯深读片・零码改）：自动标签三刀真库行为（判据矩阵/零标签引擎/墓碑/打标来源位）——TagsOf：null 空、语言小写、topics 恒封顶5（有语言6颗）、语言撞 topic 忽略大小写去重、空白跳过、Topics null 不崩；description 追加在 meta 后、词边界且复数不折（client 非 cli/databases 非 database）、按词表序封顶2、撞已带标签不补位、连字符当空格、中文紧贴英文三例命中、meta null 仍判 description；RunAsync：零标签 star 得语言+topic，仅 description 列打上 emulator/terminal 且活动0，自动打标零活动而手动批量写1，已有标签不碰，重跑幂等无活动，无 meta 静默跳过，非 Star 与 Note 排除，空库 true，null Topics 行不拖垮同伴；墓碑：自动后清空不被重打且引擎零新增活动、墓碑不挡手动加、打过的记墓碑而空元数据不记且重跑仅一行；auto_tagged 位：引擎置1并在 GetById/GetAll 读出、编辑保存清0标签仍在、单加与单摘均清0、批量摘清0且只摘列出的、同步 upsert 不覆盖位而覆盖 title 且标签保留。
+- **档**：tests\StarMark.Tests\StarAutoTaggerTests.cs:1-499（499→499 行，未改）；无新测试文件。
+- **判据矩阵**：null/语言小写/topics 封顶/撞名/空白/null topics；desc 追加/词边界/封顶2/不补位/连字符/CJK 三例/meta null。
+- **RunAsync 引擎**：零标签出两标签；desc 链活动0；活动对照 0 与1；已有不碰；幂等；无 meta；非 Star；空库；坏行不拖累。
+- **墓碑三格**：清空不重打且零新增活动；手动仍可加；墓碑只记打过的、重跑幂等一行。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1757（后续深读候选续审）。
