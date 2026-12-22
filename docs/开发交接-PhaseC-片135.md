@@ -8864,3 +8864,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **玻璃定序/锚点**：EnforceOrder 只动 Board 玻璃，其余窗由出现/交互先后自然决定；AnchorForBoard 汇总现存非 Board 角色交 LayerRules.NearestAbove 找玻璃上方紧邻角色，该角色取最后注册一颗，必须 IsWindow 且 IsSafeInsertAfter(IsTopmost(candidate), true) 才做锚（非 topmost 会把玻璃拽出带，宁可不排返零）；有锚 SetWindowPos(glass, anchor) 插其紧邻下方，无锚 RaiseWithinBand；InsertBelow 同样守 IsSafeInsertAfter(topmost above, isWindow) 且防自己插自己；MoveWithinBand 用 HWND_TOP 不用 TOPMOST。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1272（后续深读候选续审）。
+## 第一千一百五十四、片1272：SettingsPageViewModel.LocalDisk.cs 深读（UI/ViewModels・280→280 行・纯深读片・零码改）：失联本机文件扫描窗口与可见性分离、线程池问盘、清理确认且只删行不碰盘、本地磁盘开关即时翻位/停自有Everything/懒准备与页面只探测不拉起、准备回调防关后覆字复核，记两条边界观察项。
+- **档**：src\StarMark.UI\ViewModels\SettingsPageViewModel.LocalDisk.cs:1-280（280→280 行，未改）；无新测试文件。
+- **失联扫描**：MissingFileRowsStatus LocMessage?（null=未扫，非空必显），与 HasMissingFileRows（有无可清行）分两派生可见性，状态变更同时通知两属性；RescanMissingFiles 清 _missingIds、仓储缺失报 missingNoRows；GetAllAsync TypeFilter=file IncludeHidden=true Limit=2000（隐藏行也算；撞窗照实说前 N 条不谎称扫完）；Task.Run 内逐行 IsLocalFileRow 且 TryExistingPath(ExistsOnDisk) 不 통해的入 gone；结果 0 报 missingAllThere(scanned) 非零 missingGone(gone.Count,scanned)，异常 Error+missingScanFailed(ex.Message)。
+- **清理**：CleanMissingFilesAsync 先拷贝 ids，空/无仓储返；CenteredDialog.ConfirmAsync（标题/正文带条数、Go/Keep、dedupe clean-missing-file-rows）确认才调 DeleteFileEntriesAsync(ids)（SQL 限 type/source 只删索引行绝不动磁盘文件）；成功按实际 removed 分 ShowNotice clearedTitle/clearedBody(removed) 或 nothingLeftTitle/body；异常 ShowError cleanFailedTitle + common.rawValue(ex.Message)；不论删成/失败/取消前确认后都再 RescanMissingFilesAsync 让说明与剩下行同步。
+- **本地磁盘开关/停进程**：LocalDiskSearchEnabled 变化非抑制：取 FileIndexOptions 单例；关→Enabled=false、SaveLocalDiskSearchEnabled(false)、CanRetry=false、状态 diskOffStopped、Task.Run 调 EverythingSource.StopOwnedEverything（按主模块精确匹配只收本程序拉起的隐藏进程，用户自装不动；枚举/结束阻塞调用离 UI）；开→Enabled=true、写盘、PrepareLocalDiskSearch（绝不自提权，注释 P-108）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1273（后续深读候选续审）。
