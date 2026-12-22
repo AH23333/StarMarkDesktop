@@ -12050,3 +12050,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **文件名/工具条摆位**：BuildFileName 六形与 20 互异；BarOrigin 七组（右对齐、三边界、双高度、夹屏、负原点、无工作区/零尺寸）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1727（后续深读候选续审）。
+## 第一千六百零九、片1727：UserDataPathsTests.cs 深读（Tests・416→416 行・纯深读片・零码改）：用户数据档落点唯一约定（批次 SS）——五份档（starmark.db/settings.json/widgets.json/rss-cache.json/github.json）同住 TestSandboxRedirect.Root 且文件名精确；无默认落点 StartsWith 真实 ApplicationData\StarMark；STARMARK_DB_PATH 一处带走整包：数据库/Settings/Widgets/RssCache/GitHub 五档全指同目录；STARMARK_SETTINGS_PATH 给整条 settings 路径但不顶数据库（Database 仍默认 AppData），Widgets/GitHub/RSS 仍在默认 AppData；空白 DB 变量回落默认；全 src 代码行只在 src/StarMark.Abstractions/UserDataPaths.cs 出现两变量名（注释行排除）；Sibling(settings.json)=Settings、任意 Sibling 目录=Database 目录；DB 重定向时 Subdirectory(boards) 同根；ClipAssets.Folder 默认 LocalApplicationData\StarMark\clip 不搬走，DB 重定向后随走 dir\clip 不指真目录（恢复 FolderOverride 与环境变量）；StarLog：无重定向时 LocalAppData\StarMark\logs、CurrentLogFile 同目录；DB 重定向到 dir\db 则日志 dir\db\logs；再设 SETTINGS 到 dir\settings 日志跟到 dir\settings\logs；清 DB 留 SETTINGS 仍跟 settings；显式 DirectoryOverride 最优先（恢复）；无重定向时 RedirectedDataRoot() 为 null 且 Subdirectory(boards) 落 AppData；ProductsDirectory 四臂：无旧名在 pictures 用 New Name、旧名目录在则续用旧名、sandbox 改道整颗走 sandbox New Name、sandbox 里有旧名则续用 sandbox 旧名（finally 删）；改道信号与 Subdirectory 同优先规则：DB 得 dir，同时 SETTINGS 与 DB 并存时 SETTINGS 目录胜（dir）；代码只在 Owner 读一次优先：Path.GetDirectoryName(settingsOverride) 恰 1，RootDirectory() => RedirectedDataRoot() ?? AppDataDirectory()；相对 DB 路径：Database 原样相对串、Settings/Sibling/Subdirectory 全落当前目录、信号非 null。
+- **档**：tests\StarMark.Tests\UserDataPathsTests.cs:1-416（416→416 行，未改）；无新测试文件。
+- **五档同根/沙盒后果/DB 整包/设置路径**：五档名与目录；五路径不指真实目录；DB 一拖四同 dir；SETTINGS 整路径不拖库与另三档；空白 DB 回落。
+- **环境变量唯一读者/Sibling/子目录/图片目录**：src 仅 UserDataPaths 一文件；Sibling 同源；DB 下 Subdirectory 随走；Clip 默认与改道两态。
+- **日志跟随/信号 null/产物目录/优先同源**：日志六态与显式 override；无重定向信号 null 且 boards 落默认；Products 四臂；DB 与 SETTINGS 并存信号取 SETTINGS 根。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1728（后续深读候选续审）。
