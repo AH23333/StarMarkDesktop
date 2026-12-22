@@ -9242,3 +9242,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **清理**：finally 调 `SqliteConnection.ClearAllPools()`，并删除主文件及 `-wal`/`-shm` 兄弟文件，避免临时库锁住或残留。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1326（后续深读候选续审）。
+## 第一千二百零八、片1326：WidgetCornerZeroGateTests.cs 深读（Tests・43→43 行・纯深读片・零码改）：圆角半径为 0 时必须设 DONOTROUND 加清区域而非回 DWM 默认圆角，并以正反计数防空转的源码门复核。
+- **档**：tests\StarMark.Tests\WidgetCornerZeroGateTests.cs:1-43（43→43 行，未改）；无新测试文件。
+- **直角分支禁项**：取抹注释后的 `SetRoundedWindowRegion` 中 `cornerRadiusLogical <= 0` 到 `return;` 的分支，断言 `DWMWCP_ROUND` 出现 0 次、`SetDwmCornerPreference(window,DWMWCP_DONOTROUND)` 恰 1 次、并含 `SetWindowRgn(hwnd,IntPtr.Zero,true)`。
+- **根因**：注释记坑表 #1163：旧写法在 ≤0 分支调 `DWMWCP_ROUND`，移除了自定义区域但 DWM 随即按系统默认半径重新圆化，导致“圆角拖到最小反而回默认圆角”。
+- **反空转计数**：整个方法体 `DWMWCP_ROUND` 为 0、`DWMWCP_DONOTROUND` 恰 2 处（直角分支与自定义半径分支各一，后者避免双重圆角）；少于 2 说明分支被删或抹注释失效，闸门空转。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1327（后续深读候选续审）。
