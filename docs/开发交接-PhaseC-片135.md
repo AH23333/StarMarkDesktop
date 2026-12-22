@@ -12435,3 +12435,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **布局滞回与档位**：升300×260降280×240缓冲保持；Expanded宽或高任一≤降档线即降、280/281边界、非数/零/负尺寸保持；字号放大提前降档；ShowForecast仅Mini否；ShowExtraMetrics仅Expanded；温度字号随档递增。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1782（后续深读候选续审）。
+## 第一千六百六十四、片1782：ReleaseWatchTests.cs 深读（Tests・704→704 行・纯深读片・零码改）：release观察器真库行为（首见基线/tag变化活动/404合法/5xx不认领/预算轮转/ETag缓存/配额让路）——覆盖活动快照与枚举位次、取消半轮耐久、重入零通知及 304 只触轮转锚。
+- **档**：tests\StarMark.Tests\ReleaseWatchTests.cs:1-704（704→704 行，未改）；无新测试文件。
+- **首见/变化/404/失联/预算**：首见只落基线零活动；tag变新事件、未变不发；404零长基线合法、空基线后首个release为新事件、5xx不认领；失联行不进候选零请求；预算50/轮续转；坏source_id行不占LIMIT槽（repo-101与long.Max被查）；未配Token零请求；重入跳过false。
+- **轮转/作用域/活动/枚举/通知**：未查先、旧查先、再新旧；仅GitHubStar排书签待办；tag变写ReleaseSeen活动含ItemKey github:repo-201/Title/Uri；首见、未变、404零活动；枚举钉RepoRenamed12、ReleaseSeen11、ItemModify10；NewReleasesSeen每轮恰一次仅变标题、404/5xx不发；空标题仍入账并带空串；重入不发、完成轮恰一次。
+- **取消耐久与ETag/配额**：中途取消已入账耐久、未问不动、返回true、不发通知；ETag首问无头、次问原引号回传、304不改基线内容保LatestReleaseAt且零活动、只触checked_at推进轮转、换新锚后下轮送新锚；无ETag下轮无条件；NotModified=3、Unavailable=2；配额剩10整轮让路零基线、回满4000恢复、总请求4。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1783（后续深读候选续审）。
