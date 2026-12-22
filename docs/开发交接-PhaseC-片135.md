@@ -12575,3 +12575,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **文案契约**：错误消息写明是决策4摘除与裁决块出处，避免运行期只看到泛化 undefined 而难定位。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1802（后续深读候选续审）。
+## 第一千六百八十四、片1802：entry.js 深读（tools/boards・14→14 行・纯深读片・零码改）：画板页面 bundle 唯一出口——只把白名单十三项引擎面挂到 window.StarMarkBoards，公开范围先过协议表。
+- **档**：tools\boards\entry.js:1-14（14→14 行，未改）；无新测试文件。
+- **导入来源**：从 react 取 React/createRoot，从 @excalidraw/excalidraw 取 Excalidraw、MainMenu、CaptureUpdateAction、exportToBlob/exportToCanvas/exportToSvg/exportToClipboard、serializeAsJSON、loadFromBlob、bumpVersion。
+- **公开面**：把上述成员原样挂到 window.StarMarkBoards，页面侧与宿主桥只经这块全局拿引擎能力，不额外暴露未列名单的内部对象。
+- **门禁含义**：注释明确名单之外引擎面一律不交，新增出口须先过协议表，配合闸门防止桥接层悄悄扩权。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1803（后续深读候选续审）。
