@@ -6897,3 +6897,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：Format 负时长会报 0 秒，仅日志路径且无行为风险。
 - **验证**：无码改；docgates-990 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片991（Data/ReadmeSnapshots）。
+## 八百七十三、片991：ItemRepository.ReadmeSnapshots.cs 深读（Data/ReadmeSnapshots・131→131 行・纯深读片・零码改）：快照轮转取批、单读、整行 upsert 与只推轮转锚全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.ReadmeSnapshots.cs:1-131（131→131 行，未改）；无新测试文件。
+- **全绿面**：批量仅取在册 githubstar，未拉优先/最久未拉/ id 稳定；limit<=0 回空；空列归一 null。
+- **核对**：单读 LEFT JOIN 缺行回 null；Set upsert 刷三列；Touch 只推 fetched_at 不抹旧档。
+- **观察**：单读未按 source/type/stale 过滤，属调用方约束，当前非缺陷。
+- **验证**：无码改；docgates-991 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片992（Core/Capture）。
