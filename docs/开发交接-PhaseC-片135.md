@@ -9116,3 +9116,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **动态名册**：注释记 2026-10-10 现场扫到 15 个类会 `Locale.TrySet`，由 `I18nWiringGateTests.EveryLocaleMutatingClassIsInOneSerialCollection` 逐颗点名，禁止凭记忆列名单；只把自己串行不算修好，竞争的另一半必须在同一集合。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1308（后续深读候选续审）。
+## 第一千一百九十、片1308：ClipboardDropZeroByteTempUsageGateTests.cs 深读（Tests・28→28 行・纯深读片・零码改）：拖入文件占用文案空档判据按件数而非字节数、零字节临时文件仍须列入占用并从 LocMessage 读参数复核。
+- **档**：tests\StarMark.Tests\ClipboardDropZeroByteTempUsageGateTests.cs:1-28（28→28 行，未改）；无新测试文件。
+- **行为断言**：`ClipDropAssets.DescribeUsage(new DropFootprint(0,0), tempBytes:0, tempCount:1)` 必须返回有内容的 `drop.usage.full`，而不是“空”分支；证明空档判据是“一个件都没有”，不是“总字节为0”。
+- **参数结构**：`LocAssert.KeyOf(msg)` 先锁成品外层键为 `drop.usage.full`；两颗臂分别取 `LocAssert.Arm(msg,0)`/`Arm(msg,1)`，文件臂断言 `drop.usage.files` 且实参 0，临时件臂断言 `drop.usage.temps` 且件数实参 1、字节实参由 `ClipAssets.DescribeBytes(0)` 生成。
+- **现实场景**：注释解释零字节 `.tmp` 是崩溃时刚建完文件就断的真实临时件，不能因没占字节就报成“空的”，因此 tempCount 必须单独进入判据和文案。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1309（后续深读候选续审）。
