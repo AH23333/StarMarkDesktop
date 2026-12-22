@@ -11679,3 +11679,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **VM/点名/表形**：VM limit 两处、errUnknown 1、无 Fmt(limit)、empty 带 Locale.T(widget.cd.add) 实参、无旧提示字面、含 TitleStored 无 TitleOf；20 颗数组长 20、互异；四档语料每颗带引号问过；XAML 五属性无汉字值；20 颗三语列无控制符。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1674（后续深读候选续审）。
+## 第一千五百五十六、片1674：SearchWordGateTests.cs 深读（Tests・308→308 行・纯深读片・零码改・LocaleGlobal）：WI-67 片9b 搜索页与快捷搜索组件词门——①四档（PageVm/WidgetVm/PageCs/WidgetCs）代码 ScreenWords 零残留；②两 VM 零 Locale.T/Fmt/.Render()（交未取词键）；③落表 20 颗由前缀现读且颗数钉死，语料排除表自身、含 SearchPageViewModel 证实，无死键；④search.empty.tagAnd 与 noMatch 与 search.tagJoin 各两宿主，两 VM 无 C# 侧 string.Join 预拼；⑤失败句各归各屏：PageVm search.failed 2 处、WidgetVm widget.sw.empty.failed 1 处且不共用；⑥死出口 StatusText 按大小写不敏感删净（VM 零 status_?text、XAML 无绑定）、坏消息改走唯一空态行两颗 catch 各写一次；⑦无形段名不造键：search.header. 只有三颗带槽行、ExactHeader = null; 一处；⑧KeyedCallSites 实参＝槽数且 watched ≥18、loadMore/loadingMore 零槽、三元选键行钉；⑨带读数五键换实参换读数（99 现 7 不复现、无 {0}、英文无 CJK、三语互异）；⑩页四行由 ApplySearchWords 一门贴（四 SetMessage 各 1、Apply 定义 1 调用 2、XAML 无四绑且有四 x:Name、页零 Locale.Changed）；⑪VM PropertyChanged 加摘各 1；⑫排序下拉走 LocOption.T 三行（relevance/recent/sort.name 带 Value）、option.Value is string key、无 SortKeys 旧形、XAML 无 ComboBoxItem 且有 OneTime ItemsSource 与 LocOptionTemplate；⑬组件空态唯一主人走 SetMessage(EmptyHint, ViewModel.EmptyHint) 1、无 EmptyHint.Text 直赋、构造调 UpdateEmptyHint。
+- **档**：tests\StarMark.Tests\SearchWordGateTests.cs:1-308（308→308 行，未改）；无新测试文件。
+- **①—③ 零字/零取词/键点名**：四档 ScreenWords 空、两 VM 三禁项 0；SliceKeys 长 20、语料含 SearchPageViewModel、unasked 空。
+- **④—⑦ 共句/失败句/死出口/段名**：两共键与 tagJoin 各 2，两 VM 无 string.Join 预拼；PageVm search.failed 2 与 WidgetVm failed 1 且不互串；VM 无 status_text 大小写不敏感、XAML 无 StatusText 绑定、PageVm search.failed 带 ex.Message 恰 2；三 header 键排序恰三、各槽 1、ExactHeader = null; 1。
+- **⑧⑨ 槽匹配与读数**：两 VM KeyedCallSites watched ≥18 offenders 空；loadMore/loadingMore 槽 0 且三元行带引号在；五键三语中 99 现 7 不现无 {0} 英文无 CJK 三语 Distinct 逐增。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1675（后续深读候选续审）。
