@@ -8199,3 +8199,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **写入/日志**：ApplyAutoTagsAsync 单事务无活动流水批量写；日志含候选数/墓碑筛掉数/实际打上条数；重入跳过与异常都注明下轮同步/启动会再触发，不带走其他后台活。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1177（后续深读候选续审）。
+## 第一千零五十九、片1177：HotkeyBindings.cs 深读（Core/Hotkeys・176→176 行・纯深读片・零码改）：默认键位表、已保存空手势覆盖默认、按手势归并注册单元与冲突提示复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Hotkeys\HotkeyBindings.cs:1-176（176→176 行，未改）；无新测试文件。
+- **全绿面**：Defaults 每次返新字典含主窗/剪贴板 Ctrl+Alt+Space/V、命令面板 Ctrl+K（窗内）、截图贴图 F1/F3/F4/F5、画布 Ctrl+Alt+D 及字母工具集，均含 NoRepeat；VK 常量硬编码不引 WinRT。
+- **合并语义**：MergeWithDefaults 先默认再逐项覆盖，空手势也算显式覆盖（不会复活默认）；saved null 整表默认；saved 中显式 null 值跳过不崩；GroupByGesture 剔除空手势/null 值，按 GestureKey 归并保首次出现顺序，Actions 按遍历插入。
+- **冲突/其余**：GroupByGesture 归并后同手势多动作 IsConflict=true 仅提示不阻止注册；GetConflicts 过滤 IsConflict；HotkeyGestureGroup.Key 复用 GestureKey；空绑定/null 输入返回空组。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1178（后续深读候选续审）。
