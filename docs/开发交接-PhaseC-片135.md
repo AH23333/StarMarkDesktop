@@ -8227,3 +8227,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **选区/重试**：Pad 四周加 pad 后交 CaptureGeometry.Intersect 夹回 bounds，不相交回原选区；ShouldRetryWithOtherLanguage 仅在 meaningfulChars<4 且 sourcePixels>=4096 判值得换语言；BestCandidateIndex 取 MeaningfulChars 最大、并列先来优先（用户配置语言在前）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1181（后续深读候选续审）。
+## 第一千零六十三、片1181：SummaryRunner.cs 深读（Core/Ai・181→181 行・纯深读片・零码改）：AI 总结/问答共用发回路、截断升帽、可重试退避、空正文失败与用量累加复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Ai\SummaryRunner.cs:1-181（181→181 行，未改）；无新测试文件。
+- **全绿面**：Summarize/Ask 只构造不同系统/用户提示，同走 SendAsync；首发 MaxTokens=MinBatchMaxTokens；入口与每次重发前 ThrowIfCancellationRequested；用户取消的 OperationCanceled 原样抛，其余异常收成 ai.summary.failed 回带已花 spent 与 attempts。
+- **韧性核对**：每发 AiUsage.Combine 累计已花账；成功但 Trim 后空文本判 BadResponse 键 ai.summary.blank；Truncated 且 MaxTokens<MaxBatchMaxTokens 立即升帽到上限重发不退避；可重试型按 RetryAfter>0 取 min(asked, MaxRetryAfterSeconds) 否则第一次/第二次固定退避，总发数封顶 MaxAttemptsPerBatch；致命型即停。
+- **收口一致**：失败原因与 Failure 型来自同一发 reply.Explain(ai.where.channel)；wait 可注入测试替身，默认 Task.Delay(delay,ct)；ct 已取消时失败回复直接 break 返失败结果而非再等待；返回 Attempts 计实际调用次数。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1182（后续深读候选续审）。
