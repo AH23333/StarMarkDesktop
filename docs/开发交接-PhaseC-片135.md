@@ -12386,3 +12386,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **解析/往返/三语星期**：TryParse 5收7拒+四边界词；JSON往返与Clone独立；三语七乘三键逐日对表；整行跟语言用户字不动。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1775（后续深读候选续审）。
+## 第一千六百五十七、片1775：GitHubUpdatePackageSourceTests.cs 深读（Tests・637→637 行・纯深读片・零码改）：更新取包传输纪律（地址顺序/零凭据/流哈希/跳转白表/断流清尾/超时/读数字节）——地址与凭据：三资产按 Core 地址次序请求、载荷名由标签派生且 github.com 前缀；全链零 Authorization 且源码不出现该词。落盘：流式 SHA256 与字节数同载荷、盘上落暂存且文件名纯 GUID.zip 无标签派生；无 .part 残留；暂存不可写归 DiskWriteFailed 且 Detail 是异常名非路径；缺三资产各自 AssetMissing 并在该处停（1/2/3 请求）。跳转：CDN 域 objects.githubusercontent.com 放行仍同字节；换宿主/后缀伪装/掉 http/跳 api 全 OffHostRedirect 且目标零请求；首跳非资产宿主（evil 或 CDN 冒充清单）发前拒零请求；相对跳转按当前请求基址解析。大小与断流：签名超 MaxSignatureBytes 标 TooLarge 停第二发；缓冲前 IOException 归 NotReachable 且 Detail=IOException；盘上已写后断流同分类且暂存目录清空（UF18 证人）；坏响应 500/401/403/408 各自型、403 余量0 RateLimited；连不上 HttpRequestException。取消与超时：已取消 ct 上抛 OCE；读正文限时取消折 TimedOut 且清半截。读数：30 万字节多格递增终值=总长且分母全总长；10 万字节按百分之一恰100格；未声明总长收尾单格 total=null 且 Describe 无百分号；短于缓冲也报终格；无回调照取回；Percent 六格从0/50/99/到齐压99/超报不450/负取0；未知总长 Step=1MB、已知按1%(下限1)、total0同未知；两时限 15s/10min 每请求、Infinite 与 CancelAfter 各一；本层不装包六禁；允许域恰表三颗。
+- **档**：tests\StarMark.Tests\GitHubUpdatePackageSourceTests.cs:1-637（637→637 行，未改）；无新测试文件。
+- **地址/零凭据/落盘/缺资产**：三地址顺序与包名标签派生；全链无Auth且源码无词；流哈希+字节+盘上+纯GUID.zip；无part；写不可用Detail异常名；缺三资产停位 1/2/3。
+- **跳转与首跳闸**：CDN放行；四坏目标拒且零请求；两首跳发前拒零请求；相对跳解析。
+- **尺寸/断流/状态/取消超时**：签名超限TooLarge停发；两断流皆NotReachable且Detail=IOException、盘断清空；500/401/403/408/RateLimited连不上；OCE上抛；读时限折TimedOut清半截。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1776（后续深读候选续审）。
