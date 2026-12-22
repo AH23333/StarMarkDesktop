@@ -7093,3 +7093,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：只管可见性，抓取筛选仍由调用方按 Enabled/UrlProblem 处理，属职责边界。
 - **验证**：无码改；docgates-1018 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1019（Core/Canvas）。
+## 九百零一、片1019：CanvasModes.cs 深读（Core/Canvas・26→26 行・纯深读片・零码改）：穿透态只认 Ctrl+Alt 抢按改判与解耦形状全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Canvas\CanvasModes.cs:1-26（26→26 行，未改）；无新测试文件。
+- **全绿面**：ClaimsPressInPenetrating 直接返回 ctrlAltDown，与当前工具无关，参数不收工具为刻意形状。
+- **核对**：2026-09-27 改判废止荧光笔穿透快画；抢按前仍由 IsPointOnChrome 问落点保工具条可点。
+- **观察**：Ctrl+Alt 组合布尔由调用方组装，本函数只收结果，接线误判归接线测试覆盖。
+- **验证**：无码改；docgates-1019 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1020（Core/Widgets）。
