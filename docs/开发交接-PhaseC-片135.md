@@ -8696,3 +8696,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **防抖**：ScheduleAppearanceReapply 惰性建 400ms DispatcherTimer，Stop/Start 续期合并（连切主题只在最后一场全树重建，防 WinRT 终结器竞态坑 #1161）；Tick 停表→RefreshAppearance→ApplyTitleBarButtonColors→fire-and-forget _widgetManager.ApplyThemeToAllAsync(_themePref) 推独立组件窗；启动首帧由主窗构造链直调 RefreshAppearance 不走防抖，避免先闪旧主题。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1248（后续深读候选续审）。
+## 第一千一百三十、片1248：WidgetManager.QuickLaunch.cs 深读（UI/Services・202→202 行・纯深读片・零码改）：快捷启动整批读一次写一次广播一次、批内去重、拖入登记单事务幂等、路径扩展与回执区分去重/实例缺失、单条增删活动复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Services\WidgetManager.QuickLaunch.cs:1-202（202→202 行，未改）；无新测试文件。
+- **批处理落点**：LauncherAddOutcome(Offered,Added,InstanceFound) 把“全被去重”与“实例没了”两族净增 0 分开说；AddLinksAsync 空返 0，OnUiAsync 内 Load 一次找实例（缺失返空），taken HashSet OrdinalIgnoreCase 收已有 URI 并边加边把同批新 URI 也算进去防同批重复，逐条 trim+去空+显示名 title 空退 URI、NewId、CreatedAt 秒，fresh 0 则一次盘不写一次广播不发，否则整批 Save 一次；出 UI 后 added 0 返 0，否则 LinksChanged 一次批量刷新，再 LogActivitiesAsync(ItemAdd, added) 一次活动串（非 items 行 itemKey 空）。
+- **单条/首实例**：AddLinkAsync 复用批路径长度 1；AddLinkToQuickLaunchAsync 空 URI false，取首快捷启动实例（无则 GetOrCreate 建实例、Save、广播 InstancesChanged、ShowInternal）再 AddLink；RemoveLinkAsync OnUiAsync 找实例、按 URI OrdinalIgnoreCase 取全部同 URI（通常 1 条）记首条标题、RemoveAll、Save、置 removed；出 UI 未删则返回，删了广播 LinksChanged 并 LogActivityAsync(ItemDelete, removedTitle??uri, uri)。
+- **拖入入库/统一形状**：RecordPathsToLibraryAsync 无仓储/空返 0，逐路径LocalFileIdentity.FromPath(path,title,isDirectory:Directory.Exists(path))（目录名里点不误当扩展名），RecordItemsAsync 单连接单事务“要么全记要么全不记”，异常 Error 静默降级不影响快捷入口本身；AddPathsToLauncherAsync 过滤空路径，空手返 (0,0,true)，否则先 RecordPathsToLibraryAsync 再 AddLinksAsync(new Uri(path).AbsoluteUri, TitleOf fallback 末段见 TitleOf)，added>0 返 Offered/Added/true，否则多读一次档用 LauncherInstanceExistsAsync 分岔；AddLinkWithOutcomeAsync 同形状单条版。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1249（后续深读候选续审）。
