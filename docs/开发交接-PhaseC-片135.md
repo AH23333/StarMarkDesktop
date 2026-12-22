@@ -9928,3 +9928,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **按身份逐出与带名**：首个 catch 之后须含 `Live.RemoveAll(r => ReferenceEquals(r, registration))` 与 `DroppedNames.Add($"`；Title 循环同 try 包裹 `window.Title = Text(title.Key, title.Args)` 且 catch 中 `WindowTitles.RemoveAll(t => ReferenceEquals(t, title))`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1424（后续深读候选续审）。
+## 第一千三百零六、片1424：WidgetAppearanceReachGateTests.cs 深读（Tests・115→115 行・纯深读片・零码改）：组件外观四颗半覆盖补全门——恢复全局须清材质覆盖、逐扇不透明度字段单主＋编辑器四处分布＋两处同一读法、文本色覆盖整窗唯排除 PinIcon 且缩放只管内容区、自动字色判据只在 Core 且各消费点一致、色板常驻描边与不透明度滑杆复用既有词键。
+- **档**：tests\StarMark.Tests\WidgetAppearanceReachGateTests.cs:1-115（115→115 行，未改）；无新测试文件。
+- **恢复全局含材质**：`WidgetAppearanceEditor.cs` 中 `wBackdrop = null;` 恰 1 处、`= current?.Backdrop;` 恰 1 处（仅打开读回），抹注释后计数防历史注释里的旧写法误抓。
+- **不透明度字段分布**：`WidgetStorage.cs` 中 `public double? OpacityOverride` 恰 1 处；Editor 中 OpacityOverride 恰 4 处（打开读回/BuildWorking/IsDirty/AllNull）；`WidgetWindow.Appearance.cs` 中 `ov?.OpacityOverride ?? WidgetAppearance.Opacity()` 恰 2 处；Helper 中 0 处防第二处算一遍。
+- **文本色与自动字色**：Window partial 含 `SetForegroundDeep(RootBorder, fg)` 恰 1、旧 panel 版 0、`ReferenceEquals(child, PinIcon)` 恰 1（图钉字色由 ApplyTopmost 管）、`ApplyTextScale(panel, _textScale)` 恰 1；`SurfaceReadability.ReadableOn(` 定义恰 1，Helper.AutoForeground 调 ReadableOn/BaseFor，Pane 色板调 ReadableOn，Window 调 `WidgetAppearance.AutoForeground(` 恰 1。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1425（后续深读候选续审）。
