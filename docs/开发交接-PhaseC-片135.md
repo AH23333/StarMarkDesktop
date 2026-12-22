@@ -6748,3 +6748,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **修法**：先算 `delayMs = Math.Min((long)Math.Max(1, timeoutSeconds) * 1000L, uint.MaxValue - 1L)` 再 `CancelAfter(TimeSpan.FromMilliseconds(delayMs))`。
 - **验证**：build 0/0；定向 109/109；docgates-968 34/34＋docgates-968b 34/34＋全量 `8623/8623`（wi37c-968.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片969（Integrations 续审）
+## 八百五十一、片969：GitHubOptions.cs 深读（Integrations/GitHub・111→111 行）：`Save("github.json")` 这类无目录相对路径被 `Directory.CreateDirectory("")` 抛 `ArgumentException`，补 `Path.GetFullPath`；旧码红 1/1、修后定向 26/26。
+- **档**：src\StarMark.Integrations\GitHub\GitHubOptions.cs:84（111→111 行）；新增 tests\StarMark.Tests\GitHubOptionsRelativePathTests.cs。
+- **实锤**：`Save` 对裸相对文件名取 `Path.GetDirectoryName` 得空串，`Directory.CreateDirectory("")` 抛 `ArgumentException`，而 `Load` 同路径可读（red969 1/1）。
+- **修法**：`Save` 首行 `Path.GetFullPath(path ?? DefaultConfigPath)` 补齐当前目录，保持 111 行与既有指针零漂移。
+- **验证**：build 0/0；定向 26/26；docgates-969 34/34＋docgates-969b 34/34＋全量 `8624/8624`（wi37c-969.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片970（Integrations 续审）

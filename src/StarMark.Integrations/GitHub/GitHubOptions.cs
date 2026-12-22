@@ -81,7 +81,7 @@ public sealed class GitHubOptions
     /// 保存这个动作顺手改了别人读数，两边从此分岔。</para></summary>
     public void Save(string? path = null)
     {
-        var p = path ?? DefaultConfigPath;
+        var p = Path.GetFullPath(path ?? DefaultConfigPath);
         Directory.CreateDirectory(Path.GetDirectoryName(p)!);
         var onDisk = new GitHubOptions
         {
