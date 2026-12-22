@@ -10040,3 +10040,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **真墙钟间隔**：回退路含 `await Task.Delay(WidgetStartupPolicy.RevealIntervalMs)`；切片版压平后必须是一拍派发紧跟一次 Delay 连写（只在循环外睡一大觉等于合回整轮）；WidgetStartupPolicy 常量 `public const int RevealIntervalMs = 80;` 唯一出处。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1440（后续深读候选续审）。
+## 第一千三百二十二、片1440：TrayHostLifecycleGateTests.cs 深读（Tests・125→125 行・纯深读片・零码改）：托盘消息-only 窗口生命周期门——源码侧类只注册一次、静态委托保活与静态派发目标、WM_DESTROY/Dispose/NIM_ADD 失败三支按 ReferenceEquals 摘目标、禁 GCHandle/实例委托/GWL_USERDATA；运行时用应用自身 WNDCLASSEX 实测同名二次注册失败 1410、建窗仍成功、消息仍进第一颗委托且成功后能 UnregisterClass。
+- **档**：tests\StarMark.Tests\TrayHostLifecycleGateTests.cs:1-125（125→125 行，未改）；无新测试文件。
+- **静态派发零件**：TrayHost.cs 含 `private static TrayHost? _current;`、`_sharedProc ??= WndProcStatic;`、`lpfnWndProc = _sharedProc,`；EnsureClassRegistered(); 恰 1 处调用、RegisterClassExW( 恰 1 处；`if (_classAtom != 0) return;` 恰 2 处（进门守卫＋注册后收尾）；含 `_current is { } host ? host.WndProc(` 与 `ReferenceEquals(_current, this)` 恰 3 处。
+- **错误读取与禁项**：源码含 ERROR_CLASS_ALREADY_EXISTS 与 Marshal.GetLastWin32Error()；不得含 GCHandle（整类句柄泄漏源）、`lpfnWndProc = _wndProc`（绑实例致路由死实例）、GWL_USERDATA（原生偏移双写法死写）、`_wndProc` 字段。
+- **运行时前提实测**：用应用自己 NativeMethods 的 WNDCLASSEX 与 RegisterClassExW 注册临时类名，委托由局部 firstProc/secondProc 持住至方法末并 GC.KeepAlive；第一次注册非 0、同名第二次返 0 且 LastWin32Error=1410。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1441（后续深读候选续审）。
