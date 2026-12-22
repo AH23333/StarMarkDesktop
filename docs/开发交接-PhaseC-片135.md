@@ -7212,3 +7212,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **分层核对**：TrayWidgetItem(int Kind,string TitleKey) 存 WidgetKind 整数值，因 Integrations 不引用 Core，由宿主从注册表注入；TitleKey 延迟取词防托盘常驻锁死语言。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1036（后续深读候选续审）。
+## 第九百一十八、片1036：DeviceNamePolicy.cs 深读（Core/Files・40→40 行・纯深读片・零码改）：Windows 保留设备名主干判据与旧算法成员复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Files\DeviceNamePolicy.cs:1-40（40→40 行，未改）；无新测试文件。
+- **全绿面**：IsReservedStem 空/null 回 false；ToUpperInvariant 后命中 CON/PRN/AUX/NUL/CLOCK$；COM/LPT 仅要求长度 4 且第 4 位为 1-9。
+- **成员核对**：COM0/LPT0 与 COM10 仍判非保留（沿用旧算法形状），注释明确不借收敛改判据；调用方先取无扩展名主干，nul.json 与 nul 同判非法。
+- **收敛核对**：备份路径表与更新清单算法并此一套，补上旧备份侧漏掉的 CLOCK$；UpdateManifestCodec 包名改取主干再比，确保该格真会命中。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1037（后续深读候选续审）。
