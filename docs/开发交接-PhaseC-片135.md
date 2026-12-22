@@ -13191,3 +13191,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **冻结清单**：版本读Directory.Build.props唯一出处，commit取git rev-parse；枚举树内文件归一斜杠排除清单自身，Ordinal排序，逐颗记path小写sha256与size，不含时间戳保同树两次产出逐字节一致。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1890（后续深读候选续审）。
+## 第一千七百七十二、片1890：SearchWidget.xaml 深读（src/StarMark.UI/Views・102→102 行・纯深读片・零码改）：搜索组件纵向布局——关键词与排序下拉，自写WrapPanel标签多选，结果行带键盘选中叠层与空态提示。
+- **档**：src\StarMark.UI\Views\SearchWidget.xaml:1-102（102→102 行，未改）；无新测试文件。
+- **搜索与排序**：输入框接文本变化及KeyDown，本地化占位与搜索按钮；排序下拉走数据项加共享本地化模板防闭格快照不换语言，注释点名与热榜页同模板且排序键住数据项。
+- **标签筛选**：标题与清空按钮后接最大高度132的垂直滚动，用ItemsControl加自写WrapPanel实现流式换行取代曾裁剪的横向单行；每颗按钮绑选中态主题底色转换器并显计数。
+- **结果区**：EmptyHint不写初值由code-behind每次落地现贴防双主人；ResultsRepeater模板为可点可拖可右键的整宽行，内含IsSelected高亮叠层与Emoji标题副标题。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1891（后续深读候选续审）。
