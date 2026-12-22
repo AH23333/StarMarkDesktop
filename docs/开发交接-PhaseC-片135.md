@@ -12855,3 +12855,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **项目引用**：Core、Integrations、Data、Abstractions四颗，使单命令可串起全链路自检。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1842（后续深读候选续审）。
+## 第一千七百二十四、片1842：开发交接-PhaseC-片132.md 深读（docs・27→27 行・纯深读片・零码改）：截图遮罩未框选先交出的修复账——CommitRegion/NoRegionProblem、三语键、证人改数、真机与仪器。
+- **档**：docs\开发交接-PhaseC-片132.md:1-27（27→27 行，未改）；无新测试文件。
+- **缺陷与修法**：无选区按Enter/Ctrl+C/Ctrl+S或四工具按钮曾Settle(null)静默取消；新增capture.select.none三语键与CaptureGeometry.CommitRegion/NoRegionProblem，Commit只问判据并挂角标留会话，认下原选区时落回_selection。
+- **证人**：CaptureGeometryTests三格加CaptureNoticeWiringGate一闸；AnnotationWordGate把capture.前缀颗数从4改5并点名新成员（不放宽口径）。
+- **真机与收口**：zh/en/ja逐档验无选区提示且PNG零写、放开Ctrl交真窗成功、拒写目录报存图失败并计数DENIED；全量6597通过0失败；三条提交未推。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1843（后续深读候选续审）。
