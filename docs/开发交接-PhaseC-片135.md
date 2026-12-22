@@ -8066,3 +8066,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **剪枝核对**：WithoutSingletonTags 按整个方案统计每标签出现条目数（每条内 Distinct），floor=max(1,minItems) 默认 2；统计<floor 的标签按 Ordinal 排序入 DroppedTags，回收后空标签条目计 DroppedItems 并整体剔除。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1158（后续深读候选续审）。
+## 第一千零四十、片1158：UpdaterLauncher.cs 深读（Core/Updates・147→147 行・纯深读片・零码改）：更新器整带外移复制、旧副本清扫、重试与参数表启动复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Updates\UpdaterLauncher.cs:1-147（147→147 行，未改）；无新测试文件。
+- **全绿面**：PrepareAndStart 先 UpdaterContract.Validate 失败 InvalidRequest；源目录缺 UpdaterExeName 回 NotStarted；home=homeRoot/ParentPid(invariant) 若 Inside(installDir) 拒启动；创建 homeRoot、清旧、整带复制、StartRunner 后 Started 带 exe 与日志。
+- **复制核对**：TryCopyTree 先删目标再 CopyRecursive，IO/Unauthorized 按 Attempts 重试 Sleep RetryDelay，其余异常直接 false；CopyRecursive 逐文件覆盖并递归子目录，整带复制不列清单防漏 dll/runtimeconfig。
+- **清扫/路径核对**：SweepStaleHomes 删根下除当前 home 外的所有目录，删不掉静默留着不阻塞；Inside 去尾分隔符忽略大小写比较相等或父路径加分隔符前缀；StartProcess 用 ArgumentList 防空格/中文路径拼串错。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1159（后续深读候选续审）。
