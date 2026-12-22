@@ -8745,3 +8745,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **对外读口/事件**：IsRunning=Screens.Count>0；IsClickThrough；PressInFlight=_press!=None（每帧验层跳过）；HasWorkInProgress=折线或选中非空（Esc 第一级退）；Tool/ColorIndex/WidthStep/HaloEnabled；CursorCircleRadiusDip 每帧从 SettingsStore 现读并退 DefaultRadiusDip（与幕布亮区共用，不缓存防通知漏）；Palette 转发 Annotation.Palette；StateChanged 事件与 RaiseStateChanged；_panel 快捷键面板窗（不参与穿透，排工具条下画布上）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1255（后续深读候选续审）。
+## 第一千一百三十七、片1255：GistBookmarkActions.cs 深读（UI/Helpers・227→227 行・纯深读片・零码改）：gist 收藏双入口共用管理面、URL 解析与 NotFound/不可用/Ok 三态分句、仅 Ok 规范形落库、描述占位与 secret 徽标、打开失败裸话回执复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\GistBookmarkActions.cs:1-227（227→227 行，未改）；无新测试文件。
+- **入口/宿主**：ManageAsync 仅验 xamlRoot 非空（未挂树什么都不做），try ShowManager 异常记 Error 不动库；命令面板 gist.palette 与设置页清单卡按钮共用此面；CenteredDialog.ShowContentAsync 宿主 dedupeKey gist-bookmarks 540×440 owner ResolveWindow，一次性界面开窗当场取词不订语言。
+- **清单/回执**：ShowText 收裸话、Show 收 LocMessage Render 两路（LauncherEx 失败话是字符串）；RefreshAsync 读 GetGistBookmarksAsync(None) 清空重铺 BuildRow(bookmark, ShowText, RemoveAsync)；RemoveAsync 调 RemoveGistBookmarkAsync(bookmark.GistId,None) 后刷新，删掉反馈即清单少行；BuildRow：HyperlinkButton 主文字空描述念 gist.unnamed 键、TextTrimming CharacterEllipsis MaxWidth340；非公开附 gist.sign.secret 徽标（secret 是别人打不开的诚实读数）；✕ E711；链接点击 LauncherEx.TryOpenAsync(bookmark.Url) 有失败话走 ShowText 内联。
+- **收藏三态**：AddFromBoxAsync 先用 GistUrlParser.TryParse 非法报 badUrl；读现清单 Any GistId Ordinal 得 wasThere；await client.GetGistAsync(gist,None)：NotFound→gist.list.notFound，非 Ok（403/429/5xx/坏回执）→gist.list.unavailable，均不落库（不给打不开的假收藏）；仅 Ok 调 AddGistBookmarkAsync(new GistBookmark{GistId, Url 规范形 `https://gist.github.com/<id>`（去 owner 改名牵连）, Description, Owner, IsPublic, FileNames.ToList(), UpdatedAtUnix, CollectedAt=now（引擎 upsert 保留首收）, None})；按 wasThere 报 refreshed/added，清框刷新；按钮与回车同路。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1256（后续深读候选续审）。
