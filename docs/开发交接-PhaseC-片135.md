@@ -8234,3 +8234,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **收口一致**：失败原因与 Failure 型来自同一发 reply.Explain(ai.where.channel)；wait 可注入测试替身，默认 Task.Delay(delay,ct)；ct 已取消时失败回复直接 break 返失败结果而非再等待；返回 Attempts 计实际调用次数。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1182（后续深读候选续审）。
+## 第一千零六十四、片1182：AppVersion.cs 深读（Core/Updates・181→181 行・纯深读片・零码改）：SemVer 解析与预发布比较、构建元数据丢弃、本机入口程序集版本读取复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Updates\AppVersion.cs:1-181（181→181 行，未改）；无新测试文件。
+- **全绿面**：TryParse 容忍前导 v/V、1..3 段、缺段补 0、-预发布、+构建元数据（须合法标识符）；段长 1..9 且全数字；非法返 false 不伪装 0.0.0；+ 与 - 后标识符只许可字母数字连字符点非空段。
+- **比较核对**：Compare 先 Major/Minor/Patch，再预发布：正式版>预发布；数字段按去前导零长度+字典序防超 long 溢出；数字段先于字母段；字母段 Ordinal 文化无关；前缀相同短者更早；双 null 同版。
+- **本机读取**：ReadEntryAssemblyVersion 取入口程序集 InformationalVersion，空则 Name.Version.ToString(3)，异常 Warn 返 null；TryReadLocal/LocalDisplay 读不到回 Unknown；InformationalVersionReader internal 测试缝不把真实值写死进断言；Describe 拼数字与 PreRelease。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1183（后续深读候选续审）。
