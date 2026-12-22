@@ -9501,3 +9501,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **非空正件**：库内先种中文“搜索笔记工具”和英文“bread and butter”两条，搜“笔记”仍能召回“搜索笔记工具”，防止空白保护误把正常查询也清空。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1363（后续深读候选续审）。
+## 第一千二百四十五、片1363：MusicPlaybackModeTests.cs 深读（Tests・76→76 行・纯深读片・零码改）：音乐播放模式三态循环按协议能力跳过不支持态、双不支持恒普通、三态图标互异、ModeKey 交 ASCII 键身份而非句子的纯逻辑断言复核。
+- **档**：tests\StarMark.Tests\MusicPlaybackModeTests.cs:1-76（76→76 行，未改）；无新测试文件。
+- **三态循环**：Normal/Shuffle/Repeat 三态在 shuffle+repeat 都支持时按 Normal→Shuffle→Repeat→Normal 循环；`MusicPlaybackModeMath.NextMode` 为纯 Core 逻辑，避开测试宿主跑不起来的 WinRT SMTC。
+- **能力跳过**：不支持随机时 Normal→Repeat→Normal（跳过 Shuffle）；不支持循环时 Normal→Shuffle→Normal（不出现 Repeat）；两者都不支持时任意当前态都回 Normal，防“按钮切换成功却无变化”的假可用。
+- **图标**：Glyph 对三态返回三颗互不相同且非空白字符串，保证 UI 模式按钮有可辨状态。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1364（后续深读候选续审）。
