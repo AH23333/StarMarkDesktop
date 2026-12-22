@@ -7863,3 +7863,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **时间文案核对**：DayLabel 0 回空、±1 取 time.day.tomorrow/yesterday、其余 ahead/behind 带天数；OffsetLabel 按负号取绝对值格式 `UTC±HH:MM`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1129（后续深读候选续审）。
+## 第一千零一十一、片1129：BackupPathPolicy.cs 深读（Core/Backup・107→107 行・纯深读片・零码改）：备份导出/导入路径清洗、扩展名与设备名校验复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Backup\BackupPathPolicy.cs:1-107（107→107 行，未改）；无新测试文件。
+- **全绿面**：Clean null 回 null（取消），Trim 后去首尾成对单/双引号；ForExport 空串报 needSavePath，无目录落默认目录，TryFull 规范化并捕异常给 pathUnparsable；stem 空/保留设备名拒收；无扩展名补 .json，有扩展名须 BackupContainer.IsBackupPath；目录须存在。
+- **导入核对**：ForImport 空串 needFilePath，TryFull 后先统一 IsBackupPath 判 .json/.zip，再 File.Exists 否则 fileMissing；与列表可见口径同一份判据。
+- **本地化核对**：错误全交 LocMessage 键+实参不交成品字；设备名判据转发 Files.DeviceNamePolicy 不再自带 22 行表且能认 CLOCK$；返回路径与真实带图载体扩展名可能不同由界面显示回执路径。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1130（后续深读候选续审）。
