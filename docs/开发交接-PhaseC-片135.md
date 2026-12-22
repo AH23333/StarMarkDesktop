@@ -9207,3 +9207,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **分层背景**：纯算术逐位对拍住在 `MaterialTintTests`，本门只管“区间只有一份”的形状；旧实现 Lerp 内重复上下限导致 RangeFor 前两格没人读，改表就漂。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1321（后续深读候选续审）。
+## 第一千二百零三、片1321：TestSandboxRedirect.cs 深读（Tests・41→41 行・纯深读片・零码改）：单测模块初始化把日志与用户数据路径统一改道到临时沙盒、防止覆盖真机存档的机制复核。
+- **档**：tests\StarMark.Tests\TestSandboxRedirect.cs:1-41（41→41 行，未改）；无新测试文件。
+- **模块初始化**：`[ModuleInitializer] Redirect()` 在测试程序集加载时把 `StarLog.DirectoryOverride` 指向 `%TEMP%\StarMark.Tests\logs`，并设置 `STARMARK_DB_PATH` 指向沙盒下 `starmark.db`。
+- **日志隔离**：不重定向时 `dotnet test` 每跑一遍都向真实 `%LOCALAPPDATA%\StarMark\logs` 追加数百行，污染真机故障排查日志；重定向后测试事件不再混入。
+- **数据隔离**：`WidgetStorage.DefaultPath`、`SettingsStore`、`RssCacheStore`、`GitHubOptions` 等按 `STARMARK_SETTINGS_PATH > 数据库同目录 > %APPDATA%\StarMark` 解析；设置 `STARMARK_DB_PATH` 一次带走这些默认路径，避免备份还原 `widgetsTargetPath=null` 时覆盖真实 `widgets.json` 及其备份与设置。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1322（后续深读候选续审）。
