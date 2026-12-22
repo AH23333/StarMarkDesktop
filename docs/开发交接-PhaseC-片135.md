@@ -10265,3 +10265,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **初贴与四 chip 对偶面**：MainWindow.xaml.cs 中 `ApplyFileKinds();` 必须位于 `RefreshCompareButton();` 之后且 refreshAt>=0（否则启动是空白钮）；SortCombo/LanguageCombo/HealthCombo/LifecycleCombo 四颗 ComboBox 开标签都含 `VerticalAlignment="Center"`，覆盖默认样式的 Top 锚。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1472（后续深读候选续审）。
+## 第一千三百五十四、片1472：LifecycleTests.cs 深读（Tests・142→142 行・纯深读片・零码改）：lifecycle 列（v17）白名单写面、清态与非法值同臂清 NULL、缺行返 false、同步 upsert 不冲、22 号位三读路径水合、备份用户状态通道往返。
+- **档**：tests\StarMark.Tests\LifecycleTests.cs:1-142（142→142 行，未改）；无新测试文件。
+- **写面与返回值**：SetLifecycleAsync(1, Using) 真改到返 true，lifecycle 列写入 Using，updated_at 保持 500 不被标注动作搅动；白名单外 zombie 清成 NULL（清态与非法值同臂）；null 清 NULL；不存在的 id=999999 返 false，调用方据此别给假反馈。
+- **同步不冲用户状态**：先 SetLifecycleAsync(1, Dropped)，再 UpsertAsync 同名条目改标题 alpha-renamed；lifecycle 仍为 Dropped——它是用户状态，同步冲突整写臂不碰。
+- **22 号位水合**：SetLifecycleAsync(1, Studied) 后，GetByIdAsync、GetAllAsync(BrowseFilter)、SearchAsync(alpha) 三条读路径返回的 Lifecycle 都是 Studied。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1473（后续深读候选续审）。
