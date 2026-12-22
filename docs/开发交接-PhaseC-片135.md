@@ -7443,3 +7443,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：MaxFactLength=200 只限路径清单等机器事实，不按字符切人话句子；未知 Kind 枚举落 configured 是可用分支兜底，不可用分支不看 Kind。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1069（后续深读候选续审）。
+## 第九百五十一、片1069：StateWriteNotice.cs 深读（Abstractions・46→46 行・纯深读片・零码改）：单行状态写零行与写异常提示键复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\StateWriteNotice.cs:1-46（46→46 行，未改）；无新测试文件。
+- **全绿面**：三工厂 Title(action)/RowGone(action)/WriteFailed(action,reason)，均返回延迟取词 LocMessage，骨架入表 `state.title`/`state.rowGone`/`state.writeFailed`。
+- **语义核对**：UPDATE WHERE id 返 0 行只说明行已不在（值没变也报 1 行），不得当成功；RowGone 提示行不见并让刷新页，WriteFailed 提示行仍在但未写入、稍后再点。
+- **口径核对**：action 传未渲染身份供提示条贴上那刻取词；reason 是语言中性事实 `ex.Message` 原样插槽，不在此翻译；与剪贴板轮转挤掉文案刻意不合并不糊原因。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1070（后续深读候选续审）。
