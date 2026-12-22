@@ -10363,3 +10363,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **VM 与 SetMessage**：SettingsPageViewModel.Rules.cs 递后 5 颗键；恰 2 个 [RelayCommand]（RunRulesAsync/OpenRuleEditor）；`[ObservableProperty] private LocMessage? _ruleEngineStatus;` 与 `HasRuleEngineNotice => RuleEngineStatus is not null;`；SettingsPage.xaml.cs 调 `LocText.SetMessage(RuleEngineStatusText, ViewModel.RuleEngineStatus)`。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1486（后续深读候选续审）。
+## 第一千三百六十八、片1486：SettingsNoteTrimGateTests.cs 深读（Tests・146→146 行・纯深读片・零码改）：设置页小字说明精简闸门——说明族单条中文 ≤26（两颗点名豁免 34/40）、整族中文预算 700、删掉的 16 键两侧俱灭、不透明度合一颗主人键两处挂、六颗 AI 长说明搬进使用说明不改键。
+- **档**：tests\StarMark.Tests\SettingsNoteTrimGateTests.cs:1-146（146→146 行，未改）；无新测试文件。
+- **数量与长度双尺**：NoteFamily 按 settings.* 尾名 Note 加 settings.shared.opacityScope 收族，断言族 ≥30；逐条 Zh ≤ cap（autoCheckNote 34、includeImagesNote 40，其余 26）、En/Ja ≤120；整族 Zh 总和 ≤700（现场 658 字，余量只给改措辞不给再加条）。
+- **删掉的 16 颗不许回来**：themeNote/languageNote/autostartNote/trayResidentNote/minimizeToTrayNote/mainBackdropNote/currentVersionNote/materialNote/cacheNote/snapOnNote/trendingPeriodNote/mapNote/eyeRestNoticeNote/mainOpacityNote/opacityNote/ai.note 在抹 XML 注释后的 XAML 无带引号键，且 UiStrings.TryGet 为 false（防只删一半留死键）。
+- **合并键与搬家键**：settings.shared.opacityScope 在 XAML 恰 2 处挂键（常规页与组件页各一）、表行 Zh 含「纯色」；六颗 AI 长说明键（fieldGuide/deepseekGuide/kimiGuide/zhipuGuide/openaiGuide/localGuide）仍在表且逐颗在 PageGuides.cs 出现、在设置页 XAML 不出现（换宿主不换键名）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1487（后续深读候选续审）。
