@@ -12344,3 +12344,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **审/摊/交棒各阶段失败**：不比本机新挡、清单缺件停摊并清根删zip；缺更新器诚实报且摊树留安装目录零动；取消清zip与半树。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1769（后续深读候选续审）。
+## 第一千六百五十一、片1769：ClipboardBackupAttachmentTests.cs 深读（Tests・581→581 行・纯深读片・零码改）：备份附件 zip 容器（导出store/清单不变/恢复只认领名/三种事实分说，真库真文件）——导出：两图行四件同包写.zip、无零字节成员、CountClipEntries=4；无图即使要zip名仍写.json且可被ReadAsync读；开关关的纯数据路也去掉zip名；包内清单与纯导出逐字节同（仅中和秒级exportedAt字段，字段本身仍在）且Checksum一致；改清单一字符被抓checksumMismatch零槽；截断坏JSON报unreadable且带病处读数、Render不含库英文；行两件丢报MissingImages=2仍导出行本体、入包2张；文件被独占无零字节占位、其余3张带、Failed=1；同文件名只带一次（缩略回落主名）；附件store压缩字节=原字节。载体：zip与json均读且条数同、目录枚举两都列；路径策略允zip、无扩展补清单后缀、txt拒badExtension、导入缺件fileMissing、rar拒importBadExtension。恢复：换机写回四件Restored=4且回执clipCarried读数4/4、跳过槽静默、字节带原标记；clip目录整不存在也重建写回；本机已有主图不覆盖Restored=3/Skipped=1且clipSkipped槽读数1；包内未认领名/上级逃逸/盘符名三条全不落且记Skipped=3、合法两件仍还原、外目录无文件；临时名被目录占导致主图失败Failed=1而缩略成功且clipFailed槽读数1；纯清单老备份报clipManifestOnly不冒写回档；A全带/B两缺时Restored=2、clipCarried 2/2并挂clipRowsMissing读数1与失败档分开；清单已读但zip被删仍Success、三计数0且clipNotOpened不说成无图；无源路径一律不碰clip目录且clipNoSource读数1。
+- **档**：tests\StarMark.Tests\ClipboardBackupAttachmentTests.cs:1-581（581→581 行，未改）；无新测试文件。
+- **导出封装/清单/坏档**：四件zip+计数4+无零字节；无图仍json两路；清单字节同仅时间戳归一+校验符同+字段仍在；改一字/坏JSON键与无库原文；缺件仍出行；独占无空位三带一败；同名去重；store等长。
+- **载体与路径策略**：两类都可读可枚举；导出/导入策略五格。
+- **恢复写回/不覆盖/越权**：换机四件+clipCarried 4/4槽静默；空目录重建；本机已有不覆盖3写1跳+clipSkipped 1；三越权名不落翻外且记3跳2写+回执。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1770（后续深读候选续审）。
