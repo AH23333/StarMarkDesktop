@@ -11875,3 +11875,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **显示侧**：无 %XX 零询问；字面 % 在盘取原形；编码为真取人话无 %；皆不在留原串；非 file 原样不空白；UNC 解码。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1702（后续深读候选续审）。
+## 第一千五百八十四、片1702：ClipboardAssetsWordGateTests.cs 深读（Tests・352→352 行・纯深读片・零码改）：WI-64 片1 设置页图片占用/采集状态两行词门——ClipAssets/ClipboardPolicy/VM 三档；四个供话者方法体（DescribeUsage/DescribeProjection/DescribeOrphans/DescribeImageIntake）ScreenWords 0 且零三取词；ClipAssets 整档 ScreenWords 0，ClipboardPolicy ≥9 当分母；VM 零 Locale.T/Fmt；两 Describe 回型 LocMessage 非 string；17 键逐颗点名（clip.usage 11/proj 2/orphans 1/intake 3）表各一行、三档各点名一次、反向表内该族零多余行；KeyedCallSites 槽=实参 watched=17；三语非空互异（两颗胶水键 full/line 三语同形 {0}{1}... 按槽拼），带槽 11 颗、实参 M0 入句；三层套娃行三语各建各贴结果相等且含 12/7/路径；跨格标点 11 禁串无叠标点，四段整行按序拼等值，无临时件/缩略图空槽 Silently（2/1），recountBlocked 与孤儿不并存。
+- **档**：tests\StarMark.Tests\ClipboardAssetsWordGateTests.cs:1-352（352→352 行，未改）；无新测试文件。
+- **归零/分母/形状**：四供话者 ScreenWords 0；ClipAssets 0、Policy ≥9；三方法零取词、VM 双零；两回型 LocMessage 且非 string。
+- **名单对账/实参**：17 键分族 11/2/1/3、表各一且代码各一、反向零多余；KeyedCallSites 槽数全等、watched=17。
+- **三语/套娃**：17 键三列非空、非胶水三语互异、带槽 11、渲染无花括号无键名且含 M0；胶水同形按槽拼。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1703（后续深读候选续审）。
