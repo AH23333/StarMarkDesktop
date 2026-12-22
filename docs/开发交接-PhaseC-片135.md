@@ -8185,3 +8185,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **契约核对**：只报候选不排序不处置，簇 key 为 Trim 后词（语言保留原大小写作 key）；行模型收窄 Topics/Language 避免整 meta 入判据；返回 ItemIds 为出现顺序列表。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1175（后续深读候选续审）。
+## 第一千零五十七、片1175：AutoBackupPolicy.cs 深读（Core/Backup・175→175 行・纯深读片・零码改）：自动备份开关/间隔档位、绝对差值判到期、仅清 auto- 前缀与删除路径拒因复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Backup\AutoBackupPolicy.cs:1-175（175→175 行，未改）；无新测试文件。
+- **全绿面**：Prefix=auto-、SnapshotPrefix=pre-restore-、Keep=7；IntervalOptions={6,24,72,168} 持久化小时数；ClampInterval 脏值回默认 24，IntervalAt 越界回默认，IntervalIndexOf 脏值回默认档，IntervalMessage 交对应键不拼成品字。
+- **到期/回溯**：ShouldRun 开关关永 false；间隔夹合法档；无历史自动件即该跑；用 (now-newest).Duration() 绝对差应对未来时间戳停摆；MaxLookbackDays=(Keep*interval+23)/24 向上取整供设置页显示保险天数。
+- **清理/分类**：IsAuto 文件名前缀忽略大小写；Classify 先 pre-restore 再 auto 否则 Manual；PrunePlan 仅 auto 按 ModifiedUtc 降序 Skip(max(0,keep))；DeleteRefusal 校验非空、父目录逐字符相等忽略大小写、BackupContainer.IsBackupPath，拒因全交 LocMessage 键。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1176（后续深读候选续审）。
