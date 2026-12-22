@@ -10398,3 +10398,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **渲染读与水合**：ItemsSql 中 i.auto_tagged 行恰 8（片376 起含 GetForgottenStarsAsync）、SearchSql 恰 1；MapItem 含 `reader.FieldCount > 21` 与 `AutoTagged = reader.FieldCount > 21` 防御式水合（口径同 18/19/20 三列）；少一处那页徽标退回「没有」口径。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1491（后续深读候选续审）。
+## 第一千三百七十三、片1491：ClipboardMissingImageTextGateTests.cs 深读（Tests・150→150 行・纯深读片・零码改）：「那张图的文件不在了」事实句唯一出处——全 src 只剩 UiStrings 一族、XAML 不引、政策层交键不就地念、五个消费点各自方法内问政策、启动器改问共享 MissingRowMessage 防分岔回来。
+- **档**：tests\StarMark.Tests\ClipboardMissingImageTextGateTests.cs:1-150（150→150 行，未改）；无新测试文件。
+- **事实只有一行**：Fact「不在本机」在 src 文件扫描中只命中 src/StarMark.Abstractions/I18n/UiStrings.cs 一次（≥200 文件反空转）；XAML 扫描 ≥30 文件均不含；ClipboardPolicy 里 MissingFileClause 声明、DescribeMissingImageForReuse() 与 DescribeMissingImageBanner() 各 1 处。
+- **交键不取词**：政策层 Locale.T(/Locale.Fmt( 共 0；clip.miss. 键 3 处、clip.miss.clause 1 处、以 MissingFileClause 作槽 2 处；ItemCardPolicy 无就地取词且 card.missRow 恰 1；Store 中 ClipboardPolicy.MissingFileClause 2 处、整档 .Render() 0、clip.img. 键 11 处、不再有 string? reason；PageVm 无 .Render() 且接 DescribeMissingImageForReuse()；CardVm 用 DescribeMissingImageBanner().Render()。
+- **五个消费点在各自方法体内问**：Outlets 五组（TryReadEntryImage、TryReadFileAsPngAsync、ReuseImageAsync、PinImageMenuText、ClipboardImageMissingText）逐组 MethodBody 含 ClipboardPolicy.{member} 且不含 Fact 抄本；普查按后果扫四处而非按写法扫（#193 同形）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1492（后续深读候选续审）。
