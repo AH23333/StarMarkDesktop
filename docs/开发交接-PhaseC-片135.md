@@ -11294,3 +11294,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **订阅/单窗/模板/挂树**：Locale.Changed += 与 -= RebuildWords 成对，RebuildWords 仅 foreach wordRefreshers paste()，无 ListRulesAsync/new /InitializeComponent；View 含 private static Window? _open;、_open.Activate();、e.Cancel = true;、dirtyTitle/dirtyBody 与 deleteConfirmTitle/deleteConfirmBody 四处 LocMessage.Of、CenteredDialog.ConfirmAsync(、VirtualKey.Escape；新卡模板字面 AND 空 conditions 与 []；含 listHost.Children.Add(emptyHint)，RefreshEmptyHint 含 emptyHint.Visibility；SetKey(deleteBtn, id == 0 ? discard : delete) 与 SetKey(c.DeleteBtn, delete)。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1619（后续深读候选续审）。
+## 第一千五百零一、片1619：NumberFormatGateTests.cs 深读（Tests・244→244 行・纯深读片・零码改）：RZ/P-122 数字显示形状闸门（骨架照抄日期闸但尺度按实测收窄，不管补零）——内插孔数字格式除 NumberText 外零出现；ToString 数字格式必须当次带 InvariantCulture 且已锁处 ≥8 反空转；裸字母说明符只许 Guid 形状（≥9 处）；UI 工程零数字格式字面量；字节梯子只一份：非判据文件同时出现 ≥2 单位与基数 1024/2^n/右移才判，FileSizeText 自己两半皆中作反空转；ClipAssets.DescribeBytes 完整签名下纯转发 Human 无 1024 无 switch；判据 NumberText 非空壳（≥6 格式串含 InvariantCulture）；正面自检七族（N0/F1/G15/P0 孔/孔套串 #,##0.00/逐字转义点）全被识、反面自检四形（{minute:00}/{mb:0}/Guid ToString N/{count}）整串与孔格式两层皆不命中。
+- **档**：tests\StarMark.Tests\NumberFormatGateTests.cs:1-244（244→244 行，未改）；无新测试文件。
+- **内插孔与 ToString 锁文化**：SourcesUnder(src 跳 NumberText.cs) 中 HoleFormats 无数字格式命中；SourcesUnder(src) 中 ToString 实参含数字格式字面量者皆含 InvariantCulture，pinned ≥8，offenders 空；裸说明符正则扫 ≥9 处且接收者都含 Guid。
+- **UI 零字面量与字节梯子唯一**：StarMark.UI 下数字格式字面量 offenders 空；除 FileSizeText.cs 外 Units≥2 且 HasBase（1024/Math.Pow(2)/>>10|20|30）文件为空；FileSizeText 自身 Units≥2 且 HasBase 真。
+- **转发与判据非空壳**：MethodBody(ClipAssets, public static string DescribeBytes(long bytes)) 含 FileSizeText.Human、无 1024、无 switch（锚完整签名防前缀撞）；FormatScanner.Scan(NumberText) 数字格式字面量 ≥6 且 code 含 InvariantCulture。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1620（后续深读候选续审）。
