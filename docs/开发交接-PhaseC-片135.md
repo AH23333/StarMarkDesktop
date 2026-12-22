@@ -7772,3 +7772,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **判据核对**：HasRelease 要求 Found 且 Release 非 null；WorthAnnouncing 仅 Found 为真，限流/离线/超时/未发布不打扰用户；IReleaseSource.ProbeAsync 只读不下载。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1116（后续深读候选续审）。
+## 第九百九十八、片1116：ClipboardExcerpt.cs 深读（Integrations/Clipboard・94→94 行・纯深读片・零码改）：自动挂摘抄七态裁决、策略门与重复/目标存在性复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Clipboard\ClipboardExcerpt.cs:1-94（94→94 行，未改）；无新测试文件。
+- **全绿面**：AttachAsync 按序：repo null 抛、itemId<=0 SkippedNoTarget、format 非 text SkippedNotText、ShouldRecord 不过 SkippedByPolicy、长度>MaxChars SkippedTooLong、目标不存在 SkippedTargetMissing、Ordinal 重复 SkippedDuplicate，最后 Add 返 Attached。
+- **一致性核对**：闸门复用 ClipboardPolicy.NormalizeText（CRLF 折 LF）与 ShouldRecord，不另立一套；超长拒收不截断；重复用 Ordinal 精确比对；正文存 Trim 后形状与手贴面收敛。
+- **孤儿核对**：挂前查 GetByIdAsync 防研究条目中途被删挂出读不到的孤儿行（无外键是宽容不是许可）；臂收回裁决仍留 ClipboardWatcher。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1117（后续深读候选续审）。
