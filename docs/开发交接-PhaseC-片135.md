@@ -10853,3 +10853,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **重温推荐与封顶**：last_opened_at 拨 -90 天的久未造访用 LocMessage.Of(widget.dailystar.lastOpenedAt, DateTimeText.Relative(...)) 证据句，从未打开的星用 widget.dailystar.neverOpened（同每日 star 卡同事实同句）；7 颗星按纯遗忘序取前 5，star-1..5 在、6/7 不进（周报是值得看的几颗不是全量）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1556（后续深读候选续审）。
+## 第一千四百三十八、片1556：ClipboardBackupAttachmentGateTests.cs 深读（Tests・192→192 行・纯深读片・零码改）：ClipIMG-P3-a 备份附件形状门——回滚点（快照/自动件）永不带附件只写 .json、带附件导出全 Core 只许一处定义、附件搬流不整档读内存、包只认 clip/ 与 drops/ 前缀路径交回名册且先建目录、五处建条目全显式 NoCompression、.json/.zip 扩展名唯一出处、UI 按开关分流两颗具名方法与双载体文件框。
+- **档**：tests\StarMark.Tests\ClipboardBackupAttachmentGateTests.cs:1-192（192→192 行，未改）；无新测试文件。
+- **回滚点不带附件**：WriteSnapshotAsync 含 ExportToFileAsync、不含 ExportWithClipImagesAsync、含 .json" 且无 .zip（恢复前快照连图会填盘、7 份自动件变图片仓）；RunAutoBackupAsync 不含带附件导出、含 SerializeEnvelope（与手动导出同序列化）及 {AutoBackupPolicy.Prefix}{stamp}.json；全 BackupService.cs 中 ExportWithClipImagesAsync 恰 1 次（只有定义，多一处即悄悄带上图）。
+- **搬流与路径名册**：BackupContainer 无 File.ReadAllBytes/File.ReadAllText，含 source.CopyToAsync(es；ClipboardImageStore 含 source.CopyToAsync(fs；ExtractClipsAsync 调 ClipboardImageStore.WriteBackFromBackupAsync、用 MaxEntryBytes、无 Path.Combine、ClipPrefix=clip/ 唯一；ExtractDropsAsync 同规矩调 ClipboardDropFileStore.WriteBackFromBackupAsync、用 MaxDropEntryBytes、无 Path.Combine、DropPrefix=drops/ 唯一（自己拼路径即 Zip Slip 防线退化）；WriteBackFromBackupAsync 先 Directory.CreateDirectory(Folder) 后 File.Create(temp)（新机器 clip 目录不存在会报没写入）且先 if (File.Exists(path)) return false;。
+- **压缩与扩展名唯一**：WriteAsync（返回 Clips/Bytes/Boards/Drops/Readmes 七元组）中 CompressionLevel.NoCompression 恰 5（清单＋clip/boards/drops/readme-archive 四族附件）与 CreateEntry 恰 5，全档无 Optimal/Fastest（写 zip(store) 决议，漏一处只是悄悄变慢不报错）；ManifestExtension=.json 与 ContainerExtension=.zip 各一处定义；Container 无 == ".zip" 与 GetExtension(path), ".；BackupPathPolicy 无 ".zip"/".json" 字面且 if (!BackupContainer.IsBackupPath( 恰 2 次（导出导入同口径）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1557（后续深读候选续审）。
