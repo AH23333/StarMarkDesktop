@@ -10005,3 +10005,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **单主人与双向量**：ExpanderTitleName.cs 含 `LocText.SetNameKey(expander, titleKey);` 恰 1 且不得 AutomationProperties.SetName；扫 src 除 LocText.cs 外 `LocText.SetNameKey(` 计 1、`.TitleNamed(` 计 2，两维各自抓第三处绕过与助手贴法被改。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1435（后续深读候选续审）。
+## 第一千三百一十七、片1435：MediaSessionNotReadyGateTests.cs 深读（Tests・120→120 行・纯深读片・零码改）：SMTC 播放器退出瞬态 0x80070015 专项降级门——精确匹配 HRESULT 走 InfoThrottled 有界键并在 Error 前 return、真错误仍 Error＋异常、脏位补跑保留、GetCurrentSession 经 TryGetCurrentSession 守卫且裸调用只住助手与 ResolveSession、两控制命令在各自 try 内解析会话。
+- **档**：tests\StarMark.Tests\MediaSessionNotReadyGateTests.cs:1-120（120→120 行，未改）；无新测试文件。
+- **精确降级**：ReadSnapshotAsync 体含 `ex is COMException && ex.HResult == unchecked((int)0x80070015)`，不许把所有 COMException 一并吞；走 `StarLog.InfoThrottled("media.session.notready"` 有界键，节流契约由 StarLogThrottleTests 另测。
+- **真错照旧且先退**：仍含 `StarLog.Error("读取媒体会话失败", ex)`；瞬态判定 index 与 Error index 均存在，且瞬态判定之后最近的 `return;` 早于 Error，命中后不再落 ERROR。
+- **补跑与守卫**：RefreshCoreAsync 保留 `_refreshPending = true` 与 `while (_refreshPending && IsAvailable && !_disposed)`，只砍日志级别不拆修“切歌显示旧曲”的补跑；TryGetCurrentSession 助手含 GetCurrentSession、catch、Error("读取系统当前媒体会话失败")；WithoutMethod 去掉助手与 ResolveSession 后全文不得再出现 `.GetCurrentSession()`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1436（后续深读候选续审）。
