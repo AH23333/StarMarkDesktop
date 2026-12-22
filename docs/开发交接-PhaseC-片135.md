@@ -8528,3 +8528,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **编程导航**：NavigateTo(tag,param) 先清 SelectedItem 阻断 SelectionChanged，再显式写 CurrentPageTag（保 FolderTree/Search 的仅当前页刷新闸对深链仍有效），按 search/settings 之外显示 Nav，NavigateToPage 映射 search/tree/tags/activity/research/hidden/clipboard/trending/rss/snapshot/settings 默认 SearchPage，ContentFrame.Navigate 带参，推 toolbar。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1224（后续深读候选续审）。
+## 第一千一百零六、片1224：TrendingPage.xaml.cs 深读（UI/Views・133→133 行・纯深读片・零码改）：热榜周期 LocOption 代码持久化、进入重读开关与回填抑制、取消共用词键、卡片打开统一回报与离开取消在途复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Views\TrendingPage.xaml.cs:1-133（133→133 行，未改）；无新测试文件。
+- **选项/回填**：PeriodOptions 用 LocOption.T 按 daily/weekly/monthly 存 Value 代码（持久化按代码不按序号），展示文本随语言；_syncing 闸抑制回填 SelectionChanged；IndexOfPeriod 找不到回 -1，不就近挑周期。
+- **导航/加载**：OnNavigatedTo 每次重读 SettingsStore.LoadTrendingEnabled 赋 Enabled（开关可能在设置页刚改），置 _syncing 回填 PeriodCombo.SelectedIndex，再 await ReloadAsync(force:false) 命中缓存；OnNavigatedFrom 只 CancelLoading，数据与状态留单例 VM；构造订阅 EmptyHint/StatusText 每次贴 LocText.SetMessage（null 也摘注册）。
+- **交互**：Period_Changed 经 ApplyPeriod 写 VM.PeriodCode 并 SaveTrendingPeriod(code)；Filter_Changed 同步 FilterBox 文本；Refresh_Click 用力重载；Cancel_Click 调 CancelLoading 并写 trending.statusCancelled（与 catch 路径共用同一词键）；GoSettings 跳 settings；点卡片只认 ItemCard.ViewModel 调 ItemCardActions.OpenUriAndReport(vm.Uri,vm.Id)（候选无库 Id，与组件右键同源），复制走 CopyUri。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1225（后续深读候选续审）。
