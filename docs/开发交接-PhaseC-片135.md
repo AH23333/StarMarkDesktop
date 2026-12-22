@@ -9585,3 +9585,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **顺序与幂等**：Toggle 3、1、2 后 `Ids` 等于 `[3,1,2]` 保持插入顺序供对比列摆位；Remove(99) 对缺席 id 无操作；Clear 后 Count=0、Ids 空，空篮再 Clear 不抛。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1375（后续深读候选续审）。
+## 第一千二百五十七、片1375：StarLogTests.cs 深读（Tests・83→83 行・纯深读片・零码改）：日志伪造 CWE-117 防护——无换行原样透传、CR/LF 折叠为字面量且不残留真换行、异常栈每行缩进四空格防伪造条目锚。
+- **档**：tests\StarMark.Tests\StarLogTests.cs:1-83（83→83 行，未改）；无新测试文件。
+- **常态透传**：空串、普通单行、Windows 路径、含 tab 文本经 `SanitizeMessage` 必须逐字节相等，修复不得改变正常日志内容。
+- **换行折叠**：CRLF、孤立 CR、孤立 LF 均折成字面量 `\n`；混合 `a\r\nb\rc\nd` 得 `a\nb\nc\nd`；注入伪时间戳消息净化后不含真实 CR/LF，前后文完整保留不丢字符。
+- **栈可读且可续**：`StackTail` 对异常保持多行、含 boom 消息；构造含伪 `[2099…] INFO forged` 的消息，输出按 `\n` 拆每行要么空要么以四空格开头，伪造内容仍在但不出现 `\n[2099` 这种新条目锚头。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1376（后续深读候选续审）。
