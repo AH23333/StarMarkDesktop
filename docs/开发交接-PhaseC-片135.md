@@ -10377,3 +10377,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **22 颗锚双向在场**：18 颗 BridgeAnchors（scheduleSave/AUTOSAVE_MS/runExport/var opts = {/boardName/toBlob/onOut/tools image false/feature.flags/onLinkOpen/baseProps/bridge.reply/export.bytes/board.loaded/bridge.ready/onChange/validateEmbeddable 等）逐颗在 board-bridge.js 与正文同时出现；4 颗 BundleAnchors（window.open、kF、defaultPrevented、CustomEvent）逐颗在 bundle 与正文同时出现；bundle 现读 >4,000,000、正文合计 >1,000,000。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1488（后续深读候选续审）。
+## 第一千三百七十、片1488：PerformanceTierGateTests.cs 深读（Tests・149→149 行・纯深读片・零码改）：性能档位（内存预算/缓存条数）范围与默认唯一主人 PerformanceSettingsPolicy——仓储禁 Math.Clamp 与字面兜底、两根绑定滑杆量程走 x:Bind、VM 初值兜底转发判据、8 常数＋2 Normalize、上限 4096 只住判据。
+- **档**：tests\StarMark.Tests\PerformanceTierGateTests.cs:1-149（149→149 行，未改）；无新测试文件。
+- **仓储不自己夹**：SettingsStore.Performance.cs 不含 Math.Clamp(，含 NormalizeBudgetMb/NormalizeCacheCount，且无 return 200 / return 256 字面兜底——禁的是第二份夹取逻辑而非某个数字（数字改一字就漂移）。
+- **滑杆不自带量程**：设置页 Slider 抽取 ≥6，绑定 ViewModel.CacheBudgetMb/MaxCacheCount 的恰 2 根，其 Minimum/Maximum/StepFrequency 若写值必须以 {x:Bind 开头；抽取器自证含 ViewModel.BudgetMbFloor 的 Minimum、无该属性返回 null、总量不把别的 Slider 算进来。
+- **VM 初值与兜底**：SettingsPageViewModel.cs 按包含锚查 `private double _cacheBudgetMb = ` 与 `private int _maxCacheCount = `（前挂 [ObservableProperty] 故不按行首）及 `Safe(_settings.LoadCacheBudgetMb,` 与 `Safe(_settings.LoadMaxImageCacheCount,`，四行都必须含 PerformanceSettingsPolicy.。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1489（后续深读候选续审）。
