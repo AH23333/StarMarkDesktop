@@ -11028,3 +11028,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **失败/取消/写失败**：有昨日缓存且源抛 TrendingException(trending.fetch.httpBad, 503) 时 Stale=true、FromCache=true、Notice.Key 同颗键且 Args[0] 为 503、数据仍 seed/0；无缓存抛同型异常再抛出；取消抛 OperationCanceledException 不降级成旧缓存成功且 Store 仍含该键未被改写；OnWrite 抛 disk full 时数据照出 Stale=false、Notice.Key 为 trending.notice.write。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1581（后续深读候选续审）。
+## 第一千四百六十三、片1581：AiClassifyPlanTests.cs 深读（Tests・207→207 行・纯深读片・零码改）：AI 分类方案运算（QA-1）——空方案删项不抛、标签次序与大小写不拆组而中英拼写各自成组、组键转义竖线防「a|b,c」与「a,b|c」撞键、按条数多在前且同数按 key 码点定序、拒一组只删该组、拒一条不连坐同组、已带标签不再提、全标签去重忽略大小写；不成类标签整方案计次砍单例、门槛 1 或 0/负仍保底、硬底线 2、无专有词原样返同一实例。
+- **档**：tests\StarMark.Tests\AiClassifyPlanTests.cs:1-207（207→207 行，未改）；无新测试文件。
+- **组键与分组边界**：空方案 IsEmpty 真、Groups 空、WithoutItem(1) 仍 IsEmpty 不抛；P(1,前端,工具) 与 P(2,工具,前端) 落同一组 Ids=[1,2]；Tools 与 tools 并一组（大小写不敏感）；前端 与 FrontEnd 仍两组且 Key 排序为 [frontend, 前端]（不是同一词变体）；含竖线的 [a|b,c] 与 [a,b|c] 得 2 组且 Key 不同，WithoutGroup 掉含 a|b 那组后只剩 P(2) 原标签序 [a,b|c]（朴素 join 会合并展示、否决只删得掉一组留半组）。
+- **定序与逐步否决**：工具 2 条、读书 2 条、前端 1 条时 Groups 序为 工具[1,2]→读书[3,4]→前端[5]（多在前，平局按码点 key 定序，同一方案两次打开次序一致）；拒 工具 组后只剩 [3] 读书；WithoutItem(1) 后同组 2 仍在。
+- **已带标签与去重**：WithoutAlreadyTagged 回调给 P(1,工具,前端) 已有 [前端]、P(2,工具) 已有 [工具]，结果只剩 P(1) 标签 [工具]（第 2 条要加的全是已有整条撤）；AllTags 对 [前端,工具]+[前端] 去重得 [前端,工具] 忽略大小写。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1582（后续深读候选续审）。
