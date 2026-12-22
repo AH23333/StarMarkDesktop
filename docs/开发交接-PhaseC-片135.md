@@ -7821,3 +7821,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **留边核对**：FrameOf 空区进出仍空；非空扩 padding 后一次 Clamp 防大边夹反；CropBgra 源步长 frameWidth 目标步长 rect.Width，逐行 BlockCopy，矩形越界抛 ArgumentException 不静默缩小。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1123（后续深读候选续审）。
+## 第一千零五、片1123：ItemRepository.ReleaseNotes.cs 深读（Data/ReleaseNotes・103→103 行・纯深读片・零码改）：版本锚定笔记四腿单语句 SQL 与基线 tag 预填读数复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.ReleaseNotes.cs:1-103（103→103 行，未改）；无新测试文件。
+- **全绿面**：Upsert 按 (item_id,tag) 冲突更新 note/updated_at；Get 按 item_id 查并 updated_at DESC、tag ASC 兜底确定性；Remove 双键删返 bool；GetReleaseBaselineTag 查 star_release_baselines，无行或空串均归 null。
+- **语义核对**：业务键重钉覆盖、保留用户手写语义；清单按最近动在前；删除幂等；基线 tag 唯一读腿只作输入框预填，写入者仍是 Releases 两腿。
+- **边界核对**：基线空串语义是「查过但当时没 release」，对预填等同无候选返回 null；空笔记/空 tag 由调用方守，本层只管存；无外键同步不碰。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1124（后续深读候选续审）。
