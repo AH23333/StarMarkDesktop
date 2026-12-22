@@ -8269,3 +8269,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **解码/错误**：Decode 先 XML 前奏声明后 HTTP charset，交 ExternalText.Decode 带 AnsiText 兜底；声明认不得时日志说明按 UTF8 或本机 ANSI；用户取消原样抛，其他异常只日志 RssTransportReason.Detail，屏幕交 RssTransportReason.Classify(ex) 不暴露系统语言 ex.Message。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1187（后续深读候选续审）。
+## 第一千零六十九、片1187：AiProviders.cs 深读（Integrations/Ai・186→186 行・纯深读片・零码改）：Ollama 与 OpenAI 兼容双 Provider 请求路径、Auth 头、截断三态与用量折算/模型清单失败分型复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Ai\AiProviders.cs:1-186（186→186 行，未改）；无新测试文件。
+- **全绿面**：IAiProvider 只两实现；自建 HttpClient 设无限超时由每次调用传时限，注入实例不释放；Ollama `/api/chat` 无 Auth、清单 `/api/tags` 10s；OpenAI `/chat/completions` 基址+路径、清单 `/models` 15s，Auth 只进 Authorization Bearer 头不进 URL/日志。
+- **答复判读**：未连上→Fail(transport.Failure,Problem)；非 2xx→AiFailures.FromStatus + DetailOf + RetryAfterSeconds；截断→BadResponse+Detail；正文空且 cut→Truncated CutOffDetail(MaxTokens) 保留真 usage；空非 cut→BadResponse（Ollama emptyReply / OpenAI noChoices）；非空正常或 cut→Success，cut 带 CutOffReason；usage 缺则 AiWire.Approximate 折算。
+- **清单核对**：Ollama 读 names，空且 body 不含 models 判 notModelList，含 models 则允许零模型成功；OpenAI names 空判 emptyInventory；两者非 2xx 都带 FromStatus+Detail；连接层错误透传 Failure/Problem。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1188（后续深读候选续审）。
