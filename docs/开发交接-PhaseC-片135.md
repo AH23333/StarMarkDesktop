@@ -10454,3 +10454,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **数字型 date_added 回归**：未加引号的数字型与字符串型同微秒值解析出相同 BookmarkedAt 且 >0，两条都保留；旧实现 d.GetString() 抛 InvalidOperationException 让整棵树解析中断、上层吞异常静默返空导致整份书签导不进来（回归 R6#1），修复为按 ValueKind 安全取值。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1499（后续深读候选续审）。
+## 第一千三百八十一、片1499：ReleaseNoteTests.cs 深读（Tests・157→157 行・纯深读片・零码改）：release_notes 引擎真库行为与 schema v18——业务键 (item_id, tag) 重钉即更新、异 tag 共存、updated_at 降序加 tag 升序、删除幂等、无外键、基线 tag 预填候选诚实空、建表与版本号（现实为 23）。
+- **档**：tests\StarMark.Tests\ReleaseNoteTests.cs:1-157（157→157 行，未改）；无新测试文件。
+- **业务键幂等**：UpsertReleaseNoteAsync 首钉可读回 Tag=v2.0、Note、UpdatedAt=1000；同 item 同 tag 重钉更新 Note 与 UpdatedAt=2000 仍单行（用户手写数据无首见语义）；同 item 异 tag v2.0 与 v3.0 共存两行（换基线不覆盖旧版笔记）。
+- **清单序与删除**：按 updated_at 降序得 v3.0(v3000)、v1.0(v2000)、v2.0(v2000)（同拍按 tag 升序，不赌 SQLite 存取序）；未知 item 空列表；RemoveReleaseNoteAsync 真删 true 再删 false 幂等；未知 itemId 12345 可写孤儿行（无外键口径同墓碑/基线/收藏）。
+- **基线 tag 诚实空**：GetReleaseBaselineTagAsync 从未查过返 null；SetReleaseBaselineAsync(tag 为空串) 表示查过但当时无 release，仍返 null（不拿猜测值硬凑预填候选）；tag=v3.1 时读出 v3.1。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1500（后续深读候选续审）。
