@@ -7646,3 +7646,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **落点核对**：ExtraJson 预写 BookmarkMeta.FolderPaths=RssFolders.PathFor(sourceName)，收藏提示与真实文件夹共用同一落点计算。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1098（后续深读候选续审）。
+## 第九百八十、片1098：ResearchQueueService.cs 深读（Core/Widgets・74→74 行・纯深读片・零码改）：研究待办入队幂等、虚拟实例编码与活动记账复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\ResearchQueueService.cs:1-74（74→74 行，未改）；无新测试文件。
+- **全绿面**：IsQueued 纯判据查存在 !IsDone 且 GetResearchStarId==starId 的研究待办；EnqueueAsync 拒 null/非 GitHubStar/Id<=0，已排队回 null，否则建本地 Todo 并 Upsert 记 ItemAdd。
+- **模型核对**：不建新表，研究链存 extra_json.research；SourceId 用 EncodeSourceId("research", NewId) 挂虚拟实例避免混入桌面组件；Title 走 Locale.Fmt `widget.todo.researchTitleFmt` 带 Trim 后 star.Title。
+- **携带核对**：Uri 与 Description 原样带给待办供打开与队列说明；完成态由 LocalItemState.IsDone 决定，已完成可再次入队开新一轮。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1099（后续深读候选续审）。
