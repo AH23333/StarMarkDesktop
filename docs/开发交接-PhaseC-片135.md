@@ -11217,3 +11217,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **仓储与迁移链**：IItemRepository 有 AddItemBoardAsync/GetItemBoardsAsync/RemoveItemBoardAsync 三签名；ItemRepository.Boards.cs 含 INSERT OR IGNORE INTO item_boards、ORDER BY created_at DESC, scene_id ASC、DELETE FROM item_boards WHERE item_id = @itemId AND scene_id = @sceneId；ItemBoardActions 不含 INSERT INTO / DELETE FROM item_boards；MigrationRunner 代码含 if (version < 23) MigrateV23(conn); 与 public const int CurrentVersion = 23;；Schema.sql 含 CREATE TABLE IF NOT EXISTS item_boards 与 CREATE INDEX IF NOT EXISTS idx_item_boards_item；MigrateV23 体含同表 DDL、UNIQUE(item_id, scene_id)、同索引（新库旧库同口径）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1608（后续深读候选续审）。
+## 第一千四百九十、片1608：BoardExportNameTests.cs 深读（Tests・230→230 行・纯深读片・零码改）：Phase C 片55/P-243 导出档名同名不盖纯函数（住 Core）——空目录原名不动、撞名加 -2 不抹前一颗、连撞递增到 -4 且新名不在盘上、人写的 -2 不被踩、原根整族占满换带时刻兜底根并继续编号（-2）、两族全满交 null 宿主说没能存成；加后缀不顶破 MaxStemLength 且扩展名不挪位、截完尾点空格退兜底、大小写变体只算一名（候选串 1+UniqueTrials 颗且去重后同数）、.svg 保扩展、无扩展名也编号；候选串不重复且兜底在 [1+Trials]、空名直接兜底根；SanitizeExportName 先成可写裸名（去目录、设备名/非法字符/超长/空主干换兜底、a:b 按驱动器相对路径得 b.png、- 开头原样留、...png 保留 .. 主干、不 % 解码、扩展名由档位定）。
+- **档**：tests\StarMark.Tests\BoardExportNameTests.cs:1-230（230→230 行，未改）；无新测试文件。
+- **撞名递增与兜底**：OnDisk 为空返原名 板子.png；已有 板子.png 得 板子-2.png 且不进原名；已有 板子/板子-2/板子-3 得 板子-4.png 且不在盘上集合；已有 板子.png＋人写 板子-2.png 得 板子-3.png；原根 1＋UniqueTrials 颗占满换 Fallback 261019-143021-a1b2.png，Fallback 也占了则 261019-143021-a1b2-2.png；两族全满返 null。
+- **上限/尾字符/大小写/扩展名**：长主干 MaxStemLength 撞名后主干长 ≤ MaxStemLength 且以 -2.png 收尾；全点主干 MaxStemLength .png 撞名得 Fallback（不交开不了的尾点名）；ExportNameCandidates("Board.png","Board.PNG") 共 1+UniqueTrials 颗且首颗 Board.png（同一名不报两遍）；板子.svg 撞名保 .svg 得 板子-2.svg；无扩展 板子 得 板子-2。
+- **候选串与空名**：ExportNameCandidates(Board,Board) 去重后数量不变；ExportNameCandidates(Board,Fallback) 首颗 Board、索引 1+Trials 处为 Fallback；空名候选首颗即 Fallback 且数量 1+Trials（空名会让宿主写到目录本身）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1609（后续深读候选续审）。
