@@ -9480,3 +9480,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **生产两份现状**：`AnnotationPainter` 有 `Disc(`、`CanvasCompositor` 有 `PaintDisc(`，且两者都不得再出现内联 `Math.Max(Math.Abs` 步进（该共享步进已抽走）；若未来 S3 合并需连同改判与门一起更新。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1360（后续深读候选续审）。
+## 第一千二百四十二、片1360：OcrReadTests.cs 深读（Tests・74→74 行・纯深读片・零码改）：识字读取“怎么认的”三态文案（无异常、放大、换语言）、分隔符由 join 统一、失败保留原因与语言分离的逐字契约复核。
+- **档**：tests\StarMark.Tests\OcrReadTests.cs:1-74（74→74 行，未改）；无新测试文件。
+- **无异常与空语言**：有 lang 时 `How` 为“按 zh-Hans-CN”、括号版带全角括号；lang=null 时 `How` 空串且 `HowParenthesized` 为 null（不是空括号），调用方据此不画壳。
+- **放大与换语言**：upscale=1 时只写按语言，upscale=2/4 追加“放大 N×”；swap=true 加语言时写“按 en-US，放大 2×，已换语言”，未放大则“按 ja，已换语言”，不凭空出现放大段。
+- **分隔符统一**：lang=null 且 upscale=2 应为“放大 2×”而非开头多逗号，swap-only 为“已换语言”；对应 WI-46b 将分隔符交 `ocr.how.join`，防旧拼接在空片时多一颗逗号。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1361（后续深读候选续审）。
