@@ -149,7 +149,7 @@ public static class RuleEvaluator
             case "startswith":
                 return fieldValue is string s && ruleValue is string prefix && s.StartsWith(prefix, StringComparison.OrdinalIgnoreCase);
             case "in":
-                return ruleValue is IReadOnlyList<object?> options && options.Any(o => EqualsValue(fieldValue, o));
+                return ruleValue is System.Collections.IEnumerable options and not string && options.Cast<object?>().Any(o => EqualsValue(fieldValue, o));
             default: return false;                              // 未知算符＝条件不成立（占位契约九种之外没有暗门）
         }
     }

@@ -6633,3 +6633,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察项**：① BMP 文本仍截到 4000 满足既有截断测试；② 高代理在界时交 3999 码元且不补省略号；③ 读取/拼接口径未改。
 - **验证**：build 0/0（build951red.log/build951.log）＋旧码红 red951.trx 1 红（总计 171）＋定向 188/188＋docgates-951 34/34＋docgates-951b 34/34＋全量 8607/8607（wi37c-951.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片952（文本摘录/导出边界续审）
+## 八百三十四、片952：RuleEvaluator.cs 深读（Core/Rules・190→190 行・实锤 1 颗 behavior 已修＋1 例门测）：`in` 拒收代码直传的 int[] 等值类型数组。
+- **档**：src\StarMark.Core\Rules\RuleEvaluator.cs:152（现 190 行）；tests\StarMark.Tests\RuleEvaluatorTests.cs:235-240（现 241 行）。
+- **实锤**：旧 `:152` 只认 `IReadOnlyList<object?>`；JSON 选项转 List<object?> 能过，但 `ConditionLeaf.Value = new[] { 3, 420 }` 的 `int[]` 因值类型无协变转换 `is` 为 false，stars_count=420 漏判。修法 `:152` 改用 `System.Collections.IEnumerable options and not string`＋`Cast<object?>()`，仍 190 行旧指针零漂移；测试 234→241 行。
+- **门测**：新增 Fact `In_AcceptsProgrammaticTypedArrays`（RuleEvaluatorTests.cs:235-240，typed int[] 与 List<string> 两形）；旧码 red952.trx 1 红 23 绿（总计 24），修后定向 `RuleEvaluatorTests|RuleEngineTests` 37/37（target952.trx）。
+- **观察项**：① JSON 选项与 string 列表行为不变；② string 排除按字符枚举；③ 其余算符未动。
+- **验证**：build 0/0（build952red.log/build952.log）＋旧码红 red952.trx 1 红（总计 24）＋定向 37/37＋docgates-952 34/34＋docgates-952b 34/34＋全量 8608/8608（wi37c-952.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片953（规则/同步边界续审）

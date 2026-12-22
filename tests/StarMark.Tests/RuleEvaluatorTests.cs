@@ -231,4 +231,11 @@ public sealed class RuleEvaluatorTests
         // 字段名大小写不敏感
         Assert.Equal("rust", RuleEvaluator.FieldValue("EXTRA.Language", star));
     }
+
+    [Fact]
+    public void In_AcceptsProgrammaticTypedArrays()
+    {
+        Assert.True(RuleEvaluator.Matches(Leaf("stars_count", "in", new[] { 3, 420 }), Star(stars: 420), Now));
+        Assert.True(RuleEvaluator.Matches(Leaf("title", "in", new List<string> { "other", "RAG-CHAT" }), Star(), Now));
+    }
 }
