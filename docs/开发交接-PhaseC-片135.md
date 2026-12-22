@@ -8136,3 +8136,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **算法核对**：Tinted 用固定 MaterialIntensityDefault(.65) 混 accentMix clamp + accentBias 与 overlayMix，经 ContentTintColor→BuildAccentSurfaceColor→BlendColors 两次混合；Solid 用独立 SolidRgb（暗底 #21242A、accentMix .18）；None 黑白纯色。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1168（后续深读候选续审）。
+## 第一千零五十、片1168：BrowserBookmarksSource.cs 深读（Integrations/Bookmarks・159→159 行・纯深读片・零码改）：浏览器多 Profile 发现缓存、可用性/提示键、全量读取全败抛错与 UI 线程卸载复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Bookmarks\BrowserBookmarksSource.cs:1-159（159→159 行，未改）；无新测试文件。
+- **全绿面**：Sources 惰性缓存 DiscoverProfiles：仅路径父目录名为 Default 时查同级 `Profile *` 目录按 Ordinal 排序，含 Default 自身；UserData 不存在直接回只含 Default 不抛；枚举异常 Warn 降级仍读 Default。
+- **能力声明**：IsAvailable=任一候选 File.Exists；SupportsStaleReconciliation=true 且 FetchResult.Truncated 恒 false（完整清单可作对账）；AvailabilityKind=FilePresent；AvailabilityHint 用 LocMessage 包找过首条路径（Ellipsize 200），多 profile 嵌 profilesSuffix 键。
+- **读取核对**：Fetch 在 Task.Run 卸载同步读解析防点同步冻 UI 线程，不传 ct 由 WaitAsync 负责取消；不可用回 Full 空；逐 profile 读跳过单坏文件留 Warn；attempted>0 且全失败抛 SourceReadException；跨 profile 同 URL 靠归一 SourceId 合并。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1169（后续深读候选续审）。
