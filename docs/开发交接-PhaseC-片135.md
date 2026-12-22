@@ -7877,3 +7877,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **事务核对**：交 ReplaceLocalItemsForInstanceAsync 单事务先按前缀删旧再插新并重挂 tags，任一步失败整体回滚，不留删了没插回的空实例。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1131（后续深读候选续审）。
+## 第一千零一十三、片1131：RssFeed.cs 深读（Abstractions/Feed・108→108 行・纯深读片・零码改）：订阅源/条目模型、URL 校验、来源前缀与收藏文件夹落点复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Feed\RssFeed.cs:1-108（108→108 行，未改）；无新测试文件。
+- **全绿面**：RssSourceConfig(MaxEntries=60) 的 UrlProblem 依次空→绝对 URI→仅 http/https；FallbackName 取 Host 去 www. 否则回原地址；RssEntry 保存标题/链接/可空发布时间/摘要/作者/源 Id/源名。
+- **身份核对**：RssEntryIdentity.BookmarkSourcePrefix=`rss-bookmark:` 固定不可改，BookmarkSourceId 先 Trim 链接；与 trending-bookmark 同族按 (source,source_id) 删除不误伤其他生产者。
+- **文件夹核对**：RssFolders.Root=「RSS订阅」钉死；PathFor 源名空白只回根，否则根+Trim 后整段源名（含 `/` 保留一级）；DisplayPath 经 FolderPathUtil.DisplayName 延迟取词根名保持真实层级。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1132（后续深读候选续审）。
