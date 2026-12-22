@@ -9347,3 +9347,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **阶段阶梯**：已安装未运行→Starting；运行中未就绪→Indexing；运行且就绪→Ready；`ShouldShowScanProgress` 仅 Indexing 为真，`ShouldQuery` 仅 Ready 为真，其他阶段全拒绝。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1341（后续深读候选续审）。
+## 第一千二百二十三、片1341：LocTextRepasteGateTests.cs 深读（Tests・60→60 行・纯深读片・零码改）：LocText 三条带实参路径同键换读数必须自行重贴、共用出口用 Ordinal 比较、回调只委派各 Apply 臂的源码门复核。
+- **档**：tests\StarMark.Tests\LocTextRepasteGateTests.cs:1-60（60→60 行，未改）；无新测试文件。
+- **三条路必须走共用出口**：源码门要求在 `LocText.cs` 中正文、悬停提示、占位符分别调用 `SetOrRepaste(element, KeyProperty/ToolTipKeyProperty/PlaceholderKeyProperty, ..., ApplyKey/ApplyToolTipKey/ApplyPlaceholderKey)` 三颗完整调用。
+- **同键自救**：`SetOrRepaste` 必须包含 `if (string.Equals(current, value, StringComparison.Ordinal)) apply(element, value);` 与 `else element.SetValue(property, value);`；否则属性值未变时变更回调不响，实参换第二次却不取词，复用提示卡会念上一张图。
+- **回调单一职责**：三颗变更回调只允许写成 `=> ApplyKey(d, e.NewValue as string);`、`=> ApplyToolTipKey(...);`、`=> ApplyPlaceholderKey(...);`，不许在回调里另写取词。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1342（后续深读候选续审）。
