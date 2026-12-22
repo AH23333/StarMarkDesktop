@@ -10286,3 +10286,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **独立存档一格**：SettingsStore.Ai.cs 有 Load/Save/ClearAiUndoRecord 三出口，含「整批撤销的记录读不出，按没有记录处理」；SettingsStore.cs 中 AiUndoRecordJson 与 AiPendingPlanJson 分格且前者声明恰 1 处（共用一格会在应用一组时互覆）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1475（后续深读候选续审）。
+## 第一千三百五十七、片1475：ClipboardIntakeProseGateTests.cs 深读（Tests・143→143 行・纯深读片・零码改）：图片采集状态行唯一主人——签名句只住 UiStrings 中文列一次、UI 零抄本、VM 只转发、禁内插手算 MB、字节梯子有读者、判据点名三读数与三键。
+- **档**：tests\StarMark.Tests\ClipboardIntakeProseGateTests.cs:1-143（143→143 行，未改）；无新测试文件。
+- **句子只有一个主人**：四条签名（只记录文本与文件列表／一条图片都不会记录／px 缩略图／或短边小于）在 UiStrings 各恰 1 次、ClipboardPolicy 0 次、StarMark.UI 扫描 0 命中；三臂键 clip.intake.off/paused/on 各以 LocMessage.Of 点名恰 1 处。
+- **VM 只转发**：SettingsPageViewModel.Clipboard.cs 中 `ClipboardPolicy.DescribeImageIntake(collecting, imageOn)` 恰 1 次，ClipboardImageStatusText( 调用 ≥3（反空转：若只剩一个调用点，UI 禁抄本那条会因没人读而假绿）。
+- **禁手算 MB 与梯子读者**：全 src 扫内插孔里含 `(1024*1024)` 的整数除法必须 0（否则 20.5 MiB 报成 20 MB 与上限同句矛盾）；FileSizeText.Human( 总调用 ≥8，证明字节梯子真有读者。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1476（后续深读候选续审）。
