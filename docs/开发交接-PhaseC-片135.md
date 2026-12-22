@@ -7751,3 +7751,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：IsValidMonth 拒年/月越界并额外拒 0001-01 与 9999-12（首尾补齐格会越 DateOnly 范围）；Shift 用 long 算月索引 clamp 到 0001-02..9999-11，跨年自然进位。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1113（后续深读候选续审）。
+## 第九百九十五、片1113：GitHubRateLimit.cs 深读（Integrations/GitHub・90→90 行・纯深读片・零码改）：配额遥测线程安全快照、响应头解析与底仓让路判据复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\GitHub\GitHubRateLimit.cs:1-90（90→90 行，未改）；无新测试文件。
+- **全绿面**：GitHubRateLimitSnapshot 值记录三字段 Remaining/ResetUnixUtc/RecordedAtUtc；GitHubRateLimit 用 lock 保 Snapshot 读写原子；UpdateFrom 解析失败不动旧读数。
+- **解析核对**：Parse 要求两粒头都在，Remaining 非负 long，Reset 在 DateTimeOffset 可表示 Unix 秒范围；只取每头首值，缺/坏回 null。
+- **调度核对**：ShouldRun 顺序 wanted<=0 放行、snapshot null 放行、now>=Reset 认为窗口重置放行、Remaining>=wanted+MinQuotaFloor(200) 放行，其余让路。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1114（后续深读候选续审）。
