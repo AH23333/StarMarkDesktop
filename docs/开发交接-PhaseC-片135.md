@@ -11511,3 +11511,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **MapToItem 四格**：override 进 ExtraJson 含 upstream/Real；override null 且 payload 带得 FromPayload；两者皆有取 Fresh 不取 Stale；非 fork override 被门丢得 ParentFullName null。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1650（后续深读候选续审）。
+## 第一千五百三十二、片1650：CredentialInputGateTests.cs 深读（Tests・275→275 行・纯深读片・零码改）：批次 UI/P-146 凭据输入格形状守门——PasswordBox 不可绑定故档↔界面由一对读写撑起：①凭据表反查 VM 凭据形状属性（token/apikey/api_key/secret/password/credential 后缀标记）必与 GithubToken 名册一致不虞删空；②明文框扫描器自证会咬回退 TextBox 样串且放过 PasswordBox/TextBlock/注释内旧写法；③XAML 凭据属性无 TextBox 承载；④代码里 .Password 派生的每颗框在 XAML 恰一颗 PasswordBox 且无同名 TextBox 残留（名字派生不钉常量，至少 2 颗锚点自证）；⑤每颗凭据恰一对读写（into/outOf 各 single 且同一控件名）防显示 A 保存 B；⑥载入方向落 LoadFromStoreSilently 抑制区内且区外再无赋值；⑦本页日志零读密码字段；⑧凭据值日志扫描器自证会咬单行/续行/带前缀属性，不冤 TotalToken/AiTokenBudget 计数与人话说明与注释，按括号配对切实参；⑨全仓 src 普查（扫描档数 ≥100）零日志读凭据；⑩备份 BackupEnvelope 字段 ≥8 且含 Checksum/WidgetsJson 锚点、无凭据形状字段（防把活凭据备进要外发的备份）。
+- **档**：tests\StarMark.Tests\CredentialInputGateTests.cs:1-275（275→275 行，未改）；无新测试文件。
+- **名册反查与明文框自证**：CredentialNameMarks 下 VM 形状属性非空且排序等于 CredentialProperties（GithubToken）；PlainBoxesBoundTo 对 TextBox 绑 GithubToken 样串 Single，对 PasswordBox 与 TextBlock 与注释中形皆 Empty。
+- **XAML 与密码框声明**：NoCredentialIsTypedIntoAPlainTextBox 每属性 PlainBoxes 空；BoxesReadThroughPassword 从 Page 代码派生 ≥2 颗且每颗在抹注释 XAML 中 PasswordBox x:Name 恰一颗、同名 TextBox 零。
+- **同一对读写与抑制区**：每凭据 into/outOf 正则各 Single 且两捕获控件名相等；LoadFromStoreSilently 体含 _suppressSave = true 与 Password 赋 ViewModel.GithubToken，整页去掉该体后无第二处该赋值；NoLogLineReadsAPasswordField 空。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1651（后续深读候选续审）。
