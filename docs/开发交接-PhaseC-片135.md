@@ -12659,3 +12659,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **事件与覆盖层**：卡片接HideRequested=Card_RestoreRequested、TagFilterRequested、TagRemoveRequested、TagAddRequested；上层透明Rectangle IsHitTestVisible False仅作占位不吞点击。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1814（后续深读候选续审）。
+## 第一千六百九十六、片1814：publish.ps1 深读（仓库根・46→46 行・纯深读片・零码改）：本地发布入口——单点调用publish-tree.ps1产出框架依赖树与更新器，校验入口exe后创建桌面快捷方式并打印打包下一步。
+- **档**：publish.ps1:1-46（46→46 行，未改）；无新测试文件。
+- **入口与环境**：Stop错误策略；根目录取PSScriptRoot失败回Get-Location；注释声明仓库根普通用户运行、产物publish/StarMark.UI.exe框架依赖与Updater目录必须同在。
+- **唯一产出源**：不自写dotnet publish，直接调用scripts/publish-tree.ps1并传-OutDir publish，失败即throw；注释强调避免本机与发布路径漂成两棵树。
+- **校验与图标**：检查publish/StarMark.UI.exe存在否则throw；递归找首个.ico但排除bin/obj/publish/dist，找不到则跳过让Windows用exe内嵌图标。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1815（后续深读候选续审）。
