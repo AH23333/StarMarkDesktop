@@ -9886,3 +9886,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **未知与复位**：Probe 体含“未知”且不得 `cpu ?? 0`，并含 `_stallStartCpu = -1` 作挂起后复位；墙钟仍以 `now - Interlocked.Read(ref _lastAck)` 判 stalled；Probe 与 Ack 各恰 1 处 `CpuMs()`，防探测线程每 tick 采样污染被量段。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1418（后续深读候选续审）。
+## 第一千三百、片1418：TodoVirtualFileWiringGateTests.cs 深读（Tests・110→110 行・纯深读片・零码改）：待办虚拟文件物化链接线门——Row_Drop 分流空路径 StorageFile 并折入失败数、Materializer 按预算/逐文件隔离/魔数补扩展/惰性建目录清空壳、VM 在 CopyIn 后在托管副本标 MOTW 并弃暂存、Core 定 Zone.Identifier 正文与预算常量、DiscardStaged 只删空壳目录。
+- **档**：tests\StarMark.Tests\TodoVirtualFileWiringGateTests.cs:1-110（110→110 行，未改）；无新测试文件。
+- **拖放分流**：`TodoWidget.xaml.cs` 的 Row_Drop 体须含 `string.IsNullOrWhiteSpace(storageItem.Path)`、`is StorageFile f`、调用 `TodoVirtualFileMaterializer.MaterializeAsync(`，带 `materializedStaging` 与 `new HashSet<string>(staged.Paths)`，并用 `outcome with {` 与 `staged.Failed` 把物化失败份数折进结局，避免静默没反应。
+- **物化器纪律**：MaterializeAsync 含 ResolveStagingBudgetBytes、failed++、TryDeleteEmptyDirQuietly(dir)；TryStageAsync 含 winrtSource.Size、capBytes、TryInferExtension、File.Move(target, renamed)、惰性 Directory.CreateDirectory(dir)、失败 TryDeleteQuietly(target)；全档含 Path.GetTempPath() 让 NeedsForcedCopy 接管。
+- **VM 标 MOTW**：AddDroppedFilesAsync 含 materializedStaging、`TodoAttachmentStorage.TryMarkInternetZone(stored)` 与 `TodoVirtualFileMaterializer.DiscardStaged(path)`，且 CopyIn(id, path) 索引早于 TryMarkInternetZone，因 ADS 不随 File.Copy 走必须标在托管副本。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1419（后续深读候选续审）。
