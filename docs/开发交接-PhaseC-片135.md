@@ -10965,3 +10965,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **界面两半**：SettingsPageViewModel.Updates.cs 中六句旧裸字面量（自动检查开着/已关闭：程序不会自己上网问/这台机器上还没检查过/上次检查/这次检查没走完/这次更新没走完）各 0 次；BuildUpdateStatus() 与 [ObservableProperty] private LocMessage? _updateStatus 各 1；合句用 LocMessage.Of("upd.status.lastCheck", cadence, …)、DateTimeText.RelativeMessage( 恰 1、DateTimeText.Relative( 0（念完那版不留）；SettingsPage.xaml 无 {x:Bind ViewModel.UpdateStatus、有 x:Name="UpdateStatusText"；宿主 ApplyUpdateStatus() 声明 1、调用 2（进页＋属性变更），LocText.SetMessage(UpdateStatusText, ViewModel.UpdateStatus) 恰 1；宿主 Locale.Changed -= 次数为其 += 的两倍（不增第四位主人，重贴归 LocText 名单）；UpdateScheduler 无 common.rawValue 且 NoticeCard.Show(title, report.Text, actionUrl 恰 1。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1572（后续深读候选续审）。
+## 第一千四百五十四、片1572：WidgetSnapshotServiceTests.cs 深读（Tests・199→199 行・纯深读片・零码改）：快照数据服务真库契约——捕获按实例隔离且覆盖 Todo/Note、extra_json 的 done/color 原样带走、还原是整实例 Replace 不伤别实例、source_id 重编码到目标实例可跨实例移植且捕获非破坏、空快照清空目标实例、全套用户态（副标题/Uri/描述/笔记/Hidden/pinned/标签）捕获并跨实例往返不丢。
+- **档**：tests\StarMark.Tests\WidgetSnapshotServiceTests.cs:1-199（199→199 行，未改）；无新测试文件。
+- **按实例隔离与状态保留**：A 实例 Todo 买牛奶＋Note 随记一条、B 实例待办，CaptureLocalItemsAsync(A) 得 2 条且不含 B 的待办；LocalItemState.SetDone(true)+SetColor(3) 的条目捕获后 ExtraJson 含 "done":true 与 "color":3（来源改用 EncodeSourceId(instanceId, WidgetStorage.NewId())）。
+- **整实例替换不动别例**：A 旧待办被快照两条（待办＋随记）替换后 A 捕获为新两条且不含旧的，B 仍单条别实例不动；RestoreLocalItemsAsync 空数组清空 A；Restore 重建行的 SourceId 经 DecodeInstanceId 等于 TARGET（编码到目标实例非快照来源）。
+- **跨实例移植非破坏**：SRC 捕获（含 color:2 的 Todo 与 Note）还原到 DST 后 DST 得 2 条且 Todo ExtraJson 保留 "color":2；再捕 SRC 仍 2 条（捕获非破坏性）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1573（后续深读候选续审）。
