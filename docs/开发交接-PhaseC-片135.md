@@ -10580,3 +10580,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **落点位一立一清**：`_exportPins = ` 全档恰 2 处：ExportImageButton 立 `_exportPins = pinsInsteadOfSave && kind == "png";`、ReportExport 清 `_exportPins = false;`；HandleExportBytes 不含赋值（仅在字节回来支清会让 nack/预算到点两路把「这一发是贴桌面」活到下一发，下一发导出 PNG 悄悄贴桌面）；HandleBridgeReply 与 WatchExportAnswerAsync 都调 ReportExport(；字节支两条下落各结一次 Export 与 PinExportedPng(bytes)。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1517（后续深读候选续审）。
+## 第一千三百九十九、片1517：CaptureBarWordGateTests.cs 深读（Tests・170→170 行・纯深读片・零码改）：WI-50（P-179）截图/贴图工具条与贴图右键菜单词门——三档零自有汉字、不抄用户可改热键且键句成对钉住、引用别处名字交实参、状态角标取词而非挂 LocText、键全在表且四前缀都有人问、三宿主窗口标题只走 LocText.SetWindowTitle。
+- **档**：tests\StarMark.Tests\CaptureBarWordGateTests.cs:1-170（170→170 行，未改）；无新测试文件。
+- **三档零自有汉字**：CaptureOverlayWindow.ToolBar.cs/Pickers.cs/Pin.cs 三档抹注释后，非 StarLog 行里连续汉字片段必须 0 行（一般式逐行，换属性赋值/实参/内插三元都落尺里）；日志按 III-368 界线另列且不进表。
+- **不抄可改热键且键句成对**：三档无裸 F1–F9 与 Ctrl+Alt；Bar 恰 2 处、Pin 恰 1 处 CanvasService.BindingText(，不用 HotkeyDisplay.Display(；Bar 含 capture.bar.pin+ScreenPin、capture.bar.through+ScreenPinClickThrough+pin.group.title；Pin 含 Locale.Fmt("pin.bar.through", BindingText(ScreenPinClickThrough))——光数调用抓不到递错动作，F3/F5 对调时计数、汉字、裸键三条全绿而屏幕上一颗哑键。
+- **别处名字交实参且角标现取**：pin.group.title 恰 3 处（P-260 GroupTip 两枝＋穿透句指托盘那一行）；图形名走 AnnotationTools.Shapes.Select(...) 1 处；档位名交 LocJoin 2 处且无 string.Join(" / ", Annotation.；Pin 恰 2 处 Locale.Fmt("pin. 且不含 LocText.Set/Attach——角标每次状态变化重贴，常驻路只会多空壳。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1518（后续深读候选续审）。
