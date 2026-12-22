@@ -10573,3 +10573,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **顶层与无二主人**：onLinkOpen 在 baseProps 深度 1（兄弟 excalidrawAPI 读回 1，UIOptions 里 image:false 读回 3 自证尺子）；Stripped 中 window.open/showSaveFilePicker/IsSafeExternalUrl 各 0（注释摘引不算残留）；Js 原文 https://、http://、indexOf("http 各 0（协议字面量必须原文数，抹字符串那份会把真字面量抹掉变恒绿）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1516（后续深读候选续审）。
+## 第一千三百九十八、片1516：BoardPinExitGateTests.cs 深读（Tests・169→169 行・纯深读片・零码改）：画板右上「贴到桌面」——同一发 PNG 第二种下落（片151）：出口三处接线、两键重新有读者、_exportPins 一处立一处清、三条下落都过 ReportExport、贴桌面不产档、解码/摆位复用既有主人、档位仍三颗。
+- **档**：tests\StarMark.Tests\BoardPinExitGateTests.cs:1-169（169→169 行，未改）；无新测试文件。
+- **第五出口三处接线**：OnWebMessageReceived 含 ExportImageButton("png", pinsInsteadOfSave: true); 与 case "pin.request":；PushMenuLabels 含 Word("boards.pinAction")；ReportExport("boards.pinnedBody", null);；桥 MENU_ITEM_ORDER = ["png", "pin",... 顺序钉死紧邻「导出 PNG」（中间插 SVG 会让人以为产档），postIn("pin.request", {}) 与 menuAction(key) 也在。
+- **两键重新有读者**：UiStrings 表含 boards.pinAction 与 boards.pinnedBody；代码三处（Word、ReportExport、switch 返回 Word）都在——片150 按 P-212 摘孤儿键时说的「等有了读者再一起回来」兑现。
+- **落点位一立一清**：`_exportPins = ` 全档恰 2 处：ExportImageButton 立 `_exportPins = pinsInsteadOfSave && kind == "png";`、ReportExport 清 `_exportPins = false;`；HandleExportBytes 不含赋值（仅在字节回来支清会让 nack/预算到点两路把「这一发是贴桌面」活到下一发，下一发导出 PNG 悄悄贴桌面）；HandleBridgeReply 与 WatchExportAnswerAsync 都调 ReportExport(；字节支两条下落各结一次 Export 与 PinExportedPng(bytes)。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1517（后续深读候选续审）。
