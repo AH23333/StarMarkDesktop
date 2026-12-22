@@ -12498,3 +12498,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **仓储真库读写面**：添加后按编号升序读回、author诚实null；重复收藏刷新title/state/author但保留首次collectedAt；Remove真删true再false幂等；作用域按item、删除不串；kind三元组使issue/PR/discussion同号各一行三行共存且各删各；author刷新回null如实写NULL；Add/Get/Remove均走真SQLite temp库并迁移建表。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1791（后续深读候选续审）。
+## 第一千六百七十三、片1791：UpdateCheckTests.cs 深读（Tests・815→815 行・纯深读片・零码改）：更新检测判据与编排（版本号解析比较/十二结局各说各话/日节奏与只提醒一次/仓库与标签URL消毒/说明卡三闸/单写盘与并发合一/分层禁写盘）——全程注入版本与时刻，形状闸门钉唯一版本读取点与七键各三处。
+- **档**：tests\StarMark.Tests\UpdateCheckTests.cs:1-815（815→815 行，未改）；无新测试文件。
+- **版本与比较**：TryParse吃v/V前缀、首尾空白、缺段补0、beta预发布、剥+build元数据；拒空/空白/null/非数/四段/悬空连字符或加号/超int；Compare按数值比(1.9.9<1.10.0、2<10)、同号beta<正式、beta.9<beta.10、超long纯数字段仍按数值、字母按字面、前缀同标识多者更大；反对称；Describe往返；TryReadLocal读InformationalVersionReader，null读不出；真装配只钉形状。
+- **十二结局/措辞/节奏/提醒**：仅NewerAvailable说新版；本机版本null/空/怪串→LocalVersionUnknown；远端Unreadable或缺tag→UnreadableRemoteTag；八种ProbeStatus各归各格；十二格Describe互异、不含请/重启/失败/稍后、新版句带两端版本；ShouldAutoProbe关否、从未查真、满24小时真、23小时假、未来钟差超日仍真而未来5分钟假；ShouldAnnounce仅NewerAvailable且新tag大小写不敏感；仅NotReachable/TimedOut不计已问；CountsAsProbed其余十格真。
+- **仓库/发布页/编排**：RepositoryOf只收owner/name且拒多段/斜杠边/点段/协议头/URL标点/反斜杠/非ASCII/过长，否则回默认；ReleasePageUrl按自身仓库拼github https，坏标签/中文标签/点段/空/101长退回releases总页；ReleaseAssetUrl拒点段；CheckAsync五格一次写；离线NotReachable不写LastProbeUtc不写LastVerdict不弹；手动不新增弹卡但记AnnouncedTag；同版跨轮不重弹、新版再弹；并发复用同一Task仅一问；取消原样上抛零写；开关停自动不停手动；LastReport只读存储零请求；新装空。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1792（后续深读候选续审）。
