@@ -11833,3 +11833,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **写侧/坏行保护/继续记录**：备份还原 Success/3 行/两 null/好对象逐字；标旗 0 改且原串 {bad 留；坏行后新剪贴板仍记入且 Id 非 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1696（后续深读候选续审）。
+## 第一千五百七十八、片1696：CanvasSelectGateTests.cs 深读（Tests・341→341 行・纯深读片・零码改）：P-288 画布选择工具链路形状闸（UI 引不到，全扫抹注释源码）——①选择是独立灯 _selectTool 非工具成员：选中集按实例、橡皮筋点、Press 枚举扩 SelectMove/SelectBand；ToggleSelect 先 CommitOpenStroke 再翻灯再灭灯落选再 RaiseState；SelectTool 收笔清灯落选；ToggleTool 在选择在场时只换笔不判再点取消；②分派序：条子命中闸早于选择闸，选择闸早于 BeginPress；移动分派 SelectMove→DragSelection、SelectBand→DragBand 两臂且在 Ephemeral 前；FinishPress 调 CommitSelectionMove 与 CommitBand；③选择按下只问 Painter HitTest（容差 8）：命中设组并进 SelectMove，落空进 SelectBand，起手 Flush；④两拖首句跨屏防御、同 DragThrottleMs 节流、前后脏区；拖选中 Recomposite 重烤持久层、拉框不 Recomposite；⑤模型改写前先收选中：Undo 先落选后动折线，Redo 落选，ClearAll 先收折线再落选，CloseWorkInProgress 认选中/橡皮筋且落选，HasWorkInProgress 含选中；CommitOpenStroke 遇选择两态先 FinishPress；⑥挪一组只入一步历史：ReplaceMany、按实例 picked 比对、MovedBy、换新 _selected 与包围盒；原地松手不入史；组已空则落选；⑦收橡皮筋：空拾取先 DropSelection 且不先清 _bandTo（余像借路收），非空记余像先清再 SetSelection 再 Flush；框选靠 Overlaps；⑧SetSelection 首句先 DropSelection、缓存包围盒、加脏、不 Flush；⑨DropSelection 先取两余像再清、置空、复位 Press、有偏移才重烤、两屏各 Flush；⑩选中蓝框只画提交缓冲：Flush 次序 CopyRect→PaintSelectionChrome→PaintGlow，chrome 读窗口像素不碰持久层；空心矩形四条边各自与裁剪求交（无 Intersect，四 Max/Min，两循环，两 SelectionBlue）；⑪CloseBoardHost 直接三归零不调 DropSelection；⑫工具条投影：切键直呼 Toggle、Refresh 读灯并互斥高亮笔、状态行先说选择再穿透；⑬框蓝与条蓝同值 0xFF2D6EC4。
+- **档**：tests\StarMark.Tests\CanvasSelectGateTests.cs:1-341（341→341 行，未改）；无新测试文件。
+- **①② 独立灯/分派序**：三字段与枚举扩两态；Toggle 五形与 IsSelect 属性；SelectTool 三形、ToggleTool 判灯；按下两序与 BeginSelectPress；移动四形与两序；收笔两调。
+- **③④⑤ 命中/双拖/历史前收**：容差 8 与 begin 五形；两拖首句跨屏、节流、两脏区，选中 Recomposite、框不；Undo 序、Redo、ClearAll 序、CloseWIP 两形、HasWork 形、CommitOpenStroke 两态先落定。
+- **⑥⑦⑧⑨ 一步史/橡皮筋/换组/落选**：CommitMove 十形；CommitBand 九形及空臂先于清点；SetSelection 首句落选与缓存脏无 Flush；DropSelection 取先于清、按两态复位、偏移重烤、双屏 Flush；Close 三归零无 Drop。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1697（后续深读候选续审）。
