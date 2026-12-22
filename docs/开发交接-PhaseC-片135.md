@@ -13275,3 +13275,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **安装落盘**：安装目录断言必须在D盘否则退D:\StarMarkTools\，用PORTABLE只落文件不写注册表PATH；会弹UAC已明示并设四分钟上限与日志尾巴诊断；参数/DIR必须自带引号因仓库路径含空格，坑表记旧误归因为UAC。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1902（后续深读候选续审）。
+## 第一千七百八十四、片1902：组件功能扩展可行性分析与技术路线.md 深读（docs・160→160 行・纯深读片・零码改）：八项扩展全可在现有架构落地——焦点倒计时日历时钟计算器监控护眼截图三级路线，列预算风险与实施批次。
+- **档**：docs\组件功能扩展可行性分析与技术路线.md:1-160（160→160 行，未改）；无新测试文件。
+- **前提约束**：技术栈WinUI3加NET加MVVM加SQLite不换；不引新NuGet，监控与截图走P Invoke；平台API只许Integrations与UI、纯逻辑下沉Core；新组件三处同步注册；常驻内存增量不超30MB监控CPU低于1%；白噪音已排除。
+- **低风险项**：番茄钟状态机配DispatcherTimer与Todo联动；倒计时和纪念日用DateTimeOffset与IANA防时区；日历用CalendarView加仓库按日期查零迁移；世界时钟用内置时区映射加分钟刷新；计算器自写Pratt解析器与单位表禁止eval。
+- **中风险项**：系统监控用GetIfTable2/GetSystemTimes/GlobalMemoryStatusEx一秒采样滑动平均仅可见实例运行；护眼提醒纯策略加共享遮罩强制模式；截图贴图分L1位图捕获遮罩贴图穿透、L2窗口探测放大镜标注、L3像素级边缘吸附远期，强调独立工具窗族不进组件体系。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1903（后续深读候选续审）。
