@@ -8619,3 +8619,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **词云/缺口句**：TopicCounts 取前 10 生成 HabitTopicChip（Topic、tooltip `topic · n`、FontSize TopicFontSize 四档 18/16/14/12 阈值同 0.6/0.3/0.1，默认 12）；StarsWithoutTime>0 才有 `_habitNoTimeFact=LocMessage.Of("habit.noTime", count)` 否则 null；PaintHabitReadouts 按当前语言 Render 出 HabitNoTimeLine 并置 HasHabitNoTime（仅重念已有事实，不查库不算报告，未采过时 null 不刷假读数）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1237（后续深读候选续审）。
+## 第一千一百一十九、片1237：SettingsPageViewModel.StarHealth.cs 深读（UI/ViewModels・171→171 行・纯深读片・零码改）：巡检四桶读数、提示可见性与可清理按钮分离、一键清除/软删除先报数确认后重数、异常回执复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\ViewModels\SettingsPageViewModel.StarHealth.cs:1-171（171→171 行，未改）；无新测试文件。
+- **读数/可见性**：StarHealthStatus LocMessage?（null=未数过）与 HasStarHealthNotice 派生并显式随变化通知；HasProbedStaleStars 只控清理按钮（Unstarred+Dead>0），与提示分离（数失败也显示提示不随按钮藏起来）；RefreshStarHealthAsync 仓储缺失清状态，否则 GetStarHealthCountsAsync 填四桶 Archived/Unstarred/Dead/StaleUnprobed，异常记 Error 报 staleCountFailed(ex.Message)。
+- **一键清除**：CleanStarHealthAsync 先取 counts 仅 Unstarred+Dead 计数（待探明 StaleUnprobed 不掺，保守口径）；读失败 ShowError 并退出；count=0 仅 Refresh；否则 CenteredDialog.ConfirmAsync（starHealthCleanBody 带条数、dedupe clean-star-health）；确认后 DeleteProbedStaleStarsAsync 返 removed，据结果 ShowNotice cleared/nothingLeft（cleared body 带 removed 实数）；异常 ShowError；无论删除成败（确认后路径）都 RefreshStarHealthAsync 重数。
+- **软删除纪念**：SoftDeleteStarHealthAsync 同一编排：先计 Unstarred+Dead、读失败退出、0 条只重数、ConfirmAsync（starHealthSoftDeleteBody 带条数、dedupe softdelete-star-health）；确认后 SoftDeleteProbedStaleStarsAsync 返 memorialized，ShowNotice softDeletedTitle/softDeletedBody 或 nothingLeft；异常 ShowError；末了重数，不逐行记活动（巡检卡读数即回执）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1238（后续深读候选续审）。
