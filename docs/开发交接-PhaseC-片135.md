@@ -9571,3 +9571,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **入库锚胜出**：StarredAt 30 天前、CreatedAt 29 天前、syncedAt 昨天，构造 ExtraJson 含 StarredAt；结果 NewTrend 总和为 1，证明 P-34B 后趋势读入库时刻而非源侧时刻，否则今日柱恒 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1373（后续深读候选续审）。
+## 第一千二百五十五、片1373：ReleaseEtagGateTests.cs 深读（Tests・82→82 行・纯深读片・零码改）：GitHub Release 条件请求 ETag 接线门——客户端带 If-None-Match/认 304/采 ETag、观察器锚进锚出且 304 只触摸、App 两臂错峰、触摸 SQL 只改 checked_at。
+- **档**：tests\StarMark.Tests\ReleaseEtagGateTests.cs:1-82（82→82 行，未改）；无新测试文件。
+- **客户端条件臂**：`GetLatestReleaseAsync` 体须含 If-None-Match 添加持久锚、`HttpStatusCode.NotModified` 与 `RepoLatestReleaseStatus.NotModified` 第三态、`resp.Headers.ETag?.Tag` 采锚；304 为零配额命中，Unavailable 不记锚。
+- **观察器锚进锚出**：`ReleaseAuditor` 须调 `client.GetLatestReleaseAsync(repoId.Value, row.KnownEtag, ct)`、有 `case RepoLatestReleaseStatus.NotModified:` 且走 `TouchReleaseBaselineCheckedAtAsync(` 只触摸轮转锚（禁整写抹掉 200 轮的 name/published_at），Ok/NoReleases 落 `result.Etag`，并记 `ETag 省发` 汇总。
+- **App 错峰**：StaggerDelay 唯一出处为引擎 `TimeSpan.FromMinutes(3)`；`App.xaml.cs` 两处触发臂分别 `await Task.Delay(...StaggerDelay)` 与 `TimeSpan.FromSeconds(30) + ...StaggerDelay`，避开同步分页与巡检探针。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1374（后续深读候选续审）。
