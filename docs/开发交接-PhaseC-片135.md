@@ -7254,3 +7254,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：BrowserSubPath 用 Path.Combine 跨平台拼段，SourceId 对齐 ItemSources 常量避免字面量分叉。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1042（后续深读候选续审）。
+## 第九百二十四、片1042：PerformanceMode.cs 深读（Core/Performance・13→13 行・纯深读片・零码改）：性能模式三档枚举值复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Performance\PerformanceMode.cs:1-13（13→13 行，未改）；无新测试文件。
+- **全绿面**：Balanced=0 默认均衡、ResourceSaver=1 省资源、Custom=2 自定义；三档顺序稳定，供设置序列化与策略 switch 绑定。
+- **语义核对**：均衡用默认预算与毛玻璃；省资源收紧预算和缓存；自定义由 CacheBudgetMb 与 MaxImageCacheCount 精确控制。
+- **契约核对**：显式赋值 0/1/2，避免重排枚举变更持久化数值；注释说明适用场景与开关目标。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1043（后续深读候选续审）。
