@@ -8353,3 +8353,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **命名/排序**：名称中性化后空白留空串；literalNames 收全部非空原名忽略大小写防抢名；重名生成 `X (N)` 同时避开 used 与 literalNames；最终按 CreatedAt 降序、同刻 Name OrdinalIgnoreCase 排序；MakeUniqueName 2..999 试后缀否则 Guid 前 4 位兜底；空白原样返空串不写未命名。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1199（后续深读候选续审）。
+## 第一千零八十一、片1199：WidgetDescriptor.cs 深读（Core/Widgets・215→215 行・纯深读片・零码改）：组件描述符字段、ChromeMode 持久化序号契约、注册表查询/过滤与 20 种默认组件清单复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Widgets\WidgetDescriptor.cs:1-215（215→215 行，未改）；无新测试文件。
+- **全绿面**：WidgetChromeMode Standard=0/Compact=1/Hidden=2 显式钉死只增不改（按整数持久化，0 为遗留缺省兜底）；WidgetDescriptor record 含 Kind/TitleKey/Glyph/DefaultWidth/Height/IsResizable/Stage/Availability/CanCreateWindow/ShowInCreateEntry/DefaultChromeMode/CanHideChrome，DisplayTitle 拼 Glyph+Locale.T(TitleKey) 访问时取词，HasImplementedContent 与 IsAvailable 派生。
+- **注册表**：WidgetRegistry.Default 单例由 CreateDefaults 生成；构造 ToArray 保声明顺序作 All，ToDictionary(Kind) 建查表；IsKnown；Get 未注册抛 NotSupportedException 不静默默认；TryGet 失败 out null! 返 false；CanCreateWindow=TryGet&&flag；GetCreateEntryDescriptors 按 ShowInCreateEntry；GetWindowDescriptors 需 CanCreateWindow&&Implemented&&Available。
+- **默认清单**：20 种组件按声明顺序：QuickLaunch/Todo/QuickNote/Clock/Search/TagGrid/Clipboard/Activity/Pinned/Glance/Weather/Music/Calc/WorldClock/Countdown/Focus/SystemMonitor/Release/DailyStar/ResearchProgress，均设默认物理尺寸与 TitleKey/Glyph，均启用可创建、可缩放（Clock/Focus 特意审过）、标准外壳可用实现。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1200（后续深读候选续审）。
