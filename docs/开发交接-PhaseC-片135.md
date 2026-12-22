@@ -10930,3 +10930,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **五颗正门与恢复**：CaptureOverlayWindow.Pin.cs 中 PinManager.NotePinStateChanged(this); 恰 5（ResizePinAnchoringTopLeft、ApplyClickThrough、Present、HidePin、SetOpacity），内容钩子 0 颗（Rebake 住 Selection.cs 带 if (_pinned) 前缀）；Pointer.cs 的 Root_PointerReleased 带 if (_pinned) 调状态钩子；ApplyPersistedState 调 SetOpacity(、ApplyClickThrough(true)、HidePin()、SyncBadge() 而不直写 IsHidden =（直写等于恢复一张少一套）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1567（后续深读候选续审）。
+## 第一千四百四十九、片1567：SourceReadFailureGateTests.cs 深读（Tests・198→198 行・纯深读片・零码改）：片213/P-28B′ 源读失败闸——Ditto 坏 schema 抛 SourceReadException 且 InnerException 留 SqliteException、缺库仍宽松交空；书签被锁 IOException 抛 SourceReadException、未配置交空、垃圾 JSON 吞成空（ParseSafe 既有决定）；协调器记 FailedCount=1、Success=false、ErrorKind=Read、Error 键 sync.src.read；形状闸 busy_timeout=5000 在场、result.Clear() 0 处、两处 throw SourceReadException，catch 次序 github→read→blanket。
+- **档**：tests\StarMark.Tests\SourceReadFailureGateTests.cs:1-198（198→198 行，未改）；无新测试文件。
+- **Ditto 真失败与装机差异**：坏库只建 Main(lID, wrong) 使 SELECT 列缺失，reader.IsOpen 真（不背 schema 锅），ReadRecent 与 Search 各抛 SourceReadException 且 InnerException 为 SqliteException（底层真异常必须留底）；不存在的库 IsOpen 假，ReadRecent 与 Search 均返回空不抛（没装 Ditto 是装机差异不是同步故障）。
+- **书签 IO 失败与宽松分界**：FileShare.None 独占锁住的 Bookmarks 文件，IsAvailable 真，FetchAsync 抛 SourceReadException 且 InnerException 非空（Chrome 正写那一瞬真实模式）；未配置路径 IsAvailable 假且 Fetch 交空不抛；垃圾 JSON 文件在盘上 IsAvailable 真，Fetch 吞成空（ParseSafe 决定：写到一半是还没写完，不是读失败，两件事不互相吞并）。
+- **协调器认得 Read 类失败**：ThrowingSource 抛 SourceReadException 带 IOException 内因，SyncAllAsync 后 FailedCount=1、单行 Success=false、ErrorKind=SourceSyncErrorKind.Read（非 Unknown）、Error 非空且 Key 为 sync.src.read（为什么走表不拼机器话）；从前 catch 清空表会让协调器记 Success=true PulledCount=0 用户看到同步完成而账号有书签。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1568（后续深读候选续审）。
