@@ -9529,3 +9529,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **反空转与对称**：先断言采集与还原两侧各至少扫到 8 颗字段，防扫描失效假绿；再计算只采集不还原、只还原不采集的差集，任一非空即红并列出字段名，防“应用快照后某项设置悄悄不回落”。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1367（后续深读候选续审）。
+## 第一千二百四十九、片1367：FormatScannerTests.cs 深读（Tests・77→77 行・纯深读片・零码改）：格式扫描器须看穿普通/内插/嵌套/逐字/原始五类字符串、跳注释不吃同行、引号字符字面量不跑偏、嵌套孔按首冒号取格式的自检复核。
+- **档**：tests\StarMark.Tests\FormatScannerTests.cs:1-77（77→77 行，未改）；无新测试文件。
+- **五种字符串**：普通 `"yyyy-MM-dd"`、内插孔 `$"{x:yyyy-MM-dd}"`、孔内再套字符串、逐字 `@"h\:mm\:ss"`、原始三引号串，`Scan(...).Literals` 都须被 `IsDateFormatLiteral` 识别为日期格式字面量。
+- **注释与同行**：混合注释样本中注释里的 `yyyy-MM-dd`/`dd-MM-yyyy` 不进 literals，但 URL 双斜杠不是注释、行内后续 `HH:mm` 仍要扫到，块注释之后同行 `MM-dd` 也要扫到；抹平后的 code 保留字符串与内层 ToString 实参、不含被注释的 var legacy。
+- **字符字面量**：`var sep = '"'; ...ToString("HH:mm")` 中单引号里的双引号不能当字符串起点吞掉后续；断言 literals 含 `HH:mm` 且不含跨到 `var t = now.ToString` 的假字面量。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1368（后续深读候选续审）。
