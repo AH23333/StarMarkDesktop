@@ -7954,3 +7954,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **MOTW 核对**：BuildZoneIdentifierContent 剥 CR/LF 防伪造后续节行，空白 HostUrl 用 VirtualDropSource 兜底，固定 ZoneId=3 与 CRLF 行尾，编码交写盘侧 UTF-8 无 BOM。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1142（后续深读候选续审）。
+## 第一千零二十四、片1142：StarListExporter.cs 深读（Core/Exchange・120→120 行・纯深读片・零码改）：Star 清单 Markdown/HTML 双输出、过滤范围与转义复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Exchange\StarListExporter.cs:1-120（120→120 行，未改）；无新测试文件。
+- **全绿面**：ExportMarkdown 首行 `# GitHub Stars (N)` 逐条 `- [title](uri) — desc`；ExportHtml 单文件内联 CSS 系统字体栈零外链零脚本，标题 `GitHub Stars (N)` 列表项链接+desc span。
+- **读数统一**：GetLiveStars 共用 BrowseFilter Type=githubstar、IncludeHidden=false、Limit=int.MaxValue、Sort=starred，随后内存滤 Stale，保在册不公开不分享死链且顺序同主界面。
+- **转义核对**：Markdown 标题 EscapeLinkText、描述 SanitizeDescription；HTML href/title 走 EscapeHtml、描述先 NormalizeDescription 再 EscapeHtml；链接地址直接入 href 由 EscapeHtml 挡引号。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1143（后续深读候选续审）。
