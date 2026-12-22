@@ -13429,3 +13429,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **字体分片结构**：fonts下含Assistant四档、Cascadia、ComicShanns、Excalifont、Liberation、Lilita、Nunito、Virgil及大量Xiaolai按哈希命名的woff2分片，逐项列bytes与sha256，服务离线与中文字形按需加载分片策略。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1924（后续深读候选续审）。
+## 第一千八百零六、片1924：index.html 深读（docs・1019→1019 行・纯深读片・零码改）：GitHub Pages 宣传落地页——暗色视觉体系、功能Bento与界面轮播、纯CSS亚克力主窗示意及渐进式动效脚本。
+- **档**：docs\index.html:1-1019（1019→1019 行，未改）；无新测试文件。
+- **视觉与头部**：全页纯静态单文件，CSS变量定暗色底与金色强调、噪点层与网格光晕；固定导航滚动加毛玻璃；Hero含版本徽章v1.0.9、主副标题与下载/GitHub双CTA、Windows与FTS5元信息，主窗截图叠Ctrl+K命令面板卡片。
+- **内容版块**：统一索引列五源图标；Bento网格展示统一搜索mock、全局快捷键、19组件、收藏中心、剪贴板、本地优先、数据路径与本地存储说明；Gallery三图轮播；工作流三步与统计条19组件/5+源/8300+测试/100%本地；隐私安全与FAQ五条、底部CTA及GPL-3.0页脚。
+- **纯CSS材质示意**：亚克力版块用多层径向渐变作桌面底、半透明窗口配backdrop-filter模糊与内高光，再用HTML结构模拟侧栏导航与四条搜索结果，声明这一屏不是截图而由代码画出，降低宣传图与真实界面分岔。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1925（后续深读候选续审）。
