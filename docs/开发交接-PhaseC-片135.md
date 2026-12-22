@@ -9879,3 +9879,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **唯一搬运处**：遍历仓内 targets/props/csproj 跳过产物与第三方便携副本，抹注释后含 `*.xbf` 的工程文件列表必须恰为 `Directory.Build.targets`，防两处漂成一处搬 xbf 一处搬 pri。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1417（后续深读候选续审）。
+## 第一千二百九十九、片1417：UiStallWatchdogBaselineGateTests.cs 深读（Tests・109→109 行・纯深读片・零码改）：卡顿恢复行墙钟与 CPU 基线须取同一回执快照、禁判定时刻补采 CPU、Ack 写一对读数、不测留“未知”不退 0、挂起复位基线、Cpu 只在 Ack 采、Start 首快照成对且在 OpenThread 后计时器前。
+- **档**：tests\StarMark.Tests\UiStallWatchdogBaselineGateTests.cs:1-109（109→109 行，未改）；无新测试文件。
+- **同快照基线**：Probe 体须含 `mark?.AtMs` 与 `mark?.Cpu` 且不得含 `_stallStartCpu = CpuMs()`，根治墙钟起点为最后回执而 CPU 基线在越过 1 秒判定时才取导致的窗口不等（曾把 2484ms/843ms 误读为 66% 在等）。
+- **Ack 成对写**：Ack 体 `_mark = new AckMark(` 恰 1 处且不含旧的 `Interlocked.Exchange(ref _lastAck, Environment.TickCount64)`；全档须有 `record AckMark(long AtMs, long Cpu` 双读数快照。
+- **未知与复位**：Probe 体含“未知”且不得 `cpu ?? 0`，并含 `_stallStartCpu = -1` 作挂起后复位；墙钟仍以 `now - Interlocked.Read(ref _lastAck)` 判 stalled；Probe 与 Ack 各恰 1 处 `CpuMs()`，防探测线程每 tick 采样污染被量段。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1418（后续深读候选续审）。
