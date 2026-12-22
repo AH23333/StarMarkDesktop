@@ -10356,3 +10356,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **三语可区分与大小写**：三语循环 Locale.TrySet 后 Locale.Current 等于目标；空名两颗与用户真打兜底词一颗 Render 后为 3 个互异非空串，第二颗含半角「 (2)」；Assign 对 Foo/foo 用 OrdinalIgnoreCase 归同组（与写侧同透镜），第二颗 dedupSuffix。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1485（后续深读候选续审）。
+## 第一千三百六十七、片1485：RulesUiGateTests.cs 深读（Tests・145→145 行・纯深读片・零码改）：跨源规则引擎设置卡词门——8 键三语与死键双向对账、槽位精确且三语互异、XAML 两按钮一状态行不绑成品串、VM 两命令与 LocMessage 状态、SetMessage 门、App 单例与两条 RunAsync 入口。
+- **档**：tests\StarMark.Tests\RulesUiGateTests.cs:1-145（145→145 行，未改）；无新测试文件。
+- **键与槽位**：Keys 八颗三语非空，且 RulesVm+SettingsXaml 每个键都被点名（防表里有行没人问的死键）；rulesRunDone/rulesFailed 三语各恰 1 个 {0} 且三语互异（防假三语）。
+- **卡块有界截取**：从 rulesTitle 截到闭合 Border：无 rulesNote 且表里不存在该键（700 字预算裁决挤掉不许长回）；恰 2 颗 Button 分接 RunRulesCommand 与 OpenRuleEditorCommand；状态行 RuleEngineStatusText 绑 ViewModel.HasRuleEngineNotice，且不出现绑 RuleEngineStatus 成品串（会停在旧语言）。
+- **VM 与 SetMessage**：SettingsPageViewModel.Rules.cs 递后 5 颗键；恰 2 个 [RelayCommand]（RunRulesAsync/OpenRuleEditor）；`[ObservableProperty] private LocMessage? _ruleEngineStatus;` 与 `HasRuleEngineNotice => RuleEngineStatus is not null;`；SettingsPage.xaml.cs 调 `LocText.SetMessage(RuleEngineStatusText, ViewModel.RuleEngineStatus)`。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1486（后续深读候选续审）。
