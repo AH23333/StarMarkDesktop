@@ -8283,3 +8283,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **时间/ETag**：FormatUnixSeconds 空/非正/非数/超范围→diag.value.never，否则本地时间 Invariant yyyy-MM-dd HH:mm:ss 防佛历漂移；ETag 空→etagNone，否则 ShortenEtag ≤24 原样，超则头12+…+尾6；计数总数累加 counts.Values，缺类回 0。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1189（后续深读候选续审）。
+## 第一千零七十一、片1189：RuleEvaluator.cs 深读（Core/Rules・190→190 行・纯深读片・零码改）：条件 DSL AND/OR/九算符、字段提取、时间锚展开、类型不对齐不匹配与 ne 可比门复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Rules\RuleEvaluator.cs:1-190（190→190 行，未改）；无新测试文件。
+- **全绿面**：Matches(condition) 空组/null 条件下 false；logic 只认 Trim 后 AND/OR 忽略大小写，未知或空返 false 安全优先；null 叶子在 AND 判 false、OR 跳过继续；AND 全过 true，OR 任一 true 即短路，全没中 false。
+- **字段/时间锚**：FieldValue 字段名 Trim 小写：基础 type/source/title/description/tags/stars_count/updated_at/created_at/file_size；extra.language/topics/archived/fork/pushed_at/parent 走 GitHubStarExtra.TryRead，非 Star/null 返 null 即不匹配；Normalize 把 JsonElement 数字/字符串/bool/数组转原生；ResolveNowAnchor 认 now 与 now-Nd（N 非负整数天）减 N*86400。
+- **九算符**：eq/ne/gt/lt/ge/le/contains/startswith/in；字符串一律 OrdinalIgnoreCase；数值支持 long/int/double 与整数形字符串转 double；ne 先过 Comparable 防类型不匹配恒真；contains 对 string 子串、对 IReadOnlyList<string> 精确元素命中；startswith 仅 string；in 要求非 string 可枚举逐项 EqualsValue；未知算符 false。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1190（后续深读候选续审）。
