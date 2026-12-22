@@ -12001,3 +12001,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **旋转/候选/高亮/探测/指针/终像素**：旋转九形两档；候选四形唯一确认；PinBorder 四形；探测 catch/空/先收集后 ShowAt/实名；指针除乘、滚轮、三非空、换屏重算；终像素两形。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1720（后续深读候选续审）。
+## 第一千六百零二、片1720：ClipboardCopyImageTests.cs 深读（Tests・390→390 行・纯深读片・零码改）：ClipIMG-2d 右键复制图片（真临时目录改道 ClipAssets.FolderOverride，Dispose 清改道删目录）——①CanCopyAsImage：两/三斜杠 file 与大小写 scheme/扩展名、空格路径、jpeg/bmp/gif/tif/tiff/jfif 为真；txt/pdf/无扩展/尾斜杠/http/裸路径/空/null 为假；webp/heic/ico/UNC 有意为假；扩展名判据只认点前缀且长度>2、八种小写集合（PNG/Bmp/tiff 大小写不敏感，无点/点/点pngx/空/null 假）；CanCopyAsImage 方法体无 ItemType 且走 LocalFileIdentity.TryPathFromUri；②数据交出：9×5 奇数宽高截图编码 PNG 后读回逐字节透传且 frame 宽高与 BGRA 同；手写 24 位 BMP 7×5 转 PNG 像素逐字节等于期望 BGRA 且 TryDecodePng 同；JPEG 由缩略图编码转 PNG 形状同、身份哈希两边同、偏红通道检验；转码像素阻塞回声：Dedupe NoteOwnWrite 后 ShouldSkip 为真；坏消息：缺文件说「不在本机」无 Exception、空/空串/空白说「没有给出文件路径」、谎报扩展名解不开、截断 40 字节 PNG 即使签名对也拒且 why 非空、超 20MB 在读前拒且含超过与 MB；历史行同出一份：历史行名与文件读出 PNG 与 BGRA 相同、文件路 why 空，finally 删；③P-307 内存字节入口：PNG 透传、BMP 7×5 转同像素、超上限拒含超过/MB、不可解字节解不开；手写 BMP helper 独立于产品编码器（BGR 底朝上补齐行）。
+- **档**：tests\StarMark.Tests\ClipboardCopyImageTests.cs:1-390（390→390 行，未改）；无新测试文件。
+- **可用性判据**：21 组 uri 真假表；扩展名八格理论（大小写、无点、点pngx、空/null）；方法体无 ItemType 走 TryPathFromUri。
+- **数据面**：PNG 9×5 逐字节与 frame；BMP 7×5 转像素与解码一致；JPEG 同源哈希与红蓝通道；Dedupe 阻塞回声。
+- **坏消息**：缺文件/无路径三形/谎扩展/截断 PNG/超 20MB 共五组断言；历史行与文件路 bytes/BGRA 同且 why 空并 finally 删。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1721（后续深读候选续审）。
