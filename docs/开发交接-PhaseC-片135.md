@@ -9844,3 +9844,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **三语四串齐**：八个名键在 UiStrings 中按行截取到 `),`，每行双引号串计数恰 4（键＋zh＋en＋ja），防只写中文或缺列。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1412（后续深读候选续审）。
+## 第一千二百九十四、片1412：EverythingCsvParseTests.cs 深读（Tests・107→107 行・纯深读片・零码改）：Everything CLI CSV 解析——名称/路径/大小/日期映射、引号字段含逗号剥离、无 Size 标志留空、日期按本机时区或 ISO Z 转 Unix 秒、空行返 null、垃圾日期回落导入时刻并 Warn 的契约复核。
+- **档**：tests\StarMark.Tests\EverythingCsvParseTests.cs:1-107（107→107 行，未改）；无新测试文件。
+- **基本映射**：`ParseCsvLine("readme.md,C:\\Data\\demo,1024,2024-05-01 12:00:00", Flags)` 得 Type=File、Title=readme.md、Subtitle=C:\Data\demo、FileSize=1024、Uri=`file://C:/Data/demo/readme.md`；带逗号引号文件名 `"my, file.txt"` 解析为 `my, file.txt`，普通引号剥离。
+- **组合与缺列**：路径与文件名组合出 `file://D:/Docs/report.pdf`；Flags 不含 Size 时 FileSize 为 null；空行返 null。
+- **日期解析两尺**：普通日期 `2024-05-01 12:00:00` 按本机本地时间 Parse 后 ToUniversalTime 与 CreatedAt/UpdatedAt 相等；ISO `2024-05-01T12:00:00Z` 固定落 1714564800（与机器时区无关）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1413（后续深读候选续审）。
