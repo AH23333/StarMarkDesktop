@@ -8871,3 +8871,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **本地磁盘开关/停进程**：LocalDiskSearchEnabled 变化非抑制：取 FileIndexOptions 单例；关→Enabled=false、SaveLocalDiskSearchEnabled(false)、CanRetry=false、状态 diskOffStopped、Task.Run 调 EverythingSource.StopOwnedEverything（按主模块精确匹配只收本程序拉起的隐藏进程，用户自装不动；枚举/结束阻塞调用离 UI）；开→Enabled=true、写盘、PrepareLocalDiskSearch（绝不自提权，注释 P-108）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1273（后续深读候选续审）。
+## 第一千一百五十五、片1273：ItemGridWidgetViewModel.cs 深读（UI/ViewModels・285→285 行・纯深读片・零码改）：五模式条目格统一读面、同格按 Id 最小差异不闪白、活动/Release 事件流同路、剪贴板四因空态交未渲染键句、换语言只重念不查库、行保业务键供菜单兜底与配置落盘复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\ViewModels\ItemGridWidgetViewModel.cs:1-285（285→285 行，未改）；无新测试文件。
+- **模型/行**：ItemGridMode 五态 Tag/Activity/Pinned/Clipboard/Release；ItemRowItem 保 Id/Title/Subtitle/Uri/Emoji/Type/Source/SourceId（右键 fallback 依赖业务键判可删/打开语义）；VM 持 repo?/storage/instanceId/kind、DataChangeReloader(LoadAsync)、SemaphoreSlim 闸、上次 Item 快照 _lastItems；Items/Events 两集合；GridTag/NeedsConfig/IsConfigurable；ClipboardLimit=100；构造 LoadConfig 读实例 GridTag 后起广播器并 fire 首载。
+- **加载分流**：LoadAsync 无 repo 返，等闸后：Activity 读 GetActivityAsync(200) 清 _lastItems 交事件流；Release 读 GetActivityByKindAsync(ReleaseSeen,200) 同路；其余 switch：Tag GetAllAsync(TagFilters={GridTag??""},Limit200)，Pinned GetPinnedAsync(200)，Clipboard GetBySourceAsync(clipboard,Clipboard,100) 再 OrderByDescending(Pinned) 与剪贴板页同口径（仓储已 updated 倒序，OrderBy 稳定保序）；异常 Error 吞，finally Release；事件流及条目行均落 _lastItems 供换语言重念（活动模式 _lastItems 清空）。
+- **最小差异/重念**：MapRows 用 ClipboardEntry.TitleDisplayOf/SubtitleDisplayOf 现念空标题中性词不直接拿库串，GlyphOf 图标；ReresolveDisplay 只 ApplyRows(MapRows(_lastItems)) 不再打库；ApplyRows 按 id 建 targetIds、尾删淘汰、按序同位同 id 值不同才替换、异位找同 id Move 否则 Insert、尾裁齐；ApplyEvents 同法但同 id 直接 continue（事件标题/时间为快照不重绘）；全程零 Clear 防桌面常驻组件闪白。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1274（后续深读候选续审）。
