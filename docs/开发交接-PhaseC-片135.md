@@ -12967,3 +12967,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **读数与命令**：只读probe五段自证、apply中段二进制拼接保孤CR/LF；闸门38/0、计数器257/125/132、零码改不重跑全量；正本落bin/WI99/p998_r1。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1858（后续深读候选续审）。
+## 第一千七百四十、片1858：本地磁盘搜索-实施蓝图.md 深读（docs・47→47 行・纯深读片・零码改）：已按下不表的全盘秒搜蓝图——免管理员/不依赖配置/全盘秒出三角、Everything私有服务方案、AC-D1至D4待落地与AC-D2异步取消三先决。
+- **档**：docs\本地磁盘搜索-实施蓝图.md:1-47（47→47 行，未改）；无新测试文件。
+- **需求与排除**：目标像Everything全盘秒出搜文件名，承载于快捷搜索与主窗搜索栏；排除托管根扫描、Windows索引、读Everything.db三路；三选二硬三角下选定系统服务持索引经命名管道供普通权限主程序查询，服务内核托管私有Everything实例。
+- **生命周期与状态**：默认关且关时不装不启不加载索引，开才懒起关即回落；状态门Disabled/NeedsSetup/Starting/Indexing/Ready，未授权绝不提示扫描中。
+- **已落与待落**：AB已落LocalFileIndexGate契约6测、设置开关默认关、IsAvailable门控与App启动门控；待AC-D1服务宿主安装、AC-D2命名管道IPC与LocalFileIndexSource、AC-D3 UAC与首扫UI、AC-D4状态回流；列五项真机验收。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1859（后续深读候选续审）。
