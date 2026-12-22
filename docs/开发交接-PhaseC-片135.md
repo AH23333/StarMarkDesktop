@@ -8843,3 +8843,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **单位换算**：CategoryBox 变化交 CategoryIndex，VM 归位后显式把 FromBox/ToBox.SelectedIndex 回显（否则显示单位与实际算单位不一致）；From/To 变化交索引 RecalcUnit；UnitValueBox_TextChanged **先交 UnitValueText 再算**（注释记 WI-55a 曾漏交接致结果恒为 1 的坑）；Swap_Click 调 SwapUnits 后回显两下拉；下拉事件重入由 _ready 与幂等重算吸收。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1269（后续深读候选续审）。
+## 第一千一百五十一、片1269：SettingsPageViewModel.EyeRest.cs 深读（UI/ViewModels・276→276 行・纯深读片・零码改）：护眼四开关回灌抑制与即写即启停、状态行键化三件事/没跑上自行承认、试一试四句与幕布同句、RSS 开关即时切导航、画布总开关清玻璃/截图不擦笔/半径逐帧读与回灌仍刷新读数复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\ViewModels\SettingsPageViewModel.EyeRest.cs:1-276（276→276 行，未改）；无新测试文件。
+- **护眼回灌/落盘**：EyeRestEnabled/IntervalIndex/NoticeIndex/DeferOnFullscreen 四 Observable 任一变化非抑制即 ApplyEyeRestSwitch：SaveEyeRest(enabled, IntervalAt(index)分钟, NoticeAt(index), defer) → App.ApplyEyeRest(enabled) 起停节拍 → 重算 EyeRestStatus → EyeRestPreviewStatus=null（设置变了上次试演不再代表当前）；间隔/形式下拉用 LocOption 存分钟/形式身份不存文字，越界由 Core 夹两端。
+- **状态行/试演**：BuildEyeRestStatus 关→health.status.off；开→next（服务在跑且 NextDueAt 有才给 Clock）、warning（服务没跑给 notRunning 自承认）；骨架 health.status.on 嵌套 IntervalMessage/NoticeMessage/deferOn/off/next/warning 全是未渲染 LocMessage 当场按语言念不预先拼串；PreviewEyeRest（RelayCommand）调 EyeRestService.Preview 按结果四臂：真+在幕→curtain 嵌 NoticeHintMessage、真+卡片→card、假+在幕→busy、假→off，幕布与行同句不二写。
+- **RSS/热榜/画布**：RssEnabled 变化非抑制写 SaveRssEnabled、立刻调 App.MainWindow.ApplyRssNavVisibility 不重启、RssStatus rssOn/off；TrendingEnabled/TrendingGlanceEnabled/TrendingStatus 字段及抑制位定义在此（变更处理在主/其它 partial）；CanvasEnabled 默认 true，变化非抑制写盘、关则立刻 CanvasService.Stop 收玻璃、App.MainWindow.ApplyTraySettings 刷新托盘注册表、重算 CanvasStatus；CanvasInScreenshots 默认 true 只写盘不影响可见笔迹（只管截帧上不上屏）；CanvasHotkeyRows 可观察集合供只读键位表。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1270（后续深读候选续审）。
