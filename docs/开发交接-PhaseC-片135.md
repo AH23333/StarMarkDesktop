@@ -7156,3 +7156,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：未知枚举值走 `_` 落 unknown 键不抛；不在 Core/Abstractions 当场取词，换语言由宿主重贴。
 - **验证**：无码改；docgates-1027 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1028（后续深读候选续审）。
+## 第九百一十、片1028：ItemBoard.cs 深读（Abstractions・28→28 行・纯深读片・零码改）：条目-画板挂联 DTO 与双键幂等契约复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ItemBoard.cs:1-28（28→28 行，未改）；无新测试文件。
+- **全绿面**：ItemBoard 三字段：ItemId、SceneId（默认空串）、CreatedAt（Unix 秒）；无自增 id，双键 `(item_id, scene_id)` 即身份，INSERT OR IGNORE 挡重复。
+- **生命周期核对**：无外键、同步 upsert 不碰表；条目或板档删除后残留行无害（读侧只查活条目/照实提示盘上无板），解除按双键删，清单序靠 CreatedAt。
+- **字段核对**：SceneId 与 BoardPolicy.NewSceneId 形状一致，同时是板档名与板 items 行 Title；FTS 不进本表，板文字已在板条目索引。
+- **验证**：无码改；docgates-1028 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1029（后续深读候选续审）。
