@@ -7653,3 +7653,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **携带核对**：Uri 与 Description 原样带给待办供打开与队列说明；完成态由 LocalItemState.IsDone 决定，已完成可再次入队开新一轮。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1099（后续深读候选续审）。
+## 第九百八十一、片1099：LaunchGuard.cs 深读（Abstractions・75→75 行・纯深读片・零码改）：打开 URI 协议白名单、shell 选择参数与 L4 本地路径护栏复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\LaunchGuard.cs:1-75（75→75 行，未改）；无新测试文件。
+- **全绿面**：IsAllowedScheme 只放行解析为绝对 URI 的 http/https/file，其余含 javascript/data/vbscript/ms-msdt/自定义/相对一律拒。
+- **命令注入核对**：IsSafeShellSelectTarget 拒空/空白与任何双引号，防路径闭合 `"..."` 越界给 explorer.exe 注入额外参数；真实 NTFS 文件名不含引号故合法路径零影响。
+- **L4 核对**：IsLocalOnlyPath 放行盘符路径（含映射盘 Z:）、`\\?\C:\` 本地长路径、`file:` host 空或 localhost；拒裸 UNC/正斜杠 UNC/file://非本机/`\\.\` 设备/`\\?\UNC\`/认不出形态，防解析阶段发 SMB 泄 NTLM。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1100（后续深读候选续审）。
