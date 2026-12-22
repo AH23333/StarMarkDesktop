@@ -11238,3 +11238,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **归一合并与 V4 迁移**：两次 Upsert test 来源 SourceId github.com/a/b/ 与 …b?tab=readme 后书签只 1 条 SourceId 为归一 github.com/a/b；手插三条变体（短笔记/更长笔记/短笔记）各挂 alpha/beta/gamma，schema_version 降 3 重跑 EnsureSchema 后只剩 1 条 SourceId 归一、三标签并集俱在、Notes 为 更长 那条（非空冲突留长者）；另一组手插并给 keeper 挂 zztalpha、dup 挂 zztgamma 重跑 V4 后 SearchService 搜 zztgamma 与 zzmergednote 各单条（合并改写 notes/挂标签后若不重算 search_text/FTS 词即永久搜不到）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1611（后续深读候选续审）。
+## 第一千四百九十三、片1611：GitHubRateLimitTests.cs 深读（Tests・234→234 行・纯深读片・零码改）：片359/P-309 第六刀预算调度——判据矩阵钉底仓 200（恰等 wanted+底仓跑、差一颗整轮让路、wanted 0 跑、Reset 已过旧读数过期、没遥测不设卡）；Parse 缺头/坏头/负 Remaining/Reset 越界（long.Max/Min）全返 null 旧读数不动；UpdateFrom 头缺席 304 保留旧读数、好读数顶旧、Update 预载腿；脚本 handler 下 ProbeRepoAsync 一条响应喂进 Snapshot、无配额头 304 不清读数；形状门 _http.SendAsync/GetAsync/PostAsync 各恰一处且 RateLimit.UpdateFrom 恰三处（全在咽喉里）；两台后台引擎（StarHealthAuditor/ReleaseAuditor）开跑前先问 ShouldRun。
+- **档**：tests\StarMark.Tests\GitHubRateLimitTests.cs:1-234（234→234 行，未改）；无新测试文件。
+- **判据矩阵**：ShouldRun 4000/3600/50 真，250 恰等 wanted+200 真，249 假，wanted 0 真，Reset 偏移 -1（窗口已过）真；ShouldRun(null,50,now) 真；MinQuotaFloor 钉死 200。
+- **头解析与读数状态**：Parse 两头齐全得 Remaining=4999、ResetUnixUtc=1800000000、RecordedAtUtc=now；缺 Remaining/缺 Reset/abc/负 -3 皆 null；UpdateFrom 初值 null，喂 4999 后再喂无头 304 仍 4999，再喂 4000 顶新为 4000/1800003600；Update(3000) 直接摆读数生效。
+- **客户端喂遥测**：ScriptHandler 应答带配额头，ProbeRepoAsync 后 Requests=1、Snapshot 4321/1800000000；先 200 带 1000、后无头 304 的 GetLatestReleaseAsync Status=NotModified 且 Snapshot 仍 1000（这拍没读到不清旧读数）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1612（后续深读候选续审）。
