@@ -7681,3 +7681,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **百分号核对**：Percent 不直接套 P0（不变文化 P0 会打成带空格 `15 %`），自行拼 `%` 保留界面既有 `15%`；UpTo2(decimal) 独立重载避免转 double 掉精度。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1103（后续深读候选续审）。
+## 第九百八十五、片1103：ReadmeArchive.cs 深读（Abstractions・78→78 行・纯深读片・零码改）：README 档库目录/文件名/上限与条目 id 路径单源复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\ReadmeArchive.cs:1-78（78→78 行，未改）；无新测试文件。
+- **全绿面**：FolderName=`readme-archive`、Extension=`.md`、TempSuffix=`.tmp`、MaxFileBytes=20MB；Folder=FolderOverride ?? DefaultStorageRoot/readme-archive；PathFor 用 itemId 不变文化十进制拼 `.md`。
+- **安全核对**：IsArchiveFileName 仅认 ASCII 数字串+`.md`，Ordinal 大小写敏感，拒带目录、`..`、`.tmp` 与 `.MD`；恢复侧首道闸挡不可信备份条目名。
+- **单源核对**：FolderOverride 同时供快照器与菜单读写，防测试改一侧另一侧仍写用户目录；以条目 id 而非 owner/repo 命名，仓库改名后档仍指同一份不成孤儿。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1104（后续深读候选续审）。
