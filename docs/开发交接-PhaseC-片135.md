@@ -12582,3 +12582,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **门禁含义**：注释明确名单之外引擎面一律不交，新增出口须先过协议表，配合闸门防止桥接层悄悄扩权。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1803（后续深读候选续审）。
+## 第一千六百八十五、片1803：board.html 深读（assets/boards・24→24 行・纯深读片・零码改）：画板宿主页基线——页内自带四维 CSP、根容器满视口、资产路径先于 bundle、脚本按引擎→桥顺序加载。
+- **档**：assets\boards\board.html:1-24（24→24 行，未改）；无新测试文件。
+- **页头与CSP**：UTF-8、标题StarMark Boards，meta CSP限frame-src/object-src/base-uri/form-action四维为none；注释说明虚站映射进不了WebResourceRequested故首道CSP由页自带，资源维不锁以免外站字体多打请求。
+- **布局**：style把html/body边距清零、白底，root宽100vw高100vh；link先加载index.css，保证引擎容器占满窗口。
+- **脚本顺序**：先内联 window.EXCALIDRAW_ASSET_PATH 设为斜杠，注释强调必须在bundle前落地以防字体与locales出网；随后依次加载excalidraw.min.js与board-bridge.js。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1804（后续深读候选续审）。
