@@ -9760,3 +9760,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **映射层不裁剪**：`GitHubSource.MapToItem` 不得含 NOASSERTION，且须含 `LicenseSpdxId` 与 `LicenseName` 两腿原样透传，否则 NOASSERTION 进不了模型层退化腿。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1400（后续深读候选续审）。
+## 第一千二百八十二、片1400：SettingsOpenCacheGateTests.cs 深读（Tests・97→97 行・纯深读片・零码改）：设置页 Frame 缓存 Required、ctor 不重复进页刷新活且先装载后建面板、OnNavigatedTo 每次进页刷新、离开热键冲账/停录制/兜底保存与慢步≥100ms/总账≥300ms 取证门的源码复核。
+- **档**：tests\StarMark.Tests\SettingsOpenCacheGateTests.cs:1-97（97→97 行，未改）；无新测试文件。
+- **页缓存**：`SettingsPage.xaml` 须含 `NavigationCacheMode="Required"`，2nd+ 进页零 ctor 零 XAML 解析，消除首开 131KB XAML 重解析约 1500ms 阻塞。
+- **ctor 去重**：构造方法不得含 LoadHealthAsync、BuildWidgetRows、BuildHotkeyRows、BuildLayoutRows；但须保留 `LoadFromStoreSilently` 且位置早于 `BuildAccentPane`（首建直读直贴不押变更通知）。
+- **进页与离页**：OnNavigatedTo 须含 LoadFromStoreSilently、LoadHealthAsync、LoadDiagnosticsAsync 及三族行构建；OnNavigatedFrom 须含 StopRecording、`_hotkeysDirty`、ApplyHotkeyBindings、SaveCommand.Execute，缓存后每次导航都走 From 丢一件就丢一辈子。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1401（后续深读候选续审）。
