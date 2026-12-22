@@ -7562,3 +7562,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **安全/取舍核对**：链接地址丢弃只留文字；裸写 URL 原样保留作可复制下一步；单个 `*`/`_` 不剥防改坏 `2*3*4`/`a_b_c`；超 4000 字用 TextTrim.Ellipsize 截断。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1086（后续深读候选续审）。
+## 第九百六十八、片1086：InstanceHandoff.cs 深读（Core/Startup・67→67 行・纯深读片・零码改）：二次启动对端活实例/残留判定三态复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Startup\InstanceHandoff.cs:1-67（67→67 行，未改）；无新测试文件。
+- **全绿面**：PeerInstance 带 Pid/NameMatches/HasTopLevelWindow/PastGrace；Decide 仅按 NameMatches 筛己方，首析有顶层窗口者 ActivatePeer 回 pid。
+- **回收条件核对**：无活窗且 `ours.Count==1 && stale.Count==1`（过宽限期无窗）才 RecoverPeer 回该 pid；其余含刚起不足宽限期、多台无窗、零同名全 GiveUp 回 pid=0 带原因。
+- **安全核对**：名字匹配用进程名而非窗口标题（标题易伪装）；隐藏不等于无窗，托盘最小化主窗仍在；启动首帧约 0.5s 宽限期防误杀正在建窗的新实例。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1087（后续深读候选续审）。
