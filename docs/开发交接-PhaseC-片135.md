@@ -8612,3 +8612,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **回收护栏**：RecycleManagedCopy 先 TodoAttachmentPolicy.IsUnder(path, ManagedDirFor(itemId))，不在该行托管目录直接返回防误删 Linked 原件/别行副本；文件不存在返回；TryRecycle 非 0 记 Warn 但记录已移除不阻塞界面；删完若目录存在且无条目则尝试删除空目录（异常记 Error）。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1236（后续深读候选续审）。
+## 第一千一百一十八、片1236：SettingsPageViewModel.Habit.cs 深读（UI/ViewModels・171→171 行・纯深读片・零码改）：Star 习惯热力墙行/12 月补齐/四档色阶、话题词云 Top10 四档字号、缺口事实延迟取词与换语言仅重念复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\ViewModels\SettingsPageViewModel.Habit.cs:1-171（171→171 行，未改）；无新测试文件。
+- **事实槽/互斥位**：HabitHeatRows/HasHabitMonthBars/HasNoHabitMonthBars（默认 true）、HabitTopicRows/HasHabitTopics/HasNoHabitTopics（默认 true）分两对互斥（x:Bind 无取反，同一拍互置防漂）；HabitNoTimeLine 默认空串 + HasHabitNoTime；私有 `_habitNoTimeFact` 存键+实参不存成品字。
+- **热力墙**：RefreshHabitView 取 MonthlyStars 最大值（空为 0），按 Year 分组生成 HabitHeatRow（YearLabel D4），每行固定 12 格：有数据 BuildHeatCell(year,month,count,max) tooltip `yyyy-MM · n`、count<=0 给 0.08 淡底照在场（零月也是读数）、否则四档 HeatOpacity（>0.6 1.0 / >0.3 0.75 / >0.1 0.5 / 其余 0.3）；月缺失/起点前 BuildEmptyHeatCell opacity0 HasData=false（不把没开始用谎报成零 star）。
+- **词云/缺口句**：TopicCounts 取前 10 生成 HabitTopicChip（Topic、tooltip `topic · n`、FontSize TopicFontSize 四档 18/16/14/12 阈值同 0.6/0.3/0.1，默认 12）；StarsWithoutTime>0 才有 `_habitNoTimeFact=LocMessage.Of("habit.noTime", count)` 否则 null；PaintHabitReadouts 按当前语言 Render 出 HabitNoTimeLine 并置 HasHabitNoTime（仅重念已有事实，不查库不算报告，未采过时 null 不刷假读数）。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1237（后续深读候选续审）。
