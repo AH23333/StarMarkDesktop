@@ -9179,3 +9179,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **协议口径**：清单要求 UTC 零偏移而不是“任意带偏移时刻”，即使值等价也要拒绝；拒绝在字段层而非整包 JSON 层给出，便于更新器指出坏字段。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1317（后续深读候选续审）。
+## 第一千一百九十九、片1317：ClipAssetsFileNameGateTests.cs 深读（Tests・39→39 行・纯深读片・零码改）：图片文件名名册须拒绝 Windows 非法字符与控制符、以及保留设备名，且 FullPathOf 返回 null 的双组断言复核。
+- **档**：tests\StarMark.Tests\ClipAssetsFileNameGateTests.cs:1-39（39→39 行，未改）；无新测试文件。
+- **非法字符组**：用 `*`、`"`、`<`、`>`、`|`、制表符六种样本断言 `ClipAssets.IsSafeFileName` 为 false 且 `FullPathOf` 返回 null，防手改备份里的坏名字过第一道防线。
+- **保留设备名组**：`CON.png`、`nul.jpg`、`PRN.png`、`COM1.png`、`lpt9.tmp`、`CON.tar.png` 全部拒绝；说明检查按首个点前基名判设备名，且大小写不敏感。
+- **名册同口径**：注释强调图片文件名名册须与 drops 同一口径，`FullPathOf` 把校验结果反映到路径解析，避免坏名交给文件系统。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1318（后续深读候选续审）。
