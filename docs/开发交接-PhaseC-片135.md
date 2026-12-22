@@ -6855,3 +6855,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **观察**：写侧无 items 存在性前置检查，由孤儿清扫收口；同 number 跨 kind 无次排序键，当前非缺陷。
 - **验证**：无码改；docgates-984 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片985（Integrations/Ai）。
+## 八百六十七、片985：AiGateway.cs 深读（Integrations/Ai・116→116 行・纯深读片・零码改）：通道选择、配置闸、调用与自检错误分型全绿，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Ai\AiGateway.cs:1-116（116→116 行，未改）；无新测试文件。
+- **全绿面**：Of 唯一映射两通道；CompleteAsync 先过 Problem 不成立不发包；用户取消重抛，异常回 Unknown+rawValue。
+- **核对**：Probe 绕过 Problem 但拦畸形 URL 与明文 Key；模型不匹配仍 Bad 并带清单；日志才 Render。
+- **观察**：Dispose 释放两 provider，共享 HttpClient 的生命周期由内部 provider 约定，非缺陷。
+- **验证**：无码改；docgates-985 34/34＋全量 `8625/8625`（沿用片973基线 wi37c-973.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片986（Abstractions/Insights）。
