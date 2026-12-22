@@ -9963,3 +9963,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **脚本出声与编码**：make-installer.ps1 须含“中文语言包在”“日文语言包在”“没有日文语言包”“别让它无声”；两个文件字节须以 EF BB BF 开头，且每个 0x0A 前一字节必须为 0x0D（无裸 LF），防 PS5.1/Inno 按 ANSI 读乱码编进产物。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1429（后续深读候选续审）。
+## 第一千三百一十一、片1429：MonthGridTests.cs 深读（Tests・118→118 行・纯深读片・零码改）：月历网格首槽与首格、补满整周并标跨月、今天仅当月标一格、平闰年各月天数与 CellCount 一致、节日只在当月格、周表头日到六、Shift 跨年进位并夹到 0001-02..9999-11、非法月与日历边界月返空不抛。
+- **档**：tests\StarMark.Tests\MonthGridTests.cs:1-118（118→118 行，未改）；无新测试文件。
+- **首槽与网格**：2026-09-01 周二首槽 2、首格 2026-08-30；Build 每行 7 列、行数 5..6，InMonth 数等于当月天数，首行前补 2 格跨月，末行最后当月日=30。
+- **今天与节日**：AnyToday=2026-09-18 在九月恰一格 IsToday 且 Day=18，Build 2026-10 无 IsToday；2026-10 含 InMonth&&IsFestival 格（国庆），跨月补格一律不标节日。
+- **各月与表头**：2026-02 平年 28、2024-02 闰年 29、2026-12 31，总格数等于 CellCount 且为 Columns 整数倍；WeekHeaders 长度 7，首“日”末“六”。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1430（后续深读候选续审）。
