@@ -7114,3 +7114,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **边界核对**：路径段为固定字面量，不拼接用户输入；SourceId 与 Chromium 书签来源身份一致，供来源名/去重主键消费。
 - **验证**：无码改；docgates-1021 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1022（后续深读候选续审）。
+## 第九百零四、片1022：EdgeBookmarksSource.cs 深读（Integrations/Bookmarks・16→16 行・纯深读片・零码改）：Edge 书签源身份、默认/指定路径双构造委托复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\Bookmarks\EdgeBookmarksSource.cs:1-16（16→16 行，未改）；无新测试文件。
+- **全绿面**：`:9-15` 提供默认构造与 `bookmarksPath` 指定路径构造（转发基类），覆写 `SourceId=>ItemSources.Edge` 与 `BrowserSubPath=>Path.Combine("Microsoft","Edge")`。
+- **构造核对**：默认构造走基类 %LOCALAPPDATA% Edge 书签定位；带路径构造供测试/自定义文件直接定位，避免测试触达真实用户目录。
+- **继承核对**：扫描、Profile 目录过滤、书签解析、映射与去重全部复用基类与 BookmarkItemFactory，本类无额外状态或逻辑。
+- **验证**：无码改；docgates-1022 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1023（后续深读候选续审）。
