@@ -11000,3 +11000,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **双宿主与面板内部形状**：WidgetAppearanceEditor 恰 1 处 new ColorPickerPane(showFollowGlobal: true)，SettingsPage.xaml.cs 恰 1 处 showFollowGlobal: false；面板 internal sealed class、SyncTo(Color?) 恰 1、Gradient.Children.Add( 2 处（SV 方图＋色相条）、ToHex(Color) 1 处；编辑器比身份用 ColorPickerPane.ToHex(；面板 hex 形为 #FF 加 R/G/B 的 X2。SyncTo 与 RaisePicked 源码压空白后与期望逐字相等（同色 echo 直接 return 不重算 HSV；RaisePicked 先写 _current 再刷新再 Invoke）；构造末尾依次 Gradient.Children.Add(_hueCanvas) 与三颗 Update…，UpdateHueFill 用 _svHueRect.Fill = new SolidColorBrush(HsvToRgb(_pickH, 1, 1))。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1577（后续深读候选续审）。
+## 第一千四百五十九、片1577：OcrTextTests.cs 深读（Tests・202→202 行・纯深读片・零码改）：OCR 文本拼回纯函数测试（词表取自本机 Windows.Media.Ocr 真输出）——JoinWords 按接缝两字符决定黏/空格（CJK 与全角标点黏、全角括号对黏、中拉之间留空格、半角符号留空格、空词丢弃、只看边界）、Assemble 跳空行保序拼接；CountMeaningful 按有内容字符计数不算空格；Preview 折叠空白按有意义字符计上限并只在真超时加省略号；ResultProblem 空结果念键（含语言时点名语言、有字为 null）；IsGlue 与 IsFullWidthPunctuation 三段范围逐值；真机六行端到端粘出可读中文无汉字间空格。
+- **档**：tests\StarMark.Tests\OcrTextTests.cs:1-202（202→202 行，未改）；无新测试文件。
+- **JoinWords 接缝规则**：本|场|据|：|R|2|¥|0|0 拼成 本场据：R 2 ¥ 0 0（全角冒号后不空格）；单…是|p5 拼成 单个占用最大的添是 p5（仅中拉接缝留一空格）；全角括号对粘成 （）安好；#|||=|左|2|+|A|+|B 拼成 # | = 左 2 + A + B（拉丁符号间空格，与引擎 Text 相同）；空/空白丢弃，空数组与 null 返空串；A本+场→A本场（接缝本|场黏）、本A+场→本A 场（A|场空）、AH:+球→AH: 球（半角冒号不触发标点后不空格）。
+- **Assemble 与计数**：Assemble 跳 Line() 与全空白行，你好\n第二行；空数组与 null 返空串；CountMeaningful 按字符数：本场据：R 为 5、你 好\n1 2 为 4、全角半角空格 0、null 0（中文无空格按分词数永远 1 是假数字）。
+- **Preview 与 ResultProblem**：Preview 折叠空白并标截断：aa\n\nbb 取 3 得 aa b…、恰 4 得 abcd 不加省略号、5 超 4 得 abcd…、null 与空白返空；按有内容字符计（a b c 取 3 得 a b c、a b c d e 取 3 得 a b c…、59 字符 40 有意义字符取 48 原样、取 0 返空）；ResultProblem("", null) 念含 没有认出文字 与 图形 且有字返 null；空结果带 en-US 时念出 en-US，有字仍 null。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1578（后续深读候选续审）。
