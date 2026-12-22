@@ -8437,3 +8437,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **MapItem/FTS**：MapItem 0..13 固定列，14 hidden；FieldCount 守卫 15 pinned/16 notes/17 tag_names(char31 拆 RemoveEmptyEntries)/18 stale/19 health 原值强转/20 latest_release_at/21 auto_tagged/22 lifecycle，缺列取默认值；Type TryParse 未知回落 Bookmark；BuildFtsQuery 走 CjkTokenizer.SplitForQuery，CJK 裸拼、含特殊字符加引号并转义引号、普通词附 `*`、四算符 AND/OR/NOT/NEAR 降小写摘掉算符身份，空格隐式 AND。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1211（后续深读候选续审）。
+## 第一千零九十三、片1211：TrayHost.cs 深读（Integrations/SystemTray・404→404 行・纯深读片・零码改）：托盘消息窗类只注册一次、静态派发目标切换、NIM_ADD 半成品自清、右键菜单全出路回收与命令号发号复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Integrations\SystemTray\TrayHost.cs:1-404（404→404 行，未改）；无新测试文件。
+- **消息窗/类**：WNDCLASSEX 只用静态 WndProcDelegate 保活防 GC；EnsureClassRegistered 全进程注册一次，1410 ERROR_CLASS_ALREADY_EXISTS 复用，其它错误码抛 Win32Exception；派发走静态 _current 而不走 GWL_USERDATA，WM_DESTROY 只摘自己防实例交叠误清；托盘关→开不把消息发回旧实例。
+- **初始化/自清**：CreateWindowExW 建 HWND_MESSAGE 隐窗；LoadTrayIcon 用随包 StarMarkTray.ico 按 SM_CXSMICON 取档（失败回 0 少交 NIF_ICON 并 Error 日志）；NIM_ADD 失败即自清 DestroyIcon/DestroyWindow/_current，成功再 NIM_SETVERSION v4；Locale.Changed 独立订阅，Win32 tooltip 换语言经 NIM_MODIFY 重发。
+- **菜单/派发**：CreatePopupMenu 全段 try/finally DestroyMenu；组件子菜单先算好勾选态与词再建子菜单，避免回调抛异常漏收子句柄；命令号：内置 IDM 1001..、组件 TrayWidgetMenu.Base+i 但点击回传 items[offset].Kind 真值、宿主附加命令 HostCommandBase+渲染序（父行占号），点击只按当前列表回查 Tag；SetForegroundWindow 后 TrackPopupMenuEx RETURNCMD，走完菜单才触发事件。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1212（后续深读候选续审）。
