@@ -8647,3 +8647,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **新增/修改对话框**：AddAsync PromptAsync 标题/说明/占位（owner 可空）→ 取消直接返；AlarmPolicy.TryParseInput 失败用 CenteredDialog.MessageAsync 报 `alarm.add.failed` + error??unreadable（原样原因不笼统说格式不对）；成功 alarms.Add(minute,label,AlarmDays.Daily) 新条目默认每天；catch 记 Error。EditAsync 先 FormatMinute+Label 拼 defaultText（占位不重复填当前名），解析失败报 `alarm.edit.kept`+原因不动，成功 SetTime；catch 记 Error。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1241（后续深读候选续审）。
+## 第一千一百二十三、片1241：ItemBoardActions.cs 深读（UI/Helpers・192→192 行・纯深读片・零码改）：条目画板挂联管理面、缺档板禁打开只许解除、新起先开窗拿真 id 再落库、双键解除与去重宿主复核，未发现可修行为缺陷。
+- **档**：src\StarMark.UI\Helpers\ItemBoardActions.cs:1-192（192→192 行，未改）；无新测试文件。
+- **入口/宿主**：ManageAsync 再验 xamlRoot 非空、vm 非空 Id>0 且非 LauncherMode（入口多一条判据不少一道）；取仓储 try 进 ShowManagerAsync，异常只记 Error 不崩报告不改库；宿主用 CenteredDialog.ShowContentAsync（dedupeKey itemboards:<id>，520×420，owner 经 WindowInterop.ResolveWindow），一次性界面不订 Locale.Changed，开窗当场取词。
+- **挂联清单**：ShowManagerAsync 建新起按钮、清单栈、空提示、内联回执；RefreshAsync 读 GetItemBoardsAsync(vm.Id,None) 清空重铺，每行 onDisk=BoardSceneStore.TryLoad、open=BoardsWindows.OpenSceneAsync(sceneId)、remove=RemoveAsync(board)；RemoveAsync 调 RemoveItemBoardAsync 双键删映射后刷新，板档与板 items 行都不动；StartNewAsync 严格先 await OpenNewSceneAsync 拿真开窗 BoardId 再 AddItemBoardAsync，重读 rows.Count 报 board.list.added 再刷新。
+- **行构造**：BuildRow 显示 sceneId；!onDisk 时附 board.row.missing 小字并把打开按钮 IsEnabled=false（缺档调 OpenSceneAsync 会静默新起空板，这里堵住且只留解除），✕ 按钮 E711；三列 Grid（文字拉伸、打开 Auto、解除 Auto）；点击 async 转交 openAsync/removeAsync。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1242（后续深读候选续审）。
