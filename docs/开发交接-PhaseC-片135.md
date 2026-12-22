@@ -10215,3 +10215,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **孤儿行口径**：对不存在条目 999999 Add 返回正 id 且 Get 单条可取回“孤问/孤答”，说明该表无外键（读侧只对活条目查、id 不复用），残留可存不抛。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1465（后续深读候选续审）。
+## 第一千三百四十七、片1465：BoardPageCspGateTests.cs 深读（Tests・138→138 行・纯深读片・零码改）：随包画板页 CSP 形状门——board.html 恰 1 个 Content-Security-Policy（抹注释后也 1）且 meta 总恰 2 颗（charset+CSP）；CSP meta 索引早于首个 style/script/link；CSP 内容恰四维 frame-src/object-src/base-uri/form-action 各值 'none' 不重复；资源维十项（default/script/script-elem/style/style-elem/img/font/connect/worker/manifest-src）在剥注释页中零出现且抹注释尺确有抹掉内容（防照原文扫），meta token 仅允许四维；bridge.js 含唯一一次 `UIOptions: m.args && m.args.uiOptions`（剥 JS 注释后仍 1）整颗替换前提，开场 UIOptions 七键（loadScene/saveToActiveFile/export/saveAsImage/clearCanvas/changeViewBackgroundColor/toggleTheme）且含 `image: false`；宿主 BoardWindow/BoardsWindows/BoardEnvelope 三文件 0 处 "feature.flags" 与 PostFeatureFlags，仅 BridgeProtocol.cs 有该键。
+- **档**：tests\StarMark.Tests\BoardPageCspGateTests.cs:1-138（138→138 行，未改）；无新测试文件。
+- **唯一 meta 与顺序**：Count 原文 CSP 1、WithoutComments 后 1、`<meta` 恰 2；CSP 索引小于首个 `<style`、`<script`、`<link`（分开断言防缺席恒真）。
+- **四维等价与禁资源维**：CspContent 按分号拆恰 4 段，每段 `key value` 两截，key 在 Allowed、value 为 'none' 且键去重数等于段数；剥注释页长小于原文（证明尺在工作），Forbidden 十项各 Count 0，CSP token 首键仅 Allowed。
+- **整颗替换与七键**：board-bridge.js 含 `UIOptions: m.args && m.args.uiOptions` 恰 1（抹块/行注释后仍 1），Regex 抓七键 Distinct 数 7，含 `image: false`；页那族会让页面多发 230 颗外站字体的资源维因此不许回来。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1466（后续深读候选续审）。
