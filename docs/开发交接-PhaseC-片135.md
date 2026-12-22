@@ -9312,3 +9312,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **断言**：`EdgeBookmarksSource(defaultPath).FetchAsync` 返回 2 条且包含 `https://work.example/intranet`，证明资料夹大小写不影响向上定位 user data 根，也不妨碍发现兄弟 Profile。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1336（后续深读候选续审）。
+## 第一千二百一十八、片1336：ClipboardCopyLinkGateTests.cs 深读（Tests・57→57 行・纯深读片・零码改）：“复制链接”菜单须调 CopyUri 而非 ReuseAsync、卡片本体仍走 ReuseAsync、XAML 两事件正确接线的三条源码门复核。
+- **档**：tests\StarMark.Tests\ClipboardCopyLinkGateTests.cs:1-57（57→57 行，未改）；无新测试文件。
+- **菜单语义**：`Card_CopyRequested` 方法体必须含 `ItemCardActions.CopyUri(vm)` 且不得含 `ReuseAsync`；片213 实锤旧接线把复制链接跟点卡片同接到 ReuseAsync，UI 上看似可用所以编译/肉眼都难发现。
+- **本体语义**：`Card_OpenRequested` 必须保留 `await ViewModel.ReuseAsync(vm)`，剪贴板页“打开＝再复制一次记录”的既定语义不能被顺手改掉。
+- **XAML 接线**：`ClipboardPage.xaml` 必须同时含 `OpenRequested="Card_OpenRequested"` 与 `CopyLinkRequested="Card_CopyRequested"`；事件处理器名是字符串，接错只在运行时爆。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1337（后续深读候选续审）。
