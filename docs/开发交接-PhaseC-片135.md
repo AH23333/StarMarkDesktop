@@ -12610,3 +12610,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **国际化**：进度行与空态不在XAML写死，由code-behind用page.research.*键与实参现贴，VM交键；按钮用LocText.Key重贴名单。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1807（后续深读候选续审）。
+## 第一千六百八十九、片1807：ClockWidget.xaml 深读（StarMark.UI・31→31 行・纯深读片・零码改）：时钟组件视图——两行网格，主体x:Bind时间/日期/护眼/闹钟四行按布尔转可见，底行闹钟按钮由代码按最多八条动态建。
+- **档**：src\StarMark.UI\Views\ClockWidget.xaml:1-31（31→31 行，未改）；无新测试文件。
+- **布局与绑定**：Grid Padding 10,8,10,10，RowDefinitions *,Auto；ClockBody居中竖排并在SizeChanged接自适应。TimeBlock 34粗体、DateBlock 12透明度0.7，均x:Bind ViewModel对应文本OneWay。
+- **条件行**：RestBlock（护眼提醒开着才占位）与AlarmBlock（有待确认闹钟才占位）都x:Bind文本并用BoolToVis转可见性；提醒引擎仍应用级单例，组件只呈话。
+- **闹钟列表**：AlarmList在底行居中、Spacing 1、IsTabStop False；注释说明不超过8条故由code-behind直接建，行id进闭包不靠flyout反查。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1808（后续深读候选续审）。
