@@ -7667,3 +7667,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **按需核对**：菜单单发只分档在不在：200 与 304 归 Archived，404 归 NoReadme，坏 meta/未配/配额/网络/5xx 归 Failed；全名必须从 ExtraJson 经 TryReadJson 解，不借标题。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1101（后续深读候选续审）。
+## 第九百八十三、片1101：LanguageCatalog.cs 深读（Abstractions/Language・76→76 行・纯深读片・零码改）：编程语言目录、双索引与原始语言归一复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\Language\LanguageCatalog.cs:1-76（76→76 行，未改）；无新测试文件。
+- **全绿面**：LanguageEntry(Code,Name) 与 41 条编程语言目录；静态构造建大小写敏感 `_byCode` 与忽略大小写 `_byName`（同名首条保留）；All 暴露目录全集、AllNames 投影名称列表。
+- **归一核对**：Normalize 对空白原样返回；Trim 后先精确查 Code、再忽略大小写查 Name、最后循环忽略大小写比 Code，命中回规范 Name，未收录原样返回 Trim 值保留用户数据。
+- **边界核对**：只收编程语言不收自然语言，主界面语言下拉选项由库内真实语言聚合而非 AllNames；NameOfCode 按大小写敏感 Code 查询未收录回 null。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1102（后续深读候选续审）。
