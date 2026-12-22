@@ -11938,3 +11938,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **Clean/去重/上限/安全**：去标签 script/style 与一层实体；超长截断加省略号；链接大小写不敏感保先；条目截到 MaxEntries；DTD 三形拒含 DTD；HTML 报不是 RSS 与订阅地址；空/null 报没内容；坏 XML 含 XML；超文档报 MB；空合法源 Ok 留频道名。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1711（后续深读候选续审）。
+## 第一千五百九十三、片1711：LocalItemLookupTests.cs 深读（Tests・366→366 行・纯深读片・零码改）：PA-8 待办/随记单行往返与作用域——真 SQLite 临时库 Dispose 删库；TodoAsync 写 Local+EncodeSourceId、ForeignFileAsync 写 FileSystem 文件；GetLocalItemAsync 按 id 取且仅 Local 类型：取回目标标题与 SourceId、标签随行回来、隐藏条目仍按 id 取到、500 条待办旧写法物化 500 行而新路仅 1 次连接、非 Local 行回 null、类型不符回 null（Note 对 Todo null 对 Note 非 null）、Id=0 与 Delete 负 id 零连接；DeleteLocalItemAsync 单连接删并同事务记活动：1 次连接且返回行含标题与 SourceId、活动行 Kind/Title/ItemKey 正确、无匹配不记活动不删行、他人行拒删、活动 kinds 空仍删但安静；UpsertLocalItemAsync 带 ItemAdd 单连接且活动主体取被写行的 Title/ItemKey/Uri，空 Uri 记 NULL 非空串，不带活动仍 1 连接零活动；旧形状 3 连接对比新 1 连接。LocalItemEditShapeGateTests：Todo/QuickNote 两 VM 零内存筛行 i => i.Id ==、含 DeleteLocalItemAsync、零 DeleteBySourceIdAsync 与 LogActivityAsync，Todo 含 GetLocalItemAsync；两 VM 零 _repo.LogActivityAsync 且含 ItemAdd/ItemDelete。
+- **档**：tests\StarMark.Tests\LocalItemLookupTests.cs:1-366（366→366 行，未改）；无新测试文件。
+- **取一条**：目标标题与 SourceId 对上；标签同返；隐藏仍取到；500 条旧法 500 行而新法 1 连接；非本地、类型不符回 null；Id=0 与负 id 零连接。
+- **删一条**：单连接删+记活动并校验三字段；未删成零活动且行仍在；他行拒删零活动；kinds 空仍删且安静；两类局部类型。
+- **写一条+记活动**：带 ItemAdd 单连接且三字段来自行；空 Uri 记 null；不带活动单连接零活动；旧 3 连接 vs 新 1 连接。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1712（后续深读候选续审）。
