@@ -8472,3 +8472,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **v12 重建**：守卫看 sqlite_master DDL 已含 AUTOINCREMENT 即跳过；事务外关 PRAGMA foreign_keys 防 DROP 父表隐式级联删 item_tags/notes；事务内建 items_v12（含 AutoIncrement 与全列）、照搬 id 与全部列、DROP/RENAME、补 5 颗索引与 3 颗 FTS 触发器（与 Schema.sql 同文）、rebuild FTS；再 DELETE/INSERT sqlite_sequence 把水位抬到 max(items.id,item_tags,notes,rule_runs,auto_tag_tombstones,star_release_baselines,issue_bookmarks 的 max item_id)；finally 无条件恢复 foreign_keys=ON。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1216（后续深读候选续审）。
+## 第一千零九十八、片1216：ItemRepository.Tags.cs 深读（Data/ItemRepository・1004→1004 行・纯深读片・零码改）：标签云与单条增删、批量打标四入口差集核心、撤销/剪裁、编辑唯一写口、本地排序、笔记/置顶及 search_text 含 topics/摘抄重建复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.Tags.cs:1-1004（1004→1004 行，未改）；无新测试文件。
+- **标签读/单条写**：GetAllTags 用 INNER JOIN item_tags 剔孤儿标签、LEFT JOIN items hidden=0 计非隐藏数（全隐藏标签计 0 仍留行），按 cnt DESC,name；GetTagsForItem NAME 序；AddTag 空拒、Trim，IMMEDIATE 事务 NOCASE 找/建 tag，OR IGNORE 关联，0 行即已存在则 Rollback（不留下顺手新建的空标签）；外键违例直接抛不会被 OR IGNORE 吞；成功后 RebuildSearchText、清 auto_tagged=0、提交通知；RemoveTag 删关联 0 行即 false，成功后重建索引清来源位通知。
+- **批量核心**：TagItemsCoreAsync 供 TagItems/TagItemsRecorded/ApplyAutoTags/ApplyRuleTags 共用：先按条目收口去白去重忽略大小写，读已有标签分块≤400，算 additions 差集（已挂不算），读活条目跳过已删，NOCASE 找/建 tags（RETURNING id），逐条 OR IGNORE 关联，按 现有+新增 全量 WriteSearchText；markAutoTagged 路径同事务写墓碑并置 auto_tagged=1，其余清除为 0；logActivity 为真同事务批量记 ItemModify（按 id 排序）；提交后一次 Notify，返回 live.Count 与只含活条目的实际新增差集；无任何可加项静默早退。
+- **撤销/剪裁/编辑**：UntagItems 同形状收口，只删请求∩现挂且活条目的关联，重建 search_text 去标签，清 auto_tagged=0，整批记活动通知；PruneSingleItemTags 在事务内按非隐藏计数=1 选靶（全隐藏 0 计数不碰），收集受影响条目含隐藏关联，删关联后逐条重建并清自动位；SetItemTags 编辑器唯一写口：读壳/现标签算增删差集，无变化返回 Unchanged 不写不记活动，Detach/Attach 后按目标全量重建一次，清自动位、记一笔活动、通知；ReorderLocalItems 只改 LocalItemState order（探针 Item ExtraJson 不变则跳过），变化才更新 extra+updated_at 并整批通知。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1217（后续深读候选续审）。
