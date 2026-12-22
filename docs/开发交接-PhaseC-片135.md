@@ -7513,3 +7513,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **需求核对**：默认关时 0 查询 0 内存不启提权服务；服务在线但首次索引未完成只进 Indexing 不发查询；Starting 不弹授权也不显示扫描等待。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1079（后续深读候选续审）。
+## 第九百六十一、片1079：IRuleAction.cs 深读（Abstractions・62→62 行・纯深读片・零码改）：规则动作接口、执行上下文与条件 DSL 模型复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\IRuleAction.cs:1-62（62→62 行，未改）；无新测试文件。
+- **全绿面**：IRuleAction 暴露 ActionType 字符串与 ExecuteAsync(item,ActionContext)；ActionContext 必填 IServiceProvider Services 与可选 CancellationToken。
+- **DSL 核对**：RuleCondition Logic 默认 AND 且必填 Conditions；ConditionLeaf Field/Op 必填、Value 可空对象；Rule 含 Id/Name/Enabled/Condition/Actions/Priority/时间戳。
+- **动作核对**：RuleActionDef 有 ActionType 与 Params 字典；动作类型文档列 add_tag/move_file/set_note/mark_duplicate，条件操作符列 eq/ne/gt/lt/ge/le/contains/startswith/in。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1080（后续深读候选续审）。
