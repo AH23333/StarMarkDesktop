@@ -6742,3 +6742,9 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **修法**：改用 `SqliteConnectionStringBuilder { DataSource=dbPath, Mode=ReadOnly, Cache=Shared }` 生成连接串，保持只读与共享缓存语义。
 - **验证**：build 0/0；定向 16/16；docgates-967 34/34＋docgates-967b 34/34＋全量 `8622/8622`（wi37c-967.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片968（Integrations/Data 边界续审）
+## 八百五十、片968：AiHttp.cs 深读（Integrations/Ai・170→171 行）：`Link` 把任意正 int 秒数直接交给 `CancelAfter`，大超时值在请求发出前抛 `ArgumentOutOfRangeException`，补毫秒夹顶；旧码红 1/1、修后定向 109/109。
+- **档**：src\StarMark.Integrations\Ai\AiHttp.cs:91-94（170→171 行）；新增 tests\StarMark.Tests\AiHttpTimeoutRangeTests.cs。
+- **实锤**：`CancelAfter(TimeSpan)` 只接受 ≤ `uint.MaxValue-1` ms；`AiRequest.Problem` 只拒 ≤0，`int.MaxValue` 合法却在请求前抛 `ArgumentOutOfRangeException`（red968 1/1）。
+- **修法**：先算 `delayMs = Math.Min((long)Math.Max(1, timeoutSeconds) * 1000L, uint.MaxValue - 1L)` 再 `CancelAfter(TimeSpan.FromMilliseconds(delayMs))`。
+- **验证**：build 0/0；定向 109/109；docgates-968 34/34＋docgates-968b 34/34＋全量 `8623/8623`（wi37c-968.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片969（Integrations 续审）

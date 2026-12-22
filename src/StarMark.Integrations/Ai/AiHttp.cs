@@ -89,7 +89,8 @@ internal static class AiHttp
     private static CancellationTokenSource Link(int timeoutSeconds, CancellationToken ct)
     {
         var linked = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        linked.CancelAfter(TimeSpan.FromSeconds(Math.Max(1, timeoutSeconds)));
+        var delayMs = Math.Min((long)Math.Max(1, timeoutSeconds) * 1000L, uint.MaxValue - 1L);
+        linked.CancelAfter(TimeSpan.FromMilliseconds(delayMs));
         return linked;
     }
 
