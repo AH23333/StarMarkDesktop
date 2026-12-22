@@ -7716,3 +7716,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **本地化核对**：全部 LocMessage 延迟取词；粘句走 `rss.statusJoin` 的 LocMessage.Fold 不 C# 拼接，分别各自标点并随语言；FromCache 内层片段同为 LocMessage 防半中半英。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1108（后续深读候选续审）。
+## 第九百九十、片1108：ItemRepository.ChatTurns.cs 深读（Data/ChatTurns・86→86 行・纯深读片・零码改）：问答历史落轮/全量回放/清空三腿单语句读写复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Data\ItemRepository.ChatTurns.cs:1-86（86→86 行，未改）；无新测试文件。
+- **全绿面**：Add 同命令 INSERT 后 `SELECT last_insert_rowid()` 回自增 id；Get 按 item_id 过滤 id 升序返回全量；Clear 按 item_id 删除返回受影响行数，无行回 0。
+- **口径核对**：仅成功轮落库，空问空答由调用方守；无 UNIQUE 允许追问；回放全量截断归提示词帽，本层不截；清空只删该条目不删 summary_caches 开场白。
+- **存储核对**：无 FTS 无重建故三腿单语句不开事务；无外键同步不碰，条目删除残留无害 id 不复用，读侧只查活条目。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1109（后续深读候选续审）。
