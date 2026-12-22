@@ -7926,3 +7926,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **追踪参数核对**：HashSet OrdinalIgnoreCase 含 utm_* 五项/fbclid/gclid/mc_cid/mc_eid/ref_source；HasParam 与 StripTrackingParams 按 `&` 拆并取 `=` 前名比较，保留顺序与值不重编码。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1138（后续深读候选续审）。
+## 第一千零二十、片1138：ClassifyRules.cs 深读（Core/Ai・112→112 行・纯深读片・零码改）：高置信规则匹配、四关即时分类闸门与命中切分/用户覆盖复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Core\Ai\ClassifyRules.cs:1-112（112→112 行，未改）；无新测试文件。
+- **全绿面**：ClassifyRule.Matches 空条件/null 或空白永不命中；双条件给齐需同时满足，source 忽略大小写相等、title 忽略大小写 Contains；Tags 空规则不算命中。InScope 五类不含 Clipboard。
+- **即时闸门**：ShouldInstant 串联 instantEnabled && Enabled && Problem()==null && InScope 且 item.Tags 非空则不补刀；任一关否即不发，防用户未按 AI 键却有外发或变慢。
+- **规则源核对**：Defaults 窄四颗：GitHub→dev、本地文件→local files、docs.microsoft.com/learn.microsoft.com→docs+microsoft（标签恒英文）；Merged 用户规则在前内置在后，同条先命中者说了算；Parse 坏 JSON 整份丢弃且过滤 Tags 空项。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1139（后续深读候选续审）。
