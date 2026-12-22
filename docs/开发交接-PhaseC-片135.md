@@ -7492,3 +7492,10 @@ dotnet test tests/StarMark.Tests/StarMark.Tests.csproj -c Debug -p:Platform=x64 
 - **本地化核对**：ModeKey 三态各一键 `widget.music.mode.shuffle/repeat/normal`，交键不交中文成品句，未知回 normal。
 - **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
 - **提交**：本地 commit（不 push）；**下一刀**：片1076（后续深读候选续审）。
+## 第九百五十八、片1076：CompareBasket.cs 深读（Abstractions・59→59 行・纯深读片・零码改）：对比选择篮上限、三态翻转与只读视图复核，未发现可修行为缺陷。
+- **档**：src\StarMark.Abstractions\CompareBasket.cs:1-59（59→59 行，未改）；无新测试文件。
+- **全绿面**：MaxEntries=4；Ids 按加入序暴露活只读视图，Count/Contains 直读；Toggle 已存在移出回 Removed，未满加入回 Added，满拒绝回 Full 且篮不动。
+- **幂等核对**：Remove 对不在篮 id 无操作不抛，容迟到点击；Clear 清空全部；Toggle 满时先判 Contains 再判 Count，满篮仍可移出已有项。
+- **单真源核对**：MainViewModel 持唯一实例由 CompareActions 消费，对比面列头不另存选择态；三态结果通知回执区分「满了」与成功。
+- **验证**：无码改；docgates 批闸 34/34＋全量 `8625/8625`（沿用片1000基线 wi37c-1000.trx）。
+- **提交**：本地 commit（不 push）；**下一刀**：片1077（后续深读候选续审）。
