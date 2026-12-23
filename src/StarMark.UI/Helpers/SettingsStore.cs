@@ -389,6 +389,11 @@ public sealed partial class SettingsStore : IPerformanceSettingsSource
     // 快照缓存：避免每个 LoadXxx 都 ReadAllText+整档反序列化（开一次设置页曾达十余次磁盘读）。
     // 以「最后写入时间 + 文件长度」为键，用户手改 settings.json 时仍能廉价感知并自动失效；Save 后主动失效。
     private readonly object _cacheGate = new();
+
+    // 进程级写盘闸：多个 SettingsStore 实例（App 单例、设置页 VM、设置页说明栏各自 new 的）共用同一颗
+    // settings.json.tmp。只在实例锁里写，两个实例会同时开同一颗临时文件，后到的那个直接 IOException 丢保存
+    // （真机屏控在首开设置页时实测到过）。锁序固定为 _cacheGate → _fileGate。
+    private static readonly object _fileGate = new();
     private SettingsData? _cached;
     private bool _hasCache;
     private DateTime _cachedStampUtc;
@@ -503,12 +508,15 @@ public sealed partial class SettingsStore : IPerformanceSettingsSource
     {
         try
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
-            // 先写临时文件、再原子重命名覆盖：避免写盘中途崩溃把 settings.json 截断成非法 JSON
-            // （那会触发上面的"回落默认"路径，把用户全部设置静默清空）。
-            var tmp = _path + ".tmp";
-            File.WriteAllText(tmp, JsonSerializer.Serialize(data));
-            File.Move(tmp, _path, overwrite: true);
+            lock (_fileGate)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(_path)!);
+                // 先写临时文件、再原子重命名覆盖：避免写盘中途崩溃把 settings.json 截断成非法 JSON
+                // （那会触发上面的"回落默认"路径，把用户全部设置静默清空）。
+                var tmp = _path + ".tmp";
+                File.WriteAllText(tmp, JsonSerializer.Serialize(data));
+                File.Move(tmp, _path, overwrite: true);
+            }
             _hasCache = false; // 落盘后失效，下次 Load 读到最新 mtime/len
             _lastWriteError = null;
         }
