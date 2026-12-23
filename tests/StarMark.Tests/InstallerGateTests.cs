@@ -268,10 +268,17 @@ public sealed class InstallerGateTests
         Assert.DoesNotContain("InstalledVersions", directives, StringComparison.Ordinal);
         Assert.Contains("FindFirst", directives, StringComparison.Ordinal);      // 逐档看版本号，不猜某一颗固定版本
         Assert.Contains("FindClose", directives, StringComparison.Ordinal);      // 枚举句柄要关
-        // 认的是"就是那一档主版本"，不是"不小于"：机器上只有更高的 10.x 时，宿主会不会跨大档回退不在这台的证据里，
-        // 赌错的代价是用户双击没反应；保守判 9、其余走补装（side-by-side 不打架）。
+        // 认的是"就是那一档主版本"，不是"不小于"：机器上只有更高的 11.x 时，宿主会不会跨大档回退不在这台的证据里，
+        // 赌错的代价是用户双击没反应；保守判 10、其余走补装（side-by-side 不打架）。
         Assert.Contains("Major = RequiredMajor", directives, StringComparison.Ordinal);
         Assert.DoesNotContain("Major >= RequiredMajor", directives, StringComparison.Ordinal);
+        // 载荷是 net10 ⇒ 安装器也必须查 10（曾停留在 9，新机器会被引去装错的大版本）。
+        Assert.Matches(@"RequiredMajor\s*=\s*10\s*;", directives);
+        Assert.Contains(@"dotnet\shared\Microsoft.WindowsDesktop.App", directives, StringComparison.Ordinal);
+        Assert.Contains("DesktopRuntimeUnder(ExpandConstant(SharedRoot))", directives, StringComparison.Ordinal);
+        Assert.Contains("DesktopRuntimeUnder(ExpandConstant(UserSharedRoot))", directives, StringComparison.Ordinal);
+        Assert.Contains("Microsoft.DotNet.DesktopRuntime.10", directives, StringComparison.Ordinal);
+        Assert.DoesNotContain("Microsoft.DotNet.DesktopRuntime.9", directives, StringComparison.Ordinal);
     }
 
     /// <summary>

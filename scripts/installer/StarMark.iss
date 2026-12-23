@@ -93,21 +93,21 @@ Name: "japanese"; MessagesFile: "compiler:Languages\Japanese.isl"
 ; 装向导里**我们自己写的**这几句——它们由脚本段现场弹出，向导标准字来自各 .isl，这几句不会跟着翻：
 ; 只补语言格不补它们，就是"日文/英文向导配中文弹窗"＝#286 反对的半中半英（英文屏那半是今天就存在的洞，本批同补）。
 ; 默认列＝中文，措辞与原字面逐字一致；键前缀 = [Languages] 的 Name。choices 里的 %n 由 [Code] 换成 #13#10（各语言换行位置归各列自定）。
-runtimeLead=StarMark 需要 .NET 9 桌面运行时（Microsoft.WindowsDesktop.App），这台机器上没检测到。
+runtimeLead=StarMark 需要 .NET 10 桌面运行时（Microsoft.WindowsDesktop.App），这台机器上没检测到。
 runtimeWhyAdmin=自动安装没成功——多半是没有 winget，或它被组织策略挡住了。
 runtimeWhyLow=这一份是「只给我装」，没有管理员权限，所以不替你机器级装运行时。
 runtimeChoices="是"：打开官方下载页。装好后回到这里它会自己重新检测，不用重跑整个向导。%n"否"：不装运行时，先把程序装上（若它其实存在、只是不在我们读的那棵目录下，程序照样能起）。%n"取消"：现在什么都不做。
-runtimeCancelled=没有安装：这台机器上缺少 .NET 9 桌面运行时，而你选择了取消。
-english.runtimeLead=StarMark requires the .NET 9 Desktop Runtime (Microsoft.WindowsDesktop.App), which was not detected on this machine.
+runtimeCancelled=没有安装：这台机器上缺少 .NET 10 桌面运行时，而你选择了取消。
+english.runtimeLead=StarMark requires the .NET 10 Desktop Runtime (Microsoft.WindowsDesktop.App), which was not detected on this machine.
 english.runtimeWhyAdmin=Automatic installation did not succeed — most likely winget is missing, or it is blocked by organizational policy.
 english.runtimeWhyLow=This session installs "just for me" without administrator rights, so the runtime will not be installed machine-wide.
 english.runtimeChoices="Yes": open the official download page. Come back here after installing and it will re-detect on its own — no need to restart the wizard.%n"No": install the program without the runtime (if it actually exists, just outside the directories we can read, the program will still run).%n"Cancel": do nothing for now.
-english.runtimeCancelled=Not installed: the .NET 9 Desktop Runtime is missing on this machine, and you chose Cancel.
-japanese.runtimeLead=StarMark は .NET 9 デスクトップランタイム（Microsoft.WindowsDesktop.App）を必要としますが、この PC では検出されませんでした。
+english.runtimeCancelled=Not installed: the .NET 10 Desktop Runtime is missing on this machine, and you chose Cancel.
+japanese.runtimeLead=StarMark は .NET 10 デスクトップランタイム（Microsoft.WindowsDesktop.App）を必要としますが、この PC では検出されませんでした。
 japanese.runtimeWhyAdmin=自動インストールは成功しませんでした — おそらく winget が存在しないか、組織ポリシーによってブロックされています。
 japanese.runtimeWhyLow=今回は「このユーザーのみ」のインストールで管理者権限がないため、PC 全体のランタイムインストールは行いません。
 japanese.runtimeChoices=[はい]：公式ダウンロードページを開きます。インストール後にもう一度ここへ戻れば、自動的に再検出され、ウィザードのやり直しは不要です。%n[いいえ]：ランタイムを入れずにプログラム本体だけインストールします（実際に存在するが私たちが読むディレクトリの外にあるだけで、プログラムは起動できます）。%n[キャンセル]：今は何も行いません。
-japanese.runtimeCancelled=インストールされませんでした：この PC では .NET 9 デスクトップランタイムが検出されず、ウィザードで「キャンセル」が選ばれました。
+japanese.runtimeCancelled=インストールされませんでした：この PC では .NET 10 デスクトップランタイムが検出されず、ウィザードで「キャンセル」が選ばれました。
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
@@ -132,9 +132,9 @@ Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChang
 Type: files; Name: "{app}\安装信息.txt"
 
 [Code]
-// ===== .NET 9 桌面运行时：缺了就地补上，不叫用户自己动手（P-54 在安装器这一侧同样成立）=====
+// ===== .NET 10 桌面运行时：缺了就地补上，不叫用户自己动手（P-54 在安装器这一侧同样成立）=====
 // 载荷是 framework-dependent（✅P-166 第二条）⇒ 这是唯一一处"安装期依赖"。
-// 顺序：① 共享框架目录里有 9+ ⇒ 直接过；② 有 winget ⇒ 静默装，然后**以重新检测为准**（不信 winget 自报的成功）；
+// 顺序：① 共享框架目录里有 10 ⇒ 直接过；② 有 winget ⇒ 静默装，然后**以重新检测为准**（不信 winget 自报的成功）；
 // ③ 两条都不成 ⇒ 说清缺什么，给一条能点的出口（打开官方下载页），并允许"仍要继续"或取消。
 //
 // ⚠ 判定按**目录**不按注册表。这一条是被实测纠出来的：原本写的是查
@@ -149,23 +149,24 @@ Type: files; Name: "{app}\安装信息.txt"
 // ⚠ 机器级装运行时那一次 MSI 必须要管理员，而默认形状现在是**每用户安装（不提升）**
 //   ⇒ 非提升时根本不去跑那发注定失败的 winget，直接走分支 ③ 给一条能点的出口。
 //   只有用户明确选了"为所有用户装"（dialog 覆盖 ⇒ IsAdminInstallMode=True）才试 winget。
-// ⚠ 已知够不到的形状：按用户装的 dotnet（%LOCALAPPDATA%\Microsoft\dotnet）——这一支读的是
-//   {commonpf64}（机器级那一棵），所以那种机器会走到分支 ③，而那里给的是"否＝照样装"，不会被锁死。
+// ⚠ 同时检查机器级与当前用户级两棵 dotnet 目录：官方安装器通常落 Program Files，但用户级安装
+//   （%LOCALAPPDATA%\Microsoft\dotnet，开发机与免提权安装常见）只认前者会被误判成"没装"。
+//   两棵树里的运行时候选都只按"主版本就是 RequiredMajor"判，不跨大档赌回退。
 
 const
   SharedRoot       = '{commonpf64}\dotnet\shared\Microsoft.WindowsDesktop.App';
-  RequiredMajor    = 9;      // 只认这一档主版本，见下面那句注释：写成 >= 会把"只有 10"读成"能跑"
-  RuntimePageUrl   = 'https://dotnet.microsoft.com/zh-cn/download/dotnet/9.0';
+  UserSharedRoot   = '{localappdata}\Microsoft\dotnet\shared\Microsoft.WindowsDesktop.App';
+  RequiredMajor    = 10;     // 只认这一档主版本，见下面那句注释：写成 >= 会把"只有 11"读成"能跑"
+  RuntimePageUrl   = 'https://dotnet.microsoft.com/zh-cn/download/dotnet/10.0';
   MaxRedetectTries = 12;
 
-function DesktopRuntimeInstalled: Boolean;
+function DesktopRuntimeUnder(const Root: String): Boolean;
 var
   Find: TFindRec;
-  Root, Name: String;
+  Name: String;
   Dot, Major: Integer;
 begin
   Result := False;
-  Root := ExpandConstant(SharedRoot);
   if not DirExists(Root) then
   begin
     Log('[runtime] 没有共享框架目录：' + Root);
@@ -183,8 +184,8 @@ begin
         begin
           Major := StrToIntDef(Copy(Name, 1, Dot - 1), 0);
           // 判的是"有没有我们要的那一档主版本"，不是"有没有一个更高的"。
-          // 载荷按 9.0 编，机器上只有一颗 10.x 时宿主会不会跨大档回退**不在这台的证据里**（本机 9.0.12／9.0.19 与 10.0.1 并存，
-          // 永远测不出那条路），所以这里保守：认 9，其余一律走"自动补装 9"那一档——side-by-side 装上不打架，
+          // 载荷按 10.0 编，机器上只有一颗 11.x 时宿主会不会跨大档回退不在这台的证据里，
+          // 所以这里保守：认 10，其余一律走"自动补装 10"那一档——side-by-side 装上不打架，
           // 反过来赌一次回退不成，代价是用户双击没反应。
           if Major = RequiredMajor then
           begin
@@ -198,7 +199,13 @@ begin
   finally
     FindClose(Find);
   end;
-  Log('[runtime] 目录在，但没有主版本 ' + IntToStr(RequiredMajor) + ' 的那一档');
+  Log('[runtime] 目录在，但没有主版本 ' + IntToStr(RequiredMajor) + ' 的那一档：' + Root);
+end;
+
+function DesktopRuntimeInstalled: Boolean;
+begin
+  Result := DesktopRuntimeUnder(ExpandConstant(SharedRoot))
+         or DesktopRuntimeUnder(ExpandConstant(UserSharedRoot));
 end;
 
 function TryInstallRuntimeWithWinget: Boolean;
@@ -211,7 +218,7 @@ begin
   if not FileExists(Candidate) then
     Candidate := 'winget.exe';            // 交给 PATH；两条都不成时 Exec 返回 False
   if Exec(Candidate,
-      'install --id Microsoft.DotNet.DesktopRuntime.9 -e --silent --accept-package-agreements ' +
+      'install --id Microsoft.DotNet.DesktopRuntime.10 -e --silent --accept-package-agreements ' +
       '--accept-source-agreements --disable-interactivity',
       '', SW_HIDE, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0) then
     Result := DesktopRuntimeInstalled;    // 成不成由重新检测说了算，不由退出码说了算
@@ -245,7 +252,7 @@ begin
   //   只有他明确选了"为所有用户装"才进机器级那一支。
   if IsAdminInstallMode then
   begin
-    Log('[runtime] 没找到 .NET 9 桌面运行时；这是机器级安装 ⇒ 试 winget');
+    Log('[runtime] 没找到 .NET 10 桌面运行时；这是机器级安装 ⇒ 试 winget');
     if TryInstallRuntimeWithWinget then
     begin
       Log('[runtime] winget 装好了（重新检测通过）');
@@ -255,7 +262,7 @@ begin
   end
   else
   begin
-    Log('[runtime] 没找到 .NET 9 桌面运行时；这是每用户安装（无管理员权限）⇒ 跳过 winget，直接给出口');
+    Log('[runtime] 没找到 .NET 10 桌面运行时；这是每用户安装（无管理员权限）⇒ 跳过 winget，直接给出口');
     Why := CustomMessage('runtimeWhyLow');
   end;
 
